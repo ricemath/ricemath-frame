@@ -14,10 +14,20 @@
 //! member end forces, and the section forces and displacements along a member. Every
 //! function is generic over the sealed trait [`Float`] and returns a value or an [`Error`].
 //!
-//! This crate is at its start: `PLAN.md` in the repository lists the rows that build it.
-//! Today the modules [`element`], [`model`] and [`linalg`] are written. Each other function
-//! module holds the description of the functions that a row writes; functions are called by
-//! their module path, for example `ricemath_frame::element::frame_local_stiffness`.
+//! Each function is in a module and is also re-exported at the crate root, so both
+//! `ricemath_frame::element::frame_local_stiffness` and
+//! `ricemath_frame::frame_local_stiffness` name it. The model types are in [`model`] and at the
+//! root; the solver of the linear equations is in [`linalg`].
+//!
+//! ```
+//! use ricemath_frame::{
+//!     bar_forces, fef_axial_point, fef_axial_uniform, fef_couple, fef_linear,
+//!     fef_partial_uniform, fef_point, fef_thermal, fef_uniform, frame_global_stiffness,
+//!     frame_local_stiffness, frame_solve, local_load, member_end_forces, projected_load,
+//!     released_fixed_end, released_local_stiffness, section_deflection, section_forces,
+//!     truss_global_stiffness, truss_solve,
+//! };
+//! ```
 //!
 //! The crate is unit-neutral: the caller gives every quantity in one consistent set of units
 //! (for example kN and m). Global axes: `X` to the right, `Y` up, rotations and moments
@@ -53,9 +63,16 @@ pub use error::Error;
 pub use float::Float;
 pub use model::{Bar, Frame, Member, MemberLoad, NodalLoad, Release, Support, Truss, work_len};
 
-// Root-level re-exports of the functions. A function row adds nothing here: the report row of
-// release 0.1 adds the re-exports of the functions that the other rows wrote.
+// Root-level re-exports of the functions.
+pub use diagram::{section_deflection, section_forces};
 pub use element::{frame_global_stiffness, frame_local_stiffness, truss_global_stiffness};
+pub use fixed_end::{fef_couple, fef_partial_uniform, fef_point, fef_uniform};
+pub use frame::{frame_solve, member_end_forces};
+pub use projection::{local_load, projected_load};
+pub use release::{released_fixed_end, released_local_stiffness};
+pub use thermal::fef_thermal;
+pub use truss::{bar_forces, truss_solve};
+pub use varying::{fef_axial_point, fef_axial_uniform, fef_linear};
 
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
