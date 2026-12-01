@@ -83,4 +83,23 @@ def generate(date, dtype):
             error = float(abs(mp.mpf(float(m[j])) - o[j]) / (np.finfo(dtype).eps * scale))
             bound = 2 ** math.ceil(math.log2(max(16, 4 * error)))
             assert abs(mp.mpf(float(x[j])) - o[j]) <= mp.mpf("1e-9") * scale
-            rows.append(f"{function}\t{entry} {
+            text = " ".join(inputs)
+            rows.append(f"{function}\t{entry} {text}\t-\t{mp.nstr(o[j], 25)}\t{mp.nstr(scale, 25)}\t{bound}\t{x[j]:.17g}")
+    for index, value, name in [(0, "0", "e"), (1, "nan", "a"), (2, "-1", "i"),
+                               (3, "0", "l"), (4, "-1", "k1"), (5, "inf", "k2")]:
+        args = ["8", "2", "1", "1", "8", "8000"]
+        args[index] = value
+        text = " ".join(args)
+        rows.append(f"spring_local_stiffness\t0 {text}\t{name}\t0\t1\t16\t0")
+    suffix = "_f32" if dtype == np.float32 else ""
+    path = Path(__file__).resolve().parents[2] / "tests" / "data"
+    path.mkdir(exist_ok=True)
+    (path / f"semi_rigid{suffix}.tsv").write_text(header + "\n".join(rows) + "\n", encoding="utf-8")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--date", required=True)
+    mp.mp.dps = 60
+    for precision in (np.float64, np.float32):
+        generate(parser.parse_args().date, precision)
