@@ -44,7 +44,9 @@ fn parse(text: &str) -> Vec<Row> {
 }
 
 fn call<T: Float>(function: &str, a: &[T]) -> Result<T, Error> {
-    let entry = a[0].to_f64() as usize;
+    let entry: usize = format!("{}", a[0].to_f64())
+        .parse()
+        .expect("the entry is a count");
     let q = [a[1], a[2], a[3], a[4], a[5], a[6]];
     let v = match function {
         "section_forces_point" => section_forces_point(q, a[7], a[8], a[9], a[10]),
@@ -145,7 +147,7 @@ fn zero_point_load_equals_no_load() {
 fn station_at_the_point_load_is_left_of_it() {
     let at = section_forces_point(Q, 3.0, 2.0, 4.0, 2.0).unwrap();
     let after = section_forces_point(Q, 3.0, 2.0, 4.0, 2.0 + 2.0_f64.powi(-20)).unwrap();
-    assert_eq!(at[1], Q[1]);
+    assert_eq!(at[1].to_bits(), Q[1].to_bits());
     assert!((after[1] - (Q[1] + 3.0)).abs() < 1e-12);
 }
 
