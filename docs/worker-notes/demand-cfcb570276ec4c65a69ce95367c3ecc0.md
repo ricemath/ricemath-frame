@@ -4,3 +4,4 @@ Mirror each Rust example in tests/doc_examples.rs and verify guide/example consi
 Run focused Rust tests, then the declared project gate; leave source and fixtures untouched.
 README reserves four guide paths; inspected their specs and measured accuracy. CodeGraph has zero indexed files, so used direct repository reads. Next: write guide acceptance tests before pages.
 - 2026-12-01T17:22:16Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-cfcb570276ec4c65a69ce95367c3ecc0.md, tests/doc_examples.rs.
+Added all four pages and mirrored examples. Focused tests compiled every example; page-length check caught two overlong pages. Tightened prose and added report/table consistency checks before the full gate.

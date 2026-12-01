@@ -1,7 +1,6 @@
 # Compute element stiffness and end releases
 
-Compute local or global Euler-Bernoulli beam stiffness matrices and moment releases (end hinges) by static condensation.
-With force F and length L units, frame stiffness entries are F/L, F or F·L; truss stiffness entries are F/L.
+Compute local or global Euler-Bernoulli beam stiffness matrices and moment releases (end hinges) by static condensation. With force F and length L units, frame stiffness entries are F/L, F or F·L; truss stiffness entries are F/L.
 
 ## Condense an end hinge and its load
 
@@ -18,8 +17,7 @@ assert!(hinged[5].iter().all(|value| *value == 0.0));
 assert_eq!(ends[5], 0.0);
 ```
 
-Use `frame_global_stiffness(e, area, inertia, start, end)` for a global matrix and `truss_global_stiffness(e, area, start, end)` for an axial bar.
-`Release::Neither`, `Start`, `End` and `Both` select the released rotational degrees of freedom.
+Use `frame_global_stiffness(e, area, inertia, start, end)` for a global matrix and `truss_global_stiffness(e, area, start, end)` for an axial bar. `Release::Neither`, `Start`, `End` and `Both` select the released rotational degrees of freedom.
 
 ## Inputs
 
@@ -31,15 +29,11 @@ Use `frame_global_stiffness(e, area, inertia, start, end)` for a global matrix a
 | `fef` | F, F·L | All six entries finite, either sign; otherwise `InvalidInput`. |
 | `release` | None | Any `Release` variant. |
 
-Frame matrix order is `[u1, v1, theta1, u2, v2, theta2]`; translations are L and rotations radians.
-Truss matrix order is `[ux1, uy1, ux2, uy2]`.
-The fixed-end vector is `[N1, V1, M1, N2, V2, M2]`, with forces F and moments F·L acting on the member.
+Frame matrix order is `[u1, v1, theta1, u2, v2, theta2]`; translations are L and rotations radians. Truss matrix order is `[ux1, uy1, ux2, uy2]`. The fixed-end vector is `[N1, V1, M1, N2, V2, M2]`, with forces F and moments F·L acting on the member.
 
 ## Errors
 
-`InvalidInput { name, reason }` identifies the first bad argument in signature order; correct that argument.
-`NoValue { reason }` means a computed result is not finite in the chosen float type; check scaling and consider f64.
-Match `Error` with a fallback arm because it is non-exhaustive. These element operations do not solve for model stability.
+`InvalidInput { name, reason }` identifies the first bad argument in signature order; correct that argument. `NoValue { reason }` means a computed result is not finite in the chosen float type; check scaling and consider f64. Match `Error` with a fallback arm because it is non-exhaustive. These element operations do not solve for model stability.
 
 ## Accuracy
 
@@ -57,13 +51,8 @@ These are fixture maxima, not percentages or a guarantee over all inputs; [PLAN]
 
 ## Pitfalls
 
-Local x points from start to end; local y is x turned +90 degrees. Use global matrices with global displacements.
-Condense both stiffness and load with the same release. `Frame.member_loads` takes unreleased fixed-end forces; the solver condenses them itself.
-A hinge gives zero moment at the released end; releasing every connection to a free node rotation creates a mechanism.
-Finite input does not ensure finite output in f32: very short members can overflow the frame matrix and give `NoValue`.
-The element spec includes lengths up to 1e13 and close endpoints at 3e-25 as fixture cases, not promised application limits.
+Local x points from start to end; local y is x turned +90 degrees. Use global matrices with global displacements. Condense both stiffness and load with the same release. `Frame.member_loads` takes unreleased fixed-end forces; the solver condenses them itself. A hinge gives zero moment at the released end; releasing every connection to a free node rotation creates a mechanism. Finite input does not ensure finite output in f32: very short members can overflow the frame matrix and give `NoValue`. The element spec includes lengths up to 1e13 and close endpoints at 3e-25 as fixture cases, not promised application limits.
 
 ## Related
 
-[Solve models](solve-plane-frames-and-trusses.md), [compute member loads](fixed-end-forces-from-member-loads.md), [recover section results](beam-section-forces-and-deflection.md).
-[Element spec](../../spec/element.yaml) and [release spec](../../spec/release.yaml) give formulas and input rules.
+[Solve models](solve-plane-frames-and-trusses.md), [compute member loads](fixed-end-forces-from-member-loads.md), [recover section results](beam-section-forces-and-deflection.md). [Element spec](../../spec/element.yaml) and [release spec](../../spec/release.yaml) give formulas and input rules.
