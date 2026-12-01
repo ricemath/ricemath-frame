@@ -5,19 +5,22 @@ import platform
 from importlib import import_module
 from importlib.metadata import version
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 
 mp = import_module("mpmath")
+# Both arbitrary-precision mpmath values and NumPy scalars use this arithmetic.
+Scalar = Any
 
 
-def matrix(e: mp.mpf, a: mp.mpf, i: mp.mpf, length: mp.mpf) -> list[list[mp.mpf]]:
+def matrix(e: Scalar, a: Scalar, i: Scalar, length: Scalar) -> list[list[Scalar]]:
     """Build the uncondensed member matrix from mechanics."""
     p, c = e * (a / length), e * (i / length)
     q, g, h, j = 12 * c / length / length, 6 * c / length, 4 * c, 2 * c
     return [[p, 0, 0, -p, 0, 0], [0, q, g, 0, -q, g], [0, g, h, 0, -g, j],
             [-p, 0, 0, p, 0, 0], [0, -q, -g, 0, q, -g], [0, g, j, 0, -g, h]]
-def reference(args: list[str]) -> tuple[list[mp.mpf], list[mp.mpf], list[np.float64]]:
+def reference(args: list[str]) -> tuple[list[Scalar], list[Scalar], list[np.float64]]:
     """Return route O, route S, route X, and the defining-term scales."""
     e, a, i, length, k1, k2 = map(mp.mpf, args)
     k = mp.matrix(matrix(e, a, i, length))
