@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: truss
 module: truss
-status: planned
+status: implemented
 row: TRUSS-SOLVE
 functions: [truss_solve, bar_forces]
 signatures: |
