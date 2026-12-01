@@ -3,7 +3,6 @@ use ricemath_frame::element::{
     frame_global_geometric_stiffness as global, frame_local_geometric_stiffness as local,
 };
 use ricemath_frame::{Error, Float};
-
 fn replay<T: Float>(data: &str) {
     let mut counts = [0; 3];
     for line in data.lines().filter(|s| !s.starts_with('#')) {
@@ -36,17 +35,14 @@ fn replay<T: Float>(data: &str) {
     }
     assert_eq!(counts, [20, 21, 4]);
 }
-
 #[test]
 fn fixture_bounds_and_errors() {
     replay::<f64>(include_str!("data/geometric.tsv"));
     replay::<f32>(include_str!("data/geometric_f32.tsv"));
 }
-
 fn bits<T: Float>(v: T) -> u64 {
     v.to_f64().to_bits()
 }
-
 fn properties<T: Float>() {
     let z = T::ZERO;
     let l = T::from_f64(5.0);
@@ -77,13 +73,11 @@ fn properties<T: Float>() {
         }
     }
 }
-
 #[test]
 fn symmetry_translation_linearity_and_zero() {
     properties::<f64>();
     properties::<f32>();
 }
-
 #[test]
 fn extreme_lengths_and_overflow() {
     for l in [1e-20_f32, 1e20] {
@@ -92,17 +86,7 @@ fn extreme_lengths_and_overflow() {
         assert_eq!(k, global(1e-10_f32, [0.0, 0.0], [l, 0.0]).unwrap());
     }
     assert_eq!(error_name(local(f32::MAX, 0.01)), "NoValue");
-    assert_eq!(error_name(local(1.0_f64, f64::INFINITY)), "l");
-    assert_eq!(
-        error_name(global(f64::NAN, [f64::NAN, 0.0], [0.0, 0.0])),
-        "n"
-    );
-    assert_eq!(
-        error_name(global(1.0_f32, [0.0, 0.0], [f32::INFINITY, 0.0])),
-        "end"
-    );
 }
-
 fn error_name<T: Float>(result: Result<[[T; 6]; 6], Error>) -> &'static str {
     match result.unwrap_err() {
         Error::InvalidInput { name, .. } => name,

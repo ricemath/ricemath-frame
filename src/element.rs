@@ -254,7 +254,6 @@ pub fn frame_local_geometric_stiffness<T: Float>(n: T, l: T) -> Result<[[T; 6]; 
     }
     Ok(k)
 }
-
 /// The global consistent geometric stiffness, `T^T kg T`; tension `n` positive.
 /// End points follow [`frame_global_stiffness`].
 /// # Errors
