@@ -1,8 +1,7 @@
 //! Results along a member: the section forces and the displacements at a station `x`.
 //!
-//! Status: planned. Row `SECTION-RESULTS` writes this module and its test file
-//! `tests/diagram.rs`, and sets `status: implemented` in `spec/diagram.yaml`. Nothing else
-//! is in this file yet.
+//! Status: implemented. Row `SECTION-RESULTS`; tests in `tests/diagram.rs` and spec in
+//! `spec/diagram.yaml`.
 //!
 //! The station `x` is the distance from the start node along the local axis `x`. The member
 //! carries a uniform transverse load `w` (along local `y`) and a uniform axial load `n`
@@ -48,3 +47,95 @@
 //!   t = x * (l - x); part = w / (24 * e) / i * (t * t)
 //!   v = N1 * v1 + N2 * theta1 + N3 * v2 + N4 * theta2 + part  (added in this order)
 //! ```
+
+use crate::error::{Error, check_finite, check_positive, invalid, values};
+use crate::float::Float;
+
+/// The section forces `[N, V, M]` at station `x` in local axes.
+///
+/// From start end forces `[N1, V1, M1]`, the result is
+/// `[-(N1 + n*x), V1 + w*x, x*(V1 + w*x/2) - M1]`.
+/// The other end forces are unused but must be finite.
+/// Input rules, in order: `q`, `w`, `n` finite; `l` finite and positive;
+/// `x` finite with `0 <= x <= l`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first invalid argument (`q`, `w`, `n`, `l`, `x`).
+/// [`Error::NoValue`] means a result is not finite in the type.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_frame::diagram::section_forces;
+/// let q = [2.0_f64, 4.0, 3.0, 0.0, 0.0, 0.0];
+/// let [n, v, m] = section_forces(q, -2.0, 1.0, 4.0, 1.0).unwrap();
+/// assert_eq!(n.to_bits(), (-3.0_f64).to_bits());
+/// assert_eq!(v.to_bits(), 2.0_f64.to_bits());
+/// assert_eq!(m.to_bits(), 0.0_f64.to_bits());
+/// ```
+pub fn section_forces<T: Float>(q: [T; 6], w: T, n: T, l: T, x: T) -> Result<[T; 3], Error> {
+    check_finite("q", &q)?;
+    check_finite("w", &[w])?;
+    check_finite("n", &[n])?;
+    check_positive("l", l)?;
+    if !x.is_finite() || x < T::ZERO || x > l {
+        return Err(invalid("x", "must be finite and between 0 and l"));
+    }
+    values([
+        -(q[0] + n * x),
+        q[1] + w * x,
+        x * (q[1] + w * x / T::TWO) - q[2],
+    ])
+}
+
+/// The local displacements `[u, v]` at station `x`.
+///
+/// With `xi = x/l`, `eta = (l-x)/l`, axial displacement is `u1*eta + u2*xi`.
+/// Transverse displacement is the Hermite interpolation of `[v1, theta1, v2, theta2]`
+/// with weights `[eta²*(1+2*xi), l*xi*eta², xi²*(3-2*xi), -l*xi²*eta]`,
+/// plus the uniform-load term `w*(x*(l-x))²/(24*e*i)`.
+/// Input rules, in order: `d` finite; `e`, `i` finite and positive; `w` finite;
+/// `l` finite and positive; `x` finite with `0 <= x <= l`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first invalid argument (`d`, `e`, `i`, `w`, `l`, `x`).
+/// [`Error::NoValue`] means a result is not finite in the type.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_frame::diagram::section_deflection;
+/// let [u, v] = section_deflection([0.0_f64; 6], 1.0, 1.0, -24.0, 2.0, 1.0).unwrap();
+/// assert_eq!(u.to_bits(), 0.0_f64.to_bits());
+/// assert_eq!(v.to_bits(), (-1.0_f64).to_bits());
+/// ```
+pub fn section_deflection<T: Float>(
+    d: [T; 6],
+    e: T,
+    i: T,
+    w: T,
+    l: T,
+    x: T,
+) -> Result<[T; 2], Error> {
+    check_finite("d", &d)?;
+    check_positive("e", e)?;
+    check_positive("i", i)?;
+    check_finite("w", &[w])?;
+    check_positive("l", l)?;
+    if !x.is_finite() || x < T::ZERO || x > l {
+        return Err(invalid("x", "must be finite and between 0 and l"));
+    }
+    let xi = x / l;
+    let eta = (l - x) / l;
+    let u = d[0] * eta + d[3] * xi;
+    let n1 = eta * eta * (T::ONE + T::TWO * xi);
+    let n2 = l * (xi * (eta * eta));
+    let n3 = xi * xi * (T::from_f64(3.0) - T::TWO * xi);
+    let n4 = -(l * (xi * xi * eta));
+    let t = x * (l - x);
+    let part = w / (T::from_f64(24.0) * e) / i * (t * t);
+    let v = n1 * d[1] + n2 * d[2] + n3 * d[4] + n4 * d[5] + part;
+    values([u, v])
+}
