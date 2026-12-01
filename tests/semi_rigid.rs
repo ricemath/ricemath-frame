@@ -16,15 +16,10 @@ fn replay<T: Float>(data: &str) {
         let result = match columns[0] {
             "spring_local_stiffness" => spring_local_stiffness(a[0], a[1], a[2], a[3], a[4], a[5])
                 .map(|k| k[entry / 6][entry % 6]),
-            "spring_fixed_end" => spring_fixed_end(
-                a[0],
-                a[1],
-                a[2],
-                a[3],
-                a[4],
-                [a[5], a[6], a[7], a[8], a[9], a[10]],
-            )
-            .map(|f| f[entry]),
+            "spring_fixed_end" => {
+                spring_fixed_end(a[0], a[1], a[2], a[3], a[4], a[5..].try_into().unwrap())
+                    .map(|f| f[entry])
+            }
             _ => panic!("unknown function"),
         };
         if columns[2] == "-" {
@@ -45,6 +40,35 @@ fn replay<T: Float>(data: &str) {
         }
     }
     assert_eq!(counts, [42, 12, 6]);
+}
+
+#[test]
+fn invalid_fixed_end_and_extreme_springs() {
+    for (args, name) in [
+        ([0.0, 1.0, 1.0, 0.0, 0.0], "e"),
+        ([1.0, 0.0, 1.0, 0.0, 0.0], "i"),
+        ([1.0, 1.0, 0.0, 0.0, 0.0], "l"),
+        ([1.0, 1.0, 1.0, -1.0, 0.0], "k1"),
+        ([1.0, 1.0, 1.0, 0.0, -1.0], "k2"),
+        ([1.0, 1.0, 1.0, 0.0, 0.0], "fef"),
+    ] {
+        assert!(
+            matches!(spring_fixed_end(args[0], args[1], args[2], args[3], args[4], [f64::NAN; 6]), Err(Error::InvalidInput { name: n, .. }) if n == name)
+        );
+    }
+    let k = spring_local_stiffness(8.0, 2.0, 1.0, 1.0, f64::MAX / 2.0, 0.0).unwrap();
+    let hinge = released_local_stiffness(8.0, 2.0, 1.0, 1.0, Release::End).unwrap();
+    for (x, y) in k.iter().flatten().zip(hinge.iter().flatten()) {
+        assert!((x - y).abs() <= 8.0 * f64::EPSILON * 96.0);
+    }
+    assert!(matches!(
+        spring_local_stiffness(f64::MAX, 2.0, 1.0, 1.0, 0.0, 0.0),
+        Err(Error::NoValue { .. })
+    ));
+    assert!(matches!(
+        spring_fixed_end(f32::MAX, 1.0, 1.0, 0.0, 0.0, [1.0; 6]),
+        Err(Error::NoValue { .. })
+    ));
 }
 
 #[test]
