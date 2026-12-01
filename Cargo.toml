@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-frame"
-version = "0.0.0"
+version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
 description = "Linear elastic analysis of plane frames and trusses by the direct stiffness method for f32 and f64: element stiffness matrices, member end releases, fixed-end forces of member loads, thermal loads, displacements, reactions, member end forces and section results along a member. Pure mechanics: no design-code check. no_std, no allocation (caller work slices), bit-identical on every platform through libm."

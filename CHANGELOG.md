@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0 (not yet published)
 
 - Repository seeded (gate, rules, licences, lint standard v1).
 - Shared API: the sealed `Float` trait (f32, f64, libm `sqrt` and `hypot`), `Error` with the input checks,
@@ -8,6 +8,15 @@
   with `check`, `check_slices`, `work_len`, and the dense LDL^T solver `linalg::ldlt_solve`.
 - `element`: `frame_local_stiffness`, `frame_global_stiffness`, `truss_global_stiffness`, with unit tests
   and the replay of every fixture row (f64 and f32).
-- Stub modules and specs for the other 18 functions; fixtures for all 21 functions from an mpmath oracle
-  with an independent second route; fixture and spec checks in the gate.
+- End releases: `released_local_stiffness`, `released_fixed_end`.
+- Transverse loads: `fef_uniform`, `fef_partial_uniform`, `fef_point`, `fef_couple`, `fef_linear`.
+- Axial and thermal loads: `fef_axial_uniform`, `fef_axial_point`, `fef_thermal`.
+- Load direction: `local_load`, `projected_load`.
+- Trusses: `truss_solve`, `bar_forces`; frames: `frame_solve`, `member_end_forces`.
+- Section results: `section_forces`, `section_deflection`.
+- All 21 mechanics functions are implemented and re-exported at the crate root. Specs and Rust tests
+  cover routes O, X and P for f64 and f32; fixtures also have an independent high-precision route S.
+- `docs/validation-report.json` records fixture counts and largest route O errors for each function
+  and type. The gate regenerates and compares it; README and PLAN contain the measured error tables.
+- Release checklist for the owner's first publish; version 0.1.0 remains unpublished with `publish = false`.
 - Pure mechanics: no design check and no content of any standard.

@@ -1,9 +1,7 @@
 # PLAN: ricemath-frame
 
-Status: seeded. The seed holds the shared API (float trait, error type, model types and their checks, the
-LDL^T solver), the element stiffness module, the oracle fixtures of every planned function, the specs, the
-stubs and the gate. The SkyBuild factory writes the other modules row by row (section "Rows"). Nothing is
-published; the crate has `publish = false`.
+Status: all rows of release 0.1 are done. Release 0.1 is ready for the owner’s decision; the
+owner decides and then publishes. Nothing is published; the crate keeps `publish = false`.
 
 Plan row: STRUCT-3 (`ricemathplan/domains/struct-structural-architectural.md`): "2D then 3D
 direct-stiffness frame/truss solver: releases, springs, P-Delta (second order), load combos, member
@@ -134,7 +132,33 @@ are in `tests/common/mod.rs` (`int`, `at`, `at2`, `release`, `truss`, `frame`, `
 
 ## Accuracy table
 
-ACCURACY: the release row fills this table from `docs/validation-report.json`.
+Largest route O fixture errors from `docs/validation-report.json`, in units of
+`eps * scale + tiny` (not percentages). These are measured maxima; each fixture row
+has its own bound multiplier `k`, as described above.
+
+| Function | f64 route O | f32 route O |
+|---|---:|---:|
+| `frame_local_stiffness` | 1.185e0 | 1.167e0 |
+| `frame_global_stiffness` | 1.977e0 | 1.431e0 |
+| `truss_global_stiffness` | 1.449e0 | 5.256e-1 |
+| `released_local_stiffness` | 6.955e-1 | 8.018e-1 |
+| `released_fixed_end` | 0.000e0 | 4.324e-1 |
+| `fef_uniform` | 9.375e-1 | 3.984e-1 |
+| `fef_partial_uniform` | 3.906e-1 | 6.531e-1 |
+| `fef_point` | 8.640e-1 | 8.320e-1 |
+| `fef_couple` | 6.000e-1 | 1.300e0 |
+| `fef_linear` | 1.891e-1 | 3.132e-1 |
+| `fef_axial_uniform` | 0.000e0 | 3.179e-1 |
+| `fef_axial_point` | 0.000e0 | 0.000e0 |
+| `fef_thermal` | 6.827e-1 | 5.958e-1 |
+| `local_load` | 5.556e-1 | 3.333e-1 |
+| `projected_load` | 8.333e-1 | 5.625e-1 |
+| `section_forces` | 0.000e0 | 0.000e0 |
+| `section_deflection` | 9.766e-1 | 7.851e-1 |
+| `truss_solve` | 6.578e3 | 1.634e1 |
+| `bar_forces` | 5.488e3 | 1.280e1 |
+| `frame_solve` | 3.590e1 | 5.691e1 |
+| `member_end_forces` | 4.438e1 | 5.508e1 |
 
 ## Fixture rule for the rows
 
