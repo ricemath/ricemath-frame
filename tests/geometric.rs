@@ -21,11 +21,7 @@ fn replay<T: Float>(data: &str) {
             global(a[0], [a[1], a[2]], [a[3], a[4]])
         };
         if fields[2] != "-" {
-            match result.unwrap_err() {
-                Error::InvalidInput { name, .. } => assert_eq!(name, fields[2]),
-                Error::NoValue { .. } => assert_eq!(fields[2], "NoValue"),
-                other => assert_eq!(other.to_string(), fields[2]),
-            }
+            assert_eq!(error_name(result), fields[2]);
             counts[2] += 1;
             continue;
         }
@@ -95,17 +91,22 @@ fn extreme_lengths_and_overflow() {
         assert!(k[1][1].is_finite() && k[2][2].is_finite());
         assert_eq!(k, global(1e-10_f32, [0.0, 0.0], [l, 0.0]).unwrap());
     }
-    assert!(matches!(local(f32::MAX, 0.01), Err(Error::NoValue { .. })));
-    assert!(matches!(
-        local(1.0_f64, f64::INFINITY),
-        Err(Error::InvalidInput { name: "l", .. })
-    ));
-    assert!(matches!(
-        global(f64::NAN, [f64::NAN, 0.0], [0.0, 0.0]),
-        Err(Error::InvalidInput { name: "n", .. })
-    ));
-    assert!(matches!(
-        global(1.0_f32, [0.0, 0.0], [f32::INFINITY, 0.0]),
-        Err(Error::InvalidInput { name: "end", .. })
-    ));
+    assert_eq!(error_name(local(f32::MAX, 0.01)), "NoValue");
+    assert_eq!(error_name(local(1.0_f64, f64::INFINITY)), "l");
+    assert_eq!(
+        error_name(global(f64::NAN, [f64::NAN, 0.0], [0.0, 0.0])),
+        "n"
+    );
+    assert_eq!(
+        error_name(global(1.0_f32, [0.0, 0.0], [f32::INFINITY, 0.0])),
+        "end"
+    );
+}
+
+fn error_name<T: Float>(result: Result<[[T; 6]; 6], Error>) -> &'static str {
+    match result.unwrap_err() {
+        Error::InvalidInput { name, .. } => name,
+        Error::NoValue { .. } => "NoValue",
+        _ => "unexpected error",
+    }
 }
