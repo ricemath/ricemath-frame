@@ -8,10 +8,15 @@ fn replay<T: Float>(data: &str) {
         let fields: Vec<_> = line.split('\t').collect();
         let args: Vec<_> = fields[1].split(',').collect();
         let entry: usize = args[0].parse().unwrap();
-        let a: Vec<T> = args[1..].iter().map(|s| T::from_f64(s.parse().unwrap())).collect();
+        let a: Vec<T> = args[1..]
+            .iter()
+            .map(|s| T::from_f64(s.parse().unwrap()))
+            .collect();
         let result = match fields[0] {
             "frame_local_geometric_stiffness" => frame_local_geometric_stiffness(a[0], a[1]),
-            "frame_global_geometric_stiffness" => frame_global_geometric_stiffness(a[0], [a[1], a[2]], [a[3], a[4]]),
+            "frame_global_geometric_stiffness" => {
+                frame_global_geometric_stiffness(a[0], [a[1], a[2]], [a[3], a[4]])
+            }
             _ => unreachable!(),
         };
         if fields[2] != "-" {
@@ -25,7 +30,10 @@ fn replay<T: Float>(data: &str) {
         }
         let v: Vec<f64> = fields[3..].iter().map(|s| s.parse().unwrap()).collect();
         let y = result.unwrap()[entry / 6][entry % 6].to_f64();
-        assert!((y - v[0]).abs() <= v[2] * T::EPSILON.to_f64() * v[1], "{line}: {y}");
+        assert!(
+            (y - v[0]).abs() <= v[2] * T::EPSILON.to_f64() * v[1],
+            "{line}: {y}"
+        );
         assert!((v[3] - v[0]).abs() <= 1e-9 * v[1], "{line}");
         counts[usize::from(fields[0].contains("global"))] += 1;
     }
@@ -42,15 +50,27 @@ fn properties<T: Float>() {
     let z = T::ZERO;
     let l = T::from_f64(5.0);
     for global in [false, true] {
-        let matrix = |n| if global {
-            frame_global_geometric_stiffness(n, [T::ONE, T::TWO], [T::from_f64(-2.0), T::from_f64(6.0)])
-        } else { frame_local_geometric_stiffness(n, l) }.unwrap();
+        let matrix = |n| {
+            if global {
+                frame_global_geometric_stiffness(
+                    n,
+                    [T::ONE, T::TWO],
+                    [T::from_f64(-2.0), T::from_f64(6.0)],
+                )
+            } else {
+                frame_local_geometric_stiffness(n, l)
+            }
+            .unwrap()
+        };
         for n in [T::from_f64(-1000.0), T::from_f64(25000.0)] {
             let (k, doubled, zero) = (matrix(n), matrix(T::TWO * n), matrix(z));
             for r in 0..6 {
                 for c in 0..6 {
                     assert_eq!(k[r][c].to_f64().to_bits(), k[c][r].to_f64().to_bits());
-                    assert_eq!(doubled[r][c].to_f64().to_bits(), (T::TWO * k[r][c]).to_f64().to_bits());
+                    assert_eq!(
+                        doubled[r][c].to_f64().to_bits(),
+                        (T::TWO * k[r][c]).to_f64().to_bits()
+                    );
                     assert_eq!(zero[r][c].abs().to_f64().to_bits(), 0);
                 }
                 for c in [0, 1] {

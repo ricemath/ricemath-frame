@@ -1,7 +1,7 @@
 """Generate geometric stiffness data with independent quadrature and numpy routes."""
 
 import argparse
-import datetime
+import datetime as dt
 import itertools
 import pathlib
 import platform
@@ -13,43 +13,44 @@ import scipy
 ROOT = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
 LOCAL = "frame_local_geometric_stiffness"
 GLOBAL = "frame_global_geometric_stiffness"
+Scalar = mp.mpf | np.float32 | np.float64
 
 
-def closed(n, length):
-    """Closed form, also the float mirror with sequential length division."""
+def closed(n: Scalar, length: Scalar) -> list[list[Scalar]]:
+    """Evaluate the closed form, also the sequential-division float mirror."""
     base = n / 30
     q, g, h2 = 36 * (base / length), 3 * base, -(length * base)
     h = -4 * h2
     return [[q, g, -q, g], [g, h, -g, h2], [-q, -g, q, -g], [g, h2, -g, h]]
 
 
-def transform(c, s):
+def transform(c: Scalar, s: Scalar) -> list[list[Scalar]]:
     """Map global coordinates to the four local bending coordinates."""
     return [[-s, c, 0, 0, 0, 0], [0, 0, 1, 0, 0, 0],
             [0, 0, 0, -s, c, 0], [0, 0, 0, 0, 0, 1]]
 
 
-def quadrature(n, length):
-    """Route S: integrate derivatives of cubic Hermite functions at 100 digits."""
-    def derivative(x):
+def quadrature(n: mp.mpf, length: mp.mpf) -> mp.matrix:
+    """Integrate derivatives of cubic Hermite functions at 100 digits."""
+    def derivative(x: mp.mpf) -> list[mp.mpf]:
         return [6 * x * (x - 1) / length, 1 - 4 * x + 3 * x * x,
                 6 * x * (1 - x) / length, 3 * x * x - 2 * x]
 
-    return mp.matrix(4, 4).__class__([
-        [mp.quad(lambda x: n * length * derivative(x)[i] * derivative(x)[j], [0, 1])
+    return mp.matrix([
+        [mp.quad(lambda x, i=i, j=j: n * length * derivative(x)[i] * derivative(x)[j], [0, 1])
          for j in range(4)] for i in range(4)])
 
 
-def numpy_route(n, length):
-    """Route X: multiply derivative polynomials and integrate their coefficients."""
+def numpy_route(n: float, length: float) -> np.ndarray:
+    """Multiply derivative polynomials and integrate their coefficients."""
     polynomials = [[0, -6 / length, 6 / length], [1, -4, 3],
                    [0, 6 / length, -6 / length], [0, -2, 3]]
     return np.array([[n * length * np.sum(
-        np.polynomial.polynomial.polymul(a, b) / np.arange(1, len(np.polynomial.polynomial.polymul(a, b)) + 1)
+        np.polynomial.polynomial.polymul(a, b) / np.arange(1, 6)
     ) for b in polynomials] for a in polynomials])
 
 
-def values(args, dtype):
+def values(args: list[float], dtype: type) -> tuple:
     """Return O, S, X, scale, and the typed mirror for one call."""
     a = [dtype(v) for v in args]
     n = mp.mpf(float(a[0]))
@@ -69,16 +70,18 @@ def values(args, dtype):
         exact_length = mp.sqrt(dx * dx + dy * dy) if global_axes else length
         st = mp.matrix(transform(dx / exact_length, dy / exact_length)) if global_axes else t
         second = st.T * quadrature(n, exact_length) * st
-    scale = abs(t.T) * abs(mp.matrix(closed(n, length))) * abs(t)
-    x = np.array(t.tolist(), dtype=float).T @ numpy_route(float(n), float(length)) @ np.array(t.tolist(), dtype=float)
+    scale = t.T.apply(abs) * mp.matrix(closed(n, length)).apply(abs) * t.apply(abs)
+    xt = np.array(t.tolist(), dtype=float)
+    x = xt.T @ numpy_route(float(n), float(length)) @ xt
     mirror = ft.T @ np.array(closed(a[0], fl), dtype=dtype) @ ft
     return oracle, second, x, scale, mirror
 
 
-def generate(dtype, date):
+def generate(dtype: type, date: dt.date) -> None:
     """Write one precision, with upper triangles and four invalid-input rows."""
     lines = [f"# generator: tools/oracle/gen_geometric.py v1; date: {date}",
-             f"# Python {platform.python_version()}; mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}",
+             f"# Python {platform.python_version()}; mpmath {mp.__version__}; "
+             f"numpy {np.__version__}; scipy {scipy.__version__}",
              "# O: 60 digits; S: 100-digit quad(n N'^T N'); X: numpy polynomial integration",
              "# scale=sum(abs(terms)); k=least power of two >=4*mirror error/(eps*scale), >=16",
              "# function\targs\terror\to\tscale\tk\tx"]
@@ -95,7 +98,8 @@ def generate(dtype, date):
             while k < 4 * error:
                 k *= 2
             encoded = ",".join([str(i * 6 + j), *(repr(float(dtype(v))) for v in args)])
-            lines.append(f"{function}\t{encoded}\t-\t{mp.nstr(o, 62)}\t{mp.nstr(bound, 62)}\t{k}\t{x[i, j]!r}")
+            lines.append(f"{function}\t{encoded}\t-\t{mp.nstr(o, 62)}\t"
+                         f"{mp.nstr(bound, 62)}\t{k}\t{float(x[i, j])!r}")
     for function, args, error in [(LOCAL, "0,nan,1", "n"), (LOCAL, "0,1,0", "l"),
                                   (GLOBAL, "0,1,nan,0,1,0", "start"),
                                   (GLOBAL, "0,1,0,0,0,0", "end")]:
@@ -107,7 +111,7 @@ def generate(dtype, date):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--date", required=True, type=datetime.date.fromisoformat)
+    parser.add_argument("--date", required=True, type=dt.date.fromisoformat)
     options = parser.parse_args()
     mp.mp.dps = 60
     for precision in (np.float64, np.float32):
