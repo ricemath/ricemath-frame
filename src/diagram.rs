@@ -172,6 +172,11 @@ pub fn section_deflection<T: Float>(
 /// Input rules, in order: `q`, `p` finite; `a` finite and not negative; `l` finite, positive
 /// and not less than `a`; `x` finite with `0 <= x <= l`.
 ///
+/// # Usage
+///
+/// Use local member end forces and a transverse point load to evaluate a station.
+/// At the load station, the returned shear is the value on the start side.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] names the first invalid argument (`q`, `p`, `a`, `l`, `x`).
@@ -187,6 +192,10 @@ pub fn section_deflection<T: Float>(
 /// assert_eq!(v.to_bits(), 7.0_f64.to_bits());
 /// assert_eq!(m.to_bits(), 8.0_f64.to_bits());
 /// ```
+///
+/// # See also
+///
+/// - [`section_forces_linear`]: related member calculations.
 pub fn section_forces_point<T: Float>(q: [T; 6], p: T, a: T, l: T, x: T) -> Result<[T; 3], Error> {
     check_finite("q", &q)?;
     check_finite("p", &[p])?;
@@ -216,6 +225,11 @@ pub fn section_forces_point<T: Float>(q: [T; 6], p: T, a: T, l: T, x: T) -> Resu
 /// Input rules, in order: `q`, `w1`, `w2` finite; `a` finite and not negative; `b` finite and
 /// greater than `a`; `l` finite, positive and not less than `b`; `x` finite with `0 <= x <= l`.
 ///
+/// # Usage
+///
+/// Use local member end forces and a load varying from `w1` at `a` to `w2` at `b`.
+/// Evaluate any station from the start to the end of the member.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] names the first invalid argument (`q`, `w1`, `w2`, `a`, `b`, `l`,
@@ -231,6 +245,10 @@ pub fn section_forces_point<T: Float>(q: [T; 6], p: T, a: T, l: T, x: T) -> Resu
 /// assert_eq!(v.to_bits(), 8.0_f64.to_bits());
 /// assert_eq!(m.to_bits(), 9.0_f64.to_bits());
 /// ```
+///
+/// # See also
+///
+/// - [`section_forces_point`]: related member calculations.
 pub fn section_forces_linear<T: Float>(
     q: [T; 6],
     w1: T,
