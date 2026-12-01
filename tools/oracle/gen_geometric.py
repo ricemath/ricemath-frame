@@ -74,8 +74,8 @@ def values(args: list[float], dtype: type) -> tuple:
 
 def generate(dtype: type, date: dt.date) -> None:
     """Write one precision, with upper triangles and four invalid-input rows."""
-    lines = [f"# generator: tools/oracle/gen_geometric.py v1; date: {date}",
-             (f"# Python {platform.python_version()}; mpmath {mp.__version__}; "
+    lines = [(f"# generator: tools/oracle/gen_geometric.py v1; date: {date}; "
+              f"Python {platform.python_version()}; mpmath {mp.__version__}; "
               f"numpy {np.__version__}; scipy {scipy.__version__}"),
              ("# function args error o scale k x; O=60 digits, S=100-digit quad, X=numpy; "
               "scale=sum(abs(terms)); k=least power of two >=4*mirror error/(eps*scale), >=16")]
