@@ -61,12 +61,18 @@ use crate::linalg::ldlt_solve;
 use crate::model::{Bar, Truss, check_slices};
 
 fn fixed<T: Float>(t: &Truss<'_, T>, d: usize) -> bool {
-    t.supports.iter().any(|s| s.node == d / 2 && s.fix.get(d % 2).copied().unwrap_or(false))
+    t.supports
+        .iter()
+        .any(|s| s.node == d / 2 && s.fix.get(d % 2).copied().unwrap_or(false))
 }
 
 fn spring<T: Float>(t: &Truss<'_, T>, d: usize) -> T {
-    t.supports.iter().filter(|s| s.node == d / 2)
-        .fold(T::ZERO, |sum, s| sum + s.spring.get(d % 2).copied().unwrap_or(T::ZERO))
+    t.supports
+        .iter()
+        .filter(|s| s.node == d / 2)
+        .fold(T::ZERO, |sum, s| {
+            sum + s.spring.get(d % 2).copied().unwrap_or(T::ZERO)
+        })
 }
 
 fn free<T: Float>(t: &Truss<'_, T>, d: usize) -> Option<usize> {
@@ -78,20 +84,25 @@ fn get<T: Float>(a: &[T], i: usize) -> T {
 }
 
 fn add<T: Float>(a: &mut [T], i: usize, v: T) {
-    if let Some(x) = a.get_mut(i) { *x = *x + v; }
+    if let Some(x) = a.get_mut(i) {
+        *x = *x + v;
+    }
 }
 
 fn ends<T: Float>(t: &Truss<'_, T>, b: &Bar<T>) -> ([T; 2], [T; 2]) {
-    (t.nodes.get(b.start).copied().unwrap_or([T::ZERO; 2]),
-     t.nodes.get(b.end).copied().unwrap_or([T::ZERO; 2]))
+    (
+        t.nodes.get(b.start).copied().unwrap_or([T::ZERO; 2]),
+        t.nodes.get(b.end).copied().unwrap_or([T::ZERO; 2]),
+    )
 }
 
 fn axial<T: Float>(t: &Truss<'_, T>, b: &Bar<T>, u: &[T]) -> Result<[T; 3], Error> {
     let (start, end) = ends(t, b);
     let (c, s, l) = direction(start, end)?;
     let p = b.e * (b.area / l);
-    let force = p * (c * (get(u, 2 * b.end) - get(u, 2 * b.start))
-        + s * (get(u, 2 * b.end + 1) - get(u, 2 * b.start + 1)));
+    let force = p
+        * (c * (get(u, 2 * b.end) - get(u, 2 * b.start))
+            + s * (get(u, 2 * b.end + 1) - get(u, 2 * b.start + 1)));
     values([c, s, force])
 }
 
@@ -120,7 +131,10 @@ fn axial<T: Float>(t: &Truss<'_, T>, b: &Bar<T>, u: &[T]) -> Result<[T; 3], Erro
 /// assert!((u[0] - 3.0).abs() < 1e-15 && (r[1] + 8.0).abs() < 1e-15);
 /// ```
 pub fn truss_solve<T: Float>(
-    truss: &Truss<'_, T>, work: &mut [T], disp: &mut [T], react: &mut [T],
+    truss: &Truss<'_, T>,
+    work: &mut [T],
+    disp: &mut [T],
+    react: &mut [T],
 ) -> Result<(), Error> {
     truss.check()?;
     let n = truss.dofs();
@@ -137,18 +151,24 @@ pub fn truss_solve<T: Float>(
         for (&d, row) in dofs.iter().zip(kg) {
             if let Some(i) = free(truss, d) {
                 for (&e, value) in dofs.iter().zip(row) {
-                    if let Some(j) = free(truss, e) { add(k, i * nf + j, value); }
+                    if let Some(j) = free(truss, e) {
+                        add(k, i * nf + j, value);
+                    }
                 }
             }
         }
     }
     for load in truss.loads {
         for (j, &force) in load.force.iter().take(2).enumerate() {
-            if let Some(i) = free(truss, 2 * load.node + j) { add(rhs, i, force); }
+            if let Some(i) = free(truss, 2 * load.node + j) {
+                add(rhs, i, force);
+            }
         }
     }
     for d in 0..n {
-        if let Some(i) = free(truss, d) { add(k, i * nf + i, spring(truss, d)); }
+        if let Some(i) = free(truss, d) {
+            add(k, i * nf + i, spring(truss, d));
+        }
     }
     ldlt_solve(k, rhs).map_err(|e| match e {
         Error::Unstable { dof } => Error::Unstable {
@@ -164,18 +184,26 @@ pub fn truss_solve<T: Float>(
     for b in truss.bars {
         let [c, s, force] = axial(truss, b, disp)?;
         for (d, value) in [2 * b.start, 2 * b.start + 1, 2 * b.end, 2 * b.end + 1]
-            .into_iter().zip([-(c * force), -(s * force), c * force, s * force]) {
-            if fixed(truss, d) { add(react, d, value); }
+            .into_iter()
+            .zip([-(c * force), -(s * force), c * force, s * force])
+        {
+            if fixed(truss, d) {
+                add(react, d, value);
+            }
         }
     }
     for load in truss.loads {
         for (j, &force) in load.force.iter().take(2).enumerate() {
             let d = 2 * load.node + j;
-            if fixed(truss, d) { add(react, d, -force); }
+            if fixed(truss, d) {
+                add(react, d, -force);
+            }
         }
     }
     for (d, r) in react.iter_mut().enumerate() {
-        if !fixed(truss, d) { *r = -(spring(truss, d) * get(disp, d)); }
+        if !fixed(truss, d) {
+            *r = -(spring(truss, d) * get(disp, d));
+        }
         values([*r])?;
     }
     Ok(())
@@ -204,8 +232,14 @@ pub fn truss_solve<T: Float>(
 /// ```
 pub fn bar_forces<T: Float>(truss: &Truss<'_, T>, disp: &[T], out: &mut [T]) -> Result<(), Error> {
     truss.check()?;
-    if disp.len() != truss.dofs() { return Err(invalid("disp", "must hold one value per degree of freedom")); }
-    if out.len() != truss.bars.len() { return Err(invalid("out", "must hold one value per bar")); }
-    for (b, value) in truss.bars.iter().zip(out) { *value = axial(truss, b, disp)?[2]; }
+    if disp.len() != truss.dofs() {
+        return Err(invalid("disp", "must hold one value per degree of freedom"));
+    }
+    if out.len() != truss.bars.len() {
+        return Err(invalid("out", "must hold one value per bar"));
+    }
+    for (b, value) in truss.bars.iter().zip(out) {
+        *value = axial(truss, b, disp)?[2];
+    }
     Ok(())
 }
