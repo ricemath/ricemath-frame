@@ -26,31 +26,23 @@ fn forces<T: Float>(a: &[T]) -> Result<T, Error> {
 
 #[test]
 fn truss_solve_replays_f64() {
-    assert_eq!(
-        common::replay::<f64, _>("truss_solve", solve).counts(),
-        (114, 6, 108)
-    );
+    let r = common::replay::<f64, _>("truss_solve", solve);
+    assert_eq!(r.counts(), (114, 6, 108));
 }
 #[test]
 fn truss_solve_replays_f32() {
-    assert_eq!(
-        common::replay::<f32, _>("truss_solve", solve).counts(),
-        (98, 6, 92)
-    );
+    let r = common::replay::<f32, _>("truss_solve", solve);
+    assert_eq!(r.counts(), (98, 6, 92));
 }
 #[test]
 fn bar_forces_replays_f64() {
-    assert_eq!(
-        common::replay::<f64, _>("bar_forces", forces).counts(),
-        (38, 6, 32)
-    );
+    let r = common::replay::<f64, _>("bar_forces", forces);
+    assert_eq!(r.counts(), (38, 6, 32));
 }
 #[test]
 fn bar_forces_replays_f32() {
-    assert_eq!(
-        common::replay::<f32, _>("bar_forces", forces).counts(),
-        (33, 6, 27)
-    );
+    let r = common::replay::<f32, _>("bar_forces", forces);
+    assert_eq!(r.counts(), (33, 6, 27));
 }
 
 const TRIANGLE: [[f64; 2]; 3] = [[0.0, 0.0], [4.0, 0.0], [2.0, 3.0]];
@@ -60,6 +52,12 @@ fn bar(start: usize, end: usize) -> Bar<f64> {
         end,
         e: 2e8,
         area: 1e-3,
+    }
+}
+fn load(node: usize, x: f64, y: f64) -> NodalLoad<f64> {
+    NodalLoad {
+        node,
+        force: [x, y, 0.0],
     }
 }
 fn support(node: usize, x: bool) -> Support<f64> {
@@ -108,10 +106,7 @@ fn equilibrium(t: &Truss<'_, f64>) {
 fn triangle_equilibrium_and_method_of_joints() {
     let bars = [bar(0, 1), bar(0, 2), bar(1, 2)];
     let supports = [support(0, true), support(1, false)];
-    let loads = [NodalLoad {
-        node: 2,
-        force: [0.0, -12.0, 0.0],
-    }];
+    let loads = [load(2, 0.0, -12.0)];
     let t = Truss {
         nodes: &TRIANGLE,
         bars: &bars,
@@ -139,17 +134,9 @@ fn triangle_equilibrium_and_method_of_joints() {
 
 #[test]
 fn pratt_equilibrium() {
-    let nodes = [
-        [0.0, 0.0],
-        [2.0, 0.0],
-        [4.0, 0.0],
-        [6.0, 0.0],
-        [8.0, 0.0],
-        [2.0, 3.0],
-        [4.0, 3.0],
-        [6.0, 3.0],
-    ];
-    let bars: Vec<_> = [
+    let mut nodes: Vec<_> = [0.0, 2.0, 4.0, 6.0, 8.0].map(|x| [x, 0.0]).into();
+    nodes.extend([2.0, 4.0, 6.0].map(|x| [x, 3.0]));
+    let chords = [
         (0, 1),
         (1, 2),
         (2, 3),
@@ -158,30 +145,15 @@ fn pratt_equilibrium() {
         (5, 6),
         (6, 7),
         (7, 4),
-        (1, 5),
-        (2, 6),
-        (3, 7),
-        (5, 2),
-        (2, 7),
-    ]
-    .into_iter()
-    .map(|(a, b)| bar(a, b))
-    .collect();
-    let supports = [support(0, true), support(4, false)];
-    let loads = [
-        NodalLoad {
-            node: 5,
-            force: [3.0, -7.0, 0.0],
-        },
-        NodalLoad {
-            node: 6,
-            force: [0.0, -11.0, 0.0],
-        },
-        NodalLoad {
-            node: 7,
-            force: [-2.0, -5.0, 0.0],
-        },
     ];
+    let webs = [(1, 5), (2, 6), (3, 7), (5, 2), (2, 7)];
+    let bars: Vec<_> = chords
+        .into_iter()
+        .chain(webs)
+        .map(|(a, b)| bar(a, b))
+        .collect();
+    let supports = [support(0, true), support(4, false)];
+    let loads = [load(5, 3.0, -7.0), load(6, 0.0, -11.0), load(7, -2.0, -5.0)];
     equilibrium(&Truss {
         nodes: &nodes,
         bars: &bars,
