@@ -5,35 +5,58 @@ use ricemath_frame::diagram::{section_deflection, section_forces};
 use ricemath_frame::{Error, Float};
 
 fn forces<T: Float>(a: &[T]) -> Result<T, Error> {
-    section_forces([a[1], a[2], a[3], a[4], a[5], a[6]], a[7], a[8], a[9], a[10])
-        .map(|v| common::at(v, a[0]))
+    section_forces(
+        [a[1], a[2], a[3], a[4], a[5], a[6]],
+        a[7],
+        a[8],
+        a[9],
+        a[10],
+    )
+    .map(|v| common::at(v, a[0]))
 }
 
 fn deflection<T: Float>(a: &[T]) -> Result<T, Error> {
     section_deflection(
-        [a[1], a[2], a[3], a[4], a[5], a[6]], a[7], a[8], a[9], a[10], a[11],
+        [a[1], a[2], a[3], a[4], a[5], a[6]],
+        a[7],
+        a[8],
+        a[9],
+        a[10],
+        a[11],
     )
     .map(|v| common::at(v, a[0]))
 }
 
 #[test]
 fn section_forces_replays_f64() {
-    assert_eq!(common::replay::<f64, _>("section_forces", forces).counts(), (63, 3, 60));
+    assert_eq!(
+        common::replay::<f64, _>("section_forces", forces).counts(),
+        (63, 3, 60)
+    );
 }
 
 #[test]
 fn section_forces_replays_f32() {
-    assert_eq!(common::replay::<f32, _>("section_forces", forces).counts(), (63, 3, 60));
+    assert_eq!(
+        common::replay::<f32, _>("section_forces", forces).counts(),
+        (63, 3, 60)
+    );
 }
 
 #[test]
 fn section_deflection_replays_f64() {
-    assert_eq!(common::replay::<f64, _>("section_deflection", deflection).counts(), (38, 2, 36));
+    assert_eq!(
+        common::replay::<f64, _>("section_deflection", deflection).counts(),
+        (38, 2, 36)
+    );
 }
 
 #[test]
 fn section_deflection_replays_f32() {
-    assert_eq!(common::replay::<f32, _>("section_deflection", deflection).counts(), (38, 2, 36));
+    assert_eq!(
+        common::replay::<f32, _>("section_deflection", deflection).counts(),
+        (38, 2, 36)
+    );
 }
 
 #[test]
@@ -68,7 +91,10 @@ fn moment_derivative_is_midpoint_shear() {
 
 fn within_ulps(got: f64, expected: f64, bound: u64) {
     assert_eq!(got.is_sign_negative(), expected.is_sign_negative());
-    assert!(got.to_bits().abs_diff(expected.to_bits()) <= bound, "{got} != {expected}");
+    assert!(
+        got.to_bits().abs_diff(expected.to_bits()) <= bound,
+        "{got} != {expected}"
+    );
 }
 
 #[test]
@@ -82,7 +108,7 @@ fn simply_supported_midpoint_moment() {
 #[test]
 fn deflection_endpoints_and_fixed_beam_midpoint() {
     let d = [0.7_f64, -1.3, 0.2, -0.9, 2.1, -0.4];
-    let (e, i, w, l) = (17.0_f64, 0.3, -2.7, 5.3);
+    let (e, i, w, l) = (17.0_f64, 0.3, -2.7, 5.3_f64);
     for (x, expected) in [(0.0, [d[0], d[1]]), (l, [d[3], d[4]])] {
         let result = section_deflection(d, e, i, w, l, x).unwrap();
         for (got, end) in result.into_iter().zip(expected) {
@@ -109,10 +135,14 @@ fn input_errors_follow_signature_order() {
     }
     let mut bad = q;
     bad[5] = f64::NAN;
-    assert!(matches!(section_forces(bad, f64::NAN, 0.0, 0.0, -1.0),
-        Err(Error::InvalidInput { name: "q", .. })));
-    assert!(matches!(section_deflection(bad, 0.0, 0.0, f64::NAN, 0.0, -1.0),
-        Err(Error::InvalidInput { name: "d", .. })));
+    assert!(matches!(
+        section_forces(bad, f64::NAN, 0.0, 0.0, -1.0),
+        Err(Error::InvalidInput { name: "q", .. })
+    ));
+    assert!(matches!(
+        section_deflection(bad, 0.0, 0.0, f64::NAN, 0.0, -1.0),
+        Err(Error::InvalidInput { name: "d", .. })
+    ));
     for (e, i, w, l, x, name) in [
         (0.0, 0.0, f64::NAN, 0.0, -1.0, "e"),
         (1.0, 0.0, f64::NAN, 0.0, -1.0, "i"),
@@ -128,8 +158,12 @@ fn input_errors_follow_signature_order() {
 
 #[test]
 fn nonfinite_results_are_no_value() {
-    assert!(matches!(section_forces([0.0_f32; 6], f32::MAX, 0.0, 4.0, 2.0),
-        Err(Error::NoValue { .. })));
-    assert!(matches!(section_deflection([0.0_f64; 6], f64::MIN_POSITIVE, 0.1, f64::MAX, 4.0, 2.0),
-        Err(Error::NoValue { .. })));
+    assert!(matches!(
+        section_forces([0.0_f32; 6], f32::MAX, 0.0, 4.0, 2.0),
+        Err(Error::NoValue { .. })
+    ));
+    assert!(matches!(
+        section_deflection([0.0_f64; 6], f64::MIN_POSITIVE, 0.1, f64::MAX, 4.0, 2.0),
+        Err(Error::NoValue { .. })
+    ));
 }
