@@ -123,7 +123,7 @@ fn check_section<T: Float>(e: T, a: T, i: T) -> Result<(), Error> {
 ///
 /// # See also
 ///
-/// - [`frame_global_stiffness`](crate::frame_global_stiffness): same element, global axes.
+/// - [`frame_global_stiffness`]: same element, global axes.
 /// - [`released_local_stiffness`](crate::released_local_stiffness): with end hinges.
 pub fn frame_local_stiffness<T: Float>(e: T, a: T, i: T, l: T) -> Result<[[T; 6]; 6], Error> {
     check_section(e, a, i)?;
@@ -175,8 +175,8 @@ pub fn frame_local_stiffness<T: Float>(e: T, a: T, i: T, l: T) -> Result<[[T; 6]
 ///
 /// # See also
 ///
-/// - [`frame_local_stiffness`](crate::frame_local_stiffness): local axes, from a length.
-/// - [`truss_global_stiffness`](crate::truss_global_stiffness): pinned bar, no bending.
+/// - [`frame_local_stiffness`]: local axes, from a length.
+/// - [`truss_global_stiffness`]: pinned bar, no bending.
 pub fn frame_global_stiffness<T: Float>(
     e: T,
     a: T,
@@ -238,7 +238,7 @@ pub fn frame_global_stiffness<T: Float>(
 ///
 /// # See also
 ///
-/// - [`frame_global_stiffness`](crate::frame_global_stiffness): adds bending.
+/// - [`frame_global_stiffness`]: adds bending.
 /// - [`truss_solve`](crate::truss_solve): solves a whole truss.
 pub fn truss_global_stiffness<T: Float>(
     e: T,

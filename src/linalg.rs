@@ -57,7 +57,7 @@ fn set<T: Float>(a: &mut [T], i: usize, v: T) {
 ///
 /// - [`frame_solve`](crate::frame_solve): assembles and solves a frame.
 /// - [`truss_solve`](crate::truss_solve): assembles and solves a truss.
-/// - [`PIVOT_ULPS`](crate::linalg::PIVOT_ULPS): the pivot limit.
+/// - [`PIVOT_ULPS`]: the pivot limit.
 pub fn ldlt_solve<T: Float>(a: &mut [T], b: &mut [T]) -> Result<(), Error> {
     let n = b.len();
     if a.len() < n * n {

@@ -240,7 +240,7 @@ impl<T: Float> Truss<'_, T> {
     ///
     /// # See also
     ///
-    /// - [`work_len`](crate::work_len): length of `work` for this count.
+    /// - [`work_len`]: length of `work` for this count.
     /// - [`Frame::dofs`](crate::Frame::dofs): three per node.
     #[must_use]
     pub fn dofs(&self) -> usize {
@@ -312,7 +312,7 @@ impl<T: Float> Frame<'_, T> {
     ///
     /// # See also
     ///
-    /// - [`work_len`](crate::work_len): length of `work` for this count.
+    /// - [`work_len`]: length of `work` for this count.
     /// - [`Truss::dofs`](crate::Truss::dofs): two per node.
     #[must_use]
     pub fn dofs(&self) -> usize {
@@ -397,7 +397,7 @@ impl<T: Float> Frame<'_, T> {
 ///
 /// # See also
 ///
-/// - [`work_len`](crate::work_len): the needed length of `work`.
+/// - [`work_len`]: the needed length of `work`.
 /// - [`Frame::dofs`](crate::Frame::dofs): gives `n` for a frame.
 /// - [`Truss::dofs`](crate::Truss::dofs): gives `n` for a truss.
 pub fn check_slices<T>(n: usize, work: &[T], disp: &[T], react: &[T]) -> Result<(), Error> {

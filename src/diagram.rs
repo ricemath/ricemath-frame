@@ -83,7 +83,7 @@ use crate::float::Float;
 ///
 /// # See also
 ///
-/// - [`section_deflection`](crate::section_deflection): displacements at the station.
+/// - [`section_deflection`]: displacements at the station.
 /// - [`member_end_forces`](crate::member_end_forces): gives `q`.
 pub fn section_forces<T: Float>(q: [T; 6], w: T, n: T, l: T, x: T) -> Result<[T; 3], Error> {
     check_finite("q", &q)?;
@@ -133,7 +133,7 @@ pub fn section_forces<T: Float>(q: [T; 6], w: T, n: T, l: T, x: T) -> Result<[T;
 ///
 /// # See also
 ///
-/// - [`section_forces`](crate::section_forces): forces at the station.
+/// - [`section_forces`]: forces at the station.
 /// - [`frame_solve`](crate::frame_solve): global nodal displacements, to rotate into `d`.
 pub fn section_deflection<T: Float>(
     d: [T; 6],
