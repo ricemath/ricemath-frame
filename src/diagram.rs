@@ -201,11 +201,11 @@ pub fn section_forces_point<T: Float>(q: [T; 6], p: T, a: T, l: T, x: T) -> Resu
 ///
 /// ```
 /// use ricemath_frame::diagram::section_forces_linear;
-/// let q = [0.0_f64; 6];
+/// let q = [2.0_f64, 4.0, 3.0, 0.0, 0.0, 0.0];
 /// let [n, v, m] = section_forces_linear(q, 2.0, 2.0, 0.0, 2.0, 4.0, 2.0).unwrap();
-/// assert_eq!(n.to_bits(), 0.0_f64.to_bits());
-/// assert_eq!(v.to_bits(), 4.0_f64.to_bits());
-/// assert_eq!(m.to_bits(), 4.0_f64.to_bits());
+/// assert_eq!(n.to_bits(), (-2.0_f64).to_bits());
+/// assert_eq!(v.to_bits(), 8.0_f64.to_bits());
+/// assert_eq!(m.to_bits(), 9.0_f64.to_bits());
 /// ```
 pub fn section_forces_linear<T: Float>(
     q: [T; 6],
