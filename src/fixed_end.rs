@@ -1,8 +1,7 @@
 //! Fixed-end forces of transverse member loads: uniform, partial uniform, point load, couple.
 //!
-//! Status: planned. Row `FIXED-END-FORCES` writes this module and its test file
-//! `tests/fixed_end.rs`, and sets `status: implemented` in `spec/fixed_end.yaml`. Nothing
-//! else is in this file yet.
+//! Status: implemented. Row `FIXED-END-FORCES`; tests in `tests/fixed_end.rs`
+//! and spec in `spec/fixed_end.yaml`.
 //!
 //! The result `[N1, V1, M1, N2, V2, M2]` is in local axes: the forces and moments that the
 //! two fixed ends apply to the member (the `fef` of `crate::model::MemberLoad`). A load is
@@ -51,3 +50,153 @@
 //!
 //! The factored forms keep their digits when the load is near an end: the expanded form
 //! `1 - 3 xi^2 + 2 xi^3` loses them, and fixture rows reject it (`PLAN.md`, hard cases).
+
+use crate::error::{Error, check_finite, check_positive, invalid, values};
+use crate::float::Float;
+
+/// The four factored Hermite shape functions at `xi = x/l`, `eta = (l-x)/l`.
+fn shape<T: Float>(xi: T, eta: T, l: T) -> [T; 4] {
+    [
+        eta * eta * (T::ONE + T::TWO * xi),
+        l * (xi * (eta * eta)),
+        xi * xi * (T::from_f64(3.0) - T::TWO * xi),
+        -(l * (xi * xi * eta)),
+    ]
+}
+
+/// Integrates `w N` over `[a, b]`, in the stated three-point Gauss-Legendre order.
+fn gauss<T: Float>(w: T, a: T, b: T, l: T) -> [T; 4] {
+    let half = (b - a) / T::TWO;
+    let mid = a + half;
+    let r = T::from_f64(0.6).sqrt() * half;
+    let outer = T::from_f64(5.0) / T::from_f64(9.0);
+    let inner = T::from_f64(8.0) / T::from_f64(9.0);
+    let mut acc = [T::ZERO; 4];
+    for (x, weight) in [(mid - r, outer), (mid, inner), (mid + r, outer)] {
+        for (sum, n) in acc.iter_mut().zip(shape(x / l, (l - x) / l, l)) {
+            *sum = *sum + weight * (w * n);
+        }
+    }
+    acc.map(|sum| half * sum)
+}
+
+/// Checks the start distance after the load and length checks.
+fn check_position<T: Float>(a: T, l: T) -> Result<(), Error> {
+    if a.is_finite() && a >= T::ZERO && a <= l {
+        Ok(())
+    } else {
+        Err(invalid("a", "must be finite and between 0 and l"))
+    }
+}
+
+/// Fixed-end forces for a uniform transverse load over the whole member.
+///
+/// Returns `[0, -wl/2, -wl²/12, 0, -wl/2, wl²/12]`.
+/// Input rules, in order: `w` finite; `l` finite and greater than zero.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names `w` or `l`; [`Error::NoValue`] if a result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_frame::fixed_end::fef_uniform;
+/// let v = fef_uniform(3.0_f64, 2.0).unwrap();
+/// assert_eq!(v[1].to_bits(), (-3.0_f64).to_bits());
+/// assert_eq!(v[2].to_bits(), (-1.0_f64).to_bits());
+/// ```
+pub fn fef_uniform<T: Float>(w: T, l: T) -> Result<[T; 6], Error> {
+    check_finite("w", &[w])?;
+    check_positive("l", l)?;
+    let wl = w * l;
+    let v = -wl / T::TWO;
+    let m = wl * l / T::from_f64(12.0);
+    values([T::ZERO, v, -m, T::ZERO, v, m])
+}
+
+/// Fixed-end forces for a uniform transverse load on `[a, b]`.
+///
+/// Returns minus the integrals of `w [N1, N2, N3, N4]`, with zero axial entries.
+/// Three-point Gauss-Legendre quadrature integrates these cubics exactly in real arithmetic.
+/// Input rules, in order: `w` finite; `l` finite and positive; `a` finite in `[0, l]`;
+/// `b` finite with `a < b <= l`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names `w`, `l`, `a` or `b`; [`Error::NoValue`] if a result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_frame::fixed_end::fef_partial_uniform;
+/// let v = fef_partial_uniform(3.0_f64, 0.0, 2.0, 2.0).unwrap();
+/// assert!((v[1] + 3.0).abs() < 1e-14);
+/// ```
+pub fn fef_partial_uniform<T: Float>(w: T, a: T, b: T, l: T) -> Result<[T; 6], Error> {
+    check_finite("w", &[w])?;
+    check_positive("l", l)?;
+    check_position(a, l)?;
+    if !b.is_finite() || b <= a || b > l {
+        return Err(invalid("b", "must be finite with a < b <= l"));
+    }
+    let [v1, m1, v2, m2] = gauss(w, a, b, l);
+    values([T::ZERO, -v1, -m1, T::ZERO, -v2, -m2])
+}
+
+/// Fixed-end forces for a transverse point load `p` at distance `a`.
+///
+/// Returns `[0, -p N1, -p N2, 0, -p N3, -p N4]` using the factored Hermite functions.
+/// Input rules, in order: `p` finite; `l` finite and positive; `a` finite in `[0, l]`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names `p`, `l` or `a`; [`Error::NoValue`] if a result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_frame::fixed_end::fef_point;
+/// let v = fef_point(4.0_f64, 1.0, 2.0).unwrap();
+/// assert_eq!(v[1].to_bits(), (-2.0_f64).to_bits());
+/// assert_eq!(v[2].to_bits(), (-1.0_f64).to_bits());
+/// ```
+pub fn fef_point<T: Float>(p: T, a: T, l: T) -> Result<[T; 6], Error> {
+    check_finite("p", &[p])?;
+    check_positive("l", l)?;
+    check_position(a, l)?;
+    let [n1, n2, n3, n4] = shape(a / l, (l - a) / l, l);
+    values([T::ZERO, -(p * n1), -(p * n2), T::ZERO, -(p * n3), -(p * n4)])
+}
+
+/// Fixed-end forces for a counterclockwise couple `m` at distance `a`.
+///
+/// Returns `[0, -m d1, -m d2, 0, -m d3, -m d4]`, where, for `xi = a/l`,
+/// `eta = (l-a)/l`, the shape derivatives are `[-6 xi eta/l, eta (1-3 xi),
+/// 6 xi eta/l, xi (3 xi-2)]`.
+/// Input rules, in order: `m` finite; `l` finite and positive; `a` finite in `[0, l]`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names `m`, `l` or `a`; [`Error::NoValue`] if a result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_frame::fixed_end::fef_couple;
+/// let v = fef_couple(4.0_f64, 1.0, 2.0).unwrap();
+/// assert_eq!(v[1].to_bits(), 3.0_f64.to_bits());
+/// assert_eq!(v[2].to_bits(), 1.0_f64.to_bits());
+/// ```
+pub fn fef_couple<T: Float>(m: T, a: T, l: T) -> Result<[T; 6], Error> {
+    check_finite("m", &[m])?;
+    check_positive("l", l)?;
+    check_position(a, l)?;
+    let xi = a / l;
+    let eta = (l - a) / l;
+    let d1 = -(T::from_f64(6.0) * (xi * eta)) / l;
+    let d2 = eta * (T::ONE - T::from_f64(3.0) * xi);
+    let d3 = T::from_f64(6.0) * (xi * eta) / l;
+    let d4 = xi * (T::from_f64(3.0) * xi - T::TWO);
+    values([T::ZERO, -(m * d1), -(m * d2), T::ZERO, -(m * d3), -(m * d4)])
+}
