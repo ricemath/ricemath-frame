@@ -184,7 +184,7 @@ fn axial_point_at_the_start_is_exact() {
 /// Route P: axial entries of a transverse load, and transverse entries of an axial load, are 0.
 #[test]
 fn unused_components_are_zero() {
-    let transverse = [
+    let transverse: [[f64; 6]; 3] = [
         fef_linear(3.0, -1.5, 0.25, 1.25, 2.0).unwrap(),
         fef_linear(0.0, 4.0, 0.0, 1.0, 1.0).unwrap(),
         fef_linear(-2.0, -2.0, 1.0, 3.0, 4.0).unwrap(),
@@ -193,7 +193,7 @@ fn unused_components_are_zero() {
         assert_eq!(f[0].to_bits(), 0);
         assert_eq!(f[3].to_bits(), 0);
     }
-    let axial = [
+    let axial: [[f64; 6]; 5] = [
         fef_axial_uniform(-2.5, 10.0).unwrap(),
         fef_axial_uniform(5.0, 4.0).unwrap(),
         fef_axial_point(12.0, 2.5, 6.0).unwrap(),
