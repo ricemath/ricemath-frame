@@ -54,25 +54,21 @@ def values(args: list[float], dtype: type) -> tuple:
     """Return O, S, X, scale, and the typed mirror for one call."""
     a = [dtype(v) for v in args]
     n = mp.mpf(float(a[0]))
-    global_axes = len(a) > 2
-    if global_axes:
-        dx, dy = mp.mpf(float(a[3])) - float(a[1]), mp.mpf(float(a[4])) - float(a[2])
-        length = mp.sqrt(dx * dx + dy * dy)
-        t = mp.matrix(transform(dx / length, dy / length))
-        fl = np.hypot(a[3] - a[1], a[4] - a[2])
-        ft = np.array(transform((a[3] - a[1]) / fl, (a[4] - a[2]) / fl), dtype=dtype)
-    else:
-        length, fl = mp.mpf(float(a[1])), a[1]
-        t = mp.matrix(transform(mp.mpf(1), mp.mpf(0)))
-        ft = np.array(transform(dtype(1), dtype(0)), dtype=dtype)
+    dx, dy = mp.mpf(float(a[3])) - float(a[1]), mp.mpf(float(a[4])) - float(a[2])
+    length = mp.sqrt(dx * dx + dy * dy)
+    t = mp.matrix(transform(dx / length, dy / length))
+    fl = np.hypot(a[3] - a[1], a[4] - a[2])
+    ft = np.array(transform((a[3] - a[1]) / fl, (a[4] - a[2]) / fl), dtype=dtype)
     oracle = t.T * mp.matrix(closed(n, length)) * t
     with mp.workdps(100):
-        exact_length = mp.sqrt(dx * dx + dy * dy) if global_axes else length
-        st = mp.matrix(transform(dx / exact_length, dy / exact_length)) if global_axes else t
+        exact_length = mp.sqrt(dx * dx + dy * dy)
+        st = mp.matrix(transform(dx / exact_length, dy / exact_length))
         second = st.T * quadrature(n, exact_length) * st
     scale = t.T.apply(abs) * mp.matrix(closed(n, length)).apply(abs) * t.apply(abs)
-    xt = np.array(t.tolist(), dtype=float)
-    x = xt.T @ numpy_route(float(n), float(length)) @ xt
+    xdx, xdy = float(a[3]) - float(a[1]), float(a[4]) - float(a[2])
+    xl = np.hypot(xdx, xdy)
+    xt = np.array(transform(xdx / xl, xdy / xl), dtype=float)
+    x = xt.T @ numpy_route(float(n), float(xl)) @ xt
     mirror = ft.T @ np.array(closed(a[0], fl), dtype=dtype) @ ft
     return oracle, second, x, scale, mirror
 
@@ -87,7 +83,7 @@ def generate(dtype: type, date: dt.date) -> None:
              "# function\targs\terror\to\tscale\tk\tx"]
     for function, args in [(LOCAL, [-1e3, 0.1]), (LOCAL, [2.5e4, 1e3]),
                            (GLOBAL, [2.5e4, 0, 0, float(mp.sqrt(3)), 1])]:
-        oracle, second, x, scale, mirror = values(args, dtype)
+        oracle, second, x, scale, mirror = values(args if function == GLOBAL else [args[0], 0, 0, args[1], 0], dtype)
         indices = range(6) if function == GLOBAL else [1, 2, 4, 5]
         for i, j in itertools.combinations_with_replacement(indices, 2):
             o, bound = oracle[i, j], scale[i, j]

@@ -1,5 +1,7 @@
 //! Given geometric fixture rows, replay both precisions and check independent properties.
-use ricemath_frame::element::{frame_global_geometric_stiffness, frame_local_geometric_stiffness};
+use ricemath_frame::element::{
+    frame_global_geometric_stiffness as global, frame_local_geometric_stiffness as local,
+};
 use ricemath_frame::{Error, Float};
 
 fn replay<T: Float>(data: &str) {
@@ -13,10 +15,10 @@ fn replay<T: Float>(data: &str) {
             .map(|s| T::from_f64(s.parse().unwrap()))
             .collect();
         let result = if fields[0] == "frame_local_geometric_stiffness" {
-            frame_local_geometric_stiffness(a[0], a[1])
+            local(a[0], a[1])
         } else {
             assert_eq!(fields[0], "frame_global_geometric_stiffness");
-            frame_global_geometric_stiffness(a[0], [a[1], a[2]], [a[3], a[4]])
+            global(a[0], [a[1], a[2]], [a[3], a[4]])
         };
         if fields[2] != "-" {
             match result.unwrap_err() {
@@ -52,13 +54,13 @@ fn bits<T: Float>(v: T) -> u64 {
 fn properties<T: Float>() {
     let z = T::ZERO;
     let l = T::from_f64(5.0);
-    for global in [false, true] {
+    for rotated in [false, true] {
         let matrix = |n| {
             let end = [-T::TWO, T::from_f64(6.0)];
-            if global {
-                frame_global_geometric_stiffness(n, [T::ONE, T::TWO], end)
+            if rotated {
+                global(n, [T::ONE, T::TWO], end)
             } else {
-                frame_local_geometric_stiffness(n, l)
+                local(n, l)
             }
             .unwrap()
         };
@@ -84,4 +86,26 @@ fn properties<T: Float>() {
 fn symmetry_translation_linearity_and_zero() {
     properties::<f64>();
     properties::<f32>();
+}
+
+#[test]
+fn extreme_lengths_and_overflow() {
+    for l in [1e-20_f32, 1e20] {
+        let k = local(1e-10_f32, l).unwrap();
+        assert!(k[1][1].is_finite() && k[2][2].is_finite());
+        assert_eq!(k, global(1e-10_f32, [0.0, 0.0], [l, 0.0]).unwrap());
+    }
+    assert!(matches!(local(f32::MAX, 0.01), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        local(1.0_f64, f64::INFINITY),
+        Err(Error::InvalidInput { name: "l", .. })
+    ));
+    assert!(matches!(
+        global(f64::NAN, [f64::NAN, 0.0], [0.0, 0.0]),
+        Err(Error::InvalidInput { name: "n", .. })
+    ));
+    assert!(matches!(
+        global(1.0_f32, [0.0, 0.0], [f32::INFINITY, 0.0]),
+        Err(Error::InvalidInput { name: "end", .. })
+    ));
 }
