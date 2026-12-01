@@ -26,10 +26,8 @@ def reference(args: list[str]) -> tuple[list[mp.mpf], list[mp.mpf], list[np.floa
     f = mp.matrix([0, -6, -1, 0, -6, 1])
     fr = mp.matrix([f[2], f[5]])
     o = list(k - b * inv * b.T) + list(f - b * inv * fr)
-    scale = [abs(k[r, s]) + abs(b[r, 0] * (inv * b.T)[0, s])
-                 + abs(b[r, 1] * (inv * b.T)[1, s]) for r in range(6) for s in range(6)]
-    scale += [abs(f[r]) + abs(b[r, 0] * (inv * fr)[0])
-              + abs(b[r, 1] * (inv * fr)[1]) for r in range(6)]
+    scale = list(k.apply(abs) + b.apply(abs) * (inv * b.T).apply(abs))
+    scale += list(f.apply(abs) + b.apply(abs) * (inv * fr).apply(abs))
     rotation = mp.matrix([[d, h], [h, v]])
     with mp.workdps(100):
         s = list(k - b * rotation**-1 * b.T) + list(f - b * mp.lu_solve(rotation, fr))
@@ -54,8 +52,7 @@ def mirror(args: list[str], dtype: type[np.float64] | type[np.float32]) -> list[
     return result + [f[j] - (k[j, 2] * u + k[j, 5] * w) for j in range(6)]
 def generate(date: str, dtype: type[np.float64] | type[np.float32]) -> None:
     """Write one precision, with bounds measured only from the float mirror."""
-    header = (f"# gen_semi_rigid.py v1; Python {platform.python_version()}; "
-              f"mpmath {mp.__version__}; "
+    header = (f"# gen_semi_rigid.py/1; Python {platform.python_version()}; mpmath {mp.__version__}; "
               f"numpy {np.__version__}; scipy {scipy.__version__}; {date}; "
               "# scale=sum |terms|; k=least power of 2 >=4*mirror error/(eps*scale), >=16; "
               "# function\\targs (entry then signature arguments)\\terror\\to\\tscale\\tk\\tx\n")
@@ -79,8 +76,7 @@ def generate(date: str, dtype: type[np.float64] | type[np.float32]) -> None:
                                (3, "0", "l"), (4, "-1", "k1"), (5, "inf", "k2")]:
         args = ["8", "2", "1", "1", "8", "8000"]
         args[index] = value
-        text = " ".join(args)
-        rows.append(f"spring_local_stiffness\t0 {text}\t{name}\t0\t1\t16\t0")
+        rows.append(f"spring_local_stiffness\t0 {' '.join(args)}\t{name}\t0\t1\t16\t0")
     suffix = "_f32" if dtype == np.float32 else ""
     path = Path(__file__).resolve().parents[2] / "tests" / "data"
     path.mkdir(exist_ok=True)

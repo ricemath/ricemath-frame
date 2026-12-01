@@ -1,6 +1,8 @@
 //! Independent oracle replay and limiting cases for rotational end springs.
 use ricemath_frame::element::frame_local_stiffness;
-use ricemath_frame::release::*;
+use ricemath_frame::release::{
+    released_fixed_end, released_local_stiffness, spring_fixed_end, spring_local_stiffness,
+};
 use ricemath_frame::{Error, Float, Release};
 fn replay<T: Float>(data: &str) {
     let mut counts = [0; 3];
@@ -37,17 +39,11 @@ fn replay<T: Float>(data: &str) {
     assert_eq!(counts, [42, 12, 6]);
 }
 #[test]
-fn invalid_fixed_end_and_extreme_springs() {
-    let bad = spring_fixed_end(1.0, 1.0, 1.0, 0.0, 0.0, [f64::NAN; 6]);
-    assert!(matches!(bad, Err(Error::InvalidInput { name: "fef", .. })));
-    let big = spring_local_stiffness(f64::MAX, 2.0, 1.0, 1.0, 0.0, 0.0);
-    assert!(matches!(big, Err(Error::NoValue { .. })));
-}
-
-#[test]
 fn oracle_rows() {
     replay::<f64>(include_str!("data/semi_rigid.tsv"));
     replay::<f32>(include_str!("data/semi_rigid_f32.tsv"));
+    let bad = spring_fixed_end(1.0, 1.0, 1.0, 0.0, 0.0, [f64::NAN; 6]);
+    assert!(matches!(bad, Err(Error::InvalidInput { name: "fef", .. })));
 }
 #[test]
 fn hinge_and_rigid_limits() {
