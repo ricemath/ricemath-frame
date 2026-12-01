@@ -166,8 +166,7 @@ pub fn released_fixed_end<T: Float>(l: T, fef: [T; 6], release: Release) -> Resu
 /// [`Error::InvalidInput`] names the first bad argument; nonfinite results give [`Error::NoValue`].
 /// # Examples
 /// ```
-/// use ricemath_frame::release::spring_local_stiffness;
-/// spring_local_stiffness(8.0_f64, 2.0, 1.0, 1.0, 8.0, 8000.0).unwrap();
+/// ricemath_frame::release::spring_local_stiffness(8.0_f64, 2.0, 1.0, 1.0, 8.0, 8000.0).unwrap();
 /// ```
 pub fn spring_local_stiffness<T: Float>(
     e: T,
@@ -199,8 +198,7 @@ pub fn spring_local_stiffness<T: Float>(
 /// then finite `fef`. First bad input gives [`Error::InvalidInput`]; overflow gives [`Error::NoValue`].
 /// # Examples
 /// ```
-/// use ricemath_frame::release::spring_fixed_end;
-/// spring_fixed_end(8.0_f64, 1.0, 1.0, 0.0, 0.0, [0.0; 6]).unwrap();
+/// ricemath_frame::release::spring_fixed_end(8.0_f64, 1.0, 1.0, 0.0, 0.0, [0.0; 6]).unwrap();
 /// ```
 pub fn spring_fixed_end<T: Float>(
     e: T,
