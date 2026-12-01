@@ -17,28 +17,23 @@ TOKEN = re.compile(
 )
 
 
-def block_end(text: str, start: int) -> int:
-    """Find the end of a possibly nested Rust block comment."""
-    depth = 1
-    position = start + 2
-    while depth and position < len(text):
-        if text.startswith("/*", position):
-            depth += 1
-            position += 2
-        elif text.startswith("*/", position):
-            depth -= 1
-            position += 2
-        else:
-            position += 1
-    return position
-
-
 def mask(text: str) -> str:
     """Replace comments and literals with spaces, preserving offsets and lines."""
     chunks = []
     position = 0
     while match := TOKEN.search(text, position):
-        end = block_end(text, match.start()) if match.group() == "/*" else match.end()
+        end = match.end()
+        if match.group() == "/*":
+            depth = 1
+            while depth and end < len(text):
+                if text.startswith("/*", end):
+                    depth += 1
+                    end += 2
+                elif text.startswith("*/", end):
+                    depth -= 1
+                    end += 2
+                else:
+                    end += 1
         chunks.append(text[position : match.start()])
         hidden = re.sub(r"[^\n]", " ", text[match.start() : end])
         if match.group().startswith("///") and not match.group().startswith("////"):
