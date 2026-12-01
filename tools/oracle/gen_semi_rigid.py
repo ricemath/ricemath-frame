@@ -31,8 +31,8 @@ def reference(args):
     fr = mp.matrix([f[2], f[5]])
     correction, force = b * inv * b.T, b * inv * fr
     o = list(k - correction) + list(f - force)
-    scale = list(abs(k[r, s]) + abs(b[r, 0] * (inv * b.T)[0, s])
-                 + abs(b[r, 1] * (inv * b.T)[1, s]) for r in range(6) for s in range(6))
+    scale = [abs(k[r, s]) + abs(b[r, 0] * (inv * b.T)[0, s])
+                 + abs(b[r, 1] * (inv * b.T)[1, s]) for r in range(6) for s in range(6)]
     scale += [abs(f[r]) + abs(b[r, 0] * (inv * fr)[0])
               + abs(b[r, 1] * (inv * fr)[1]) for r in range(6)]
     rotation = mp.matrix([[d, h], [h, v]])
@@ -63,7 +63,7 @@ def mirror(args, dtype):
     return result + [f[j] - (k[j, 2] * u + k[j, 5] * w) for j in range(6)]
 
 
-def generate(date, dtype):
+def generate(date, dtype) -> None:
     """Write one precision, with bounds measured only from the float mirror."""
     header = (f"# gen_semi_rigid.py v1; Python {platform.python_version()}; mpmath {mp.__version__}; "
               f"numpy {np.__version__}; scipy {scipy.__version__}; {date}\n"
