@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: frame
 module: frame
-status: planned
+status: implemented
 row: FRAME-SOLVE
 functions: [frame_solve, member_end_forces]
 signatures: |
