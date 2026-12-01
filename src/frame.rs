@@ -137,16 +137,16 @@ fn global<T: Float>(p: &Parts<T>) -> [[T; 6]; 6] {
     // Both products accumulate from zero in ascending inner-index order.
     let kt = p.k.map(|row| {
         core::array::from_fn::<_, 6, _>(|j| {
-            row.iter()
+            row.into_iter()
                 .zip(t)
-                .fold(z, |sum, (x, tr)| sum + *x * get(&tr, j))
+                .fold(z, |v, (x, r)| v + x * get(&r, j))
         })
     });
     core::array::from_fn(|i| {
         core::array::from_fn(|j| {
-            t.iter()
+            t.into_iter()
                 .zip(kt)
-                .fold(z, |sum, (tr, kr)| sum + get(tr, i) * get(&kr, j))
+                .fold(z, |v, (r, k)| v + get(&r, i) * get(&k, j))
         })
     })
 }
