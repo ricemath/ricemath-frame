@@ -1,0 +1,28 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: release
+module: release
+status: planned
+row: RELEASES
+functions: [released_local_stiffness, released_fixed_end]
+signatures: |
+  pub fn released_local_stiffness<T: Float>(e: T, a: T, i: T, l: T, release: Release) -> Result<[[T; 6]; 6], Error>
+  pub fn released_fixed_end<T: Float>(l: T, fef: [T; 6], release: Release) -> Result<[T; 6], Error>
+summary: "the local stiffness and the fixed-end forces of a member with a moment release (hinge) at the start, the end or both ends, by static condensation"
+fixture: values.tsv released_local_stiffness
+formula: "k - k[:, r] k[r, :] / k[r][r], then row and column r set to 0 (r = 2 start, 5 end); fef - (k[:, r] / k[r][r]) fef[r] with the closed ratio vectors of the module doc"
+range_note: "as frame_local_stiffness; fef finite; all four releases; fixtures: l from 0.75 to 1e13"
+citations:
+  - source: "Direct stiffness method of plane frames and trusses (textbook matrix structural analysis, for example McGuire, Gallagher and Ziemian, Matrix Structural Analysis); written from the mathematics; no source text was read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "route O of the fixture header (mpmath at 60 digits of the closed form or of the stiffness equations; route S, an independent calculation at 100 digits, agrees), values.tsv and its _f32 twin; the bound k (eps scale + tiny); the error rows (InvalidInput with its name, Unstable, NoValue)"
+    test: tests/release.rs
+  - route: X
+    what: "the x column: numpy or scipy in float64 (matrix products, numpy.linalg.solve, scipy.integrate.quad), independent packages; kept where it agrees with the oracle within 1e-9 of the scale"
+    test: tests/release.rs
+  - route: P
+    what: "the released row and column are 0; the matrix stays symmetric; Neither gives frame_local_stiffness; the bending part of Start is 3EI/l^3 [[1, 0, -1, l], ...] (closed form); a released fef has 0 at the released moment; equilibrium of the fef vector is kept (sum of forces and moments)"
+    test: tests/release.rs
+types: [f32, f64]

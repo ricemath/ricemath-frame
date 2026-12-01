@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "ricemath-frame"
+version: 0.0.0
+license: "MIT OR Apache-2.0"
+authors:
+  - family-names: "Rice"
+    given-names: "Kevin J."
+abstract: "Linear elastic analysis of plane frames and trusses by the direct stiffness method for f32 and f64: element matrices, end releases, fixed-end forces, displacements, reactions, member end forces and section results. Pure mechanics, no design check; no_std and no allocation."
