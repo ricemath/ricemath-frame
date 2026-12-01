@@ -35,7 +35,6 @@ def quadrature(n: mp.mpf, length: mp.mpf) -> mp.matrix:
     def derivative(x: mp.mpf) -> list[mp.mpf]:
         return [6 * x * (x - 1) / length, 1 - 4 * x + 3 * x * x,
                 6 * x * (1 - x) / length, 3 * x * x - 2 * x]
-
     return mp.matrix([
         [mp.quad(lambda x, i=i, j=j: n * length * derivative(x)[i] * derivative(x)[j], [0, 1])
          for j in range(4)] for i in range(4)])
@@ -78,12 +77,12 @@ def generate(dtype: type, date: dt.date) -> None:
     lines = [f"# generator: tools/oracle/gen_geometric.py v1; date: {date}",
              (f"# Python {platform.python_version()}; mpmath {mp.__version__}; "
               f"numpy {np.__version__}; scipy {scipy.__version__}"),
-             "# O: 60 digits; S: 100-digit quad(n N'^T N'); X: numpy polynomial integration",
-             "# scale=sum(abs(terms)); k=least power of two >=4*mirror error/(eps*scale), >=16",
-             "# function\targs\terror\to\tscale\tk\tx"]
+             ("# function args error o scale k x; O=60 digits, S=100-digit quad, X=numpy; "
+              "scale=sum(abs(terms)); k=least power of two >=4*mirror error/(eps*scale), >=16")]
     for function, args in [(LOCAL, [-1e3, 0.1]), (LOCAL, [2.5e4, 1e3]),
                            (GLOBAL, [2.5e4, 0, 0, float(mp.sqrt(3)), 1])]:
-        oracle, second, x, scale, mirror = values(args if function == GLOBAL else [args[0], 0, 0, args[1], 0], dtype)
+        coordinates = args if function == GLOBAL else [args[0], 0, 0, args[1], 0]
+        oracle, second, x, scale, mirror = values(coordinates, dtype)
         indices = range(6) if function == GLOBAL else [1, 2, 4, 5]
         for i, j in itertools.combinations_with_replacement(indices, 2):
             o, bound = oracle[i, j], scale[i, j]

@@ -1,8 +1,6 @@
 # generator: tools/oracle/gen_geometric.py v1; date: 2026-12-01
 # Python 3.13.16; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1
-# O: 60 digits; S: 100-digit quad(n N'^T N'); X: numpy polynomial integration
-# scale=sum(abs(terms)); k=least power of two >=4*mirror error/(eps*scale), >=16
-# function	args	error	o	scale	k	x
+# function args error o scale k x; O=60 digits, S=100-digit quad, X=numpy; scale=sum(abs(terms)); k=least power of two >=4*mirror error/(eps*scale), >=16
 frame_local_geometric_stiffness	7,-1000.0,0.10000000149011612	-	-11999.999821186068338363344395706886117057709141705794010970086	11999.999821186068338363344395706886117057709141705794010970086	16	-11999.999821186071
 frame_local_geometric_stiffness	8,-1000.0,0.10000000149011612	-	-100.0	100.0	16	-99.99999999999855
 frame_local_geometric_stiffness	10,-1000.0,0.10000000149011612	-	11999.999821186068338363344395706886117057709141705794010970086	11999.999821186068338363344395706886117057709141705794010970086	16	11999.999821186071
