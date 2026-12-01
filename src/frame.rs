@@ -199,7 +199,7 @@ fn forces<T: Float>(p: &Parts<T>, ds: [usize; 6], u: &[T]) -> Result<[T; 6], Err
 ///
 /// # See also
 ///
-/// - [`member_end_forces`](crate::member_end_forces): member forces from `disp`.
+/// - [`member_end_forces`]: member forces from `disp`.
 /// - [`truss_solve`](crate::truss_solve): pinned bars, 2 dofs per node.
 /// - [`ldlt_solve`](crate::linalg::ldlt_solve): the solver for your own system.
 pub fn frame_solve<T: Float>(
@@ -337,7 +337,7 @@ fn reactions<T: Float>(frame: &Frame<'_, T>, disp: &[T], react: &mut [T]) -> Res
 ///
 /// # See also
 ///
-/// - [`frame_solve`](crate::frame_solve): gives `disp`.
+/// - [`frame_solve`]: gives `disp`.
 /// - [`section_forces`](crate::section_forces): forces at a station.
 /// - [`bar_forces`](crate::bar_forces): the truss counterpart.
 pub fn member_end_forces<T: Float>(
