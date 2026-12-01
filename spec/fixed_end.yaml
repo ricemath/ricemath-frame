@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: fixed_end
 module: fixed_end
-status: planned
+status: implemented
 row: FIXED-END-FORCES
 functions: [fef_uniform, fef_partial_uniform, fef_point, fef_couple]
 signatures: |
