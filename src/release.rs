@@ -175,7 +175,14 @@ pub fn released_fixed_end<T: Float>(l: T, fef: [T; 6], release: Release) -> Resu
 /// let k = spring_local_stiffness(8.0_f64, 2.0, 1.0, 1.0, 8.0, 8000.0).unwrap();
 /// assert!(k[2][2] > 0.0 && k[2][2] < 32.0);
 /// ```
-pub fn spring_local_stiffness<T: Float>(e: T, a: T, i: T, l: T, k1: T, k2: T) -> Result<[[T; 6]; 6], Error> {
+pub fn spring_local_stiffness<T: Float>(
+    e: T,
+    a: T,
+    i: T,
+    l: T,
+    k1: T,
+    k2: T,
+) -> Result<[[T; 6]; 6], Error> {
     check_positive("e", e)?;
     check_positive("a", a)?;
     check_positive("i", i)?;
@@ -209,7 +216,14 @@ pub fn spring_local_stiffness<T: Float>(e: T, a: T, i: T, l: T, k1: T, k2: T) ->
 ///     [0.0, -6.0, -1.0, 0.0, -6.0, 1.0]).unwrap();
 /// assert!(f[2].abs() < 1e-14 && f[5].abs() < 1e-14);
 /// ```
-pub fn spring_fixed_end<T: Float>(e: T, i: T, l: T, k1: T, k2: T, fef: [T; 6]) -> Result<[T; 6], Error> {
+pub fn spring_fixed_end<T: Float>(
+    e: T,
+    i: T,
+    l: T,
+    k1: T,
+    k2: T,
+    fef: [T; 6],
+) -> Result<[T; 6], Error> {
     check_positive("e", e)?;
     check_positive("i", i)?;
     check_positive("l", l)?;
@@ -229,7 +243,10 @@ pub fn spring_fixed_end<T: Float>(e: T, i: T, l: T, k1: T, k2: T, fef: [T; 6]) -
 fn spring_inverse<T: Float>(c: T, k1: T, k2: T) -> Result<[T; 3], Error> {
     for (name, k) in [("k1", k1), ("k2", k2)] {
         if !k.is_finite() || k < T::ZERO {
-            return Err(crate::error::invalid(name, "must be finite and nonnegative"));
+            return Err(crate::error::invalid(
+                name,
+                "must be finite and nonnegative",
+            ));
         }
     }
     let h = T::TWO * c;
