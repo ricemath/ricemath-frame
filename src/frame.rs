@@ -134,32 +134,27 @@ fn global<T: Float>(p: &Parts<T>) -> [[T; 6]; 6] {
         [z, z, z, -s, c, z],
         [z, z, z, z, z, o],
     ];
-    let mut kt = [[z; 6]; 6];
-    for (out, row) in kt.iter_mut().zip(p.k) {
-        for (j, v) in out.iter_mut().enumerate() {
-            for (x, tr) in row.iter().zip(t) {
-                *v = *v + *x * get(&tr, j);
-            }
-        }
-    }
-    let mut kg = [[z; 6]; 6];
-    for (i, row) in kg.iter_mut().enumerate() {
-        for (j, v) in row.iter_mut().enumerate() {
-            for (tr, kr) in t.iter().zip(kt) {
-                *v = *v + get(tr, i) * get(&kr, j);
-            }
-        }
-    }
-    kg
+    // Both products accumulate from zero in ascending inner-index order.
+    let kt = p.k.map(|row| {
+        core::array::from_fn::<_, 6, _>(|j| {
+            row.iter()
+                .zip(t)
+                .fold(z, |sum, (x, tr)| sum + *x * get(&tr, j))
+        })
+    });
+    core::array::from_fn(|i| {
+        core::array::from_fn(|j| {
+            t.iter()
+                .zip(kt)
+                .fold(z, |sum, (tr, kr)| sum + get(tr, i) * get(&kr, j))
+        })
+    })
 }
 fn forces<T: Float>(p: &Parts<T>, ds: [usize; 6], u: &[T]) -> Result<[T; 6], Error> {
     let ul = rotate(ds.map(|d| get(u, d)), p.c, p.s);
     let mut q = p.fef;
     for ((v, row), fef) in q.iter_mut().zip(p.k).zip(p.fef) {
-        let mut sum = T::ZERO;
-        for (x, y) in row.iter().zip(ul) {
-            sum = sum + *x * y;
-        }
+        let sum = row.iter().zip(ul).fold(T::ZERO, |sum, (x, y)| sum + *x * y);
         *v = sum + fef;
     }
     values(q)
