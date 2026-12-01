@@ -115,7 +115,7 @@ fn axial<T: Float>(t: &Truss<'_, T>, b: &Bar<T>, u: &[T]) -> Result<[T; 3], Erro
 /// coordinates, positive finite bar modulus (force/length²) and area (length²),
 /// valid node indices, nonnegative finite springs (force/length), and finite nodal forces.
 /// Use consistent units; trusses accept neither moments nor rotational supports.
-/// For `n = truss.dofs()`, `work` needs at least [`crate::work_len(n)`] entries;
+/// For `n = truss.dofs()`, `work` needs at least `work_len(n)` entries (see [`crate::work_len`]);
 /// `disp` and `react` need exactly `n`, ordered `[ux, uy]` per node, in length and force units.
 /// Prefer `f64` for mixed areas: the spec's mixed truss fails the pivot test in `f32`.
 ///
