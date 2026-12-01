@@ -1,0 +1,19 @@
+description = "Linear elastic plane frame and truss analysis in Rust by the direct stiffness method. Compute Euler-Bernoulli element stiffness, end releases, fixed-end forces, thermal loads, displacements, reactions and section results with f32 or f64. Supports no_std and caller-owned work slices without allocation."
+topics = ["structural-analysis", "frame-analysis", "truss-analysis", "direct-stiffness-method", "euler-bernoulli", "finite-element-method", "beam-deflection", "stiffness-matrix", "fixed-end-forces", "member-releases", "thermal-loads", "support-reactions", "linear-elasticity", "rust", "no-std"]
+search_phrases = [
+    "Rust plane frame solver",
+    "Rust truss analysis",
+    "direct stiffness method Rust",
+    "Euler Bernoulli beam stiffness matrix",
+    "frame member end releases hinges",
+    "fixed end forces uniform beam load",
+    "partial distributed load fixed end forces",
+    "point load beam end forces",
+    "thermal load frame analysis",
+    "truss displacement support reactions",
+    "frame member forces and bending moments",
+    "beam section forces and deflection",
+    "no_std structural analysis",
+    "allocation free frame solver",
+    "f32 f64 stiffness method",
+]
