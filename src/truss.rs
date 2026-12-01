@@ -1,6 +1,6 @@
 //! Linear elastic analysis of a plane truss: displacements, reactions and bar forces.
 //!
-//! Status: planned. Row `TRUSS-SOLVE` writes this module and its test file `tests/truss.rs`,
+//! Status: implemented. Row `TRUSS-SOLVE` writes this module and its test file `tests/truss.rs`,
 //! and sets `status: implemented` in `spec/truss.yaml`. Nothing else is in this file yet.
 //!
 //! The model is `crate::model::Truss` (nodes, bars, supports, nodal loads). A node has the
@@ -53,3 +53,159 @@
 //!    force[j] at its fixed dofs. Then react[d] = -(spring[d] * disp[d]) at each free dof.
 //! bar_forces: force of step 8 for each bar.
 //! ```
+
+use crate::element::{direction, truss_global_stiffness};
+use crate::error::{Error, invalid, values};
+use crate::float::Float;
+use crate::linalg::ldlt_solve;
+use crate::model::{Bar, Truss, check_slices};
+
+fn fixed<T: Float>(t: &Truss<'_, T>, d: usize) -> bool {
+    t.supports.iter().any(|s| s.node == d / 2 && s.fix.get(d % 2).copied().unwrap_or(false))
+}
+
+fn spring<T: Float>(t: &Truss<'_, T>, d: usize) -> T {
+    t.supports.iter().filter(|s| s.node == d / 2)
+        .fold(T::ZERO, |sum, s| sum + s.spring.get(d % 2).copied().unwrap_or(T::ZERO))
+}
+
+fn free<T: Float>(t: &Truss<'_, T>, d: usize) -> Option<usize> {
+    (!fixed(t, d)).then(|| (0..d).filter(|&i| !fixed(t, i)).count())
+}
+
+fn get<T: Float>(a: &[T], i: usize) -> T {
+    a.get(i).copied().unwrap_or(T::ZERO)
+}
+
+fn add<T: Float>(a: &mut [T], i: usize, v: T) {
+    if let Some(x) = a.get_mut(i) { *x = *x + v; }
+}
+
+fn ends<T: Float>(t: &Truss<'_, T>, b: &Bar<T>) -> ([T; 2], [T; 2]) {
+    (t.nodes.get(b.start).copied().unwrap_or([T::ZERO; 2]),
+     t.nodes.get(b.end).copied().unwrap_or([T::ZERO; 2]))
+}
+
+fn axial<T: Float>(t: &Truss<'_, T>, b: &Bar<T>, u: &[T]) -> Result<[T; 3], Error> {
+    let (start, end) = ends(t, b);
+    let (c, s, l) = direction(start, end)?;
+    let p = b.e * (b.area / l);
+    let force = p * (c * (get(u, 2 * b.end) - get(u, 2 * b.start))
+        + s * (get(u, 2 * b.end + 1) - get(u, 2 * b.start + 1)));
+    values([c, s, force])
+}
+
+/// Solves the free stiffness equations `K u = P`, then recovers support reactions.
+///
+/// Checks the model first, then `work.len() >= work_len(n)` and `disp` and `react`
+/// lengths equal to `n = truss.dofs()`. Fixed displacements are zero; spring reactions
+/// are `-k u`. All storage belongs to the caller.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first invalid model or slice input;
+/// [`Error::Unstable`] names the global failed pivot; [`Error::NoValue`] reports
+/// a nonfinite result.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_frame::{Truss, Support, NodalLoad};
+/// use ricemath_frame::truss::truss_solve;
+/// let supports = [Support { node: 0, fix: [false; 3], spring: [2.0, 4.0, 0.0] }];
+/// let loads = [NodalLoad { node: 0, force: [6.0, 8.0, 0.0] }];
+/// let t = Truss { nodes: &[[0.0_f64, 0.0]], bars: &[], supports: &supports, loads: &loads };
+/// let (mut w, mut u, mut r) = ([0.0; 6], [0.0; 2], [0.0; 2]);
+/// truss_solve(&t, &mut w, &mut u, &mut r).unwrap();
+/// assert!((u[0] - 3.0).abs() < 1e-15 && (r[1] + 8.0).abs() < 1e-15);
+/// ```
+pub fn truss_solve<T: Float>(
+    truss: &Truss<'_, T>, work: &mut [T], disp: &mut [T], react: &mut [T],
+) -> Result<(), Error> {
+    truss.check()?;
+    let n = truss.dofs();
+    check_slices(n, work, disp, react)?;
+    let nf = (0..n).filter(|&d| !fixed(truss, d)).count();
+    let (k, tail) = work.split_at_mut(nf * nf);
+    let (rhs, _) = tail.split_at_mut(nf);
+    k.fill(T::ZERO);
+    rhs.fill(T::ZERO);
+    for b in truss.bars {
+        let (start, end) = ends(truss, b);
+        let kg = truss_global_stiffness(b.e, b.area, start, end)?;
+        let dofs = [2 * b.start, 2 * b.start + 1, 2 * b.end, 2 * b.end + 1];
+        for (&d, row) in dofs.iter().zip(kg) {
+            if let Some(i) = free(truss, d) {
+                for (&e, value) in dofs.iter().zip(row) {
+                    if let Some(j) = free(truss, e) { add(k, i * nf + j, value); }
+                }
+            }
+        }
+    }
+    for load in truss.loads {
+        for (j, &force) in load.force.iter().take(2).enumerate() {
+            if let Some(i) = free(truss, 2 * load.node + j) { add(rhs, i, force); }
+        }
+    }
+    for d in 0..n {
+        if let Some(i) = free(truss, d) { add(k, i * nf + i, spring(truss, d)); }
+    }
+    ldlt_solve(k, rhs).map_err(|e| match e {
+        Error::Unstable { dof } => Error::Unstable {
+            dof: (0..n).filter(|&d| !fixed(truss, d)).nth(dof).unwrap_or(n),
+        },
+        other => other,
+    })?;
+    for (d, u) in disp.iter_mut().enumerate() {
+        *u = free(truss, d).map_or(T::ZERO, |i| get(rhs, i));
+        values([*u])?;
+    }
+    react.fill(T::ZERO);
+    for b in truss.bars {
+        let [c, s, force] = axial(truss, b, disp)?;
+        for (d, value) in [2 * b.start, 2 * b.start + 1, 2 * b.end, 2 * b.end + 1]
+            .into_iter().zip([-(c * force), -(s * force), c * force, s * force]) {
+            if fixed(truss, d) { add(react, d, value); }
+        }
+    }
+    for load in truss.loads {
+        for (j, &force) in load.force.iter().take(2).enumerate() {
+            let d = 2 * load.node + j;
+            if fixed(truss, d) { add(react, d, -force); }
+        }
+    }
+    for (d, r) in react.iter_mut().enumerate() {
+        if !fixed(truss, d) { *r = -(spring(truss, d) * get(disp, d)); }
+        values([*r])?;
+    }
+    Ok(())
+}
+
+/// Returns each bar force `N = E (A/l) (c du + s dv)`, positive in tension.
+///
+/// Checks the model, then `disp.len() == truss.dofs()` and `out.len() == bars.len()`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first invalid model or slice input;
+/// [`Error::NoValue`] reports a nonfinite result.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_frame::{Bar, Truss};
+/// use ricemath_frame::truss::bar_forces;
+/// let bars = [Bar { start: 0, end: 1, e: 8.0, area: 2.0 }];
+/// let t = Truss { nodes: &[[0.0_f64, 0.0], [4.0, 0.0]], bars: &bars,
+///                 supports: &[], loads: &[] };
+/// let mut out = [0.0];
+/// bar_forces(&t, &[0.0, 0.0, 0.5, 0.0], &mut out).unwrap();
+/// assert!((out[0] - 2.0).abs() < 1e-15);
+/// ```
+pub fn bar_forces<T: Float>(truss: &Truss<'_, T>, disp: &[T], out: &mut [T]) -> Result<(), Error> {
+    truss.check()?;
+    if disp.len() != truss.dofs() { return Err(invalid("disp", "must hold one value per degree of freedom")); }
+    if out.len() != truss.bars.len() { return Err(invalid("out", "must hold one value per bar")); }
+    for (b, value) in truss.bars.iter().zip(out) { *value = axial(truss, b, disp)?[2]; }
+    Ok(())
+}
