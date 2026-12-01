@@ -59,21 +59,32 @@ use crate::float::Float;
 /// Input rules, in order: `q`, `w`, `n` finite; `l` finite and positive;
 /// `x` finite with `0 <= x <= l`.
 ///
+/// # Usage
+///
+/// Use for `[N, V, M]` at a station; use `section_deflection` for displacements.
+/// `q` is `[N1, V1, M1, ..]` from `member_end_forces`; `w`, `n` are force per length
+/// (local `y`, `x`); `0 <= x <= l`, in one consistent unit set (kN, m). `f32` and `f64` work.
+/// Give the same `w` as in the member load; other load types are not covered.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first invalid argument (`q`, `w`, `n`, `l`, `x`).
-/// [`Error::NoValue`] means a result is not finite in the type.
+/// [`Error::InvalidInput`] for a nonfinite `q`, `w` or `n`, for `l` not finite and positive,
+/// or for `x` outside `[0, l]`. [`Error::NoValue`] when a result is not finite in the type.
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_frame::diagram::section_forces;
-/// let q = [2.0_f64, 4.0, 3.0, 0.0, 0.0, 0.0];
-/// let [n, v, m] = section_forces(q, -2.0, 1.0, 4.0, 1.0).unwrap();
-/// assert_eq!(n.to_bits(), (-3.0_f64).to_bits());
-/// assert_eq!(v.to_bits(), 2.0_f64.to_bits());
-/// assert_eq!(m.to_bits(), 0.0_f64.to_bits());
+/// use ricemath_frame::section_forces;
+/// // Simply supported, l = 4 m, w = -10 kN/m: M = 20 kN m at midspan.
+/// let q = [0.0_f64, 20.0, 0.0, 0.0, 20.0, 0.0];
+/// let [n, v, m] = section_forces(q, -10.0, 0.0, 4.0, 2.0).unwrap();
+/// assert_eq!([n, v, m], [0.0, 0.0, 20.0]);
 /// ```
+///
+/// # See also
+///
+/// - [`section_deflection`](crate::section_deflection): displacements at the station.
+/// - [`member_end_forces`](crate::member_end_forces): gives `q`.
 pub fn section_forces<T: Float>(q: [T; 6], w: T, n: T, l: T, x: T) -> Result<[T; 3], Error> {
     check_finite("q", &q)?;
     check_finite("w", &[w])?;
@@ -98,19 +109,32 @@ pub fn section_forces<T: Float>(q: [T; 6], w: T, n: T, l: T, x: T) -> Result<[T;
 /// Input rules, in order: `d` finite; `e`, `i` finite and positive; `w` finite;
 /// `l` finite and positive; `x` finite with `0 <= x <= l`.
 ///
+/// # Usage
+///
+/// Use for `[u, v]` at a station; use `section_forces` for `[N, V, M]`.
+/// `d` is in local axes (not the global `disp` of a rotated member); `e > 0`, `i > 0`,
+/// `w` force per length, `l > 0`, `0 <= x <= l`, in one consistent unit set (kN, m).
+/// Only a uniform `w` adds to the end displacements. `f32` and `f64` work.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first invalid argument (`d`, `e`, `i`, `w`, `l`, `x`).
-/// [`Error::NoValue`] means a result is not finite in the type.
+/// [`Error::InvalidInput`] for a nonfinite `d` or `w`, for `e`, `i` or `l` not finite and
+/// positive, or for `x` outside `[0, l]`. [`Error::NoValue`] when a result is not finite.
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_frame::diagram::section_deflection;
-/// let [u, v] = section_deflection([0.0_f64; 6], 1.0, 1.0, -24.0, 2.0, 1.0).unwrap();
-/// assert_eq!(u.to_bits(), 0.0_f64.to_bits());
-/// assert_eq!(v.to_bits(), (-1.0_f64).to_bits());
+/// use ricemath_frame::section_deflection;
+/// // Fixed-fixed, l = 4 m, EI = 16000 kN m^2, w = -10 kN/m: v = w l^4 / (384 EI).
+/// let [u, v] = section_deflection([0.0_f64; 6], 2.0e8, 8.0e-5, -10.0, 4.0, 2.0).unwrap();
+/// assert_eq!(u, 0.0);
+/// assert!((v + 2560.0 / 6_144_000.0).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// - [`section_forces`](crate::section_forces): forces at the station.
+/// - [`frame_solve`](crate::frame_solve): global nodal displacements, to rotate into `d`.
 pub fn section_deflection<T: Float>(
     d: [T; 6],
     e: T,

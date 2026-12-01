@@ -163,16 +163,45 @@ fn forces<T: Float>(p: &Parts<T>, ds: [usize; 6], u: &[T]) -> Result<[T; 6], Err
 /// Solves `K u = P - sum(T^T fef)` and recovers support reactions.
 /// Checks `frame.check()`, then the lengths of `work`, `disp`, and `react` in order.
 ///
+/// # Usage
+///
+/// Use for members that bend; use `truss_solve` for pinned bars only.
+/// Give one consistent unit set (kN, m); `work` holds `work_len(n)` values, `disp` and
+/// `react` hold `n = frame.dofs()`. Member loads are local fixed-end forces (`fef_*`).
+/// Use `f64` for slender or ill-conditioned frames: `f32` keeps fewer digits.
+/// Too few supports is a common mistake: it gives `Unstable`.
+///
 /// # Errors
-/// Returns [`Error::InvalidInput`] for invalid model or slice lengths,
-/// [`Error::Unstable`] for a mechanism, and [`Error::NoValue`] for nonfinite results.
+///
+/// [`Error::InvalidInput`] for a model that fails [`Frame::check`], or a wrong length of
+/// `work`, `disp` or `react`. [`Error::Unstable`] for a mechanism (`dof` is global).
+/// [`Error::NoValue`] when a result is not finite.
 ///
 /// # Examples
+///
 /// ```
-/// use ricemath_frame::{Frame, frame::frame_solve};
-/// let f = Frame::<f64> { nodes: &[], members: &[], supports: &[], loads: &[], member_loads: &[] };
-/// frame_solve(&f, &mut [], &mut [], &mut []).unwrap(); // Empty solution is exact.
+/// use ricemath_frame::{Frame, Member, NodalLoad, Release, Support, frame_solve};
+/// // Cantilever, l = 4 m, 10 kN down at the tip, EI = 16000 kN m^2.
+/// let m = Member { start: 0, end: 1, e: 2.0e8_f64, area: 0.004, inertia: 8.0e-5,
+///     release: Release::Neither };
+/// let frame = Frame {
+///     nodes: &[[0.0, 0.0], [4.0, 0.0]],
+///     members: &[m],
+///     supports: &[Support { node: 0, fix: [true; 3], spring: [0.0; 3] }],
+///     loads: &[NodalLoad { node: 1, force: [0.0, -10.0, 0.0] }],
+///     member_loads: &[],
+/// };
+/// let (mut work, mut disp, mut react) = ([0.0; 42], [0.0; 6], [0.0; 6]);
+/// frame_solve(&frame, &mut work, &mut disp, &mut react).unwrap();
+/// assert!((disp[4] + 640.0 / 48_000.0).abs() < 1e-12); // -P l^3 / (3 EI)
+/// assert!((react[1] - 10.0).abs() < 1e-9 && (react[2] - 40.0).abs() < 1e-9);
 /// ```
+///
+/// # See also
+///
+/// - [`member_end_forces`](crate::member_end_forces): member forces from `disp`.
+/// - [`truss_solve`](crate::truss_solve): pinned bars, 2 dofs per node.
+/// - [`ldlt_solve`](crate::linalg::ldlt_solve): the solver for your own system.
 pub fn frame_solve<T: Float>(
     frame: &Frame<'_, T>,
     work: &mut [T],
@@ -273,16 +302,44 @@ fn reactions<T: Float>(frame: &Frame<'_, T>, disp: &[T], react: &mut [T]) -> Res
 /// Recovers local forces on each member, `q = k T u + fef`.
 /// Checks `frame.check()`, then `disp.len() == frame.dofs()` and one `out` per member.
 ///
+/// # Usage
+///
+/// Use after `frame_solve` for `[N1, V1, M1, N2, V2, M2]` per member in local axes;
+/// use `section_forces` for a station inside a member, `bar_forces` for a truss.
+/// Give the same `frame` and its `disp` (`frame.dofs()` values); `out` holds one entry
+/// per member. The values act on the member: `N1 > 0` is compression at the start.
+///
 /// # Errors
-/// Returns [`Error::InvalidInput`] for an invalid model or slice length and
-/// [`Error::NoValue`] for nonfinite results.
+///
+/// [`Error::InvalidInput`] for a model that fails [`Frame::check`], or a wrong length of
+/// `disp` or `out`. [`Error::NoValue`] when a result is not finite.
 ///
 /// # Examples
+///
 /// ```
-/// use ricemath_frame::{Frame, frame::member_end_forces};
-/// let f = Frame::<f32> { nodes: &[], members: &[], supports: &[], loads: &[], member_loads: &[] };
-/// member_end_forces(&f, &[], &mut []).unwrap(); // Exact empty force vector.
+/// use ricemath_frame::{Frame, Member, NodalLoad, Release, Support, frame_solve, member_end_forces};
+/// // Cantilever, l = 4 m, 10 kN down at the tip, EI = 16000 kN m^2.
+/// let m = Member { start: 0, end: 1, e: 2.0e8_f64, area: 0.004, inertia: 8.0e-5,
+///     release: Release::Neither };
+/// let frame = Frame {
+///     nodes: &[[0.0, 0.0], [4.0, 0.0]],
+///     members: &[m],
+///     supports: &[Support { node: 0, fix: [true; 3], spring: [0.0; 3] }],
+///     loads: &[NodalLoad { node: 1, force: [0.0, -10.0, 0.0] }],
+///     member_loads: &[],
+/// };
+/// let (mut work, mut disp, mut react) = ([0.0; 42], [0.0; 6], [0.0; 6]);
+/// frame_solve(&frame, &mut work, &mut disp, &mut react).unwrap();
+/// let mut out = [[0.0; 6]];
+/// member_end_forces(&frame, &disp, &mut out).unwrap();
+/// assert!((out[0][1] - 10.0).abs() < 1e-9 && (out[0][2] - 40.0).abs() < 1e-9);
 /// ```
+///
+/// # See also
+///
+/// - [`frame_solve`](crate::frame_solve): gives `disp`.
+/// - [`section_forces`](crate::section_forces): forces at a station.
+/// - [`bar_forces`](crate::bar_forces): the truss counterpart.
 pub fn member_end_forces<T: Float>(
     frame: &Frame<'_, T>,
     disp: &[T],
