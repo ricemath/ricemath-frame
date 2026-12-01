@@ -208,34 +208,27 @@ fn unused_components_are_zero() {
     }
 }
 
-fn invalid_name<T>(r: Result<T, Error>) -> &'static str {
-    match r {
-        Err(Error::InvalidInput { name, .. }) => name,
-        Err(Error::NoValue { .. }) => "novalue",
-        Ok(_) => "none",
-        Err(_) => "other",
-    }
-}
-
 /// Route P: a bad bound reports the argument name from the input rules.
 #[test]
 fn input_errors_name_the_argument() {
-    assert_eq!(invalid_name(fef_linear(1.0, 1.0, 0.0, 0.0, 4.0)), "b");
-    assert_eq!(invalid_name(fef_linear(1.0, 2.0, 2.0, 1.0, 4.0)), "b");
-    assert_eq!(invalid_name(fef_linear(1.0, 2.0, 0.0, 5.0, 4.0)), "b");
-    assert_eq!(invalid_name(fef_linear(1.0, 2.0, -0.1, 1.0, 4.0)), "a");
-    assert_eq!(invalid_name(fef_axial_point(1.0, -0.5, 4.0)), "a");
-    assert_eq!(invalid_name(fef_axial_point(1.0, 3.0, 2.0)), "a");
-    assert_eq!(invalid_name(fef_linear(1.0, 2.0, 0.0, 1.0, 0.0)), "l");
-    assert_eq!(invalid_name(fef_axial_uniform(1.0, 0.0)), "l");
-    assert_eq!(invalid_name(fef_axial_point(1.0, 0.0, 0.0)), "l");
-    assert_eq!(
-        invalid_name(fef_linear(f64::INFINITY, 1.0, 0.0, 1.0, 4.0)),
-        "w1"
-    );
-    assert_eq!(invalid_name(fef_linear(1.0, f64::NAN, 0.0, 1.0, 4.0)), "w2");
-    assert_eq!(invalid_name(fef_axial_uniform(f64::NAN, 4.0)), "n");
-    assert_eq!(invalid_name(fef_axial_point(f64::INFINITY, 1.0, 4.0)), "p");
-    assert_eq!(invalid_name(fef_linear(1.0, 1.0, 0.0, 1.0, -2.0)), "l");
-    assert_eq!(invalid_name(fef_axial_uniform(1.0e300, 1.0e300)), "novalue");
+    let name = |r: Result<[f64; 6], Error>| match r {
+        Err(Error::InvalidInput { name, .. }) => name,
+        Err(Error::NoValue { .. }) => "novalue",
+        _ => "other",
+    };
+    assert_eq!(name(fef_linear(1.0, 1.0, 0.0, 0.0, 4.0)), "b");
+    assert_eq!(name(fef_linear(1.0, 2.0, 2.0, 1.0, 4.0)), "b");
+    assert_eq!(name(fef_linear(1.0, 2.0, 0.0, 5.0, 4.0)), "b");
+    assert_eq!(name(fef_linear(1.0, 2.0, -0.1, 1.0, 4.0)), "a");
+    assert_eq!(name(fef_axial_point(1.0, -0.5, 4.0)), "a");
+    assert_eq!(name(fef_axial_point(1.0, 3.0, 2.0)), "a");
+    assert_eq!(name(fef_linear(1.0, 2.0, 0.0, 1.0, 0.0)), "l");
+    assert_eq!(name(fef_axial_uniform(1.0, 0.0)), "l");
+    assert_eq!(name(fef_axial_point(1.0, 0.0, 0.0)), "l");
+    assert_eq!(name(fef_linear(f64::INFINITY, 1.0, 0.0, 1.0, 4.0)), "w1");
+    assert_eq!(name(fef_linear(1.0, f64::NAN, 0.0, 1.0, 4.0)), "w2");
+    assert_eq!(name(fef_axial_uniform(f64::NAN, 4.0)), "n");
+    assert_eq!(name(fef_axial_point(f64::INFINITY, 1.0, 4.0)), "p");
+    assert_eq!(name(fef_linear(1.0, 1.0, 0.0, 1.0, -2.0)), "l");
+    assert_eq!(name(fef_axial_uniform(1.0e300, 1.0e300)), "novalue");
 }
