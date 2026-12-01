@@ -61,7 +61,6 @@ fn run(f: &Frame<'_, f64>) -> (Vec<f64>, Vec<f64>, Vec<[f64; 6]>) {
 fn close(a: f64, b: f64, tol: f64) {
     assert!((a - b).abs() <= tol * b.abs().max(1.0), "{a} versus {b}");
 }
-
 // Given a cantilever, when solved, then its displacement and base moment match closed forms.
 #[test]
 fn cantilever() {
@@ -80,7 +79,6 @@ fn cantilever() {
     close(u[4], expected, 8.0 * f64::EPSILON);
     close(r[2], 12.0, 8.0 * f64::EPSILON);
 }
-
 // Given a portal and member loading, when solved, then global and member equilibrium hold.
 #[test]
 fn portal_equilibrium_and_release() {
@@ -122,7 +120,6 @@ fn portal_equilibrium_and_release() {
     }
     assert_eq!(q[1][5].to_bits(), 0.0_f64.to_bits());
 }
-
 // Given a mechanism or incorrectly sized slices, when called, then the named error is returned.
 #[test]
 fn mechanism_and_slice_errors() {
