@@ -1,6 +1,6 @@
 //! Fixed-end forces of a temperature change: a uniform change and a gradient over the depth.
 //!
-//! Status: planned. Row `THERMAL-AND-LOAD-DIRECTION` writes this module, the module
+//! Status: implemented. Row `THERMAL-AND-LOAD-DIRECTION` writes this module, the module
 //! `projection` and their test file `tests/thermal.rs`, and sets `status: implemented` in
 //! `spec/thermal.yaml` and `spec/projection.yaml`. Nothing else is in this file yet.
 //!
@@ -36,3 +36,47 @@
 //! mm = e * i * (alpha * dt_grad / depth)
 //! result [nn, 0, -mm, -nn, 0, mm]
 //! ```
+
+use crate::error::{Error, check_finite, check_positive, values};
+use crate::float::Float;
+
+/// The local fixed-end forces `[nn, 0, -mm, -nn, 0, mm]` of a thermal load.
+///
+/// `nn = e * a * (alpha * dt)` and `mm = e * i * (alpha * dt_grad / depth)`.
+/// The temperature difference is `dt_grad = T(top) - T(bottom)`.
+/// Inputs are checked in signature order: `e`, `a`, `i` finite and positive;
+/// `alpha`, `dt`, `dt_grad` finite; `depth` finite and positive.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first invalid argument; [`Error::NoValue`]
+/// means a result is not finite in the type.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_frame::thermal::fef_thermal;
+/// let f = fef_thermal(8.0_f64, 2.0, 4.0, 0.125, 2.0, 4.0, 2.0).unwrap();
+/// assert_eq!(f[0].to_bits(), 4.0_f64.to_bits());
+/// assert_eq!(f[2].to_bits(), (-8.0_f64).to_bits());
+/// ```
+pub fn fef_thermal<T: Float>(
+    e: T,
+    a: T,
+    i: T,
+    alpha: T,
+    dt: T,
+    dt_grad: T,
+    depth: T,
+) -> Result<[T; 6], Error> {
+    check_positive("e", e)?;
+    check_positive("a", a)?;
+    check_positive("i", i)?;
+    check_finite("alpha", &[alpha])?;
+    check_finite("dt", &[dt])?;
+    check_finite("dt_grad", &[dt_grad])?;
+    check_positive("depth", depth)?;
+    let nn = e * a * (alpha * dt);
+    let mm = e * i * (alpha * dt_grad / depth);
+    values([nn, T::ZERO, -mm, -nn, T::ZERO, mm])
+}

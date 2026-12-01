@@ -8,18 +8,15 @@ use ricemath_frame::{Error, Float};
 
 fn replay<T: Float>() {
     let r = common::replay::<T, _>("fef_thermal", |a| {
-        fef_thermal(a[1], a[2], a[3], a[4], a[5], a[6], a[7])
-            .map(|v| common::at(v, a[0]))
+        fef_thermal(a[1], a[2], a[3], a[4], a[5], a[6], a[7]).map(|v| common::at(v, a[0]))
     });
     assert_eq!(r.counts(), (26, 2, 18));
     let r = common::replay::<T, _>("local_load", |a| {
-        local_load(a[1], a[2], [a[3], a[4]], [a[5], a[6]])
-            .map(|v| common::at(v, a[0]))
+        local_load(a[1], a[2], [a[3], a[4]], [a[5], a[6]]).map(|v| common::at(v, a[0]))
     });
     assert_eq!(r.counts(), (9, 1, 7));
     let r = common::replay::<T, _>("projected_load", |a| {
-        projected_load(a[1], [a[2], a[3]], [a[4], a[5]])
-            .map(|v| common::at(v, a[0]))
+        projected_load(a[1], [a[2], a[3]], [a[4], a[5]]).map(|v| common::at(v, a[0]))
     });
     assert_eq!(r.counts(), (11, 1, 10));
 }
@@ -75,8 +72,14 @@ fn thermal_forces_hold_free_expansion_and_curvature() {
     let (e, a, i, alpha, dt, gradient, depth, length) =
         (128.0, 0.5, 0.25, 0.125, 2.0, 4.0, 2.0, 4.0);
     let curvature = alpha * gradient / depth;
-    let free = [0.0, 0.0, 0.0, alpha * dt * length,
-        -curvature * length * length / 2.0, -curvature * length];
+    let free = [
+        0.0,
+        0.0,
+        0.0,
+        alpha * dt * length,
+        -curvature * length * length / 2.0,
+        -curvature * length,
+    ];
     let stiffness = frame_local_stiffness(e, a, i, length).unwrap();
     let forces = fef_thermal(e, a, i, alpha, dt, gradient, depth).unwrap();
     for (row, force) in stiffness.into_iter().zip(forces) {
@@ -90,7 +93,13 @@ fn thermal_forces_hold_free_expansion_and_curvature() {
 
 #[test]
 fn local_rotation_preserves_load_length() {
-    for end in [[3.0_f64, 4.0], [-3.0, 4.0], [0.0, -5.0], [5.0, 0.0], [1e20, 1e20]] {
+    for end in [
+        [3.0_f64, 4.0],
+        [-3.0, 4.0],
+        [0.0, -5.0],
+        [5.0, 0.0],
+        [1e20, 1e20],
+    ] {
         for [qx, qy] in [[3.0_f64, -7.0], [0.0, 0.0], [-11.0, 2.0]] {
             let [wx, wy] = local_load(qx, qy, [0.0, 0.0], end).unwrap();
             close(wx.hypot(wy), qx.hypot(qy), 4);
