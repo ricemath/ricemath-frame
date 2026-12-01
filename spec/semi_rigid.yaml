@@ -1,0 +1,27 @@
+name: semi_rigid
+module: release
+status: implemented
+row: FRAME-SEMI-RIGID-END-SPRINGS
+functions: [spring_local_stiffness, spring_fixed_end]
+signatures: |
+  pub fn spring_local_stiffness<T: Float>(e: T, a: T, i: T, l: T, k1: T, k2: T) -> Result<[[T; 6]; 6], Error>
+  pub fn spring_fixed_end<T: Float>(e: T, i: T, l: T, k1: T, k2: T, fef: [T; 6]) -> Result<[T; 6], Error>
+summary: "Member stiffness and fixed-end forces with rotational end springs. Checks positive finite e, a (stiffness only), i, l; nonnegative finite k1, k2; finite fef, in signature order. Nonfinite results give NoValue."
+fixture: ../data/semi_rigid.tsv spring_local_stiffness
+formula: "c = EI/l; kr = c [[4,2],[2,4]]; S = diag(k1,k2); Kb = K[:,[2,5]]; det = (4c+k1)(4c+k2)-4c^2 > 0; H = [[4c+k2,-2c],[-2c,4c+k1]]/det (evaluated through normalized determinant t = 1-(2c/(4c+k1))(2c/(4c+k2))); stiffness K-Kb H Kb^T; fixed-end f-Kb H f_r."
+range_note: "l=1; (k1,k2)=(c,1e3 c),(1e-3 c,1e12 c); upper triangle and uniform-load forces; six input error rows; f32 and f64."
+citations:
+  - source: "Static condensation, written from the mathematics; no source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "60-digit mpmath inverse checked against 100-digit matrix condensation (route S); sum of absolute terms scale; least power-of-two k >= 4 mirror error and >= 16; bound k eps scale."
+    test: tests/semi_rigid.rs
+  - route: X
+    what: "numpy.linalg.solve, float64; x agrees within 1e-9 scale."
+    test: tests/semi_rigid.rs
+  - route: P
+    what: "Zero springs match Both hinges within 8 eps scale; 1e15 c springs match End and rigid stiffness within 1e-12 relative; bitwise symmetry."
+    test: tests/semi_rigid.rs
+types: [f32, f64]
