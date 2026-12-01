@@ -1,4 +1,4 @@
-# gen_semi_rigid.py/1; Python 3.13.16; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1; 2026-12-01; # scale=sum |terms|; k=least power of 2 >=4*mirror error/(eps*scale), >=16; # function\targs (entry then signature arguments)\terror\to\tscale\tk\tx
+# gen_semi_rigid.py/1 Python 3.13.16; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1; 2026-12-01; # scale=sum |terms|; k=least power of 2 >=4*mirror error/(eps*scale), >=16; # function\targs (entry then signature arguments)\terror\to\tscale\tk\tx
 spring_local_stiffness	0 8 2 1 1 8 8000	-	16.0	16.0	16	16
 spring_local_stiffness	1 8 2 1 1 8 8000	-	0.0	1.0e-300	16	0
 spring_local_stiffness	2 8 2 1 1 8 8000	-	0.0	1.0e-300	16	0

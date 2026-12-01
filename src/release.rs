@@ -157,10 +157,9 @@ pub fn released_fixed_end<T: Float>(l: T, fef: [T; 6], release: Release) -> Resu
     values(f)
 }
 
-/// Local stiffness `K - Kb (kr + S)^-1 Kb^T`, with rotation columns `Kb = K[:, [2,5]]`.
-/// Here `kr = c [[4,2],[2,4]]`, `c = EI/l`, `S = diag(k1,k2)`.
-/// Normalize positive determinant `(4c+k1)(4c+k2)-4c^2` by its diagonal product:
-/// `t = 1 - (2c/(4c+k1))(2c/(4c+k2))`, avoiding overflow.
+/// Local stiffness `K - Kb (kr + S)^-1 Kb^T`, with `Kb = K[:, [2,5]]`, `S = diag(k1,k2)`.
+/// Here `kr = c [[4,2],[2,4]]`, `c = EI/l`; determinant `(4c+k1)(4c+k2)-4c^2 > 0`.
+/// Normalize by the diagonal product: `t = 1-(2c/(4c+k1))(2c/(4c+k2))`, avoiding overflow.
 /// # Errors
 /// Checks finite positive `e`, `a`, `i`, `l`, then finite nonnegative `k1`, `k2`.
 /// [`Error::InvalidInput`] names the first bad argument; nonfinite results give [`Error::NoValue`].
@@ -213,8 +212,7 @@ pub fn spring_fixed_end<T: Float>(
     check_positive("l", l)?;
     let [p, q, r] = spring_inverse(e * (i / l), k1, k2)?;
     check_finite("fef", &fef)?;
-    let u = p * fef[2] + q * fef[5];
-    let v = q * fef[2] + r * fef[5];
+    let (u, v) = (p * fef[2] + q * fef[5], q * fef[2] + r * fef[5]);
     let k = local_matrix(parts(e, T::ONE, i, l));
     let mut out = fef;
     for (entry, row) in out.iter_mut().zip(k) {
@@ -222,7 +220,6 @@ pub fn spring_fixed_end<T: Float>(
     }
     values(out)
 }
-/// Symmetric inverse entries of the member rotation block plus the springs.
 fn spring_inverse<T: Float>(c: T, k1: T, k2: T) -> Result<[T; 3], Error> {
     for (name, k) in [("k1", k1), ("k2", k2)] {
         if !k.is_finite() || k < T::ZERO {
@@ -233,8 +230,7 @@ fn spring_inverse<T: Float>(c: T, k1: T, k2: T) -> Result<[T; 3], Error> {
         }
     }
     let h = T::TWO * c;
-    let a = T::TWO * h + k1;
-    let d = T::TWO * h + k2;
+    let (a, d) = (T::TWO * h + k1, T::TWO * h + k2);
     let t = T::ONE - (h / a) * (h / d);
     Ok([(T::ONE / a) / t, -((h / a) / d) / t, (T::ONE / d) / t])
 }

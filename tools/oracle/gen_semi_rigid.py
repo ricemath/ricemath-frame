@@ -52,7 +52,7 @@ def mirror(args: list[str], dtype: type[np.float64] | type[np.float32]) -> list[
     return result + [f[j] - (k[j, 2] * u + k[j, 5] * w) for j in range(6)]
 def generate(date: str, dtype: type[np.float64] | type[np.float32]) -> None:
     """Write one precision, with bounds measured only from the float mirror."""
-    header = (f"# gen_semi_rigid.py/1; Python {platform.python_version()}; mpmath {mp.__version__}; "
+    header = (f"# gen_semi_rigid.py/1 Python {platform.python_version()}; mpmath {mp.__version__}; "
               f"numpy {np.__version__}; scipy {scipy.__version__}; {date}; "
               "# scale=sum |terms|; k=least power of 2 >=4*mirror error/(eps*scale), >=16; "
               "# function\\targs (entry then signature arguments)\\terror\\to\\tscale\\tk\\tx\n")

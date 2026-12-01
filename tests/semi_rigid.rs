@@ -39,14 +39,11 @@ fn replay<T: Float>(data: &str) {
     assert_eq!(counts, [42, 12, 6]);
 }
 #[test]
-fn oracle_rows() {
+fn spring_references_and_limits() {
     replay::<f64>(include_str!("data/semi_rigid.tsv"));
     replay::<f32>(include_str!("data/semi_rigid_f32.tsv"));
     let bad = spring_fixed_end(1.0, 1.0, 1.0, 0.0, 0.0, [f64::NAN; 6]);
     assert!(matches!(bad, Err(Error::InvalidInput { name: "fef", .. })));
-}
-#[test]
-fn hinge_and_rigid_limits() {
     let f = [0.0, -6.0, -1.0, 0.0, -6.0, 1.0];
     for l in [0.75, 1.0, 4.0] {
         let c = 8.0 / l;
