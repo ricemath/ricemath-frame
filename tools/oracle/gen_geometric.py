@@ -5,10 +5,14 @@ import datetime as dt
 import itertools
 import pathlib
 import platform
+import sys
+from importlib.metadata import version
 
-import mpmath as mp
 import numpy as np
-import scipy
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from formulas import BENDING, HERMITE, poly_der, poly_eval
+from formulas import mpmath as mp
 
 ROOT = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
 LOCAL = "frame_local_geometric_stiffness"
@@ -32,11 +36,13 @@ def transform(c: Scalar, s: Scalar) -> list[list[Scalar]]:
 
 def quadrature(n: mp.mpf, length: mp.mpf) -> mp.matrix:
     """Integrate derivatives of cubic Hermite functions at 100 digits."""
-    def derivative(x: mp.mpf) -> list[mp.mpf]:
-        return [6 * x * (x - 1) / length, 1 - 4 * x + 3 * x * x,
-                6 * x * (1 - x) / length, 3 * x * x - 2 * x]
+    derivatives = [
+        tuple(coefficient * (length if i in (1, 3) else 1) for coefficient in poly_der(p))
+        for i, p in enumerate(HERMITE)
+    ]
     return mp.matrix([
-        [mp.quad(lambda x, i=i, j=j: n * length * derivative(x)[i] * derivative(x)[j], [0, 1])
+        [mp.quad(lambda x, i=i, j=j: n / length * poly_eval(derivatives[i], x)
+                 * poly_eval(derivatives[j], x), [0, 1])
          for j in range(4)] for i in range(4)])
 
 
@@ -76,14 +82,14 @@ def generate(dtype: type, date: dt.date) -> None:
     """Write one precision, with upper triangles and four invalid-input rows."""
     lines = [(f"# generator: tools/oracle/gen_geometric.py v1; date: {date}; "
               f"Python {platform.python_version()}; mpmath {mp.__version__}; "
-              f"numpy {np.__version__}; scipy {scipy.__version__}"),
+              f"numpy {np.__version__}; scipy {version('scipy')}"),
              ("# function args error o scale k x; O=60 digits, S=100-digit quad, X=numpy; "
               "scale=sum(abs(terms)); k=least power of two >=4*mirror error/(eps*scale), >=16")]
-    for function, args in [(LOCAL, [-1e3, 0.1]), (LOCAL, [2.5e4, 1e3]),
-                           (GLOBAL, [2.5e4, 0, 0, float(mp.sqrt(3)), 1])]:
+    for function, args in ((LOCAL, [-1e3, 0.1]), (LOCAL, [2.5e4, 1e3]),
+                           (GLOBAL, [2.5e4, 0, 0, float(mp.sqrt(3)), 1])):
         coordinates = args if function == GLOBAL else [args[0], 0, 0, args[1], 0]
         oracle, second, x, scale, mirror = values(coordinates, dtype)
-        indices = range(6) if function == GLOBAL else [1, 2, 4, 5]
+        indices = range(6) if function == GLOBAL else BENDING
         for i, j in itertools.combinations_with_replacement(indices, 2):
             o, bound = oracle[i, j], scale[i, j]
             assert abs(o - second[i, j]) <= mp.mpf("1e-45") * bound
@@ -95,9 +101,9 @@ def generate(dtype: type, date: dt.date) -> None:
             encoded = ",".join([str(i * 6 + j), *(repr(float(dtype(v))) for v in args)])
             lines.append(f"{function}\t{encoded}\t-\t{mp.nstr(o, 62)}\t"
                          f"{mp.nstr(bound, 62)}\t{k}\t{float(x[i, j])!r}")
-    for function, args, error in [(LOCAL, "0,nan,1", "n"), (LOCAL, "0,1,0", "l"),
+    for function, args, error in ((LOCAL, "0,nan,1", "n"), (LOCAL, "0,1,0", "l"),
                                   (GLOBAL, "0,1,nan,0,1,0", "start"),
-                                  (GLOBAL, "0,1,0,0,0,0", "end")]:
+                                  (GLOBAL, "0,1,0,0,0,0", "end")):
         lines.append(f"{function}\t{args}\t{error}\t0\t0\t16\t0")
     ROOT.mkdir(exist_ok=True)
     suffix = "_f32" if dtype == np.float32 else ""
@@ -108,6 +114,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True, type=dt.date.fromisoformat)
     options = parser.parse_args()
-    mp.mp.dps = 60
-    for precision in (np.float64, np.float32):
-        generate(precision, options.date)
+    with mp.workdps(60):
+        for precision in (np.float64, np.float32):
+            generate(precision, options.date)
