@@ -155,6 +155,9 @@ fn guides_cover_readme_tasks() {
                 text.chars()
                     .filter(|c| !c.is_whitespace())
                     .collect::<String>()
+                    .replace(",}", "}")
+                    .replace(",]", "]")
+                    .replace(",)", ")")
             };
             assert!(
                 compact(examples).contains(&compact(body)),
