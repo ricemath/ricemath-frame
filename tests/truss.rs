@@ -1,9 +1,7 @@
 //! Truss fixture replay and independent equilibrium checks.
 mod common;
-
 use ricemath_frame::truss::{bar_forces, truss_solve};
 use ricemath_frame::{Bar, Error, Float, NodalLoad, Support, Truss, work_len};
-
 fn solve<T: Float>(a: &[T]) -> Result<T, Error> {
     let d = common::truss(a);
     let t = d.truss();
@@ -12,7 +10,6 @@ fn solve<T: Float>(a: &[T]) -> Result<T, Error> {
     let (mut u, mut r) = (vec![T::ZERO; n], vec![T::ZERO; n]);
     truss_solve(&t, &mut w, &mut u, &mut r).map(|()| common::pick(&d, &u, &r))
 }
-
 fn forces<T: Float>(a: &[T]) -> Result<T, Error> {
     let d = common::truss(a);
     let t = d.truss();
@@ -23,7 +20,6 @@ fn forces<T: Float>(a: &[T]) -> Result<T, Error> {
     let mut out = vec![T::ZERO; t.bars.len()];
     bar_forces(&t, &u, &mut out).map(|()| out[d.index])
 }
-
 #[test]
 fn truss_solve_replays_f64() {
     let r = common::replay::<f64, _>("truss_solve", solve);
@@ -44,7 +40,6 @@ fn bar_forces_replays_f32() {
     let r = common::replay::<f32, _>("bar_forces", forces);
     assert_eq!(r.counts(), (33, 6, 27));
 }
-
 const TRIANGLE: [[f64; 2]; 3] = [[0.0, 0.0], [4.0, 0.0], [2.0, 3.0]];
 fn bar(start: usize, end: usize) -> Bar<f64> {
     Bar {
@@ -101,7 +96,6 @@ fn equilibrium(t: &Truss<'_, f64>) {
         .fold(1.0_f64, |a, b| a.max(b.abs()));
     assert!(fx.abs().max(fy.abs()).max(moment.abs()) <= 1e-9 * load * coordinate);
 }
-
 #[test]
 fn triangle_equilibrium_and_method_of_joints() {
     let bars = [bar(0, 1), bar(0, 2), bar(1, 2)];
@@ -131,7 +125,6 @@ fn triangle_equilibrium_and_method_of_joints() {
         assert_eq!(x.abs().to_bits(), 0.0_f64.to_bits());
     }
 }
-
 #[test]
 fn pratt_equilibrium() {
     let mut nodes: Vec<_> = [0.0, 2.0, 4.0, 6.0, 8.0].map(|x| [x, 0.0]).into();
@@ -161,7 +154,6 @@ fn pratt_equilibrium() {
         loads: &loads,
     });
 }
-
 #[test]
 fn square_is_unstable_with_global_pivot() {
     let nodes = [[0.0, 0.0], [4.0, 0.0], [4.0, 4.0], [0.0, 4.0]];
@@ -178,7 +170,6 @@ fn square_is_unstable_with_global_pivot() {
         Err(Error::Unstable { dof: 6 })
     );
 }
-
 #[test]
 fn slice_errors_name_first_argument() {
     let t = Truss {
