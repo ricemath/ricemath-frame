@@ -7,19 +7,21 @@ use ricemath_frame::{Error, Float, Frame, Member, MemberLoad, NodalLoad, Release
 fn solve<T: Float>(a: &[T]) -> Result<T, Error> {
     let d = common::frame(a);
     let f = d.frame();
+    let (u, r) = solution(&f)?;
+    Ok(common::pick(&d, &u, &r))
+}
+fn solution<T: Float>(f: &Frame<'_, T>) -> Result<(Vec<T>, Vec<T>), Error> {
     let n = f.dofs();
     let mut w = vec![T::ZERO; ricemath_frame::work_len(n)];
     let (mut u, mut r) = (vec![T::ZERO; n], vec![T::ZERO; n]);
-    frame_solve(&f, &mut w, &mut u, &mut r).map(|()| common::pick(&d, &u, &r))
+    frame_solve(f, &mut w, &mut u, &mut r)?;
+    Ok((u, r))
 }
 
 fn ends<T: Float>(a: &[T]) -> Result<T, Error> {
     let d = common::frame(a);
     let f = d.frame();
-    let n = f.dofs();
-    let mut w = vec![T::ZERO; ricemath_frame::work_len(n)];
-    let (mut u, mut r) = (vec![T::ZERO; n], vec![T::ZERO; n]);
-    frame_solve(&f, &mut w, &mut u, &mut r)?;
+    let (u, _) = solution(&f)?;
     let mut out = vec![[T::ZERO; 6]; f.members.len()];
     member_end_forces(&f, &u, &mut out).map(|()| out[d.index / 6][d.index % 6])
 }
@@ -58,13 +60,7 @@ fn support(node: usize, fix: [bool; 3]) -> Support<f64> {
     }
 }
 fn run(f: &Frame<'_, f64>) -> (Vec<f64>, Vec<f64>, Vec<[f64; 6]>) {
-    let n = f.dofs();
-    let (mut w, mut u, mut r) = (
-        vec![0.0; ricemath_frame::work_len(n)],
-        vec![0.0; n],
-        vec![0.0; n],
-    );
-    frame_solve(f, &mut w, &mut u, &mut r).unwrap();
+    let (u, r) = solution(f).unwrap();
     let mut q = vec![[0.0; 6]; f.members.len()];
     member_end_forces(f, &u, &mut q).unwrap();
     (u, r, q)
