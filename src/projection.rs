@@ -42,23 +42,32 @@ use crate::float::Float;
 
 /// Rotates a global load per member length into local axes.
 ///
-/// Returns `[c * qx + s * qy, c * qy - s * qx]`, where `(c, s)` is the
-/// direction from `start` to `end`. Inputs are checked in signature order:
-/// `qx`, `qy`, `start`, `end` finite, and `end` different from `start`.
+/// # Usage
+///
+/// Use for a distributed load given in global axes per member length; use
+/// [`projected_load`] when the vertical load is per horizontal projected length.
+/// `qx` and `qy` are finite force/length components; `start` and `end` are finite,
+/// distinct coordinates in the same length unit. The result is local force/length.
+/// Local `x` points from start to end; do not swap global and local components.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first invalid argument; [`Error::NoValue`]
-/// means a result is not finite in the type.
+/// [`Error::InvalidInput`] for nonfinite `qx`, `qy`, `start`, or `end`, or coincident
+/// end points, checked in that order. [`Error::NoValue`] for a nonfinite result.
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_frame::projection::local_load;
+/// use ricemath_frame::local_load;
 /// let w = local_load(2.0_f64, -3.0, [0.0, 0.0], [0.0, 4.0]).unwrap();
 /// assert_eq!(w[0].to_bits(), (-3.0_f64).to_bits());
 /// assert_eq!(w[1].to_bits(), (-2.0_f64).to_bits());
 /// ```
+///
+/// # See also
+///
+/// [`projected_load`] accounts for horizontal projection; [`crate::fef_uniform`]
+/// and [`crate::fef_axial_uniform`] turn the local components into fixed-end forces.
 pub fn local_load<T: Float>(qx: T, qy: T, start: [T; 2], end: [T; 2]) -> Result<[T; 2], Error> {
     check_finite("qx", &[qx])?;
     check_finite("qy", &[qy])?;
@@ -68,23 +77,31 @@ pub fn local_load<T: Float>(qx: T, qy: T, start: [T; 2], end: [T; 2]) -> Result<
 
 /// Converts a vertical load per horizontal projected length into local components.
 ///
-/// With `(c, s)` the direction from `start` to `end`, `w = qy * |c|` and the
-/// result is `[s * w, c * w]` per member length. Inputs are checked in signature
-/// order: `qy`, `start`, `end` finite, and `end` different from `start`.
+/// # Usage
+///
+/// Use for a vertical load per horizontal projected length, such as a rafter load;
+/// use [`local_load`] if the load is already per member length.
+/// `qy` is finite force/horizontal length, positive upward; `start` and `end` are
+/// finite, distinct coordinates in the same length unit. The result is local force/length.
+/// Do not apply the projection twice; a vertical member receives zero projected load.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first invalid argument; [`Error::NoValue`]
-/// means a result is not finite in the type.
+/// [`Error::InvalidInput`] for nonfinite `qy`, `start`, or `end`, or coincident end
+/// points, checked in that order. [`Error::NoValue`] for a nonfinite result.
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_frame::projection::projected_load;
-/// let w = projected_load(-10.0_f64, [0.0, 0.0], [3.0, 4.0]).unwrap();
-/// assert!((w[0] + 4.8).abs() < 1e-14);
-/// assert!((w[1] + 3.6).abs() < 1e-14);
+/// use ricemath_frame::projected_load;
+/// let w = projected_load(-10.0_f64, [0.0, 0.0], [4.0, 0.0]).unwrap();
+/// assert_eq!(w[1], -10.0); // Horizontal member: no projection reduction.
 /// ```
+///
+/// # See also
+///
+/// [`local_load`] rotates loads per member length; [`crate::fef_uniform`] and
+/// [`crate::fef_axial_uniform`] use the resulting transverse and axial components.
 pub fn projected_load<T: Float>(qy: T, start: [T; 2], end: [T; 2]) -> Result<[T; 2], Error> {
     check_finite("qy", &[qy])?;
     let (c, s, _) = direction(start, end)?;

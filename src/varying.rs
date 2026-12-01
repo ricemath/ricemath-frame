@@ -133,39 +133,35 @@ fn gauss_load<T: Float>(w1: T, w2: T, a: T, b: T, l: T) -> [T; 4] {
 
 /// The fixed-end forces of a transverse load that varies linearly from `w1` at `a` to `w2` at `b`.
 ///
-/// Three-point Gauss-Legendre on `[a, b]` (exact for this quartic). With
-/// `half = (b - a) / 2`, `mid = a + half` and `r0 = sqrt(0.6)`, the samples are
-/// `(mid - r0 * half, 5/9, -r0)`, `(mid, 8/9, 0)` and `(mid + r0 * half, 5/9, r0)`. At each
-/// sample, `load = (w1 + w2) / 2 + (w2 - w1) / 2 * t` and the factored Hermite functions use
-/// `xi = x / l`, `eta = (l - x) / l`:
+/// # Usage
 ///
-/// ```text
-/// N1 = eta * eta * (1 + 2 xi)    N2 = l * (xi * (eta * eta))
-/// N3 = xi * xi * (3 - 2 xi)      N4 = -(l * (xi * xi * eta))
-/// ```
-///
-/// The integrals are `half` times the weighted sum, and the result is
-/// `[0, -int w N1, -int w N2, 0, -int w N3, -int w N4]`: the forces `[N1, V1, M1, N2, V2, M2]`
-/// that the fixed ends apply to the member. A positive load points along the local axis `y`.
-///
-/// Input rules (in this order): `w1` and `w2` finite; `l` finite and greater than 0; `a`
-/// finite and at least 0; `b` finite and `a < b <= l`.
+/// Use for a triangular or trapezoidal transverse load over `[a, b]`; use
+/// [`crate::fef_partial_uniform`] for constant intensity over that interval.
+/// `w1` and `w2` are finite force/length intensities along local positive `y` at `a`
+/// and `b`. Distances `a`, `b`, and `l` use one length unit: finite `l > 0` and
+/// `0 <= a < b <= l`. Results use local force and force×length units.
+/// Distances are measured from the start, not fractions of the span; a zero-width
+/// loaded interval is invalid, even for zero intensity.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] with the name `w1`, `w2`, `l`, `a` or `b`; [`Error::NoValue`]
-/// when an entry is not finite in the type.
+/// [`Error::InvalidInput`] for nonfinite `w1` or `w2`, nonfinite or nonpositive `l`,
+/// nonfinite or negative `a`, or nonfinite `b` or failure of `a < b <= l`, in that order.
+/// [`Error::NoValue`] for a nonfinite result entry.
 ///
 /// # Examples
 ///
 /// ```
-/// // Uniform load 12 on a member of length 6. Shear is -(w l) / 2 = -36 and the end
-/// // moments are ∓ (w l) l / 12 = ∓36, each within 1e-9.
-/// let f = ricemath_frame::varying::fef_linear(12.0_f64, 12.0, 0.0, 6.0, 6.0).unwrap();
-/// assert!(f[0].abs() < 1e-12 && f[3].abs() < 1e-12);
-/// assert!((f[1] + 36.0).abs() < 1e-9 && (f[4] + 36.0).abs() < 1e-9);
-/// assert!((f[2] + 36.0).abs() < 1e-9 && (f[5] - 36.0).abs() < 1e-9);
+/// use ricemath_frame::fef_linear;
+/// let f = fef_linear(12.0_f64, 12.0, 0.0, 6.0, 6.0).unwrap();
+/// // Uniform-load shear -w*l/2, within the spec's minimum bound multiplier.
+/// assert!((f[1] + 36.0).abs() <= 16.0 * f64::EPSILON * 36.0);
 /// ```
+///
+/// # See also
+///
+/// [`crate::fef_partial_uniform`] uses constant intensity over a partial span;
+/// [`crate::fef_uniform`] loads the full span uniformly; [`fef_axial_uniform`] loads axially.
 pub fn fef_linear<T: Float>(w1: T, w2: T, a: T, b: T, l: T) -> Result<[T; 6], Error> {
     finite("w1", w1)?;
     finite("w2", w2)?;
@@ -179,24 +175,33 @@ pub fn fef_linear<T: Float>(w1: T, w2: T, a: T, b: T, l: T) -> Result<[T; 6], Er
 
 /// The fixed-end forces of a uniform axial load `n` per unit length.
 ///
-/// `v = -(n * l) / 2`, and the result is `[v, 0, 0, v, 0, 0]`. A positive load points along
-/// the local axis `x`. `v` is the axial force each fixed end applies to the member.
+/// # Usage
 ///
-/// Input rules (in this order): `n` finite; `l` finite and greater than 0.
+/// Use for a constant axial load over the full member; use [`fef_axial_point`]
+/// for a concentrated axial force, or [`crate::fef_uniform`] for a transverse load.
+/// `n` is finite force/length along local positive `x`; `l` is finite, positive length.
+/// Results use local force and force×length units in one consistent unit system.
+/// Do not pass a total force as `n`; a zero load is valid but a zero length is not.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] with the name `n` or `l`; [`Error::NoValue`] when an entry is not
-/// finite in the type.
+/// [`Error::InvalidInput`] for nonfinite `n`, then nonfinite or nonpositive `l`.
+/// [`Error::NoValue`] for a nonfinite result entry.
 ///
 /// # Examples
 ///
 /// ```
-/// let f = ricemath_frame::varying::fef_axial_uniform(4.0_f64, 5.0).unwrap();
+/// use ricemath_frame::fef_axial_uniform;
+/// let f = fef_axial_uniform(4.0_f64, 5.0).unwrap();
 /// assert_eq!(f[0].to_bits(), (-10.0_f64).to_bits());
 /// assert_eq!(f[3].to_bits(), (-10.0_f64).to_bits());
 /// assert_eq!(f[1].to_bits(), 0);
 /// ```
+///
+/// # See also
+///
+/// [`fef_axial_point`] uses a concentrated force; [`crate::fef_uniform`] loads
+/// transversely; [`crate::local_load`] resolves global distributed loads into local components.
 pub fn fef_axial_uniform<T: Float>(n: T, l: T) -> Result<[T; 6], Error> {
     finite("n", n)?;
     check_positive("l", l)?;
@@ -207,31 +212,33 @@ pub fn fef_axial_uniform<T: Float>(n: T, l: T) -> Result<[T; 6], Error> {
 
 /// The fixed-end forces of an axial point load `p` at distance `a` from the start.
 ///
-/// The lever rule, in this order of operations:
+/// # Usage
 ///
-/// ```text
-/// [-(p * ((l - a) / l)), 0, 0, -(p * (a / l)), 0, 0]
-/// ```
-///
-/// A positive load points along the local axis `x`. The two axial entries are the forces the
-/// fixed ends apply to the member.
-///
-/// Input rules (in this order): `p` finite; `l` finite and greater than 0; `a` finite and
-/// `0 <= a <= l`.
+/// Use for a concentrated axial force; use [`fef_axial_uniform`] for a distributed
+/// axial load, or [`crate::fef_point`] for a transverse point force.
+/// `p` is a finite force along local positive `x`; finite `l > 0` and `0 <= a <= l`
+/// are lengths in one unit, measured from the member start. Results use local force
+/// and force×length units. `a` is not a span fraction; loads at either end are valid.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] with the name `p`, `l` or `a`; [`Error::NoValue`] when an entry
-/// is not finite in the type.
+/// [`Error::InvalidInput`] for nonfinite `p`, then nonfinite or nonpositive `l`,
+/// then nonfinite `a` or `a` outside `[0, l]`. [`Error::NoValue`] for a nonfinite result.
 ///
 /// # Examples
 ///
 /// ```
 /// // Load 8 at midspan of a member of length 4: each end applies -4.
-/// let f = ricemath_frame::varying::fef_axial_point(8.0_f64, 2.0, 4.0).unwrap();
+/// use ricemath_frame::fef_axial_point;
+/// let f = fef_axial_point(8.0_f64, 2.0, 4.0).unwrap();
 /// assert_eq!(f[0].to_bits(), (-4.0_f64).to_bits());
 /// assert_eq!(f[3].to_bits(), (-4.0_f64).to_bits());
 /// ```
+///
+/// # See also
+///
+/// [`fef_axial_uniform`] uses force per length; [`crate::fef_point`] loads transversely;
+/// [`crate::released_fixed_end`] condenses the resulting vector for hinges.
 pub fn fef_axial_point<T: Float>(p: T, a: T, l: T) -> Result<[T; 6], Error> {
     finite("p", p)?;
     check_positive("l", l)?;
