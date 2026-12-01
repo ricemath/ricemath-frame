@@ -1,5 +1,4 @@
-# generator: tools/oracle/gen_geometric.py v1; date: 2026-12-01
-# Python 3.13.16; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1
+# generator: tools/oracle/gen_geometric.py v1; date: 2026-12-01; Python 3.13.16; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1
 # function args error o scale k x; O=60 digits, S=100-digit quad, X=numpy; scale=sum(abs(terms)); k=least power of two >=4*mirror error/(eps*scale), >=16
 frame_local_geometric_stiffness	7,-1000.0,0.1	-	-11999.999999999999333866185224906112723675931380434138491479147	11999.999999999999333866185224906112723675931380434138491479147	16	-12000.0
 frame_local_geometric_stiffness	8,-1000.0,0.1	-	-100.0	100.0	16	-100.0
