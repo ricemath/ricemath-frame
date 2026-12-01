@@ -12,18 +12,17 @@ fn replay<T: Float>(data: &str) {
             .iter()
             .map(|s| T::from_f64(s.parse().unwrap()))
             .collect();
-        let result = match fields[0] {
-            "frame_local_geometric_stiffness" => frame_local_geometric_stiffness(a[0], a[1]),
-            "frame_global_geometric_stiffness" => {
-                frame_global_geometric_stiffness(a[0], [a[1], a[2]], [a[3], a[4]])
-            }
-            _ => unreachable!(),
+        let result = if fields[0] == "frame_local_geometric_stiffness" {
+            frame_local_geometric_stiffness(a[0], a[1])
+        } else {
+            assert_eq!(fields[0], "frame_global_geometric_stiffness");
+            frame_global_geometric_stiffness(a[0], [a[1], a[2]], [a[3], a[4]])
         };
         if fields[2] != "-" {
             match result.unwrap_err() {
                 Error::InvalidInput { name, .. } => assert_eq!(name, fields[2]),
                 Error::NoValue { .. } => assert_eq!(fields[2], "NoValue"),
-                _ => unreachable!(),
+                other => assert_eq!(other.to_string(), fields[2]),
             }
             counts[2] += 1;
             continue;
@@ -46,17 +45,18 @@ fn fixture_bounds_and_errors() {
     replay::<f32>(include_str!("data/geometric_f32.tsv"));
 }
 
+fn bits<T: Float>(v: T) -> u64 {
+    v.to_f64().to_bits()
+}
+
 fn properties<T: Float>() {
     let z = T::ZERO;
     let l = T::from_f64(5.0);
     for global in [false, true] {
         let matrix = |n| {
+            let end = [-T::TWO, T::from_f64(6.0)];
             if global {
-                frame_global_geometric_stiffness(
-                    n,
-                    [T::ONE, T::TWO],
-                    [T::from_f64(-2.0), T::from_f64(6.0)],
-                )
+                frame_global_geometric_stiffness(n, [T::ONE, T::TWO], end)
             } else {
                 frame_local_geometric_stiffness(n, l)
             }
@@ -66,12 +66,9 @@ fn properties<T: Float>() {
             let (k, doubled, zero) = (matrix(n), matrix(T::TWO * n), matrix(z));
             for r in 0..6 {
                 for c in 0..6 {
-                    assert_eq!(k[r][c].to_f64().to_bits(), k[c][r].to_f64().to_bits());
-                    assert_eq!(
-                        doubled[r][c].to_f64().to_bits(),
-                        (T::TWO * k[r][c]).to_f64().to_bits()
-                    );
-                    assert_eq!(zero[r][c].abs().to_f64().to_bits(), 0);
+                    assert_eq!(bits(k[r][c]), bits(k[c][r]));
+                    assert_eq!(bits(doubled[r][c]), bits(T::TWO * k[r][c]));
+                    assert_eq!(bits(zero[r][c].abs()), 0);
                 }
                 for c in [0, 1] {
                     let force = (k[r][c] + k[r][c + 3]).abs();

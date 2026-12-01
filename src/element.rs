@@ -227,20 +227,14 @@ pub fn truss_global_stiffness<T: Float>(
     Ok(k)
 }
 
-/// The consistent local geometric stiffness; axial force `n` is positive in tension.
-///
+/// The consistent local geometric stiffness; `n` is positive in tension.
 /// On `(v1, theta1, v2, theta2)`, use `n/(30 l)` times
 /// `[[36,3l,-36,3l],[3l,4l²,-3l,-l²],[-36,-3l,36,-3l],[3l,-l²,-3l,4l²]]`.
-/// Axial rows and columns are zero. Divide by `l` once; compute the quadratic
-/// length terms as `l * (n / 30)` to avoid forming `l²`.
-///
+/// Axial entries are zero. Divide by `l` once; use `l * (n / 30)` for length terms.
 /// # Errors
-///
-/// [`Error::InvalidInput`] for nonfinite `n`, or nonfinite or nonpositive `l`,
-/// checked in that order; [`Error::NoValue`] for a nonfinite result.
-///
+/// [`Error::InvalidInput`] for nonfinite `n`, then nonfinite or nonpositive `l`;
+/// [`Error::NoValue`] for a nonfinite result.
 /// # Examples
-///
 /// ```
 /// use ricemath_frame::element::frame_local_geometric_stiffness;
 /// let k = frame_local_geometric_stiffness(30.0_f64, 2.0).unwrap();
@@ -261,18 +255,12 @@ pub fn frame_local_geometric_stiffness<T: Float>(n: T, l: T) -> Result<[[T; 6]; 
     Ok(k)
 }
 
-/// The consistent geometric stiffness in global axes, `T^T kg T`.
-///
-/// `n` is positive in tension. End points follow [`frame_global_stiffness`].
-///
+/// The global consistent geometric stiffness, `T^T kg T`; tension `n` positive.
+/// End points follow [`frame_global_stiffness`].
 /// # Errors
-///
-/// [`Error::InvalidInput`] for nonfinite `n`, nonfinite `start` or `end`, or
-/// coincident end points, checked in that order; [`Error::NoValue`] for a
-/// nonfinite result (including an unrepresentable length).
-///
+/// [`Error::InvalidInput`] for nonfinite `n`, `start`, `end`, then coincident points;
+/// [`Error::NoValue`] for a nonfinite result or unrepresentable length.
 /// # Examples
-///
 /// ```
 /// use ricemath_frame::element::frame_global_geometric_stiffness;
 /// let k = frame_global_geometric_stiffness(30.0_f64, [0.0, 0.0], [0.0, 2.0]).unwrap();
