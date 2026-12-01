@@ -27,13 +27,7 @@ fn replay<T: Float>(data: &str) {
             .map(|f| f[entry]),
             _ => panic!("unknown function"),
         };
-        if columns[2] != "-" {
-            assert!(
-                matches!(result, Err(Error::InvalidInput { name, .. }) if name == columns[2]),
-                "{line}: {result:?}"
-            );
-            counts[2] += 1;
-        } else {
+        if columns[2] == "-" {
             let n: Vec<f64> = columns[3..].iter().map(|s| s.parse().unwrap()).collect();
             let y = result.unwrap().to_f64();
             assert!(
@@ -42,6 +36,12 @@ fn replay<T: Float>(data: &str) {
             );
             assert!((n[3] - n[0]).abs() <= 1e-9 * n[1]);
             counts[usize::from(columns[0] == "spring_fixed_end")] += 1;
+        } else {
+            assert!(
+                matches!(result, Err(Error::InvalidInput { name, .. }) if name == columns[2]),
+                "{line}: {result:?}"
+            );
+            counts[2] += 1;
         }
     }
     assert_eq!(counts, [42, 12, 6]);

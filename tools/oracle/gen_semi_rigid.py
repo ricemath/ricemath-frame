@@ -10,21 +10,21 @@ import numpy as np
 import scipy
 
 
-def matrix(e, a, i, l):
+def matrix(e: mp.mpf, a: mp.mpf, i: mp.mpf, length: mp.mpf) -> list[list[mp.mpf]]:
     """Build the uncondensed member matrix from mechanics."""
-    p, c = e * (a / l), e * (i / l)
-    q, g, h, j = 12 * c / l / l, 6 * c / l, 4 * c, 2 * c
+    p, c = e * (a / length), e * (i / length)
+    q, g, h, j = 12 * c / length / length, 6 * c / length, 4 * c, 2 * c
     return [[p, 0, 0, -p, 0, 0], [0, q, g, 0, -q, g], [0, g, h, 0, -g, j],
             [-p, 0, 0, p, 0, 0], [0, -q, -g, 0, q, -g], [0, g, j, 0, -g, h]]
 
 
-def reference(args):
+def reference(args: list[str]) -> tuple[list[mp.mpf], list[mp.mpf], list[np.float64]]:
     """Return route O, route S, route X, and the defining-term scales."""
-    e, a, i, l, k1, k2 = map(mp.mpf, args)
-    k = mp.matrix(matrix(e, a, i, l))
+    e, a, i, length, k1, k2 = map(mp.mpf, args)
+    k = mp.matrix(matrix(e, a, i, length))
     b = k[:, 2:3].copy()
     b = mp.matrix([[b[r, 0], k[r, 5]] for r in range(6)])
-    c = e * i / l
+    c = e * i / length
     d, h, v = 4 * c + k1, 2 * c, 4 * c + k2
     inv = mp.matrix([[v, -h], [-h, d]]) / (d * v - h * h)
     f = mp.matrix([0, -6, -1, 0, -6, 1])
@@ -44,15 +44,16 @@ def reference(args):
     bk, bb, rr, ff = (np.array(t.tolist(), dtype=np.float64) for t in (k, b, rotation, f))
     x = list((bk - bb @ np.linalg.solve(rr, bb.T)).flat)
     x += list((ff - bb @ np.linalg.solve(rr, ff[[2, 5]])).flat)
-    assert all(abs(t - u) <= mp.mpf("1e-45") * max(z, 1) for t, u, z in zip(o, s, scale, strict=True))
+    assert all(abs(t-u) <= mp.mpf("1e-45")*max(z, 1)
+               for t, u, z in zip(o, s, scale, strict=True))
     return o, scale, x
 
 
-def mirror(args, dtype):
+def mirror(args: list[str], dtype: type[np.float64] | type[np.float32]) -> list[np.floating]:
     """Evaluate the documented two by two inverse in the target precision."""
-    e, a, i, l, k1, k2 = map(dtype, args)
-    k = np.array(matrix(e, a, i, l), dtype=dtype)
-    c = e * (i / l)
+    e, a, i, length, k1, k2 = map(dtype, args)
+    k = np.array(matrix(e, a, i, length), dtype=dtype)
+    c = e * (i / length)
     h, d, v = dtype(2) * c, dtype(4) * c + k1, dtype(4) * c + k2
     det = d * v - h * h
     p, q, r = v / det, -h / det, d / det
@@ -63,9 +64,10 @@ def mirror(args, dtype):
     return result + [f[j] - (k[j, 2] * u + k[j, 5] * w) for j in range(6)]
 
 
-def generate(date, dtype) -> None:
+def generate(date: str, dtype: type[np.float64] | type[np.float32]) -> None:
     """Write one precision, with bounds measured only from the float mirror."""
-    header = (f"# gen_semi_rigid.py v1; Python {platform.python_version()}; mpmath {mp.__version__}; "
+    header = (f"# gen_semi_rigid.py v1; Python {platform.python_version()}; "
+              f"mpmath {mp.__version__}; "
               f"numpy {np.__version__}; scipy {scipy.__version__}; {date}\n"
               "# O: 60-digit inverse; S: 100-digit matrix solve; X: numpy.linalg.solve\n"
               "# scale=sum |terms|; k=least power of 2 >=4*mirror error/(eps*scale), >=16\n"
@@ -84,9 +86,10 @@ def generate(date, dtype) -> None:
             bound = 2 ** math.ceil(math.log2(max(16, 4 * error)))
             assert abs(mp.mpf(float(x[j])) - o[j]) <= mp.mpf("1e-9") * scale
             text = " ".join(inputs)
-            rows.append(f"{function}\t{entry} {text}\t-\t{mp.nstr(o[j], 25)}\t{mp.nstr(scale, 25)}\t{bound}\t{x[j]:.17g}")
+            rows.append(f"{function}\t{entry} {text}\t-\t{mp.nstr(o[j], 25)}\t"
+                        f"{mp.nstr(scale, 25)}\t{bound}\t{x[j]:.17g}")
     for index, value, name in [(0, "0", "e"), (1, "nan", "a"), (2, "-1", "i"),
-                               (3, "0", "l"), (4, "-1", "k1"), (5, "inf", "k2")]:
+                               (3, "0", "length"), (4, "-1", "k1"), (5, "inf", "k2")]:
         args = ["8", "2", "1", "1", "8", "8000"]
         args[index] = value
         text = " ".join(args)
