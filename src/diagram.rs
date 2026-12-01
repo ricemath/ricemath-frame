@@ -139,3 +139,107 @@ pub fn section_deflection<T: Float>(
     let v = n1 * d[1] + n2 * d[2] + n3 * d[4] + n4 * d[5] + part;
     values([u, v])
 }
+
+/// The section forces `[N, V, M]` at station `x` of a member with a point load `p` at `a`.
+///
+/// From start end forces `[N1, V1, M1]`: `N = -N1`, `V = V1 + R` and `M = x*V1 - M1 + Mw`.
+/// The load `p` at `a` gives `R = p` and `Mw = p*(x - a)` when `x > a`, else both are 0
+/// (at `x = a` the station is left of the load).
+/// Input rules, in order: `q`, `p` finite; `a` finite and not negative; `l` finite, positive
+/// and not less than `a`; `x` finite with `0 <= x <= l`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first invalid argument (`q`, `p`, `a`, `l`, `x`).
+/// [`Error::NoValue`] means a result is not finite in the type.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_frame::diagram::section_forces_point;
+/// let q = [2.0_f64, 4.0, 3.0, 0.0, 0.0, 0.0];
+/// let [n, v, m] = section_forces_point(q, 3.0, 1.0, 4.0, 2.0).unwrap();
+/// assert_eq!(n.to_bits(), (-2.0_f64).to_bits());
+/// assert_eq!(v.to_bits(), 7.0_f64.to_bits());
+/// assert_eq!(m.to_bits(), 8.0_f64.to_bits());
+/// ```
+pub fn section_forces_point<T: Float>(q: [T; 6], p: T, a: T, l: T, x: T) -> Result<[T; 3], Error> {
+    check_finite("q", &q)?;
+    check_finite("p", &[p])?;
+    if !a.is_finite() || a < T::ZERO {
+        return Err(invalid("a", "must be finite and not negative"));
+    }
+    if !l.is_finite() || l <= T::ZERO || l < a {
+        return Err(invalid("l", "must be finite, positive and not less than a"));
+    }
+    if !x.is_finite() || x < T::ZERO || x > l {
+        return Err(invalid("x", "must be finite and between 0 and l"));
+    }
+    let (r, mw) = if x > a {
+        (p, p * (x - a))
+    } else {
+        (T::ZERO, T::ZERO)
+    };
+    values([-q[0], q[1] + r, x * q[1] - q[2] + mw])
+}
+
+/// The section forces `[N, V, M]` at station `x` of a member with a partial linear load.
+///
+/// The load goes from `w1` at `a` to `w2` at `b`. From start end forces `[N1, V1, M1]`:
+/// `N = -N1`, `V = V1 + R` and `M = x*V1 - M1 + Mw`. With `t = min(x, b) - a` (0 when
+/// `x <= a`) and `wx = w1 + (w2 - w1)*t/(b - a)`: `R = t*(w1 + wx)/2` and
+/// `Mw = t*t*(2*w1 + wx)/6 + (x - a - t)*R`.
+/// Input rules, in order: `q`, `w1`, `w2` finite; `a` finite and not negative; `b` finite and
+/// greater than `a`; `l` finite, positive and not less than `b`; `x` finite with `0 <= x <= l`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first invalid argument (`q`, `w1`, `w2`, `a`, `b`, `l`,
+/// `x`). [`Error::NoValue`] means a result is not finite in the type.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_frame::diagram::section_forces_linear;
+/// let q = [2.0_f64, 4.0, 3.0, 0.0, 0.0, 0.0];
+/// let [n, v, m] = section_forces_linear(q, 2.0, 2.0, 0.0, 2.0, 4.0, 2.0).unwrap();
+/// assert_eq!(n.to_bits(), (-2.0_f64).to_bits());
+/// assert_eq!(v.to_bits(), 8.0_f64.to_bits());
+/// assert_eq!(m.to_bits(), 9.0_f64.to_bits());
+/// ```
+pub fn section_forces_linear<T: Float>(
+    q: [T; 6],
+    w1: T,
+    w2: T,
+    a: T,
+    b: T,
+    l: T,
+    x: T,
+) -> Result<[T; 3], Error> {
+    check_finite("q", &q)?;
+    check_finite("w1", &[w1])?;
+    check_finite("w2", &[w2])?;
+    if !a.is_finite() || a < T::ZERO {
+        return Err(invalid("a", "must be finite and not negative"));
+    }
+    if !b.is_finite() || b <= a {
+        return Err(invalid("b", "must be finite and greater than a"));
+    }
+    if !l.is_finite() || l <= T::ZERO || l < b {
+        return Err(invalid("l", "must be finite, positive and not less than b"));
+    }
+    if !x.is_finite() || x < T::ZERO || x > l {
+        return Err(invalid("x", "must be finite and between 0 and l"));
+    }
+    let t = if x <= a {
+        T::ZERO
+    } else if x < b {
+        x - a
+    } else {
+        b - a
+    };
+    let wx = w1 + (w2 - w1) * t / (b - a);
+    let r = t * (w1 + wx) / T::TWO;
+    let mw = t * t * (T::TWO * w1 + wx) / T::from_f64(6.0) + (x - a - t) * r;
+    values([-q[0], q[1] + r, x * q[1] - q[2] + mw])
+}
