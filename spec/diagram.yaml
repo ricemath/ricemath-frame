@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: diagram
 module: diagram
-status: planned
+status: implemented
 row: SECTION-RESULTS
 functions: [section_forces, section_deflection]
 signatures: |
