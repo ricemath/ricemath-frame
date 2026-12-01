@@ -21,26 +21,41 @@ fn fixed_end<T: Float>(a: &[T]) -> Result<T, Error> {
 
 #[test]
 fn stiffness_replays_f64() {
-    assert_eq!(common::replay::<f64, _>("released_local_stiffness", stiffness).counts(), (578, 2, 576));
+    assert_eq!(
+        common::replay::<f64, _>("released_local_stiffness", stiffness).counts(),
+        (578, 2, 576)
+    );
 }
 
 #[test]
 fn stiffness_replays_f32() {
-    assert_eq!(common::replay::<f32, _>("released_local_stiffness", stiffness).counts(), (578, 2, 576));
+    assert_eq!(
+        common::replay::<f32, _>("released_local_stiffness", stiffness).counts(),
+        (578, 2, 576)
+    );
 }
 
 #[test]
 fn fixed_end_replays_f64() {
-    assert_eq!(common::replay::<f64, _>("released_fixed_end", fixed_end).counts(), (122, 2, 120));
+    assert_eq!(
+        common::replay::<f64, _>("released_fixed_end", fixed_end).counts(),
+        (122, 2, 120)
+    );
 }
 
 #[test]
 fn fixed_end_replays_f32() {
-    assert_eq!(common::replay::<f32, _>("released_fixed_end", fixed_end).counts(), (122, 2, 120));
+    assert_eq!(
+        common::replay::<f32, _>("released_fixed_end", fixed_end).counts(),
+        (122, 2, 120)
+    );
 }
 
 fn close(actual: f64, expected: f64, scale: f64) {
-    assert!((actual - expected).abs() <= 8.0 * f64::EPSILON * scale, "{actual} != {expected}");
+    assert!(
+        (actual - expected).abs() <= 8.0 * f64::EPSILON * scale,
+        "{actual} != {expected}"
+    );
 }
 
 #[test]
@@ -61,7 +76,11 @@ fn neither_preserves_bits() {
 
 #[test]
 fn released_rows_columns_and_symmetry() {
-    for (release, indices) in [(Release::Start, &[2][..]), (Release::End, &[5][..]), (Release::Both, &[2, 5][..])] {
+    for (release, indices) in [
+        (Release::Start, &[2][..]),
+        (Release::End, &[5][..]),
+        (Release::Both, &[2, 5][..]),
+    ] {
         for l in [0.75, 3.0, 1e13] {
             let k = released_local_stiffness(2e8, 0.004, 8e-5, l, release).unwrap();
             for r in 0..6 {
@@ -81,7 +100,12 @@ fn start_bending_matches_closed_form() {
     for (e, i, l) in [(2e8, 8e-5, 4.0), (3e4, 6.75e-4, 3.0), (7.0, 0.25, 0.75)] {
         let k = released_local_stiffness(e, 0.004, i, l, Release::Start).unwrap();
         let q = 3.0 * e * i / l / l / l;
-        let expected = [[1.0, 0.0, -1.0, l], [0.0; 4], [-1.0, 0.0, 1.0, -l], [l, 0.0, -l, l * l]];
+        let expected = [
+            [1.0, 0.0, -1.0, l],
+            [0.0; 4],
+            [-1.0, 0.0, 1.0, -l],
+            [l, 0.0, -l, l * l],
+        ];
         for (r, row) in [1, 2, 4, 5].into_iter().zip(expected) {
             for (c, value) in [1, 2, 4, 5].into_iter().zip(row) {
                 close(k[r][c], q * value, (q * value).abs());
@@ -92,9 +116,18 @@ fn start_bending_matches_closed_form() {
 
 #[test]
 fn fixed_end_releases_preserve_equilibrium() {
-    for release in [Release::Neither, Release::Start, Release::End, Release::Both] {
+    for release in [
+        Release::Neither,
+        Release::Start,
+        Release::End,
+        Release::Both,
+    ] {
         for l in [0.75, 3.0, 1e13] {
-            for f in [[7.0_f64, -11.0, 13.0, -17.0, 19.0, -23.0], [0.0; 6], [1e-12, 2e-12, -3e-12, 4e-12, -5e-12, 6e-12]] {
+            for f in [
+                [7.0_f64, -11.0, 13.0, -17.0, 19.0, -23.0],
+                [0.0; 6],
+                [1e-12, 2e-12, -3e-12, 4e-12, -5e-12, 6e-12],
+            ] {
                 let out = released_fixed_end(l, f, release).unwrap();
                 if matches!(release, Release::Start | Release::Both) {
                     assert_eq!(out[2].to_bits(), 0);
@@ -102,8 +135,19 @@ fn fixed_end_releases_preserve_equilibrium() {
                 if matches!(release, Release::End | Release::Both) {
                     assert_eq!(out[5].to_bits(), 0);
                 }
-                close(out[1] + out[4], f[1] + f[4], f[1].abs().max(f[4].abs()).max(out[1].abs()).max(out[4].abs()));
-                close(out[2] + out[5] + l * out[4], f[2] + f[5] + l * f[4], f[2].abs().max(f[5].abs()).max((l * f[4]).abs()));
+                close(
+                    out[1] + out[4],
+                    f[1] + f[4],
+                    f[1].abs()
+                        .max(f[4].abs())
+                        .max(out[1].abs())
+                        .max(out[4].abs()),
+                );
+                close(
+                    out[2] + out[5] + l * out[4],
+                    f[2] + f[5] + l * f[4],
+                    f[2].abs().max(f[5].abs()).max((l * f[4]).abs()),
+                );
                 assert_eq!(out[0].to_bits(), f[0].to_bits());
                 assert_eq!(out[3].to_bits(), f[3].to_bits());
             }
@@ -113,15 +157,34 @@ fn fixed_end_releases_preserve_equilibrium() {
 
 #[test]
 fn invalid_inputs_and_overflow() {
-    for (args, name) in [([0.0, 1.0, 1.0, 1.0], "e"), ([1.0, f64::NAN, 1.0, 1.0], "a"), ([1.0, 1.0, -1.0, 1.0], "i"), ([1.0, 1.0, 1.0, 0.0], "l")] {
-        assert!(matches!(released_local_stiffness(args[0], args[1], args[2], args[3], Release::Both), Err(Error::InvalidInput { name: n, .. }) if n == name));
+    for (args, name) in [
+        ([0.0, 1.0, 1.0, 1.0], "e"),
+        ([1.0, f64::NAN, 1.0, 1.0], "a"),
+        ([1.0, 1.0, -1.0, 1.0], "i"),
+        ([1.0, 1.0, 1.0, 0.0], "l"),
+    ] {
+        assert!(
+            matches!(released_local_stiffness(args[0], args[1], args[2], args[3], Release::Both), Err(Error::InvalidInput { name: n, .. }) if n == name)
+        );
     }
-    assert!(matches!(released_fixed_end(0.0, [f64::NAN; 6], Release::Neither), Err(Error::InvalidInput { name: "l", .. })));
+    assert!(matches!(
+        released_fixed_end(0.0, [f64::NAN; 6], Release::Neither),
+        Err(Error::InvalidInput { name: "l", .. })
+    ));
     for j in 0..6 {
         let mut f = [0.0_f64; 6];
         f[j] = f64::NAN;
-        assert!(matches!(released_fixed_end(1.0, f, Release::Both), Err(Error::InvalidInput { name: "fef", .. })));
+        assert!(matches!(
+            released_fixed_end(1.0, f, Release::Both),
+            Err(Error::InvalidInput { name: "fef", .. })
+        ));
     }
-    assert!(matches!(released_local_stiffness(1e300_f64, 1e10, 1.0, 1.0, Release::Neither), Err(Error::NoValue { .. })));
-    assert!(matches!(released_fixed_end(0.25, [f64::MAX; 6], Release::Start), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        released_local_stiffness(1e300_f64, 1e10, 1.0, 1.0, Release::Neither),
+        Err(Error::NoValue { .. })
+    ));
+    assert!(matches!(
+        released_fixed_end(0.25, [f64::MAX; 6], Release::Start),
+        Err(Error::NoValue { .. })
+    ));
 }
