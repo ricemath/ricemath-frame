@@ -68,7 +68,9 @@ fn replay<T: Float>(text: &str, min_rows: usize) {
             errors += 1;
             let name = want.strip_prefix("InvalidInput:").expect("error name");
             if !matches!(got, Err(Error::InvalidInput { name: n, .. }) if n == name) {
-                failures.push(format!("row {i}: expected InvalidInput:{name}, got {got:?}"));
+                failures.push(format!(
+                    "row {i}: expected InvalidInput:{name}, got {got:?}"
+                ));
             }
             continue;
         }
@@ -79,7 +81,10 @@ fn replay<T: Float>(text: &str, min_rows: usize) {
         let y = y.to_f64();
         let bound = r.k * (eps * r.scale + tiny);
         if (y - r.o).abs() > bound {
-            failures.push(format!("row {i}: got {y:e}, oracle {:e}, bound {bound:e}", r.o));
+            failures.push(format!(
+                "row {i}: got {y:e}, oracle {:e}, bound {bound:e}",
+                r.o
+            ));
         }
         if let Some(x) = r.x {
             routes_x += 1;
@@ -151,11 +156,17 @@ fn moment_derivative_is_shear() {
     for x in [1.0, 2.0, 3.5] {
         let m = |s: f64| section_forces_linear(Q, -2.0, 5.0, 0.5, 3.0, 4.0, s).unwrap()[2];
         let v = section_forces_linear(Q, -2.0, 5.0, 0.5, 3.0, 4.0, x).unwrap()[1];
-        assert!((slope(&m, x) - v).abs() < 1e-7 * (1.0 + v.abs()), "linear x {x}");
+        assert!(
+            (slope(&m, x) - v).abs() < 1e-7 * (1.0 + v.abs()),
+            "linear x {x}"
+        );
     }
     for x in [1.0, 3.0] {
         let m = |s: f64| section_forces_point(Q, 3.0, 2.0, 4.0, s).unwrap()[2];
         let v = section_forces_point(Q, 3.0, 2.0, 4.0, x).unwrap()[1];
-        assert!((slope(&m, x) - v).abs() < 1e-7 * (1.0 + v.abs()), "point x {x}");
+        assert!(
+            (slope(&m, x) - v).abs() < 1e-7 * (1.0 + v.abs()),
+            "point x {x}"
+        );
     }
 }
