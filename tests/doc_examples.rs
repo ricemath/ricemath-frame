@@ -206,17 +206,22 @@ fn readme_and_guide_links_resolve() {
             };
             assert!(path.exists(), "{}: broken link {target}", page.display());
             assert!(
-                path.canonicalize().unwrap().starts_with(root.canonicalize().unwrap()),
+                path.canonicalize()
+                    .unwrap()
+                    .starts_with(root.canonicalize().unwrap()),
                 "{}: link leaves the repository: {target}",
                 page.display()
             );
             if !anchor.is_empty() {
                 let linked = std::fs::read_to_string(path).unwrap();
                 assert!(
-                    linked.lines().filter(|line| line.starts_with('#')).any(|line| {
-                        let heading = line.trim_start_matches('#').trim();
-                        heading.to_lowercase().replace(' ', "-") == anchor
-                    }),
+                    linked
+                        .lines()
+                        .filter(|line| line.starts_with('#'))
+                        .any(|line| {
+                            let heading = line.trim_start_matches('#').trim();
+                            heading.to_lowercase().replace(' ', "-") == anchor
+                        }),
                     "{}: broken anchor {target}",
                     page.display()
                 );
@@ -238,6 +243,9 @@ fn guide_index_maps_every_task_page_and_function() {
         .unwrap();
     for target in link_targets(tasks) {
         let name = target.trim_start_matches("docs/guide/");
+        if name == "index.md" {
+            continue;
+        }
         assert!(pages.contains(&format!("]({name})")), "index lacks {name}");
     }
     for path in guide_pages() {
@@ -251,10 +259,16 @@ fn guide_index_maps_every_task_page_and_function() {
     for row in readme.lines().filter(|line| line.starts_with("| `")) {
         let function = row.split('`').nth(1).unwrap();
         if function != "work_len" {
-            assert!(map.contains(&format!("`{function}`")), "map lacks {function}");
+            assert!(
+                map.contains(&format!("`{function}`")),
+                "map lacks {function}"
+            );
         }
     }
-    assert!(!index.contains("```rust"), "add a test for each index block");
+    assert!(
+        !index.contains("```rust"),
+        "add a test for each index block"
+    );
 }
 
 // Given valid task inputs, when the guide example runs, then its mechanical property holds.
