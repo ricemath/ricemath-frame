@@ -1,0 +1,27 @@
+name: geometric
+module: element
+status: implemented
+row: FRAME-GEOMETRIC-STIFFNESS-MATRIX
+functions: [frame_local_geometric_stiffness, frame_global_geometric_stiffness]
+signatures: |
+  pub fn frame_local_geometric_stiffness<T: Float>(n: T, l: T) -> Result<[[T; 6]; 6], Error>
+  pub fn frame_global_geometric_stiffness<T: Float>(n: T, start: [T; 2], end: [T; 2]) -> Result<[[T; 6]; 6], Error>
+summary: "consistent geometric stiffness of a plane frame member; tension positive"
+fixture: ../data/geometric.tsv frame_local_geometric_stiffness
+formula: "n/(30 l) times [[36,3l,-36,3l],[3l,4l²,-3l,-l²],[-36,-3l,36,-3l],[3l,-l²,-3l,4l²]] on (v1,theta1,v2,theta2), axial entries zero; global T^T kg T"
+range_note: "n finite; l finite and positive; end points finite and different; nonfinite results give NoValue"
+citations:
+  - source: "Cubic Hermite interpolation and the integral n N'^T N'; written from the mathematics"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath closed form at 60 digits, checked by 100-digit quadrature; both data files replay with k eps scale bounds and named errors"
+    test: tests/geometric.rs
+  - route: X
+    what: "numpy polynomial integration and matrix products in float64; x agrees within 1e-9 scale"
+    test: tests/geometric.rs
+  - route: P
+    what: "bitwise symmetry, rigid translation within 4 eps scale, exact doubling, zero force gives zero; both precisions"
+    test: tests/geometric.rs
+types: [f32, f64]
