@@ -24,24 +24,20 @@ fn ends<T: Float>(a: &[T]) -> Result<T, Error> {
     member_end_forces(&f, &u, &mut out).map(|()| out[d.index / 6][d.index % 6])
 }
 
+fn replays<T: Float>() {
+    assert_eq!(
+        common::replay::<T, _>("frame_solve", solve).counts(),
+        (156, 6, 150)
+    );
+    assert_eq!(
+        common::replay::<T, _>("member_end_forces", ends).counts(),
+        (114, 6, 108)
+    );
+}
 #[test]
 fn replay() {
-    assert_eq!(
-        common::replay::<f64, _>("frame_solve", solve).counts(),
-        (156, 6, 150)
-    );
-    assert_eq!(
-        common::replay::<f32, _>("frame_solve", solve).counts(),
-        (156, 6, 150)
-    );
-    assert_eq!(
-        common::replay::<f64, _>("member_end_forces", ends).counts(),
-        (114, 6, 108)
-    );
-    assert_eq!(
-        common::replay::<f32, _>("member_end_forces", ends).counts(),
-        (114, 6, 108)
-    );
+    replays::<f64>();
+    replays::<f32>();
 }
 
 fn member(start: usize, end: usize, release: Release) -> Member<f64> {
@@ -91,11 +87,8 @@ fn cantilever() {
         member_loads: &[],
     };
     let (u, r, _) = run(&f);
-    close(
-        u[4],
-        -3.0 * 4.0_f64.powi(3) / (3.0 * 128.0 * 0.5),
-        8.0 * f64::EPSILON,
-    );
+    let expected = -3.0 * 4.0_f64.powi(3) / (3.0 * 128.0 * 0.5);
+    close(u[4], expected, 8.0 * f64::EPSILON);
     close(r[2], 12.0, 8.0 * f64::EPSILON);
 }
 
@@ -135,11 +128,8 @@ fn portal_equilibrium_and_release() {
         let l = (b[0] - a[0]).hypot(b[1] - a[1]);
         close(v[0] + v[3], 0.0, 1e-9);
         close(v[1] + v[4], if i == 1 { 12.0 } else { 0.0 }, 1e-9);
-        close(
-            v[2] + v[5] + l * v[4],
-            if i == 1 { 24.0 } else { 0.0 },
-            1e-9,
-        );
+        let moment = if i == 1 { 24.0 } else { 0.0 };
+        close(v[2] + v[5] + l * v[4], moment, 1e-9);
     }
     assert_eq!(q[1][5].to_bits(), 0.0_f64.to_bits());
 }
