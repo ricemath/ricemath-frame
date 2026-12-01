@@ -94,18 +94,32 @@ fn check_position<T: Float>(a: T, l: T) -> Result<(), Error> {
 /// Returns `[0, -wl/2, -wl²/12, 0, -wl/2, wl²/12]`.
 /// Input rules, in order: `w` finite; `l` finite and greater than zero.
 ///
+/// # Usage
+///
+/// Use for a load on the whole member; use `fef_partial_uniform` for part of it.
+/// `w` is force per length along local `y` (negative is down on a horizontal member);
+/// `l > 0`, in one consistent unit set (kN, m). `f32` and `f64` work.
+/// Do not give a total load as `w`.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names `w` or `l`; [`Error::NoValue`] if a result is not finite.
+/// [`Error::InvalidInput`] for a nonfinite `w`, or `l` not finite and positive.
+/// [`Error::NoValue`] when a result is not finite.
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_frame::fixed_end::fef_uniform;
-/// let v = fef_uniform(3.0_f64, 2.0).unwrap();
-/// assert_eq!(v[1].to_bits(), (-3.0_f64).to_bits());
-/// assert_eq!(v[2].to_bits(), (-1.0_f64).to_bits());
+/// use ricemath_frame::fef_uniform;
+/// let v = fef_uniform(-10.0_f64, 4.0).unwrap();
+/// assert_eq!(v[1], 20.0); // -w l / 2
+/// assert!((v[2] - 40.0 / 3.0).abs() < 1e-12); // -w l^2 / 12
 /// ```
+///
+/// # See also
+///
+/// - [`fef_partial_uniform`]: uniform load on `[a, b]`.
+/// - [`fef_linear`](crate::fef_linear): linearly varying load.
+/// - [`fef_axial_uniform`](crate::fef_axial_uniform): load along the axis.
 pub fn fef_uniform<T: Float>(w: T, l: T) -> Result<[T; 6], Error> {
     check_finite("w", &[w])?;
     check_positive("l", l)?;
@@ -122,17 +136,32 @@ pub fn fef_uniform<T: Float>(w: T, l: T) -> Result<[T; 6], Error> {
 /// Input rules, in order: `w` finite; `l` finite and positive; `a` finite in `[0, l]`;
 /// `b` finite with `a < b <= l`.
 ///
+/// # Usage
+///
+/// Use for a uniform load on `[a, b]`; use `fef_uniform` for the whole member.
+/// `w` is force per length along local `y`; `l > 0`; `0 <= a < b <= l`,
+/// in one consistent unit set (kN, m). `f32` and `f64` work.
+/// `b` is a distance from the start node, not the loaded length.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names `w`, `l`, `a` or `b`; [`Error::NoValue`] if a result is not finite.
+/// [`Error::InvalidInput`] for a nonfinite `w`, `l` not finite and positive, `a` outside
+/// `[0, l]`, or `b` not in `(a, l]`. [`Error::NoValue`] when a result is not finite.
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_frame::fixed_end::fef_partial_uniform;
-/// let v = fef_partial_uniform(3.0_f64, 0.0, 2.0, 2.0).unwrap();
-/// assert!((v[1] + 3.0).abs() < 1e-14);
+/// use ricemath_frame::fef_partial_uniform;
+/// // Left half of a 4 m member.
+/// let v = fef_partial_uniform(-10.0_f64, 0.0, 2.0, 4.0).unwrap();
+/// assert!((v[1] - 16.25).abs() < 1e-12 && (v[4] - 3.75).abs() < 1e-12);
 /// ```
+///
+/// # See also
+///
+/// - [`fef_uniform`]: uniform load on the whole member.
+/// - [`fef_point`]: transverse point load.
+/// - [`fef_linear`](crate::fef_linear): linearly varying load.
 pub fn fef_partial_uniform<T: Float>(w: T, a: T, b: T, l: T) -> Result<[T; 6], Error> {
     check_finite("w", &[w])?;
     check_positive("l", l)?;
@@ -149,18 +178,31 @@ pub fn fef_partial_uniform<T: Float>(w: T, a: T, b: T, l: T) -> Result<[T; 6], E
 /// Returns `[0, -p N1, -p N2, 0, -p N3, -p N4]` using the factored Hermite functions.
 /// Input rules, in order: `p` finite; `l` finite and positive; `a` finite in `[0, l]`.
 ///
+/// # Usage
+///
+/// Use for a transverse force at one point; use `fef_couple` for a moment there.
+/// `p` is a force along local `y` (negative is down on a horizontal member); `l > 0`;
+/// `0 <= a <= l` from the start node, in one consistent unit set (kN, m).
+/// An axial force needs `fef_axial_point`. `f32` and `f64` work.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names `p`, `l` or `a`; [`Error::NoValue`] if a result is not finite.
+/// [`Error::InvalidInput`] for a nonfinite `p`, `l` not finite and positive, or `a` outside
+/// `[0, l]`. [`Error::NoValue`] when a result is not finite.
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_frame::fixed_end::fef_point;
-/// let v = fef_point(4.0_f64, 1.0, 2.0).unwrap();
-/// assert_eq!(v[1].to_bits(), (-2.0_f64).to_bits());
-/// assert_eq!(v[2].to_bits(), (-1.0_f64).to_bits());
+/// use ricemath_frame::fef_point;
+/// let v = fef_point(-8.0_f64, 2.0, 4.0).unwrap();
+/// assert_eq!(v, [0.0, 4.0, 4.0, 0.0, 4.0, -4.0]);
 /// ```
+///
+/// # See also
+///
+/// - [`fef_couple`]: applied couple.
+/// - [`fef_uniform`]: uniform load on the whole member.
+/// - [`fef_axial_point`](crate::fef_axial_point): force along the axis.
 pub fn fef_point<T: Float>(p: T, a: T, l: T) -> Result<[T; 6], Error> {
     check_finite("p", &[p])?;
     check_positive("l", l)?;
@@ -176,18 +218,30 @@ pub fn fef_point<T: Float>(p: T, a: T, l: T) -> Result<[T; 6], Error> {
 /// 6 xi eta/l, xi (3 xi-2)]`.
 /// Input rules, in order: `m` finite; `l` finite and positive; `a` finite in `[0, l]`.
 ///
+/// # Usage
+///
+/// Use for a moment applied on the member; use `fef_point` for a force.
+/// `m` is counterclockwise positive (force times length); `l > 0`; `0 <= a <= l`
+/// from the start node, in one consistent unit set (kN, m). `f32` and `f64` work.
+/// A moment at a node is a nodal load, not a member load.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names `m`, `l` or `a`; [`Error::NoValue`] if a result is not finite.
+/// [`Error::InvalidInput`] for a nonfinite `m`, `l` not finite and positive, or `a` outside
+/// `[0, l]`. [`Error::NoValue`] when a result is not finite.
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_frame::fixed_end::fef_couple;
-/// let v = fef_couple(4.0_f64, 1.0, 2.0).unwrap();
-/// assert_eq!(v[1].to_bits(), 3.0_f64.to_bits());
-/// assert_eq!(v[2].to_bits(), 1.0_f64.to_bits());
+/// use ricemath_frame::fef_couple;
+/// let v = fef_couple(8.0_f64, 2.0, 4.0).unwrap();
+/// assert_eq!(v, [0.0, 3.0, 2.0, 0.0, -3.0, 2.0]);
 /// ```
+///
+/// # See also
+///
+/// - [`fef_point`]: transverse point load.
+/// - [`NodalLoad`](crate::NodalLoad): a moment on a node.
 pub fn fef_couple<T: Float>(m: T, a: T, l: T) -> Result<[T; 6], Error> {
     check_finite("m", &[m])?;
     check_positive("l", l)?;
