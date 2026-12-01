@@ -156,3 +156,85 @@ pub fn released_fixed_end<T: Float>(l: T, fef: [T; 6], release: Release) -> Resu
     }
     values(f)
 }
+
+/// Local stiffness with finite, nonnegative rotational end springs `k1`, `k2`.
+///
+/// Condenses `kr + S`, where `kr = c [[4, 2], [2, 4]]`, `c = EI/l`,
+/// `S = diag(k1, k2)`: `K - Kb (kr + S)^-1 Kb^T`.
+/// The two columns of `Kb` are the member rotation columns of `K`.
+/// The inverse uses `det = (4c + k1)(4c + k2) - 4c^2 > 0`.
+///
+/// # Errors
+/// Checks finite positive `e`, `a`, `i`, `l`, then finite nonnegative `k1`, `k2`.
+/// Returns [`Error::InvalidInput`] for the first bad argument, or
+/// [`Error::NoValue`] for a nonfinite result.
+///
+/// # Examples
+/// ```
+/// use ricemath_frame::release::spring_local_stiffness;
+/// let k = spring_local_stiffness(8.0_f64, 2.0, 1.0, 1.0, 8.0, 8000.0).unwrap();
+/// assert!(k[2][2] > 0.0 && k[2][2] < 32.0);
+/// ```
+pub fn spring_local_stiffness<T: Float>(e: T, a: T, i: T, l: T, k1: T, k2: T) -> Result<[[T; 6]; 6], Error> {
+    check_positive("e", e)?;
+    check_positive("a", a)?;
+    check_positive("i", i)?;
+    check_positive("l", l)?;
+    let [p, q, r] = spring_inverse(e * (i / l), k1, k2)?;
+    let original = local_matrix(parts(e, a, i, l));
+    let mut out = original;
+    for (x, (row, left)) in out.iter_mut().zip(original).enumerate() {
+        for (y, (entry, right)) in row.iter_mut().zip(original).enumerate() {
+            let (b, d) = if x <= y { (left, right) } else { (right, left) };
+            *entry = *entry - (b[2] * (p * d[2] + q * d[5]) + b[5] * (q * d[2] + r * d[5]));
+        }
+        values(*row)?;
+    }
+    Ok(out)
+}
+
+/// Fixed-end forces with rotational springs, `f - Kb (kr + S)^-1 f_r`.
+///
+/// Uses the same `kr`, `S`, `Kb` and two by two inverse as [`spring_local_stiffness`].
+///
+/// # Errors
+/// Checks finite positive `e`, `i`, `l`, then finite nonnegative `k1`, `k2`,
+/// then finite `fef`. Returns [`Error::InvalidInput`] for the first bad argument,
+/// or [`Error::NoValue`] for a nonfinite result.
+///
+/// # Examples
+/// ```
+/// use ricemath_frame::release::spring_fixed_end;
+/// let f = spring_fixed_end(8.0_f64, 1.0, 1.0, 0.0, 0.0,
+///     [0.0, -6.0, -1.0, 0.0, -6.0, 1.0]).unwrap();
+/// assert!(f[2].abs() < 1e-14 && f[5].abs() < 1e-14);
+/// ```
+pub fn spring_fixed_end<T: Float>(e: T, i: T, l: T, k1: T, k2: T, fef: [T; 6]) -> Result<[T; 6], Error> {
+    check_positive("e", e)?;
+    check_positive("i", i)?;
+    check_positive("l", l)?;
+    let [p, q, r] = spring_inverse(e * (i / l), k1, k2)?;
+    check_finite("fef", &fef)?;
+    let u = p * fef[2] + q * fef[5];
+    let v = q * fef[2] + r * fef[5];
+    let k = local_matrix(parts(e, T::ONE, i, l));
+    let mut out = fef;
+    for (entry, row) in out.iter_mut().zip(k) {
+        *entry = *entry - (row[2] * u + row[5] * v);
+    }
+    values(out)
+}
+
+/// Symmetric inverse entries of the member rotation block plus the springs.
+fn spring_inverse<T: Float>(c: T, k1: T, k2: T) -> Result<[T; 3], Error> {
+    for (name, k) in [("k1", k1), ("k2", k2)] {
+        if !k.is_finite() || k < T::ZERO {
+            return Err(crate::error::invalid(name, "must be finite and nonnegative"));
+        }
+    }
+    let h = T::TWO * c;
+    let a = T::TWO * h + k1;
+    let d = T::TWO * h + k2;
+    let det = a * d - h * h;
+    Ok([d / det, -h / det, a / det])
+}
