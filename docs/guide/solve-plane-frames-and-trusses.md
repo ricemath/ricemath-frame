@@ -1,8 +1,6 @@
 # Solve plane frames and trusses
 
-Compute plane frame and truss displacements, support reactions and member forces by the direct stiffness method with dense LDLᵀ solution.
-Use consistent force F and length L units; translations are L, rotations radians, forces F and moments F·L.
-The example uses the README cantilever and test numbers in kN and m.
+Compute plane frame and truss displacements, support reactions and member forces by the direct stiffness method with dense LDLᵀ solution. Use consistent force F and length L units; translations are L, rotations radians, forces F and moments F·L. The example uses the README cantilever and test numbers in kN and m.
 
 ## Solve a cantilever and recover end forces
 
@@ -22,8 +20,7 @@ println!("local member end forces [kN, kN, kN·m, kN, kN, kN·m]: {ends:?}");
 assert!((disp[4] + 1.0 / 15.0).abs() < 1e-12);
 ```
 
-For a truss, build `Truss` with `Bar` entries, call `truss_solve`, then `bar_forces` (tension positive).
-A truss uses two degrees of freedom per node, `[ux, uy]`; a frame uses three, `[ux, uy, rz]`.
+For a truss, build `Truss` with `Bar` entries, call `truss_solve`, then `bar_forces` (tension positive). A truss uses two degrees of freedom per node, `[ux, uy]`; a frame uses three, `[ux, uy, rz]`.
 
 ## Inputs
 
@@ -35,15 +32,11 @@ A truss uses two degrees of freedom per node, `[ux, uy]`; a frame uses three, `[
 | Supports and springs | F/L; rotational F·L/rad | Valid node; finite nonnegative springs; no fixed component on a spring; otherwise `InvalidInput`. Trusses have no rotational restraint. |
 | `work`, `disp`, `react`, force `out` | Counts | Work at least `work_len(n)`; disp/react exactly n; out one entry per element; otherwise `InvalidInput`. |
 
-Here n is the total degree count; `work_len(n) = n(n + 1)` requires arithmetic that fits `usize`.
-Call `Frame::check` or `Truss::check` to validate model data before solving.
+Here n is the total degree count; `work_len(n) = n(n + 1)` requires arithmetic that fits `usize`. Call `Frame::check` or `Truss::check` to validate model data before solving.
 
 ## Errors
 
-Handle `InvalidInput { name, reason }` by correcting the named slice or value.
-Handle `Unstable { dof }` by inspecting restraints, connectivity and releases at the global degree of freedom.
-Handle `NoValue { reason }` by checking numerical scale and float type. Do not use outputs after an error.
-`Error` is non-exhaustive: include a fallback arm when matching it.
+Handle `InvalidInput { name, reason }` by correcting the named slice or value. Handle `Unstable { dof }` by inspecting restraints, connectivity and releases at the global degree of freedom. Handle `NoValue { reason }` by checking numerical scale and float type. Do not use outputs after an error. `Error` is non-exhaustive: include a fallback arm when matching it.
 
 ## Accuracy
 
@@ -60,13 +53,8 @@ These are fixture maxima, not percentage errors or guarantees for arbitrary mode
 
 ## Pitfalls
 
-Keep E, area, inertia and loads in one unit set. Global Y is up; positive rotation is counterclockwise.
-End forces act on the member in local axes. Reactions on springs are `-k u`; fixed reactions include loads on supports.
-An unrestrained rotation with every connected end released is a mechanism. The mixed-area truss fixture is excluded from f32 because its pivot test fails.
-Both float types reject non-finite inputs; non-finite computed results give `NoValue`.
-This is linear elastic, small-displacement, 2-D Euler-Bernoulli mechanics; no shear deformation or design adequacy check.
+Keep E, area, inertia and loads in one unit set. Global Y is up; positive rotation is counterclockwise. End forces act on the member in local axes. Reactions on springs are `-k u`; fixed reactions include loads on supports. An unrestrained rotation with every connected end released is a mechanism. The mixed-area truss fixture is excluded from f32 because its pivot test fails. Both float types reject non-finite inputs; non-finite computed results give `NoValue`. This is linear elastic, small-displacement, 2-D Euler-Bernoulli mechanics; no shear deformation or design adequacy check.
 
 ## Related
 
-[Element stiffness and releases](element-stiffness-and-end-releases.md), [member loads](fixed-end-forces-from-member-loads.md), [section results](beam-section-forces-and-deflection.md).
-[Frame spec](../../spec/frame.yaml) and [truss spec](../../spec/truss.yaml) define the solver and force-recovery contracts.
+[Element stiffness and releases](element-stiffness-and-end-releases.md), [member loads](fixed-end-forces-from-member-loads.md), [section results](beam-section-forces-and-deflection.md). [Frame spec](../../spec/frame.yaml) and [truss spec](../../spec/truss.yaml) define the solver and force-recovery contracts.

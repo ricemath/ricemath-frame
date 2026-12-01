@@ -129,6 +129,25 @@ fn guides_cover_readme_tasks() {
             assert!(guide.contains(required), "{name}: missing {required}");
         }
         assert!(guide.lines().count() <= 70, "{name}: too long");
+        // Given a reported maximum, when the table is read, then both float columns match the report.
+        let report = include_str!("../docs/validation-report.json");
+        let accuracy = guide.split("## Accuracy").nth(1).unwrap_or_default();
+        for row in accuracy.lines().filter(|line| line.starts_with("| `")) {
+            let cells: Vec<_> = row.split('|').map(str::trim).collect();
+            let function = cells[1].trim_matches('`');
+            if cells.len() == 5 {
+                for (kind, value) in [("f64", cells[2]), ("f32", cells[3])] {
+                    let entry = report
+                        .lines()
+                        .find(|line| {
+                            line.contains(&format!("\"function\": \"{function}\""))
+                                && line.contains(&format!("\"type\": \"{kind}\""))
+                        })
+                        .unwrap();
+                    assert!(entry.contains(&format!("\"worst\": {value}")));
+                }
+            }
+        }
         let examples = include_str!("doc_examples.rs");
         for block in guide.split("```rust\n").skip(1) {
             let body = block.split("```").next().unwrap_or_default();
