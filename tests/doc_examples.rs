@@ -105,3 +105,26 @@ fn package_search_metadata_limits() {
         );
     }
 }
+
+// Given the reserved guide paths, when read, then each task has a runnable example and input/error/accuracy guidance.
+#[test]
+fn guides_cover_readme_tasks() {
+    for name in [
+        "solve-plane-frames-and-trusses",
+        "element-stiffness-and-end-releases",
+        "fixed-end-forces-from-member-loads",
+        "beam-section-forces-and-deflection",
+    ] {
+        let path = format!("{}/docs/guide/{name}.md", env!("CARGO_MANIFEST_DIR"));
+        let guide = std::fs::read_to_string(path).unwrap_or_default();
+        for required in ["# ", "```rust\n", "## Inputs", "## Errors", "## Accuracy", "## Pitfalls", "## Related"] {
+            assert!(guide.contains(required), "{name}: missing {required}");
+        }
+        assert!(guide.lines().count() <= 70, "{name}: too long");
+        let examples = include_str!("doc_examples.rs");
+        for block in guide.split("```rust\n").skip(1) {
+            let body = block.split("```").next().unwrap_or_default();
+            assert!(examples.contains(body), "{name}: example differs from test");
+        }
+    }
+}
