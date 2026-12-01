@@ -55,8 +55,8 @@ def mirror(args: list[str], dtype: type[np.float64] | type[np.float32]) -> list[
     k = np.array(matrix(e, a, i, length), dtype=dtype)
     c = e * (i / length)
     h, d, v = dtype(2) * c, dtype(4) * c + k1, dtype(4) * c + k2
-    det = d * v - h * h
-    p, q, r = v / det, -h / det, d / det
+    t = dtype(1) - (h / d) * (h / v)
+    p, q, r = (dtype(1) / d) / t, -((h / d) / v) / t, (dtype(1) / v) / t
     result = [k[x, y] - (k[x, 2] * (p * k[y, 2] + q * k[y, 5])
               + k[x, 5] * (q * k[y, 2] + r * k[y, 5])) for x in range(6) for y in range(6)]
     f = np.array([0, -6, -1, 0, -6, 1], dtype=dtype)
@@ -89,7 +89,7 @@ def generate(date: str, dtype: type[np.float64] | type[np.float32]) -> None:
             rows.append(f"{function}\t{entry} {text}\t-\t{mp.nstr(o[j], 25)}\t"
                         f"{mp.nstr(scale, 25)}\t{bound}\t{x[j]:.17g}")
     for index, value, name in [(0, "0", "e"), (1, "nan", "a"), (2, "-1", "i"),
-                               (3, "0", "length"), (4, "-1", "k1"), (5, "inf", "k2")]:
+                               (3, "0", "l"), (4, "-1", "k1"), (5, "inf", "k2")]:
         args = ["8", "2", "1", "1", "8", "8000"]
         args[index] = value
         text = " ".join(args)

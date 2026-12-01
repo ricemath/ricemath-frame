@@ -162,7 +162,8 @@ pub fn released_fixed_end<T: Float>(l: T, fef: [T; 6], release: Release) -> Resu
 /// Condenses `kr + S`, where `kr = c [[4, 2], [2, 4]]`, `c = EI/l`,
 /// `S = diag(k1, k2)`: `K - Kb (kr + S)^-1 Kb^T`.
 /// The two columns of `Kb` are the member rotation columns of `K`.
-/// The inverse uses `det = (4c + k1)(4c + k2) - 4c^2 > 0`.
+/// The determinant is `(4c + k1)(4c + k2) - 4c^2 > 0`; its inverse is
+/// evaluated with `t = 1 - (2c/(4c+k1))(2c/(4c+k2))` to avoid overflow.
 ///
 /// # Errors
 /// Checks finite positive `e`, `a`, `i`, `l`, then finite nonnegative `k1`, `k2`.
@@ -252,6 +253,6 @@ fn spring_inverse<T: Float>(c: T, k1: T, k2: T) -> Result<[T; 3], Error> {
     let h = T::TWO * c;
     let a = T::TWO * h + k1;
     let d = T::TWO * h + k2;
-    let det = a * d - h * h;
-    Ok([d / det, -h / det, a / det])
+    let t = T::ONE - (h / a) * (h / d);
+    Ok([(T::ONE / a) / t, -((h / a) / d) / t, (T::ONE / d) / t])
 }

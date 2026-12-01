@@ -8,7 +8,7 @@ signatures: |
   pub fn spring_fixed_end<T: Float>(e: T, i: T, l: T, k1: T, k2: T, fef: [T; 6]) -> Result<[T; 6], Error>
 summary: "Member stiffness and fixed-end forces with rotational end springs. Checks positive finite e, a (stiffness only), i, l; nonnegative finite k1, k2; finite fef, in signature order. Nonfinite results give NoValue."
 fixture: ../data/semi_rigid.tsv spring_local_stiffness
-formula: "c = EI/l; kr = c [[4,2],[2,4]]; S = diag(k1,k2); Kb = K[:,[2,5]]; det = (4c+k1)(4c+k2)-4c^2 > 0; H = [[4c+k2,-2c],[-2c,4c+k1]]/det; stiffness K-Kb H Kb^T; fixed-end f-Kb H f_r."
+formula: "c = EI/l; kr = c [[4,2],[2,4]]; S = diag(k1,k2); Kb = K[:,[2,5]]; det = (4c+k1)(4c+k2)-4c^2 > 0; H = [[4c+k2,-2c],[-2c,4c+k1]]/det (evaluated through normalized determinant t = 1-(2c/(4c+k1))(2c/(4c+k2))); stiffness K-Kb H Kb^T; fixed-end f-Kb H f_r."
 range_note: "l=1; (k1,k2)=(c,1e3 c),(1e-3 c,1e12 c); upper triangle and uniform-load forces; six input error rows; f32 and f64."
 citations:
   - source: "Static condensation, written from the mathematics; no source text read"
