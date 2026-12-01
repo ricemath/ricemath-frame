@@ -24,6 +24,7 @@ fn readme_indexes_root_functions() {
         let statement = export.split(';').next().unwrap_or_default();
         let names = statement.rsplit('{').next().unwrap_or_default();
         for name in names.trim_end_matches('}').split(',').map(str::trim) {
+            let name = name.rsplit("::").next().unwrap_or_default();
             if name.starts_with(char::is_lowercase) {
                 assert!(readme.contains(&format!("| `{name}` |")), "missing index row: {name}");
             }
