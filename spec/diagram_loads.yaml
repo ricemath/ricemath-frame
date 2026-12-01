@@ -1,0 +1,28 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: diagram_loads
+module: diagram
+status: implemented
+row: FRAME-SECTION-FORCES-POINT-AND-LINEAR
+functions: [section_forces_point, section_forces_linear]
+signatures: |
+  pub fn section_forces_point<T: Float>(q: [T; 6], p: T, a: T, l: T, x: T) -> Result<[T; 3], Error>
+  pub fn section_forces_linear<T: Float>(q: [T; 6], w1: T, w2: T, a: T, b: T, l: T, x: T) -> Result<[T; 3], Error>
+summary: "the axial force, shear and bending moment at a station of a member under a point load and under a partial linearly varying load, from the start end forces"
+fixture: ../data/diagram_loads.tsv section_forces_point
+formula: "N = -N1; V = V1 + R; M = x V1 - M1 + Mw; point load p at a: R = p, Mw = p (x - a) for x > a, else 0; linear load w1 at a to w2 at b: t = min(x, b) - a (0 if x <= a), wx = w1 + (w2 - w1) t / (b - a), R = t (w1 + wx) / 2, Mw = t^2 (2 w1 + wx) / 6 + (x - a - t) R"
+range_note: "finite q, p, w1, w2; 0 <= a <= l; a < b <= l; l > 0; 0 <= x <= l; fixtures: stations at the load start, just after it, inside and at both ends"
+citations:
+  - source: "Direct stiffness method of plane frames and trusses (textbook matrix structural analysis); written from the mathematics; no source text was read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "route O of the data file header (mpmath at 60 digits of the closed form; route S, mpmath.quad of the load integrals at 100 digits, agrees), diagram_loads.tsv and its _f32 twin; the bound k (eps scale + tiny); the error rows (InvalidInput with its name)"
+    test: tests/diagram_loads.rs
+  - route: X
+    what: "the x column: scipy quad in float64 of the load integrals (the point load: a plain float64 evaluation); kept where it agrees with the oracle within 1e-9 of the scale"
+    test: tests/diagram_loads.rs
+  - route: P
+    what: "a linear load over the whole member with w1 = w2 = w equals section_forces with w; a point load p = 0 equals section_forces with w = 0 exactly; dM/dx = V by a central difference away from a and b"
+    test: tests/diagram_loads.rs
+types: [f32, f64]
