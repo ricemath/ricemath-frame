@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: release
 module: release
-status: planned
+status: implemented
 row: RELEASES
 functions: [released_local_stiffness, released_fixed_end]
 signatures: |
