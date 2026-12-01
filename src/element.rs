@@ -100,19 +100,31 @@ fn check_section<T: Float>(e: T, a: T, i: T) -> Result<(), Error> {
 ///
 /// Input rules (in this order): `e`, `a`, `i` and `l` finite and greater than 0.
 ///
+/// # Usage
+///
+/// Use for a frame element in local axes; use `frame_global_stiffness` for global axes.
+/// `e`, `a`, `i`, `l` are positive, in one consistent unit set (kN/m², m², m⁴, m).
+/// In `f32` a very short, stiff element can overflow; use `f64` for extreme sizes.
+/// Do not mix mm section values with m lengths.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] with the name `e`, `a`, `i` or `l`; [`Error::NoValue`] when an
-/// entry is not finite in the type.
+/// [`Error::InvalidInput`] (`e`, `a`, `i`, `l`) for a value not finite and positive.
+/// [`Error::NoValue`] when an entry is not finite in the type.
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_frame::element::frame_local_stiffness;
+/// use ricemath_frame::frame_local_stiffness;
 /// let k = frame_local_stiffness(2.0e8_f64, 0.004, 8.0e-5, 4.0).unwrap();
 /// assert!((k[0][0] - 200_000.0).abs() < 1e-9); // EA / l
 /// assert!((k[1][1] - 3_000.0).abs() < 1e-9); // 12 EI / l^3
 /// ```
+///
+/// # See also
+///
+/// - [`frame_global_stiffness`]: same element, global axes.
+/// - [`released_local_stiffness`](crate::released_local_stiffness): with end hinges.
 pub fn frame_local_stiffness<T: Float>(e: T, a: T, i: T, l: T) -> Result<[[T; 6]; 6], Error> {
     check_section(e, a, i)?;
     check_positive("l", l)?;
@@ -139,20 +151,32 @@ pub fn frame_local_stiffness<T: Float>(e: T, a: T, i: T, l: T) -> Result<[[T; 6]
 /// Input rules (in this order): `e`, `a` and `i` finite and greater than 0; `start` and
 /// `end` finite; `end` differs from `start`.
 ///
+/// # Usage
+///
+/// Use to assemble a frame; use `frame_local_stiffness` for local axes.
+/// `e`, `a`, `i` are positive; `start`, `end` are different finite points `[x, y]`,
+/// all in one consistent unit set (kN, m). It takes points, not a length.
+/// In `f32`, end points very close together can give `NoValue`; use `f64` then.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] with the name `e`, `a`, `i`, `start` or `end`; [`Error::NoValue`]
-/// when an entry is not finite in the type.
+/// [`Error::InvalidInput`] for `e`, `a`, `i` not finite and positive, a nonfinite `start` or
+/// `end`, or `end` equal to `start`. [`Error::NoValue`] when an entry is not finite.
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_frame::element::frame_global_stiffness;
+/// use ricemath_frame::frame_global_stiffness;
 /// // A vertical member: the axial stiffness is in the y direction.
 /// let k = frame_global_stiffness(2.0e8_f64, 0.004, 8.0e-5, [0.0, 0.0], [0.0, 4.0]).unwrap();
 /// assert!((k[1][1] - 200_000.0).abs() < 1e-9);
 /// assert!((k[0][0] - 3_000.0).abs() < 1e-9);
 /// ```
+///
+/// # See also
+///
+/// - [`frame_local_stiffness`]: local axes, from a length.
+/// - [`truss_global_stiffness`]: pinned bar, no bending.
 pub fn frame_global_stiffness<T: Float>(
     e: T,
     a: T,
@@ -191,19 +215,31 @@ pub fn frame_global_stiffness<T: Float>(
 /// Input rules (in this order): `e` and `a` finite and greater than 0; `start` and `end`
 /// finite; `end` differs from `start`.
 ///
+/// # Usage
+///
+/// Use for a pinned axial bar; use `frame_global_stiffness` when the member bends.
+/// `e`, `a` are positive; `start`, `end` are different finite points `[x, y]`,
+/// all in one consistent unit set (kN, m). The order is `[u1, v1, u2, v2]`.
+/// `f32` and `f64` work; do not mix mm² areas with m coordinates.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] with the name `e`, `a`, `start` or `end`; [`Error::NoValue`] when
-/// an entry is not finite in the type.
+/// [`Error::InvalidInput`] for `e` or `a` not finite and positive, a nonfinite `start` or
+/// `end`, or `end` equal to `start`. [`Error::NoValue`] when an entry is not finite.
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_frame::element::truss_global_stiffness;
-/// // A 3-4-5 bar: c = 0.6, s = 0.8, EA / l = 1000.
-/// let k = truss_global_stiffness(1000.0_f64, 5.0, [0.0, 0.0], [3.0, 4.0]).unwrap();
-/// assert!((k[0][0] - 360.0).abs() < 1e-12 && (k[0][1] - 480.0).abs() < 1e-12);
+/// use ricemath_frame::truss_global_stiffness;
+/// // A 3-4-5 bar: c = 0.6, s = 0.8, EA / l = 40000 kN/m.
+/// let k = truss_global_stiffness(2.0e8_f64, 0.001, [0.0, 0.0], [3.0, 4.0]).unwrap();
+/// assert!((k[0][0] - 14_400.0).abs() < 1e-9 && (k[0][1] - 19_200.0).abs() < 1e-9);
 /// ```
+///
+/// # See also
+///
+/// - [`frame_global_stiffness`]: adds bending.
+/// - [`truss_solve`](crate::truss_solve): solves a whole truss.
 pub fn truss_global_stiffness<T: Float>(
     e: T,
     a: T,

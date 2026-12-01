@@ -222,6 +222,26 @@ fn check_loads<T: Float>(loads: &[NodalLoad<T>], n_nodes: usize, dofs: usize) ->
 
 impl<T: Float> Truss<'_, T> {
     /// The number of degrees of freedom: `2 * nodes.len()`.
+    ///
+    /// # Usage
+    ///
+    /// Use to size `disp` and `react` of `truss_solve`; use `work_len` for `work`.
+    /// A truss node has `ux, uy` (the result is a count); a frame node has three.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_frame::{Bar, Truss};
+    /// let bar = Bar { start: 0, end: 1, e: 2.0e8_f64, area: 0.001 };
+    /// let nodes = [[0.0, 0.0], [3.0, 4.0]];
+    /// let truss = Truss { nodes: &nodes, bars: &[bar], supports: &[], loads: &[] };
+    /// assert_eq!(truss.dofs(), 4);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`work_len`]: length of `work` for this count.
+    /// - [`Frame::dofs`](crate::Frame::dofs): three per node.
     #[must_use]
     pub fn dofs(&self) -> usize {
         2 * self.nodes.len()
@@ -232,9 +252,32 @@ impl<T: Float> Truss<'_, T> {
     /// at one point); supports (node index, springs finite and at least 0, no spring on a
     /// fixed component, no rotation component); loads (node index, finite, no moment).
     ///
+    /// # Usage
+    ///
+    /// Use to validate input early; `truss_solve` and `bar_forces` call it themselves.
+    /// Use one consistent unit set; `e`, `area` are positive, springs at least 0.
+    /// It does not find a mechanism: only the solve does.
+    ///
     /// # Errors
     ///
-    /// [`Error::InvalidInput`] with the name `nodes`, `bars`, `supports` or `loads`.
+    /// [`Error::InvalidInput`]: `nodes` (nonfinite coordinate); `bars` (bad index, `e` or `area`,
+    /// coincident ends); `supports` (bad index or spring, spring on a fixed component, rotation);
+    /// `loads` (bad index, nonfinite value, moment).
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_frame::{Bar, Truss};
+    /// let bar = Bar { start: 0, end: 1, e: 2.0e8_f64, area: 0.001 };
+    /// let nodes = [[0.0, 0.0], [3.0, 4.0]];
+    /// let truss = Truss { nodes: &nodes, bars: &[bar], supports: &[], loads: &[] };
+    /// assert!(truss.check().is_ok());
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Frame::check`](crate::Frame::check): the frame rules.
+    /// - [`truss_solve`](crate::truss_solve): also finds mechanisms.
     pub fn check(&self) -> Result<(), Error> {
         check_nodes(self.nodes)?;
         for b in self.bars {
@@ -250,6 +293,27 @@ impl<T: Float> Truss<'_, T> {
 
 impl<T: Float> Frame<'_, T> {
     /// The number of degrees of freedom: `3 * nodes.len()`.
+    ///
+    /// # Usage
+    ///
+    /// Use to size `disp` and `react` of `frame_solve`; use `work_len` for `work`.
+    /// A frame node has `ux, uy, rz` (the result is a count); a truss node has two.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_frame::{Frame, Member, Release};
+    /// let m = Member { start: 0, end: 1, e: 2.0e8_f64, area: 0.004, inertia: 8.0e-5,
+    ///     release: Release::Neither };
+    /// let nodes = [[0.0, 0.0], [4.0, 0.0]];
+    /// let frame = Frame { nodes: &nodes, members: &[m], supports: &[], loads: &[], member_loads: &[] };
+    /// assert_eq!(frame.dofs(), 6);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`work_len`]: length of `work` for this count.
+    /// - [`Truss::dofs`](crate::Truss::dofs): two per node.
     #[must_use]
     pub fn dofs(&self) -> usize {
         3 * self.nodes.len()
@@ -261,10 +325,33 @@ impl<T: Float> Frame<'_, T> {
     /// spring on a fixed component); loads (node index, finite); member loads (member index
     /// in range, finite).
     ///
+    /// # Usage
+    ///
+    /// Use to validate input early; `frame_solve` and `member_end_forces` call it themselves.
+    /// Use one consistent unit set; `e`, `area`, `inertia` are positive, springs at least 0.
+    /// It does not find a mechanism: only the solve does.
+    ///
     /// # Errors
     ///
-    /// [`Error::InvalidInput`] with the name `nodes`, `members`, `supports`, `loads` or
-    /// `member_loads`.
+    /// [`Error::InvalidInput`]: `nodes` (nonfinite coordinate); `members` (bad index, `e`, `area` or
+    /// `inertia`, coincident ends); `supports` (bad index or spring, spring on a fixed component);
+    /// `loads` (bad index, nonfinite value); `member_loads` (bad index, nonfinite `fef`).
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_frame::{Frame, Member, Release};
+    /// let m = Member { start: 0, end: 1, e: 2.0e8_f64, area: 0.004, inertia: 8.0e-5,
+    ///     release: Release::Neither };
+    /// let nodes = [[0.0, 0.0], [4.0, 0.0]];
+    /// let frame = Frame { nodes: &nodes, members: &[m], supports: &[], loads: &[], member_loads: &[] };
+    /// assert!(frame.check().is_ok());
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Truss::check`](crate::Truss::check): the truss rules.
+    /// - [`frame_solve`](crate::frame_solve): also finds mechanisms.
     pub fn check(&self) -> Result<(), Error> {
         check_nodes(self.nodes)?;
         for m in self.members {
@@ -289,9 +376,30 @@ impl<T: Float> Frame<'_, T> {
 /// Checks the lengths of the slices of a solve of a structure with `n` degrees of freedom:
 /// `work.len() >= work_len(n)`, `disp.len() == n`, `react.len() == n`.
 ///
+/// # Usage
+///
+/// Use to check output slices before your own solve; the crate solvers call it.
+/// `n` is the count of degrees of freedom (`dofs()`), not of nodes. `work` may be longer
+/// than `work_len(n)`; `disp` and `react` must have exactly `n` values.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] with the name `work`, `disp` or `react`.
+/// [`Error::InvalidInput`] `work` (shorter than `work_len(n)`), `disp` or `react`
+/// (length not `n`).
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_frame::model::check_slices;
+/// let (work, disp, react) = ([0.0_f64; 42], [0.0; 6], [0.0; 6]);
+/// assert!(check_slices(6, &work, &disp, &react).is_ok());
+/// ```
+///
+/// # See also
+///
+/// - [`work_len`]: the needed length of `work`.
+/// - [`Frame::dofs`](crate::Frame::dofs): gives `n` for a frame.
+/// - [`Truss::dofs`](crate::Truss::dofs): gives `n` for a truss.
 pub fn check_slices<T>(n: usize, work: &[T], disp: &[T], react: &[T]) -> Result<(), Error> {
     if work.len() < work_len(n) {
         return Err(invalid("work", "must hold at least n * (n + 1) values"));
