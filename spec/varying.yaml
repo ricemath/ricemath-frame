@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: varying
 module: varying
-status: planned
+status: implemented
 row: VARYING-AND-AXIAL-LOADS
 functions: [fef_linear, fef_axial_uniform, fef_axial_point]
 signatures: |
