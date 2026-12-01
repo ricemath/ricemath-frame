@@ -40,7 +40,10 @@ def mask(text: str) -> str:
     while match := TOKEN.search(text, position):
         end = block_end(text, match.start()) if match.group() == "/*" else match.end()
         chunks.append(text[position : match.start()])
-        chunks.append(re.sub(r"[^\n]", " ", text[match.start() : end]))
+        hidden = re.sub(r"[^\n]", " ", text[match.start() : end])
+        if match.group().startswith("///") and not match.group().startswith("////"):
+            hidden = "///" + hidden[3:]
+        chunks.append(hidden)
         position = end
     chunks.append(text[position:])
     return "".join(chunks)
@@ -54,7 +57,7 @@ def documentation(text: str, code: str, start: int) -> list[str]:
         list(zip(text[:start].splitlines(), code[:start].splitlines(), strict=True))
     ):
         stripped = original.lstrip()
-        if not depth and stripped.startswith("///") and not stripped.startswith("////"):
+        if not depth and masked.lstrip().startswith("///"):
             lines.append(stripped[3:].strip())
             continue
         depth += masked.count("]") - masked.count("[")

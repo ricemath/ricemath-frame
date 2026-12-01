@@ -1,8 +1,8 @@
 //! Given/When/Then acceptance tests for the public-function documentation gate.
 
+use core::sync::atomic::{AtomicUsize, Ordering};
 use std::path::PathBuf;
 use std::process::{Command, Output};
-use std::sync::atomic::{AtomicUsize, Ordering};
 
 static NEXT: AtomicUsize = AtomicUsize::new(0);
 
@@ -32,7 +32,9 @@ fn rejects_missing_sections() {
     for missing in sections {
         let mut source = String::new();
         for section in sections.into_iter().filter(|section| *section != missing) {
-            source.push_str(&format!("/// # {section}\n/// Text.\n"));
+            source.push_str("/// # ");
+            source.push_str(section);
+            source.push_str("\n/// Text.\n");
         }
         let line = source.lines().count() + 1;
         source.push_str("pub fn sample() -> Result<(), Error> { Ok(()) }\n");
@@ -98,11 +100,13 @@ fn rejects_borrowed_and_fenced_headings() {
     let output = check(
         "/// # Usage\n/// # Examples\n/// # See also\nfn private() {}\npub fn missing() {}\n\
          /// ```text\n/// # Usage\n/// # Examples\n/// # See also\n/// ```\n\
-         pub fn fenced() {}\n",
+         pub fn fenced() {}\n\
+         /*\n/// # Usage\n/// # Examples\n/// # See also\n*/\n\
+         pub const fn commented() -> usize { 0 }\n",
     );
     assert_eq!(output.status.code(), Some(1));
     let diagnostic = String::from_utf8(output.stdout).unwrap();
-    assert_eq!(diagnostic.lines().count(), 2, "{diagnostic}");
+    assert_eq!(diagnostic.lines().count(), 3, "{diagnostic}");
     assert!(diagnostic.contains("missing:"));
     assert!(diagnostic.contains("fenced:"));
 }
