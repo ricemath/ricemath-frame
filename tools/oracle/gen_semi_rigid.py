@@ -1,5 +1,4 @@
 """Generate independent rotational spring references; never call the Rust crate."""
-
 import argparse
 import math
 import platform
@@ -16,14 +15,11 @@ def matrix(e: mp.mpf, a: mp.mpf, i: mp.mpf, length: mp.mpf) -> list[list[mp.mpf]
     q, g, h, j = 12 * c / length / length, 6 * c / length, 4 * c, 2 * c
     return [[p, 0, 0, -p, 0, 0], [0, q, g, 0, -q, g], [0, g, h, 0, -g, j],
             [-p, 0, 0, p, 0, 0], [0, -q, -g, 0, q, -g], [0, g, j, 0, -g, h]]
-
-
 def reference(args: list[str]) -> tuple[list[mp.mpf], list[mp.mpf], list[np.float64]]:
     """Return route O, route S, route X, and the defining-term scales."""
     e, a, i, length, k1, k2 = map(mp.mpf, args)
     k = mp.matrix(matrix(e, a, i, length))
-    b = k[:, 2:3].copy()
-    b = mp.matrix([[b[r, 0], k[r, 5]] for r in range(6)])
+    b = mp.matrix([[k[r, 2], k[r, 5]] for r in range(6)])
     c = e * i / length
     d, h, v = 4 * c + k1, 2 * c, 4 * c + k2
     inv = mp.matrix([[v, -h], [-h, d]]) / (d * v - h * h)
@@ -37,18 +33,13 @@ def reference(args: list[str]) -> tuple[list[mp.mpf], list[mp.mpf], list[np.floa
               + abs(b[r, 1] * (inv * fr)[1]) for r in range(6)]
     rotation = mp.matrix([[d, h], [h, v]])
     with mp.workdps(100):
-        solved = mp.matrix(2, 6)
-        for col in range(6):
-            solved[:, col] = mp.lu_solve(rotation, b.T[:, col])
-        s = list(k - b * solved) + list(f - b * mp.lu_solve(rotation, fr))
+        s = list(k - b * rotation**-1 * b.T) + list(f - b * mp.lu_solve(rotation, fr))
     bk, bb, rr, ff = (np.array(t.tolist(), dtype=np.float64) for t in (k, b, rotation, f))
     x = list((bk - bb @ np.linalg.solve(rr, bb.T)).flat)
     x += list((ff - bb @ np.linalg.solve(rr, ff[[2, 5]])).flat)
     assert all(abs(t-u) <= mp.mpf("1e-45")*max(z, 1)
                for t, u, z in zip(o, s, scale, strict=True))
     return o, scale, x
-
-
 def mirror(args: list[str], dtype: type[np.float64] | type[np.float32]) -> list[np.floating]:
     """Evaluate the documented two by two inverse in the target precision."""
     e, a, i, length, k1, k2 = map(dtype, args)
@@ -62,15 +53,13 @@ def mirror(args: list[str], dtype: type[np.float64] | type[np.float32]) -> list[
     f = np.array([0, -6, -1, 0, -6, 1], dtype=dtype)
     u, w = p * f[2] + q * f[5], q * f[2] + r * f[5]
     return result + [f[j] - (k[j, 2] * u + k[j, 5] * w) for j in range(6)]
-
-
 def generate(date: str, dtype: type[np.float64] | type[np.float32]) -> None:
     """Write one precision, with bounds measured only from the float mirror."""
     header = (f"# gen_semi_rigid.py v1; Python {platform.python_version()}; "
               f"mpmath {mp.__version__}; "
-              f"numpy {np.__version__}; scipy {scipy.__version__}; {date}\n"
-              "# O: 60-digit inverse; S: 100-digit matrix solve; X: numpy.linalg.solve\n"
-              "# scale=sum |terms|; k=least power of 2 >=4*mirror error/(eps*scale), >=16\n"
+              f"numpy {np.__version__}; scipy {scipy.__version__}; {date}; "
+              "# O: 60-digit inverse; S: 100-digit matrix solve; X: numpy.linalg.solve; "
+              "# scale=sum |terms|; k=least power of 2 >=4*mirror error/(eps*scale), >=16; "
               "# function\\targs (entry then signature arguments)\\terror\\to\\tscale\\tk\\tx\n")
     rows = []
     for springs in [("8", "8000"), ("0.008", "8e12")]:
@@ -98,8 +87,6 @@ def generate(date: str, dtype: type[np.float64] | type[np.float32]) -> None:
     path = Path(__file__).resolve().parents[2] / "tests" / "data"
     path.mkdir(exist_ok=True)
     (path / f"semi_rigid{suffix}.tsv").write_text(header + "\n".join(rows) + "\n", encoding="utf-8")
-
-
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)

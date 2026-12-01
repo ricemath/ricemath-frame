@@ -4,7 +4,6 @@ use ricemath_frame::release::{
     released_fixed_end, released_local_stiffness, spring_fixed_end, spring_local_stiffness,
 };
 use ricemath_frame::{Error, Float, Release};
-
 fn replay<T: Float>(data: &str) {
     let mut counts = [0; 3];
     for line in data.lines().filter(|s| !s.starts_with('#')) {
@@ -17,8 +16,8 @@ fn replay<T: Float>(data: &str) {
             "spring_local_stiffness" => spring_local_stiffness(a[0], a[1], a[2], a[3], a[4], a[5])
                 .map(|k| k[entry / 6][entry % 6]),
             "spring_fixed_end" => {
-                spring_fixed_end(a[0], a[1], a[2], a[3], a[4], a[5..].try_into().unwrap())
-                    .map(|f| f[entry])
+                let [e, i, l, k1, k2] = a[..5].try_into().unwrap();
+                spring_fixed_end(e, i, l, k1, k2, a[5..].try_into().unwrap()).map(|f| f[entry])
             }
             _ => panic!("unknown function"),
         };
@@ -41,7 +40,6 @@ fn replay<T: Float>(data: &str) {
     }
     assert_eq!(counts, [42, 12, 6]);
 }
-
 #[test]
 fn invalid_fixed_end_and_extreme_springs() {
     for (args, name) in [
@@ -70,13 +68,11 @@ fn invalid_fixed_end_and_extreme_springs() {
         Err(Error::NoValue { .. })
     ));
 }
-
 #[test]
 fn oracle_rows() {
     replay::<f64>(include_str!("data/semi_rigid.tsv"));
     replay::<f32>(include_str!("data/semi_rigid_f32.tsv"));
 }
-
 #[test]
 fn hinge_and_rigid_limits() {
     let f = [0.0, -6.0, -1.0, 0.0, -6.0, 1.0];
@@ -91,13 +87,8 @@ fn hinge_and_rigid_limits() {
             let expected = released_local_stiffness(8.0, 2.0, 1.0, l, release).unwrap();
             let out = spring_fixed_end(8.0, 1.0, l, k1, k2, f).unwrap();
             let target = released_fixed_end(l, f, release).unwrap();
-            let scale = frame_local_stiffness(8.0, 2.0, 1.0, l)
-                .unwrap()
-                .iter()
-                .flatten()
-                .copied()
-                .map(f64::abs)
-                .fold(0.0, f64::max);
+            let rigid = frame_local_stiffness(8.0, 2.0, 1.0, l).unwrap();
+            let scale = rigid.iter().flatten().fold(0.0_f64, |s, v| s.max(v.abs()));
             let tol = if k1 == 0.0 { 8.0 * f64::EPSILON } else { 1e-12 };
             for r in 0..6 {
                 assert!((out[r] - target[r]).abs() <= tol * 12.0);
