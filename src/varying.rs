@@ -1,8 +1,7 @@
 //! Fixed-end forces of a linearly varying transverse load and of axial member loads.
 //!
-//! Status: planned. Row `VARYING-AND-AXIAL-LOADS` writes this module and its test file
-//! `tests/varying.rs`, and sets `status: implemented` in `spec/varying.yaml`. Nothing else is
-//! in this file yet.
+//! Status: implemented. Row `VARYING-AND-AXIAL-LOADS` writes this module and its test file
+//! `tests/varying.rs`, and sets `status: implemented` in `spec/varying.yaml`.
 //!
 //! The result `[N1, V1, M1, N2, V2, M2]` is in local axes, as in the module `fixed_end`: the
 //! forces and moments that the two fixed ends apply to the member. A transverse load is
@@ -46,3 +45,227 @@
 //! fef_axial_uniform: v = -(n * l) / 2; [v, 0, 0, v, 0, 0]
 //! fef_axial_point: [-(p * ((l - a) / l)), 0, 0, -(p * (a / l)), 0, 0]
 //! ```
+
+use crate::error::{Error, check_finite, check_positive, invalid, values};
+use crate::float::Float;
+
+/// `v` is finite.
+fn finite<T: Float>(name: &'static str, v: T) -> Result<(), Error> {
+    check_finite(name, &[v])
+}
+
+/// `v` is finite and at least 0.
+fn non_negative<T: Float>(name: &'static str, v: T) -> Result<(), Error> {
+    if v.is_finite() && v >= T::ZERO {
+        Ok(())
+    } else {
+        Err(invalid(name, "must be finite and at least 0"))
+    }
+}
+
+/// `b` is finite and `a < b <= l`.
+fn span_end<T: Float>(a: T, b: T, l: T) -> Result<(), Error> {
+    if b.is_finite() && a < b && b <= l {
+        Ok(())
+    } else {
+        Err(invalid("b", "must be finite, with a < b <= l"))
+    }
+}
+
+/// `a` is finite and `0 <= a <= l`.
+fn on_member<T: Float>(a: T, l: T) -> Result<(), Error> {
+    if a.is_finite() && a >= T::ZERO && a <= l {
+        Ok(())
+    } else {
+        Err(invalid("a", "must be finite, with 0 <= a <= l"))
+    }
+}
+
+/// Factored Hermite shape functions at `xi`, with `eta = (l - x) / l`.
+///
+/// `N1 = eta * eta * (1 + 2 xi)`, `N2 = l * (xi * (eta * eta))`,
+/// `N3 = xi * xi * (3 - 2 xi)`, `N4 = -(l * (xi * xi * eta))`.
+fn shapes<T: Float>(xi: T, eta: T, l: T) -> [T; 4] {
+    let two = T::TWO;
+    let three = T::from_f64(3.0);
+    [
+        (eta * eta) * (T::ONE + two * xi),
+        l * (xi * (eta * eta)),
+        (xi * xi) * (three - two * xi),
+        -(l * ((xi * xi) * eta)),
+    ]
+}
+
+/// One Gauss sample added into the four shape integrals: `acc + weight * (load * N)`.
+fn add_sample<T: Float>(acc: [T; 4], weight: T, load: T, shape: [T; 4]) -> [T; 4] {
+    let [a, b, c, d] = acc;
+    let [p, q, r, s] = shape;
+    [
+        a + weight * (load * p),
+        b + weight * (load * q),
+        c + weight * (load * r),
+        d + weight * (load * s),
+    ]
+}
+
+/// Three-point Gauss-Legendre on `[a, b]` of the linear load times the shape functions.
+fn gauss_load<T: Float>(w1: T, w2: T, a: T, b: T, l: T) -> [T; 4] {
+    let half = (b - a) / T::TWO;
+    let mid = a + half;
+    let r0 = T::from_f64(0.6).sqrt();
+    let radius = r0 * half;
+    let end_weight = T::from_f64(5.0) / T::from_f64(9.0);
+    let mid_weight = T::from_f64(8.0) / T::from_f64(9.0);
+    let samples = [
+        (mid - radius, end_weight, -r0),
+        (mid, mid_weight, T::ZERO),
+        (mid + radius, end_weight, r0),
+    ];
+    let mut acc = [T::ZERO; 4];
+    for (x, weight, t) in samples {
+        let load = (w1 + w2) / T::TWO + (w2 - w1) / T::TWO * t;
+        let shape = shapes(x / l, (l - x) / l, l);
+        acc = add_sample(acc, weight, load, shape);
+    }
+    let [c0, c1, c2, c3] = acc;
+    [half * c0, half * c1, half * c2, half * c3]
+}
+
+/// The fixed-end forces of a transverse load that varies linearly from `w1` at `a` to `w2` at `b`.
+///
+/// Three-point Gauss-Legendre on `[a, b]` (exact for this quartic). With
+/// `half = (b - a) / 2`, `mid = a + half` and `r0 = sqrt(0.6)`, the samples are
+/// `(mid - r0 * half, 5/9, -r0)`, `(mid, 8/9, 0)` and `(mid + r0 * half, 5/9, r0)`. At each
+/// sample, `load = (w1 + w2) / 2 + (w2 - w1) / 2 * t` and the factored Hermite functions use
+/// `xi = x / l`, `eta = (l - x) / l`:
+///
+/// ```text
+/// N1 = eta * eta * (1 + 2 xi)    N2 = l * (xi * (eta * eta))
+/// N3 = xi * xi * (3 - 2 xi)      N4 = -(l * (xi * xi * eta))
+/// ```
+///
+/// The integrals are `half` times the weighted sum, and the result is
+/// `[0, -int w N1, -int w N2, 0, -int w N3, -int w N4]`: the forces `[N1, V1, M1, N2, V2, M2]`
+/// that the fixed ends apply to the member. A positive load points along the local axis `y`.
+///
+/// Input rules (in this order): `w1` and `w2` finite; `l` finite and greater than 0; `a`
+/// finite and at least 0; `b` finite and `a < b <= l`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] with the name `w1`, `w2`, `l`, `a` or `b`; [`Error::NoValue`]
+/// when an entry is not finite in the type.
+///
+/// # Examples
+///
+/// ```
+/// // Uniform load 12 on a member of length 6. Shear is -(w l) / 2 = -36 and the end
+/// // moments are ∓ (w l) l / 12 = ∓36, each within 1e-9.
+/// let f = ricemath_frame::varying::fef_linear(12.0_f64, 12.0, 0.0, 6.0, 6.0).unwrap();
+/// assert!(f[0].abs() < 1e-12 && f[3].abs() < 1e-12);
+/// assert!((f[1] + 36.0).abs() < 1e-9 && (f[4] + 36.0).abs() < 1e-9);
+/// assert!((f[2] + 36.0).abs() < 1e-9 && (f[5] - 36.0).abs() < 1e-9);
+/// ```
+pub fn fef_linear<T: Float>(w1: T, w2: T, a: T, b: T, l: T) -> Result<[T; 6], Error> {
+    finite("w1", w1)?;
+    finite("w2", w2)?;
+    check_positive("l", l)?;
+    non_negative("a", a)?;
+    span_end(a, b, l)?;
+    let [c0, c1, c2, c3] = gauss_load(w1, w2, a, b, l);
+    let z = T::ZERO;
+    values([z, -c0, -c1, z, -c2, -c3])
+}
+
+/// The fixed-end forces of a uniform axial load `n` per unit length.
+///
+/// `v = -(n * l) / 2`, and the result is `[v, 0, 0, v, 0, 0]`. A positive load points along
+/// the local axis `x`. `v` is the axial force each fixed end applies to the member.
+///
+/// Input rules (in this order): `n` finite; `l` finite and greater than 0.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] with the name `n` or `l`; [`Error::NoValue`] when an entry is not
+/// finite in the type.
+///
+/// # Examples
+///
+/// ```
+/// let f = ricemath_frame::varying::fef_axial_uniform(4.0_f64, 5.0).unwrap();
+/// assert_eq!(f[0].to_bits(), (-10.0_f64).to_bits());
+/// assert_eq!(f[3].to_bits(), (-10.0_f64).to_bits());
+/// assert_eq!(f[1].to_bits(), 0);
+/// ```
+pub fn fef_axial_uniform<T: Float>(n: T, l: T) -> Result<[T; 6], Error> {
+    finite("n", n)?;
+    check_positive("l", l)?;
+    let v = -(n * l) / T::TWO;
+    let z = T::ZERO;
+    values([v, z, z, v, z, z])
+}
+
+/// The fixed-end forces of an axial point load `p` at distance `a` from the start.
+///
+/// The lever rule, in this order of operations:
+///
+/// ```text
+/// [-(p * ((l - a) / l)), 0, 0, -(p * (a / l)), 0, 0]
+/// ```
+///
+/// A positive load points along the local axis `x`. The two axial entries are the forces the
+/// fixed ends apply to the member.
+///
+/// Input rules (in this order): `p` finite; `l` finite and greater than 0; `a` finite and
+/// `0 <= a <= l`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] with the name `p`, `l` or `a`; [`Error::NoValue`] when an entry
+/// is not finite in the type.
+///
+/// # Examples
+///
+/// ```
+/// // Load 8 at midspan of a member of length 4: each end applies -4.
+/// let f = ricemath_frame::varying::fef_axial_point(8.0_f64, 2.0, 4.0).unwrap();
+/// assert_eq!(f[0].to_bits(), (-4.0_f64).to_bits());
+/// assert_eq!(f[3].to_bits(), (-4.0_f64).to_bits());
+/// ```
+pub fn fef_axial_point<T: Float>(p: T, a: T, l: T) -> Result<[T; 6], Error> {
+    finite("p", p)?;
+    check_positive("l", l)?;
+    on_member(a, l)?;
+    let z = T::ZERO;
+    values([-(p * ((l - a) / l)), z, z, -(p * (a / l)), z, z])
+}
+
+#[cfg(test)]
+mod tests {
+    use super::shapes;
+    use crate::float::Float;
+
+    fn same<T: Float>(left: T, right: T) -> bool {
+        left.to_f64().to_bits() == right.to_f64().to_bits()
+    }
+
+    #[test]
+    fn shapes_at_midspan_and_the_ends() {
+        let l = 4.0_f64;
+        let [n1, n2, n3, n4] = shapes(0.5, 0.5, l);
+        assert!(same(n1, 0.5));
+        assert!(same(n2, 0.5));
+        assert!(same(n3, 0.5));
+        assert!(same(n4, -0.5));
+        let [s1, s2, s3, s4] = shapes(0.0, 1.0, l);
+        assert!(same(s1, 1.0));
+        assert!(same(s2, 0.0));
+        assert!(same(s3, 0.0));
+        assert!(same(s4.abs(), 0.0));
+        let [e1, e2, e3, e4] = shapes(1.0, 0.0, l);
+        assert!(same(e1, 0.0));
+        assert!(same(e2, 0.0));
+        assert!(same(e3, 1.0));
+        assert!(same(e4.abs(), 0.0));
+    }
+}
