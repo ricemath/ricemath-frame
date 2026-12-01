@@ -243,6 +243,10 @@ pub fn frame_solve<T: Float>(
         *u = free(frame, d).map_or(T::ZERO, |a| get(rhs, a));
         values([*u])?;
     }
+    reactions(frame, disp, react)
+}
+
+fn reactions<T: Float>(frame: &Frame<'_, T>, disp: &[T], react: &mut [T]) -> Result<(), Error> {
     react.fill(T::ZERO);
     for (i, m) in frame.members.iter().enumerate() {
         let p = parts(frame, i, m)?;
