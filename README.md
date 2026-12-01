@@ -10,7 +10,7 @@ For engineers and scientists using consistent force and length units.
 - [Compute fixed-end forces from member loads](docs/guide/fixed-end-forces-from-member-loads.md): uniform, partial, point, couple, varying, axial and thermal loads; load projection.
 - [Compute beam section forces and deflection](docs/guide/beam-section-forces-and-deflection.md): axial force, shear force, bending moment and local displacement.
 
-These guide paths are reserved for the guide documentation tasks; the pages are not included yet.
+The [guide index](docs/guide/index.md) maps common questions and synonyms to these pages.
 The function index below covers the current API.
 
 ## Install and solve a plane frame

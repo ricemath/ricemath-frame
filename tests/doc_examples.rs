@@ -167,6 +167,110 @@ fn guides_cover_readme_tasks() {
     }
 }
 
+fn link_targets(markdown: &str) -> Vec<&str> {
+    // Text between fences is code, where `](` is not a link.
+    markdown
+        .split("```")
+        .step_by(2)
+        .flat_map(|prose| prose.split("](").skip(1))
+        .filter_map(|rest| rest.split_once(')').map(|(target, _)| target))
+        .collect()
+}
+
+fn guide_pages() -> Vec<std::path::PathBuf> {
+    let guide = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/guide");
+    std::fs::read_dir(guide)
+        .unwrap()
+        .map(|entry| entry.unwrap().path())
+        .filter(|path| path.extension().is_some_and(|ext| ext == "md"))
+        .collect()
+}
+
+// Given README.md and every guide page, when each link is followed, then it names a repository file.
+#[test]
+fn readme_and_guide_links_resolve() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut pages = guide_pages();
+    pages.push(root.join("README.md"));
+    for page in pages {
+        let text = std::fs::read_to_string(&page).unwrap();
+        for target in link_targets(&text) {
+            if target.starts_with("https://") {
+                continue;
+            }
+            let (file, anchor) = target.split_once('#').unwrap_or((target, ""));
+            let path = if file.is_empty() {
+                page.clone()
+            } else {
+                page.parent().unwrap().join(file)
+            };
+            assert!(path.exists(), "{}: broken link {target}", page.display());
+            assert!(
+                path.canonicalize()
+                    .unwrap()
+                    .starts_with(root.canonicalize().unwrap()),
+                "{}: link leaves the repository: {target}",
+                page.display()
+            );
+            if !anchor.is_empty() {
+                let linked = std::fs::read_to_string(path).unwrap();
+                assert!(
+                    linked
+                        .lines()
+                        .filter(|line| line.starts_with('#'))
+                        .any(|line| {
+                            let heading = line.trim_start_matches('#').trim();
+                            heading.to_lowercase().replace(' ', "-") == anchor
+                        }),
+                    "{}: broken anchor {target}",
+                    page.display()
+                );
+            }
+        }
+    }
+}
+
+// Given the README task list and guide folder, when the index is read, then it maps every page.
+#[test]
+fn guide_index_maps_every_task_page_and_function() {
+    let readme = include_str!("../README.md");
+    let index = include_str!("../docs/guide/index.md");
+    let (pages, map) = index.split_once("## Which function do I need?").unwrap();
+    let tasks = readme
+        .split_once("## What you can compute")
+        .and_then(|(_, rest)| rest.split_once("\n## "))
+        .map(|(section, _)| section)
+        .unwrap();
+    for target in link_targets(tasks) {
+        let name = target.trim_start_matches("docs/guide/");
+        if name == "index.md" {
+            continue;
+        }
+        assert!(pages.contains(&format!("]({name})")), "index lacks {name}");
+    }
+    for path in guide_pages() {
+        let name = path.file_name().unwrap().to_str().unwrap();
+        if name != "index.md" {
+            let link = format!("]({name})");
+            assert_eq!(pages.matches(&link).count(), 1, "one index line: {name}");
+            assert!(map.contains(&link), "question map lacks {name}");
+        }
+    }
+    for row in readme.lines().filter(|line| line.starts_with("| `")) {
+        let function = row.split('`').nth(1).unwrap();
+        if function != "work_len" {
+            assert!(
+                map.contains(&format!("`{function}`")),
+                "map lacks {function}"
+            );
+        }
+    }
+    assert!(
+        !index.contains("```rust"),
+        "add a test for each index block"
+    );
+}
+
 // Given valid task inputs, when the guide example runs, then its mechanical property holds.
 #[test]
 fn solve_plane_frames_and_trusses_block_1() {
