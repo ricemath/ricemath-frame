@@ -1,6 +1,7 @@
 # ricemath-frame
 
-Compute linear elastic plane frame and truss displacements, support reactions and member forces in Rust by the direct stiffness method with Euler-Bernoulli beam elements, for engineers and scientists using consistent force and length units.
+Compute plane frame and truss displacements, reactions and member forces by the direct stiffness method with Euler-Bernoulli beam elements in Rust.
+For engineers and scientists using consistent force and length units.
 
 ## What you can compute
 
