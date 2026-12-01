@@ -52,8 +52,9 @@ fn fixed_end_replays_f32() {
 }
 
 fn close(actual: f64, expected: f64, scale: f64) {
+    let ulp = f64::from_bits(scale.to_bits() + 1) - scale;
     assert!(
-        (actual - expected).abs() <= 8.0 * f64::EPSILON * scale,
+        (actual - expected).abs() <= 8.0 * ulp,
         "{actual} != {expected}"
     );
 }
