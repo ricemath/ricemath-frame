@@ -1,0 +1,29 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: varying
+module: varying
+status: planned
+row: VARYING-AND-AXIAL-LOADS
+functions: [fef_linear, fef_axial_uniform, fef_axial_point]
+signatures: |
+  pub fn fef_linear<T: Float>(w1: T, w2: T, a: T, b: T, l: T) -> Result<[T; 6], Error>
+  pub fn fef_axial_uniform<T: Float>(n: T, l: T) -> Result<[T; 6], Error>
+  pub fn fef_axial_point<T: Float>(p: T, a: T, l: T) -> Result<[T; 6], Error>
+summary: "the fixed-end forces in local axes of a linearly varying transverse load and of a uniform and a point axial load"
+fixture: values.tsv fef_linear
+formula: "linear load by 3-point Gauss-Legendre of the load times the Hermite shape functions; axial: -n l / 2 at each end; point: -p (l - a) / l and -p a / l"
+range_note: "finite loads; l > 0; 0 <= a < b <= l (linear), 0 <= a <= l (point); fixtures: triangles both ways, a trapezoid, a narrow load (2^-18)"
+citations:
+  - source: "Fixed-end forces as minus the work-equivalent end loads of the Hermite shape functions (textbook finite element and matrix structural analysis); no source text was read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "route O of the fixture header (mpmath at 60 digits of the closed form or of the stiffness equations; route S, an independent calculation at 100 digits, agrees), values.tsv and its _f32 twin; the bound k (eps scale + tiny); the error rows (InvalidInput with its name, Unstable, NoValue)"
+    test: tests/varying.rs
+  - route: X
+    what: "the x column: numpy or scipy in float64 (matrix products, numpy.linalg.solve, scipy.integrate.quad), independent packages; kept where it agrees with the oracle within 1e-9 of the scale"
+    test: tests/varying.rs
+  - route: P
+    what: "equilibrium of forces and moments; w1 = w2 gives the uniform partial load; a triangle plus its mirror is the uniform load; N1 + N2 = -total axial load; N2 of the point load falls as a rises (column mono)"
+    test: tests/varying.rs
+types: [f32, f64]

@@ -1,0 +1,29 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: element
+module: element
+status: implemented
+row: seed
+functions: [frame_local_stiffness, frame_global_stiffness, truss_global_stiffness]
+signatures: |
+  pub fn frame_local_stiffness<T: Float>(e: T, a: T, i: T, l: T) -> Result<[[T; 6]; 6], Error>
+  pub fn frame_global_stiffness<T: Float>(e: T, a: T, i: T, start: [T; 2], end: [T; 2]) -> Result<[[T; 6]; 6], Error>
+  pub fn truss_global_stiffness<T: Float>(e: T, a: T, start: [T; 2], end: [T; 2]) -> Result<[[T; 4]; 4], Error>
+summary: "the local and global stiffness matrices of the Euler-Bernoulli plane frame element and the global stiffness of a truss bar"
+fixture: values.tsv frame_local_stiffness
+formula: "p = EA/l, q = 12EI/l^3, g = 6EI/l^2, h = 4EI/l, h2 = 2EI/l (divisions by l one at a time); global T^T k T in closed form with c, s from hypot"
+range_note: "e, a, i, l finite and > 0; end points finite and different; fixtures: l from 1e-3 to 1e13, end points far (3e20) and close (3e-25), a member far from the origin, overflow (NoValue)"
+citations:
+  - source: "Direct stiffness method of plane frames and trusses (textbook matrix structural analysis, for example McGuire, Gallagher and Ziemian, Matrix Structural Analysis); written from the mathematics; no source text was read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "route O of the fixture header (mpmath at 60 digits of the closed form or of the stiffness equations; route S, an independent calculation at 100 digits, agrees), values.tsv and its _f32 twin; the bound k (eps scale + tiny); the error rows (InvalidInput with its name, Unstable, NoValue)"
+    test: tests/element.rs
+  - route: X
+    what: "the x column: numpy or scipy in float64 (matrix products, numpy.linalg.solve, scipy.integrate.quad), independent packages; kept where it agrees with the oracle within 1e-9 of the scale"
+    test: tests/element.rs
+  - route: P
+    what: "symmetry; a rigid translation and a rigid rotation give no end forces; a member along +x has the local matrix; a scale of l by 2 scales the entries by powers of 2; the plain length and the plain l^3 are rejected (tests/replay_guard.rs)"
+    test: tests/element.rs
+types: [f32, f64]

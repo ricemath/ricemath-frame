@@ -1,0 +1,25 @@
+ricemath-frame
+Copyright (c) 2026 Kevin J. Rice
+Licensed under MIT OR Apache-2.0 (see LICENSE-MIT and LICENSE-APACHE).
+
+Third-party material used to design and check this crate. No third-party code is in this
+repository: the Rust code is written new from the mathematics.
+
+1. The direct stiffness method of plane frames and trusses (Euler-Bernoulli element, rotation
+   to global axes, static condensation of end releases, fixed-end forces as work-equivalent
+   loads of the Hermite shape functions, LDL^T factorisation), as the seed author recalls the
+   general textbook form. No book or paper was read for the seed (every citation is read: none).
+   No code of another frame analysis library (PyNite, anaStruct, OpenSees or other) was read.
+
+2. mpmath (Python package), version 1.4.1, BSD-3-Clause
+   Used only to compute the oracle values of the fixtures. No code of it is in this
+   repository; the generator imports it.
+
+3. numpy (Python package), version 2.5.5, BSD-3-Clause, and scipy (Python package), version
+   1.18.1, BSD-3-Clause
+   Used only by the generator: the float64 and float32 mirror of the methods that sets the
+   tolerance factors of the fixtures, and the float64 values of route X. Their source code was
+   not read; no code of them is in this repository.
+
+4. libm (Rust crate), the only dependency, MIT OR Apache-2.0 (its own licence files ship with
+   the crate).
