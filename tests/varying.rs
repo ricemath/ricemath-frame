@@ -144,7 +144,12 @@ fn axial_loads_are_in_equilibrium() {
 /// Route P: a triangle plus its mirror is the uniform load, within 8 ulps.
 #[test]
 fn triangle_plus_mirror_is_uniform() {
-    let cases = [(6.0, 4.0), (-3.5, 8.0), (1.0, 1.0), (2.0_f64.powi(-18), 2.0)];
+    let cases = [
+        (6.0, 4.0),
+        (-3.5, 8.0),
+        (1.0, 1.0),
+        (2.0_f64.powi(-18), 2.0),
+    ];
     for (w, l) in cases {
         let rise = fef_linear(0.0, w, 0.0, l, l).unwrap();
         let fall = fef_linear(w, 0.0, 0.0, l, l).unwrap();
@@ -208,6 +213,7 @@ fn invalid_name<T>(r: Result<T, Error>) -> &'static str {
         Err(Error::InvalidInput { name, .. }) => name,
         Err(Error::NoValue { .. }) => "novalue",
         Ok(_) => "none",
+        Err(_) => "other",
     }
 }
 
@@ -223,13 +229,13 @@ fn input_errors_name_the_argument() {
     assert_eq!(invalid_name(fef_linear(1.0, 2.0, 0.0, 1.0, 0.0)), "l");
     assert_eq!(invalid_name(fef_axial_uniform(1.0, 0.0)), "l");
     assert_eq!(invalid_name(fef_axial_point(1.0, 0.0, 0.0)), "l");
-    assert_eq!(invalid_name(fef_linear(f64::INFINITY, 1.0, 0.0, 1.0, 4.0)), "w1");
+    assert_eq!(
+        invalid_name(fef_linear(f64::INFINITY, 1.0, 0.0, 1.0, 4.0)),
+        "w1"
+    );
     assert_eq!(invalid_name(fef_linear(1.0, f64::NAN, 0.0, 1.0, 4.0)), "w2");
     assert_eq!(invalid_name(fef_axial_uniform(f64::NAN, 4.0)), "n");
     assert_eq!(invalid_name(fef_axial_point(f64::INFINITY, 1.0, 4.0)), "p");
     assert_eq!(invalid_name(fef_linear(1.0, 1.0, 0.0, 1.0, -2.0)), "l");
-    assert_eq!(
-        invalid_name(fef_axial_uniform(1.0e300, 1.0e300)),
-        "novalue"
-    );
+    assert_eq!(invalid_name(fef_axial_uniform(1.0e300, 1.0e300)), "novalue");
 }
