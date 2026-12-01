@@ -108,28 +108,43 @@ fn axial<T: Float>(t: &Truss<'_, T>, b: &Bar<T>, u: &[T]) -> Result<[T; 3], Erro
 
 /// Solves the free stiffness equations `K u = P`, then recovers support reactions.
 ///
-/// Checks the model first, then `work.len() >= work_len(n)` and `disp` and `react`
-/// lengths equal to `n = truss.dofs()`. Fixed displacements are zero; spring reactions
-/// are `-k u`. All storage belongs to the caller.
+/// # Usage
+///
+/// Use for displacements and reactions of a stable plane truss; use
+/// [`crate::frame_solve`] for bending members. Supply a valid [`Truss`]: finite node
+/// coordinates, positive finite bar modulus (force/length²) and area (length²),
+/// valid node indices, nonnegative finite springs (force/length), and finite nodal forces.
+/// Use consistent units; trusses accept neither moments nor rotational supports.
+/// For `n = truss.dofs()`, `work` needs at least `work_len(n)` entries (see [`crate::work_len`]);
+/// `disp` and `react` need exactly `n`, ordered `[ux, uy]` per node, in length and force units.
+/// Prefer `f64` for mixed areas: the spec's mixed truss fails the pivot test in `f32`.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first invalid model or slice input;
-/// [`Error::Unstable`] names the global failed pivot; [`Error::NoValue`] reports
-/// a nonfinite result.
+/// [`Error::InvalidInput`] for invalid `nodes`, `bars`, `supports`, or `loads`
+/// (see [`Truss::check`]), then short `work` or incorrect `disp` or `react` lengths.
+/// [`Error::Unstable`] for a failed stiffness pivot (a mechanism or insufficient
+/// restraint), with its global degree of freedom. [`Error::NoValue`] for nonfinite
+/// computed displacements, reactions, or element results.
 ///
 /// # Examples
 ///
 /// ```
 /// use ricemath_frame::{Truss, Support, NodalLoad};
-/// use ricemath_frame::truss::truss_solve;
+/// use ricemath_frame::truss_solve;
 /// let supports = [Support { node: 0, fix: [false; 3], spring: [2.0, 4.0, 0.0] }];
 /// let loads = [NodalLoad { node: 0, force: [6.0, 8.0, 0.0] }];
 /// let t = Truss { nodes: &[[0.0_f64, 0.0]], bars: &[], supports: &supports, loads: &loads };
 /// let (mut w, mut u, mut r) = ([0.0; 6], [0.0; 2], [0.0; 2]);
 /// truss_solve(&t, &mut w, &mut u, &mut r).unwrap();
-/// assert!((u[0] - 3.0).abs() < 1e-15 && (r[1] + 8.0).abs() < 1e-15);
+/// assert_eq!(u, [3.0, 2.0]);
+/// assert_eq!(r, [-6.0, -8.0]);
 /// ```
+///
+/// # See also
+///
+/// [`bar_forces`] recovers axial forces from displacements; [`crate::frame_solve`]
+/// includes bending; [`crate::work_len`] sizes caller workspace.
 pub fn truss_solve<T: Float>(
     truss: &Truss<'_, T>,
     work: &mut [T],
@@ -211,25 +226,41 @@ pub fn truss_solve<T: Float>(
 
 /// Returns each bar force `N = E (A/l) (c du + s dv)`, positive in tension.
 ///
-/// Checks the model, then `disp.len() == truss.dofs()` and `out.len() == bars.len()`.
+/// # Usage
+///
+/// Use after [`truss_solve`] to recover axial forces, positive in tension;
+/// use [`crate::member_end_forces`] for frame members with bending.
+/// Supply a valid [`Truss`] with consistent units: finite coordinates (length), positive
+/// finite modulus (force/length²) and area (length²), valid indices, nonnegative finite
+/// springs (force/length), finite nodal forces, and no moments or rotational supports.
+/// `disp` holds exactly `truss.dofs()` global translations (length), `[ux, uy]` per node;
+/// `out` holds exactly one force per bar in bar order. Do not pass local displacements.
+/// Use `f64` for the spec's mixed-area truss, whose solve fails the `f32` pivot test.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first invalid model or slice input;
-/// [`Error::NoValue`] reports a nonfinite result.
+/// [`Error::InvalidInput`] for invalid `nodes`, `bars`, `supports`, or `loads`
+/// (see [`Truss::check`]), then incorrect `disp` or `out` lengths.
+/// [`Error::NoValue`] for a nonfinite computed bar force, including one caused by
+/// nonfinite displacement data. This function does not check structural stability.
 ///
 /// # Examples
 ///
 /// ```
 /// use ricemath_frame::{Bar, Truss};
-/// use ricemath_frame::truss::bar_forces;
+/// use ricemath_frame::bar_forces;
 /// let bars = [Bar { start: 0, end: 1, e: 8.0, area: 2.0 }];
 /// let t = Truss { nodes: &[[0.0_f64, 0.0], [4.0, 0.0]], bars: &bars,
 ///                 supports: &[], loads: &[] };
 /// let mut out = [0.0];
 /// bar_forces(&t, &[0.0, 0.0, 0.5, 0.0], &mut out).unwrap();
-/// assert!((out[0] - 2.0).abs() < 1e-15);
+/// assert_eq!(out, [2.0]); // Exact binary inputs and result.
 /// ```
+///
+/// # See also
+///
+/// [`truss_solve`] computes displacements and reactions; [`crate::member_end_forces`]
+/// recovers frame forces and moments; [`crate::truss_global_stiffness`] gives a bar matrix.
 pub fn bar_forces<T: Float>(truss: &Truss<'_, T>, disp: &[T], out: &mut [T]) -> Result<(), Error> {
     truss.check()?;
     if disp.len() != truss.dofs() {

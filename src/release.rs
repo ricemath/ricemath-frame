@@ -53,24 +53,33 @@ use crate::model::Release;
 
 /// The local stiffness with released end rotations removed by static condensation.
 ///
-/// Each released rotation `r` gives `k[x][y] = c[x][y] - c[x][r] *
-/// (c[r][y] / c[r][r])` from a copy `c`, then row and column `r` become zero.
-/// For both ends, the start rotation is removed first.
-/// Input rules: `e`, `a`, `i`, `l` must be finite and positive, checked in that order.
+/// # Usage
+///
+/// Use for a frame member with a moment hinge; use [`crate::frame_local_stiffness`]
+/// for a member without releases. `release` selects neither, start, end, or both rotations.
+/// `e` (force/length²), `a` (length²), `i` (length⁴), and `l` (length) must be finite
+/// and positive, in consistent units. The matrix uses `[u1, v1, theta1, u2, v2, theta2]`.
+/// A hinge removes moment stiffness, not translation; condense loads with
+/// [`released_fixed_end`] using the same release.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first invalid argument. [`Error::NoValue`]
-/// means a result entry is not finite in the type.
+/// [`Error::InvalidInput`] for nonfinite or nonpositive `e`, `a`, `i`, or `l`,
+/// checked in that order. [`Error::NoValue`] for a nonfinite matrix entry.
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_frame::{Release, release::released_local_stiffness};
+/// use ricemath_frame::{Release, released_local_stiffness};
 /// let k = released_local_stiffness(8.0_f64, 2.0, 1.0, 2.0, Release::Start).unwrap();
-/// assert!((k[1][1] - 3.0).abs() < 1e-14);
+/// assert_eq!(k[1][1], 3.0); // Exact binary inputs and result.
 /// assert_eq!(k[2][2].to_bits(), 0);
 /// ```
+///
+/// # See also
+///
+/// [`crate::frame_local_stiffness`] gives the unreleased matrix;
+/// [`released_fixed_end`] condenses loads; [`crate::frame_solve`] assembles released members.
 pub fn released_local_stiffness<T: Float>(
     e: T,
     a: T,
@@ -111,23 +120,32 @@ fn condense<T: Float>(k: &mut [[T; 6]; 6], pivot: [T; 6], column: [T; 6], diagon
 
 /// The fixed-end forces with zero moment at each released end.
 ///
-/// Each step subtracts `ratio[j] * f[r]` from `f[j]`, then zeros `f[r]`.
-/// The ratios are the closed vectors in the module doc. Both ends are condensed
-/// in order: start, then end using the ratios for the remaining rotation.
-/// Input rules: `l` must be finite and positive; then every `fef` entry must be finite.
+/// # Usage
+///
+/// Use to condense an unreleased load vector for a hinged frame member; use
+/// [`released_local_stiffness`] for its matching stiffness. `l` is finite, positive length;
+/// all `fef` entries must be finite, ordered `[N1, V1, M1, N2, V2, M2]` in local axes.
+/// Use consistent force and force×length units. `release` selects the hinged ends.
+/// Do not condense a vector twice. When using [`crate::frame_solve`], supply unreleased
+/// member loads: that solver applies the member releases itself.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names `l` or `fef`, in that order. [`Error::NoValue`]
-/// means a result entry is not finite in the type.
+/// [`Error::InvalidInput`] for nonfinite or nonpositive `l`, then nonfinite `fef`
+/// entries. [`Error::NoValue`] for a nonfinite result entry.
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_frame::{Release, release::released_fixed_end};
+/// use ricemath_frame::{Release, released_fixed_end};
 /// let f = released_fixed_end(2.0_f64, [0.0, 0.0, 4.0, 0.0, 0.0, 0.0], Release::Start).unwrap();
 /// assert_eq!(f, [0.0, -3.0, 0.0, 0.0, 3.0, -2.0]); // Exact binary values.
 /// ```
+///
+/// # See also
+///
+/// [`released_local_stiffness`] condenses stiffness; [`crate::fef_uniform`] creates
+/// unreleased transverse load forces; [`crate::frame_solve`] applies releases automatically.
 pub fn released_fixed_end<T: Float>(l: T, fef: [T; 6], release: Release) -> Result<[T; 6], Error> {
     check_positive("l", l)?;
     check_finite("fef", &fef)?;
