@@ -4,10 +4,15 @@
 //! of one function and one type. The replay helper panics on a failed row, so a written report
 //! means that every row passed.
 
+#[expect(
+    clippy::indexing_slicing,
+    clippy::panic,
+    reason = "test helpers, built here outside a test crate: a bad fixture must stop the run"
+)]
 #[path = "../tests/common/mod.rs"]
 mod common;
 
-use std::fmt::Write as _;
+use core::fmt::Write as _;
 use std::{env, fs, io};
 
 use ricemath_frame::{
@@ -89,6 +94,10 @@ fn line(name: &str, kind: &str, report: common::Report) -> String {
 }
 
 /// The entries of `diagram`, `element` and `fixed_end`.
+#[expect(
+    clippy::indexing_slicing,
+    reason = "the closures of the test files: the fixture layout fixes the argument count"
+)]
 fn member_functions(lines: &mut Vec<String>) {
     entry!(lines, "section_forces", |a| section_forces(
         [a[1], a[2], a[3], a[4], a[5], a[6]],
@@ -139,6 +148,10 @@ fn member_functions(lines: &mut Vec<String>) {
 }
 
 /// The entries of `frame`, `projection`, `release`, `thermal`, `truss` and `varying`.
+#[expect(
+    clippy::indexing_slicing,
+    reason = "the closures of the test files: the fixture layout fixes the argument count"
+)]
 fn other_functions(lines: &mut Vec<String>) {
     entry!(lines, "frame_solve", frame_row);
     entry!(lines, "member_end_forces", member_row);
