@@ -42,24 +42,35 @@ use crate::float::Float;
 
 /// The local fixed-end forces `[nn, 0, -mm, -nn, 0, mm]` of a thermal load.
 ///
-/// `nn = e * a * (alpha * dt)` and `mm = e * i * (alpha * dt_grad / depth)`.
-/// The temperature difference is `dt_grad = T(top) - T(bottom)`.
-/// Inputs are checked in signature order: `e`, `a`, `i` finite and positive;
-/// `alpha`, `dt`, `dt_grad` finite; `depth` finite and positive.
+/// # Usage
+///
+/// Use for restrained uniform temperature change or a temperature difference over depth;
+/// use [`crate::fef_axial_uniform`] for a distributed axial force load instead.
+/// `e` (force/length²), `a` (length²), `i` (length⁴), and `depth` (length) are finite
+/// and positive. `alpha` (inverse temperature), `dt`, and `dt_grad` (temperature changes)
+/// are finite; use consistent force, length, and temperature units.
+/// `dt_grad` is top minus bottom temperature, not temperature change per length;
+/// top is the local positive `y` side. Do not supply absolute temperatures.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first invalid argument; [`Error::NoValue`]
-/// means a result is not finite in the type.
+/// [`Error::InvalidInput`] for nonfinite or nonpositive `e`, `a`, or `i`, then
+/// nonfinite `alpha`, `dt`, or `dt_grad`, then nonfinite or nonpositive `depth`.
+/// [`Error::NoValue`] for a nonfinite force or moment.
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_frame::thermal::fef_thermal;
+/// use ricemath_frame::fef_thermal;
 /// let f = fef_thermal(8.0_f64, 2.0, 4.0, 0.125, 2.0, 4.0, 2.0).unwrap();
 /// assert_eq!(f[0].to_bits(), 4.0_f64.to_bits());
 /// assert_eq!(f[2].to_bits(), (-8.0_f64).to_bits());
 /// ```
+///
+/// # See also
+///
+/// [`crate::fef_axial_uniform`] represents mechanical axial loading;
+/// [`crate::released_fixed_end`] applies hinges; [`crate::frame_solve`] uses these member loads.
 pub fn fef_thermal<T: Float>(
     e: T,
     a: T,
