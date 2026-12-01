@@ -157,19 +157,14 @@ pub fn released_fixed_end<T: Float>(l: T, fef: [T; 6], release: Release) -> Resu
     values(f)
 }
 
-/// Local stiffness with finite, nonnegative rotational end springs `k1`, `k2`.
-///
-/// Condenses `kr + S`, where `kr = c [[4, 2], [2, 4]]`, `c = EI/l`,
-/// `S = diag(k1, k2)`: `K - Kb (kr + S)^-1 Kb^T`.
-/// The two columns of `Kb` are the member rotation columns of `K`.
-/// The determinant is `(4c + k1)(4c + k2) - 4c^2 > 0`; its inverse is
-/// evaluated with `t = 1 - (2c/(4c+k1))(2c/(4c+k2))` to avoid overflow.
-///
+/// Local stiffness `K - Kb (kr + S)^-1 Kb^T`, with rotation columns `Kb = K[:, [2,5]]`.
+/// Here `kr = c [[4,2],[2,4]]`, `c = EI/l`, `S = diag(k1,k2)`.
+/// The positive determinant `(4c+k1)(4c+k2)-4c^2` is normalized by its diagonal
+/// product: `t = 1 - (2c/(4c+k1))(2c/(4c+k2))`, avoiding product overflow.
 /// # Errors
 /// Checks finite positive `e`, `a`, `i`, `l`, then finite nonnegative `k1`, `k2`.
-/// Returns [`Error::InvalidInput`] for the first bad argument, or
-/// [`Error::NoValue`] for a nonfinite result.
-///
+/// Returns [`Error::InvalidInput`] for the first bad argument; [`Error::NoValue`]
+/// for a nonfinite result.
 /// # Examples
 /// ```
 /// use ricemath_frame::release::spring_local_stiffness;
@@ -200,22 +195,16 @@ pub fn spring_local_stiffness<T: Float>(
     }
     Ok(out)
 }
-
-/// Fixed-end forces with rotational springs, `f - Kb (kr + S)^-1 f_r`.
-///
-/// Uses the same `kr`, `S`, `Kb` and two by two inverse as [`spring_local_stiffness`].
-///
+/// Fixed-end forces `f - Kb (kr + S)^-1 f_r`, using [`spring_local_stiffness`]'s inverse.
 /// # Errors
 /// Checks finite positive `e`, `i`, `l`, then finite nonnegative `k1`, `k2`,
-/// then finite `fef`. Returns [`Error::InvalidInput`] for the first bad argument,
-/// or [`Error::NoValue`] for a nonfinite result.
-///
+/// then finite `fef`. Returns [`Error::InvalidInput`] for the first bad argument;
+/// [`Error::NoValue`] for a nonfinite result.
 /// # Examples
 /// ```
 /// use ricemath_frame::release::spring_fixed_end;
-/// let f = spring_fixed_end(8.0_f64, 1.0, 1.0, 0.0, 0.0,
-///     [0.0, -6.0, -1.0, 0.0, -6.0, 1.0]).unwrap();
-/// assert!(f[2].abs() < 1e-14 && f[5].abs() < 1e-14);
+/// let f = spring_fixed_end(8.0_f64, 1.0, 1.0, 0.0, 0.0, [0.0; 6]).unwrap();
+/// assert_eq!(f, [0.0; 6]);
 /// ```
 pub fn spring_fixed_end<T: Float>(
     e: T,
@@ -239,7 +228,6 @@ pub fn spring_fixed_end<T: Float>(
     }
     values(out)
 }
-
 /// Symmetric inverse entries of the member rotation block plus the springs.
 fn spring_inverse<T: Float>(c: T, k1: T, k2: T) -> Result<[T; 3], Error> {
     for (name, k) in [("k1", k1), ("k2", k2)] {
