@@ -17,7 +17,6 @@ fn solution<T: Float>(f: &Frame<'_, T>) -> Result<(Vec<T>, Vec<T>), Error> {
     frame_solve(f, &mut w, &mut u, &mut r)?;
     Ok((u, r))
 }
-
 fn ends<T: Float>(a: &[T]) -> Result<T, Error> {
     let d = common::frame(a);
     let f = d.frame();
@@ -25,23 +24,17 @@ fn ends<T: Float>(a: &[T]) -> Result<T, Error> {
     let mut out = vec![[T::ZERO; 6]; f.members.len()];
     member_end_forces(&f, &u, &mut out).map(|()| out[d.index / 6][d.index % 6])
 }
-
 fn replays<T: Float>() {
-    assert_eq!(
-        common::replay::<T, _>("frame_solve", solve).counts(),
-        (156, 6, 150)
-    );
-    assert_eq!(
-        common::replay::<T, _>("member_end_forces", ends).counts(),
-        (114, 6, 108)
-    );
+    let solved = common::replay::<T, _>("frame_solve", solve);
+    let recovered = common::replay::<T, _>("member_end_forces", ends);
+    assert_eq!(solved.counts(), (156, 6, 150));
+    assert_eq!(recovered.counts(), (114, 6, 108));
 }
 #[test]
 fn replay() {
     replays::<f64>();
     replays::<f32>();
 }
-
 fn member(start: usize, end: usize, release: Release) -> Member<f64> {
     Member {
         start,
