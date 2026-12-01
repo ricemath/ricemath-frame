@@ -1,0 +1,86 @@
+"""Generate independent rotational spring references; never call the Rust crate."""
+
+import argparse
+import math
+import platform
+from pathlib import Path
+
+import mpmath as mp
+import numpy as np
+import scipy
+
+
+def matrix(e, a, i, l):
+    """Build the uncondensed member matrix from mechanics."""
+    p, c = e * (a / l), e * (i / l)
+    q, g, h, j = 12 * c / l / l, 6 * c / l, 4 * c, 2 * c
+    return [[p, 0, 0, -p, 0, 0], [0, q, g, 0, -q, g], [0, g, h, 0, -g, j],
+            [-p, 0, 0, p, 0, 0], [0, -q, -g, 0, q, -g], [0, g, j, 0, -g, h]]
+
+
+def reference(args):
+    """Return route O, route S, route X, and the defining-term scales."""
+    e, a, i, l, k1, k2 = map(mp.mpf, args)
+    k = mp.matrix(matrix(e, a, i, l))
+    b = k[:, 2:3].copy()
+    b = mp.matrix([[b[r, 0], k[r, 5]] for r in range(6)])
+    c = e * i / l
+    d, h, v = 4 * c + k1, 2 * c, 4 * c + k2
+    inv = mp.matrix([[v, -h], [-h, d]]) / (d * v - h * h)
+    f = mp.matrix([0, -6, -1, 0, -6, 1])
+    fr = mp.matrix([f[2], f[5]])
+    correction, force = b * inv * b.T, b * inv * fr
+    o = list(k - correction) + list(f - force)
+    scale = list(abs(k[r, s]) + abs(b[r, 0] * (inv * b.T)[0, s])
+                 + abs(b[r, 1] * (inv * b.T)[1, s]) for r in range(6) for s in range(6))
+    scale += [abs(f[r]) + abs(b[r, 0] * (inv * fr)[0])
+              + abs(b[r, 1] * (inv * fr)[1]) for r in range(6)]
+    rotation = mp.matrix([[d, h], [h, v]])
+    with mp.workdps(100):
+        solved = mp.matrix(2, 6)
+        for col in range(6):
+            solved[:, col] = mp.lu_solve(rotation, b.T[:, col])
+        s = list(k - b * solved) + list(f - b * mp.lu_solve(rotation, fr))
+    bk, bb, rr, ff = (np.array(t.tolist(), dtype=np.float64) for t in (k, b, rotation, f))
+    x = list((bk - bb @ np.linalg.solve(rr, bb.T)).flat)
+    x += list((ff - bb @ np.linalg.solve(rr, ff[[2, 5]])).flat)
+    assert all(abs(t - u) <= mp.mpf("1e-45") * max(z, 1) for t, u, z in zip(o, s, scale, strict=True))
+    return o, scale, x
+
+
+def mirror(args, dtype):
+    """Evaluate the documented two by two inverse in the target precision."""
+    e, a, i, l, k1, k2 = map(dtype, args)
+    k = np.array(matrix(e, a, i, l), dtype=dtype)
+    c = e * (i / l)
+    h, d, v = dtype(2) * c, dtype(4) * c + k1, dtype(4) * c + k2
+    det = d * v - h * h
+    p, q, r = v / det, -h / det, d / det
+    result = [k[x, y] - (k[x, 2] * (p * k[y, 2] + q * k[y, 5])
+              + k[x, 5] * (q * k[y, 2] + r * k[y, 5])) for x in range(6) for y in range(6)]
+    f = np.array([0, -6, -1, 0, -6, 1], dtype=dtype)
+    u, w = p * f[2] + q * f[5], q * f[2] + r * f[5]
+    return result + [f[j] - (k[j, 2] * u + k[j, 5] * w) for j in range(6)]
+
+
+def generate(date, dtype):
+    """Write one precision, with bounds measured only from the float mirror."""
+    header = (f"# gen_semi_rigid.py v1; Python {platform.python_version()}; mpmath {mp.__version__}; "
+              f"numpy {np.__version__}; scipy {scipy.__version__}; {date}\n"
+              "# O: 60-digit inverse; S: 100-digit matrix solve; X: numpy.linalg.solve\n"
+              "# scale=sum |terms|; k=least power of 2 >=4*mirror error/(eps*scale), >=16\n"
+              "# function\\targs (entry then signature arguments)\\terror\\to\\tscale\\tk\\tx\n")
+    rows = []
+    for springs in [("8", "8000"), ("0.008", "8e12")]:
+        args = ["8", "2", "1", "1", *springs]
+        o, scales, x = reference(args)
+        m = mirror(args, dtype)
+        for j in [r * 6 + s for r in range(6) for s in range(r, 6)] + list(range(36, 42)):
+            function = "spring_local_stiffness" if j < 36 else "spring_fixed_end"
+            inputs = args if j < 36 else [args[0], *args[2:], "0", "-6", "-1", "0", "-6", "1"]
+            entry = j if j < 36 else j - 36
+            scale = max(scales[j], mp.mpf("1e-300"))
+            error = float(abs(mp.mpf(float(m[j])) - o[j]) / (np.finfo(dtype).eps * scale))
+            bound = 2 ** math.ceil(math.log2(max(16, 4 * error)))
+            assert abs(mp.mpf(float(x[j])) - o[j]) <= mp.mpf("1e-9") * scale
+            rows.append(f"{function}\t{entry} {
