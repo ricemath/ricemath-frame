@@ -227,6 +227,83 @@ pub fn truss_global_stiffness<T: Float>(
     Ok(k)
 }
 
+/// The consistent local geometric stiffness; axial force `n` is positive in tension.
+///
+/// On `(v1, theta1, v2, theta2)`, use `n/(30 l)` times
+/// `[[36,3l,-36,3l],[3l,4l²,-3l,-l²],[-36,-3l,36,-3l],[3l,-l²,-3l,4l²]]`.
+/// Axial rows and columns are zero. Divide by `l` once; compute the quadratic
+/// length terms as `l * (n / 30)` to avoid forming `l²`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for nonfinite `n`, or nonfinite or nonpositive `l`,
+/// checked in that order; [`Error::NoValue`] for a nonfinite result.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_frame::element::frame_local_geometric_stiffness;
+/// let k = frame_local_geometric_stiffness(30.0_f64, 2.0).unwrap();
+/// assert!((k[1][1] - 18.0).abs() < 1e-12);
+/// ```
+pub fn frame_local_geometric_stiffness<T: Float>(n: T, l: T) -> Result<[[T; 6]; 6], Error> {
+    crate::error::check_finite("n", &[n])?;
+    check_positive("l", l)?;
+    let base = n / T::from_f64(30.0);
+    let q = T::from_f64(36.0) * (base / l);
+    let g = T::from_f64(3.0) * base;
+    let h2 = -(l * base);
+    let h = -T::from_f64(4.0) * h2;
+    let k = local_matrix([T::ZERO, q, g, h, h2]);
+    for row in &k {
+        values(*row)?;
+    }
+    Ok(k)
+}
+
+/// The consistent geometric stiffness in global axes, `T^T kg T`.
+///
+/// `n` is positive in tension. End points follow [`frame_global_stiffness`].
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for nonfinite `n`, nonfinite `start` or `end`, or
+/// coincident end points, checked in that order; [`Error::NoValue`] for a
+/// nonfinite result (including an unrepresentable length).
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_frame::element::frame_global_geometric_stiffness;
+/// let k = frame_global_geometric_stiffness(30.0_f64, [0.0, 0.0], [0.0, 2.0]).unwrap();
+/// assert!((k[0][0] - 18.0).abs() < 1e-12);
+/// ```
+pub fn frame_global_geometric_stiffness<T: Float>(
+    n: T,
+    start: [T; 2],
+    end: [T; 2],
+) -> Result<[[T; 6]; 6], Error> {
+    crate::error::check_finite("n", &[n])?;
+    let (c, s, l) = direction(start, end)?;
+    values([c, s, l])?;
+    let local = frame_local_geometric_stiffness(n, l)?;
+    let (q, g, h, h2) = (local[1][1], local[1][2], local[2][2], local[2][5]);
+    let (xx, xy, yy) = (s * s * q, -(c * s * q), c * c * q);
+    let (sg, cg) = (s * g, c * g);
+    let k = [
+        [xx, xy, -sg, -xx, -xy, -sg],
+        [xy, yy, cg, -xy, -yy, cg],
+        [-sg, cg, h, sg, -cg, h2],
+        [-xx, -xy, sg, xx, xy, sg],
+        [-xy, -yy, -cg, xy, yy, -cg],
+        [-sg, cg, h2, sg, -cg, h],
+    ];
+    for row in &k {
+        values(*row)?;
+    }
+    Ok(k)
+}
+
 #[cfg(test)]
 mod tests {
     use super::{direction, frame_global_stiffness, frame_local_stiffness, truss_global_stiffness};
