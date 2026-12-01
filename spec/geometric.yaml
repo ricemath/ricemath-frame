@@ -3,9 +3,7 @@ module: element
 status: implemented
 row: FRAME-GEOMETRIC-STIFFNESS-MATRIX
 functions: [frame_local_geometric_stiffness, frame_global_geometric_stiffness]
-signatures: |
-  pub fn frame_local_geometric_stiffness<T: Float>(n: T, l: T) -> Result<[[T; 6]; 6], Error>
-  pub fn frame_global_geometric_stiffness<T: Float>(n: T, start: [T; 2], end: [T; 2]) -> Result<[[T; 6]; 6], Error>
+signatures: "pub fn frame_local_geometric_stiffness<T: Float>(n: T, l: T) -> Result<[[T; 6]; 6], Error>; pub fn frame_global_geometric_stiffness<T: Float>(n: T, start: [T; 2], end: [T; 2]) -> Result<[[T; 6]; 6], Error>"
 summary: "consistent geometric stiffness of a plane frame member; tension positive"
 fixture: ../data/geometric.tsv frame_local_geometric_stiffness
 formula: "n/(30 l) times [[36,3l,-36,3l],[3l,4l²,-3l,-l²],[-36,-3l,36,-3l],[3l,-l²,-3l,4l²]] on (v1,theta1,v2,theta2), axial entries zero; global T^T kg T"

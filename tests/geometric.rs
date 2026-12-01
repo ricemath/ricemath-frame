@@ -39,20 +39,21 @@ fn replay<T: Float>(data: &str) {
 fn fixture_bounds_and_errors() {
     replay::<f64>(include_str!("data/geometric.tsv"));
     replay::<f32>(include_str!("data/geometric_f32.tsv"));
+    properties::<f64>();
+    properties::<f32>();
 }
 fn bits<T: Float>(v: T) -> u64 {
     v.to_f64().to_bits()
 }
 fn properties<T: Float>() {
     let z = T::ZERO;
-    let l = T::from_f64(5.0);
     for rotated in [false, true] {
         let matrix = |n| {
             let end = [-T::TWO, T::from_f64(6.0)];
             if rotated {
                 global(n, [T::ONE, T::TWO], end)
             } else {
-                local(n, l)
+                local(n, T::from_f64(5.0))
             }
             .unwrap()
         };
@@ -72,11 +73,6 @@ fn properties<T: Float>() {
             }
         }
     }
-}
-#[test]
-fn symmetry_translation_linearity_and_zero() {
-    properties::<f64>();
-    properties::<f32>();
 }
 #[test]
 fn extreme_lengths_and_overflow() {
