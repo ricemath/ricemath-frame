@@ -9,7 +9,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-FUNCTION = re.compile(r'\bpub\s+(?:(?:const|async|unsafe|extern)\s+)*fn\s+(\w+)\b')
+FUNCTION = re.compile(r"\bpub\s+(?:(?:const|async|unsafe|extern)\s+)*fn\s+(\w+)\b")
 TOKEN = re.compile(
     r'//[^\n]*|/\*|(?:br|cr|r)(\#*)".*?"\1|"(?:\\.|[^"\\])*"|'
     r"'(?:\\.|[^'\\\n])'",
@@ -39,7 +39,8 @@ def mask(text: str) -> str:
     position = 0
     while match := TOKEN.search(text, position):
         end = block_end(text, match.start()) if match.group() == "/*" else match.end()
-        chunks.extend((text[position : match.start()], re.sub(r"[^\n]", " ", text[match.start() : end])))
+        chunks.append(text[position : match.start()])
+        chunks.append(re.sub(r"[^\n]", " ", text[match.start() : end]))
         position = end
     chunks.append(text[position:])
     return "".join(chunks)

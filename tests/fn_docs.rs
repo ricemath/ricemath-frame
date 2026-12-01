@@ -40,7 +40,10 @@ fn rejects_missing_sections() {
         assert_eq!(output.status.code(), Some(1));
         let diagnostic = String::from_utf8(output.stdout).unwrap();
         assert!(diagnostic.contains(&format!("src/nested/sample.rs:{line}:")));
-        assert!(diagnostic.contains(&format!("missing # {missing}")), "{diagnostic}");
+        assert!(
+            diagnostic.contains(&format!("missing # {missing}")),
+            "{diagnostic}"
+        );
     }
     let output = check("pub fn undocumented() {}\n");
     assert_eq!(output.status.code(), Some(1));
@@ -102,4 +105,21 @@ fn rejects_borrowed_and_fenced_headings() {
     assert_eq!(diagnostic.lines().count(), 2, "{diagnostic}");
     assert!(diagnostic.contains("missing:"));
     assert!(diagnostic.contains("fenced:"));
+}
+
+// Given the crate and gate, when checked, then sections and warning-free rustdoc are required.
+#[test]
+fn crate_passes_and_gate_enforces_docs() {
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let output = Command::new("python3")
+        .arg("-I")
+        .arg(root.join("tools/lint/check_fn_docs.py"))
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{output:?}");
+    let gate = include_str!("../tools/gate.sh");
+    assert!(gate.contains("python3 -I tools/lint/check_fn_docs.py"));
+    assert_eq!(gate.matches("cargo doc --offline").count(), 1);
+    assert!(gate.contains("RUSTDOCFLAGS=\"-D warnings\" cargo doc --offline"));
+    assert!(gate.contains("--no-deps"));
 }
