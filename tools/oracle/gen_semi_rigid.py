@@ -2,11 +2,13 @@
 import argparse
 import math
 import platform
+from importlib import import_module
+from importlib.metadata import version
 from pathlib import Path
 
-import mpmath as mp
 import numpy as np
-import scipy
+
+mp = import_module("mpmath")
 
 
 def matrix(e: mp.mpf, a: mp.mpf, i: mp.mpf, length: mp.mpf) -> list[list[mp.mpf]]:
@@ -53,11 +55,11 @@ def mirror(args: list[str], dtype: type[np.float64] | type[np.float32]) -> list[
 def generate(date: str, dtype: type[np.float64] | type[np.float32]) -> None:
     """Write one precision, with bounds measured only from the float mirror."""
     header = (f"# gen_semi_rigid.py/1 Python {platform.python_version()}; mpmath {mp.__version__}; "
-              f"numpy {np.__version__}; scipy {scipy.__version__}; {date}; "
+              f"numpy {np.__version__}; scipy {version('scipy')}; {date}; "
               "# scale=sum |terms|; k=least power of 2 >=4*mirror error/(eps*scale), >=16; "
               "# function\\targs (entry then signature arguments)\\terror\\to\\tscale\\tk\\tx\n")
     rows = []
-    for springs in [("8", "8000"), ("0.008", "8e12")]:
+    for springs in (("8", "8000"), ("0.008", "8e12")):
         args = ["8", "2", "1", "1", *springs]
         o, scales, x = reference(args)
         m = mirror(args, dtype)
@@ -72,8 +74,8 @@ def generate(date: str, dtype: type[np.float64] | type[np.float32]) -> None:
             text = " ".join(inputs)
             rows.append(f"{function}\t{entry} {text}\t-\t{mp.nstr(o[j], 25)}\t"
                         f"{mp.nstr(scale, 25)}\t{bound}\t{x[j]:.17g}")
-    for index, value, name in [(0, "0", "e"), (1, "nan", "a"), (2, "-1", "i"),
-                               (3, "0", "l"), (4, "-1", "k1"), (5, "inf", "k2")]:
+    for index, value, name in ((0, "0", "e"), (1, "nan", "a"), (2, "-1", "i"),
+                               (3, "0", "l"), (4, "-1", "k1"), (5, "inf", "k2")):
         args = ["8", "2", "1", "1", "8", "8000"]
         args[index] = value
         rows.append(f"spring_local_stiffness\t0 {' '.join(args)}\t{name}\t0\t1\t16\t0")
@@ -84,6 +86,6 @@ def generate(date: str, dtype: type[np.float64] | type[np.float32]) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
-    mp.mp.dps = 60
-    for precision in (np.float64, np.float32):
-        generate(parser.parse_args().date, precision)
+    with mp.workdps(60):
+        for precision in (np.float64, np.float32):
+            generate(parser.parse_args().date, precision)
