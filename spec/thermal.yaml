@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: thermal
 module: thermal
-status: planned
+status: implemented
 row: THERMAL-AND-LOAD-DIRECTION
 functions: [fef_thermal]
 signatures: |
