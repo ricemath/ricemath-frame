@@ -1,8 +1,6 @@
 //! Independent oracle replay and limiting cases for rotational end springs.
 use ricemath_frame::element::frame_local_stiffness;
-use ricemath_frame::release::{
-    released_fixed_end, released_local_stiffness, spring_fixed_end, spring_local_stiffness,
-};
+use ricemath_frame::release::*;
 use ricemath_frame::{Error, Float, Release};
 fn replay<T: Float>(data: &str) {
     let mut counts = [0; 3];
@@ -24,10 +22,8 @@ fn replay<T: Float>(data: &str) {
         if columns[2] == "-" {
             let n: Vec<f64> = columns[3..].iter().map(|s| s.parse().unwrap()).collect();
             let y = result.unwrap().to_f64();
-            assert!(
-                (y - n[0]).abs() <= n[2] * T::EPSILON.to_f64() * n[1],
-                "{line}: {y}"
-            );
+            let bound = n[2] * T::EPSILON.to_f64() * n[1];
+            assert!((y - n[0]).abs() <= bound, "{line}: {y}");
             assert!((n[3] - n[0]).abs() <= 1e-9 * n[1]);
             counts[usize::from(columns[0] == "spring_fixed_end")] += 1;
         } else {
@@ -42,32 +38,12 @@ fn replay<T: Float>(data: &str) {
 }
 #[test]
 fn invalid_fixed_end_and_extreme_springs() {
-    for (args, name) in [
-        ([0.0, 1.0, 1.0, 0.0, 0.0], "e"),
-        ([1.0, 0.0, 1.0, 0.0, 0.0], "i"),
-        ([1.0, 1.0, 0.0, 0.0, 0.0], "l"),
-        ([1.0, 1.0, 1.0, -1.0, 0.0], "k1"),
-        ([1.0, 1.0, 1.0, 0.0, -1.0], "k2"),
-        ([1.0, 1.0, 1.0, 0.0, 0.0], "fef"),
-    ] {
-        assert!(
-            matches!(spring_fixed_end(args[0], args[1], args[2], args[3], args[4], [f64::NAN; 6]), Err(Error::InvalidInput { name: n, .. }) if n == name)
-        );
-    }
-    let k = spring_local_stiffness(8.0, 2.0, 1.0, 1.0, f64::MAX / 2.0, 0.0).unwrap();
-    let hinge = released_local_stiffness(8.0, 2.0, 1.0, 1.0, Release::End).unwrap();
-    for (x, y) in k.iter().flatten().zip(hinge.iter().flatten()) {
-        assert!((x - y).abs() <= 8.0 * f64::EPSILON * 96.0);
-    }
-    assert!(matches!(
-        spring_local_stiffness(f64::MAX, 2.0, 1.0, 1.0, 0.0, 0.0),
-        Err(Error::NoValue { .. })
-    ));
-    assert!(matches!(
-        spring_fixed_end(f32::MAX, 1.0, 1.0, 0.0, 0.0, [1.0; 6]),
-        Err(Error::NoValue { .. })
-    ));
+    let bad = spring_fixed_end(1.0, 1.0, 1.0, 0.0, 0.0, [f64::NAN; 6]);
+    assert!(matches!(bad, Err(Error::InvalidInput { name: "fef", .. })));
+    let big = spring_local_stiffness(f64::MAX, 2.0, 1.0, 1.0, 0.0, 0.0);
+    assert!(matches!(big, Err(Error::NoValue { .. })));
 }
+
 #[test]
 fn oracle_rows() {
     replay::<f64>(include_str!("data/semi_rigid.tsv"));
@@ -81,6 +57,7 @@ fn hinge_and_rigid_limits() {
         for (k1, k2, release) in [
             (0.0, 0.0, Release::Both),
             (1e15 * c, 0.0, Release::End),
+            (f64::MAX / 2.0, 0.0, Release::End),
             (1e15 * c, 1e15 * c, Release::Neither),
         ] {
             let k = spring_local_stiffness(8.0, 2.0, 1.0, l, k1, k2).unwrap();

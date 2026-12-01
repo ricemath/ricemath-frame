@@ -25,8 +25,7 @@ def reference(args: list[str]) -> tuple[list[mp.mpf], list[mp.mpf], list[np.floa
     inv = mp.matrix([[v, -h], [-h, d]]) / (d * v - h * h)
     f = mp.matrix([0, -6, -1, 0, -6, 1])
     fr = mp.matrix([f[2], f[5]])
-    correction, force = b * inv * b.T, b * inv * fr
-    o = list(k - correction) + list(f - force)
+    o = list(k - b * inv * b.T) + list(f - b * inv * fr)
     scale = [abs(k[r, s]) + abs(b[r, 0] * (inv * b.T)[0, s])
                  + abs(b[r, 1] * (inv * b.T)[1, s]) for r in range(6) for s in range(6)]
     scale += [abs(f[r]) + abs(b[r, 0] * (inv * fr)[0])
@@ -58,7 +57,6 @@ def generate(date: str, dtype: type[np.float64] | type[np.float32]) -> None:
     header = (f"# gen_semi_rigid.py v1; Python {platform.python_version()}; "
               f"mpmath {mp.__version__}; "
               f"numpy {np.__version__}; scipy {scipy.__version__}; {date}; "
-              "# O: 60-digit inverse; S: 100-digit matrix solve; X: numpy.linalg.solve; "
               "# scale=sum |terms|; k=least power of 2 >=4*mirror error/(eps*scale), >=16; "
               "# function\\targs (entry then signature arguments)\\terror\\to\\tscale\\tk\\tx\n")
     rows = []
