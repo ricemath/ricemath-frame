@@ -175,8 +175,10 @@ fn other_functions(lines: &mut Vec<String>) {
         a[1], a[2], a[3], a[4], a[5]
     )
     .map(|v| common::at(v, a[0])));
-    entry!(lines, "fef_axial_uniform", |a| fef_axial_uniform(a[1], a[2])
-        .map(|v| common::at(v, a[0])));
+    entry!(lines, "fef_axial_uniform", |a| fef_axial_uniform(
+        a[1], a[2]
+    )
+    .map(|v| common::at(v, a[0])));
     entry!(lines, "fef_axial_point", |a| fef_axial_point(
         a[1], a[2], a[3]
     )
@@ -185,7 +187,10 @@ fn other_functions(lines: &mut Vec<String>) {
 
 fn main() -> io::Result<()> {
     let path = env::args_os().nth(1).ok_or_else(|| {
-        io::Error::new(io::ErrorKind::InvalidInput, "usage: validation_report <path>")
+        io::Error::new(
+            io::ErrorKind::InvalidInput,
+            "usage: validation_report <path>",
+        )
     })?;
     let mut lines = Vec::new();
     member_functions(&mut lines);
