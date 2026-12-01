@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: projection
 module: projection
-status: planned
+status: implemented
 row: THERMAL-AND-LOAD-DIRECTION
 functions: [local_load, projected_load]
 signatures: |
