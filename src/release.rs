@@ -178,6 +178,11 @@ pub fn released_fixed_end<T: Float>(l: T, fef: [T; 6], release: Release) -> Resu
 /// Local stiffness `K - Kb (kr + S)^-1 Kb^T`, with `Kb = K[:, [2,5]]`, `S = diag(k1,k2)`.
 /// Here `kr = c [[4,2],[2,4]]`, `c = EI/l`; determinant `(4c+k1)(4c+k2)-4c^2 > 0`.
 /// Normalize by the diagonal product: `t = 1-(2c/(4c+k1))(2c/(4c+k2))`, avoiding overflow.
+/// # Usage
+///
+/// Supply elastic properties, length and nonnegative end rotational stiffnesses.
+/// Zero rotational stiffness gives a hinge; use consistent units for all inputs.
+///
 /// # Errors
 /// Checks finite positive `e`, `a`, `i`, `l`, then finite nonnegative `k1`, `k2`.
 /// [`Error::InvalidInput`] names the first bad argument; nonfinite results give [`Error::NoValue`].
@@ -185,6 +190,10 @@ pub fn released_fixed_end<T: Float>(l: T, fef: [T; 6], release: Release) -> Resu
 /// ```
 /// ricemath_frame::release::spring_local_stiffness(8.0_f64, 2.0, 1.0, 1.0, 8.0, 8000.0).unwrap();
 /// ```
+///
+/// # See also
+///
+/// - [`spring_fixed_end`]: related member calculations.
 pub fn spring_local_stiffness<T: Float>(
     e: T,
     a: T,
@@ -210,6 +219,11 @@ pub fn spring_local_stiffness<T: Float>(
     Ok(out)
 }
 /// Fixed-end forces `f - Kb (kr + S)^-1 f_r`, using [`spring_local_stiffness`]'s inverse.
+/// # Usage
+///
+/// Supply the unreleased local fixed-end forces and the end rotational stiffnesses.
+/// Use the same properties and springs as in [`spring_local_stiffness`].
+///
 /// # Errors
 /// Checks finite positive `e`, `i`, `l`, then finite nonnegative `k1`, `k2`,
 /// then finite `fef`. First bad input gives [`Error::InvalidInput`]; overflow gives [`Error::NoValue`].
@@ -217,6 +231,10 @@ pub fn spring_local_stiffness<T: Float>(
 /// ```
 /// ricemath_frame::release::spring_fixed_end(8.0_f64, 1.0, 1.0, 0.0, 0.0, [0.0; 6]).unwrap();
 /// ```
+///
+/// # See also
+///
+/// - [`spring_local_stiffness`]: related member calculations.
 pub fn spring_fixed_end<T: Float>(
     e: T,
     i: T,

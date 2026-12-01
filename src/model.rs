@@ -124,6 +124,23 @@ pub struct Frame<'a, T> {
 
 /// The length of the work slice of a structure with `n` degrees of freedom in all:
 /// `n * (n + 1)`.
+///
+/// # Usage
+///
+/// Use the model's degree-of-freedom count to size the solver work slice.
+/// Choose `n` so that `n * (n + 1)` fits in `usize`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_frame::work_len;
+/// assert_eq!(work_len(6), 42);
+/// ```
+///
+/// # See also
+///
+/// - [`Truss::dofs`]: the truss degree-of-freedom count.
+/// - [`Frame::dofs`]: the frame degree-of-freedom count.
 #[must_use]
 pub const fn work_len(n: usize) -> usize {
     n * (n + 1)
