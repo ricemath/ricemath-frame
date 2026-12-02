@@ -105,7 +105,11 @@ fn replay<T: Float>(text: &str) {
         truss_solve(&t, &mut w, &mut u, &mut r).map(|()| common::pick(&d, &u, &r))
     });
     assert!(legacy.counts().0 > 0);
-    let (mut d, _, _) = parse::<T>(first.split('\t').nth(2).unwrap());
+    properties::<T>(first.split('\t').nth(2).unwrap());
+}
+fn properties<T: Float>(args: &str) {
+    let z = T::ZERO;
+    let (mut d, _, _) = parse::<T>(args);
     d.loads.clear();
     d.bars[0].e = T::from_f64(8.0);
     d.bars[0].area = T::TWO;

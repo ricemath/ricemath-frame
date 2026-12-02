@@ -227,6 +227,14 @@ fn solve<T: Float>(
         *u = free(truss, d).map_or(get(prescribed, d), |i| get(rhs, i));
         values([*u])?;
     }
+    recover(truss, strain, disp, react)
+}
+fn recover<T: Float>(
+    truss: &Truss<'_, T>,
+    strain: &[T],
+    disp: &[T],
+    react: &mut [T],
+) -> Result<(), Error> {
     react.fill(T::ZERO);
     for (index, b) in truss.bars.iter().enumerate() {
         let [c, s, force] = axial(truss, b, disp, get(strain, index))?;
@@ -316,15 +324,14 @@ fn check_strain<T: Float>(t: &Truss<'_, T>, strain: &[T]) -> Result<(), Error> {
 
 /// Solves initial bar strains and fixed support translations with `K_ff d_f = F_f - K_fs d_s`.
 /// # Usage
-/// As [`truss_solve`]; finite `strain` per bar (elongation positive), finite `prescribed`
-/// per dof (nonzero only at fixed components). Initial loads are `EA strain` along each bar.
-/// Reactions include initial forces and springs; zero inputs reproduce the original bits.
+/// Finite `strain` per bar (elongation positive), `prescribed` per dof (only fixed dofs
+/// may move). Loads `EA strain` act along each bar. Zero inputs preserve original bits.
 /// # Errors
 /// As [`truss_solve`]; checks model, strain, prescribed, work, disp, react in order.
 /// # Examples
 /// ```
-/// use ricemath_frame::{Truss, truss::truss_solve_imposed};
-/// let t = Truss::<f64> { nodes: &[], bars: &[], supports: &[], loads: &[] };
+/// # use ricemath_frame::{Truss, truss::truss_solve_imposed};
+/// # let t = Truss::<f64> { nodes: &[], bars: &[], supports: &[], loads: &[] };
 /// truss_solve_imposed(&t, &[], &[], &mut [], &mut [], &mut []).unwrap();
 /// ```
 /// # See also
