@@ -388,7 +388,7 @@ vector_scalars!("Local section displacements [u, v] at x, in consistent caller u
 macro_rules! ldlt_export {
     ($name:ident, $t:ty) => {
         /// Solves A x = b in consistent caller units; a holds factors and b holds x.
-        /// The row-major a slice has a_len entries and b has n entries.
+        /// The row-major `a` slice has `a_len` entries and `b` has `n` entries.
         /// Both slices may be modified on a core error, as in the Rust solver.
         /// # Safety
         /// Non-null a and b must be aligned, writable for their declared lengths,
@@ -788,10 +788,8 @@ mod tests {
         let mut out = 17;
         let mut detail = dirty_detail();
         // SAFETY: out and detail are separate live aligned writable objects.
-        assert_eq!(
-            unsafe { rm_frame_work_len(6, &raw mut out, &raw mut detail) },
-            0
-        );
+        let status = unsafe { rm_frame_work_len(6, &raw mut out, &raw mut detail) };
+        assert_eq!(status, 0);
         assert_eq!(out, 42);
         assert_detail(detail, 0, "", "");
         for n in [usize::MAX, usize::MAX / 2] {
@@ -804,10 +802,8 @@ mod tests {
         }
         fails! { rm_frame_work_len(6, ptr::null_mut(), ptr::null_mut()) => out; 516 }
         // SAFETY: out is a live aligned writable object; detail is optional.
-        assert_eq!(
-            unsafe { rm_frame_work_len(0, &raw mut out, ptr::null_mut()) },
-            0
-        );
+        let status = unsafe { rm_frame_work_len(0, &raw mut out, ptr::null_mut()) };
+        assert_eq!(status, 0);
         assert_eq!(out, 0);
     }
 
