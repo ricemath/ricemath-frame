@@ -23,7 +23,7 @@ extern "C" {
  * Positive transverse loads act along local y; fixed-end forces oppose them.
  * Fixed-size outputs change only on success; solver slices follow core mutation rules on errors.
  * Pointers must be aligned, valid for their lengths, disjoint and without concurrent access.
- * Required pointers are non-null, even empty solver slices; model arrays may be null only at count 0.
+ * Required pointers are non-null, even empty solver slices; model arrays may be null only at 0 count.
  * Null detail is allowed; otherwise a separate writable struct is written on every return.
  * No stored state: separate threads may call with separate outputs. Returned strings are static.
  * Model checks and solves require std and are absent from the no_std static library. */"""
@@ -112,11 +112,13 @@ def exports(line: str, templates: dict[str, str]) -> list[str]:
     if args.startswith("("):
         args = args[1:-1] + ", out: " + ("*mut " if precision == "usize" else "") + result
     else:
-        model, precision = precision, result
+        model, precision = precision, _core
         args = f"model: *const {model}<{precision}>"
         args += "".join(f", {ptr}: {ty}, {length}: usize" for ptr, ty, length in
                         re.findall(r"(\w+): (.*?), (\w+): (?:read|write)", tail[1]))
-    return [f"/* {doc[1:-1]} */", signature(
+    group = _core.split("::")[-2] if "::" in _core else doc[1:-1]
+    group = "Model checks and solves (requires std)." if args.startswith("model:") else group
+    return [f"/* {group} */", signature(
         name, args + ", detail: *mut RmFrameErrorDetail", "i32", precision)]
 
 
@@ -132,14 +134,13 @@ def generate(source: str) -> str:
     structs += [(name, fields) for name, fields in re.findall(
         r'^c_model_struct!\((\w+), "[^"]+", (.*?)\);', source, re.MULTILINE)]
     for name, fields in structs:
-        for precision in (("f64",) if name == "RmFrameErrorDetail" else ("f64", "f32")):
-            output.append("typedef struct { " + " ".join(declaration(
+        output.extend("typedef struct { " + " ".join(declaration(
                 f.split(" => ")[0], precision, field=True) + ";" for f in split(fields))
-                + " } " + cname(name, precision) + ";")
+                + " } " + cname(name, precision) + ";"
+                for precision in (("f64",) if name == "RmFrameErrorDetail" else ("f64", "f32")))
     source = source.split("#[cfg(test)]", maxsplit=1)[0]
     templates = {m[1]: m[2] for m in re.findall(
         r"^([ ]*)macro_rules! (\w+) \{(.*?)^\1\}", source, re.DOTALL | re.MULTILINE)}
-    previous = ""
     for number, line in enumerate(source.splitlines(), 1):
         try:
             fixed = re.fullmatch(r'pub (?:unsafe )?extern "C" fn (\w+)\((.*?)\) -> (.*?) \{', line)
@@ -149,15 +150,18 @@ def generate(source: str) -> str:
                 entries += exports(line, templates)
             if line.strip().startswith("precision! { f"):
                 entries += exports(line.strip().replace(" {", "(")[:-1] + ");", templates)
-            for entry in entries:
-                if not entry.startswith("/*") or entry != previous:
-                    output.append(entry)
-                if entry.startswith("/*"):
-                    previous = entry
+            output.extend(entries)
         except (ValueError, KeyError) as error:
             message = f"capi/src/lib.rs:{number}: {error}"
             raise ValueError(message) from error
-    return "\n".join([*output, "#ifdef __cplusplus", "}", "#endif", "#endif", ""])
+    # Each mechanics module forms one documented group; keep declarations in source order.
+    grouped, previous = [], ""
+    for entry in output:
+        if not entry.startswith("/*") or entry != previous:
+            grouped.append(entry)
+        if entry.startswith("/*"):
+            previous = entry
+    return "\n".join([*grouped, "#ifdef __cplusplus", "}", "#endif", "#endif", ""])
 
 
 def main() -> int:
