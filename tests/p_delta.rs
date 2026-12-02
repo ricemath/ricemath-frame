@@ -67,7 +67,7 @@ fn properties<T: Float>(
     frame_solve(f, work, d, r).unwrap();
     let linear = (d.to_vec(), r.to_vec());
     axial.fill(T::ZERO);
-    prescribed(f, &axial, work, d, r).unwrap();
+    prescribed(f, axial, work, d, r).unwrap();
     for (a, b) in d
         .iter()
         .chain(r.iter())
@@ -91,7 +91,7 @@ fn properties<T: Float>(
     let result = iterate(&unloaded, 1, T::EPSILON, axial, work, d, r);
     assert_eq!(result, Ok(1));
     axial.fill(T::ONE);
-    prescribed(f, &axial, work, d, r).unwrap();
+    prescribed(f, axial, work, d, r).unwrap();
     assert!(d[n - 3] < linear.0[n - 3]);
     if f.members.len() == 8 {
         let h = f.loads[0].force[0].to_f64();
