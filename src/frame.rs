@@ -65,7 +65,7 @@
 //! member_end_forces: q of step 8 for each member.
 //! ```
 
-use crate::element::{direction, frame_global_stiffness};
+use crate::element::{direction, frame_global_geometric_stiffness, frame_global_stiffness};
 use crate::error::{Error, invalid, values};
 use crate::float::Float;
 use crate::model::{Frame, Member, Release, check_slices};
@@ -209,8 +209,18 @@ pub fn frame_solve<T: Float>(
     react: &mut [T],
 ) -> Result<(), Error> {
     frame.check()?;
+    check_slices(frame.dofs(), work, disp, react)?;
+    solve(frame, &[], work, disp, react).map(|_| ())
+}
+
+fn solve<T: Float>(
+    frame: &Frame<'_, T>,
+    axial: &[T],
+    work: &mut [T],
+    disp: &mut [T],
+    react: &mut [T],
+) -> Result<(T, T), Error> {
     let n = frame.dofs();
-    check_slices(n, work, disp, react)?;
     let nf = (0..n).filter(|&d| !restraint(frame, d).0).count();
     let (matrix, rest) = work.split_at_mut(nf * nf);
     let (rhs, _) = rest.split_at_mut(nf);
@@ -218,7 +228,7 @@ pub fn frame_solve<T: Float>(
     rhs.fill(T::ZERO);
     for (i, m) in frame.members.iter().enumerate() {
         let p = parts(frame, i, m)?;
-        let kg = if m.release == Release::Neither {
+        let mut kg = if m.release == Release::Neither {
             frame_global_stiffness(
                 m.e,
                 m.area,
@@ -229,6 +239,17 @@ pub fn frame_solve<T: Float>(
         } else {
             global(&p)
         };
+        if get(axial, i) != T::ZERO {
+            for (row, g) in kg.iter_mut().zip(frame_global_geometric_stiffness(
+                get(axial, i),
+                frame.nodes.get(m.start).copied().unwrap_or([T::ZERO; 2]),
+                frame.nodes.get(m.end).copied().unwrap_or([T::ZERO; 2]),
+            )?) {
+                for (x, y) in row.iter_mut().zip(g) {
+                    *x = *x + y;
+                }
+            }
+        }
         let fg = rotate(p.fef, p.c, -p.s);
         let ds = dofs(m);
         for ((d, v), row) in ds.iter().zip(fg).zip(kg) {
@@ -263,19 +284,46 @@ pub fn frame_solve<T: Float>(
         },
         other => other,
     })?;
+    let (mut change, mut norm) = (T::ZERO, T::ZERO);
     for (d, u) in disp.iter_mut().enumerate() {
-        *u = free(frame, d).map_or(T::ZERO, |a| get(rhs, a));
+        let next = free(frame, d).map_or(T::ZERO, |a| get(rhs, a));
+        if (next - *u).abs() > change {
+            change = (next - *u).abs();
+        }
+        if next.abs() > norm {
+            norm = next.abs();
+        }
+        *u = next;
         values([*u])?;
     }
-    reactions(frame, disp, react)
+    reactions(frame, axial, disp, react)?;
+    Ok((change, norm))
 }
 
-fn reactions<T: Float>(frame: &Frame<'_, T>, disp: &[T], react: &mut [T]) -> Result<(), Error> {
+fn reactions<T: Float>(
+    frame: &Frame<'_, T>,
+    axial: &[T],
+    disp: &[T],
+    react: &mut [T],
+) -> Result<(), Error> {
     react.fill(T::ZERO);
     for (i, m) in frame.members.iter().enumerate() {
         let p = parts(frame, i, m)?;
         let ds = dofs(m);
-        let q = rotate(forces(&p, ds, disp)?, p.c, -p.s);
+        let mut q = rotate(forces(&p, ds, disp)?, p.c, -p.s);
+        if get(axial, i) != T::ZERO {
+            for (v, row) in q.iter_mut().zip(frame_global_geometric_stiffness(
+                get(axial, i),
+                frame.nodes.get(m.start).copied().unwrap_or([T::ZERO; 2]),
+                frame.nodes.get(m.end).copied().unwrap_or([T::ZERO; 2]),
+            )?) {
+                *v = *v
+                    + row
+                        .iter()
+                        .zip(ds)
+                        .fold(T::ZERO, |sum, (k, d)| sum + *k * get(disp, d));
+            }
+        }
         for (d, v) in ds.iter().zip(q) {
             if restraint(frame, *d).0 {
                 add(react, *d, v);
@@ -356,4 +404,76 @@ pub fn member_end_forces<T: Float>(
         *q = forces(&parts(frame, i, m)?, dofs(m), disp)?;
     }
     Ok(())
+}
+
+/// Solves with the released elastic stiffness plus consistent geometric stiffness.
+/// # Usage
+/// Give one finite tension-positive axial force per member; buffers as [`frame_solve`]. Zero axial reproduces it bit for bit; releases affect only elastic stiffness.
+/// # Errors
+/// Checks model, axial, then buffers: [`Error::InvalidInput`]; nonpositive pivot: [`Error::Unstable`]; nonfinite result: [`Error::NoValue`].
+/// # Examples
+/// For the [`frame_solve`] example: `frame_solve_with_axial(&frame, &[0.0], &mut work, &mut disp, &mut react)?`.
+/// # See also
+/// [`frame_solve_p_delta`] updates axial forces iteratively.
+pub fn frame_solve_with_axial<T: Float>(
+    frame: &Frame<'_, T>,
+    axial: &[T],
+    work: &mut [T],
+    disp: &mut [T],
+    react: &mut [T],
+) -> Result<(), Error> {
+    frame.check()?;
+    if axial.len() != frame.members.len() {
+        return Err(invalid("axial", "must hold one finite value per member"));
+    }
+    crate::error::check_finite("axial", axial)?;
+    check_slices(frame.dofs(), work, disp, react)?;
+    solve(frame, axial, work, disp, react).map(|_| ())
+}
+/// Iterates from zero axial force, updating tension-positive axial as `(N2-N1)/2` from elastic end forces.
+/// Returns the solve count when `max(abs(d_new-d_old)) <= tol * max(abs(d_new))`.
+/// # Usage
+/// Give `max_iter >= 1`, finite `tol > 0`, one finite axial value per member; buffers as [`frame_solve`].
+/// Axial and displacement start at zero. Zero load converges in one solve; errors may leave partial outputs.
+/// # Errors
+/// Checks model, `max_iter`, `tol`, `axial`, buffers: [`Error::InvalidInput`]; nonpositive pivot: [`Error::Unstable`]; overflow or no convergence: [`Error::NoValue`].
+/// # Examples
+/// For the [`frame_solve`] example: `frame_solve_p_delta(&frame, 50, 1e-5, &mut [0.0], &mut work, &mut disp, &mut react)?`.
+/// # See also
+/// [`frame_solve_with_axial`] solves for prescribed axial forces.
+pub fn frame_solve_p_delta<T: Float>(
+    frame: &Frame<'_, T>,
+    max_iter: usize,
+    tol: T,
+    axial: &mut [T],
+    work: &mut [T],
+    disp: &mut [T],
+    react: &mut [T],
+) -> Result<usize, Error> {
+    frame.check()?;
+    if max_iter == 0 {
+        return Err(invalid("max_iter", "must be at least one"));
+    }
+    crate::error::check_positive("tol", tol)?;
+    if axial.len() != frame.members.len() {
+        return Err(invalid("axial", "must hold one finite value per member"));
+    }
+    crate::error::check_finite("axial", axial)?;
+    check_slices(frame.dofs(), work, disp, react)?;
+    axial.fill(T::ZERO);
+    disp.fill(T::ZERO);
+    for iteration in 1..=max_iter {
+        let (change, norm) = solve(frame, axial, work, disp, react)?;
+        for (i, (m, a)) in frame.members.iter().zip(axial.iter_mut()).enumerate() {
+            let q = forces(&parts(frame, i, m)?, dofs(m), disp)?;
+            *a = q[3] * T::HALF - q[0] * T::HALF;
+            values([*a])?;
+        }
+        if change / tol <= norm {
+            return Ok(iteration);
+        }
+    }
+    Err(Error::NoValue {
+        reason: "P-Delta iteration did not converge",
+    })
 }
