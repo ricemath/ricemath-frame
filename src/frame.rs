@@ -406,12 +406,6 @@ pub fn member_end_forces<T: Float>(
     Ok(())
 }
 
-fn check_axial<T: Float>(frame: &Frame<'_, T>, axial: &[T]) -> Result<(), Error> {
-    if axial.len() != frame.members.len() {
-        return Err(invalid("axial", "must hold one finite value per member"));
-    }
-    crate::error::check_finite("axial", axial)
-}
 /// Solves with the released elastic stiffness plus consistent geometric stiffness.
 /// # Usage
 /// Supply one finite tension-positive axial force per member; other slices as [`frame_solve`].
@@ -432,7 +426,10 @@ pub fn frame_solve_with_axial<T: Float>(
     react: &mut [T],
 ) -> Result<(), Error> {
     frame.check()?;
-    check_axial(frame, axial)?;
+    if axial.len() != frame.members.len() {
+        return Err(invalid("axial", "must hold one finite value per member"));
+    }
+    crate::error::check_finite("axial", axial)?;
     check_slices(frame.dofs(), work, disp, react)?;
     solve(frame, axial, work, disp, react).map(|_| ())
 }
@@ -465,7 +462,10 @@ pub fn frame_solve_p_delta<T: Float>(
         return Err(invalid("max_iter", "must be at least one"));
     }
     crate::error::check_positive("tol", tol)?;
-    check_axial(frame, axial)?;
+    if axial.len() != frame.members.len() {
+        return Err(invalid("axial", "must hold one finite value per member"));
+    }
+    crate::error::check_finite("axial", axial)?;
     check_slices(frame.dofs(), work, disp, react)?;
     axial.fill(T::ZERO);
     disp.fill(T::ZERO);
