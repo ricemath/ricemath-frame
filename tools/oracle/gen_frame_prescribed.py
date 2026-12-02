@@ -73,11 +73,11 @@ def cases() -> list:
 def generate(date: dt.date, dtype: type) -> None:
     """Write exact typed inputs, O and X vectors and measured power-of-two bounds."""
     mp.mp.dps = 60
-    lines = [f"# gen_frame_prescribed.py v1; {date}; Python {platform.python_version()}; "
-             f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {version("scipy")}",
-             "# function args;prescribed error o scale k x; args=PLAN frame layout; "
+    lines = [(f"# gen_frame_prescribed.py v1; {date}; Python {platform.python_version()}; "
+             f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {version('scipy')}"),
+             ("# function args;prescribed error o scale k x; args=PLAN frame layout; "
              "o/x=disp,react,ends; O=60 digits; X=numpy.linalg.solve; "
-             "scale=max|disp| or sum|Kij*dj|+|rhs|; k>=64, power of two>=4*mirror error/eps/scale"]
+             "scale=max|disp| or sum|Kij*dj|+|rhs|; k>=64, power of two>=4*mirror error/eps/scale")]
     for model, prescribed in cases():
         oracle, scale = solve(model, prescribed, mp.mpf)
         mirrored, _ = solve(model, prescribed, dtype)
@@ -92,13 +92,13 @@ def generate(date: dt.date, dtype: type) -> None:
         args = ",".join(map(str, [0, 0, *map(len, groups), *entries]))
         vectors = [oracle, scale, [k], independent]
         output = [",".join(mp.nstr(v, 62) for v in vector) for vector in vectors]
-        lines.append("\t".join(["frame_solve_prescribed", args + ";" + ",".join(map(str, prescribed)),
-                                "-", *output]))
+        inputs = args + ";" + ",".join(map(str, prescribed))
+        lines.append("\t".join(["frame_solve_prescribed", inputs, "-", *output]))
     args = lines[2].split("\t")[1].split(";")[0]
-    for values in ([0], [0, 0, float("nan"), 0, 0, 0],
-                   [0, 0, float("inf"), 0, 0, 0]):
-        lines.append("\t".join(["frame_solve_prescribed", args + ";" + ",".join(map(str, values)),
-                                "prescribed", "0", "0", "64", "0"]))
+    lines.extend("\t".join(["frame_solve_prescribed", args + ";" + ",".join(map(str, values)),
+                            "prescribed", "0", "0", "64", "0"])
+                 for values in ([0], [0, 0, float("nan"), 0, 0, 0],
+                                [0, 0, float("inf"), 0, 0, 0]))
     args = lines[4].split("\t")[1].split(";")[0]
     lines.append("\t".join(["frame_solve_prescribed", args + ";0,0,0.125,0,0,0,0,0,0",
                             "prescribed", "0", "0", "64", "0"]))
