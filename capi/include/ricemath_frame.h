@@ -6,24 +6,18 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-/* Codes: kind + 256 * (k + 1), with zero-based argument index k when known.
- * Kinds: 1 invalid_input, 2 unstable, 3 no_value, 4 null_pointer,
- * 5 panic, 6 unknown_error; 0 means success. Release codes are defined below.
- * Global axes: x right, y up, rotation counterclockwise; [x, y, rotation]
- * per node. Local x runs start to end, local y is x turned +90 degrees.
- * Local end forces: [N1, V1, M1, N2, V2, M2], forces on the member.
+/* Codes: kind + 256 * (k + 1), zero-based argument k; 0 success.
+ * Kinds: 1 invalid_input, 2 unstable, 3 no_value, 4 null_pointer, 5 panic, 6 unknown_error.
+ * Release codes are below. Use consistent units. Matrices are row-major.
+ * Global x right, y up, counterclockwise rotation; [x, y, rotation] per node.
+ * Local x start to end, y turned +90 degrees; forces on member [N1, V1, M1, N2, V2, M2].
  * Positive transverse loads act along local y; fixed-end forces oppose them.
- * Matrices are row-major. Use one consistent set of units throughout.
- * Fixed-size outputs are written only on success. Solver slices can change on
- * errors, following the core solver rules. Pointers must be aligned, valid for
- * their lengths, disjoint, and without concurrent access during a call.
- * Required pointers are non-null, including empty solver slices. A null array
- * in a model struct is allowed only with count 0. A null detail is allowed;
- * otherwise it points to a separate writable struct, written on every return.
- * No stored state: calls may run on separate threads with separate outputs.
- * Model checks and solves require std; absent from the no_std static library.
- * Returned strings are static nul-terminated strings; never free them.
- */
+ * Fixed-size outputs change only on success; solver slices follow core mutation rules on errors.
+ * Pointers must be aligned, valid for their lengths, disjoint and without concurrent access.
+ * Required pointers are non-null, even empty solver slices; model arrays may be null only at 0 count.
+ * Null detail is allowed; otherwise a separate writable struct is written on every return.
+ * No stored state: separate threads may call with separate outputs. Returned strings are static.
+ * Model checks and solves require std and are absent from the no_std static library. */
 #define RM_FRAME_OK 0 /* Success. */
 #define RM_FRAME_INVALID_INPUT 1 /* An input is invalid. */
 #define RM_FRAME_UNSTABLE 2 /* The model is unstable. */
@@ -59,85 +53,64 @@ typedef struct { const float (*nodes)[2]; size_t n_nodes; const rm_frame_member_
 int32_t rm_frame_error_kind(int32_t code);
 const char *rm_frame_error_kind_name(int32_t code);
 const char *rm_frame_version(void);
-/* Local stiffness matrix of a frame member, row-major 6 x 6. */
+/* element */
 int32_t rm_frame_frame_local_stiffness(double e, double a, double i, double l, double out[36], rm_frame_error_detail *detail);
 int32_t rm_frame_frame_local_stiffness_f32(float e, float a, float i, float l, float out[36], rm_frame_error_detail *detail);
-/* Global stiffness matrix of a frame member, row-major 6 x 6. */
 int32_t rm_frame_frame_global_stiffness(double e, double a, double i, const double start[2], const double end[2], double out[36], rm_frame_error_detail *detail);
 int32_t rm_frame_frame_global_stiffness_f32(float e, float a, float i, const float start[2], const float end[2], float out[36], rm_frame_error_detail *detail);
-/* Global stiffness matrix of a truss bar, row-major 4 x 4. */
 int32_t rm_frame_truss_global_stiffness(double e, double a, const double start[2], const double end[2], double out[16], rm_frame_error_detail *detail);
 int32_t rm_frame_truss_global_stiffness_f32(float e, float a, const float start[2], const float end[2], float out[16], rm_frame_error_detail *detail);
-/* Released local stiffness, row-major 6 x 6. */
+/* release */
 int32_t rm_frame_released_local_stiffness(double e, double a, double i, double l, int32_t release, double out[36], rm_frame_error_detail *detail);
 int32_t rm_frame_released_local_stiffness_f32(float e, float a, float i, float l, int32_t release, float out[36], rm_frame_error_detail *detail);
-/* Released fixed-end forces. */
 int32_t rm_frame_released_fixed_end(double l, const double fef[6], int32_t release, double out[6], rm_frame_error_detail *detail);
 int32_t rm_frame_released_fixed_end_f32(float l, const float fef[6], int32_t release, float out[6], rm_frame_error_detail *detail);
-/* Local components of a global load. */
+/* projection */
 int32_t rm_frame_local_load(double qx, double qy, const double start[2], const double end[2], double out[2], rm_frame_error_detail *detail);
 int32_t rm_frame_local_load_f32(float qx, float qy, const float start[2], const float end[2], float out[2], rm_frame_error_detail *detail);
-/* Local components of a projected load. */
 int32_t rm_frame_projected_load(double qy, const double start[2], const double end[2], double out[2], rm_frame_error_detail *detail);
 int32_t rm_frame_projected_load_f32(float qy, const float start[2], const float end[2], float out[2], rm_frame_error_detail *detail);
-/* Uniform transverse fixed-end forces [N1, V1, M1, N2, V2, M2], in consistent caller units. */
+/* fixed_end */
 int32_t rm_frame_fef_uniform(double w, double l, double out[6], rm_frame_error_detail *detail);
 int32_t rm_frame_fef_uniform_f32(float w, float l, float out[6], rm_frame_error_detail *detail);
-/* Partial uniform fixed-end forces on [a, b], in consistent caller units. */
 int32_t rm_frame_fef_partial_uniform(double w, double a, double b, double l, double out[6], rm_frame_error_detail *detail);
 int32_t rm_frame_fef_partial_uniform_f32(float w, float a, float b, float l, float out[6], rm_frame_error_detail *detail);
-/* Transverse point-load fixed-end forces, in consistent caller units. */
 int32_t rm_frame_fef_point(double p, double a, double l, double out[6], rm_frame_error_detail *detail);
 int32_t rm_frame_fef_point_f32(float p, float a, float l, float out[6], rm_frame_error_detail *detail);
-/* Couple fixed-end forces, in consistent caller units. */
 int32_t rm_frame_fef_couple(double m, double a, double l, double out[6], rm_frame_error_detail *detail);
 int32_t rm_frame_fef_couple_f32(float m, float a, float l, float out[6], rm_frame_error_detail *detail);
-/* Linear transverse-load fixed-end forces on [a, b], in consistent caller units. */
+/* varying */
 int32_t rm_frame_fef_linear(double w1, double w2, double a, double b, double l, double out[6], rm_frame_error_detail *detail);
 int32_t rm_frame_fef_linear_f32(float w1, float w2, float a, float b, float l, float out[6], rm_frame_error_detail *detail);
-/* Uniform axial-load fixed-end forces, in consistent caller units. */
 int32_t rm_frame_fef_axial_uniform(double n, double l, double out[6], rm_frame_error_detail *detail);
 int32_t rm_frame_fef_axial_uniform_f32(float n, float l, float out[6], rm_frame_error_detail *detail);
-/* Axial point-load fixed-end forces, in consistent caller units. */
 int32_t rm_frame_fef_axial_point(double p, double a, double l, double out[6], rm_frame_error_detail *detail);
 int32_t rm_frame_fef_axial_point_f32(float p, float a, float l, float out[6], rm_frame_error_detail *detail);
-/* Thermal fixed-end forces, in consistent caller force, length and temperature units. */
+/* thermal */
 int32_t rm_frame_fef_thermal(double e, double a, double i, double alpha, double dt, double dt_grad, double depth, double out[6], rm_frame_error_detail *detail);
 int32_t rm_frame_fef_thermal_f32(float e, float a, float i, float alpha, float dt, float dt_grad, float depth, float out[6], rm_frame_error_detail *detail);
-/* Local section forces [N, V, M] at x, in consistent caller units. */
+/* diagram */
 int32_t rm_frame_section_forces(const double q[6], double w, double n, double l, double x, double out[3], rm_frame_error_detail *detail);
 int32_t rm_frame_section_forces_f32(const float q[6], float w, float n, float l, float x, float out[3], rm_frame_error_detail *detail);
-/* Local section displacements [u, v] at x, in consistent caller units. */
 int32_t rm_frame_section_deflection(const double d[6], double e, double i, double w, double l, double x, double out[2], rm_frame_error_detail *detail);
 int32_t rm_frame_section_deflection_f32(const float d[6], float e, float i, float w, float l, float x, float out[2], rm_frame_error_detail *detail);
-/* Linear algebra: mutable factors and right-hand side. */
+/* Linear algebra. */
 int32_t rm_frame_ldlt_solve(double *a, size_t a_len, double *b, size_t n, rm_frame_error_detail *detail);
 int32_t rm_frame_ldlt_solve_f32(float *a, size_t a_len, float *b, size_t n, rm_frame_error_detail *detail);
-/* Linear algebra: work length. */
+/* Work slice length for n degrees of freedom (a count, independent of units). */
 int32_t rm_frame_work_len(size_t n, size_t *out, rm_frame_error_detail *detail);
-/* Checks a C truss model. (requires std). */
+/* Model checks and solves (requires std). */
 int32_t rm_frame_truss_check(const rm_frame_truss *model, rm_frame_error_detail *detail);
-/* Checks a C frame model. (requires std). */
 int32_t rm_frame_frame_check(const rm_frame_frame *model, rm_frame_error_detail *detail);
-/* Solves truss displacements and support reactions. (requires std). */
 int32_t rm_frame_truss_solve(const rm_frame_truss *model, double *work, size_t work_len, double *disp, size_t disp_len, double *react, size_t react_len, rm_frame_error_detail *detail);
-/* Recovers axial bar forces, one per bar. (requires std). */
 int32_t rm_frame_bar_forces(const rm_frame_truss *model, const double *disp, size_t disp_len, double *out, size_t out_len, rm_frame_error_detail *detail);
-/* Solves frame displacements and support reactions. (requires std). */
 int32_t rm_frame_frame_solve(const rm_frame_frame *model, double *work, size_t work_len, double *disp, size_t disp_len, double *react, size_t react_len, rm_frame_error_detail *detail);
-/* Recovers local member end forces, one six-vector per member. (requires std). */
 int32_t rm_frame_member_end_forces(const rm_frame_frame *model, const double *disp, size_t disp_len, double (*out)[6], size_t out_len, rm_frame_error_detail *detail);
-/* Checks a C truss model. (requires std). */
 int32_t rm_frame_truss_check_f32(const rm_frame_truss_f32 *model, rm_frame_error_detail *detail);
-/* Checks a C frame model. (requires std). */
 int32_t rm_frame_frame_check_f32(const rm_frame_frame_f32 *model, rm_frame_error_detail *detail);
-/* Solves truss displacements and support reactions. (requires std). */
 int32_t rm_frame_truss_solve_f32(const rm_frame_truss_f32 *model, float *work, size_t work_len, float *disp, size_t disp_len, float *react, size_t react_len, rm_frame_error_detail *detail);
-/* Recovers axial bar forces, one per bar. (requires std). */
 int32_t rm_frame_bar_forces_f32(const rm_frame_truss_f32 *model, const float *disp, size_t disp_len, float *out, size_t out_len, rm_frame_error_detail *detail);
-/* Solves frame displacements and support reactions. (requires std). */
 int32_t rm_frame_frame_solve_f32(const rm_frame_frame_f32 *model, float *work, size_t work_len, float *disp, size_t disp_len, float *react, size_t react_len, rm_frame_error_detail *detail);
-/* Recovers local member end forces, one six-vector per member. (requires std). */
 int32_t rm_frame_member_end_forces_f32(const rm_frame_frame_f32 *model, const float *disp, size_t disp_len, float (*out)[6], size_t out_len, rm_frame_error_detail *detail);
 #ifdef __cplusplus
 }
