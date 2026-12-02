@@ -90,7 +90,7 @@ def pointer_declaration(name: str, shape: str, precision: str, *, field: bool) -
     const = "const " if pointer[1] == "const" else ""
     array = re.fullmatch(r"\[(\w+); (\d+)\]", base)
     if array:
-        scalar = "double" if array[1] == "f64" else "float"
+        scalar = declaration("", array[1], precision).strip()
         if field or pointer[1] == "mut":
             return f"{const}{scalar} (*{name})[{array[2]}]"
         return f"{const}{scalar} {name}[{array[2]}]"
@@ -160,17 +160,7 @@ def functions(source: str) -> list[str]:
             raise ValueError(message)
     for number, line in enumerate(source.split("#[cfg(test)]", maxsplit=1)[0].splitlines(), 1):
         try:
-            invocation = re.fullmatch(r'(\w+)!\((".*)\);', line)
-            if invocation and invocation[1] != "c_model_struct":
-                shape, values = invocation[1], split(invocation[2])
-                body = templates[shape]
-                names = re.findall(r"\$(\w+):\w+", body.split("=>", 1)[0])
-                for export in re.findall(r"export!\((.*?)\);", body):
-                    parts = split(expand(export, names, values))
-                    output.extend((f"/* {values[0][1:-1]} */", signature(
-                        parts[1], parts[4][1:-1] + ", out: " + parts[5]
-                        + ", detail: *mut RmFrameErrorDetail", "i32", parts[3],
-                    )))
+            output.extend(shape_functions(line, templates))
             output.extend(model_functions(line, templates))
             fixed = re.fullmatch(r'pub (?:unsafe )?extern "C" fn (\w+)\((.*?)\) -> (.*?) \{', line)
             if fixed:
@@ -191,6 +181,27 @@ def functions(source: str) -> list[str]:
         except (ValueError, KeyError) as error:
             message = f"capi/src/lib.rs:{number}: {error}"
             raise ValueError(message) from error
+    return output
+
+
+def shape_functions(line: str, templates: dict[str, str]) -> list[str]:
+    """Expand a fixed-size export shape, rejecting macros without templates."""
+    output = []
+    invocation = re.fullmatch(r'(\w+)!\((".*)\);', line)
+    if invocation and invocation[1] != "c_model_struct":
+        shape, values = invocation[1], split(invocation[2])
+        body = templates[shape]
+        names = re.findall(r"\$(\w+):\w+", body.split("=>", 1)[0])
+        exports = re.findall(r"export!\((.*?)\);", body)
+        if not exports and shape != "export":
+            message = f"unsupported export shape {shape}"
+            raise ValueError(message)
+        for export in exports:
+            parts = split(expand(export, names, values))
+            output.extend((f"/* {values[0][1:-1]} */", signature(
+                parts[1], parts[4][1:-1] + ", out: " + parts[5]
+                + ", detail: *mut RmFrameErrorDetail", "i32", parts[3],
+            )))
     return output
 
 
