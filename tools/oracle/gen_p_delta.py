@@ -99,7 +99,8 @@ def solve(model: Model, axial: list, scalar: type, *, iterate: bool,
         reduced = [[matrix[a, b] + (scalar(spring[a]) if a == b else 0) for b in free]
                    for a in free]
         new = [scalar(0)] * n
-        for d, value in zip(free, solution(reduced, [rhs[d] for d in free], scalar, route_x=route_x), strict=True):
+        solved = solution(reduced, [rhs[d] for d in free], scalar, route_x=route_x)
+        for d, value in zip(free, solved, strict=True):
             new[d] = value
         change = max(abs(a - b) for a, b in zip(new, disp, strict=True))
         disp = new
