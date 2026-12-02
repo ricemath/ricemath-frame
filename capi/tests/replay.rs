@@ -8,7 +8,9 @@ mod tests {
     use ricemath_frame_capi::*;
     use std::collections::BTreeMap;
 
-    trait Bits { fn bits(&self) -> Vec<u64>; }
+    trait Bits {
+        fn bits(&self) -> Vec<u64>;
+    }
     #[rustfmt::skip]
     impl Bits for f64 { fn bits(&self) -> Vec<u64> { vec![self.to_bits()] } }
     #[rustfmt::skip]
