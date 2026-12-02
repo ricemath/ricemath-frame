@@ -4,6 +4,26 @@ use ricemath_frame::{Error, Float, frame_solve};
 mod common;
 
 fn replay<T: Float>(data: &str) {
+
+    let report = common::replay::<T, _>("frame_solve", |args| {
+        let data = common::frame(args);
+        let f = data.frame();
+        let n = f.dofs();
+        let (mut work, mut d, mut r) = (
+            vec![T::ZERO; n * (n + 1)],
+            vec![T::ZERO; n],
+            vec![T::ZERO; n],
+        );
+        frame_solve_with_axial(
+            &f,
+            &vec![T::ZERO; f.members.len()],
+            &mut work,
+            &mut d,
+            &mut r,
+        )?;
+        Ok(common::pick(&data, &d, &r))
+    });
+    assert_eq!(report.counts(), (156, 6, 150));
     let mut counts = [0; 2];
     for line in data.lines().filter(|s| !s.starts_with('#')) {
         let f: Vec<_> = line.split('\t').collect();
@@ -69,20 +89,8 @@ fn replay<T: Float>(data: &str) {
                 "X {line}, entry {i}"
             );
         }
-        properties(&frame, &mut w, &d);
-        counts[0] += 1;
-    }
-    assert_eq!(counts, [24, 2]);
-}
-#[test]
-fn oracle_bounds_and_errors() {
-    linear_fixtures::<f64>();
-    linear_fixtures::<f32>();
-    replay::<f64>(include_str!("data/p_delta.tsv"));
-    replay::<f32>(include_str!("data/p_delta_f32.tsv"));
-}
+        let (f, work, solved) = (&frame, &mut w[..], d.clone());
 
-fn properties<T: Float>(f: &ricemath_frame::Frame<'_, T>, work: &mut [T], solved: &[T]) {
     let n = f.dofs();
     let (mut d, mut r) = (vec![T::ZERO; n], vec![T::ZERO; n]);
     frame_solve(f, work, &mut d, &mut r).unwrap();
@@ -128,26 +136,16 @@ fn properties<T: Float>(f: &ricemath_frame::Frame<'_, T>, work: &mut [T], solved
         let exact = h * 512.0 / 3000.0 * 3.0 * (u.tan() - u) / u.powi(3);
         assert!((solved[24].to_f64() / exact - 1.0).abs() < 0.01);
     }
+
+        counts[0] += 1;
+    }
+    assert_eq!(counts, [24, 2]);
+}
+#[test]
+fn oracle_bounds_and_errors() {
+    replay::<f64>(include_str!("data/p_delta.tsv"));
+    replay::<f32>(include_str!("data/p_delta_f32.tsv"));
 }
 
-fn linear_fixtures<T: Float>() {
-    let report = common::replay::<T, _>("frame_solve", |args| {
-        let data = common::frame(args);
-        let f = data.frame();
-        let n = f.dofs();
-        let (mut work, mut d, mut r) = (
-            vec![T::ZERO; n * (n + 1)],
-            vec![T::ZERO; n],
-            vec![T::ZERO; n],
-        );
-        frame_solve_with_axial(
-            &f,
-            &vec![T::ZERO; f.members.len()],
-            &mut work,
-            &mut d,
-            &mut r,
-        )?;
-        Ok(common::pick(&data, &d, &r))
-    });
-    assert_eq!(report.counts(), (156, 6, 150));
-}
+
+
