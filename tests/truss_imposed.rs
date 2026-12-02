@@ -42,7 +42,7 @@ fn properties<T: Float>() {
             loads: &[],
         };
         truss_solve_imposed(&t, &strain, &[z; 4], &mut w, &mut u, &mut r).unwrap();
-        bar_forces_imposed(&t, &strain, &u, &mut f).unwrap();
+        bar_forces_imposed(&t, strain, &u, &mut f).unwrap();
         assert_eq!(f[0], if fixed_end { -T::TWO } else { z });
         assert_eq!(r[0], -f[0]);
         let settlement = [T::from_f64(0.0625), z, T::from_f64(0.0625), z];
@@ -58,62 +58,6 @@ fn properties<T: Float>() {
     }
 }
 
-fn parse<T: Float>(
-    text: &str,
-) -> (
-    Vec<[T; 2]>,
-    Vec<Bar<T>>,
-    Vec<Support<T>>,
-    Vec<NodalLoad<T>>,
-    Vec<T>,
-    Vec<T>,
-) {
-    let fields: Vec<Vec<T>> = text
-        .split(';')
-        .map(|s| {
-            s.split(',')
-                .map(|v| T::from_f64(v.parse().unwrap()))
-                .collect()
-        })
-        .collect();
-    let index = |v: T| v.to_f64().to_string().parse::<usize>().unwrap();
-    let nodes = fields[0].chunks(2).map(|v| [v[0], v[1]]).collect();
-    let bars = fields[1]
-        .chunks(4)
-        .map(|v| Bar {
-            start: index(v[0]),
-            end: index(v[1]),
-            e: v[2],
-            area: v[3],
-        })
-        .collect();
-    let supports = fields[2]
-        .chunks(2)
-        .zip(fields[3].chunks(2))
-        .enumerate()
-        .map(|(node, (f, k))| Support {
-            node,
-            fix: [f[0] != T::ZERO, f[1] != T::ZERO, false],
-            spring: [k[0], k[1], T::ZERO],
-        })
-        .collect();
-    let loads = fields[4]
-        .chunks(2)
-        .enumerate()
-        .map(|(node, f)| NodalLoad {
-            node,
-            force: [f[0], f[1], T::ZERO],
-        })
-        .collect();
-    (
-        nodes,
-        bars,
-        supports,
-        loads,
-        fields[5].clone(),
-        fields[6].clone(),
-    )
-}
 #[test]
 fn generated_bounds_errors_and_zero_equivalence() {
     replay::<f64>(include_str!("data/truss_imposed.tsv"));
@@ -128,7 +72,44 @@ fn replay<T: Float>(data: &str) {
             counts[2] += 1;
             continue;
         }
-        let (nodes, bars, supports, loads, strain, prescribed) = parse::<T>(fields[2]);
+        let args: Vec<Vec<T>> = fields[2]
+            .split(';')
+            .map(|s| {
+                s.split(',')
+                    .map(|v| T::from_f64(v.parse().unwrap()))
+                    .collect()
+            })
+            .collect();
+        let index = |v: T| v.to_f64().to_string().parse::<usize>().unwrap();
+        let nodes: Vec<_> = args[0].chunks(2).map(|v| [v[0], v[1]]).collect();
+        let bars: Vec<_> = args[1]
+            .chunks(4)
+            .map(|v| Bar {
+                start: index(v[0]),
+                end: index(v[1]),
+                e: v[2],
+                area: v[3],
+            })
+            .collect();
+        let supports: Vec<_> = args[2]
+            .chunks(2)
+            .zip(args[3].chunks(2))
+            .enumerate()
+            .map(|(node, (f, k))| Support {
+                node,
+                fix: [f[0] != T::ZERO, f[1] != T::ZERO, false],
+                spring: [k[0], k[1], T::ZERO],
+            })
+            .collect();
+        let loads: Vec<_> = args[4]
+            .chunks(2)
+            .enumerate()
+            .map(|(node, f)| NodalLoad {
+                node,
+                force: [f[0], f[1], T::ZERO],
+            })
+            .collect();
+        let (strain, prescribed) = (&args[5], &args[6]);
         let t = Truss {
             nodes: &nodes,
             bars: &bars,
@@ -141,8 +122,8 @@ fn replay<T: Float>(data: &str) {
             vec![T::ZERO; t.dofs()],
             vec![T::ZERO; t.bars.len()],
         );
-        truss_solve_imposed(&t, &strain, &prescribed, &mut w, &mut u, &mut r).unwrap();
-        bar_forces_imposed(&t, &strain, &u, &mut f).unwrap();
+        truss_solve_imposed(&t, strain, prescribed, &mut w, &mut u, &mut r).unwrap();
+        bar_forces_imposed(&t, strain, &u, &mut f).unwrap();
         let y: Vec<_> = u.iter().chain(&r).chain(&f).map(|v| v.to_f64()).collect();
         let numbers = |s: &str| {
             s.split(',')
@@ -155,12 +136,8 @@ fn replay<T: Float>(data: &str) {
         for i in 0..y.len() {
             assert!(
                 (y[i] - oracle[i]).abs() <= k * T::EPSILON.to_f64() * scale[i],
-                "{} case {} entry {i}: {} versus {}, scale {}, k {k}",
-                fields[0],
-                fields[1],
-                y[i],
-                oracle[i],
-                scale[i]
+                "{line}: entry {i}, got {}",
+                y[i]
             );
             assert!((x[i] - oracle[i]).abs() <= 1e-9 * scale[i]);
         }
@@ -217,7 +194,7 @@ fn errors<T: Float>(fault: &str) {
     } else {
         t
     };
-    let result = truss_solve_imposed(&t, &strain, &prescribed, &mut w, &mut u, &mut r);
+    let result = truss_solve_imposed(&t, strain, prescribed, &mut w, &mut u, &mut r);
     if fault == "Unstable" {
         assert_eq!(result, Err(Error::Unstable { dof: 0 }));
     } else {
@@ -239,28 +216,32 @@ fn invalid_inputs_follow_signature_order() {
     let error = |result: Result<(), Error>, expected| {
         assert!(matches!(result, Err(Error::InvalidInput { name, .. }) if name == expected));
     };
-    error(
-        truss_solve_imposed(&t, &[f64::NAN], &[], &mut [], &mut [], &mut []),
-        "strain",
-    );
-    error(
-        truss_solve_imposed(&t, &[], &[], &mut [], &mut [], &mut []),
-        "prescribed",
-    );
-    error(
-        truss_solve_imposed(&t, &[], &[0.0; 2], &mut [], &mut [], &mut []),
-        "work",
-    );
-    error(
-        truss_solve_imposed(&t, &[], &[0.0; 2], &mut w, &mut [], &mut []),
-        "disp",
-    );
-    error(
-        truss_solve_imposed(&t, &[], &[0.0; 2], &mut w, &mut u, &mut []),
-        "react",
-    );
-    error(bar_forces_imposed(&t, &[], &[], &mut []), "disp");
-    error(bar_forces_imposed(&t, &[], &u, &mut [0.0]), "out");
+    for (result, name) in [
+        (
+            truss_solve_imposed(&t, &[f64::NAN], &[], &mut [], &mut [], &mut []),
+            "strain",
+        ),
+        (
+            truss_solve_imposed(&t, &[], &[], &mut [], &mut [], &mut []),
+            "prescribed",
+        ),
+        (
+            truss_solve_imposed(&t, &[], &[0.0; 2], &mut [], &mut [], &mut []),
+            "work",
+        ),
+        (
+            truss_solve_imposed(&t, &[], &[0.0; 2], &mut w, &mut [], &mut []),
+            "disp",
+        ),
+        (
+            truss_solve_imposed(&t, &[], &[0.0; 2], &mut w, &mut u, &mut []),
+            "react",
+        ),
+        (bar_forces_imposed(&t, &[], &[], &mut []), "disp"),
+        (bar_forces_imposed(&t, &[], &u, &mut [0.0]), "out"),
+    ] {
+        error(result, name);
+    }
     let bars = [Bar {
         start: 0,
         end: 1,
