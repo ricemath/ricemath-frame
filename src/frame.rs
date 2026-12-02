@@ -220,9 +220,7 @@ fn solve<T: Float>(
     disp: &mut [T],
     react: &mut [T],
 ) -> Result<(T, T), Error> {
-    frame.check()?;
     let n = frame.dofs();
-    check_slices(n, work, disp, react)?;
     let nf = (0..n).filter(|&d| !restraint(frame, d).0).count();
     let (matrix, rest) = work.split_at_mut(nf * nf);
     let (rhs, _) = rest.split_at_mut(nf);
