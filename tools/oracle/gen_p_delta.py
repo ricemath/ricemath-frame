@@ -15,6 +15,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import mirror
 from formulas import Model, assemble, restraints
 from formulas import mpmath as mp
+from formulas import solve as elastic_solve
 from gen_geometric import closed, transform
 
 ROOT = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
@@ -73,16 +74,17 @@ def recover(data: list, disp: object, scalar: type) -> list:
     return result
 
 
-def solution(reduced: list, load: list, scalar: type) -> object:
+def solution(reduced: list, load: list, scalar: type, *, route_x: bool = False) -> object:
     """Use high precision LU, independent numpy, or the typed LDL mirror."""
     if scalar == mp.mpf:
         return mp.lu_solve(mp.matrix(reduced), mp.matrix(load))
-    if scalar == np.float64:
+    if route_x:
         return np.linalg.solve(np.array(reduced), np.array(load))
     return mirror.ldlt_solve(scalar, reduced, load)
 
 
-def solve(model: Model, axial: list, scalar: type, *, iterate: bool) -> tuple:
+def solve(model: Model, axial: list, scalar: type, *, iterate: bool,
+          route_x: bool = False) -> tuple:
     """Solve at prescribed axial forces or iterate to the precision tolerance."""
     elastic, rhs, data = matrices(model, scalar)
     fixed, spring = restraints(model)
@@ -97,7 +99,7 @@ def solve(model: Model, axial: list, scalar: type, *, iterate: bool) -> tuple:
         reduced = [[matrix[a, b] + (scalar(spring[a]) if a == b else 0) for b in free]
                    for a in free]
         new = [scalar(0)] * n
-        for d, value in zip(free, solution(reduced, [rhs[d] for d in free], scalar), strict=True):
+        for d, value in zip(free, solution(reduced, [rhs[d] for d in free], scalar, route_x=route_x), strict=True):
             new[d] = value
         change = max(abs(a - b) for a, b in zip(new, disp, strict=True))
         disp = new
@@ -107,7 +109,8 @@ def solve(model: Model, axial: list, scalar: type, *, iterate: bool) -> tuple:
             scale = [sum(abs(matrix[d, j] * disp[j]) for j in range(n)) for d in range(n)]
             return disp + reaction, scale * 2
         axial = recover(data, disp, scalar)
-    raise ArithmeticError("oracle iteration did not converge")
+    message = "oracle iteration did not converge"
+    raise ArithmeticError(message)
 
 
 def models() -> list[Model]:
@@ -142,22 +145,21 @@ def buckling(model: Model) -> float:
 
 def row(model: Model, dtype: type, *, iterate: bool, error: str = "-") -> str:
     """Encode a model and a measured power-of-two error bound for both routes."""
-    from formulas import solve as elastic_solve
-
     ends = elastic_solve(model, route="O")["end"]
     axial = [float(dtype((q[3] - q[0]) / 2)) for q in ends]
     oracle, scale, independent, k = [0], [0], [0], 64
     if error == "-":
         oracle, scale = solve(model, axial, mp.mpf, iterate=iterate)
         mirror_values, _ = solve(model, axial, dtype, iterate=iterate)
-        independent, _ = solve(model, axial, np.float64, iterate=iterate)
+        independent, _ = solve(model, axial, np.float64, iterate=iterate, route_x=True)
         for o, y, s in zip(oracle, mirror_values, scale, strict=True):
             measured = abs(o - float(y)) / (float(np.finfo(dtype).eps) * s) if s else 0
             while k < 4 * measured:
                 k *= 2
     counts = [len(model.nodes), len(model.elems), len(model.supports), len(model.loads)]
     args = [*counts, *itertools.chain.from_iterable(model.nodes),
-            *itertools.chain.from_iterable(model.elems), *itertools.chain.from_iterable(model.supports),
+            *itertools.chain.from_iterable(model.elems),
+            *itertools.chain.from_iterable(model.supports),
             *itertools.chain.from_iterable(model.loads), *axial]
     function = "frame_solve_p_delta" if iterate else "frame_solve_with_axial"
     vectors = [oracle, scale, [k], independent]
@@ -167,10 +169,10 @@ def row(model: Model, dtype: type, *, iterate: bool, error: str = "-") -> str:
 
 def generate(dtype: type, date: dt.date) -> None:
     """Write models at 0.1 through 0.8 of their first buckling load."""
-    lines = [f"# gen_p_delta.py v1; {date}; Python {platform.python_version()}; "
-             f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {version('scipy')}",
-             "# function args error o scale k x; O=60 digits, iteration tol=1e-40; "
-             "X=numpy.linalg.solve; scale=sum|K_ij*d_j|; k=power of 2 >=4*mirror error, >=64"]
+    lines = [(f"# gen_p_delta.py v1; {date}; Python {platform.python_version()}; "
+             f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {version('scipy')}"),
+             ("# function args error o scale k x; O=60 digits, iteration tol=1e-40; "
+             "X=numpy.linalg.solve; scale=sum|K_ij*d_j|; k=power of 2 >=4*mirror error, >=64")]
     for base in models():
         critical = buckling(base)
         for ratio in (0.1, 0.4, 0.8):
