@@ -1,0 +1,109 @@
+//! Given a cantilever, second-order solves preserve the linear limit and stiffen in tension.
+use ricemath_frame::frame::{frame_solve_p_delta as iterate, frame_solve_with_axial as prescribed};
+use ricemath_frame::{Error, Float, frame_solve};
+mod common;
+
+fn replay<T: Float>(data: &str) {
+    let report = common::replay::<T, _>("frame_solve", |args| {
+        let data = common::frame(args);
+        let f = data.frame();
+        let n = f.dofs();
+        let mut w = vec![T::ZERO; n * (n + 1)];
+        let (mut d, mut r) = (vec![T::ZERO; n], vec![T::ZERO; n]);
+        prescribed(&f, &vec![T::ZERO; f.members.len()], &mut w, &mut d, &mut r)?;
+        Ok(common::pick(&data, &d, &r))
+    });
+    assert_eq!(report.counts(), (156, 6, 150));
+    let mut counts = [0; 2];
+    for line in data.lines().filter(|s| !s.starts_with('#')) {
+        let f: Vec<_> = line.split('\t').collect();
+        let parse = |s: &str| -> Vec<f64> { s.split(',').map(|v| v.parse().unwrap()).collect() };
+        let args: Vec<T> = parse(f[1]).into_iter().map(T::from_f64).collect();
+        let data = common::frame(&args);
+        let frame = data.frame();
+        let mut axial = args[args.len() - frame.members.len()..].to_vec();
+        let n = frame.dofs();
+        let mut w = vec![T::ZERO; n * (n + 1)];
+        let (mut d, mut r) = (vec![T::ZERO; n], vec![T::ZERO; n]);
+        let result = if f[0] == "frame_solve_p_delta" {
+            let single = T::MANTISSA_DIGITS == 24;
+            let tol = T::from_f64(if single { 1e-5 } else { 1e-12 });
+            iterate(&frame, 200, tol, &mut axial, &mut w, &mut d, &mut r).map(|_| ())
+        } else {
+            assert_eq!(f[0], "frame_solve_with_axial");
+            prescribed(&frame, &axial, &mut w, &mut d, &mut r)
+        };
+        if f[2] != "-" {
+            assert_eq!(f[2], "Unstable");
+            assert!(matches!(result, Err(Error::Unstable { .. })), "{line}");
+            counts[1] += 1;
+            continue;
+        }
+        result.unwrap();
+        let [oracle, scale, k, x] = [f[3], f[4], f[5], f[6]].map(parse);
+        assert_eq!(oracle.len(), 2 * n);
+        for (i, y) in d.iter().chain(&r).enumerate() {
+            let error = (y.to_f64() - oracle[i]).abs();
+            let bound = k[0] * T::EPSILON.to_f64() * scale[i];
+            assert!(error <= bound, "{line}, entry {i}: {y}");
+            assert!(
+                (x[i] - oracle[i]).abs() <= 1e-9 * scale[i],
+                "X {line}, entry {i}"
+            );
+        }
+        properties(&frame, &mut axial, &mut w, &mut d, &mut r);
+        counts[0] += 1;
+    }
+    assert_eq!(counts, [24, 2]);
+}
+fn properties<T: Float>(
+    f: &ricemath_frame::Frame<'_, T>,
+    axial: &mut [T],
+    work: &mut [T],
+    d: &mut [T],
+    r: &mut [T],
+) {
+    let (n, solved) = (f.dofs(), d.to_vec());
+    frame_solve(f, work, d, r).unwrap();
+    let linear = (d.to_vec(), r.to_vec());
+    axial.fill(T::ZERO);
+    prescribed(f, axial, work, d, r).unwrap();
+    for (a, b) in d
+        .iter()
+        .chain(r.iter())
+        .zip(linear.0.iter().chain(&linear.1))
+    {
+        assert_eq!(a.to_f64().to_bits(), b.to_f64().to_bits());
+    }
+    assert!(matches!(
+        iterate(f, 1, T::EPSILON, axial, work, d, r),
+        Err(Error::NoValue { .. })
+    ));
+    for (count, tol, name) in [(0, T::ONE, "max_iter"), (1, T::ZERO, "tol")] {
+        let result = iterate(f, count, tol, axial, work, d, r);
+        assert!(matches!(result, Err(Error::InvalidInput { name: got, .. }) if got == name));
+    }
+    let unloaded = ricemath_frame::Frame {
+        loads: &[],
+        member_loads: &[],
+        ..*f
+    };
+    let result = iterate(&unloaded, 1, T::EPSILON, axial, work, d, r);
+    assert_eq!(result, Ok(1));
+    axial.fill(T::ONE);
+    prescribed(f, axial, work, d, r).unwrap();
+    assert!(d[n - 3] < linear.0[n - 3]);
+    if f.members.len() == 8 {
+        let h = f.loads[0].force[0].to_f64();
+        let p = -f.loads[0].force[1].to_f64();
+        let u = 8.0 * (p / 1000.0).sqrt();
+        let exact = h * 512.0 / 3000.0 * 3.0 * (u.tan() - u) / u.powi(3);
+        assert!((solved[24].to_f64() / exact - 1.0).abs() < 0.01);
+    }
+}
+
+#[test]
+fn oracle_bounds_and_errors() {
+    replay::<f64>(include_str!("data/p_delta.tsv"));
+    replay::<f32>(include_str!("data/p_delta_f32.tsv"));
+}
