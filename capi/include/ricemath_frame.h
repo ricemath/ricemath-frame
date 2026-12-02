@@ -24,38 +24,22 @@ extern "C" {
  * Model checks and solves require std; absent from the no_std static library.
  * Returned strings are static nul-terminated strings; never free them.
  */
-/* Success. */
-#define RM_FRAME_OK 0
-/* An input is invalid. */
-#define RM_FRAME_INVALID_INPUT 1
-/* The model is unstable. */
-#define RM_FRAME_UNSTABLE 2
-/* No finite result exists. */
-#define RM_FRAME_NO_VALUE 3
-/* A required pointer is null. */
-#define RM_FRAME_NULL_POINTER 4
-/* The core call panicked. */
-#define RM_FRAME_PANIC 5
-/* An unrecognized core error. */
-#define RM_FRAME_UNKNOWN_ERROR 6
-/* Neither end is released. */
-#define RM_FRAME_RELEASE_NEITHER 0
-/* The start end is released. */
-#define RM_FRAME_RELEASE_START 1
-/* The end end is released. */
-#define RM_FRAME_RELEASE_END 2
-/* Both ends are released. */
-#define RM_FRAME_RELEASE_BOTH 3
-/* The expected integer is valid. */
-#define RM_FRAME_DETAIL_EXPECTED 1
-/* The found integer is valid. */
-#define RM_FRAME_DETAIL_FOUND 2
-/* The index is valid, including when it is zero. */
-#define RM_FRAME_DETAIL_INDEX 4
-/* The expected floating value is valid. */
-#define RM_FRAME_DETAIL_EXPECTED_VALUE 8
-/* The found floating value is valid. */
-#define RM_FRAME_DETAIL_FOUND_VALUE 16
+#define RM_FRAME_OK 0 /* Success. */
+#define RM_FRAME_INVALID_INPUT 1 /* An input is invalid. */
+#define RM_FRAME_UNSTABLE 2 /* The model is unstable. */
+#define RM_FRAME_NO_VALUE 3 /* No finite result exists. */
+#define RM_FRAME_NULL_POINTER 4 /* A required pointer is null. */
+#define RM_FRAME_PANIC 5 /* The core call panicked. */
+#define RM_FRAME_UNKNOWN_ERROR 6 /* An unrecognized core error. */
+#define RM_FRAME_RELEASE_NEITHER 0 /* Neither end is released. */
+#define RM_FRAME_RELEASE_START 1 /* The start end is released. */
+#define RM_FRAME_RELEASE_END 2 /* The end end is released. */
+#define RM_FRAME_RELEASE_BOTH 3 /* Both ends are released. */
+#define RM_FRAME_DETAIL_EXPECTED 1 /* The expected integer is valid. */
+#define RM_FRAME_DETAIL_FOUND 2 /* The found integer is valid. */
+#define RM_FRAME_DETAIL_INDEX 4 /* The index is valid, including when it is zero. */
+#define RM_FRAME_DETAIL_EXPECTED_VALUE 8 /* The expected floating value is valid. */
+#define RM_FRAME_DETAIL_FOUND_VALUE 16 /* The found floating value is valid. */
 typedef struct { int32_t code; uint32_t set; uint64_t expected; uint64_t found; uint64_t index; double expected_value; double found_value; char field[32]; char reason[128]; } rm_frame_error_detail;
 typedef struct { size_t start; size_t end; double e; double area; } rm_frame_bar;
 typedef struct { size_t start; size_t end; float e; float area; } rm_frame_bar_f32;
@@ -73,81 +57,61 @@ typedef struct { const double (*nodes)[2]; size_t n_nodes; const rm_frame_member
 typedef struct { const float (*nodes)[2]; size_t n_nodes; const rm_frame_member_f32 *members; size_t n_members; const rm_frame_support_f32 *supports; size_t n_supports; const rm_frame_nodal_load_f32 *loads; size_t n_loads; const rm_frame_member_load_f32 *member_loads; size_t n_member_loads; } rm_frame_frame_f32;
 /* Fixed functions. */
 int32_t rm_frame_error_kind(int32_t code);
-/* Fixed functions. */
 const char *rm_frame_error_kind_name(int32_t code);
-/* Fixed functions. */
 const char *rm_frame_version(void);
 /* Local stiffness matrix of a frame member, row-major 6 x 6. */
 int32_t rm_frame_frame_local_stiffness(double e, double a, double i, double l, double out[36], rm_frame_error_detail *detail);
-/* Local stiffness matrix of a frame member, row-major 6 x 6. */
 int32_t rm_frame_frame_local_stiffness_f32(float e, float a, float i, float l, float out[36], rm_frame_error_detail *detail);
 /* Global stiffness matrix of a frame member, row-major 6 x 6. */
 int32_t rm_frame_frame_global_stiffness(double e, double a, double i, const double start[2], const double end[2], double out[36], rm_frame_error_detail *detail);
-/* Global stiffness matrix of a frame member, row-major 6 x 6. */
 int32_t rm_frame_frame_global_stiffness_f32(float e, float a, float i, const float start[2], const float end[2], float out[36], rm_frame_error_detail *detail);
 /* Global stiffness matrix of a truss bar, row-major 4 x 4. */
 int32_t rm_frame_truss_global_stiffness(double e, double a, const double start[2], const double end[2], double out[16], rm_frame_error_detail *detail);
-/* Global stiffness matrix of a truss bar, row-major 4 x 4. */
 int32_t rm_frame_truss_global_stiffness_f32(float e, float a, const float start[2], const float end[2], float out[16], rm_frame_error_detail *detail);
 /* Released local stiffness, row-major 6 x 6. */
 int32_t rm_frame_released_local_stiffness(double e, double a, double i, double l, int32_t release, double out[36], rm_frame_error_detail *detail);
-/* Released local stiffness, row-major 6 x 6. */
 int32_t rm_frame_released_local_stiffness_f32(float e, float a, float i, float l, int32_t release, float out[36], rm_frame_error_detail *detail);
 /* Released fixed-end forces. */
 int32_t rm_frame_released_fixed_end(double l, const double fef[6], int32_t release, double out[6], rm_frame_error_detail *detail);
-/* Released fixed-end forces. */
 int32_t rm_frame_released_fixed_end_f32(float l, const float fef[6], int32_t release, float out[6], rm_frame_error_detail *detail);
 /* Local components of a global load. */
 int32_t rm_frame_local_load(double qx, double qy, const double start[2], const double end[2], double out[2], rm_frame_error_detail *detail);
-/* Local components of a global load. */
 int32_t rm_frame_local_load_f32(float qx, float qy, const float start[2], const float end[2], float out[2], rm_frame_error_detail *detail);
 /* Local components of a projected load. */
 int32_t rm_frame_projected_load(double qy, const double start[2], const double end[2], double out[2], rm_frame_error_detail *detail);
-/* Local components of a projected load. */
 int32_t rm_frame_projected_load_f32(float qy, const float start[2], const float end[2], float out[2], rm_frame_error_detail *detail);
 /* Uniform transverse fixed-end forces [N1, V1, M1, N2, V2, M2], in consistent caller units. */
 int32_t rm_frame_fef_uniform(double w, double l, double out[6], rm_frame_error_detail *detail);
-/* Uniform transverse fixed-end forces [N1, V1, M1, N2, V2, M2], in consistent caller units. */
 int32_t rm_frame_fef_uniform_f32(float w, float l, float out[6], rm_frame_error_detail *detail);
 /* Partial uniform fixed-end forces on [a, b], in consistent caller units. */
 int32_t rm_frame_fef_partial_uniform(double w, double a, double b, double l, double out[6], rm_frame_error_detail *detail);
-/* Partial uniform fixed-end forces on [a, b], in consistent caller units. */
 int32_t rm_frame_fef_partial_uniform_f32(float w, float a, float b, float l, float out[6], rm_frame_error_detail *detail);
 /* Transverse point-load fixed-end forces, in consistent caller units. */
 int32_t rm_frame_fef_point(double p, double a, double l, double out[6], rm_frame_error_detail *detail);
-/* Transverse point-load fixed-end forces, in consistent caller units. */
 int32_t rm_frame_fef_point_f32(float p, float a, float l, float out[6], rm_frame_error_detail *detail);
 /* Couple fixed-end forces, in consistent caller units. */
 int32_t rm_frame_fef_couple(double m, double a, double l, double out[6], rm_frame_error_detail *detail);
-/* Couple fixed-end forces, in consistent caller units. */
 int32_t rm_frame_fef_couple_f32(float m, float a, float l, float out[6], rm_frame_error_detail *detail);
 /* Linear transverse-load fixed-end forces on [a, b], in consistent caller units. */
 int32_t rm_frame_fef_linear(double w1, double w2, double a, double b, double l, double out[6], rm_frame_error_detail *detail);
-/* Linear transverse-load fixed-end forces on [a, b], in consistent caller units. */
 int32_t rm_frame_fef_linear_f32(float w1, float w2, float a, float b, float l, float out[6], rm_frame_error_detail *detail);
 /* Uniform axial-load fixed-end forces, in consistent caller units. */
 int32_t rm_frame_fef_axial_uniform(double n, double l, double out[6], rm_frame_error_detail *detail);
-/* Uniform axial-load fixed-end forces, in consistent caller units. */
 int32_t rm_frame_fef_axial_uniform_f32(float n, float l, float out[6], rm_frame_error_detail *detail);
 /* Axial point-load fixed-end forces, in consistent caller units. */
 int32_t rm_frame_fef_axial_point(double p, double a, double l, double out[6], rm_frame_error_detail *detail);
-/* Axial point-load fixed-end forces, in consistent caller units. */
 int32_t rm_frame_fef_axial_point_f32(float p, float a, float l, float out[6], rm_frame_error_detail *detail);
 /* Thermal fixed-end forces, in consistent caller force, length and temperature units. */
 int32_t rm_frame_fef_thermal(double e, double a, double i, double alpha, double dt, double dt_grad, double depth, double out[6], rm_frame_error_detail *detail);
-/* Thermal fixed-end forces, in consistent caller force, length and temperature units. */
 int32_t rm_frame_fef_thermal_f32(float e, float a, float i, float alpha, float dt, float dt_grad, float depth, float out[6], rm_frame_error_detail *detail);
 /* Local section forces [N, V, M] at x, in consistent caller units. */
 int32_t rm_frame_section_forces(const double q[6], double w, double n, double l, double x, double out[3], rm_frame_error_detail *detail);
-/* Local section forces [N, V, M] at x, in consistent caller units. */
 int32_t rm_frame_section_forces_f32(const float q[6], float w, float n, float l, float x, float out[3], rm_frame_error_detail *detail);
 /* Local section displacements [u, v] at x, in consistent caller units. */
 int32_t rm_frame_section_deflection(const double d[6], double e, double i, double w, double l, double x, double out[2], rm_frame_error_detail *detail);
-/* Local section displacements [u, v] at x, in consistent caller units. */
 int32_t rm_frame_section_deflection_f32(const float d[6], float e, float i, float w, float l, float x, float out[2], rm_frame_error_detail *detail);
 /* Linear algebra: mutable factors and right-hand side. */
 int32_t rm_frame_ldlt_solve(double *a, size_t a_len, double *b, size_t n, rm_frame_error_detail *detail);
-/* Linear algebra: mutable factors and right-hand side. */
 int32_t rm_frame_ldlt_solve_f32(float *a, size_t a_len, float *b, size_t n, rm_frame_error_detail *detail);
 /* Linear algebra: work length. */
 int32_t rm_frame_work_len(size_t n, size_t *out, rm_frame_error_detail *detail);
