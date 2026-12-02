@@ -126,9 +126,9 @@ def write_data(date: str, dtype: type) -> None:
                 encode(chain.from_iterable(part)) if i < 2 else encode(part)
                 for i, part in enumerate(rounded)
             )
-            for function in ("truss_solve_imposed", "bar_forces_imposed"):
-                rows.append("\t".join((function, str(number), args, "-", encode(oracle),
-                                       encode(scale), str(bound), encode(x))))
+            rows.extend("\t".join((fn, str(number), args, "-", encode(oracle),
+                                    encode(scale), str(bound), encode(x)))
+                        for fn in ("truss_solve_imposed", "bar_forces_imposed"))
     rows.extend(
         f"truss_solve_imposed\t{fault}\t-\t{fault}\t-\t-\t-\t-"
         for fault in ("strain", "prescribed", "nonfixed", "Unstable")
