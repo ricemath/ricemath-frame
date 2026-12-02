@@ -615,6 +615,103 @@ mod tests {
     precision! { f64_boundary, f64, rm_frame_frame_local_stiffness, rm_frame_frame_global_stiffness, rm_frame_truss_global_stiffness, rm_frame_released_local_stiffness, rm_frame_released_fixed_end, rm_frame_local_load, rm_frame_projected_load }
     precision! { f32_boundary, f32, rm_frame_frame_local_stiffness_f32, rm_frame_frame_global_stiffness_f32, rm_frame_truss_global_stiffness_f32, rm_frame_released_local_stiffness_f32, rm_frame_released_fixed_end_f32, rm_frame_local_load_f32, rm_frame_projected_load_f32 }
 
+    macro_rules! load_precision {
+        ($test:ident, $t:ty, $uniform:ident, $partial:ident, $point:ident, $couple:ident, $linear:ident, $axial:ident, $axial_point:ident, $thermal:ident, $forces:ident, $deflection:ident, $solve:ident) => {
+            mod $test {
+                use super::*;
+                #[test]
+                fn core_bits() {
+                    let (w, p, m, n, a, b, l, x): ($t, $t, $t, $t, $t, $t, $t, $t) = (10.0, 20.0, 8.0, 3.0, 1.0, 3.0, 4.0, 1.5);
+                    let (e, i, alpha, dt, dt_grad, depth): ($t, $t, $t, $t, $t, $t) = (2e8, 1e-5, 1.2e-5, 30.0, 10.0, 0.3);
+                    let mut out = [17.0; 6];
+                    check! { $uniform(w, l, &raw mut out, ptr::null_mut()) => out == ricemath_frame::fef_uniform(w, l); <$t>::to_bits }
+                    check! { $partial(w, a, b, l, &raw mut out, ptr::null_mut()) => out == ricemath_frame::fef_partial_uniform(w, a, b, l); <$t>::to_bits }
+                    check! { $point(p, a, l, &raw mut out, ptr::null_mut()) => out == ricemath_frame::fef_point(p, a, l); <$t>::to_bits }
+                    check! { $couple(m, a, l, &raw mut out, ptr::null_mut()) => out == ricemath_frame::fef_couple(m, a, l); <$t>::to_bits }
+                    check! { $linear(5.0, 15.0, a, b, l, &raw mut out, ptr::null_mut()) => out == ricemath_frame::fef_linear(5.0, 15.0, a, b, l); <$t>::to_bits }
+                    check! { $axial(n, l, &raw mut out, ptr::null_mut()) => out == ricemath_frame::fef_axial_uniform(n, l); <$t>::to_bits }
+                    check! { $axial_point(p, a, l, &raw mut out, ptr::null_mut()) => out == ricemath_frame::fef_axial_point(p, a, l); <$t>::to_bits }
+                    check! { $thermal(e, 0.004, i, alpha, dt, dt_grad, depth, &raw mut out, ptr::null_mut()) => out == ricemath_frame::fef_thermal(e, 0.004, i, alpha, dt, dt_grad, depth); <$t>::to_bits }
+                    let q: [$t; 6] = [0.0, 20.0, 10.0, 0.0, 20.0, -10.0];
+                    let d: [$t; 6] = [0.0, 0.0, 0.001, 0.0, 0.0, -0.001];
+                    let mut forces = [17.0; 3];
+                    check! { $forces(&raw const q, w, n, l, x, &raw mut forces, ptr::null_mut()) => forces == ricemath_frame::section_forces(q, w, n, l, x); <$t>::to_bits }
+                    let mut disp = [17.0; 2];
+                    check! { $deflection(&raw const d, e, i, w, l, x, &raw mut disp, ptr::null_mut()) => disp == ricemath_frame::section_deflection(d, e, i, w, l, x); <$t>::to_bits }
+                    let mut detail = dirty_detail();
+                    let mut matrix: [$t; 4] = [4.0, 2.0, 2.0, 3.0];
+                    let mut rhs: [$t; 2] = [6.0, 5.0];
+                    let (mut expected_a, mut expected_b) = (matrix, rhs);
+                    ricemath_frame::linalg::ldlt_solve(&mut expected_a, &mut expected_b).unwrap();
+                    // SAFETY: arrays and detail are separate live aligned writable objects.
+                    assert_eq!(unsafe { $solve(matrix.as_mut_ptr(), 4, rhs.as_mut_ptr(), 2, &raw mut detail) }, 0);
+                    assert_eq!(matrix.map(<$t>::to_bits), expected_a.map(<$t>::to_bits));
+                    assert_eq!(rhs.map(<$t>::to_bits), expected_b.map(<$t>::to_bits));
+                    assert_detail(detail, 0, "", "");
+                }
+                #[test]
+                fn errors_and_details() {
+                    let mut out: [$t; 6] = [17.0; 6];
+                    fails! { $uniform(10.0, 0.0, &raw mut out, ptr::null_mut()) => out; 513 }
+                    let error = ricemath_frame::fef_partial_uniform(10.0 as $t, 1.0, 5.0, 4.0).unwrap_err();
+                    fails! { $partial(10.0, 1.0, 5.0, 4.0, &raw mut out, ptr::null_mut()) => out; error_code(&error, &["w", "a", "b", "l"]) }
+                    let mut q: [$t; 6] = [0.0, 20.0, 10.0, 0.0, 20.0, -10.0];
+                    let mut forces: [$t; 3] = [17.0; 3];
+                    fails! { $forces(&raw const q, 10.0, 3.0, 4.0, 5.0, &raw mut forces, ptr::null_mut()) => forces; 1281 }
+                    q[1] = <$t>::NAN;
+                    fails! { $forces(&raw const q, 10.0, 3.0, 4.0, 1.5, &raw mut forces, ptr::null_mut()) => forces; 257 }
+                    fails! { $forces(ptr::null(), 10.0, 3.0, 4.0, 1.5, &raw mut forces, ptr::null_mut()) => forces; 260 }
+                    let mut disp: [$t; 2] = [17.0; 2];
+                    fails! { $deflection(ptr::null(), 2e8, 1e-5, 10.0, 4.0, 1.5, &raw mut disp, ptr::null_mut()) => disp; 260 }
+                    let mut detail = dirty_detail();
+                    for pointer in [&raw mut detail, ptr::null_mut()] {
+                        fails! { $thermal(2e8, 0.004, 1e-5, 1.2e-5, 30.0, 10.0, 0.3, ptr::null_mut(), pointer) => out; 2052 }
+                        assert_detail(detail, 2052, "out", "the pointer is null");
+                    }
+                    for pointer in [&raw mut detail, ptr::null_mut()] {
+                        let mut matrix: [$t; 4] = [1.0, 2.0, 2.0, 1.0];
+                        let mut rhs: [$t; 2] = [6.0, 5.0];
+                        // SAFETY: arrays and detail are separate live aligned writable objects.
+                        assert_eq!(unsafe { $solve(matrix.as_mut_ptr(), 4, rhs.as_mut_ptr(), 2, pointer) }, 2);
+                        assert_eq!(detail.set, RM_FRAME_DETAIL_INDEX);
+                        assert_eq!(detail.index, 1);
+                        assert_text(detail.field, "");
+                    }
+                    let mut matrix: [$t; 4] = [4.0, 2.0, 2.0, 3.0];
+                    let mut rhs: [$t; 2] = [6.0, 5.0];
+                    fails! { $solve(matrix.as_mut_ptr(), 3, rhs.as_mut_ptr(), 2, ptr::null_mut()) => rhs; 257 }
+                    assert_eq!(matrix, [4.0, 2.0, 2.0, 3.0]);
+                    fails! { $solve(ptr::null_mut(), 4, rhs.as_mut_ptr(), 2, ptr::null_mut()) => rhs; 260 }
+                    fails! { $solve(matrix.as_mut_ptr(), 4, ptr::null_mut(), 2, ptr::null_mut()) => matrix; 772 }
+                }
+            }
+        };
+    }
+    load_precision! { f64_loads, f64, rm_frame_fef_uniform, rm_frame_fef_partial_uniform, rm_frame_fef_point, rm_frame_fef_couple, rm_frame_fef_linear, rm_frame_fef_axial_uniform, rm_frame_fef_axial_point, rm_frame_fef_thermal, rm_frame_section_forces, rm_frame_section_deflection, rm_frame_ldlt_solve }
+    load_precision! { f32_loads, f32, rm_frame_fef_uniform_f32, rm_frame_fef_partial_uniform_f32, rm_frame_fef_point_f32, rm_frame_fef_couple_f32, rm_frame_fef_linear_f32, rm_frame_fef_axial_uniform_f32, rm_frame_fef_axial_point_f32, rm_frame_fef_thermal_f32, rm_frame_section_forces_f32, rm_frame_section_deflection_f32, rm_frame_ldlt_solve_f32 }
+
+    #[test]
+    fn work_length_and_details() {
+        let mut out = 17;
+        let mut detail = dirty_detail();
+        // SAFETY: out and detail are separate live aligned writable objects.
+        assert_eq!(unsafe { rm_frame_work_len(6, &raw mut out, &raw mut detail) }, 0);
+        assert_eq!(out, 42);
+        assert_detail(detail, 0, "", "");
+        for n in [usize::MAX, usize::MAX / 2] {
+            for pointer in [&raw mut detail, ptr::null_mut()] {
+                fails! { rm_frame_work_len(n, &raw mut out, pointer) => out; 257 }
+                assert_eq!(detail.code, 257);
+                assert_eq!(detail.set, 0);
+                assert_text(detail.field, "n");
+            }
+        }
+        fails! { rm_frame_work_len(6, ptr::null_mut(), ptr::null_mut()) => out; 516 }
+        // SAFETY: out is a live aligned writable object; detail is optional.
+        assert_eq!(unsafe { rm_frame_work_len(0, &raw mut out, ptr::null_mut()) }, 0);
+        assert_eq!(out, 0);
+    }
+
     #[cfg(feature = "std")]
     #[test]
     fn panic_becomes_status() {
