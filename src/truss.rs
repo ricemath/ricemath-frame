@@ -229,35 +229,30 @@ fn solve<T: Float>(
     }
     recover(truss, strain, disp, react)
 }
-fn recover<T: Float>(
-    truss: &Truss<'_, T>,
-    strain: &[T],
-    disp: &[T],
-    react: &mut [T],
-) -> Result<(), Error> {
-    react.fill(T::ZERO);
-    for (index, b) in truss.bars.iter().enumerate() {
-        let [c, s, force] = axial(truss, b, disp, get(strain, index))?;
+fn recover<T: Float>(t: &Truss<'_, T>, strain: &[T], u: &[T], r: &mut [T]) -> Result<(), Error> {
+    r.fill(T::ZERO);
+    for (index, b) in t.bars.iter().enumerate() {
+        let [c, s, force] = axial(t, b, u, get(strain, index))?;
         for (d, value) in [2 * b.start, 2 * b.start + 1, 2 * b.end, 2 * b.end + 1]
             .into_iter()
             .zip([-(c * force), -(s * force), c * force, s * force])
         {
-            if fixed(truss, d) {
-                add(react, d, value);
+            if fixed(t, d) {
+                add(r, d, value);
             }
         }
     }
-    for load in truss.loads {
+    for load in t.loads {
         for (j, &force) in load.force.iter().take(2).enumerate() {
             let d = 2 * load.node + j;
-            if fixed(truss, d) {
-                add(react, d, -force);
+            if fixed(t, d) {
+                add(r, d, -force);
             }
         }
     }
-    for (d, r) in react.iter_mut().enumerate() {
-        if !fixed(truss, d) {
-            *r = -(spring(truss, d) * get(disp, d));
+    for (d, r) in r.iter_mut().enumerate() {
+        if !fixed(t, d) {
+            *r = -(spring(t, d) * get(u, d));
         }
         values([*r])?;
     }
@@ -356,6 +351,9 @@ pub fn truss_solve_imposed<T: Float>(
         }
     }
     check_slices(truss.dofs(), work, disp, react)?;
+    if strain.iter().chain(prescribed).all(|&v| v == T::ZERO) {
+        return truss_solve(truss, work, disp, react);
+    }
     solve(truss, strain, prescribed, work, disp, react)
 }
 
