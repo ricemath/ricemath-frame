@@ -112,14 +112,14 @@ pub extern "C" fn rm_frame_error_kind_name(code: i32) -> *const c_char {
 
 static VERSION: [u8; ricemath_frame::VERSION.len() + 1] = const {
     let mut bytes = [0; ricemath_frame::VERSION.len() + 1];
-    let mut k = 0;
-    while k < ricemath_frame::VERSION.len() {
-        if let (Some(dest), Some(source)) =
-            (bytes.get_mut(k), ricemath_frame::VERSION.as_bytes().get(k))
-        {
-            *dest = *source;
-        }
-        k += 1;
+    let mut source = ricemath_frame::VERSION.as_bytes();
+    let mut target: &mut [u8] = &mut bytes;
+    while let (Some((value, rest)), Some((slot, remaining))) =
+        (source.split_first(), target.split_first_mut())
+    {
+        *slot = *value;
+        source = rest;
+        target = remaining;
     }
     bytes
 };
@@ -204,76 +204,20 @@ macro_rules! s1p2v2 {
         export!($doc, $f32, $core, f32, ($qy: f32, $start: *const [f32; 2], $end: *const [f32; 2]), [f32; 2], [$start, $end], [], [$qy, $start, $end]);
     };
 }
-s4m6!(
-    "Local stiffness matrix of a frame member, row-major 6 x 6.",
-    rm_frame_frame_local_stiffness,
-    rm_frame_frame_local_stiffness_f32,
-    ricemath_frame::element::frame_local_stiffness,
-    e,
-    a,
-    i,
-    l
-);
-s3p2m6!(
-    "Global stiffness matrix of a frame member, row-major 6 x 6.",
-    rm_frame_frame_global_stiffness,
-    rm_frame_frame_global_stiffness_f32,
-    ricemath_frame::element::frame_global_stiffness,
-    e,
-    a,
-    i,
-    start,
-    end
-);
-s2p2m4!(
-    "Global stiffness matrix of a truss bar, row-major 4 x 4.",
-    rm_frame_truss_global_stiffness,
-    rm_frame_truss_global_stiffness_f32,
-    ricemath_frame::element::truss_global_stiffness,
-    e,
-    a,
-    start,
-    end
-);
-s4rm6!(
-    "Released local stiffness, row-major 6 x 6.",
-    rm_frame_released_local_stiffness,
-    rm_frame_released_local_stiffness_f32,
-    ricemath_frame::release::released_local_stiffness,
-    e,
-    a,
-    i,
-    l,
-    release
-);
-s1v6rv6!(
-    "Released fixed-end forces.",
-    rm_frame_released_fixed_end,
-    rm_frame_released_fixed_end_f32,
-    ricemath_frame::release::released_fixed_end,
-    l,
-    fef,
-    release
-);
-s2p2v2!(
-    "Local components of a global load.",
-    rm_frame_local_load,
-    rm_frame_local_load_f32,
-    ricemath_frame::projection::local_load,
-    qx,
-    qy,
-    start,
-    end
-);
-s1p2v2!(
-    "Local components of a projected load.",
-    rm_frame_projected_load,
-    rm_frame_projected_load_f32,
-    ricemath_frame::projection::projected_load,
-    qy,
-    start,
-    end
-);
+#[rustfmt::skip]
+s4m6!("Local stiffness matrix of a frame member, row-major 6 x 6.", rm_frame_frame_local_stiffness, rm_frame_frame_local_stiffness_f32, ricemath_frame::element::frame_local_stiffness, e, a, i, l);
+#[rustfmt::skip]
+s3p2m6!("Global stiffness matrix of a frame member, row-major 6 x 6.", rm_frame_frame_global_stiffness, rm_frame_frame_global_stiffness_f32, ricemath_frame::element::frame_global_stiffness, e, a, i, start, end);
+#[rustfmt::skip]
+s2p2m4!("Global stiffness matrix of a truss bar, row-major 4 x 4.", rm_frame_truss_global_stiffness, rm_frame_truss_global_stiffness_f32, ricemath_frame::element::truss_global_stiffness, e, a, start, end);
+#[rustfmt::skip]
+s4rm6!("Released local stiffness, row-major 6 x 6.", rm_frame_released_local_stiffness, rm_frame_released_local_stiffness_f32, ricemath_frame::release::released_local_stiffness, e, a, i, l, release);
+#[rustfmt::skip]
+s1v6rv6!("Released fixed-end forces.", rm_frame_released_fixed_end, rm_frame_released_fixed_end_f32, ricemath_frame::release::released_fixed_end, l, fef, release);
+#[rustfmt::skip]
+s2p2v2!("Local components of a global load.", rm_frame_local_load, rm_frame_local_load_f32, ricemath_frame::projection::local_load, qx, qy, start, end);
+#[rustfmt::skip]
+s1p2v2!("Local components of a projected load.", rm_frame_projected_load, rm_frame_projected_load_f32, ricemath_frame::projection::projected_load, qy, start, end);
 
 #[cfg(test)]
 mod tests {
