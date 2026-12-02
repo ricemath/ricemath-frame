@@ -1,7 +1,8 @@
 //! Linear elastic analysis of a plane truss: displacements, reactions and bar forces.
 //!
 //! Status: implemented. Row `TRUSS-SOLVE` writes this module and its test file `tests/truss.rs`,
-//! and sets `status: implemented` in `spec/truss.yaml`. Nothing else is in this file yet.
+//! and sets `status: implemented` in `spec/truss.yaml`. Initial strains and settlements
+//! are specified in `spec/truss_imposed.yaml` (row `TRUSS-INITIAL-STRAIN-AND-SETTLEMENT`).
 //!
 //! The model is `crate::model::Truss` (nodes, bars, supports, nodal loads). A node has the
 //! degrees of freedom `ux, uy`: global index `2 * node + j`. Results go into caller slices:
@@ -55,7 +56,7 @@
 //! ```
 
 use crate::element::{direction, truss_global_stiffness};
-use crate::error::{Error, invalid, values};
+use crate::error::{Error, check_finite, invalid, values};
 use crate::float::Float;
 use crate::linalg::ldlt_solve;
 use crate::model::{Bar, Truss, check_slices};
@@ -96,13 +97,18 @@ fn ends<T: Float>(t: &Truss<'_, T>, b: &Bar<T>) -> ([T; 2], [T; 2]) {
     )
 }
 
-fn axial<T: Float>(t: &Truss<'_, T>, b: &Bar<T>, u: &[T]) -> Result<[T; 3], Error> {
+fn axial<T: Float>(t: &Truss<'_, T>, b: &Bar<T>, u: &[T], strain: T) -> Result<[T; 3], Error> {
     let (start, end) = ends(t, b);
     let (c, s, l) = direction(start, end)?;
     let p = b.e * (b.area / l);
     let force = p
         * (c * (get(u, 2 * b.end) - get(u, 2 * b.start))
             + s * (get(u, 2 * b.end + 1) - get(u, 2 * b.start + 1)));
+    let force = if strain == T::ZERO {
+        force
+    } else {
+        force - b.e * b.area * strain
+    };
     values([c, s, force])
 }
 
@@ -154,20 +160,46 @@ pub fn truss_solve<T: Float>(
     truss.check()?;
     let n = truss.dofs();
     check_slices(n, work, disp, react)?;
+    solve(truss, &[], &[], work, disp, react)
+}
+
+fn solve<T: Float>(
+    truss: &Truss<'_, T>,
+    strain: &[T],
+    prescribed: &[T],
+    work: &mut [T],
+    disp: &mut [T],
+    react: &mut [T],
+) -> Result<(), Error> {
+    let n = truss.dofs();
     let nf = (0..n).filter(|&d| !fixed(truss, d)).count();
     let (k, tail) = work.split_at_mut(nf * nf);
     let (rhs, _) = tail.split_at_mut(nf);
     k.fill(T::ZERO);
     rhs.fill(T::ZERO);
-    for b in truss.bars {
+    for (index, b) in truss.bars.iter().enumerate() {
         let (start, end) = ends(truss, b);
         let kg = truss_global_stiffness(b.e, b.area, start, end)?;
         let dofs = [2 * b.start, 2 * b.start + 1, 2 * b.end, 2 * b.end + 1];
-        for (&d, row) in dofs.iter().zip(kg) {
+        let [c, s, force] = if get(strain, index) == T::ZERO {
+            [T::ZERO; 3]
+        } else {
+            axial(truss, b, &[], get(strain, index))?
+        };
+        for ((&d, row), load) in
+            dofs.iter()
+                .zip(kg)
+                .zip([-c * force, -s * force, c * force, s * force])
+        {
             if let Some(i) = free(truss, d) {
+                if load != T::ZERO {
+                    add(rhs, i, -load);
+                }
                 for (&e, value) in dofs.iter().zip(row) {
                     if let Some(j) = free(truss, e) {
                         add(k, i * nf + j, value);
+                    } else if get(prescribed, e) != T::ZERO {
+                        add(rhs, i, -(value * get(prescribed, e)));
                     }
                 }
             }
@@ -192,32 +224,35 @@ pub fn truss_solve<T: Float>(
         other => other,
     })?;
     for (d, u) in disp.iter_mut().enumerate() {
-        *u = free(truss, d).map_or(T::ZERO, |i| get(rhs, i));
+        *u = free(truss, d).map_or(get(prescribed, d), |i| get(rhs, i));
         values([*u])?;
     }
-    react.fill(T::ZERO);
-    for b in truss.bars {
-        let [c, s, force] = axial(truss, b, disp)?;
+    recover(truss, strain, disp, react)
+}
+fn recover<T: Float>(t: &Truss<'_, T>, strain: &[T], u: &[T], r: &mut [T]) -> Result<(), Error> {
+    r.fill(T::ZERO);
+    for (index, b) in t.bars.iter().enumerate() {
+        let [c, s, force] = axial(t, b, u, get(strain, index))?;
         for (d, value) in [2 * b.start, 2 * b.start + 1, 2 * b.end, 2 * b.end + 1]
             .into_iter()
             .zip([-(c * force), -(s * force), c * force, s * force])
         {
-            if fixed(truss, d) {
-                add(react, d, value);
+            if fixed(t, d) {
+                add(r, d, value);
             }
         }
     }
-    for load in truss.loads {
+    for load in t.loads {
         for (j, &force) in load.force.iter().take(2).enumerate() {
             let d = 2 * load.node + j;
-            if fixed(truss, d) {
-                add(react, d, -force);
+            if fixed(t, d) {
+                add(r, d, -force);
             }
         }
     }
-    for (d, r) in react.iter_mut().enumerate() {
-        if !fixed(truss, d) {
-            *r = -(spring(truss, d) * get(disp, d));
+    for (d, r) in r.iter_mut().enumerate() {
+        if !fixed(t, d) {
+            *r = -(spring(t, d) * get(u, d));
         }
         values([*r])?;
     }
@@ -270,7 +305,84 @@ pub fn bar_forces<T: Float>(truss: &Truss<'_, T>, disp: &[T], out: &mut [T]) -> 
         return Err(invalid("out", "must hold one value per bar"));
     }
     for (b, value) in truss.bars.iter().zip(out) {
-        *value = axial(truss, b, disp)?[2];
+        *value = axial(truss, b, disp, T::ZERO)?[2];
+    }
+    Ok(())
+}
+
+fn check_strain<T: Float>(t: &Truss<'_, T>, strain: &[T]) -> Result<(), Error> {
+    if strain.len() != t.bars.len() {
+        return Err(invalid("strain", "must hold one value per bar"));
+    }
+    check_finite("strain", strain)
+}
+
+/// Solves initial bar strains and fixed support translations with `K_ff d_f = F_f - K_fs d_s`.
+/// # Usage
+/// Finite `strain` per bar (elongation positive), `prescribed` per dof (only fixed dofs
+/// may move). Loads `EA strain` act along each bar. Zero inputs preserve original bits.
+/// # Errors
+/// As [`truss_solve`]; checks model, strain, prescribed, work, disp, react in order.
+/// # Examples
+/// ```
+/// # use ricemath_frame::{Truss, truss::truss_solve_imposed};
+/// # let t = Truss::<f64> { nodes: &[], bars: &[], supports: &[], loads: &[] };
+/// truss_solve_imposed(&t, &[], &[], &mut [], &mut [], &mut []).unwrap();
+/// ```
+/// # See also
+/// [`bar_forces_imposed`], [`truss_solve`].
+pub fn truss_solve_imposed<T: Float>(
+    truss: &Truss<'_, T>,
+    strain: &[T],
+    prescribed: &[T],
+    work: &mut [T],
+    disp: &mut [T],
+    react: &mut [T],
+) -> Result<(), Error> {
+    truss.check()?;
+    check_strain(truss, strain)?;
+    if prescribed.len() != truss.dofs() {
+        return Err(invalid("prescribed", "must hold one value per dof"));
+    }
+    check_finite("prescribed", prescribed)?;
+    for (d, &v) in prescribed.iter().enumerate() {
+        if v != T::ZERO && !fixed(truss, d) {
+            return Err(invalid("prescribed", "requires fixed components"));
+        }
+    }
+    check_slices(truss.dofs(), work, disp, react)?;
+    if strain.iter().chain(prescribed).all(|&v| v == T::ZERO) {
+        return truss_solve(truss, work, disp, react);
+    }
+    solve(truss, strain, prescribed, work, disp, react)
+}
+
+/// Returns tension-positive bar forces `EA (elongation / L - strain)`.
+/// # Usage
+/// As [`bar_forces`]; finite initial `strain` per bar, elongation positive; zero preserves bits.
+/// # Errors
+/// As [`bar_forces`]; checks model, strain, disp, out in order.
+/// # Examples
+/// ```
+/// use ricemath_frame::{Truss, truss::bar_forces_imposed};
+/// let t = Truss::<f64> { nodes: &[], bars: &[], supports: &[], loads: &[] };
+/// bar_forces_imposed(&t, &[], &[], &mut []).unwrap();
+/// ```
+/// # See also
+/// [`truss_solve_imposed`], [`bar_forces`].
+pub fn bar_forces_imposed<T: Float>(
+    truss: &Truss<'_, T>,
+    strain: &[T],
+    disp: &[T],
+    out: &mut [T],
+) -> Result<(), Error> {
+    truss.check()?;
+    check_strain(truss, strain)?;
+    bar_forces(truss, disp, out)?;
+    for ((b, &initial), value) in truss.bars.iter().zip(strain).zip(out) {
+        if initial != T::ZERO {
+            *value = values([*value - b.e * b.area * initial])?[0];
+        }
     }
     Ok(())
 }
