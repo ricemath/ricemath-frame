@@ -1,262 +1,131 @@
 //! Bit-for-bit C/core replay of both value fixtures, including caller-owned error details.
 #[cfg(test)]
 mod tests {
-use core::ptr;
-use ricemath_frame::{
-    Bar, Error, Float, Frame, Member, MemberLoad, NodalLoad, Release, Support, Truss, work_len,
-};
-use ricemath_frame_capi::*;
-use std::collections::BTreeMap;
+    use core::ptr;
+    use ricemath_frame::{
+        Bar, Error, Float, Frame, Member, MemberLoad, NodalLoad, Release, Support, Truss, work_len,
+    };
+    use ricemath_frame_capi::*;
+    use std::collections::BTreeMap;
 
-trait Bits {
-    fn bits(&self) -> Vec<u64>;
-}
-impl Bits for f64 {
-    fn bits(&self) -> Vec<u64> {
-        vec![self.to_bits()]
+    trait Bits {
+        fn bits(&self) -> Vec<u64>;
     }
-}
-impl Bits for f32 {
-    fn bits(&self) -> Vec<u64> {
-        vec![u64::from(self.to_bits())]
-    }
-}
-impl<T: Bits, const N: usize> Bits for [T; N] {
-    fn bits(&self) -> Vec<u64> {
-        self.as_slice().bits()
-    }
-}
-impl<T: Bits> Bits for [T] {
-    fn bits(&self) -> Vec<u64> {
-        self.iter().flat_map(Bits::bits).collect()
-    }
-}
-fn int<T: Float>(v: T) -> usize {
-    v.to_f64().to_string().parse().unwrap()
-}
-fn release<T: Float>(v: T) -> Release {
-    [
-        Release::Neither,
-        Release::Start,
-        Release::End,
-        Release::Both,
-    ][int(v)]
-}
-fn dirty() -> RmFrameErrorDetail {
-    RmFrameErrorDetail {
-        code: -1,
-        set: 31,
-        expected: 9,
-        found: 9,
-        index: 9,
-        expected_value: 9.0,
-        found_value: 9.0,
-        field: [65; 32],
-        reason: [65; 128],
-    }
-}
-fn compare(
-    expected: &Result<Vec<u64>, Error>,
-    names: &[&str],
-    marker: &[u64],
-    want: &str,
-    mut call: impl FnMut(*mut RmFrameErrorDetail) -> (i32, Vec<u64>),
-) -> bool {
-    let mut detail = dirty();
-    let (code, bits) = call(&mut detail);
-    let (expected_code, expected_detail) = expected.as_ref().err().map_or_else(
-        || {
-            (
-                0,
-                RmFrameErrorDetail {
-                    code: 0,
-                    set: 0,
-                    expected: 0,
-                    found: 0,
-                    index: 0,
-                    expected_value: 0.0,
-                    found_value: 0.0,
-                    field: [0; 32],
-                    reason: [0; 128],
-                },
-            )
-        },
-        |e| (error_code(e, names), fault_of(e, names).detail()),
-    );
-    let fixture_code = if let Some(name) = want.strip_prefix("InvalidInput:") {
-        let name = if [
-            "nodes",
-            "bars",
-            "members",
-            "supports",
-            "loads",
-            "member_loads",
-        ]
-        .contains(&name)
-        {
-            "model"
-        } else {
-            name
-        };
-        1 + 256
-            * i32::try_from(names.iter().position(|&n| n == name).unwrap())
-                .unwrap()
-                .checked_add(1)
-                .unwrap()
-    } else {
-        match want {
-            "-" => 0,
-            "Unstable" => 2,
-            "NoValue" => 3,
-            _ => panic!("unknown error {want}"),
+    impl Bits for f64 {
+        fn bits(&self) -> Vec<u64> {
+            vec![self.to_bits()]
         }
-    };
-    let mut ok = code == expected_code
-        && code == fixture_code
-        && detail == expected_detail
-        && detail.expected_value.to_bits() == expected_detail.expected_value.to_bits()
-        && detail.found_value.to_bits() == expected_detail.found_value.to_bits()
-        && bits == *expected.as_ref().unwrap_or(&marker.to_vec());
-    if expected.is_err() {
-        let (again, output) = call(ptr::null_mut());
-        ok &= again == code && output == marker;
     }
-    ok
-}
+    impl Bits for f32 {
+        fn bits(&self) -> Vec<u64> {
+            vec![u64::from(self.to_bits())]
+        }
+    }
+    impl<T: Bits, const N: usize> Bits for [T; N] {
+        fn bits(&self) -> Vec<u64> {
+            self.as_slice().bits()
+        }
+    }
+    impl<T: Bits> Bits for [T] {
+        fn bits(&self) -> Vec<u64> {
+            self.iter().flat_map(Bits::bits).collect()
+        }
+    }
+    fn int<T: Float>(v: T) -> usize {
+        v.to_f64().to_string().parse().unwrap()
+    }
+    fn release<T: Float>(v: T) -> Release {
+        [
+            Release::Neither,
+            Release::Start,
+            Release::End,
+            Release::Both,
+        ][int(v)]
+    }
+    #[rustfmt::skip]
+fn dirty() -> RmFrameErrorDetail { RmFrameErrorDetail { code: -1, set: 31, expected: 9, found: 9, index: 9, expected_value: 9.0,
+found_value: 9.0, field: [65; 32], reason: [65; 128], } }
+    #[rustfmt::skip]
+fn compare( expected: &Result<Vec<u64>, Error>, names: &[&str], marker: &[u64], want: &str,
+mut call: impl FnMut(*mut RmFrameErrorDetail) -> (i32, Vec<u64>), ) -> bool { let mut detail = dirty(); let (code, bits) = call(&raw mut detail);
+let (expected_code, expected_detail) = expected.as_ref().err().map_or_else( || { ( 0, RmFrameErrorDetail { code: 0, set: 0, expected: 0,
+found: 0, index: 0, expected_value: 0.0, found_value: 0.0, field: [0; 32], reason: [0; 128], }, ) },
+|e| (error_code(e, names), fault_of(e, names).detail()), ); let fixture_code = if let Some(name) = want.strip_prefix("InvalidInput:") {
+let name = if [ "nodes", "bars", "members", "supports", "loads", "member_loads", ] .contains(&name) { "model" } else { name }; 1 + 256
+* i32::try_from(names.iter().position(|&n| n == name).unwrap()) .unwrap() .checked_add(1) .unwrap() } else { match want { "-" => 0,
+"Unstable" => 2, "NoValue" => 3, _ => panic!("unknown error {want}"), } }; let mut ok = code == expected_code && code == fixture_code
+&& detail == expected_detail && detail.expected_value.to_bits() == expected_detail.expected_value.to_bits()
+&& detail.found_value.to_bits() == expected_detail.found_value.to_bits() && bits == *expected.as_ref().unwrap_or(&marker.to_vec());
+if expected.is_err() { let (again, output) = call(ptr::null_mut()); ok &= again == code && output == marker; } ok }
 
-#[derive(Debug)]
-struct Data<T> {
-    nodes: Vec<[T; 2]>,
-    bars: Vec<Bar<T>>,
-    members: Vec<Member<T>>,
-    supports: Vec<Support<T>>,
-    loads: Vec<NodalLoad<T>>,
-    member_loads: Vec<MemberLoad<T>>,
-}
-fn decode<T: Float>(a: &[T], frame: bool) -> Data<T> {
-    let widths: &[usize] = if frame {
-        &[2, 6, 7, 4, 7]
-    } else {
-        &[2, 4, 5, 3]
-    };
-    let mut pos = 2 + widths.len();
-    let groups: Vec<_> = widths
-        .iter()
-        .enumerate()
-        .map(|(k, w)| {
-            let n = int(a[2 + k]) * w;
-            let g = &a[pos..pos + n];
-            pos += n;
-            g
-        })
-        .collect();
-    let mut d = Data {
-        nodes: groups[0].chunks_exact(2).map(|p| [p[0], p[1]]).collect(),
-        bars: Vec::new(),
-        members: Vec::new(),
-        supports: Vec::new(),
-        loads: Vec::new(),
-        member_loads: Vec::new(),
-    };
-    if frame {
-        d.members = groups[1]
-            .chunks_exact(6)
-            .map(|m| Member {
-                start: int(m[0]),
-                end: int(m[1]),
-                e: m[2],
-                area: m[3],
-                inertia: m[4],
-                release: release(m[5]),
-            })
-            .collect();
-        d.member_loads = groups[4]
-            .chunks_exact(7)
-            .map(|m| MemberLoad {
-                member: int(m[0]),
-                fef: m[1..7].try_into().unwrap(),
-            })
-            .collect();
-    } else {
-        d.bars = groups[1]
-            .chunks_exact(4)
-            .map(|b| Bar {
-                start: int(b[0]),
-                end: int(b[1]),
-                e: b[2],
-                area: b[3],
-            })
-            .collect();
+    #[derive(Debug)]
+    struct Data<T> {
+        nodes: Vec<[T; 2]>,
+        bars: Vec<Bar<T>>,
+        members: Vec<Member<T>>,
+        supports: Vec<Support<T>>,
+        loads: Vec<NodalLoad<T>>,
+        member_loads: Vec<MemberLoad<T>>,
     }
-    d.supports = groups[2]
-        .chunks_exact(if frame { 7 } else { 5 })
-        .map(|s| Support {
-            node: int(s[0]),
-            fix: [int(s[1]) != 0, int(s[2]) != 0, frame && int(s[3]) != 0],
-            spring: if frame {
-                [s[4], s[5], s[6]]
-            } else {
-                [s[3], s[4], T::ZERO]
-            },
-        })
-        .collect();
-    d.loads = groups[3]
-        .chunks_exact(if frame { 4 } else { 3 })
-        .map(|l| NodalLoad {
-            node: int(l[0]),
-            force: [l[1], l[2], if frame { l[3] } else { T::ZERO }],
-        })
-        .collect();
-    assert_eq!(pos, a.len());
-    d
-}
-macro_rules! read_arg {
-    (s, $it:ident) => {
-        *$it.next().unwrap()
-    };
-    (p, $it:ident) => {
-        core::array::from_fn::<_, 2, _>(|_| *$it.next().unwrap())
-    };
-    (v, $it:ident) => {
-        core::array::from_fn::<_, 6, _>(|_| *$it.next().unwrap())
-    };
-    (r, $it:ident) => {
-        *$it.next().unwrap()
-    };
-}
-macro_rules! core_arg {
-    (r, $v:ident) => {
-        release($v)
-    };
-    ($kind:ident, $v:ident) => {
-        $v
-    };
-}
-macro_rules! c_arg {
-    (r, $v:ident) => {
-        i32::try_from(int($v)).unwrap()
-    };
-    (p, $v:ident) => {
-        &$v
-    };
-    (v, $v:ident) => {
-        &$v
-    };
-    (s, $v:ident) => {
-        $v
-    };
-}
-macro_rules! select64 {
-    ($a:ident, $b:ident) => {
-        $a
-    };
-}
-macro_rules! select32 {
-    ($a:ident, $b:ident) => {
-        $b
-    };
-}
-macro_rules! precision {
+    #[rustfmt::skip]
+fn decode<T: Float>(a: &[T], frame: bool) -> Data<T> { let widths: &[usize] = if frame { &[2, 6, 7, 4, 7] } else { &[2, 4, 5, 3] };
+let mut pos = 2 + widths.len(); let groups: Vec<_> = widths .iter() .enumerate() .map(|(k, w)| { let n = int(a[2 + k]) * w;
+let g = &a[pos..pos + n]; pos += n; g }) .collect(); let mut d = Data { nodes: groups[0].chunks_exact(2).map(|p| [p[0], p[1]]).collect(),
+bars: Vec::new(), members: Vec::new(), supports: Vec::new(), loads: Vec::new(), member_loads: Vec::new(), }; if frame { d.members = groups[1]
+.chunks_exact(6) .map(|m| Member { start: int(m[0]), end: int(m[1]), e: m[2], area: m[3], inertia: m[4], release: release(m[5]), }) .collect();
+d.member_loads = groups[4] .chunks_exact(7) .map(|m| MemberLoad { member: int(m[0]), fef: m[1..7].try_into().unwrap(), }) .collect(); } else {
+d.bars = groups[1] .chunks_exact(4) .map(|b| Bar { start: int(b[0]), end: int(b[1]), e: b[2], area: b[3], }) .collect(); } d.supports = groups[2]
+.chunks_exact(if frame { 7 } else { 5 }) .map(|s| Support { node: int(s[0]), fix: [int(s[1]) != 0, int(s[2]) != 0, frame && int(s[3]) != 0],
+spring: if frame { [s[4], s[5], s[6]] } else { [s[3], s[4], T::ZERO] }, }) .collect(); d.loads = groups[3]
+.chunks_exact(if frame { 4 } else { 3 }) .map(|l| NodalLoad { node: int(l[0]), force: [l[1], l[2], if frame { l[3] } else { T::ZERO }], })
+.collect(); assert_eq!(pos, a.len()); d }
+    macro_rules! read_arg {
+        (s, $it:ident) => {
+            *$it.next().unwrap()
+        };
+        (p, $it:ident) => {
+            core::array::from_fn::<_, 2, _>(|_| *$it.next().unwrap())
+        };
+        (v, $it:ident) => {
+            core::array::from_fn::<_, 6, _>(|_| *$it.next().unwrap())
+        };
+        (r, $it:ident) => {
+            *$it.next().unwrap()
+        };
+    }
+    macro_rules! core_arg {
+        (r, $v:ident) => {
+            release($v)
+        };
+        ($kind:ident, $v:ident) => {
+            $v
+        };
+    }
+    macro_rules! c_arg {
+        (r, $v:ident) => {
+            i32::try_from(int($v)).unwrap()
+        };
+        (p, $v:ident) => {
+            &$v
+        };
+        (v, $v:ident) => {
+            &$v
+        };
+        (s, $v:ident) => {
+            $v
+        };
+    }
+    macro_rules! select64 {
+        ($a:ident, $b:ident) => {
+            $a
+        };
+    }
+    macro_rules! select32 {
+        ($a:ident, $b:ident) => {
+            $b
+        };
+    }
+    macro_rules! precision {
     ($module:ident, $t:ty, $select:ident, $file:literal, $total:literal, $errors:literal, $column:literal, $d:tt) => {
         mod $module {
             use super::*;
@@ -363,7 +232,6 @@ macro_rules! precision {
         }
     };
 }
-precision!(double, f64, select64, "../../tests/fixtures/values.tsv", 2449, 63, 0, $);
-precision!(single, f32, select32, "../../tests/fixtures/values_f32.tsv", 2353, 66, 1, $);
-
+    precision!(double, f64, select64, "../../tests/fixtures/values.tsv", 2449, 63, 0, $);
+    precision!(single, f32, select32, "../../tests/fixtures/values_f32.tsv", 2353, 66, 1, $);
 }
