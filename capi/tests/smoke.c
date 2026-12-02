@@ -66,7 +66,32 @@ static void JOIN(models, S)(void) { \
 #define SINGLE(x) x##F
 PRECISION(, double, DOUBLE, 1e-12, 32, 48, 48, 32, 56, 24, 40, 24)
 PRECISION(_f32, float, SINGLE, 1e-5, 24, 32, 32, 24, 32, 20, 28, 20)
+/* Given caller-owned detail, errors describe the call and success clears it. */
+static void error_details(void) {
+    const size_t actual[] = {sizeof(rm_frame_error_detail),
+        offsetof(rm_frame_error_detail, code), offsetof(rm_frame_error_detail, set),
+        offsetof(rm_frame_error_detail, expected), offsetof(rm_frame_error_detail, found),
+        offsetof(rm_frame_error_detail, index), offsetof(rm_frame_error_detail, expected_value),
+        offsetof(rm_frame_error_detail, found_value), offsetof(rm_frame_error_detail, field),
+        offsetof(rm_frame_error_detail, reason)};
+    const size_t expected[] = {208, 0, 4, 8, 16, 24, 32, 40, 48, 80};
+    for (size_t i = 0; i < sizeof(actual) / sizeof(actual[0]); ++i) {
+        check("detail layout", actual[i] == expected[i]);
+    }
+    rm_frame_error_detail detail; double out[6] = {0};
+    check("detail invalid length", rm_frame_fef_uniform(10, 0, out, &detail) == 513);
+    check("detail invalid fields", detail.code == 513 && detail.set == 0 &&
+        strcmp(detail.field, "l") == 0 && detail.reason[0] != '\0');
+    double a[4] = {1, 2, 2, 1}; double b[2] = {1, 1};
+    check("detail unstable", rm_frame_ldlt_solve(a, 4, b, 2, &detail) == RM_FRAME_UNSTABLE);
+    check("detail dof", detail.code == RM_FRAME_UNSTABLE &&
+        detail.set == RM_FRAME_DETAIL_INDEX && detail.index == 1);
+    check("detail success", rm_frame_fef_uniform(10, 4, out, &detail) == RM_FRAME_OK);
+    const unsigned char *bytes = (const unsigned char *)&detail;
+    for (size_t i = 0; i < sizeof(detail); ++i) { check("detail zero", bytes[i] == 0); }
+}
 int main(void) {
+    error_details();
     smoke(); smoke_f32(); models(); models_f32();
     size_t length = 0; CALL(rm_frame_work_len, 6, &length);
     check("work length 42", length == 42);
