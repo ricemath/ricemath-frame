@@ -7,14 +7,14 @@ import platform
 from importlib import import_module
 from importlib.metadata import version
 from pathlib import Path
-from typing import Any
 
 import numpy as np
 
 mp = import_module("mpmath")
+MpMatrix = mp.matrix
 
 
-def oracle(args: list[str]) -> Any:
+def oracle(args: list[str]) -> MpMatrix:
     """Build the 6 by 6 matrix from the stated closed form."""
     e, g, area, shear_area, inertia, length = map(mp.mpf, args)
     phi = 12 * e * inertia / (g * shear_area * length**2)
