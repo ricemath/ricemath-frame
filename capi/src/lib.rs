@@ -1010,11 +1010,11 @@ mod tests {
     load_precision! { f32_loads, f32, rm_frame_fef_uniform_f32, rm_frame_fef_partial_uniform_f32, rm_frame_fef_point_f32, rm_frame_fef_couple_f32, rm_frame_fef_linear_f32, rm_frame_fef_axial_uniform_f32, rm_frame_fef_axial_point_f32, rm_frame_fef_thermal_f32, rm_frame_section_forces_f32, rm_frame_section_deflection_f32, rm_frame_ldlt_solve_f32 }
 
     #[cfg(target_pointer_width = "64")]
-    #[test]
-    fn model_layouts() {
-        use core::mem::{offset_of, size_of};
-        macro_rules! layout {
-            ($t:ty, $bar:expr, $member:expr, $support:expr, $nodal:expr, $load:expr, $area:expr, $release:expr, $spring:expr) => {
+    macro_rules! model_layout {
+        ($test:ident, $t:ty, $bar:expr, $member:expr, $support:expr, $nodal:expr, $load:expr, $area:expr, $release:expr, $spring:expr) => {
+            #[test]
+            fn $test() {
+                use core::mem::{offset_of, size_of};
                 assert_eq!(size_of::<RmFrameBar<$t>>(), $bar);
                 assert_eq!(offset_of!(RmFrameBar<$t>, e), 16);
                 assert_eq!(offset_of!(RmFrameBar<$t>, area), $area);
@@ -1029,13 +1029,16 @@ mod tests {
                 assert_eq!(offset_of!(RmFrameMemberLoad<$t>, fef), 8);
                 assert_eq!(size_of::<RmFrameTruss<$t>>(), 64);
                 assert_eq!(size_of::<RmFrameFrame<$t>>(), 80);
-            };
-        }
-        layout!(f64, 32, 48, 48, 32, 56, 24, 40, 24);
-        layout!(f32, 24, 32, 32, 24, 32, 20, 28, 20);
+            }
+        };
     }
+    #[cfg(target_pointer_width = "64")]
+    model_layout!(model_layout_f64, f64, 32, 48, 48, 32, 56, 24, 40, 24);
+    #[cfg(target_pointer_width = "64")]
+    model_layout!(model_layout_f32, f32, 24, 32, 32, 24, 32, 20, 28, 20);
 
     #[cfg(feature = "std")]
+    #[rustfmt::skip]
     macro_rules! model_precision {
         ($test:ident, $t:ty, $tc:ident, $fc:ident, $ts:ident, $bf:ident, $fs:ident, $mf:ident) => {
             mod $test {
@@ -1044,61 +1047,15 @@ mod tests {
                 #[test]
                 fn core_bits_and_errors() {
                     let nodes: [[$t; 2]; 3] = [[0.0, 0.0], [4.0, 0.0], [2.0, 3.0]];
-                    let mut bars = [(0, 1), (1, 2), (0, 2)].map(|(start, end)| RmFrameBar {
-                        start,
-                        end,
-                        e: 2e8,
-                        area: 0.004,
-                    });
-                    let mut supports = [
-                        RmFrameSupport {
-                            node: 0,
-                            fix: [1, 1, 0],
-                            spring: [0.0; 3],
-                        },
-                        RmFrameSupport {
-                            node: 1,
-                            fix: [0, 1, 0],
-                            spring: [0.0; 3],
-                        },
-                    ];
-                    let loads = [RmFrameNodalLoad {
-                        node: 2,
-                        force: [10.0, -20.0, 0.0],
-                    }];
-                    let mut model = RmFrameTruss {
-                        nodes: nodes.as_ptr(),
-                        n_nodes: 3,
-                        bars: bars.as_ptr(),
-                        n_bars: 3,
-                        supports: supports.as_ptr(),
-                        n_supports: 2,
-                        loads: loads.as_ptr(),
-                        n_loads: 1,
-                    };
-                    let cb = bars.map(|b| Bar {
-                        start: b.start,
-                        end: b.end,
-                        e: b.e,
-                        area: b.area,
-                    });
-                    let cs = supports.map(|s| Support {
-                        node: s.node,
-                        fix: s.fix.map(|v| v == 1),
-                        spring: s.spring,
-                    });
-                    let cl = loads.map(|l| NodalLoad {
-                        node: l.node,
-                        force: l.force,
-                    });
-                    let core = Truss {
-                        nodes: &nodes,
-                        bars: &cb,
-                        supports: &cs,
-                        loads: &cl,
-                    };
-                    let (mut work, mut disp, mut react, mut out) =
-                        ([17.0; 42], [17.0; 6], [17.0; 6], [17.0; 3]);
+                    let mut bars = [(0, 1), (1, 2), (0, 2)].map(|(start, end)| RmFrameBar { start, end, e: 2e8, area: 0.004, });
+                    let mut supports = [ RmFrameSupport { node: 0, fix: [1, 1, 0], spring: [0.0; 3], }, RmFrameSupport { node: 1, fix: [0, 1, 0], spring: [0.0; 3], }, ];
+                    let loads = [RmFrameNodalLoad { node: 2, force: [10.0, -20.0, 0.0], }];
+                    let mut model = RmFrameTruss { nodes: nodes.as_ptr(), n_nodes: 3, bars: bars.as_ptr(), n_bars: 3, supports: supports.as_ptr(), n_supports: 2, loads: loads.as_ptr(), n_loads: 1, };
+                    let cb = bars.map(|b| Bar { start: b.start, end: b.end, e: b.e, area: b.area, });
+                    let cs = supports.map(|s| Support { node: s.node, fix: s.fix.map(|v| v == 1), spring: s.spring, });
+                    let cl = loads.map(|l| NodalLoad { node: l.node, force: l.force, });
+                    let core = Truss { nodes: &nodes, bars: &cb, supports: &cs, loads: &cl, };
+                    let (mut work, mut disp, mut react, mut out) = ([17.0; 42], [17.0; 6], [17.0; 6], [17.0; 3]);
                     let (mut cw, mut cd, mut cr, mut co) = (work, disp, react, out);
                     ricemath_frame::truss_solve(&core, &mut cw, &mut cd, &mut cr).unwrap();
                     ricemath_frame::bar_forces(&core, &cd, &mut co).unwrap();
@@ -1135,141 +1092,57 @@ mod tests {
                     assert_eq!(disp.map(<$t>::to_bits), cd.map(<$t>::to_bits));
                     assert_eq!(react.map(<$t>::to_bits), cr.map(<$t>::to_bits));
                     assert_eq!(out.map(<$t>::to_bits), co.map(<$t>::to_bits));
-                    for case in 0..10 {
-                        bars[0].start = if case == 0 { 7 } else { 0 };
-                        supports[0].fix[0] = if case == 1 { 2 } else { 1 };
-                        model.n_supports = if case == 2 { 0 } else { 2 };
-                        model.bars = if case == 5 {
-                            ptr::null()
-                        } else {
-                            bars.as_ptr()
-                        };
-                        model.loads = if case == 8 {
-                            ptr::null()
-                        } else {
-                            loads.as_ptr()
-                        };
-                        model.n_loads = usize::from(case != 8);
-                        (disp, react, work) = ([17.0; 6], [17.0; 6], [17.0; 42]);
-                        let mp = if case == 6 {
-                            ptr::null()
-                        } else {
-                            &raw const model
-                        };
-                        let rp = if case == 7 {
-                            ptr::null_mut()
-                        } else {
-                            react.as_mut_ptr()
-                        };
+                    truss_errors(model, &mut bars, &mut supports, core);
+                }
+                fn truss_errors(model: RmFrameTruss<$t>, bars: &mut [RmFrameBar<$t>; 3], supports: &mut [RmFrameSupport<$t>; 2], core: Truss<'_, $t>) {
+                    for case in 0..9 {
+                        let mut model = model;
+                        bars[0].start = 0;
+                        supports[0].fix[0] = 1;
+                        model.bars = bars.as_ptr();
+                        model.supports = supports.as_ptr();
+                        let (mut work, mut disp, mut react) = ([17.0; 42], [17.0; 6], [17.0; 6]);
+                        let (mut wl, mut dl) = (42, 6);
+                        let (mut mp, mut rp) = (&raw const model, react.as_mut_ptr());
+                        match case {
+                            0 => bars[0].start = 7,
+                            1 => supports[0].fix[0] = 2,
+                            2 => model.n_supports = 0,
+                            3 => wl = 41,
+                            4 => dl = 5,
+                            5 => model.bars = ptr::null(),
+                            6 => mp = ptr::null(),
+                            7 => rp = ptr::null_mut(),
+                            _ => { model.loads = ptr::null(); model.n_loads = 0; }
+                        }
+                        let mut detail = dirty_detail();
                         // SAFETY: arrays remain live; nulls are rejected before dereferencing.
-                        let code = unsafe {
-                            $ts(
-                                mp,
-                                work.as_mut_ptr(),
-                                if case == 3 { 41 } else { 42 },
-                                disp.as_mut_ptr(),
-                                if case == 4 { 5 } else { 6 },
-                                rp,
-                                6,
-                                &raw mut detail,
-                            )
-                        };
-                        assert_eq!(code, [257, 257, 2, 513, 1025, 260, 260, 1540, 0, 0][case]);
-                        if case < 8 {
-                            assert_eq!(disp, [17.0; 6]);
-                            assert_eq!(react, [17.0; 6]);
-                        }
-                        if matches!(case, 0 | 1 | 5) {
-                            assert_text(detail.field, if case == 1 { "supports" } else { "bars" });
-                        }
+                        let code = unsafe { $ts(mp, work.as_mut_ptr(), wl, disp.as_mut_ptr(), dl, rp, 6, &raw mut detail) };
+                        assert_eq!(code, [257, 257, 2, 513, 1025, 260, 260, 1540, 0][case]);
+                        if case < 8 { assert_eq!(disp, [17.0; 6]); assert_eq!(react, [17.0; 6]); }
+                        if matches!(case, 0 | 1 | 5) { assert_text(detail.field, if case == 1 { "supports" } else { "bars" }); }
                         if case == 2 {
-                            let Error::Unstable { dof } = ricemath_frame::truss_solve(
-                                &Truss {
-                                    supports: &[],
-                                    ..core
-                                },
-                                &mut cw,
-                                &mut cd,
-                                &mut cr,
-                            )
-                            .unwrap_err() else {
-                                panic!("expected mechanism")
-                            };
+                            let Error::Unstable { dof } = ricemath_frame::truss_solve(&Truss { supports: &[], ..core }, &mut work, &mut disp, &mut react).unwrap_err() else { panic!("expected mechanism") };
                             assert_eq!(detail.index, u64::try_from(dof).unwrap());
                             assert_eq!(detail.set, RM_FRAME_DETAIL_INDEX);
                         }
                     }
+                }
+                #[test]
+                fn frame_core_bits_and_errors() {
+                    let mut detail = dirty_detail();
                     let nodes: [[$t; 2]; 4] = [[0.0, 0.0], [0.0, 3.0], [4.0, 3.0], [4.0, 0.0]];
-                    let mut members =
-                        [(0, 1, 0), (1, 2, 1), (2, 3, 0)].map(|(start, end, release)| {
-                            RmFrameMember {
-                                start,
-                                end,
-                                e: 2e8,
-                                area: 0.01,
-                                inertia: 1e-4,
-                                release,
-                            }
-                        });
-                    let supports = [0, 3].map(|node| RmFrameSupport {
-                        node,
-                        fix: [1; 3],
-                        spring: [0.0; 3],
-                    });
-                    let loads = [RmFrameNodalLoad {
-                        node: 1,
-                        force: [5.0, 0.0, 0.0],
-                    }];
-                    let ml = [RmFrameMemberLoad {
-                        member: 1,
-                        fef: ricemath_frame::fef_uniform(-10.0, 4.0).unwrap(),
-                    }];
-                    let mut model = RmFrameFrame {
-                        nodes: nodes.as_ptr(),
-                        n_nodes: 4,
-                        members: members.as_ptr(),
-                        n_members: 3,
-                        supports: supports.as_ptr(),
-                        n_supports: 2,
-                        loads: loads.as_ptr(),
-                        n_loads: 1,
-                        member_loads: ml.as_ptr(),
-                        n_member_loads: 1,
-                    };
-                    let cm = members.map(|m| Member {
-                        start: m.start,
-                        end: m.end,
-                        e: m.e,
-                        area: m.area,
-                        inertia: m.inertia,
-                        release: if m.release == 1 {
-                            Release::Start
-                        } else {
-                            Release::Neither
-                        },
-                    });
-                    let cs = supports.map(|s| Support {
-                        node: s.node,
-                        fix: [true; 3],
-                        spring: s.spring,
-                    });
-                    let cl = loads.map(|l| NodalLoad {
-                        node: l.node,
-                        force: l.force,
-                    });
-                    let cml = ml.map(|l| MemberLoad {
-                        member: l.member,
-                        fef: l.fef,
-                    });
-                    let core = Frame {
-                        nodes: &nodes,
-                        members: &cm,
-                        supports: &cs,
-                        loads: &cl,
-                        member_loads: &cml,
-                    };
-                    let (mut work, mut disp, mut react, mut out) =
-                        ([17.0; 156], [17.0; 12], [17.0; 12], [[17.0; 6]; 3]);
+                    let mut members = [(0, 1, 0), (1, 2, 1), (2, 3, 0)].map(|(start, end, release)| { RmFrameMember { start, end, e: 2e8, area: 0.01, inertia: 1e-4, release, } });
+                    let supports = [0, 3].map(|node| RmFrameSupport { node, fix: [1; 3], spring: [0.0; 3], });
+                    let loads = [RmFrameNodalLoad { node: 1, force: [5.0, 0.0, 0.0], }];
+                    let ml = [RmFrameMemberLoad { member: 1, fef: ricemath_frame::fef_uniform(-10.0, 4.0).unwrap(), }];
+                    let mut model = RmFrameFrame { nodes: nodes.as_ptr(), n_nodes: 4, members: members.as_ptr(), n_members: 3, supports: supports.as_ptr(), n_supports: 2, loads: loads.as_ptr(), n_loads: 1, member_loads: ml.as_ptr(), n_member_loads: 1, };
+                    let cm = members.map(|m| Member { start: m.start, end: m.end, e: m.e, area: m.area, inertia: m.inertia, release: if m.release == 1 { Release::Start } else { Release::Neither }, });
+                    let cs = supports.map(|s| Support { node: s.node, fix: [true; 3], spring: s.spring, });
+                    let cl = loads.map(|l| NodalLoad { node: l.node, force: l.force, });
+                    let cml = ml.map(|l| MemberLoad { member: l.member, fef: l.fef, });
+                    let core = Frame { nodes: &nodes, members: &cm, supports: &cs, loads: &cl, member_loads: &cml, };
+                    let (mut work, mut disp, mut react, mut out) = ([17.0; 156], [17.0; 12], [17.0; 12], [[17.0; 6]; 3]);
                     let (mut cw, mut cd, mut cr, mut co) = (work, disp, react, out);
                     ricemath_frame::frame_solve(&core, &mut cw, &mut cd, &mut cr).unwrap();
                     ricemath_frame::member_end_forces(&core, &cd, &mut co).unwrap();
@@ -1303,10 +1176,7 @@ mod tests {
                     }
                     assert_eq!(disp.map(<$t>::to_bits), cd.map(<$t>::to_bits));
                     assert_eq!(react.map(<$t>::to_bits), cr.map(<$t>::to_bits));
-                    assert_eq!(
-                        out.map(|r| r.map(<$t>::to_bits)),
-                        co.map(|r| r.map(<$t>::to_bits))
-                    );
+                    assert_eq!( out.map(|r| r.map(<$t>::to_bits)), co.map(|r| r.map(<$t>::to_bits)) );
                     members[1].release = 9;
                     model.members = members.as_ptr();
                     fails! { $fc(&raw const model, &raw mut detail) => out; 257 }
