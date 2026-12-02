@@ -408,14 +408,11 @@ pub fn member_end_forces<T: Float>(
 
 /// Solves with the released elastic stiffness plus consistent geometric stiffness.
 /// # Usage
-/// Supply one finite tension-positive axial force per member; other slices as [`frame_solve`].
-/// Zero axial reproduces that solve bit for bit. Releases affect only elastic stiffness.
+/// Give one finite tension-positive axial force per member; buffers as [`frame_solve`]. Zero axial reproduces it bit for bit; releases affect only elastic stiffness.
 /// # Errors
-/// Checks model, `axial`, then output lengths: [`Error::InvalidInput`].
-/// Nonpositive pivots give [`Error::Unstable`]; nonfinite results give [`Error::NoValue`].
+/// Checks model, axial, then buffers: [`Error::InvalidInput`]; nonpositive pivot: [`Error::Unstable`]; nonfinite result: [`Error::NoValue`].
 /// # Examples
-/// With the model of [`frame_solve`], call
-/// `frame_solve_with_axial(&frame, &[0.0], &mut work, &mut disp, &mut react)?`.
+/// For the [`frame_solve`] example: `frame_solve_with_axial(&frame, &[0.0], &mut work, &mut disp, &mut react)?`.
 /// # See also
 /// [`frame_solve_p_delta`] updates axial forces iteratively.
 pub fn frame_solve_with_axial<T: Float>(
@@ -433,19 +430,15 @@ pub fn frame_solve_with_axial<T: Float>(
     check_slices(frame.dofs(), work, disp, react)?;
     solve(frame, axial, work, disp, react).map(|_| ())
 }
-/// Iterates from zero axial force, using the elastic member end forces after each solve.
-/// The tension-positive update is `(N2 - N1)/2`; convergence requires
-/// `max(abs(d_new-d_old)) <= tol * max(abs(d_new))`. Returns the solve count.
+/// Iterates from zero axial force, updating tension-positive axial as `(N2-N1)/2` from elastic end forces.
+/// Returns the solve count when `max(abs(d_new-d_old)) <= tol * max(abs(d_new))`.
 /// # Usage
-/// Give `max_iter >= 1`, finite `tol > 0`, one finite axial value per member,
-/// and other slices as [`frame_solve`]. Axial forces and displacements start at zero.
-/// Zero load converges in one solve. Errors may leave partial outputs.
+/// Give `max_iter >= 1`, finite `tol > 0`, one finite axial value per member; buffers as [`frame_solve`].
+/// Axial and displacement start at zero. Zero load converges in one solve; errors may leave partial outputs.
 /// # Errors
-/// Checks model, `max_iter`, `tol`, `axial`, then output lengths: [`Error::InvalidInput`].
-/// Nonpositive pivots give [`Error::Unstable`]; overflow or no convergence gives [`Error::NoValue`].
+/// Checks model, max_iter, tol, axial, buffers: [`Error::InvalidInput`]; nonpositive pivot: [`Error::Unstable`]; overflow or no convergence: [`Error::NoValue`].
 /// # Examples
-/// With the model of [`frame_solve`], call
-/// `frame_solve_p_delta(&frame, 50, 1e-5, &mut [0.0], &mut work, &mut disp, &mut react)?`.
+/// For the [`frame_solve`] example: `frame_solve_p_delta(&frame, 50, 1e-5, &mut [0.0], &mut work, &mut disp, &mut react)?`.
 /// # See also
 /// [`frame_solve_with_axial`] solves for prescribed axial forces.
 pub fn frame_solve_p_delta<T: Float>(
