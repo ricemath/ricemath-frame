@@ -107,3 +107,11 @@ rows).
 | `tools/lint/` | Lint standard v1 |
 | `spec/` | One spec per module |
 | `docs/` | Generated reports (made by rows) |
+
+## C library error details
+The last argument of each fallible C function is a caller-owned detail pointer; null is allowed.
+The three fixed functions (error kind, kind name and version) have no detail argument.
+Carry errors as `Fault`; call `finish` last, after panic handling, to write the whole struct once.
+The order is null checks, conversions, core call, outputs on success, detail, then return.
+The code identifies the C argument; `field` preserves the core name before mapping to `model`.
+Keep no stored error state; each call in progress uses its own struct.
