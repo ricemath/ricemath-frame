@@ -1,7 +1,8 @@
 //! Linear elastic analysis of a plane truss: displacements, reactions and bar forces.
 //!
 //! Status: implemented. Row `TRUSS-SOLVE` writes this module and its test file `tests/truss.rs`,
-//! and sets `status: implemented` in `spec/truss.yaml`. Nothing else is in this file yet.
+//! and sets `status: implemented` in `spec/truss.yaml`. Initial strains and settlements
+//! are specified in `spec/truss_imposed.yaml` (row `TRUSS-INITIAL-STRAIN-AND-SETTLEMENT`).
 //!
 //! The model is `crate::model::Truss` (nodes, bars, supports, nodal loads). A node has the
 //! degrees of freedom `ux, uy`: global index `2 * node + j`. Results go into caller slices:
@@ -175,7 +176,11 @@ fn solve<T: Float>(
         let (start, end) = ends(truss, b);
         let kg = truss_global_stiffness(b.e, b.area, start, end)?;
         let dofs = [2 * b.start, 2 * b.start + 1, 2 * b.end, 2 * b.end + 1];
-        let [c, s, force] = imposed_force(truss, b, get(strain, index), &[])?;
+        let [c, s, force] = if get(strain, index) == T::ZERO {
+            [T::ZERO; 3]
+        } else {
+            imposed_force(truss, b, get(strain, index), &[])?
+        };
         for ((&d, row), load) in
             dofs.iter()
                 .zip(kg)
@@ -419,7 +424,9 @@ pub fn bar_forces_imposed<T: Float>(
     check_strain(truss, strain)?;
     bar_forces(truss, disp, out)?;
     for ((b, &initial), value) in truss.bars.iter().zip(strain).zip(out) {
-        *value = imposed_force(truss, b, initial, disp)?[2];
+        if initial != T::ZERO {
+            *value = values([*value - b.e * b.area * initial])?[0];
+        }
     }
     Ok(())
 }
