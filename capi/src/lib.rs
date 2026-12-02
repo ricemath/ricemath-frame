@@ -114,7 +114,11 @@ static VERSION: [u8; ricemath_frame::VERSION.len() + 1] = const {
     let mut bytes = [0; ricemath_frame::VERSION.len() + 1];
     let mut k = 0;
     while k < ricemath_frame::VERSION.len() {
-        bytes[k] = ricemath_frame::VERSION.as_bytes()[k];
+        if let (Some(dest), Some(source)) =
+            (bytes.get_mut(k), ricemath_frame::VERSION.as_bytes().get(k))
+        {
+            *dest = *source;
+        }
         k += 1;
     }
     bytes
@@ -128,7 +132,7 @@ pub extern "C" fn rm_frame_version() -> *const c_char {
 
 macro_rules! export {
     ($doc:literal, $name:ident, $core:path, $t:ty, ($($arg:ident: $ty:ty),*), $out:ty,
-     [$($pointer:ident),*], [$($release:ident)?], [$($value:ident),*], [$($input:ident),*]) => {
+     [$($pointer:ident),*], [$($release:ident)?], [$($value:ident),*]) => {
         #[doc = $doc]
         /// Returns a status code; the output is written only on success.
         /// # Safety
@@ -160,44 +164,44 @@ macro_rules! export {
 
 macro_rules! s4m6 {
     ($doc:literal, $f64:ident, $f32:ident, $core:path, $e:ident, $a:ident, $i:ident, $l:ident) => {
-        export!($doc, $f64, $core, f64, ($e: f64, $a: f64, $i: f64, $l: f64), [[f64; 6]; 6], [], [], [$e, $a, $i, $l], []);
-        export!($doc, $f32, $core, f32, ($e: f32, $a: f32, $i: f32, $l: f32), [[f32; 6]; 6], [], [], [$e, $a, $i, $l], []);
+        export!($doc, $f64, $core, f64, ($e: f64, $a: f64, $i: f64, $l: f64), [[f64; 6]; 6], [], [], [$e, $a, $i, $l]);
+        export!($doc, $f32, $core, f32, ($e: f32, $a: f32, $i: f32, $l: f32), [[f32; 6]; 6], [], [], [$e, $a, $i, $l]);
     };
 }
 macro_rules! s3p2m6 {
     ($doc:literal, $f64:ident, $f32:ident, $core:path, $e:ident, $a:ident, $i:ident, $start:ident, $end:ident) => {
-        export!($doc, $f64, $core, f64, ($e: f64, $a: f64, $i: f64, $start: *const [f64; 2], $end: *const [f64; 2]), [[f64; 6]; 6], [$start, $end], [], [$e, $a, $i, $start, $end], []);
-        export!($doc, $f32, $core, f32, ($e: f32, $a: f32, $i: f32, $start: *const [f32; 2], $end: *const [f32; 2]), [[f32; 6]; 6], [$start, $end], [], [$e, $a, $i, $start, $end], []);
+        export!($doc, $f64, $core, f64, ($e: f64, $a: f64, $i: f64, $start: *const [f64; 2], $end: *const [f64; 2]), [[f64; 6]; 6], [$start, $end], [], [$e, $a, $i, $start, $end]);
+        export!($doc, $f32, $core, f32, ($e: f32, $a: f32, $i: f32, $start: *const [f32; 2], $end: *const [f32; 2]), [[f32; 6]; 6], [$start, $end], [], [$e, $a, $i, $start, $end]);
     };
 }
 macro_rules! s2p2m4 {
     ($doc:literal, $f64:ident, $f32:ident, $core:path, $e:ident, $a:ident, $start:ident, $end:ident) => {
-        export!($doc, $f64, $core, f64, ($e: f64, $a: f64, $start: *const [f64; 2], $end: *const [f64; 2]), [[f64; 4]; 4], [$start, $end], [], [$e, $a, $start, $end], []);
-        export!($doc, $f32, $core, f32, ($e: f32, $a: f32, $start: *const [f32; 2], $end: *const [f32; 2]), [[f32; 4]; 4], [$start, $end], [], [$e, $a, $start, $end], []);
+        export!($doc, $f64, $core, f64, ($e: f64, $a: f64, $start: *const [f64; 2], $end: *const [f64; 2]), [[f64; 4]; 4], [$start, $end], [], [$e, $a, $start, $end]);
+        export!($doc, $f32, $core, f32, ($e: f32, $a: f32, $start: *const [f32; 2], $end: *const [f32; 2]), [[f32; 4]; 4], [$start, $end], [], [$e, $a, $start, $end]);
     };
 }
 macro_rules! s4rm6 {
     ($doc:literal, $f64:ident, $f32:ident, $core:path, $e:ident, $a:ident, $i:ident, $l:ident, $release:ident) => {
-        export!($doc, $f64, $core, f64, ($e: f64, $a: f64, $i: f64, $l: f64, $release: i32), [[f64; 6]; 6], [], [$release], [$e, $a, $i, $l, $release], []);
-        export!($doc, $f32, $core, f32, ($e: f32, $a: f32, $i: f32, $l: f32, $release: i32), [[f32; 6]; 6], [], [$release], [$e, $a, $i, $l, $release], []);
+        export!($doc, $f64, $core, f64, ($e: f64, $a: f64, $i: f64, $l: f64, $release: i32), [[f64; 6]; 6], [], [$release], [$e, $a, $i, $l, $release]);
+        export!($doc, $f32, $core, f32, ($e: f32, $a: f32, $i: f32, $l: f32, $release: i32), [[f32; 6]; 6], [], [$release], [$e, $a, $i, $l, $release]);
     };
 }
 macro_rules! s1v6rv6 {
     ($doc:literal, $f64:ident, $f32:ident, $core:path, $l:ident, $fef:ident, $release:ident) => {
-        export!($doc, $f64, $core, f64, ($l: f64, $fef: *const [f64; 6], $release: i32), [f64; 6], [$fef], [$release], [$l, $fef, $release], []);
-        export!($doc, $f32, $core, f32, ($l: f32, $fef: *const [f32; 6], $release: i32), [f32; 6], [$fef], [$release], [$l, $fef, $release], []);
+        export!($doc, $f64, $core, f64, ($l: f64, $fef: *const [f64; 6], $release: i32), [f64; 6], [$fef], [$release], [$l, $fef, $release]);
+        export!($doc, $f32, $core, f32, ($l: f32, $fef: *const [f32; 6], $release: i32), [f32; 6], [$fef], [$release], [$l, $fef, $release]);
     };
 }
 macro_rules! s2p2v2 {
     ($doc:literal, $f64:ident, $f32:ident, $core:path, $qx:ident, $qy:ident, $start:ident, $end:ident) => {
-        export!($doc, $f64, $core, f64, ($qx: f64, $qy: f64, $start: *const [f64; 2], $end: *const [f64; 2]), [f64; 2], [$start, $end], [], [$qx, $qy, $start, $end], []);
-        export!($doc, $f32, $core, f32, ($qx: f32, $qy: f32, $start: *const [f32; 2], $end: *const [f32; 2]), [f32; 2], [$start, $end], [], [$qx, $qy, $start, $end], []);
+        export!($doc, $f64, $core, f64, ($qx: f64, $qy: f64, $start: *const [f64; 2], $end: *const [f64; 2]), [f64; 2], [$start, $end], [], [$qx, $qy, $start, $end]);
+        export!($doc, $f32, $core, f32, ($qx: f32, $qy: f32, $start: *const [f32; 2], $end: *const [f32; 2]), [f32; 2], [$start, $end], [], [$qx, $qy, $start, $end]);
     };
 }
 macro_rules! s1p2v2 {
     ($doc:literal, $f64:ident, $f32:ident, $core:path, $qy:ident, $start:ident, $end:ident) => {
-        export!($doc, $f64, $core, f64, ($qy: f64, $start: *const [f64; 2], $end: *const [f64; 2]), [f64; 2], [$start, $end], [], [$qy, $start, $end], []);
-        export!($doc, $f32, $core, f32, ($qy: f32, $start: *const [f32; 2], $end: *const [f32; 2]), [f32; 2], [$start, $end], [], [$qy, $start, $end], []);
+        export!($doc, $f64, $core, f64, ($qy: f64, $start: *const [f64; 2], $end: *const [f64; 2]), [f64; 2], [$start, $end], [], [$qy, $start, $end]);
+        export!($doc, $f32, $core, f32, ($qy: f32, $start: *const [f32; 2], $end: *const [f32; 2]), [f32; 2], [$start, $end], [], [$qy, $start, $end]);
     };
 }
 s4m6!(
@@ -276,162 +280,68 @@ mod tests {
     use super::*;
     use core::{ffi::CStr, ptr};
 
+    macro_rules! check {
+        ($call:expr => $out:ident == $expected:expr; $map:expr) => {
+            // SAFETY: test arrays are live and aligned, with no concurrent access.
+            let status = unsafe { $call };
+            assert_eq!(status, RM_FRAME_OK);
+            assert_eq!($out.map($map), $expected.unwrap().map($map));
+        };
+    }
+    macro_rules! fails {
+        ($call:expr => $out:ident; $code:expr) => {
+            let before = $out;
+            // SAFETY: non-null pointers are live aligned arrays; null pointers are rejected.
+            let status = unsafe { $call };
+            assert_eq!(status, $code);
+            assert_eq!($out, before);
+        };
+    }
     macro_rules! precision {
         ($test:ident, $t:ty, $local:ident, $global:ident, $truss:ident, $released:ident, $fixed:ident, $load:ident, $projected:ident) => {
-            #[test]
-            fn $test() {
-                let (e, a, i, l): ($t, $t, $t, $t) = (2e8, 0.004, 1e-5, 4.0);
-                let (start, end): ([$t; 2], [$t; 2]) = ([0.0, 0.0], [3.0, 4.0]);
-                let fef: [$t; 6] = [0.0, 5.0, 3.0, 0.0, 5.0, -3.0];
-                let marker: $t = 17.0;
-                let mut matrix = [[marker; 6]; 6];
-                // SAFETY: all pointers refer to live, aligned arrays of the declared types.
-                assert_eq!(unsafe { $local(e, a, i, l, &raw mut matrix) }, 0);
-                assert_eq!(
-                    matrix.map(|r| r.map(<$t>::to_bits)),
-                    ricemath_frame::frame_local_stiffness(e, a, i, l)
-                        .unwrap()
-                        .map(|r| r.map(<$t>::to_bits))
-                );
-                // SAFETY: inputs and output are live, aligned arrays.
-                assert_eq!(
-                    unsafe { $global(e, a, i, &raw const start, &raw const end, &raw mut matrix) },
-                    0
-                );
-                assert_eq!(
-                    matrix.map(|r| r.map(<$t>::to_bits)),
-                    ricemath_frame::frame_global_stiffness(e, a, i, start, end)
-                        .unwrap()
-                        .map(|r| r.map(<$t>::to_bits))
-                );
-                let mut truss = [[17.0; 4]; 4];
-                // SAFETY: inputs and output are live, aligned arrays.
-                assert_eq!(
-                    unsafe { $truss(e, a, &raw const start, &raw const end, &raw mut truss) },
-                    0
-                );
-                assert_eq!(
-                    truss.map(|r| r.map(<$t>::to_bits)),
-                    ricemath_frame::truss_global_stiffness(e, a, start, end)
-                        .unwrap()
-                        .map(|r| r.map(<$t>::to_bits))
-                );
-                let mut vector = [17.0; 6];
-                for code in 0..4 {
-                    let release = release_of(code).unwrap();
-                    // SAFETY: output is a live, aligned array.
-                    assert_eq!(unsafe { $released(e, a, i, l, code, &raw mut matrix) }, 0);
-                    assert_eq!(
-                        matrix.map(|r| r.map(<$t>::to_bits)),
-                        ricemath_frame::released_local_stiffness(e, a, i, l, release)
-                            .unwrap()
-                            .map(|r| r.map(<$t>::to_bits))
-                    );
-                    // SAFETY: input and output are live, aligned arrays.
-                    assert_eq!(
-                        unsafe { $fixed(l, &raw const fef, code, &raw mut vector) },
-                        0
-                    );
-                    assert_eq!(
-                        vector.map(<$t>::to_bits),
-                        ricemath_frame::released_fixed_end(l, fef, release)
-                            .unwrap()
-                            .map(<$t>::to_bits)
-                    );
+            mod $test {
+                use super::*;
+                #[test]
+                fn core_bits() {
+                    let (e, a, i, l): ($t, $t, $t, $t) = (2e8, 0.004, 1e-5, 4.0);
+                    let (start, end): ([$t; 2], [$t; 2]) = ([0.0, 0.0], [3.0, 4.0]);
+                    let fef: [$t; 6] = [0.0, 5.0, 3.0, 0.0, 5.0, -3.0];
+                    let mut matrix = [[0.0; 6]; 6];
+                    check! { $local(e, a, i, l, &raw mut matrix) => matrix == ricemath_frame::frame_local_stiffness(e, a, i, l); |r: [$t; 6]| r.map(<$t>::to_bits) }
+                    check! { $global(e, a, i, &raw const start, &raw const end, &raw mut matrix) => matrix == ricemath_frame::frame_global_stiffness(e, a, i, start, end); |r: [$t; 6]| r.map(<$t>::to_bits) }
+                    let mut truss = [[0.0; 4]; 4];
+                    check! { $truss(e, a, &raw const start, &raw const end, &raw mut truss) => truss == ricemath_frame::truss_global_stiffness(e, a, start, end); |r: [$t; 4]| r.map(<$t>::to_bits) }
+                    let mut vector = [0.0; 6];
+                    for code in 0..4 {
+                        let release = release_of(code).unwrap();
+                        check! { $released(e, a, i, l, code, &raw mut matrix) => matrix == ricemath_frame::released_local_stiffness(e, a, i, l, release); |r: [$t; 6]| r.map(<$t>::to_bits) }
+                        check! { $fixed(l, &raw const fef, code, &raw mut vector) => vector == ricemath_frame::released_fixed_end(l, fef, release); <$t>::to_bits }
+                    }
+                    let mut pair = [0.0; 2];
+                    check! { $load(1.0, -2.0, &raw const start, &raw const end, &raw mut pair) => pair == ricemath_frame::local_load(1.0, -2.0, start, end); <$t>::to_bits }
+                    check! { $projected(-2.0, &raw const start, &raw const end, &raw mut pair) => pair == ricemath_frame::projected_load(-2.0, start, end); <$t>::to_bits }
                 }
-                let mut pair = [17.0; 2];
-                // SAFETY: inputs and output are live, aligned arrays.
-                assert_eq!(
-                    unsafe { $load(1.0, -2.0, &raw const start, &raw const end, &raw mut pair) },
-                    0
-                );
-                assert_eq!(
-                    pair.map(<$t>::to_bits),
-                    ricemath_frame::local_load(1.0, -2.0, start, end)
-                        .unwrap()
-                        .map(<$t>::to_bits)
-                );
-                // SAFETY: inputs and output are live, aligned arrays.
-                assert_eq!(
-                    unsafe { $projected(-2.0, &raw const start, &raw const end, &raw mut pair) },
-                    0
-                );
-                assert_eq!(
-                    pair.map(<$t>::to_bits),
-                    ricemath_frame::projected_load(-2.0, start, end)
-                        .unwrap()
-                        .map(<$t>::to_bits)
-                );
-                matrix = [[17.0; 6]; 6];
-                // SAFETY: output is a live, aligned array.
-                assert_eq!(unsafe { $local(e, a, i, 0.0, &raw mut matrix) }, 1025);
-                assert_eq!(
-                    matrix.map(|r| r.map(<$t>::to_bits)),
-                    [[marker; 6]; 6].map(|r| r.map(<$t>::to_bits))
-                );
-                assert_eq!(
-                    error_code(
-                        &ricemath_frame::frame_local_stiffness(e, a, i, 0.0).unwrap_err(),
-                        &["e", "a", "i", "l", "out"]
-                    ),
-                    1025
-                );
-                // SAFETY: output is a live, aligned array; invalid release is rejected.
-                assert_eq!(unsafe { $released(e, a, i, l, 4, &raw mut matrix) }, 1281);
-                assert_eq!(
-                    matrix.map(|r| r.map(<$t>::to_bits)),
-                    [[marker; 6]; 6].map(|r| r.map(<$t>::to_bits))
-                );
-                vector = [17.0; 6];
-                // SAFETY: input and output are live, aligned arrays.
-                assert_eq!(
-                    unsafe { $fixed(l, &raw const fef, 4, &raw mut vector) },
-                    769
-                );
-                assert_eq!(vector.map(<$t>::to_bits), [marker; 6].map(<$t>::to_bits));
-                pair = [17.0; 2];
-                // SAFETY: inputs and output are live, aligned arrays.
-                assert_eq!(
-                    unsafe { $load(1.0, -2.0, &raw const start, &raw const start, &raw mut pair) },
-                    1025
-                );
-                assert_eq!(pair.map(<$t>::to_bits), [marker; 2].map(<$t>::to_bits));
-                // SAFETY: null output is checked before use.
-                assert_eq!(unsafe { $local(e, a, i, l, ptr::null_mut()) }, 1284);
-                // SAFETY: null start is checked before use; other pointers are valid.
-                assert_eq!(
-                    unsafe { $global(e, a, i, ptr::null(), &raw const end, &raw mut matrix) },
-                    1028
-                );
-                assert_eq!(
-                    matrix.map(|r| r.map(<$t>::to_bits)),
-                    [[marker; 6]; 6].map(|r| r.map(<$t>::to_bits))
-                );
+                #[test]
+                fn errors_preserve_output() {
+                    let (e, a, i, l): ($t, $t, $t, $t) = (2e8, 0.004, 1e-5, 4.0);
+                    let (start, end): ([$t; 2], [$t; 2]) = ([0.0, 0.0], [3.0, 4.0]);
+                    let fef: [$t; 6] = [0.0, 5.0, 3.0, 0.0, 5.0, -3.0];
+                    let mut matrix = [[17.0; 6]; 6];
+                    fails! { $local(e, a, i, 0.0, &raw mut matrix) => matrix; 1025 }
+                    assert_eq!(error_code(&ricemath_frame::frame_local_stiffness(e, a, i, 0.0).unwrap_err(), &["e", "a", "i", "l", "out"]), 1025);
+                    fails! { $released(e, a, i, l, 4, &raw mut matrix) => matrix; 1281 }
+                    let mut vector = [17.0; 6];
+                    fails! { $fixed(l, &raw const fef, 4, &raw mut vector) => vector; 769 }
+                    let mut pair = [17.0; 2];
+                    fails! { $load(1.0, -2.0, &raw const start, &raw const start, &raw mut pair) => pair; 1025 }
+                    fails! { $local(e, a, i, l, ptr::null_mut()) => matrix; 1284 }
+                    fails! { $global(e, a, i, ptr::null(), &raw const end, &raw mut matrix) => matrix; 1028 }
+                }
             }
         };
     }
-    precision!(
-        f64_boundary,
-        f64,
-        rm_frame_frame_local_stiffness,
-        rm_frame_frame_global_stiffness,
-        rm_frame_truss_global_stiffness,
-        rm_frame_released_local_stiffness,
-        rm_frame_released_fixed_end,
-        rm_frame_local_load,
-        rm_frame_projected_load
-    );
-    precision!(
-        f32_boundary,
-        f32,
-        rm_frame_frame_local_stiffness_f32,
-        rm_frame_frame_global_stiffness_f32,
-        rm_frame_truss_global_stiffness_f32,
-        rm_frame_released_local_stiffness_f32,
-        rm_frame_released_fixed_end_f32,
-        rm_frame_local_load_f32,
-        rm_frame_projected_load_f32
-    );
+    precision! { f64_boundary, f64, rm_frame_frame_local_stiffness, rm_frame_frame_global_stiffness, rm_frame_truss_global_stiffness, rm_frame_released_local_stiffness, rm_frame_released_fixed_end, rm_frame_local_load, rm_frame_projected_load }
+    precision! { f32_boundary, f32, rm_frame_frame_local_stiffness_f32, rm_frame_frame_global_stiffness_f32, rm_frame_truss_global_stiffness_f32, rm_frame_released_local_stiffness_f32, rm_frame_released_fixed_end_f32, rm_frame_local_load_f32, rm_frame_projected_load_f32 }
 
     #[test]
     fn codes_and_version() {
@@ -445,27 +355,17 @@ mod tests {
             "loads",
             "member_loads",
         ] {
-            assert_eq!(
-                error_code(
-                    &Error::InvalidInput {
-                        name,
-                        reason: "test"
-                    },
-                    &["model", "work"]
-                ),
-                257
-            );
+            let error = Error::InvalidInput {
+                name,
+                reason: "test",
+            };
+            assert_eq!(error_code(&error, &["model", "work"]), 257);
         }
-        assert_eq!(
-            error_code(
-                &Error::InvalidInput {
-                    name: "x",
-                    reason: "test"
-                },
-                &[]
-            ),
-            1
-        );
+        let error = Error::InvalidInput {
+            name: "x",
+            reason: "test",
+        };
+        assert_eq!(error_code(&error, &[]), 1);
         assert_eq!(rm_frame_error_kind(1281), 1);
         for (code, name) in [
             (0, c"ok"),
@@ -479,16 +379,12 @@ mod tests {
             (99, c"unknown"),
         ] {
             // SAFETY: the function returns a static nul-terminated string.
-            assert_eq!(
-                unsafe { CStr::from_ptr(rm_frame_error_kind_name(code)) },
-                name
-            );
+            let actual = unsafe { CStr::from_ptr(rm_frame_error_kind_name(code)) };
+            assert_eq!(actual, name);
         }
         // SAFETY: the function returns a static nul-terminated string.
-        assert_eq!(
-            unsafe { CStr::from_ptr(rm_frame_version()) }.to_bytes(),
-            ricemath_frame::VERSION.as_bytes()
-        );
+        let version = unsafe { CStr::from_ptr(rm_frame_version()) };
+        assert_eq!(version.to_bytes(), ricemath_frame::VERSION.as_bytes());
         for (code, release) in [
             (0, Release::Neither),
             (1, Release::Start),
