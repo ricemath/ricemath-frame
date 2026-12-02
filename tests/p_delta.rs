@@ -4,7 +4,6 @@ use ricemath_frame::{Error, Float, frame_solve};
 mod common;
 
 fn replay<T: Float>(data: &str) {
-
     let report = common::replay::<T, _>("frame_solve", |args| {
         let data = common::frame(args);
         let f = data.frame();
@@ -91,51 +90,51 @@ fn replay<T: Float>(data: &str) {
         }
         let (f, work, solved) = (&frame, &mut w[..], d.clone());
 
-    let n = f.dofs();
-    let (mut d, mut r) = (vec![T::ZERO; n], vec![T::ZERO; n]);
-    frame_solve(f, work, &mut d, &mut r).unwrap();
-    let linear = (d.clone(), r.clone());
-    let mut axial = vec![T::ZERO; f.members.len()];
-    frame_solve_with_axial(f, &axial, work, &mut d, &mut r).unwrap();
-    assert_eq!(d, linear.0);
-    assert_eq!(r, linear.1);
-    for (a, b) in d.iter().chain(&r).zip(linear.0.iter().chain(&linear.1)) {
-        assert_eq!(a.to_f64().to_bits(), b.to_f64().to_bits());
-    }
-    assert!(matches!(
-        frame_solve_p_delta(f, 1, T::EPSILON, &mut axial, work, &mut d, &mut r),
-        Err(Error::NoValue { .. })
-    ));
-    assert!(matches!(
-        frame_solve_p_delta(f, 0, T::ONE, &mut axial, work, &mut d, &mut r),
-        Err(Error::InvalidInput {
-            name: "max_iter",
-            ..
-        })
-    ));
-    assert!(matches!(
-        frame_solve_p_delta(f, 1, T::ZERO, &mut axial, work, &mut d, &mut r),
-        Err(Error::InvalidInput { name: "tol", .. })
-    ));
-    let unloaded = ricemath_frame::Frame {
-        loads: &[],
-        member_loads: &[],
-        ..*f
-    };
-    assert_eq!(
-        frame_solve_p_delta(&unloaded, 1, T::EPSILON, &mut axial, work, &mut d, &mut r),
-        Ok(1)
-    );
-    axial.fill(T::ONE);
-    frame_solve_with_axial(f, &axial, work, &mut d, &mut r).unwrap();
-    assert!(d[n - 3] < linear.0[n - 3]);
-    if f.members.len() == 8 {
-        let h = f.loads[0].force[0].to_f64();
-        let p = -f.loads[0].force[1].to_f64();
-        let u = 8.0 * (p / 1000.0).sqrt();
-        let exact = h * 512.0 / 3000.0 * 3.0 * (u.tan() - u) / u.powi(3);
-        assert!((solved[24].to_f64() / exact - 1.0).abs() < 0.01);
-    }
+        let n = f.dofs();
+        let (mut d, mut r) = (vec![T::ZERO; n], vec![T::ZERO; n]);
+        frame_solve(f, work, &mut d, &mut r).unwrap();
+        let linear = (d.clone(), r.clone());
+        let mut axial = vec![T::ZERO; f.members.len()];
+        frame_solve_with_axial(f, &axial, work, &mut d, &mut r).unwrap();
+        assert_eq!(d, linear.0);
+        assert_eq!(r, linear.1);
+        for (a, b) in d.iter().chain(&r).zip(linear.0.iter().chain(&linear.1)) {
+            assert_eq!(a.to_f64().to_bits(), b.to_f64().to_bits());
+        }
+        assert!(matches!(
+            frame_solve_p_delta(f, 1, T::EPSILON, &mut axial, work, &mut d, &mut r),
+            Err(Error::NoValue { .. })
+        ));
+        assert!(matches!(
+            frame_solve_p_delta(f, 0, T::ONE, &mut axial, work, &mut d, &mut r),
+            Err(Error::InvalidInput {
+                name: "max_iter",
+                ..
+            })
+        ));
+        assert!(matches!(
+            frame_solve_p_delta(f, 1, T::ZERO, &mut axial, work, &mut d, &mut r),
+            Err(Error::InvalidInput { name: "tol", .. })
+        ));
+        let unloaded = ricemath_frame::Frame {
+            loads: &[],
+            member_loads: &[],
+            ..*f
+        };
+        assert_eq!(
+            frame_solve_p_delta(&unloaded, 1, T::EPSILON, &mut axial, work, &mut d, &mut r),
+            Ok(1)
+        );
+        axial.fill(T::ONE);
+        frame_solve_with_axial(f, &axial, work, &mut d, &mut r).unwrap();
+        assert!(d[n - 3] < linear.0[n - 3]);
+        if f.members.len() == 8 {
+            let h = f.loads[0].force[0].to_f64();
+            let p = -f.loads[0].force[1].to_f64();
+            let u = 8.0 * (p / 1000.0).sqrt();
+            let exact = h * 512.0 / 3000.0 * 3.0 * (u.tan() - u) / u.powi(3);
+            assert!((solved[24].to_f64() / exact - 1.0).abs() < 0.01);
+        }
 
         counts[0] += 1;
     }
@@ -146,6 +145,3 @@ fn oracle_bounds_and_errors() {
     replay::<f64>(include_str!("data/p_delta.tsv"));
     replay::<f32>(include_str!("data/p_delta_f32.tsv"));
 }
-
-
-

@@ -80,79 +80,72 @@ def solve(model: Model, axial: list, scalar: type, *, iterate: bool) -> tuple:
     message = "oracle iteration did not converge"
     raise ArithmeticError(message)
 
-
-def row(model: Model, dtype: type, *, iterate: bool, error: str = "-") -> str:
-    """Encode a model and a measured power-of-two error bound for both routes."""
-    ends = elastic_solve(model, route="O")["end"]
-    axial = [float(dtype((q[3] - q[0]) / 2)) for q in ends]
-    oracle, scale, independent, k = [0], [0], [0], 64
-    if error == "-":
-        oracle, scale = solve(model, axial, mp.mpf, iterate=iterate)
-        mirror_values, _ = solve(model, axial, dtype, iterate=iterate)
-        independent, _ = solve(model, axial, np.float64, iterate=iterate)
-        for o, y, s in zip(oracle, mirror_values, scale, strict=True):
-            measured = abs(o - float(y)) / (float(np.finfo(dtype).eps) * s) if s else 0
-            while k < 4 * measured:
-                k *= 2
-    counts = [0, 0, len(model.nodes), len(model.elems), len(model.supports), len(model.loads), 0]
-    args = [*counts, *itertools.chain.from_iterable(model.nodes),
-            *itertools.chain.from_iterable(model.elems),
-            *itertools.chain.from_iterable(model.supports),
-            *itertools.chain.from_iterable(model.loads), *axial]
-    function = "frame_solve_p_delta" if iterate else "frame_solve_with_axial"
-    vectors = [oracle, scale, [k], independent]
-    return "\t".join([function, ",".join(map(str, args)), error,
-                      *(",".join(mp.nstr(v, 62) for v in vector) for vector in vectors)])
-
-
-def generate(dtype: type, date: dt.date) -> None:
-    """Write models at 0.1 through 0.8 of their first buckling load."""
-    lines = [(f"# gen_p_delta.py v1; {date}; Python {platform.python_version()}; "
-             f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {version('scipy')}"),
-             ("# function args error o scale k x; args=PLAN frame layout then axial; "
-              "o/x=disp then react; O=60 digits, iteration tol=1e-40; "
-             "X=numpy.linalg.solve; scale=sum|K_ij*d_j|; "
-              "k=power of 2 >=4*max|mirror-O|/(eps*scale), >=64; bound=k*eps*scale")]
-    cases = [Model(3, [(0, j) for j in range(count + 1)],
-                   [(j, j + 1, 1000, 1, 1, 0) for j in range(count)],
-                   [(0, 1, 1, 1, 0, 0, 0)], [(count, 0.01, -1, 0)]) for count in (4, 8)]
-    for bays in (1, 2):
-        nodes = [(4 * j, y) for y in (0, 4) for j in range(bays + 1)]
-        elems = [(j, j + bays + 1, 1000, 1, 1, 0) for j in range(bays + 1)]
-        elems += [(j + bays + 1, j + bays + 2, 1000, 1, 1, int(bays == 2 and j == 0))
-                  for j in range(bays)]
-        cases.append(Model(3, nodes, elems, [(j, 1, 1, 1, 0, 0, 0) for j in range(bays + 1)],
-                           [(j + bays + 1, 0.01, -1, 0) for j in range(bays + 1)]))
-    unstable = cases[0]
-    for base in cases:
-        elastic, _, _ = assemble(base, 60, atan=False)
-        fixed, _ = restraints(base)
-        free = [d for d, flag in enumerate(fixed) if not flag]
-        ends = elastic_solve(base, route="O")["end"]
-        geo = geometric(base, [(q[3] - q[0]) / 2 for q in ends], mp.mpf)
-        # K v = -lambda Kg v; solve with nonsingular K, including singular Kg.
-        roots = np.linalg.eigvals(np.linalg.solve(
-            np.array([[float(elastic[a, b]) for b in free] for a in free]),
-            -np.array([[float(geo[a][b]) for b in free] for a in free])))
-        critical = 1 / max(float(v.real) for v in roots if abs(v.imag) < 1e-9 and v.real > 0)
-        for ratio in (0.1, 0.4, 0.8):
-            loads = [(ld[0], *(float(dtype(v * critical * ratio)) for v in ld[1:]))
-                     for ld in base.loads]
-            model = Model(3, base.nodes, base.elems, base.supports, loads)
-            lines.extend(row(model, dtype, iterate=mode) for mode in (False, True))
-        if base is cases[0]:
-            loads = [(ld[0], *(float(dtype(v * 2 * critical)) for v in ld[1:]))
-                     for ld in base.loads]
-            unstable = Model(3, base.nodes, base.elems, base.supports, loads)
-    lines.extend(row(unstable, dtype, iterate=mode, error="Unstable") for mode in (False, True))
-    suffix = "_f32" if dtype == np.float32 else ""
-    (ROOT / f"p_delta{suffix}.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8")
-
-
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True, type=dt.date.fromisoformat)
     options = parser.parse_args()
-    with mp.workdps(60):
-        for precision in (np.float64, np.float32):
-            generate(precision, options.date)
+    for dtype in (np.float64, np.float32):
+        mp.mp.dps = 60
+        lines = [(f"# gen_p_delta.py v1; {options.date}; Python {platform.python_version()}; "
+                 f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {version('scipy')}"),
+                 ("# function args error o scale k x; args=PLAN frame layout then axial; "
+                  "o/x=disp then react; O=60 digits, iteration tol=1e-40; "
+                 "X=numpy.linalg.solve; scale=sum|K_ij*d_j|; "
+                  "k=power of 2 >=4*max|mirror-O|/(eps*scale), >=64; bound=k*eps*scale")]
+        cases = [Model(3, [(0, j) for j in range(count + 1)],
+                       [(j, j + 1, 1000, 1, 1, 0) for j in range(count)],
+                       [(0, 1, 1, 1, 0, 0, 0)], [(count, 0.01, -1, 0)]) for count in (4, 8)]
+        for bays in (1, 2):
+            nodes = [(4 * j, y) for y in (0, 4) for j in range(bays + 1)]
+            elems = [(j, j + bays + 1, 1000, 1, 1, 0) for j in range(bays + 1)]
+            elems += [(j + bays + 1, j + bays + 2, 1000, 1, 1, int(bays == 2 and j == 0))
+                      for j in range(bays)]
+            cases.append(Model(3, nodes, elems, [(j, 1, 1, 1, 0, 0, 0) for j in range(bays + 1)],
+                               [(j + bays + 1, 0.01, -1, 0) for j in range(bays + 1)]))
+        models = []
+        unstable = cases[0]
+        for base in cases:
+            elastic, _, _ = assemble(base, 60, atan=False)
+            fixed, _ = restraints(base)
+            free = [d for d, flag in enumerate(fixed) if not flag]
+            ends = elastic_solve(base, route="O")["end"]
+            geo = geometric(base, [(q[3] - q[0]) / 2 for q in ends], mp.mpf)
+            # K v = -lambda Kg v; solve with nonsingular K, including singular Kg.
+            roots = np.linalg.eigvals(np.linalg.solve(
+                np.array([[float(elastic[a, b]) for b in free] for a in free]),
+                -np.array([[float(geo[a][b]) for b in free] for a in free])))
+            critical = 1 / max(float(v.real) for v in roots if abs(v.imag) < 1e-9 and v.real > 0)
+            for ratio in (0.1, 0.4, 0.8):
+                loads = [(ld[0], *(float(dtype(v * critical * ratio)) for v in ld[1:]))
+                         for ld in base.loads]
+                model = Model(3, base.nodes, base.elems, base.supports, loads)
+                models.append((model, "-"))
+            if base is cases[0]:
+                loads = [(ld[0], *(float(dtype(v * 2 * critical)) for v in ld[1:]))
+                         for ld in base.loads]
+                unstable = Model(3, base.nodes, base.elems, base.supports, loads)
+        models.append((unstable, "Unstable"))
+        for model, error in models:
+            for iterate in (False, True):
+                ends = elastic_solve(model, route="O")["end"]
+                axial = [float(dtype((q[3] - q[0]) / 2)) for q in ends]
+                oracle, scale, independent, k = [0], [0], [0], 64
+                if error == "-":
+                    oracle, scale = solve(model, axial, mp.mpf, iterate=iterate)
+                    mirror_values, _ = solve(model, axial, dtype, iterate=iterate)
+                    independent, _ = solve(model, axial, np.float64, iterate=iterate)
+                    for o, y, s in zip(oracle, mirror_values, scale, strict=True):
+                        measured = abs(o - float(y)) / (float(np.finfo(dtype).eps) * s) if s else 0
+                        while k < 4 * measured:
+                            k *= 2
+                counts = [0, 0, len(model.nodes), len(model.elems), len(model.supports), len(model.loads), 0]
+                args = [*counts, *itertools.chain.from_iterable(model.nodes),
+                        *itertools.chain.from_iterable(model.elems),
+                        *itertools.chain.from_iterable(model.supports),
+                        *itertools.chain.from_iterable(model.loads), *axial]
+                function = "frame_solve_p_delta" if iterate else "frame_solve_with_axial"
+                vectors = [oracle, scale, [k], independent]
+                lines.append("\t".join([function, ",".join(map(str, args)), error,
+                          *(",".join(mp.nstr(v, 62) for v in vector) for vector in vectors)]))
+        suffix = "_f32" if dtype == np.float32 else ""
+        (ROOT / f"p_delta{suffix}.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8")

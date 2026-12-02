@@ -240,7 +240,11 @@ fn solve<T: Float>(
             global(&p)
         };
         if get(axial, i) != T::ZERO {
-            for (row, g) in kg.iter_mut().zip(geometric(frame, m, get(axial, i))?) {
+            for (row, g) in kg.iter_mut().zip(frame_global_geometric_stiffness(
+                get(axial, i),
+                frame.nodes.get(m.start).copied().unwrap_or([T::ZERO; 2]),
+                frame.nodes.get(m.end).copied().unwrap_or([T::ZERO; 2]),
+            )?) {
                 for (x, y) in row.iter_mut().zip(g) {
                     *x = *x + y;
                 }
@@ -308,7 +312,11 @@ fn reactions<T: Float>(
         let ds = dofs(m);
         let mut q = rotate(forces(&p, ds, disp)?, p.c, -p.s);
         if get(axial, i) != T::ZERO {
-            for (v, row) in q.iter_mut().zip(geometric(frame, m, get(axial, i))?) {
+            for (v, row) in q.iter_mut().zip(frame_global_geometric_stiffness(
+                get(axial, i),
+                frame.nodes.get(m.start).copied().unwrap_or([T::ZERO; 2]),
+                frame.nodes.get(m.end).copied().unwrap_or([T::ZERO; 2]),
+            )?) {
                 *v = *v
                     + row
                         .iter()
@@ -398,13 +406,6 @@ pub fn member_end_forces<T: Float>(
     Ok(())
 }
 
-fn geometric<T: Float>(f: &Frame<'_, T>, m: &Member<T>, axial: T) -> Result<[[T; 6]; 6], Error> {
-    frame_global_geometric_stiffness(
-        axial,
-        f.nodes.get(m.start).copied().unwrap_or([T::ZERO; 2]),
-        f.nodes.get(m.end).copied().unwrap_or([T::ZERO; 2]),
-    )
-}
 fn check_axial<T: Float>(frame: &Frame<'_, T>, axial: &[T]) -> Result<(), Error> {
     if axial.len() != frame.members.len() {
         return Err(invalid("axial", "must hold one finite value per member"));
@@ -412,15 +413,12 @@ fn check_axial<T: Float>(frame: &Frame<'_, T>, axial: &[T]) -> Result<(), Error>
     crate::error::check_finite("axial", axial)
 }
 /// Solves with the released elastic stiffness plus consistent geometric stiffness.
-/// Tension is positive; reactions include the geometric contribution.
 /// # Usage
-/// Supply one finite axial force per member and the same work and output lengths as
-/// [`frame_solve`]. Zero axial forces reproduce that solve bit for bit. Geometric
-/// stiffness is added in global coordinates, including for released members.
+/// Supply one finite tension-positive axial force per member; other slices as [`frame_solve`].
+/// Zero axial reproduces that solve bit for bit. Releases affect only elastic stiffness.
 /// # Errors
-/// Checks the model, `axial`, then `work`, `disp`, `react`. Invalid inputs give
-/// [`Error::InvalidInput`], a nonpositive pivot gives [`Error::Unstable`], and
-/// nonfinite results give [`Error::NoValue`].
+/// Checks model, `axial`, then output lengths: [`Error::InvalidInput`].
+/// Nonpositive pivots give [`Error::Unstable`]; nonfinite results give [`Error::NoValue`].
 /// # Examples
 /// ```
 /// use ricemath_frame::frame::frame_solve_with_axial;
@@ -447,14 +445,12 @@ pub fn frame_solve_with_axial<T: Float>(
 /// The tension-positive update is `(N2 - N1)/2`; convergence requires
 /// `max(abs(d_new-d_old)) <= tol * max(abs(d_new))`. Returns the solve count.
 /// # Usage
-/// `max_iter` is at least one, `tol` finite and positive. `axial` has one finite value
-/// per member on entry and is overwritten, starting at zero. Other slices have the
-/// lengths required by [`frame_solve`]. Displacements start at zero; a zero-load
-/// model converges in one solve. Outputs on an error may contain a partial iterate.
+/// Give `max_iter >= 1`, finite `tol > 0`, one finite axial value per member,
+/// and other slices as [`frame_solve`]. Axial forces and displacements start at zero.
+/// Zero load converges in one solve. Errors may leave partial outputs.
 /// # Errors
-/// Checks the model, `max_iter`, `tol`, `axial`, then work and output lengths.
-/// [`Error::InvalidInput`] names invalid arguments; [`Error::Unstable`] indicates
-/// a nonpositive stiffness pivot, [`Error::NoValue`] overflow or no convergence.
+/// Checks model, `max_iter`, `tol`, `axial`, then output lengths: [`Error::InvalidInput`].
+/// Nonpositive pivots give [`Error::Unstable`]; overflow or no convergence gives [`Error::NoValue`].
 /// # Examples
 /// ```
 /// use ricemath_frame::frame::frame_solve_p_delta;
