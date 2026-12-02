@@ -2,3 +2,4 @@
 - Fixed Matrix type alias -> Any at line 16; checking compile and gate.
 - Replaced Any with MpMatrix alias (ANN401 from ruff). Running gate.
 - Gate GREEN after fixes. Committing.
+- Final: committed f44cf41, gate green.
