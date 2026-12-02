@@ -224,3 +224,10 @@ libraries and compares their output with this block, copied from a run:
 
 <!-- expected output of capi/examples/example.c -->
 ```text
+disp 0 0 5.83333333333333e-05 0 0.000102404426949529 -8.45446758069887e-05
+react -10 2.5 -0 17.5 -0 0
+bar forces 11.6666666666667 -21.0323824402066 -3.00462606288666
+fef_uniform 0 -20 -13.3333333333333 0 -20 13.3333333333333
+fef_uniform_f32 0 -20 -13.3333 0 -20 13.3333
+unsupported 2 2 unstable index 3
+```
