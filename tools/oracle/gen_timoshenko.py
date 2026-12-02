@@ -136,6 +136,21 @@ def generate(date, dtype):
                         args_text = " ".join(global_inputs)
                         rows.append(f"timoshenko_global_stiffness\t{row * 6 + column} {args_text}\t-\t"
                                     f"{mp.nstr(value, 25)}\t{mp.nstr(scale, 25)}\t{bound}\t{xvalue:.17g}")
+    local_valid = ["200", "200", "2", "24", "3", "1"]
+    for index, bad, name in ((0, "0", "e"), (1, "nan", "g"), (2, "-1", "a"),
+                             (3, "0", "a_shear"), (4, "inf", "i"), (5, "0", "l")):
+        bad_args = local_valid.copy()
+        bad_args[index] = bad
+        rows.append(f"timoshenko_local_stiffness\t0 {' '.join(bad_args)}\t{name}\t0\t1\t16\t0")
+    global_valid = [*local_valid[:5], "0", "0", "1", "0"]
+    for index, bad, name in ((0, "0", "e"), (1, "nan", "g"), (2, "-1", "a"),
+                             (3, "0", "a_shear"), (4, "inf", "i"),
+                             (5, "nan", "start"), (7, "inf", "end")):
+        bad_args = global_valid.copy()
+        bad_args[index] = bad
+        rows.append(f"timoshenko_global_stiffness\t0 {' '.join(bad_args)}\t{name}\t0\t1\t16\t0")
+    rows.append(f"timoshenko_global_stiffness\t0 {' '.join([*local_valid[:5], '0', '0', '0', '0'])}"
+                "\tend\t0\t1\t16\t0")
     suffix = "_f32" if dtype == np.float32 else ""
     output = Path(__file__).resolve().parents[2] / "tests" / "data" / f"timoshenko{suffix}.tsv"
     output.parent.mkdir(exist_ok=True)
