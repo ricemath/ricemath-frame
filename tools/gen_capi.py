@@ -37,9 +37,20 @@ extern "C" {
 
 def split(text: str) -> list[str]:
     """Split comma-separated Rust tokens, preserving nested arrays and strings."""
-    return [part.strip() for part in re.split(
-        r',(?=(?:[^"\n]*"[^"\n]*")*[^"\n]*$)(?![^\[\]()]*[\])])', text,
-    ) if part.strip()]
+    parts, current = [], []
+    depth, quoted = 0, False
+    for char in text:
+        if char == '"':
+            quoted = not quoted
+        if not quoted:
+            depth += (char in "([<") - (char in ")]>")
+        if char == "," and depth == 0 and not quoted:
+            parts.append("".join(current).strip())
+            current = []
+        else:
+            current.append(char)
+    return [p for p in [*parts, "".join(current).strip()] if p]
+
 
 
 def cname(name: str, suffix: str) -> str:
@@ -49,13 +60,13 @@ def cname(name: str, suffix: str) -> str:
 
 def declaration(name: str, shape: str, precision: str, *, field: bool = False) -> str:
     """Map a supported Rust type to a C field or argument; reject unknown shapes."""
+    name = name.strip()
     shape = shape.strip().replace("$t", precision).replace("T", precision)
     scalar = {"f64": "double", "f32": "float", "usize": "size_t", "i32": "int32_t",
               "u32": "uint32_t", "u64": "uint64_t", "c_char": "char"}
+    scalar["RmFrameErrorDetail"] = "rm_frame_error_detail"
     if shape in scalar:
         return f"{scalar[shape]} {name}"
-    if shape == "RmFrameErrorDetail":
-        return f"rm_frame_error_detail {name}"
     model = re.fullmatch(r"(RmFrame\w+)<(f32|f64)>", shape)
     if model:
         return f"{cname(model[1], '_f32' if model[2] == 'f32' else '')} {name}"
@@ -64,7 +75,7 @@ def declaration(name: str, shape: str, precision: str, *, field: bool = False) -
         base = pointer[2]
         const = "const " if pointer[1] == "const" else ""
         array = re.fullmatch(r"\[(\w+); (\d+)\]", base)
-        if array and (field or name == "out" and pointer[1] == "mut"):
+        if array and (field or (name == "out" and pointer[1] == "mut")):
             return f"{const}{scalar[array[1]]} (*{name})[{array[2]}]"
         mapped = declaration(name, base, precision, field=field)
         return const + mapped.replace(" " + name, " *" + name, 1)
@@ -107,7 +118,7 @@ def generate(source: str) -> str:
         r"/// ([^\n]+)\npub const (RM_FRAME_\w+): (?:i32|u32) = (\d+);", source,
     ):
         output.extend((f"/* {doc} */", f"#define {name} {value}"))
-    detail = re.search(r"pub struct RmFrameErrorDetail \{(.*?)\n\}", source, re.S)
+    detail = re.search(r"pub struct RmFrameErrorDetail \{(.*?)\n\}", source, re.DOTALL)
     assert detail is not None
     fields = re.findall(r"pub (\w+): ([^,]+),", detail[1])
     output.append("typedef struct { " + " ".join(
@@ -121,8 +132,16 @@ def generate(source: str) -> str:
                     declaration(*f.split(" => ")[0].split(":", 1), precision, field=True)
                     + ";" for f in fields
                 ) + " } " + cname(name, suffix) + ";")
-    templates = dict(re.findall(r"macro_rules! (\w+) \{(.*?)\n\}", source, re.S))
-    for number, line in enumerate(source.splitlines(), 1):
+    output.extend(functions(source))
+    output.extend(("#ifdef __cplusplus", "}", "#endif", "#endif", ""))
+    return "\n".join(output)
+
+
+def functions(source: str) -> list[str]:
+    """Render declarations from the source's supported macro invocations."""
+    output = []
+    templates = dict(re.findall(r"macro_rules! (\w+) \{(.*?)\n\}", source, re.DOTALL))
+    for number, line in enumerate(source.split("#[cfg(test)]", maxsplit=1)[0].splitlines(), 1):
         try:
             invocation = re.fullmatch(r'(\w+)!\((".*)\);', line)
             if invocation and invocation[1] != "c_model_struct":
@@ -132,10 +151,10 @@ def generate(source: str) -> str:
                 for export in re.findall(r"export!\((.*?)\);", body):
                     parts = split(expand(export, names, values))
                     output.extend((f"/* {values[0][1:-1]} */", signature(
-                        parts[1], parts[4][1:-1] + ", out: *mut " + parts[5]
+                        parts[1], parts[4][1:-1] + ", out: " + parts[5]
                         + ", detail: *mut RmFrameErrorDetail", "i32", parts[3],
                     )))
-            if line.strip().startswith("precision! { f") and number < source[:source.index("#[cfg(test)]")].count("\n"):
+            if line.strip().startswith("precision! { f"):
                 precision, *names = split(line.strip()[len("precision! {"):-1])
                 body = templates["precision"]
                 keys = re.findall(r"\$(\w+):\w+", body.split("=>", 1)[0])
@@ -153,7 +172,7 @@ def generate(source: str) -> str:
             ldlt = re.fullmatch(r"ldlt_export!\((\w+), (\w+)\);", line)
             if ldlt:
                 body = templates["ldlt_export"]
-                args = re.search(r"fn \$name\((.*?)\) -> i32", body, re.S)
+                args = re.search(r"fn \$name\((.*?)\) -> i32", body, re.DOTALL)
                 assert args is not None
                 output.extend(("/* Linear algebra: mutable factors and right-hand side. */",
                                signature(ldlt[1], args[1], "i32", ldlt[2])))
@@ -166,8 +185,7 @@ def generate(source: str) -> str:
         except (ValueError, KeyError) as error:
             message = f"capi/src/lib.rs:{number}: {error}"
             raise ValueError(message) from error
-    output.extend(("#ifdef __cplusplus", "}", "#endif", "#endif", ""))
-    return "\n".join(output)
+    return output
 
 
 def main() -> int:
