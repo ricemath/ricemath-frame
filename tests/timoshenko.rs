@@ -1,4 +1,5 @@
 //! Timoshenko stiffness behavior tests.
+mod common;
 use ricemath_frame::release::{timoshenko_global_stiffness, timoshenko_local_stiffness};
 use ricemath_frame::{Error, Float};
 fn check<T: Float>() {
