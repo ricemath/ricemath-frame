@@ -19,7 +19,12 @@ fn replay<T: Float>(file: &str, function: &str, global: bool) {
             .split_whitespace()
             .map(|value| T::from_f64(value.parse().unwrap()))
             .collect();
-        let entry = values[0];
+        let entry: usize = fields[1]
+            .split_whitespace()
+            .next()
+            .unwrap()
+            .parse()
+            .unwrap();
         let result = if global {
             timoshenko_global_stiffness(
                 values[1],
@@ -44,8 +49,8 @@ fn replay<T: Float>(file: &str, function: &str, global: bool) {
             continue;
         }
         let result = result.unwrap();
-        let row = entry.to_f64() as usize / 6;
-        let column = entry.to_f64() as usize % 6;
+        let row = entry / 6;
+        let column = entry % 6;
         let got = result[row][column].to_f64();
         let oracle: f64 = fields[3].parse().unwrap();
         let scale: f64 = fields[4].parse().unwrap();
