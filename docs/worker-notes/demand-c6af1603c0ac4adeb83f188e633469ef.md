@@ -1,0 +1,2 @@
+- Plan: fix pyright reportInvalidTypeForm at gen_timoshenko.py:16 and the unclosed brace at line 36; keep gate green.
+- Fixed Matrix type alias -> Any at line 16; checking compile and gate.
