@@ -114,6 +114,7 @@ fn replay<T: Float>(text: &str) {
     d.bars[0].e = T::from_f64(8.0);
     d.bars[0].area = T::TWO;
     let (mut w, mut u, mut r, mut f) = ([T::ZERO; 20], [T::ZERO; 4], [T::ZERO; 4], [T::ZERO]);
+    let shift = T::from_f64(0.0625);
     for fixed in [true, false] {
         d.supports[1].fix[0] = fixed;
         let t = d.truss();

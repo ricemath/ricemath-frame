@@ -343,12 +343,10 @@ pub fn truss_solve_imposed<T: Float>(
         return Err(invalid("prescribed", "must hold one value per dof"));
     }
     check_finite("prescribed", prescribed)?;
-    if prescribed
-        .iter()
-        .enumerate()
-        .any(|(d, &v)| v != T::ZERO && !fixed(truss, d))
-    {
-        return Err(invalid("prescribed", "requires fixed components"));
+    for (d, &v) in prescribed.iter().enumerate() {
+        if v != T::ZERO && !fixed(truss, d) {
+            return Err(invalid("prescribed", "requires fixed components"));
+        }
     }
     check_slices(truss.dofs(), work, disp, react)?;
     solve(truss, strain, prescribed, work, disp, react)
@@ -356,8 +354,7 @@ pub fn truss_solve_imposed<T: Float>(
 
 /// Returns tension-positive bar forces `EA (elongation / L - strain)`.
 /// # Usage
-/// Same model and displacement rules as [`bar_forces`]; one finite initial `strain`
-/// per bar, positive for elongation. Zero strain reproduces [`bar_forces`] bit for bit.
+/// As [`bar_forces`]; finite initial `strain` per bar, elongation positive; zero preserves bits.
 /// # Errors
 /// As [`bar_forces`]; checks model, strain, disp, out in order.
 /// # Examples
