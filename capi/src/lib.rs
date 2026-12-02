@@ -1057,6 +1057,9 @@ mod tests {
                     assert_eq!(disp.map(<$t>::to_bits), cd.map(<$t>::to_bits));
                     assert_eq!(react.map(<$t>::to_bits), cr.map(<$t>::to_bits));
                     assert_eq!(out.map(<$t>::to_bits), co.map(<$t>::to_bits));
+                    out = [17.0; 3];
+                    fails! { $bf(&raw const model, disp.as_ptr(), 5, out.as_mut_ptr(), 3, ptr::null_mut()) => out; 513 }
+                    fails! { $bf(&raw const model, disp.as_ptr(), 6, out.as_mut_ptr(), 2, ptr::null_mut()) => out; 1025 }
                     truss_errors(model, &mut bars, &mut supports, core);
                 }
                 fn truss_errors(model: RmFrameTruss<$t>, bars: &mut [RmFrameBar<$t>; 3], supports: &mut [RmFrameSupport<$t>; 2], core: Truss<'_, $t>) {
@@ -1085,6 +1088,7 @@ mod tests {
                         let code = unsafe { $ts(mp, work.as_mut_ptr(), wl, disp.as_mut_ptr(), dl, rp, 6, &raw mut detail) };
                         assert_eq!(code, [257, 257, 2, 513, 1025, 260, 260, 1540, 0][case]);
                         if case < 8 { assert_eq!(disp, [17.0; 6]); assert_eq!(react, [17.0; 6]); }
+                        if !matches!(case, 2 | 8) { assert_eq!(work, [17.0; 42]); }
                         if matches!(case, 0 | 1 | 5) { assert_text(detail.field, if case == 1 { "supports" } else { "bars" }); }
                         if case == 2 {
                             let Error::Unstable { dof } = ricemath_frame::truss_solve(&Truss { supports: &[], ..core }, &mut work, &mut disp, &mut react).unwrap_err() else { panic!("expected mechanism") };
@@ -1120,10 +1124,24 @@ mod tests {
                     assert_eq!(disp.map(<$t>::to_bits), cd.map(<$t>::to_bits));
                     assert_eq!(react.map(<$t>::to_bits), cr.map(<$t>::to_bits));
                     assert_eq!( out.map(|r| r.map(<$t>::to_bits)), co.map(|r| r.map(<$t>::to_bits)) );
+                    out = [[17.0; 6]; 3];
+                    fails! { $mf(&raw const model, disp.as_ptr(), 11, out.as_mut_ptr(), 3, ptr::null_mut()) => out; 513 }
+                    fails! { $mf(&raw const model, disp.as_ptr(), 12, out.as_mut_ptr(), 2, ptr::null_mut()) => out; 1025 }
+                    for case in 0..4 {
+                        (work, disp, react) = ([17.0; 156], [17.0; 12], [17.0; 12]);
+                        let mp = if case == 2 { ptr::null() } else { &raw const model };
+                        let rp = if case == 3 { ptr::null_mut() } else { react.as_mut_ptr() };
+                        // SAFETY: arrays remain live and separate; nulls are rejected.
+                        let code = unsafe { $fs(mp, work.as_mut_ptr(), if case == 0 { 155 } else { 156 }, disp.as_mut_ptr(), if case == 1 { 11 } else { 12 }, rp, 12, ptr::null_mut()) };
+                        assert_eq!(code, [513, 1025, 260, 1540][case]);
+                        assert_eq!((work, disp, react), ([17.0; 156], [17.0; 12], [17.0; 12]));
+                    }
                     members[1].release = 9;
                     model.members = members.as_ptr();
                     fails! { $fc(&raw const model, &raw mut detail) => out; 257 }
                     assert_text(detail.field, "members");
+                    fails! { $fs(&raw const model, work.as_mut_ptr(), 156, disp.as_mut_ptr(), 12, react.as_mut_ptr(), 12, &raw mut detail) => disp; 257 }
+                    assert_eq!(react, [17.0; 12]);
                 }
             }
         };
