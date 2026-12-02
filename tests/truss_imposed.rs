@@ -225,3 +225,59 @@ fn errors<T: Float>(fault: &str) {
         );
     }
 }
+
+#[test]
+fn invalid_inputs_follow_signature_order() {
+    let t = Truss {
+        nodes: &[[0.0_f64, 0.0]],
+        bars: &[],
+        supports: &[],
+        loads: &[],
+    };
+    let (mut w, mut u, mut r) = ([0.0; 6], [0.0; 2], [0.0; 2]);
+    let error = |result: Result<(), Error>, expected| {
+        assert!(matches!(result, Err(Error::InvalidInput { name, .. }) if name == expected));
+    };
+    error(
+        truss_solve_imposed(&t, &[f64::NAN], &[], &mut [], &mut [], &mut []),
+        "strain",
+    );
+    error(
+        truss_solve_imposed(&t, &[], &[], &mut [], &mut [], &mut []),
+        "prescribed",
+    );
+    error(
+        truss_solve_imposed(&t, &[], &[0.0; 2], &mut [], &mut [], &mut []),
+        "work",
+    );
+    error(
+        truss_solve_imposed(&t, &[], &[0.0; 2], &mut w, &mut [], &mut []),
+        "disp",
+    );
+    error(
+        truss_solve_imposed(&t, &[], &[0.0; 2], &mut w, &mut u, &mut []),
+        "react",
+    );
+    error(bar_forces_imposed(&t, &[], &[], &mut []), "disp");
+    error(bar_forces_imposed(&t, &[], &u, &mut [0.0]), "out");
+    let bars = [Bar {
+        start: 0,
+        end: 1,
+        e: 8.0,
+        area: 2.0,
+    }];
+    let t = Truss {
+        nodes: &[[0.0, 0.0], [4.0, 0.0]],
+        bars: &bars,
+        ..t
+    };
+    error(bar_forces_imposed(&t, &[f64::NAN], &[], &mut []), "strain");
+    error(
+        truss_solve_imposed(&t, &[f64::INFINITY], &[], &mut w, &mut u, &mut r),
+        "strain",
+    );
+    assert!(matches!(
+        bar_forces_imposed(&t, &[f64::MAX], &[0.0; 4], &mut [0.0]),
+        Err(Error::NoValue { .. })
+    ));
+}
