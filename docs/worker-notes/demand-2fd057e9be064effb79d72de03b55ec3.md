@@ -12,3 +12,4 @@ The focused suite, formatting check, and clippy all pass; I am rerunning the ful
 - 2026-12-02T05:07:02Z launcher: no commit for 60 s; 442 s elapsed. Files changed so far: docs/worker-notes/demand-2fd057e9be064effb79d72de03b55ec3.md, spec/timoshenko.yaml, src/release.rs, tests/data/timoshenko.tsv, tests/data/timoshenko_f32.tsv, tests/timoshenko.rs, tools/oracle/gen_timoshenko.py.
 The first full gate stopped at Ruff baseline mismatch because the generator needed type annotations and smaller functions; I refactored it without adding lint exceptions.
 Ruff, py_compile, regenerated f32/f64 data, and the focused tests now pass; I am rerunning the gate.
+- 2026-12-02T05:08:38Z launcher: no commit for 60 s; 538 s elapsed. Files changed so far: docs/worker-notes/demand-2fd057e9be064effb79d72de03b55ec3.md, spec/timoshenko.yaml, src/release.rs, tests/data/timoshenko.tsv, tests/data/timoshenko_f32.tsv, tests/timoshenko.rs, tools/oracle/gen_timoshenko.py.
