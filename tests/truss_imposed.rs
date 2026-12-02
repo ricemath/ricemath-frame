@@ -10,28 +10,7 @@ fn numbers<T: Float>(s: &str) -> Vec<T> {
 }
 fn parse<T: Float>(s: &str) -> (common::Data<T>, Vec<T>, Vec<T>) {
     let g: Vec<Vec<T>> = s.split(';').map(numbers).collect();
-    let n = g[0].len() / 2;
-    let mut a = [0, 0, n, g[1].len() / 4, n, n]
-        .map(|i| T::from_f64(i.to_string().parse().unwrap()))
-        .to_vec();
-    a.extend(g[0].iter().chain(&g[1]));
-    for i in 0..n {
-        a.extend([
-            T::from_f64(i.to_string().parse().unwrap()),
-            g[2][2 * i],
-            g[2][2 * i + 1],
-            g[3][2 * i],
-            g[3][2 * i + 1],
-        ]);
-    }
-    for i in 0..n {
-        a.extend([
-            T::from_f64(i.to_string().parse().unwrap()),
-            g[4][2 * i],
-            g[4][2 * i + 1],
-        ]);
-    }
-    (common::truss(&a), g[5].clone(), g[6].clone())
+    (common::truss(&g[0]), g[1].clone(), g[2].clone())
 }
 #[test]
 fn generated_bounds_errors_and_zero_equivalence() {
@@ -59,7 +38,10 @@ fn replay<T: Float>(text: &str) {
             "strain" => strain.clear(),
             "prescribed" => prescribed[0] = T::from_f64(f64::INFINITY),
             "nonfixed" => data.supports[0].fix[0] = false,
-            "Unstable" => data.supports.clear(),
+            "Unstable" => {
+                data.supports.clear();
+                prescribed.fill(z);
+            }
             "-" => {}
             _ => panic!("unknown error row"),
         }
@@ -115,7 +97,7 @@ fn replay<T: Float>(text: &str) {
     }
     assert_eq!(counts, [8, 4]);
     // Reuse the shared replay to cover legacy errors and keep all shared decoders exercised.
-    common::replay::<T, _>("truss_solve", |a| {
+    let legacy = common::replay::<T, _>("truss_solve", |a| {
         let d = common::truss(a);
         let t = d.truss();
         let n = t.dofs();
@@ -126,6 +108,7 @@ fn replay<T: Float>(text: &str) {
         );
         truss_solve(&t, &mut w, &mut u, &mut r).map(|()| common::pick(&d, &u, &r))
     });
+    assert!(legacy.counts().0 > 0);
     let (mut d, _, _) = parse::<T>(first.split('\t').nth(2).unwrap());
     d.loads.clear();
     d.bars[0].e = T::from_f64(8.0);

@@ -104,15 +104,12 @@ fn axial<T: Float>(t: &Truss<'_, T>, b: &Bar<T>, u: &[T], strain: T) -> Result<[
     let force = p
         * (c * (get(u, 2 * b.end) - get(u, 2 * b.start))
             + s * (get(u, 2 * b.end + 1) - get(u, 2 * b.start + 1)));
-    values([
-        c,
-        s,
-        if strain == T::ZERO {
-            force
-        } else {
-            force - b.e * b.area * strain
-        },
-    ])
+    let force = if strain == T::ZERO {
+        force
+    } else {
+        force - b.e * b.area * strain
+    };
+    values([c, s, force])
 }
 
 /// Solves the free stiffness equations `K u = P`, then recovers support reactions.
@@ -353,10 +350,7 @@ pub fn truss_solve_imposed<T: Float>(
         .enumerate()
         .any(|(d, &v)| v != T::ZERO && !fixed(truss, d))
     {
-        return Err(invalid(
-            "prescribed",
-            "nonzero values require fixed components",
-        ));
+        return Err(invalid("prescribed", "requires fixed components"));
     }
     check_slices(truss.dofs(), work, disp, react)?;
     solve(truss, strain, prescribed, work, disp, react)
