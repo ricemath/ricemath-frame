@@ -352,6 +352,98 @@ s2p2v2!("Local components of a global load.", rm_frame_local_load, rm_frame_loca
 #[rustfmt::skip]
 s1p2v2!("Local components of a projected load.", rm_frame_projected_load, rm_frame_projected_load_f32, ricemath_frame::projection::projected_load, qy, start, end);
 
+macro_rules! scalars_v6 {
+    ($doc:literal, $f64:ident, $f32:ident, $core:path, $($arg:ident),+) => {
+        export!($doc, $f64, $core, f64, ($($arg: f64),+), [f64; 6], [], [], [$($arg),+]);
+        export!($doc, $f32, $core, f32, ($($arg: f32),+), [f32; 6], [], [], [$($arg),+]);
+    };
+}
+macro_rules! vector_scalars {
+    ($doc:literal, $f64:ident, $f32:ident, $core:path, $len:literal, $vector:ident, $($arg:ident),+) => {
+        export!($doc, $f64, $core, f64, ($vector: *const [f64; 6], $($arg: f64),+), [f64; $len], [$vector], [], [$vector, $($arg),+]);
+        export!($doc, $f32, $core, f32, ($vector: *const [f32; 6], $($arg: f32),+), [f32; $len], [$vector], [], [$vector, $($arg),+]);
+    };
+}
+#[rustfmt::skip]
+scalars_v6!("Uniform transverse fixed-end forces [N1, V1, M1, N2, V2, M2], in consistent caller units.", rm_frame_fef_uniform, rm_frame_fef_uniform_f32, ricemath_frame::fixed_end::fef_uniform, w, l);
+#[rustfmt::skip]
+scalars_v6!("Partial uniform fixed-end forces on [a, b], in consistent caller units.", rm_frame_fef_partial_uniform, rm_frame_fef_partial_uniform_f32, ricemath_frame::fixed_end::fef_partial_uniform, w, a, b, l);
+#[rustfmt::skip]
+scalars_v6!("Transverse point-load fixed-end forces, in consistent caller units.", rm_frame_fef_point, rm_frame_fef_point_f32, ricemath_frame::fixed_end::fef_point, p, a, l);
+#[rustfmt::skip]
+scalars_v6!("Couple fixed-end forces, in consistent caller units.", rm_frame_fef_couple, rm_frame_fef_couple_f32, ricemath_frame::fixed_end::fef_couple, m, a, l);
+#[rustfmt::skip]
+scalars_v6!("Linear transverse-load fixed-end forces on [a, b], in consistent caller units.", rm_frame_fef_linear, rm_frame_fef_linear_f32, ricemath_frame::varying::fef_linear, w1, w2, a, b, l);
+#[rustfmt::skip]
+scalars_v6!("Uniform axial-load fixed-end forces, in consistent caller units.", rm_frame_fef_axial_uniform, rm_frame_fef_axial_uniform_f32, ricemath_frame::varying::fef_axial_uniform, n, l);
+#[rustfmt::skip]
+scalars_v6!("Axial point-load fixed-end forces, in consistent caller units.", rm_frame_fef_axial_point, rm_frame_fef_axial_point_f32, ricemath_frame::varying::fef_axial_point, p, a, l);
+#[rustfmt::skip]
+scalars_v6!("Thermal fixed-end forces, in consistent caller force, length and temperature units.", rm_frame_fef_thermal, rm_frame_fef_thermal_f32, ricemath_frame::thermal::fef_thermal, e, a, i, alpha, dt, dt_grad, depth);
+#[rustfmt::skip]
+vector_scalars!("Local section forces [N, V, M] at x, in consistent caller units.", rm_frame_section_forces, rm_frame_section_forces_f32, ricemath_frame::diagram::section_forces, 3, q, w, n, l, x);
+#[rustfmt::skip]
+vector_scalars!("Local section displacements [u, v] at x, in consistent caller units.", rm_frame_section_deflection, rm_frame_section_deflection_f32, ricemath_frame::diagram::section_deflection, 2, d, e, i, w, l, x);
+
+macro_rules! ldlt_export {
+    ($name:ident, $t:ty) => {
+        /// Solves A x = b in consistent caller units; a holds factors and b holds x.
+        /// The row-major `a` slice has `a_len` entries and `b` has `n` entries.
+        /// Both slices may be modified on a core error, as in the Rust solver.
+        /// # Safety
+        /// Non-null a and b must be aligned, writable for their declared lengths,
+        /// and disjoint, with no concurrent access. Each length in bytes must fit
+        /// in isize, and each slice must lie in one allocation, even when empty.
+        /// detail is null or a separate aligned writable struct.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(
+            a: *mut $t,
+            a_len: usize,
+            b: *mut $t,
+            n: usize,
+            detail: *mut RmFrameErrorDetail,
+        ) -> i32 {
+            let inputs = &["a", "a_len", "b", "n"];
+            let result = (|| {
+                for (name, null) in [("a", a.is_null()), ("b", b.is_null())] {
+                    if null {
+                        return Err(Fault {
+                            code: argument_code(RM_FRAME_NULL_POINTER, name, inputs),
+                            field: name,
+                            reason: "the pointer is null",
+                            index: None,
+                        });
+                    }
+                }
+                // SAFETY: the caller guarantees separate writable slices of these lengths.
+                let (a, b) = unsafe {
+                    (
+                        core::slice::from_raw_parts_mut(a, a_len),
+                        core::slice::from_raw_parts_mut(b, n),
+                    )
+                };
+                invoke(inputs, || ricemath_frame::linalg::ldlt_solve(a, b))
+            })();
+            // SAFETY: the caller guarantees that detail is null or a separate writable struct.
+            unsafe { finish(result, detail) }
+        }
+    };
+}
+ldlt_export!(rm_frame_ldlt_solve, f64);
+ldlt_export!(rm_frame_ldlt_solve_f32, f32);
+
+fn checked_work_len(n: usize) -> Result<usize, Error> {
+    n.checked_add(1)
+        .and_then(|next| n.checked_mul(next))
+        .ok_or(Error::InvalidInput {
+            name: "n",
+            reason: "n * (n + 1) must fit in usize",
+        })?;
+    Ok(ricemath_frame::model::work_len(n))
+}
+#[rustfmt::skip]
+export!("Work slice length for n degrees of freedom (a count, independent of units).", rm_frame_work_len, checked_work_len, usize, (n: usize), usize, [], [], [n]);
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -614,6 +706,106 @@ mod tests {
     }
     precision! { f64_boundary, f64, rm_frame_frame_local_stiffness, rm_frame_frame_global_stiffness, rm_frame_truss_global_stiffness, rm_frame_released_local_stiffness, rm_frame_released_fixed_end, rm_frame_local_load, rm_frame_projected_load }
     precision! { f32_boundary, f32, rm_frame_frame_local_stiffness_f32, rm_frame_frame_global_stiffness_f32, rm_frame_truss_global_stiffness_f32, rm_frame_released_local_stiffness_f32, rm_frame_released_fixed_end_f32, rm_frame_local_load_f32, rm_frame_projected_load_f32 }
+
+    macro_rules! load_precision {
+        ($test:ident, $t:ty, $uniform:ident, $partial:ident, $point:ident, $couple:ident, $linear:ident, $axial:ident, $axial_point:ident, $thermal:ident, $forces:ident, $deflection:ident, $solve:ident) => {
+            mod $test {
+                use super::*;
+                #[test]
+                fn core_bits() {
+                    let (w, p, m, n, a, b, l, x): ($t, $t, $t, $t, $t, $t, $t, $t) = (10.0, 20.0, 8.0, 3.0, 1.0, 3.0, 4.0, 1.5);
+                    let (e, i, alpha, dt, dt_grad, depth): ($t, $t, $t, $t, $t, $t) = (2e8, 1e-5, 1.2e-5, 30.0, 10.0, 0.3);
+                    let mut out = [17.0; 6];
+                    check! { $uniform(w, l, &raw mut out, ptr::null_mut()) => out == ricemath_frame::fef_uniform(w, l); <$t>::to_bits }
+                    check! { $partial(w, a, b, l, &raw mut out, ptr::null_mut()) => out == ricemath_frame::fef_partial_uniform(w, a, b, l); <$t>::to_bits }
+                    check! { $point(p, a, l, &raw mut out, ptr::null_mut()) => out == ricemath_frame::fef_point(p, a, l); <$t>::to_bits }
+                    check! { $couple(m, a, l, &raw mut out, ptr::null_mut()) => out == ricemath_frame::fef_couple(m, a, l); <$t>::to_bits }
+                    check! { $linear(5.0, 15.0, a, b, l, &raw mut out, ptr::null_mut()) => out == ricemath_frame::fef_linear(5.0, 15.0, a, b, l); <$t>::to_bits }
+                    check! { $axial(n, l, &raw mut out, ptr::null_mut()) => out == ricemath_frame::fef_axial_uniform(n, l); <$t>::to_bits }
+                    check! { $axial_point(p, a, l, &raw mut out, ptr::null_mut()) => out == ricemath_frame::fef_axial_point(p, a, l); <$t>::to_bits }
+                    check! { $thermal(e, 0.004, i, alpha, dt, dt_grad, depth, &raw mut out, ptr::null_mut()) => out == ricemath_frame::fef_thermal(e, 0.004, i, alpha, dt, dt_grad, depth); <$t>::to_bits }
+                    let q: [$t; 6] = [0.0, 20.0, 10.0, 0.0, 20.0, -10.0];
+                    let d: [$t; 6] = [0.0, 0.0, 0.001, 0.0, 0.0, -0.001];
+                    let mut forces = [17.0; 3];
+                    check! { $forces(&raw const q, w, n, l, x, &raw mut forces, ptr::null_mut()) => forces == ricemath_frame::section_forces(q, w, n, l, x); <$t>::to_bits }
+                    let mut disp = [17.0; 2];
+                    check! { $deflection(&raw const d, e, i, w, l, x, &raw mut disp, ptr::null_mut()) => disp == ricemath_frame::section_deflection(d, e, i, w, l, x); <$t>::to_bits }
+                    let mut detail = dirty_detail();
+                    let mut matrix: [$t; 4] = [4.0, 2.0, 2.0, 3.0];
+                    let mut rhs: [$t; 2] = [6.0, 5.0];
+                    let (mut expected_a, mut expected_b) = (matrix, rhs);
+                    ricemath_frame::linalg::ldlt_solve(&mut expected_a, &mut expected_b).unwrap();
+                    // SAFETY: arrays and detail are separate live aligned writable objects.
+                    assert_eq!(unsafe { $solve(matrix.as_mut_ptr(), 4, rhs.as_mut_ptr(), 2, &raw mut detail) }, 0);
+                    assert_eq!(matrix.map(<$t>::to_bits), expected_a.map(<$t>::to_bits));
+                    assert_eq!(rhs.map(<$t>::to_bits), expected_b.map(<$t>::to_bits));
+                    assert_detail(detail, 0, "", "");
+                }
+                #[test]
+                fn errors_and_details() {
+                    let mut out: [$t; 6] = [17.0; 6];
+                    fails! { $uniform(10.0, 0.0, &raw mut out, ptr::null_mut()) => out; 513 }
+                    let w: $t = 10.0;
+                    let error = ricemath_frame::fef_partial_uniform(w, 1.0, 5.0, 4.0).unwrap_err();
+                    fails! { $partial(10.0, 1.0, 5.0, 4.0, &raw mut out, ptr::null_mut()) => out; error_code(&error, &["w", "a", "b", "l"]) }
+                    let mut q: [$t; 6] = [0.0, 20.0, 10.0, 0.0, 20.0, -10.0];
+                    let mut forces: [$t; 3] = [17.0; 3];
+                    fails! { $forces(&raw const q, 10.0, 3.0, 4.0, 5.0, &raw mut forces, ptr::null_mut()) => forces; 1281 }
+                    q[1] = <$t>::NAN;
+                    fails! { $forces(&raw const q, 10.0, 3.0, 4.0, 1.5, &raw mut forces, ptr::null_mut()) => forces; 257 }
+                    fails! { $forces(ptr::null(), 10.0, 3.0, 4.0, 1.5, &raw mut forces, ptr::null_mut()) => forces; 260 }
+                    let mut disp: [$t; 2] = [17.0; 2];
+                    fails! { $deflection(ptr::null(), 2e8, 1e-5, 10.0, 4.0, 1.5, &raw mut disp, ptr::null_mut()) => disp; 260 }
+                    let mut detail = dirty_detail();
+                    for pointer in [&raw mut detail, ptr::null_mut()] {
+                        fails! { $thermal(2e8, 0.004, 1e-5, 1.2e-5, 30.0, 10.0, 0.3, ptr::null_mut(), pointer) => out; 2052 }
+                        assert_detail(detail, 2052, "out", "the pointer is null");
+                    }
+                    for pointer in [&raw mut detail, ptr::null_mut()] {
+                        let mut matrix: [$t; 4] = [1.0, 2.0, 2.0, 1.0];
+                        let mut rhs: [$t; 2] = [6.0, 5.0];
+                        // SAFETY: arrays and detail are separate live aligned writable objects.
+                        assert_eq!(unsafe { $solve(matrix.as_mut_ptr(), 4, rhs.as_mut_ptr(), 2, pointer) }, 2);
+                        assert_eq!(detail.set, RM_FRAME_DETAIL_INDEX);
+                        assert_eq!(detail.index, 1);
+                        assert_text(detail.field, "");
+                    }
+                    let mut matrix: [$t; 4] = [4.0, 2.0, 2.0, 3.0];
+                    let mut rhs: [$t; 2] = [6.0, 5.0];
+                    fails! { $solve(matrix.as_mut_ptr(), 3, rhs.as_mut_ptr(), 2, ptr::null_mut()) => rhs; 257 }
+                    assert_eq!(matrix, [4.0, 2.0, 2.0, 3.0]);
+                    fails! { $solve(ptr::null_mut(), 4, rhs.as_mut_ptr(), 2, ptr::null_mut()) => rhs; 260 }
+                    fails! { $solve(matrix.as_mut_ptr(), 4, ptr::null_mut(), 2, ptr::null_mut()) => matrix; 772 }
+                }
+            }
+        };
+    }
+    load_precision! { f64_loads, f64, rm_frame_fef_uniform, rm_frame_fef_partial_uniform, rm_frame_fef_point, rm_frame_fef_couple, rm_frame_fef_linear, rm_frame_fef_axial_uniform, rm_frame_fef_axial_point, rm_frame_fef_thermal, rm_frame_section_forces, rm_frame_section_deflection, rm_frame_ldlt_solve }
+    load_precision! { f32_loads, f32, rm_frame_fef_uniform_f32, rm_frame_fef_partial_uniform_f32, rm_frame_fef_point_f32, rm_frame_fef_couple_f32, rm_frame_fef_linear_f32, rm_frame_fef_axial_uniform_f32, rm_frame_fef_axial_point_f32, rm_frame_fef_thermal_f32, rm_frame_section_forces_f32, rm_frame_section_deflection_f32, rm_frame_ldlt_solve_f32 }
+
+    #[test]
+    fn work_length_and_details() {
+        let mut out = 17;
+        let mut detail = dirty_detail();
+        // SAFETY: out and detail are separate live aligned writable objects.
+        let status = unsafe { rm_frame_work_len(6, &raw mut out, &raw mut detail) };
+        assert_eq!(status, 0);
+        assert_eq!(out, 42);
+        assert_detail(detail, 0, "", "");
+        for n in [usize::MAX, usize::MAX / 2] {
+            for pointer in [&raw mut detail, ptr::null_mut()] {
+                fails! { rm_frame_work_len(n, &raw mut out, pointer) => out; 257 }
+                assert_eq!(detail.code, 257);
+                assert_eq!(detail.set, 0);
+                assert_text(detail.field, "n");
+            }
+        }
+        fails! { rm_frame_work_len(6, ptr::null_mut(), ptr::null_mut()) => out; 516 }
+        // SAFETY: out is a live aligned writable object; detail is optional.
+        let status = unsafe { rm_frame_work_len(0, &raw mut out, ptr::null_mut()) };
+        assert_eq!(status, 0);
+        assert_eq!(out, 0);
+    }
 
     #[cfg(feature = "std")]
     #[test]
