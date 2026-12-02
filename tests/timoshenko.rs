@@ -1,5 +1,4 @@
 //! Timoshenko stiffness behavior tests.
-mod common;
 use ricemath_frame::release::{timoshenko_global_stiffness, timoshenko_local_stiffness};
 use ricemath_frame::{Error, Float};
 use std::fs;
@@ -35,8 +34,16 @@ fn replay<T: Float>(file: &str, function: &str, global: bool) {
             timoshenko_local_stiffness(
                 values[1], values[2], values[3], values[4], values[5], values[6],
             )
+        };
+        if fields[2] != "-" {
+            match result {
+                Err(Error::InvalidInput { name, .. }) => assert_eq!(name, fields[2], "{line}"),
+                other => panic!("{line}: expected invalid input, got {other:?}"),
+            }
+            count += 1;
+            continue;
         }
-        .unwrap();
+        let result = result.unwrap();
         let row = entry.to_f64() as usize / 6;
         let column = entry.to_f64() as usize % 6;
         let got = result[row][column].to_f64();
@@ -45,6 +52,11 @@ fn replay<T: Float>(file: &str, function: &str, global: bool) {
         let k: f64 = fields[5].parse().unwrap();
         let tolerance = k * (T::EPSILON.to_f64() * scale + T::MIN_POSITIVE.to_f64());
         assert!((got - oracle).abs() <= tolerance, "{line}: got {got:e}");
+        let route_x: f64 = fields[6].parse().unwrap();
+        assert!(
+            (got - route_x).abs() <= tolerance + (route_x - oracle).abs(),
+            "{line}: X route differs, got {got:e}, expected {route_x:e}"
+        );
         count += 1;
     }
     assert!(count > 0, "no rows for {function}");
