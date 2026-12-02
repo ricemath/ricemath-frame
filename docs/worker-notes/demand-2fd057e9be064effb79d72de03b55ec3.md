@@ -5,3 +5,5 @@ I will record each attempt and its result here as work proceeds.
 The fixture generator runs only with the isolated oracle environment; the host Python lacks mpmath.
 The spec checker requires fixture rows for both public functions, while the current generated file has local rows only.
 Next I am adding generated global rows and pointing the spec at the named tests/data file, then I will verify fixture replay and the gate.
+I extended generated data with all upper-triangle local and global rows, plus named input-error rows; the focused f32/f64 replay passes.
+Next I am running the full gate and will address any lint or docs failures it reports.
