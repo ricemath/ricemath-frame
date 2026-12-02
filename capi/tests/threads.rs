@@ -1,4 +1,6 @@
 //! Concurrent C calls replay all solve, thermal, and released-stiffness rows in both precisions.
+#[cfg(test)]
+mod tests {
 use ricemath_frame::{Float, work_len};
 use ricemath_frame_capi::*;
 
@@ -286,4 +288,6 @@ fn concurrent_replay() {
             });
         }
     });
+}
+
 }

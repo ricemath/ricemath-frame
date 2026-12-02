@@ -1,4 +1,6 @@
 //! Bit-for-bit C/core replay of both value fixtures, including caller-owned error details.
+#[cfg(test)]
+mod tests {
 use core::ptr;
 use ricemath_frame::{
     Bar, Error, Float, Frame, Member, MemberLoad, NodalLoad, Release, Support, Truss, work_len,
@@ -54,7 +56,7 @@ fn dirty() -> RmFrameErrorDetail {
     }
 }
 fn compare(
-    core: &Result<Vec<u64>, Error>,
+    expected: &Result<Vec<u64>, Error>,
     names: &[&str],
     marker: &[u64],
     want: &str,
@@ -62,7 +64,7 @@ fn compare(
 ) -> bool {
     let mut detail = dirty();
     let (code, bits) = call(&mut detail);
-    let (expected_code, expected_detail) = core.as_ref().err().map_or_else(
+    let (expected_code, expected_detail) = expected.as_ref().err().map_or_else(
         || {
             (
                 0,
@@ -114,8 +116,8 @@ fn compare(
         && detail == expected_detail
         && detail.expected_value.to_bits() == expected_detail.expected_value.to_bits()
         && detail.found_value.to_bits() == expected_detail.found_value.to_bits()
-        && bits == *core.as_ref().unwrap_or(&marker.to_vec());
-    if core.is_err() {
+        && bits == *expected.as_ref().unwrap_or(&marker.to_vec());
+    if expected.is_err() {
         let (again, output) = call(ptr::null_mut());
         ok &= again == code && output == marker;
     }
@@ -268,9 +270,9 @@ macro_rules! precision {
                             let mut it = a[1..].iter();
                             $d(let $darg = read_arg!($dkind, it);)+
                             assert!(it.next().is_none());
-                            let core = $dcore($d(core_arg!($dkind, $darg)),+).map(|v| v.bits());
+                            let expected = $dcore($d(core_arg!($dkind, $darg)),+).map(|v| v.bits());
                             let marker = $dshape;
-                            return compare(&core, &[$d(stringify!($darg),)+ "out"], &marker.bits(), want, |detail| {
+                            return compare(&expected, &[$d(stringify!($darg),)+ "out"], &marker.bits(), want, |detail| {
                                 let mut out = marker;
                                 // SAFETY: inputs and output are live, aligned, disjoint arrays; detail is separate or null.
                                 let code = unsafe { $select!($dc64, $dc32)($d(c_arg!($dkind, $darg),)+ &mut out, detail) };
@@ -363,3 +365,5 @@ macro_rules! precision {
 }
 precision!(double, f64, select64, "../../tests/fixtures/values.tsv", 2449, 63, 0, $);
 precision!(single, f32, select32, "../../tests/fixtures/values_f32.tsv", 2353, 66, 1, $);
+
+}
