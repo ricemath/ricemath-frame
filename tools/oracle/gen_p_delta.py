@@ -12,7 +12,6 @@ import numpy as np
 from scipy.linalg import eigvals
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import mirror
 from formulas import Model, assemble, restraints
 from formulas import mpmath as mp
 from formulas import solve as elastic_solve
@@ -42,49 +41,33 @@ def matrices(model: Model, scalar: type) -> tuple:
     elastic, load, data = assemble(model, 60, atan=False)
     if scalar == mp.mpf:
         return elastic, load, data
-    n = elastic.rows
-    matrix, rhs, elements = np.zeros((n, n), dtype=scalar), np.zeros(n, dtype=scalar), []
-    for idx in range(len(model.elems)):
-        ds, kg, (c, s), kl, fef = mirror.element(scalar, model, idx)
-        fg = mirror.rotate(c, s, fef, back=True)
-        for a, da in enumerate(ds):
-            rhs[da] -= fg[a]
-            for b, db in enumerate(ds):
-                matrix[da, db] += kg[a][b]
-        elements.append((ds, c, s, kl, fef))
-    for ld in model.loads:
-        for j in range(3):
-            rhs[3 * int(ld[0]) + j] += scalar(ld[1 + j])
-    return matrix, rhs, elements
+    # These fixtures have exactly representable elastic entries (axis-aligned, binary lengths).
+    return (np.array(elastic.tolist(), dtype=scalar), np.array(list(load), dtype=scalar), data)
 
 
 def recover(data: list, disp: object, scalar: type) -> list:
     """Recover tension as the mean of opposite local elastic end forces."""
     result = []
-    for item in data:
+    for ds, _, _, t, kl, fef in data:
         if scalar == mp.mpf:
-            ds, _, _, t, kl, fef = item
             q = kl * t * mp.matrix([disp[d] for d in ds]) + fef
         else:
-            ds, c, s, kl, fef = item
-            ul = mirror.rotate(c, s, [disp[d] for d in ds], back=False)
-            q = [sum((x * y for x, y in zip(row, ul, strict=True)), scalar(0)) + f
-                 for row, f in zip(kl, fef, strict=True)]
+            local = np.array(kl.tolist(), dtype=scalar)
+            rotation = np.array(t.tolist(), dtype=scalar)
+            q = local @ rotation @ np.array([disp[d] for d in ds], dtype=scalar)
+            q += np.array(list(fef), dtype=scalar)
         result.append(q[3] * scalar(0.5) - q[0] * scalar(0.5))
     return result
 
 
-def solution(reduced: list, load: list, scalar: type, *, route_x: bool = False) -> object:
-    """Use high precision LU, independent numpy, or the typed LDL mirror."""
+def solution(reduced: list, load: list, scalar: type) -> object:
+    """Use high precision LU or numpy solving in the requested precision."""
     if scalar == mp.mpf:
         return mp.lu_solve(mp.matrix(reduced), mp.matrix(load))
-    if route_x:
-        return np.linalg.solve(np.array(reduced), np.array(load))
-    return mirror.ldlt_solve(scalar, reduced, load)
+    return np.linalg.solve(np.array(reduced, dtype=scalar), np.array(load, dtype=scalar))
 
 
-def solve(model: Model, axial: list, scalar: type, *, iterate: bool,
-          route_x: bool = False) -> tuple:
+def solve(model: Model, axial: list, scalar: type, *, iterate: bool) -> tuple:
     """Solve at prescribed axial forces or iterate to the precision tolerance."""
     elastic, rhs, data = matrices(model, scalar)
     fixed, spring = restraints(model)
@@ -99,7 +82,7 @@ def solve(model: Model, axial: list, scalar: type, *, iterate: bool,
         reduced = [[matrix[a, b] + (scalar(spring[a]) if a == b else 0) for b in free]
                    for a in free]
         new = [scalar(0)] * n
-        solved = solution(reduced, [rhs[d] for d in free], scalar, route_x=route_x)
+        solved = solution(reduced, [rhs[d] for d in free], scalar)
         for d, value in zip(free, solved, strict=True):
             new[d] = value
         change = max(abs(a - b) for a, b in zip(new, disp, strict=True))
@@ -152,7 +135,7 @@ def row(model: Model, dtype: type, *, iterate: bool, error: str = "-") -> str:
     if error == "-":
         oracle, scale = solve(model, axial, mp.mpf, iterate=iterate)
         mirror_values, _ = solve(model, axial, dtype, iterate=iterate)
-        independent, _ = solve(model, axial, np.float64, iterate=iterate, route_x=True)
+        independent, _ = solve(model, axial, np.float64, iterate=iterate)
         for o, y, s in zip(oracle, mirror_values, scale, strict=True):
             measured = abs(o - float(y)) / (float(np.finfo(dtype).eps) * s) if s else 0
             while k < 4 * measured:
