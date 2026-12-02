@@ -22,7 +22,7 @@ extern "C" {
  * Local x start to end, y turned +90 degrees; forces on member [N1, V1, M1, N2, V2, M2].
  * Fixed-size outputs change only on success; solver slices follow core mutation rules on errors.
  * Required pointers are non-null, even empty slices; model arrays may be null only at count 0.
- * Pointers must be valid, aligned and disjoint. Null detail is allowed; otherwise written each call.
+ * Pointers must be valid, aligned and disjoint. Null detail is allowed; else written each call.
  * No stored state: separate threads may call with separate outputs. Returned strings are static.
  * Model checks and solves require std and are absent from the no_std static library. */"""
 

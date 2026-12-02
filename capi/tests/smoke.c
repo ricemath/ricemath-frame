@@ -15,8 +15,7 @@ static void check(const char *label, int condition) {
 /* One body instantiates both precisions, including their model layouts. */
 #define PRECISION(S, T, LIT, TOL, BAR, MEMBER, SUPPORT, NODAL, LOAD, AREA, RELEASE, SPRING) \
 static void JOIN(smoke, S)(void) { \
-    const T start[2] = {0, 0}; const T end[2] = {3, 4}; \
-    const T q[6] = {0, 20, 10, 0, 20, -10}; const T d[6] = {0, 0, LIT(0.001), 0, 0, -LIT(0.001)}; \
+    const T start[2] = {0, 0}; const T end[2] = {3, 4}; const T q[6] = {0, 20, 10, 0, 20, -10}; const T d[6] = {0, 0, LIT(0.001), 0, 0, -LIT(0.001)}; \
     T out[36] = {0}; T pair[2] = {0}; T forces[3] = {0}; \
     const T e = LIT(2e8); const T a = LIT(0.004); const T inertia = LIT(1e-5); if (sizeof(void *) == 8) { \
         const size_t actual[] = {sizeof(FN(bar, S)), offsetof(FN(bar, S), e), offsetof(FN(bar, S), area), sizeof(FN(member, S)), offsetof(FN(member, S), release), sizeof(((FN(member, S) *)0)->release), sizeof(FN(support, S)), offsetof(FN(support, S), fix), offsetof(FN(support, S), spring), sizeof(FN(nodal_load, S)), offsetof(FN(nodal_load, S), force), sizeof(FN(member_load, S)), offsetof(FN(member_load, S), fef), sizeof(FN(truss, S)), sizeof(FN(frame, S))}; \
@@ -38,14 +37,12 @@ static void JOIN(smoke, S)(void) { \
     CALL(FN(fef_thermal, S), e, a, inertia, LIT(1.2e-5), 30, 10, LIT(0.3), out); CALL(FN(section_forces, S), q, 10, 3, 4, LIT(1.5), forces); \
     CALL(FN(section_deflection, S), d, e, inertia, 10, 4, LIT(1.5), pair); \
     T matrix[4] = {4, 2, 2, 3}; T rhs[2] = {6, 5}; CALL(FN(ldlt_solve, S), matrix, 4, rhs, 2); \
-    for (size_t i = 0; i < 6; ++i) { out[i] = 17; } \
-    check("invalid length 513", FN(fef_uniform, S)(10, 0, out, NULL) == 513); \
+    for (size_t i = 0; i < 6; ++i) { out[i] = 17; } check("invalid length 513", FN(fef_uniform, S)(10, 0, out, NULL) == 513); \
     for (size_t i = 0; i < 6; ++i) { check("error preserves output", out[i] == 17); } \
 } \
 static void JOIN(models, S)(void) { \
     const T e = LIT(2e8); const T a = LIT(0.004); T forces[3] = {0}; \
-    const T nodes[3][2] = {{0, 0}, {4, 0}, {2, 3}}; \
-    const FN(bar, S) bars[3] = {{0, 1, e, a}, {1, 2, e, a}, {0, 2, e, a}}; \
+    const T nodes[3][2] = {{0, 0}, {4, 0}, {2, 3}}; const FN(bar, S) bars[3] = {{0, 1, e, a}, {1, 2, e, a}, {0, 2, e, a}}; \
     const FN(support, S) supports[2] = {{0, {1, 1, 0}, {0, 0, 0}}, {1, {0, 1, 0}, {0, 0, 0}}}; \
     const FN(nodal_load, S) loads[1] = {{2, {10, -20, 0}}}; FN(truss, S) tr = {nodes, 3, bars, 3, supports, 2, loads, 1}; \
     T work[156] = {0}; T disp[12] = {0}; T react[12] = {0}; T recovered[3][6] = {{0}}; \
@@ -55,8 +52,7 @@ static void JOIN(models, S)(void) { \
     CALL(FN(bar_forces, S), &tr, disp, 6, forces, 3); tr.supports = NULL; tr.n_supports = 0; \
     check("unsupported truss 2", FN(truss_solve, S)(&tr, work, 42, disp, 6, react, 6, NULL) == 2); \
     check("null model 260", FN(truss_check, S)(NULL, NULL) == 260); \
-    const T portal[4][2] = {{0, 0}, {0, 3}, {4, 3}, {4, 0}}; \
-    const FN(member, S) members[3] = {{0, 1, e, LIT(0.01), LIT(1e-4), 0}, \
+    const T portal[4][2] = {{0, 0}, {0, 3}, {4, 3}, {4, 0}}; const FN(member, S) members[3] = {{0, 1, e, LIT(0.01), LIT(1e-4), 0}, \
         {1, 2, e, LIT(0.01), LIT(1e-4), 1}, {2, 3, e, LIT(0.01), LIT(1e-4), 0}}; \
     const FN(support, S) bases[2] = {{0, {1, 1, 1}, {0, 0, 0}}, {3, {1, 1, 1}, {0, 0, 0}}}; \
     const FN(nodal_load, S) lateral[1] = {{1, {5, 0, 0}}}; FN(member_load, S) ml[1] = {{1, {0}}}; \
