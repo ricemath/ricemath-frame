@@ -18,6 +18,7 @@ fn generated_bounds_errors_and_zero_equivalence() {
     replay::<f32>(include_str!("data/truss_imposed_f32.tsv"));
 }
 fn replay<T: Float>(text: &str) {
+    let z = T::ZERO;
     let mut counts = [0; 2];
     let first = text.lines().find(|l| !l.starts_with('#')).unwrap();
     for line in text.lines().filter(|l| !l.starts_with('#')) {
@@ -27,7 +28,6 @@ fn replay<T: Float>(text: &str) {
         } else {
             first.split('\t').nth(2).unwrap()
         });
-        let z = T::ZERO;
         let (mut w, mut u, mut r, mut f) = (
             vec![z; work_len(data.nodes.len() * 2)],
             vec![z; data.nodes.len() * 2],
@@ -101,11 +101,7 @@ fn replay<T: Float>(text: &str) {
         let d = common::truss(a);
         let t = d.truss();
         let n = t.dofs();
-        let (mut w, mut u, mut r) = (
-            vec![T::ZERO; work_len(n)],
-            vec![T::ZERO; n],
-            vec![T::ZERO; n],
-        );
+        let (mut w, mut u, mut r) = (vec![z; work_len(n)], vec![z; n], vec![z; n]);
         truss_solve(&t, &mut w, &mut u, &mut r).map(|()| common::pick(&d, &u, &r))
     });
     assert!(legacy.counts().0 > 0);
@@ -113,31 +109,24 @@ fn replay<T: Float>(text: &str) {
     d.loads.clear();
     d.bars[0].e = T::from_f64(8.0);
     d.bars[0].area = T::TWO;
-    let (mut w, mut u, mut r, mut f) = ([T::ZERO; 20], [T::ZERO; 4], [T::ZERO; 4], [T::ZERO]);
+    let (mut w, mut u, mut r, mut f) = ([z; 20], [z; 4], [z; 4], [z]);
     let shift = T::from_f64(0.0625);
+    let initial = [T::from_f64(0.125)];
     for fixed in [true, false] {
         d.supports[1].fix[0] = fixed;
         let t = d.truss();
-        truss_solve_imposed(
-            &t,
-            &[T::from_f64(0.125)],
-            &[T::ZERO; 4],
-            &mut w,
-            &mut u,
-            &mut r,
-        )
-        .unwrap();
-        bar_forces_imposed(&t, &[T::from_f64(0.125)], &u, &mut f).unwrap();
-        assert_eq!(f[0], if fixed { -T::TWO } else { T::ZERO });
+        truss_solve_imposed(&t, &initial, &[z; 4], &mut w, &mut u, &mut r).unwrap();
+        bar_forces_imposed(&t, &initial, &u, &mut f).unwrap();
+        assert_eq!(f[0], if fixed { -T::TWO } else { z });
         let p = [
             T::from_f64(0.0625),
-            T::ZERO,
-            if fixed { T::from_f64(0.0625) } else { T::ZERO },
-            T::ZERO,
+            z,
+            if fixed { T::from_f64(0.0625) } else { z },
+            z,
         ];
-        truss_solve_imposed(&t, &[T::ZERO], &p, &mut w, &mut u, &mut r).unwrap();
-        bar_forces_imposed(&t, &[T::ZERO], &u, &mut f).unwrap();
-        assert_eq!(u, [p[0], T::ZERO, p[0], T::ZERO]);
-        assert_eq!(f, [T::ZERO]);
+        truss_solve_imposed(&t, &[z], &p, &mut w, &mut u, &mut r).unwrap();
+        bar_forces_imposed(&t, &[z], &u, &mut f).unwrap();
+        assert_eq!(u, [p[0], z, p[0], z]);
+        assert_eq!(f, [z]);
     }
 }
