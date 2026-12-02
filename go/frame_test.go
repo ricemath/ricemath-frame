@@ -50,11 +50,11 @@ func TestErrors(t *testing.T) {
 			}
 			for _, err := range []error{tc.err, fmt.Errorf("wrapped: %w", tc.err)} {
 				for _, target := range []error{ErrInvalidInput, ErrUnstable, ErrNoValue, errors.New("other"), nil} {
-					if errors.Is(err, target) != (target == tc.sentinel) {
+					if errors.Is(err, target) != errors.Is(target, tc.sentinel) {
 						t.Fatalf("Is(%v, %v)", err, target)
 					}
 				}
-				if !errors.As(err, tc.target) || reflect.ValueOf(tc.target).Elem().Interface() != tc.err {
+				if !errors.As(err, tc.target) || !reflect.DeepEqual(reflect.ValueOf(tc.target).Elem().Interface(), tc.err) {
 					t.Fatal("As lost type or fields")
 				}
 			}
