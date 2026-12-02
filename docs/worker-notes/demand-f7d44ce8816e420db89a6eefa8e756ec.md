@@ -7,3 +7,4 @@ Record counts and test durations here for the launcher commit.
 Replay test is written; the first focused run caught nested macro expansion syntax. Corrected macro escaping and the released-fixed-end fixture argument order; rerunning before adding threads.
 Both focused tests pass: replay 2449/2353 rows and 63/66 errors in 0.26 s; threads covers 1732 rows in 1.14 s. Added test-only module context for the existing test lint policy; tightening layout to the 400-line limit.
 Mutation proof succeeded: swapping release codes 1 and 2 made both replay tests fail and name released_local_stiffness rows; restored capi/src/lib.rs exactly. Focused tests pass again; no C implementation fix was needed. Clippy passes and the two test files total 361 lines.
+Restored-source rerun passed: replay 0.40 s and threads 1.23 s, with every required per-function count unchanged from the packet. Full project gate is running; the source and fixture files have no retained changes.
