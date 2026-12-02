@@ -105,9 +105,13 @@ def evaluate(case: list, scalar: "Callable", *, mirror: bool = False) -> tuple[l
         force_scale.append(sum(map(abs, terms)) + abs(ea * initial))
     reaction_terms = [[k[i][j] * u[j] for j in range(n)] + [-rhs[i]] for i in range(n)]
     r = [sum(reaction_terms[i]) if fixed[i] else -scalar(springs[i]) * u[i] for i in range(n)]
-    # Displacement scale uses absolute flexibility contributions, including settlements.
-    scale_u = sum(map(abs, u))
-    scales = [scale_u] * n + [sum(map(abs, terms)) for terms in reaction_terms] + force_scale
+    # Sum absolute flexibility terms; fixed translations are single prescribed terms.
+    scale_u = list(map(abs, u))
+    if free and scalar is mp.mpf:
+        flexibility = mp.inverse(mp.matrix(a))
+        for row, i in enumerate(free):
+            scale_u[i] = sum(abs(flexibility[row, j] * b[j]) for j in range(len(free)))
+    scales = scale_u + [sum(map(abs, terms)) for terms in reaction_terms] + force_scale
     return u + r + forces, scales
 
 
