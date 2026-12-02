@@ -331,7 +331,9 @@ pub fn section_forces_couple<T: Float>(q: [T; 6], m: T, a: T, l: T, x: T) -> Res
     check_finite("q", &q)?;
     crate::fixed_end::fef_couple(m, a, l)?;
     let mut v = section_forces(q, T::ZERO, T::ZERO, l, x)?;
-    if x > a { v[2] = v[2] - m; }
+    if x > a {
+        v[2] = v[2] - m;
+    }
     values(v)
 }
 
@@ -359,7 +361,15 @@ pub fn section_forces_couple<T: Float>(q: [T; 6], m: T, a: T, l: T, x: T) -> Res
 /// # See also
 ///
 /// [`section_deflection`] and [`section_forces`] give the full-span uniform-load results.
-pub fn section_deflection_point<T: Float>(d: [T; 6], e: T, i: T, p: T, a: T, l: T, x: T) -> Result<[T; 2], Error> {
+pub fn section_deflection_point<T: Float>(
+    d: [T; 6],
+    e: T,
+    i: T,
+    p: T,
+    a: T,
+    l: T,
+    x: T,
+) -> Result<[T; 2], Error> {
     deflection_inputs(d, e, i)?;
     let q = crate::fixed_end::fef_point(p, a, l)?;
     let mut v = section_deflection(d, e, i, T::ZERO, l, x)?;
@@ -394,7 +404,15 @@ pub fn section_deflection_point<T: Float>(d: [T; 6], e: T, i: T, p: T, a: T, l: 
 /// # See also
 ///
 /// [`section_deflection`] and [`section_forces`] give the full-span uniform-load results.
-pub fn section_deflection_couple<T: Float>(d: [T; 6], e: T, i: T, m: T, a: T, l: T, x: T) -> Result<[T; 2], Error> {
+pub fn section_deflection_couple<T: Float>(
+    d: [T; 6],
+    e: T,
+    i: T,
+    m: T,
+    a: T,
+    l: T,
+    x: T,
+) -> Result<[T; 2], Error> {
     deflection_inputs(d, e, i)?;
     let q = crate::fixed_end::fef_couple(m, a, l)?;
     let mut v = section_deflection(d, e, i, T::ZERO, l, x)?;
@@ -430,7 +448,17 @@ pub fn section_deflection_couple<T: Float>(d: [T; 6], e: T, i: T, m: T, a: T, l:
 /// # See also
 ///
 /// [`section_deflection`] and [`section_forces`] give the full-span uniform-load results.
-pub fn section_deflection_linear<T: Float>(d: [T; 6], e: T, i: T, w1: T, w2: T, a: T, b: T, l: T, x: T) -> Result<[T; 2], Error> {
+pub fn section_deflection_linear<T: Float>(
+    d: [T; 6],
+    e: T,
+    i: T,
+    w1: T,
+    w2: T,
+    a: T,
+    b: T,
+    l: T,
+    x: T,
+) -> Result<[T; 2], Error> {
     deflection_inputs(d, e, i)?;
     let q = crate::varying::fef_linear(w1, w2, a, b, l)?;
     let mut v = section_deflection(d, e, i, T::ZERO, l, x)?;
