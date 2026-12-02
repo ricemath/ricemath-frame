@@ -3,14 +3,17 @@
 import argparse
 import math
 import platform
+import runpy
 from collections.abc import Iterable
 from importlib import import_module
 from itertools import chain
 from pathlib import Path
 
-mp = import_module("mpmath")
 import numpy as np
+
+mp = import_module("mpmath")
 scipy = import_module("scipy")
+ldlt_solve = runpy.run_path(str(Path(__file__).with_name("mirror.py")))["ldlt_solve"]
 
 
 def models() -> list:
@@ -21,48 +24,10 @@ def models() -> list:
         ([(0, 0), (4, 0), (4, 3), (0, 3)], [(0, 1), (1, 2), (2, 3), (3, 0), (0, 2), (1, 3)]),
         (
             [(0, 0), (2, 0), (4, 0), (6, 0), (8, 0), (2, 2), (4, 2), (6, 2)],
-            [
-                (0, 1),
-                (1, 2),
-                (2, 3),
-                (3, 4),
-                (5, 6),
-                (6, 7),
-                (1, 5),
-                (2, 6),
-                (3, 7),
-                (0, 5),
-                (7, 4),
-                (1, 6),
-                (3, 6),
-            ],
+            [(0, 1), (1, 2), (2, 3), (3, 4), (5, 6), (6, 7), (1, 5),
+             (2, 6), (3, 7), (0, 5), (7, 4), (1, 6), (3, 6)],
         ),
     ]
-
-
-def ldlt(a: np.ndarray, b: np.ndarray) -> np.ndarray:
-    """Mirror scalar LDL transpose arithmetic in the numpy scalar type."""
-    a, b = a.copy(), b.copy()
-    n = len(b)
-    for j in range(n):
-        d = a[j, j]
-        for k in range(j):
-            a[k, j] = a[j, k] * a[k, k]
-            d = d - a[j, k] * a[k, j]
-        a[j, j] = d
-        for i in range(j + 1, n):
-            s = a[i, j]
-            for k in range(j):
-                s = s - a[i, k] * a[k, j]
-            a[i, j] = s / d
-    for i in range(n):
-        for k in range(i):
-            b[i] = b[i] - a[i, k] * b[k]
-    for i in reversed(range(n)):
-        b[i] = b[i] / a[i, i]
-        for k in range(i + 1, n):
-            b[i] = b[i] - a[k, i] * b[k]
-    return b
 
 
 def evaluate(case: list, scalar: type, *, mirror: bool = False) -> tuple[list, list]:
@@ -92,8 +57,9 @@ def evaluate(case: list, scalar: type, *, mirror: bool = False) -> tuple[list, l
         if scalar is mp.mpf:
             solution = mp.lu_solve(a, b)
         else:
-            solve = ldlt if mirror else np.linalg.solve
-            solution = solve(np.array(a, dtype=scalar), np.array(b, dtype=scalar))
+            solution = ldlt_solve(scalar, a, b) if mirror else np.linalg.solve(
+                np.array(a, dtype=scalar), np.array(b, dtype=scalar)
+            )
         for i, value in zip(free, solution, strict=True):
             u[i] = value
     forces, force_scale = [], []
@@ -160,21 +126,9 @@ def write_data(date: str, dtype: type) -> None:
                 encode(chain.from_iterable(part)) if i < 2 else encode(part)
                 for i, part in enumerate(rounded)
             )
-            rows.extend(
-                "\t".join(
-                    [
-                        function,
-                        str(number),
-                        args,
-                        "-",
-                        encode(oracle),
-                        encode(scale),
-                        str(bound),
-                        encode(x),
-                    ]
-                )
-                for function in ("truss_solve_imposed", "bar_forces_imposed")
-            )
+            for function in ("truss_solve_imposed", "bar_forces_imposed"):
+                rows.append("\t".join((function, str(number), args, "-", encode(oracle),
+                                       encode(scale), str(bound), encode(x))))
     rows.extend(
         f"truss_solve_imposed\t{fault}\t-\t{fault}\t-\t-\t-\t-"
         for fault in ("strain", "prescribed", "nonfixed", "Unstable")
@@ -194,10 +148,10 @@ def main() -> None:
     """Generate both precision files for an explicitly supplied reproducible date."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
-    mp.mp.prec = 203
     date = parser.parse_args().date
-    for dtype in (np.float64, np.float32):
-        write_data(date, dtype)
+    with mp.workdps(60):
+        for dtype in (np.float64, np.float32):
+            write_data(date, dtype)
 
 
 if __name__ == "__main__":
