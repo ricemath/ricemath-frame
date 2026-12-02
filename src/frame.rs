@@ -420,12 +420,9 @@ fn check_axial<T: Float>(frame: &Frame<'_, T>, axial: &[T]) -> Result<(), Error>
 /// Checks model, `axial`, then output lengths: [`Error::InvalidInput`].
 /// Nonpositive pivots give [`Error::Unstable`]; nonfinite results give [`Error::NoValue`].
 /// # Examples
-/// ```
-/// use ricemath_frame::frame::frame_solve_with_axial;
-/// # use ricemath_frame::{Frame, Float, Error};
-/// # fn example<T: Float>(f: &Frame<'_, T>, a: &[T], w: &mut [T], d: &mut [T], r: &mut [T]) -> Result<(), Error> {
-/// frame_solve_with_axial(f, a, w, d, r)?;
-/// # Ok(()) }
+/// With the model and buffers of [`frame_solve`]:
+/// ```text
+/// frame_solve_with_axial(&frame, &[0.0], &mut work, &mut disp, &mut react)?;
 /// ```
 /// # See also
 /// [`frame_solve_p_delta`] updates axial forces iteratively.
@@ -452,12 +449,9 @@ pub fn frame_solve_with_axial<T: Float>(
 /// Checks model, `max_iter`, `tol`, `axial`, then output lengths: [`Error::InvalidInput`].
 /// Nonpositive pivots give [`Error::Unstable`]; overflow or no convergence gives [`Error::NoValue`].
 /// # Examples
-/// ```
-/// use ricemath_frame::frame::frame_solve_p_delta;
-/// # use ricemath_frame::{Frame, Float, Error};
-/// # fn example<T: Float>(f: &Frame<'_, T>, a: &mut [T], w: &mut [T], d: &mut [T], r: &mut [T]) -> Result<usize, Error> {
-/// frame_solve_p_delta(f, 50, T::from_f64(1e-5), a, w, d, r)
-/// # }
+/// With the model and buffers of [`frame_solve`]:
+/// ```text
+/// frame_solve_p_delta(&frame, 50, 1e-5, &mut [0.0], &mut work, &mut disp, &mut react)?;
 /// ```
 /// # See also
 /// [`frame_solve_with_axial`] solves for prescribed axial forces.
