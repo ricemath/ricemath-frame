@@ -1,6 +1,9 @@
 //! Additional section results: generated routes O and X and independent properties P.
 
-use ricemath_frame::diagram::{section_deflection, section_deflection_point, section_deflection_couple, section_deflection_linear, section_forces_couple};
+use ricemath_frame::diagram::{
+    section_deflection, section_deflection_couple, section_deflection_linear,
+    section_deflection_point, section_forces_couple,
+};
 use ricemath_frame::{Error, Float};
 
 const COLUMNS: &str = "function\targs\terror\to\tscale\tk\tx";
@@ -48,10 +51,19 @@ fn call<T: Float>(function: &str, a: &[T]) -> Result<T, Error> {
         .expect("the entry is a count");
     let q = [a[1], a[2], a[3], a[4], a[5], a[6]];
     match function {
-        "section_forces_couple" => section_forces_couple(q, a[7], a[8], a[9], a[10]).map(|v| v[entry]),
-        "section_deflection_point" => section_deflection_point(q, a[7], a[8], a[9], a[10], a[11], a[12]).map(|v| v[entry]),
-        "section_deflection_couple" => section_deflection_couple(q, a[7], a[8], a[9], a[10], a[11], a[12]).map(|v| v[entry]),
-        "section_deflection_linear" => section_deflection_linear(q, a[7], a[8], a[9], a[10], a[11], a[12], a[13], a[14]).map(|v| v[entry]),
+        "section_forces_couple" => {
+            section_forces_couple(q, a[7], a[8], a[9], a[10]).map(|v| v[entry])
+        }
+        "section_deflection_point" => {
+            section_deflection_point(q, a[7], a[8], a[9], a[10], a[11], a[12]).map(|v| v[entry])
+        }
+        "section_deflection_couple" => {
+            section_deflection_couple(q, a[7], a[8], a[9], a[10], a[11], a[12]).map(|v| v[entry])
+        }
+        "section_deflection_linear" => {
+            section_deflection_linear(q, a[7], a[8], a[9], a[10], a[11], a[12], a[13], a[14])
+                .map(|v| v[entry])
+        }
         other => panic!("unknown function {other}"),
     }
 }
@@ -68,7 +80,10 @@ fn replay<T: Float>(text: &str, min_rows: usize) {
         let got = call(&r.function, &a);
         if let Some(want) = &r.error {
             errors += 1;
-            if want == "NoValue" { assert!(matches!(got, Err(Error::NoValue { .. }))); continue; }
+            if want == "NoValue" {
+                assert!(matches!(got, Err(Error::NoValue { .. })));
+                continue;
+            }
             let name = want.strip_prefix("InvalidInput:").expect("error name");
             if !matches!(got, Err(Error::InvalidInput { name: n, .. }) if n == name) {
                 failures.push(format!(
@@ -116,10 +131,19 @@ fn fixed_ends_midpoint_and_uniform_equivalence() {
     let d = [0.0; 6];
     for x in [0.0, 4.0] {
         for a in [0.0, 1.0, 2.0, 4.0] {
-            assert_eq!(section_deflection_point(d, 8.0, 2.0, 3.0, a, 4.0, x).unwrap(), [0.0; 2]);
-            assert_eq!(section_deflection_couple(d, 8.0, 2.0, 3.0, a, 4.0, x).unwrap(), [0.0; 2]);
+            assert_eq!(
+                section_deflection_point(d, 8.0, 2.0, 3.0, a, 4.0, x).unwrap(),
+                [0.0; 2]
+            );
+            assert_eq!(
+                section_deflection_couple(d, 8.0, 2.0, 3.0, a, 4.0, x).unwrap(),
+                [0.0; 2]
+            );
         }
-        assert_eq!(section_deflection_linear(d, 8.0, 2.0, -2.0, 5.0, 0.5, 3.0, 4.0, x).unwrap(), [0.0; 2]);
+        assert_eq!(
+            section_deflection_linear(d, 8.0, 2.0, -2.0, 5.0, 0.5, 3.0, 4.0, x).unwrap(),
+            [0.0; 2]
+        );
     }
     let v = section_deflection_point(d, 8.0, 2.0, 3.0, 2.0, 4.0, 2.0).unwrap()[1];
     assert!((v - 3.0 * 64.0 / (192.0 * 16.0)).abs() < 1e-15);
