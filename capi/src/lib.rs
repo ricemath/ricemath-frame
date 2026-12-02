@@ -1,5 +1,6 @@
 //! Thin C layer over `ricemath-frame`, with no formulas of its own.
-//! Functions return a status code and write an entire output array only on success.
+//! Functions return a status code; fixed-size outputs are written only on success.
+//! Caller slices follow the core solver mutation rules, including on errors.
 //! Codes encode the error kind plus 256 times the one-based argument position when known.
 //! The library keeps no state and is `no_std` without the feature `std`.
 #![cfg_attr(not(feature = "std"), no_std)]
