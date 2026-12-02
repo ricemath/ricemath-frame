@@ -285,3 +285,162 @@ pub fn section_forces_linear<T: Float>(
     let mw = t * t * (T::TWO * w1 + wx) / T::from_f64(6.0) + (x - a - t) * r;
     values([-q[0], q[1] + r, x * q[1] - q[2] + mw])
 }
+
+/// Check the displacement and rigidity arguments before the member load.
+fn deflection_inputs<T: Float>(d: [T; 6], e: T, i: T) -> Result<(), Error> {
+    check_finite("d", &d)?;
+    check_positive("e", e)?;
+    check_positive("i", i)
+}
+
+/// Double integral of the unloaded start-end moment, with zero start displacement and slope.
+fn moment_integral<T: Float>(q: [T; 6], x: T) -> T {
+    x * x * (-q[2] / T::TWO + q[1] * x / T::from_f64(6.0))
+}
+
+/// Positive part of a distance past a load boundary.
+fn past<T: Float>(x: T, a: T) -> T {
+    if x > a { x - a } else { T::ZERO }
+}
+
+/// The local section forces `[N, V, M]` under a counterclockwise couple `m` at `a`.
+///
+/// # Usage
+///
+/// Use local end forces `q`, finite `m`, positive length `l`, and stations `a`, `x` in `[0,l]`.
+/// The result is `[-q[0], q[1], x*q[1]-q[2]-m*(x>a)]`; at `a` the left value applies.
+/// Both `f32` and `f64` work; forces, lengths and rigidity use one consistent unit system.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for invalid arguments, checked in order `q, m, l, a, x`.
+/// [`Error::NoValue`] for a nonfinite calculation result.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_frame::diagram::section_forces_couple;
+/// let v = section_forces_couple([0.0_f64; 6], 3.0, 1.0, 4.0, 2.0).unwrap();
+/// assert_eq!(v, [0.0, 0.0, -3.0]);
+/// ```
+///
+/// # See also
+///
+/// [`section_deflection`] and [`section_forces`] give the full-span uniform-load results.
+pub fn section_forces_couple<T: Float>(q: [T; 6], m: T, a: T, l: T, x: T) -> Result<[T; 3], Error> {
+    check_finite("q", &q)?;
+    crate::fixed_end::fef_couple(m, a, l)?;
+    let mut v = section_forces(q, T::ZERO, T::ZERO, l, x)?;
+    if x > a { v[2] = v[2] - m; }
+    values(v)
+}
+
+/// The local displacements `[u, v]` under a transverse point load `p` at `a`.
+///
+/// # Usage
+///
+/// Use local end displacements `d`, positive `e`, `i`, `l`, finite `p`, and `a`, `x` in `[0,l]`.
+/// Adds the double integral of the fixed-end moment divided by `e*i` to Hermite interpolation.
+/// Both `f32` and `f64` work; forces, lengths and rigidity use one consistent unit system.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for invalid arguments, checked in order `d, e, i, p, l, a, x`.
+/// [`Error::NoValue`] for a nonfinite calculation result.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_frame::diagram::section_deflection_point;
+/// let v = section_deflection_point([0.0_f64; 6], 1.0, 1.0, 3.0, 2.0, 4.0, 2.0).unwrap();
+/// assert!((v[1] - 1.0).abs() < 1e-14);
+/// ```
+///
+/// # See also
+///
+/// [`section_deflection`] and [`section_forces`] give the full-span uniform-load results.
+pub fn section_deflection_point<T: Float>(d: [T; 6], e: T, i: T, p: T, a: T, l: T, x: T) -> Result<[T; 2], Error> {
+    deflection_inputs(d, e, i)?;
+    let q = crate::fixed_end::fef_point(p, a, l)?;
+    let mut v = section_deflection(d, e, i, T::ZERO, l, x)?;
+    if x > T::ZERO && x < l {
+        let z = past(x, a);
+        v[1] = v[1] + (moment_integral(q, x) + p * z * z * z / T::from_f64(6.0)) / e / i;
+    }
+    values(v)
+}
+
+/// The local displacements `[u, v]` under a counterclockwise couple `m` at `a`.
+///
+/// # Usage
+///
+/// Use local end displacements `d`, positive `e`, `i`, `l`, finite `m`, and `a`, `x` in `[0,l]`.
+/// Integrates the fixed-end moment with its jump `-m` strictly after `a`, then adds Hermite interpolation.
+/// Both `f32` and `f64` work; forces, lengths and rigidity use one consistent unit system.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for invalid arguments, checked in order `d, e, i, m, l, a, x`.
+/// [`Error::NoValue`] for a nonfinite calculation result.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_frame::diagram::section_deflection_couple;
+/// let v = section_deflection_couple([0.0_f64; 6], 1.0, 1.0, 3.0, 2.0, 4.0, 0.0).unwrap();
+/// assert_eq!(v, [0.0, 0.0]);
+/// ```
+///
+/// # See also
+///
+/// [`section_deflection`] and [`section_forces`] give the full-span uniform-load results.
+pub fn section_deflection_couple<T: Float>(d: [T; 6], e: T, i: T, m: T, a: T, l: T, x: T) -> Result<[T; 2], Error> {
+    deflection_inputs(d, e, i)?;
+    let q = crate::fixed_end::fef_couple(m, a, l)?;
+    let mut v = section_deflection(d, e, i, T::ZERO, l, x)?;
+    if x > T::ZERO && x < l {
+        let z = past(x, a);
+        v[1] = v[1] + (moment_integral(q, x) - m * z * z / T::TWO) / e / i;
+    }
+    values(v)
+}
+
+/// The local displacements `[u, v]` under a load varying from `w1` at `a` to `w2` at `b`.
+///
+/// # Usage
+///
+/// Use local end displacements `d`, positive `e`, `i`, `l`, finite intensities `w1`, `w2`,
+/// `0 <= a < b <= l`, and `x` in `[0,l]`, in consistent units.
+/// Adds the double integral of the fixed-end moment divided by `e*i` to Hermite interpolation.
+/// Both `f32` and `f64` work; forces, lengths and rigidity use one consistent unit system.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for invalid arguments, checked in order `d, e, i, w1, w2, l, a, b, x`.
+/// [`Error::NoValue`] for a nonfinite calculation result.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_frame::diagram::section_deflection_linear;
+/// let v = section_deflection_linear([0.0_f64; 6], 1.0, 1.0, 3.0, 4.0, 1.0, 3.0, 4.0, 4.0).unwrap();
+/// assert_eq!(v, [0.0, 0.0]);
+/// ```
+///
+/// # See also
+///
+/// [`section_deflection`] and [`section_forces`] give the full-span uniform-load results.
+pub fn section_deflection_linear<T: Float>(d: [T; 6], e: T, i: T, w1: T, w2: T, a: T, b: T, l: T, x: T) -> Result<[T; 2], Error> {
+    deflection_inputs(d, e, i)?;
+    let q = crate::varying::fef_linear(w1, w2, a, b, l)?;
+    let mut v = section_deflection(d, e, i, T::ZERO, l, x)?;
+    if x > T::ZERO && x < l {
+        let za = past(x, a);
+        let zb = past(x, b);
+        let slope = (w2 - w1) / (b - a);
+        let load = za * za * za * za * (w1 / T::from_f64(24.0) + slope * za / T::from_f64(120.0))
+            - zb * zb * zb * zb * (w2 / T::from_f64(24.0) + slope * zb / T::from_f64(120.0));
+        v[1] = v[1] + (moment_integral(q, x) + load) / e / i;
+    }
+    values(v)
+}

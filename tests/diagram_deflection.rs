@@ -68,7 +68,7 @@ fn replay<T: Float>(text: &str, min_rows: usize) {
         let got = call(&r.function, &a);
         if let Some(want) = &r.error {
             errors += 1;
-            if want == "NoValue" { assert_eq!(got, Err(Error::NoValue)); continue; }
+            if want == "NoValue" { assert!(matches!(got, Err(Error::NoValue { .. }))); continue; }
             let name = want.strip_prefix("InvalidInput:").expect("error name");
             if !matches!(got, Err(Error::InvalidInput { name: n, .. }) if n == name) {
                 failures.push(format!(
