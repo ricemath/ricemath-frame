@@ -70,9 +70,9 @@ def cases() -> list:
     return models
 
 
+@mp.workdps(60)
 def generate(date: dt.date, dtype: type) -> None:
     """Write exact typed inputs, O and X vectors and measured power-of-two bounds."""
-    mp.mp.dps = 60
     lines = [(f"# gen_frame_prescribed.py v1; {date}; Python {platform.python_version()}; "
              f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {version('scipy')}"),
              ("# function args;prescribed error o scale k x; args=PLAN frame layout; "
