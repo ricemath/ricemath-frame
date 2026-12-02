@@ -420,10 +420,8 @@ fn check_axial<T: Float>(frame: &Frame<'_, T>, axial: &[T]) -> Result<(), Error>
 /// Checks model, `axial`, then output lengths: [`Error::InvalidInput`].
 /// Nonpositive pivots give [`Error::Unstable`]; nonfinite results give [`Error::NoValue`].
 /// # Examples
-/// With the model and buffers of [`frame_solve`]:
-/// ```text
-/// frame_solve_with_axial(&frame, &[0.0], &mut work, &mut disp, &mut react)?;
-/// ```
+/// With the model of [`frame_solve`], call
+/// `frame_solve_with_axial(&frame, &[0.0], &mut work, &mut disp, &mut react)?`.
 /// # See also
 /// [`frame_solve_p_delta`] updates axial forces iteratively.
 pub fn frame_solve_with_axial<T: Float>(
@@ -449,10 +447,8 @@ pub fn frame_solve_with_axial<T: Float>(
 /// Checks model, `max_iter`, `tol`, `axial`, then output lengths: [`Error::InvalidInput`].
 /// Nonpositive pivots give [`Error::Unstable`]; overflow or no convergence gives [`Error::NoValue`].
 /// # Examples
-/// With the model and buffers of [`frame_solve`]:
-/// ```text
-/// frame_solve_p_delta(&frame, 50, 1e-5, &mut [0.0], &mut work, &mut disp, &mut react)?;
-/// ```
+/// With the model of [`frame_solve`], call
+/// `frame_solve_p_delta(&frame, 50, 1e-5, &mut [0.0], &mut work, &mut disp, &mut react)?`.
 /// # See also
 /// [`frame_solve_with_axial`] solves for prescribed axial forces.
 pub fn frame_solve_p_delta<T: Float>(
