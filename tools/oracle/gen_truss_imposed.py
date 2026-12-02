@@ -20,12 +20,11 @@ MODELS = [
     ([(0, 0), (4, 0)], [(0, 1)]),
     ([(0, 0), (4, 0), (2, 3)], [(0, 1), (0, 2), (1, 2)]),
     ([(0, 0), (4, 0), (4, 3), (0, 3)], [(0, 1), (1, 2), (2, 3), (3, 0), (0, 2), (1, 3)]),
-    (
-        [(0, 0), (2, 0), (4, 0), (6, 0), (8, 0), (2, 2), (4, 2), (6, 2)],
-        [(0, 1), (1, 2), (2, 3), (3, 4), (5, 6), (6, 7), (1, 5),
-         (2, 6), (3, 7), (0, 5), (7, 4), (1, 6), (3, 6)],
-    ),
+    ([(x, 0) for x in (0, 2, 4, 6, 8)] + [(x, 2) for x in (2, 4, 6)],
+     [(0, 1), (1, 2), (2, 3), (3, 4), (5, 6), (6, 7), (1, 5),
+      (2, 6), (3, 7), (0, 5), (7, 4), (1, 6), (3, 6)]),
 ]
+
 
 def evaluate(case: list, scalar: type, *, mirror: bool = False) -> tuple[list, list]:
     """Assemble full equations and return outputs and sums of absolute defining terms."""
@@ -91,11 +90,8 @@ def write_data(date: str, dtype: type) -> None:
         fixed = [i in pins or (number == 0 and i == 2) for i in range(n)]
         for initial in (1e-4, -2e-3):
             bars = [(a, b, 2000.0 + j * 100, 2.0) for j, (a, b) in enumerate(edges)]
-            springs = [0.0] * n
-            if number == 2:
-                springs[4] = 50.0
-            loads = [0.0] * n
-            loads[-1] = -3.0
+            springs = [50.0 if number == 2 and i == 4 else 0.0 for i in range(n)]
+            loads = [0.0] * (n-1) + [-3.0]
             prescribed = [0.001 * (i + 1) if fixed[i] else 0.0 for i in range(n)]
             rounded: list = [nodes, bars, fixed, springs, loads,
                              [float(dtype(initial))] * len(bars),
