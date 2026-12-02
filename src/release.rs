@@ -206,25 +206,27 @@ pub fn timoshenko_global_stiffness<T: Float>(
     check_positive("a_shear", a_shear)?;
     check_positive("i", i)?;
     let (c, s, l) = crate::element::direction(start, end)?;
-    let local = timoshenko_local_stiffness(e, g, a, a_shear, i, l)?;
-    let mut t = [[T::ZERO; 6]; 6];
-    for n in [0, 3] {
-        t[n][n] = c;
-        t[n][n + 1] = s;
-        t[n + 1][n] = -s;
-        t[n + 1][n + 1] = c;
-        t[n + 2][n + 2] = T::ONE;
-    }
-    let mut out = [[T::ZERO; 6]; 6];
-    for x in 0..6 {
-        for y in 0..6 {
-            for m in 0..6 {
-                for n in 0..6 {
-                    out[x][y] = out[x][y] + t[m][x] * local[m][n] * t[n][y];
-                }
-            }
-        }
-    }
+    let axial = e * (a / l);
+    let phi = (T::from_f64(12.0) * e * i / g) / a_shear / l / l;
+    let d = T::ONE / (T::ONE + phi);
+    let ei = e * (i / l);
+    let q = T::from_f64(12.0) * ei / l / l * d;
+    let g_local = T::from_f64(6.0) * ei / l * d;
+    let h = (T::from_f64(4.0) + phi) * ei * d;
+    let h2 = (T::from_f64(2.0) - phi) * ei * d;
+    let (cc, ss, cs) = (c * c, s * s, c * s);
+    let xx = cc * axial + ss * q;
+    let xy = cs * (axial - q);
+    let yy = ss * axial + cc * q;
+    let (sg, cg) = (s * g_local, c * g_local);
+    let out = [
+        [xx, xy, -sg, -xx, -xy, -sg],
+        [xy, yy, cg, -xy, -yy, cg],
+        [-sg, cg, h, sg, -cg, h2],
+        [-xx, -xy, sg, xx, xy, sg],
+        [-xy, -yy, -cg, xy, yy, -cg],
+        [-sg, cg, h2, sg, -cg, h],
+    ];
     for row in &out {
         values(*row)?;
     }
