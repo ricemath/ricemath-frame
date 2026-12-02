@@ -5,3 +5,4 @@ Record counts and test durations here for the launcher commit.
 - 2026-12-02T11:29:40Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-f7d44ce8816e420db89a6eefa8e756ec.md.
 - 2026-12-02T11:30:42Z launcher: no commit for 62 s; 154 s elapsed. Files changed so far: docs/worker-notes/demand-f7d44ce8816e420db89a6eefa8e756ec.md.
 Replay test is written; the first focused run caught nested macro expansion syntax. Corrected macro escaping and the released-fixed-end fixture argument order; rerunning before adding threads.
+Both focused tests pass: replay 2449/2353 rows and 63/66 errors in 0.26 s; threads covers 1732 rows in 1.14 s. Added test-only module context for the existing test lint policy; tightening layout to the 400-line limit.
