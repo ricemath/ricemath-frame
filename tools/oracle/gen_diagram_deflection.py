@@ -188,7 +188,8 @@ def error_rows(kind: int, f: type) -> list[str]:
             for value in values:
                 bad = base.copy()
                 bad[names.index(name)] = value
-                errors.append((bad, f"InvalidInput:{name}"))
+                error = "b" if kind == 3 and name == "a" and value > 0 else name
+                errors.append((bad, f"InvalidInput:{error}"))
     bad = base.copy()
     bad[names.index("l")] = 0
     bad[names.index("a")] = -1
