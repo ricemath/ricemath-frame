@@ -444,6 +444,150 @@ fn checked_work_len(n: usize) -> Result<usize, Error> {
 #[rustfmt::skip]
 export!("Work slice length for n degrees of freedom (a count, independent of units).", rm_frame_work_len, checked_work_len, usize, (n: usize), usize, [], [], [n]);
 
+macro_rules! c_model_struct {
+    ($name:ident, $doc:literal, $($field:ident: $ty:ty => $description:literal),+ $(,)?) => {
+        #[doc = $doc]
+        #[repr(C)]
+        #[derive(Clone, Copy, Debug, PartialEq)]
+        pub struct $name<T> { $(#[doc = $description] pub $field: $ty),+ }
+    };
+}
+c_model_struct!(RmFrameBar, "C axial bar, in consistent model units.", start: usize => "Start node index.", end: usize => "End node index.", e: T => "Elastic modulus.", area: T => "Cross-section area.");
+c_model_struct!(RmFrameMember, "C bending member, in consistent model units.", start: usize => "Start node index.", end: usize => "End node index.", e: T => "Elastic modulus.", area: T => "Cross-section area.", inertia: T => "Second moment of area.", release: i32 => "Release code, 0 through 3.");
+c_model_struct!(RmFrameSupport, "C support, ordered x, y, rotation.", node: usize => "Node index.", fix: [i32; 3] => "Fixed flags, each 0 or 1; truss rotation must be 0.", spring: [T; 3] => "Spring stiffnesses; truss rotation must be zero.");
+c_model_struct!(RmFrameNodalLoad, "C nodal load, in global axes.", node: usize => "Node index.", force: [T; 3] => "Forces Fx, Fy and moment Mz; truss moment must be zero.");
+c_model_struct!(RmFrameMemberLoad, "C member load, in local axes.", member: usize => "Member index.", fef: [T; 6] => "Fixed-end forces N1, V1, M1, N2, V2, M2 before releases.");
+c_model_struct!(RmFrameTruss, "C plane truss; null arrays require zero counts.", nodes: *const [T; 2] => "Node coordinates x, y.", n_nodes: usize => "Node count.", bars: *const RmFrameBar<T> => "Bar array.", n_bars: usize => "Bar count.", supports: *const RmFrameSupport<T> => "Support array.", n_supports: usize => "Support count.", loads: *const RmFrameNodalLoad<T> => "Nodal load array.", n_loads: usize => "Nodal load count.");
+c_model_struct!(RmFrameFrame, "C plane frame; null arrays require zero counts.", nodes: *const [T; 2] => "Node coordinates x, y.", n_nodes: usize => "Node count.", members: *const RmFrameMember<T> => "Member array.", n_members: usize => "Member count.", supports: *const RmFrameSupport<T> => "Support array.", n_supports: usize => "Support count.", loads: *const RmFrameNodalLoad<T> => "Nodal load array.", n_loads: usize => "Nodal load count.", member_loads: *const RmFrameMemberLoad<T> => "Member load array.", n_member_loads: usize => "Member load count.");
+
+#[cfg(feature = "std")]
+mod models {
+    use super::*;
+    use ricemath_frame::{Bar, Float, Frame, Member, MemberLoad, NodalLoad, Support, Truss};
+    use std::vec::Vec;
+
+    fn invalid_model(name: &'static str, reason: &'static str) -> Fault {
+        fault_of(&Error::InvalidInput { name, reason }, &["model"])
+    }
+    fn null_fault(field: &'static str, argument: &str, inputs: &[&str]) -> Fault {
+        Fault { code: argument_code(RM_FRAME_NULL_POINTER, argument, inputs), field, reason: "the pointer is null", index: None }
+    }
+    unsafe fn array<'a, T>(p: *const T, n: usize, name: &'static str) -> Result<&'a [T], Fault> {
+        if n == 0 { return Ok(&[]); }
+        if p.is_null() { return Err(null_fault(name, "model", &["model"])); }
+        // SAFETY: conversion callers guarantee a readable array for every non-null pointer.
+        Ok(unsafe { core::slice::from_raw_parts(p, n) })
+    }
+    macro_rules! array {
+        ($m:ident, $field:ident, $n:ident) => {{
+            // SAFETY: the enclosing conversion requires live aligned model arrays.
+            unsafe { array($m.$field, $m.$n, stringify!($field)) }?
+        }};
+    }
+    fn support<T: Copy>(s: &RmFrameSupport<T>) -> Result<Support<T>, Fault> {
+        if !s.fix.iter().all(|&v| v == 0 || v == 1) {
+            return Err(invalid_model("supports", "a fix flag must be 0 or 1"));
+        }
+        Ok(Support { node: s.node, fix: s.fix.map(|v| v == 1), spring: s.spring })
+    }
+    macro_rules! owned {
+        ($name:ident, $model:ident, $method:ident, $($field:ident: $ty:ty),+) => {
+            /// Owned core arrays copied from a C model.
+            #[derive(Debug)]
+            pub struct $name<T> { $($field: Vec<$ty>),+ }
+            impl<T> $name<T> {
+                /// Borrows the converted model in consistent caller units.
+                #[must_use]
+                pub fn $method(&self) -> $model<'_, T> { $model { $($field: &self.$field),+ } }
+            }
+        };
+    }
+    owned!(TrussParts, Truss, truss, nodes: [T; 2], bars: Bar<T>, supports: Support<T>, loads: NodalLoad<T>);
+    owned!(FrameParts, Frame, frame, nodes: [T; 2], members: Member<T>, supports: Support<T>, loads: NodalLoad<T>, member_loads: MemberLoad<T>);
+    /// Copies C truss arrays without changing their order.
+    /// # Errors
+    /// Rejects null nonempty arrays and flags outside 0 and 1; core validation follows separately.
+    /// # Safety
+    /// Every non-null array must be aligned and readable for its count, within one allocation,
+    /// with a byte length fitting isize, and must remain unchanged for this call.
+    pub unsafe fn truss_parts<T: Float>(m: &RmFrameTruss<T>) -> Result<TrussParts<T>, Fault> {
+        Ok(TrussParts {
+            nodes: array!(m, nodes, n_nodes).to_vec(),
+            bars: array!(m, bars, n_bars).iter().map(|b| Bar { start: b.start, end: b.end, e: b.e, area: b.area }).collect(),
+            supports: array!(m, supports, n_supports).iter().map(support).collect::<Result<_, _>>()?,
+            loads: array!(m, loads, n_loads).iter().map(|l| NodalLoad { node: l.node, force: l.force }).collect(),
+        })
+    }
+    /// Copies C frame arrays without changing their order.
+    /// # Errors
+    /// Rejects null nonempty arrays, invalid fix flags and release codes; core validation follows.
+    /// # Safety
+    /// Every non-null array must be aligned and readable for its count, within one allocation,
+    /// with a byte length fitting isize, and must remain unchanged for this call.
+    pub unsafe fn frame_parts<T: Float>(m: &RmFrameFrame<T>) -> Result<FrameParts<T>, Fault> {
+        Ok(FrameParts {
+            nodes: array!(m, nodes, n_nodes).to_vec(),
+            members: array!(m, members, n_members).iter().map(|v| Ok(Member { start: v.start, end: v.end, e: v.e, area: v.area, inertia: v.inertia, release: release_of(v.release).ok_or_else(|| invalid_model("members", "the code is not 0, 1, 2 or 3"))? })).collect::<Result<_, Fault>>()?,
+            supports: array!(m, supports, n_supports).iter().map(support).collect::<Result<_, _>>()?,
+            loads: array!(m, loads, n_loads).iter().map(|l| NodalLoad { node: l.node, force: l.force }).collect(),
+            member_loads: array!(m, member_loads, n_member_loads).iter().map(|l| MemberLoad { member: l.member, fef: l.fef }).collect(),
+        })
+    }
+    macro_rules! slice {
+        (read, $p:ident, $n:ident) => {{
+            // SAFETY: the boundary contract guarantees a readable aligned slice; null was rejected.
+            unsafe { core::slice::from_raw_parts($p, $n) }
+        }};
+        (write, $p:ident, $n:ident) => {{
+            // SAFETY: the boundary contract guarantees a separate writable slice; null was rejected.
+            unsafe { core::slice::from_raw_parts_mut($p, $n) }
+        }};
+    }
+    macro_rules! model_export {
+        ($doc:literal, $name:ident, $t:ty, $model:ident, $parts:ident, $method:ident, $core:path, [$($p:ident: $ty:ty, $n:ident: $mode:ident),*]) => {
+            #[doc = $doc]
+            /// Uses consistent model units. Slices are modified as in the core Rust function.
+            /// # Safety
+            /// Model and non-null model arrays must be aligned and readable for their counts.
+            /// Other pointers must be non-null and aligned, valid for the declared lengths,
+            /// writable where mutable, and disjoint from all other arrays and the model.
+            /// All slices must fit in isize bytes within one allocation, including empty slices.
+            /// No concurrent access is allowed. Detail is null or a separate writable aligned struct.
+            #[unsafe(no_mangle)]
+            pub unsafe extern "C" fn $name(model: *const $model<$t>, $($p: $ty, $n: usize,)* detail: *mut RmFrameErrorDetail) -> i32 {
+                let inputs = &["model", $(stringify!($p), stringify!($n)),*];
+                let result = std::panic::catch_unwind(core::panic::AssertUnwindSafe(|| {
+                    for (name, null) in [("model", model.is_null()), $((stringify!($p), $p.is_null())),*] {
+                        if null { return Err(null_fault(name, name, inputs)); }
+                    }
+                    // SAFETY: the caller guarantees a readable aligned model; null was rejected.
+                    let model = unsafe { &*model };
+                    // SAFETY: the caller guarantees readable aligned model arrays.
+                    let parts = unsafe { $parts(model) }?;
+                    let model = parts.$method();
+                    $core(&model, $(slice!($mode, $p, $n)),*).map_err(|e| fault_of(&e, inputs))
+                })).unwrap_or_else(|_| Err(Fault { code: RM_FRAME_PANIC, field: "", reason: "the library had an internal error", index: None }));
+                // SAFETY: detail is null or a separate writable struct by the boundary contract.
+                unsafe { finish(result, detail) }
+            }
+        };
+    }
+    macro_rules! precision {
+        ($t:ty, $tc:ident, $fc:ident, $ts:ident, $bf:ident, $fs:ident, $mf:ident) => {
+            model_export!("Checks a C truss model.", $tc, $t, RmFrameTruss, truss_parts, truss, Truss::check, []);
+            model_export!("Checks a C frame model.", $fc, $t, RmFrameFrame, frame_parts, frame, Frame::check, []);
+            model_export!("Solves truss displacements and support reactions.", $ts, $t, RmFrameTruss, truss_parts, truss, ricemath_frame::truss_solve, [work: *mut $t, work_len: write, disp: *mut $t, disp_len: write, react: *mut $t, react_len: write]);
+            model_export!("Recovers axial bar forces, one per bar.", $bf, $t, RmFrameTruss, truss_parts, truss, ricemath_frame::bar_forces, [disp: *const $t, disp_len: read, out: *mut $t, out_len: write]);
+            model_export!("Solves frame displacements and support reactions.", $fs, $t, RmFrameFrame, frame_parts, frame, ricemath_frame::frame_solve, [work: *mut $t, work_len: write, disp: *mut $t, disp_len: write, react: *mut $t, react_len: write]);
+            model_export!("Recovers local member end forces, one six-vector per member.", $mf, $t, RmFrameFrame, frame_parts, frame, ricemath_frame::member_end_forces, [disp: *const $t, disp_len: read, out: *mut [$t; 6], out_len: write]);
+        };
+    }
+    precision!(f64, rm_frame_truss_check, rm_frame_frame_check, rm_frame_truss_solve, rm_frame_bar_forces, rm_frame_frame_solve, rm_frame_member_end_forces);
+    precision!(f32, rm_frame_truss_check_f32, rm_frame_frame_check_f32, rm_frame_truss_solve_f32, rm_frame_bar_forces_f32, rm_frame_frame_solve_f32, rm_frame_member_end_forces_f32);
+}
+#[cfg(feature = "std")]
+pub use models::*;
+
 #[cfg(test)]
 mod tests {
     use super::*;
