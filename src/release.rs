@@ -108,6 +108,99 @@ pub fn released_local_stiffness<T: Float>(
     Ok(k)
 }
 
+/// Local plane-frame stiffness including shear deformation.
+///
+/// Inputs must be finite and positive, checked in signature order. The matrix uses
+/// `[u1, v1, theta1, u2, v2, theta2]` with the same signs as the Euler-Bernoulli matrix.
+///
+/// # Usage
+///
+/// Use for a shear-deformable frame member in local axes. Keep all properties and length
+/// in consistent units.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first nonpositive or nonfinite input. [`Error::NoValue`]
+/// means a matrix entry is not finite in the result type.
+///
+/// # Examples
+///
+/// ```
+/// let k = ricemath_frame::release::timoshenko_local_stiffness(200.0_f64, 80.0, 2.0, 1.5, 3.0, 4.0).unwrap();
+/// assert_eq!(k[0][0], 100.0);
+/// ```
+///
+/// # See also
+///
+/// [`timoshenko_global_stiffness`] rotates this matrix to global axes.
+pub fn timoshenko_local_stiffness<T: Float>(
+    e: T, g: T, a: T, a_shear: T, i: T, l: T,
+) -> Result<[[T; 6]; 6], Error> {
+    check_positive("e", e)?;
+    check_positive("g", g)?;
+    check_positive("a", a)?;
+    check_positive("a_shear", a_shear)?;
+    check_positive("i", i)?;
+    check_positive("l", l)?;
+    let axial = e * (a / l);
+    let phi = (T::from_f64(12.0) * e * i / g) / a_shear / l / l;
+    let d = T::ONE / (T::ONE + phi);
+    let ei = e * (i / l);
+    let q = T::from_f64(12.0) * ei / l / l * d;
+    let r = T::from_f64(6.0) * ei / l * d;
+    let h = (T::from_f64(4.0) + phi) * ei * d;
+    let j = (T::from_f64(2.0) - phi) * ei * d;
+    let z = T::ZERO;
+    let k = [
+        [axial,z,z,-axial,z,z], [z,q,r,z,-q,r], [z,r,h,z,-r,j],
+        [-axial,z,z,axial,z,z], [z,-q,-r,z,q,-r], [z,r,j,z,-r,h],
+    ];
+    for row in &k { values(*row)?; }
+    Ok(k)
+}
+
+/// Global plane-frame stiffness including shear deformation.
+///
+/// # Usage
+///
+/// Supply positive finite section properties and distinct finite end points in global axes.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names an invalid property or point. [`Error::NoValue`] means
+/// an output entry is not finite.
+///
+/// # Examples
+///
+/// ```
+/// let k = ricemath_frame::release::timoshenko_global_stiffness(200.0_f64, 80.0, 2.0, 1.5, 3.0, [0.0,0.0], [4.0,0.0]).unwrap();
+/// assert!(k[0][0] > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`timoshenko_local_stiffness`] gives the local matrix.
+pub fn timoshenko_global_stiffness<T: Float>(
+    e: T, g: T, a: T, a_shear: T, i: T, start: [T; 2], end: [T; 2],
+) -> Result<[[T; 6]; 6], Error> {
+    check_positive("e", e)?; check_positive("g", g)?; check_positive("a", a)?;
+    check_positive("a_shear", a_shear)?; check_positive("i", i)?;
+    let (c, s, l) = crate::element::direction(start, end)?;
+    let local = timoshenko_local_stiffness(e, g, a, a_shear, i, l)?;
+    let mut t = [[T::ZERO; 6]; 6];
+    for (base, (x, y)) in [(0, (c,s)), (3, (c,s))].into_iter().enumerate() {
+        let _ = base;
+        let n = if base == 0 { 0 } else { 3 };
+        t[n][n]=x; t[n][n+1]=y; t[n+1][n]=-y; t[n+1][n+1]=x; t[n+2][n+2]=T::ONE;
+    }
+    let mut out = [[T::ZERO; 6]; 6];
+    for x in 0..6 { for y in 0..6 { for m in 0..6 { for n in 0..6 {
+        out[x][y] = out[x][y] + t[m][x] * local[m][n] * t[n][y];
+    }}}}
+    for row in &out { values(*row)?; }
+    Ok(out)
+}
+
 /// Condenses from copied pivot entries; every other entry still holds its original value.
 fn condense<T: Float>(k: &mut [[T; 6]; 6], pivot: [T; 6], column: [T; 6], diagonal: T, r: usize) {
     for (x, (row, cxr)) in k.iter_mut().zip(column).enumerate() {
