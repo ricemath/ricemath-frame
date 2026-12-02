@@ -188,10 +188,8 @@ pub fn timoshenko_global_stiffness<T: Float>(
     let (c, s, l) = crate::element::direction(start, end)?;
     let local = timoshenko_local_stiffness(e, g, a, a_shear, i, l)?;
     let mut t = [[T::ZERO; 6]; 6];
-    for (base, (x, y)) in [(0, (c,s)), (3, (c,s))].into_iter().enumerate() {
-        let _ = base;
-        let n = if base == 0 { 0 } else { 3 };
-        t[n][n]=x; t[n][n+1]=y; t[n+1][n]=-y; t[n+1][n+1]=x; t[n+2][n+2]=T::ONE;
+    for n in [0, 3] {
+        t[n][n]=c; t[n][n+1]=s; t[n+1][n]=-s; t[n+1][n+1]=c; t[n+2][n+2]=T::ONE;
     }
     let mut out = [[T::ZERO; 6]; 6];
     for x in 0..6 { for y in 0..6 { for m in 0..6 { for n in 0..6 {
