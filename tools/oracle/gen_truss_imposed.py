@@ -112,10 +112,11 @@ def write_data(date: str, dtype: type) -> None:
             strain, prescribed = rounded[5:]
             supports = [(i, *fixed[2*i:2*i+2], *springs[2*i:2*i+2]) for i in range(n//2)]
             forces = [(i, *loads[2*i:2*i+2]) for i in range(n//2)]
-            model = [0, 0, n//2, len(bars), n//2, n//2]
+            model: list[float] = [0, 0, n//2, len(bars), n//2, n//2]
             model.extend(chain.from_iterable([*nodes, *bars, *supports, *forces]))
             args = ";".join(map(encode, (model, strain, prescribed)))
-            rows.append("\t".join(("truss_solve_imposed", str(number), args, "-", encode(oracle),
+            fn = "truss_solve_imposed" if initial > 0 else "bar_forces_imposed"
+            rows.append("\t".join((fn, str(number), args, "-", encode(oracle),
                                     encode(scale), str(bound), encode(x))))
     rows.extend(
         f"truss_solve_imposed\t{fault}\t-\t{fault}\t-\t-\t-\t-"
