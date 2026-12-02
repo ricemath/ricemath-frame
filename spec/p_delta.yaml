@@ -13,15 +13,9 @@ range_note: "Frame inputs as frame_solve; axial one finite value per member, ten
 citations:
   - {source: "Consistent geometric stiffness and direct stiffness equations; no source text was read", locator: missing, read: none}
 validation:
-  - route: O
-    what: "60-digit mpmath assembly and LU, iteration to 1e-40; 4/8-member columns, portal, two-bay released frame at 0.1/0.4/0.8 first buckling load; both precisions and unstable rows"
-    test: tests/p_delta.rs
-  - route: X
-    what: "Independent numpy.linalg.solve; typed mirror measures power-of-two k>=64; scale=sum|K_ij d_j|"
-    test: tests/p_delta.rs
-  - route: P
-    what: "Zero axial equals frame_solve bit for bit; eight-member cantilever within one percent of closed form; tension stiffens; no convergence and invalid inputs"
-    test: tests/p_delta.rs
+  - {route: O, what: "60-digit mpmath assembly and LU, iteration to 1e-40; 4/8-member columns, portal, two-bay released frame at 0.1/0.4/0.8 first buckling load; both precisions and unstable rows", test: tests/p_delta.rs}
+  - {route: X, what: "Independent numpy.linalg.solve; typed mirror measures power-of-two k>=64; scale=sum|K_ij d_j|", test: tests/p_delta.rs}
+  - {route: P, what: "Zero axial equals frame_solve bit for bit; eight-member cantilever within one percent of closed form; tension stiffens; no convergence and invalid inputs", test: tests/p_delta.rs}
 types: [f32, f64]
 
 KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 113 bytes)
