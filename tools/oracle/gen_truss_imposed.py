@@ -87,11 +87,8 @@ def write_data(date: str, dtype: type) -> None:
     ]
     for number, (nodes, edges) in enumerate(MODELS):
         n = 2 * len(nodes)
-        fixed = [
-            i in (0, 1, 3 if number == 0 else 2 * (1 if number < 3 else 4) + 1)
-            or (number == 0 and i == 2)
-            for i in range(n)
-        ]
+        pins = (0, 1, 3 if number < 3 else 9)
+        fixed = [i in pins or (number == 0 and i == 2) for i in range(n)]
         for initial in (1e-4, -2e-3):
             bars = [(a, b, 2000.0 + j * 100, 2.0) for j, (a, b) in enumerate(edges)]
             springs = [0.0] * n
