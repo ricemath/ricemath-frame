@@ -1,5 +1,5 @@
 //! Given a cantilever, second-order solves preserve the linear limit and stiffen in tension.
-use ricemath_frame::frame::{frame_solve_p_delta, frame_solve_with_axial};
+use ricemath_frame::frame::{frame_solve_p_delta as iterate, frame_solve_with_axial as prescribed};
 use ricemath_frame::{Error, Float, frame_solve};
 mod common;
 
@@ -13,13 +13,8 @@ fn replay<T: Float>(data: &str) {
             vec![T::ZERO; n],
             vec![T::ZERO; n],
         );
-        frame_solve_with_axial(
-            &f,
-            &vec![T::ZERO; f.members.len()],
-            &mut work,
-            &mut d,
-            &mut r,
-        )?;
+        let axial = vec![T::ZERO; f.members.len()];
+        prescribed(&f, &axial, &mut work, &mut d, &mut r)?;
         Ok(common::pick(&data, &d, &r))
     });
     assert_eq!(report.counts(), (156, 6, 150));
@@ -42,23 +37,15 @@ fn replay<T: Float>(data: &str) {
             vec![T::ZERO; n],
         );
         let result = if f[0] == "frame_solve_p_delta" {
-            frame_solve_p_delta(
-                &frame,
-                200,
-                T::from_f64(if T::MANTISSA_DIGITS == 24 {
-                    1e-5
-                } else {
-                    1e-12
-                }),
-                &mut axial,
-                &mut w,
-                &mut d,
-                &mut r,
-            )
-            .map(|_| ())
+            let tol = T::from_f64(if T::MANTISSA_DIGITS == 24 {
+                1e-5
+            } else {
+                1e-12
+            });
+            iterate(&frame, 200, tol, &mut axial, &mut w, &mut d, &mut r).map(|_| ())
         } else {
             assert_eq!(f[0], "frame_solve_with_axial");
-            frame_solve_with_axial(&frame, &axial, &mut w, &mut d, &mut r)
+            prescribed(&frame, &axial, &mut w, &mut d, &mut r)
         };
         if f[2] != "-" {
             assert_eq!(f[2], "Unstable");
@@ -90,43 +77,32 @@ fn replay<T: Float>(data: &str) {
         }
         let (f, work, solved) = (&frame, &mut w[..], d.clone());
 
-        let n = f.dofs();
-        let (mut d, mut r) = (vec![T::ZERO; n], vec![T::ZERO; n]);
         frame_solve(f, work, &mut d, &mut r).unwrap();
         let linear = (d.clone(), r.clone());
-        let mut axial = vec![T::ZERO; f.members.len()];
-        frame_solve_with_axial(f, &axial, work, &mut d, &mut r).unwrap();
-        assert_eq!(d, linear.0);
-        assert_eq!(r, linear.1);
+        axial.fill(T::ZERO);
+        prescribed(f, &axial, work, &mut d, &mut r).unwrap();
         for (a, b) in d.iter().chain(&r).zip(linear.0.iter().chain(&linear.1)) {
             assert_eq!(a.to_f64().to_bits(), b.to_f64().to_bits());
         }
         assert!(matches!(
-            frame_solve_p_delta(f, 1, T::EPSILON, &mut axial, work, &mut d, &mut r),
+            iterate(f, 1, T::EPSILON, &mut axial, work, &mut d, &mut r),
             Err(Error::NoValue { .. })
         ));
-        assert!(matches!(
-            frame_solve_p_delta(f, 0, T::ONE, &mut axial, work, &mut d, &mut r),
-            Err(Error::InvalidInput {
-                name: "max_iter",
-                ..
-            })
-        ));
-        assert!(matches!(
-            frame_solve_p_delta(f, 1, T::ZERO, &mut axial, work, &mut d, &mut r),
-            Err(Error::InvalidInput { name: "tol", .. })
-        ));
+        for (count, tol, name) in [(0, T::ONE, "max_iter"), (1, T::ZERO, "tol")] {
+            let result = iterate(f, count, tol, &mut axial, work, &mut d, &mut r);
+            assert!(matches!(result, Err(Error::InvalidInput { name: got, .. }) if got == name));
+        }
         let unloaded = ricemath_frame::Frame {
             loads: &[],
             member_loads: &[],
             ..*f
         };
         assert_eq!(
-            frame_solve_p_delta(&unloaded, 1, T::EPSILON, &mut axial, work, &mut d, &mut r),
+            iterate(&unloaded, 1, T::EPSILON, &mut axial, work, &mut d, &mut r),
             Ok(1)
         );
         axial.fill(T::ONE);
-        frame_solve_with_axial(f, &axial, work, &mut d, &mut r).unwrap();
+        prescribed(f, &axial, work, &mut d, &mut r).unwrap();
         assert!(d[n - 3] < linear.0[n - 3]);
         if f.members.len() == 8 {
             let h = f.loads[0].force[0].to_f64();
@@ -135,7 +111,6 @@ fn replay<T: Float>(data: &str) {
             let exact = h * 512.0 / 3000.0 * 3.0 * (u.tan() - u) / u.powi(3);
             assert!((solved[24].to_f64() / exact - 1.0).abs() < 0.01);
         }
-
         counts[0] += 1;
     }
     assert_eq!(counts, [24, 2]);
