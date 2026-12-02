@@ -51,43 +51,57 @@ fn replay<T: Float>(data: &str) {
                 "X {line}, entry {i}"
             );
         }
-        let (f, work, solved) = (&frame, &mut w[..], d.clone());
-        frame_solve(f, work, &mut d, &mut r).unwrap();
-        let linear = (d.clone(), r.clone());
-        axial.fill(T::ZERO);
-        prescribed(f, &axial, work, &mut d, &mut r).unwrap();
-        for (a, b) in d.iter().chain(&r).zip(linear.0.iter().chain(&linear.1)) {
-            assert_eq!(a.to_f64().to_bits(), b.to_f64().to_bits());
-        }
-        assert!(matches!(
-            iterate(f, 1, T::EPSILON, &mut axial, work, &mut d, &mut r),
-            Err(Error::NoValue { .. })
-        ));
-        for (count, tol, name) in [(0, T::ONE, "max_iter"), (1, T::ZERO, "tol")] {
-            let result = iterate(f, count, tol, &mut axial, work, &mut d, &mut r);
-            assert!(matches!(result, Err(Error::InvalidInput { name: got, .. }) if got == name));
-        }
-        let unloaded = ricemath_frame::Frame {
-            loads: &[],
-            member_loads: &[],
-            ..*f
-        };
-        let result = iterate(&unloaded, 1, T::EPSILON, &mut axial, work, &mut d, &mut r);
-        assert_eq!(result, Ok(1));
-        axial.fill(T::ONE);
-        prescribed(f, &axial, work, &mut d, &mut r).unwrap();
-        assert!(d[n - 3] < linear.0[n - 3]);
-        if f.members.len() == 8 {
-            let h = f.loads[0].force[0].to_f64();
-            let p = -f.loads[0].force[1].to_f64();
-            let u = 8.0 * (p / 1000.0).sqrt();
-            let exact = h * 512.0 / 3000.0 * 3.0 * (u.tan() - u) / u.powi(3);
-            assert!((solved[24].to_f64() / exact - 1.0).abs() < 0.01);
-        }
+        properties(&frame, &mut axial, &mut w, &mut d, &mut r);
         counts[0] += 1;
     }
     assert_eq!(counts, [24, 2]);
 }
+fn properties<T: Float>(
+    f: &ricemath_frame::Frame<'_, T>,
+    axial: &mut [T],
+    work: &mut [T],
+    d: &mut [T],
+    r: &mut [T],
+) {
+    let (n, solved) = (f.dofs(), d.to_vec());
+    frame_solve(f, work, d, r).unwrap();
+    let linear = (d.to_vec(), r.to_vec());
+    axial.fill(T::ZERO);
+    prescribed(f, &axial, work, d, r).unwrap();
+    for (a, b) in d
+        .iter()
+        .chain(r.iter())
+        .zip(linear.0.iter().chain(&linear.1))
+    {
+        assert_eq!(a.to_f64().to_bits(), b.to_f64().to_bits());
+    }
+    assert!(matches!(
+        iterate(f, 1, T::EPSILON, axial, work, d, r),
+        Err(Error::NoValue { .. })
+    ));
+    for (count, tol, name) in [(0, T::ONE, "max_iter"), (1, T::ZERO, "tol")] {
+        let result = iterate(f, count, tol, axial, work, d, r);
+        assert!(matches!(result, Err(Error::InvalidInput { name: got, .. }) if got == name));
+    }
+    let unloaded = ricemath_frame::Frame {
+        loads: &[],
+        member_loads: &[],
+        ..*f
+    };
+    let result = iterate(&unloaded, 1, T::EPSILON, axial, work, d, r);
+    assert_eq!(result, Ok(1));
+    axial.fill(T::ONE);
+    prescribed(f, &axial, work, d, r).unwrap();
+    assert!(d[n - 3] < linear.0[n - 3]);
+    if f.members.len() == 8 {
+        let h = f.loads[0].force[0].to_f64();
+        let p = -f.loads[0].force[1].to_f64();
+        let u = 8.0 * (p / 1000.0).sqrt();
+        let exact = h * 512.0 / 3000.0 * 3.0 * (u.tan() - u) / u.powi(3);
+        assert!((solved[24].to_f64() / exact - 1.0).abs() < 0.01);
+    }
+}
+
 #[test]
 fn oracle_bounds_and_errors() {
     replay::<f64>(include_str!("data/p_delta.tsv"));
