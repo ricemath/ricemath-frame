@@ -158,8 +158,12 @@ pub fn truss_solve<T: Float>(
 }
 
 fn solve<T: Float>(
-    truss: &Truss<'_, T>, strain: &[T], prescribed: &[T],
-    work: &mut [T], disp: &mut [T], react: &mut [T],
+    truss: &Truss<'_, T>,
+    strain: &[T],
+    prescribed: &[T],
+    work: &mut [T],
+    disp: &mut [T],
+    react: &mut [T],
 ) -> Result<(), Error> {
     let n = truss.dofs();
     let nf = (0..n).filter(|&d| !fixed(truss, d)).count();
@@ -172,9 +176,15 @@ fn solve<T: Float>(
         let kg = truss_global_stiffness(b.e, b.area, start, end)?;
         let dofs = [2 * b.start, 2 * b.start + 1, 2 * b.end, 2 * b.end + 1];
         let [c, s, force] = imposed_force(truss, b, get(strain, index), &[])?;
-        for ((&d, row), load) in dofs.iter().zip(kg).zip([-c * force, -s * force, c * force, s * force]) {
+        for ((&d, row), load) in
+            dofs.iter()
+                .zip(kg)
+                .zip([-c * force, -s * force, c * force, s * force])
+        {
             if let Some(i) = free(truss, d) {
-                if load != T::ZERO { add(rhs, i, -load); }
+                if load != T::ZERO {
+                    add(rhs, i, -load);
+                }
                 for (&e, value) in dofs.iter().zip(row) {
                     if let Some(j) = free(truss, e) {
                         add(k, i * nf + j, value);
@@ -287,14 +297,28 @@ pub fn bar_forces<T: Float>(truss: &Truss<'_, T>, disp: &[T], out: &mut [T]) -> 
     Ok(())
 }
 
-
-fn imposed_force<T: Float>(t: &Truss<'_, T>, b: &Bar<T>, strain: T, u: &[T]) -> Result<[T; 3], Error> {
+fn imposed_force<T: Float>(
+    t: &Truss<'_, T>,
+    b: &Bar<T>,
+    strain: T,
+    u: &[T],
+) -> Result<[T; 3], Error> {
     let [c, s, force] = axial(t, b, u)?;
-    values([c, s, if strain == T::ZERO { force } else { force - b.e * b.area * strain }])
+    values([
+        c,
+        s,
+        if strain == T::ZERO {
+            force
+        } else {
+            force - b.e * b.area * strain
+        },
+    ])
 }
 
 fn check_strain<T: Float>(t: &Truss<'_, T>, strain: &[T]) -> Result<(), Error> {
-    if strain.len() != t.bars.len() { return Err(invalid("strain", "must hold one value per bar")); }
+    if strain.len() != t.bars.len() {
+        return Err(invalid("strain", "must hold one value per bar"));
+    }
     check_finite("strain", strain)
 }
 
@@ -323,17 +347,31 @@ fn check_strain<T: Float>(t: &Truss<'_, T>, strain: &[T]) -> Result<(), Error> {
 /// # See also
 /// [`bar_forces_imposed`], [`truss_solve`], [`crate::work_len`].
 pub fn truss_solve_imposed<T: Float>(
-    truss: &Truss<'_, T>, strain: &[T], prescribed: &[T],
-    work: &mut [T], disp: &mut [T], react: &mut [T],
+    truss: &Truss<'_, T>,
+    strain: &[T],
+    prescribed: &[T],
+    work: &mut [T],
+    disp: &mut [T],
+    react: &mut [T],
 ) -> Result<(), Error> {
     truss.check()?;
     check_strain(truss, strain)?;
     if prescribed.len() != truss.dofs() {
-        return Err(invalid("prescribed", "must hold one value per degree of freedom"));
+        return Err(invalid(
+            "prescribed",
+            "must hold one value per degree of freedom",
+        ));
     }
     check_finite("prescribed", prescribed)?;
-    if prescribed.iter().enumerate().any(|(d, &v)| v != T::ZERO && !fixed(truss, d)) {
-        return Err(invalid("prescribed", "nonzero values require fixed components"));
+    if prescribed
+        .iter()
+        .enumerate()
+        .any(|(d, &v)| v != T::ZERO && !fixed(truss, d))
+    {
+        return Err(invalid(
+            "prescribed",
+            "nonzero values require fixed components",
+        ));
     }
     check_slices(truss.dofs(), work, disp, react)?;
     solve(truss, strain, prescribed, work, disp, react)
@@ -359,7 +397,12 @@ pub fn truss_solve_imposed<T: Float>(
 /// ```
 /// # See also
 /// [`truss_solve_imposed`], [`bar_forces`].
-pub fn bar_forces_imposed<T: Float>(truss: &Truss<'_, T>, strain: &[T], disp: &[T], out: &mut [T]) -> Result<(), Error> {
+pub fn bar_forces_imposed<T: Float>(
+    truss: &Truss<'_, T>,
+    strain: &[T],
+    disp: &[T],
+    out: &mut [T],
+) -> Result<(), Error> {
     truss.check()?;
     check_strain(truss, strain)?;
     bar_forces(truss, disp, out)?;
