@@ -134,7 +134,12 @@ pub fn released_local_stiffness<T: Float>(
 ///
 /// [`timoshenko_global_stiffness`] rotates this matrix to global axes.
 pub fn timoshenko_local_stiffness<T: Float>(
-    e: T, g: T, a: T, a_shear: T, i: T, l: T,
+    e: T,
+    g: T,
+    a: T,
+    a_shear: T,
+    i: T,
+    l: T,
 ) -> Result<[[T; 6]; 6], Error> {
     check_positive("e", e)?;
     check_positive("g", g)?;
@@ -152,10 +157,16 @@ pub fn timoshenko_local_stiffness<T: Float>(
     let j = (T::from_f64(2.0) - phi) * ei * d;
     let z = T::ZERO;
     let k = [
-        [axial,z,z,-axial,z,z], [z,q,r,z,-q,r], [z,r,h,z,-r,j],
-        [-axial,z,z,axial,z,z], [z,-q,-r,z,q,-r], [z,r,j,z,-r,h],
+        [axial, z, z, -axial, z, z],
+        [z, q, r, z, -q, r],
+        [z, r, h, z, -r, j],
+        [-axial, z, z, axial, z, z],
+        [z, -q, -r, z, q, -r],
+        [z, r, j, z, -r, h],
     ];
-    for row in &k { values(*row)?; }
+    for row in &k {
+        values(*row)?;
+    }
     Ok(k)
 }
 
@@ -181,21 +192,42 @@ pub fn timoshenko_local_stiffness<T: Float>(
 ///
 /// [`timoshenko_local_stiffness`] gives the local matrix.
 pub fn timoshenko_global_stiffness<T: Float>(
-    e: T, g: T, a: T, a_shear: T, i: T, start: [T; 2], end: [T; 2],
+    e: T,
+    g: T,
+    a: T,
+    a_shear: T,
+    i: T,
+    start: [T; 2],
+    end: [T; 2],
 ) -> Result<[[T; 6]; 6], Error> {
-    check_positive("e", e)?; check_positive("g", g)?; check_positive("a", a)?;
-    check_positive("a_shear", a_shear)?; check_positive("i", i)?;
+    check_positive("e", e)?;
+    check_positive("g", g)?;
+    check_positive("a", a)?;
+    check_positive("a_shear", a_shear)?;
+    check_positive("i", i)?;
     let (c, s, l) = crate::element::direction(start, end)?;
     let local = timoshenko_local_stiffness(e, g, a, a_shear, i, l)?;
     let mut t = [[T::ZERO; 6]; 6];
     for n in [0, 3] {
-        t[n][n]=c; t[n][n+1]=s; t[n+1][n]=-s; t[n+1][n+1]=c; t[n+2][n+2]=T::ONE;
+        t[n][n] = c;
+        t[n][n + 1] = s;
+        t[n + 1][n] = -s;
+        t[n + 1][n + 1] = c;
+        t[n + 2][n + 2] = T::ONE;
     }
     let mut out = [[T::ZERO; 6]; 6];
-    for x in 0..6 { for y in 0..6 { for m in 0..6 { for n in 0..6 {
-        out[x][y] = out[x][y] + t[m][x] * local[m][n] * t[n][y];
-    }}}}
-    for row in &out { values(*row)?; }
+    for x in 0..6 {
+        for y in 0..6 {
+            for m in 0..6 {
+                for n in 0..6 {
+                    out[x][y] = out[x][y] + t[m][x] * local[m][n] * t[n][y];
+                }
+            }
+        }
+    }
+    for row in &out {
+        values(*row)?;
+    }
     Ok(out)
 }
 
