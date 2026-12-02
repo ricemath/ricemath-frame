@@ -329,7 +329,11 @@ fn past<T: Float>(x: T, a: T) -> T {
 /// [`section_deflection`] and [`section_forces`] give the full-span uniform-load results.
 pub fn section_forces_couple<T: Float>(q: [T; 6], m: T, a: T, l: T, x: T) -> Result<[T; 3], Error> {
     check_finite("q", &q)?;
-    crate::fixed_end::fef_couple(m, a, l)?;
+    check_finite("m", &[m])?;
+    check_positive("l", l)?;
+    if !a.is_finite() || a < T::ZERO || a > l {
+        return Err(invalid("a", "must be finite and between 0 and l"));
+    }
     let mut v = section_forces(q, T::ZERO, T::ZERO, l, x)?;
     if x > a {
         v[2] = v[2] - m;
