@@ -1,7 +1,7 @@
 //! Additional section results: generated routes O and X and independent properties P.
 
 use ricemath_frame::diagram::{
-    section_deflection, section_deflection_couple, section_deflection_linear,
+    LinearLoad, section_deflection, section_deflection_couple, section_deflection_linear,
     section_deflection_point, section_forces_couple,
 };
 use ricemath_frame::{Error, Float};
@@ -60,10 +60,20 @@ fn call<T: Float>(function: &str, a: &[T]) -> Result<T, Error> {
         "section_deflection_couple" => {
             section_deflection_couple(q, a[7], a[8], a[9], a[10], a[11], a[12]).map(|v| v[entry])
         }
-        "section_deflection_linear" => {
-            section_deflection_linear(q, a[7], a[8], a[9], a[10], a[11], a[12], a[13], a[14])
-                .map(|v| v[entry])
-        }
+        "section_deflection_linear" => section_deflection_linear(
+            q,
+            a[7],
+            a[8],
+            LinearLoad {
+                w1: a[9],
+                w2: a[10],
+                a: a[11],
+                b: a[12],
+            },
+            a[13],
+            a[14],
+        )
+        .map(|v| v[entry]),
         other => panic!("unknown function {other}"),
     }
 }
@@ -141,7 +151,20 @@ fn fixed_ends_midpoint_and_uniform_equivalence() {
             );
         }
         assert_eq!(
-            section_deflection_linear(d, 8.0, 2.0, -2.0, 5.0, 0.5, 3.0, 4.0, x).unwrap(),
+            section_deflection_linear(
+                d,
+                8.0,
+                2.0,
+                LinearLoad {
+                    w1: -2.0,
+                    w2: 5.0,
+                    a: 0.5,
+                    b: 3.0
+                },
+                4.0,
+                x
+            )
+            .unwrap(),
             [0.0; 2]
         );
     }
@@ -149,7 +172,20 @@ fn fixed_ends_midpoint_and_uniform_equivalence() {
     assert!((v - 3.0 * 64.0 / (192.0 * 16.0)).abs() < 1e-15);
     for x in [0.0, 0.4, 1.0, 2.0, 3.6, 4.0] {
         let d = [1.0, 0.2, -0.1, 2.0, -0.3, 0.15];
-        let got = section_deflection_linear(d, 8.0, 2.0, 3.0, 3.0, 0.0, 4.0, 4.0, x).unwrap();
+        let got = section_deflection_linear(
+            d,
+            8.0,
+            2.0,
+            LinearLoad {
+                w1: 3.0,
+                w2: 3.0,
+                a: 0.0,
+                b: 4.0,
+            },
+            4.0,
+            x,
+        )
+        .unwrap();
         let want = section_deflection(d, 8.0, 2.0, 3.0, 4.0, x).unwrap();
         assert!((got[1] - want[1]).abs() < 1e-13);
     }
