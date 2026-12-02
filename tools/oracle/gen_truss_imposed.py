@@ -4,15 +4,13 @@ import argparse
 import math
 import platform
 from collections.abc import Iterable
-from typing import TYPE_CHECKING
-
-if TYPE_CHECKING:
-    from collections.abc import Callable
+from importlib import import_module
+from itertools import chain
 from pathlib import Path
 
-import mpmath as mp
+mp = import_module("mpmath")
 import numpy as np
-import scipy
+scipy = import_module("scipy")
 
 
 def models() -> list:
@@ -67,7 +65,7 @@ def ldlt(a: np.ndarray, b: np.ndarray) -> np.ndarray:
     return b
 
 
-def evaluate(case: list, scalar: "Callable", *, mirror: bool = False) -> tuple[list, list]:
+def evaluate(case: list, scalar: type, *, mirror: bool = False) -> tuple[list, list]:
     """Assemble full equations and return outputs and sums of absolute defining terms."""
     nodes, bars, fixed, springs, loads, strain, prescribed = case
     n = len(prescribed)
@@ -141,8 +139,8 @@ def write_data(date: str, dtype: type) -> None:
             loads = [0.0] * n
             loads[-1] = -3.0
             prescribed = [0.001 * (i + 1) if fixed[i] else 0.0 for i in range(n)]
-            case = [nodes, bars, fixed, springs, loads, [initial] * len(bars), prescribed]
-            rounded = [
+            case: list = [nodes, bars, fixed, springs, loads, [initial] * len(bars), prescribed]
+            rounded: list = [
                 [[float(dtype(v)) for v in item] for item in part]
                 if index < 2
                 else [float(dtype(v)) for v in part]
@@ -159,7 +157,7 @@ def write_data(date: str, dtype: type) -> None:
             )
             bound = 2 ** max(6, math.ceil(math.log2(max(1, 4 * units))))
             args = ";".join(
-                encode([v for item in part for v in item]) if i < 2 else encode(part)
+                encode(chain.from_iterable(part)) if i < 2 else encode(part)
                 for i, part in enumerate(rounded)
             )
             rows.extend(
@@ -196,7 +194,7 @@ def main() -> None:
     """Generate both precision files for an explicitly supplied reproducible date."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
-    mp.mp.dps = 60
+    mp.mp.prec = 203
     date = parser.parse_args().date
     for dtype in (np.float64, np.float32):
         write_data(date, dtype)
