@@ -491,21 +491,29 @@ fn frame_linearity<T: Float>(rel: f64) {
     let case_b_member = [MemberLoad { member: 1, fef }];
 
     // Case A alone, case B alone, and their sum.
-    let (ua, ra) = solve(&case_a_nodal, &[]);
-    let (ub, rb) = solve(&case_b_nodal, &case_b_member);
+    let (disp_a, react_a) = solve(&case_a_nodal, &[]);
+    let (disp_b, react_b) = solve(&case_b_nodal, &case_b_member);
     let both_nodal = [case_a_nodal[0], case_b_nodal[0]];
     let (us, rs) = solve(&both_nodal, &case_b_member);
-    let usum: Vec<f64> = ua.iter().zip(ub.iter()).map(|(x, y)| x + y).collect();
-    let rsum: Vec<f64> = ra.iter().zip(rb.iter()).map(|(x, y)| x + y).collect();
+    let disp_sum: Vec<f64> = disp_a
+        .iter()
+        .zip(disp_b.iter())
+        .map(|(x, y)| x + y)
+        .collect();
+    let react_sum: Vec<f64> = react_a
+        .iter()
+        .zip(react_b.iter())
+        .map(|(x, y)| x + y)
+        .collect();
     close_vec(
         &us,
-        &usum,
+        &disp_sum,
         rel,
         "disp of the sum equals the sum of the disp",
     );
     close_vec(
         &rs,
-        &rsum,
+        &react_sum,
         rel,
         "react of the sum equals the sum of the react",
     );
@@ -524,21 +532,36 @@ fn frame_linearity<T: Float>(rel: f64) {
         member: 1,
         fef: ok(fef_uniform(t::<T>(6.0), t::<T>(4.0))),
     }];
-    let (us3, rs3) = solve(&s3_nodal, &[]);
+    let (disp_a3, react_a3) = solve(&s3_nodal, &[]);
     let (ub3, rb3) = solve(&s3_nodal_b, &s3_member);
-    let ua3: Vec<f64> = ua.iter().map(|x| 3.0 * x).collect();
-    let ra3: Vec<f64> = ra.iter().map(|x| 3.0 * x).collect();
-    let ub_scaled: Vec<f64> = ub.iter().map(|x| 3.0 * x).collect();
-    let rb_scaled: Vec<f64> = rb.iter().map(|x| 3.0 * x).collect();
-    close_vec(&ub3, &ub_scaled, rel, "disp scales with the loads (case B)");
+    let disp_a_scaled: Vec<f64> = disp_a.iter().map(|x| 3.0 * x).collect();
+    let react_a_scaled: Vec<f64> = react_a.iter().map(|x| 3.0 * x).collect();
+    let disp_b_scaled: Vec<f64> = disp_b.iter().map(|x| 3.0 * x).collect();
+    let react_b_scaled: Vec<f64> = react_b.iter().map(|x| 3.0 * x).collect();
+    close_vec(
+        &ub3,
+        &disp_b_scaled,
+        rel,
+        "disp scales with the loads (case B)",
+    );
     close_vec(
         &rb3,
-        &rb_scaled,
+        &react_b_scaled,
         rel,
         "react scales with the loads (case B)",
     );
-    close_vec(&us3, &ua3, rel, "disp of case A is its own 3x-load solve");
-    close_vec(&rs3, &ra3, rel, "react of case A is its own 3x-load solve");
+    close_vec(
+        &disp_a3,
+        &disp_a_scaled,
+        rel,
+        "disp of case A is its own 3x-load solve",
+    );
+    close_vec(
+        &react_a3,
+        &react_a_scaled,
+        rel,
+        "react of case A is its own 3x-load solve",
+    );
 }
 
 #[test]
