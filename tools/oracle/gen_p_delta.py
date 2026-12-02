@@ -54,11 +54,9 @@ def solve(model: Model, axial: list, scalar: type, *, iterate: bool) -> tuple:
         matrix = elastic + matrix_of(geometric(model, axial, scalar))
         reduced = [[matrix[a, b] + (scalar(spring[a]) if a == b else 0) for b in free]
                    for a in free]
-        new = [scalar(0)] * n
         solver = mp.lu_solve if scalar == mp.mpf else np.linalg.solve
-        solved = solver(matrix_of(reduced), matrix_of([rhs[d] for d in free]))
-        for d, value in zip(free, solved, strict=True):
-            new[d] = value
+        solved = iter(solver(matrix_of(reduced), matrix_of([rhs[d] for d in free])))
+        new = [scalar(0) if fixed[d] else next(solved) for d in range(n)]
         change = max(abs(a - b) for a, b in zip(new, disp, strict=True))
         disp = new
         if not iterate or change <= tol * max(map(abs, disp)):
