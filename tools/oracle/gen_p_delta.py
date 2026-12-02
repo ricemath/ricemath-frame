@@ -27,7 +27,7 @@ def geometric(model: Model, axial: list, scalar: type) -> list:
     for el, force in zip(model.elems, axial, strict=True):
         start, end = int(el[0]), int(el[1])
         dx, dy = (scalar(model.nodes[end][j]) - scalar(model.nodes[start][j]) for j in (0, 1))
-        length = mp.hypot(dx, dy) if scalar == mp.mpf else np.hypot(dx, dy)
+        length = (mp.hypot if scalar == mp.mpf else np.hypot)(dx, dy)
         t, local = transform(dx / length, dy / length), closed(force, length)
         ds = [3 * start + j for j in range(3)] + [3 * end + j for j in range(3)]
         for a, b in itertools.product(range(6), repeat=2):
@@ -125,12 +125,9 @@ if __name__ == "__main__":
                         measured = abs(o - float(y)) / (float(np.finfo(dtype).eps) * s) if s else 0
                         while k < 4 * measured:
                             k *= 2
-                counts = [0, 0, len(model.nodes), len(model.elems),
-                          len(model.supports), len(model.loads), 0]
-                args = [*counts, *itertools.chain.from_iterable(model.nodes),
-                        *itertools.chain.from_iterable(model.elems),
-                        *itertools.chain.from_iterable(model.supports),
-                        *itertools.chain.from_iterable(model.loads), *axial]
+                groups = [model.nodes, model.elems, model.supports, model.loads]
+                args = [0, 0, *map(len, groups), 0,
+                        *itertools.chain.from_iterable(itertools.chain.from_iterable(groups)), *axial]
                 function = "frame_solve_p_delta" if iterate else "frame_solve_with_axial"
                 vectors = [oracle, scale, [k], independent]
                 lines.append("\t".join([function, ",".join(map(str, args)), error,

@@ -39,10 +39,7 @@ fn replay<T: Float>(data: &str) {
         };
         if f[2] != "-" {
             assert_eq!(f[2], "Unstable");
-            assert!(
-                matches!(result, Err(Error::Unstable { .. })),
-                "{line}: {result:?}"
-            );
+            assert!(matches!(result, Err(Error::Unstable { .. })), "{line}");
             counts[1] += 1;
             continue;
         }
@@ -51,10 +48,9 @@ fn replay<T: Float>(data: &str) {
         let [oracle, scale, k, x] = [f[3], f[4], f[5], f[6]].map(parse);
         assert_eq!(oracle.len(), 2 * n);
         for (i, y) in d.iter().chain(&r).enumerate() {
-            assert!(
-                (y.to_f64() - oracle[i]).abs() <= k[0] * T::EPSILON.to_f64() * scale[i],
-                "{line}, entry {i}: {y}"
-            );
+            let error = (y.to_f64() - oracle[i]).abs();
+            let bound = k[0] * T::EPSILON.to_f64() * scale[i];
+            assert!(error <= bound, "{line}, entry {i}: {y}");
             assert!(
                 (x[i] - oracle[i]).abs() <= 1e-9 * scale[i],
                 "X {line}, entry {i}"
@@ -81,10 +77,8 @@ fn replay<T: Float>(data: &str) {
             member_loads: &[],
             ..*f
         };
-        assert_eq!(
-            iterate(&unloaded, 1, T::EPSILON, &mut axial, work, &mut d, &mut r),
-            Ok(1)
-        );
+        let result = iterate(&unloaded, 1, T::EPSILON, &mut axial, work, &mut d, &mut r);
+        assert_eq!(result, Ok(1));
         axial.fill(T::ONE);
         prescribed(f, &axial, work, &mut d, &mut r).unwrap();
         assert!(d[n - 3] < linear.0[n - 3]);
