@@ -23,7 +23,7 @@ extern "C" {
  * Positive transverse loads act along local y; fixed-end forces oppose them.
  * Fixed-size outputs change only on success; solver slices follow core mutation rules on errors.
  * Pointers must be aligned, valid for their lengths, disjoint and without concurrent access.
- * Required pointers are non-null, even empty solver slices; model arrays may be null only at 0 count.
+ * Required pointers are non-null, even empty slices; model arrays may be null only at count 0.
  * Null detail is allowed; otherwise a separate writable struct is written on every return.
  * No stored state: separate threads may call with separate outputs. Returned strings are static.
  * Model checks and solves require std and are absent from the no_std static library. */"""
@@ -131,8 +131,8 @@ def generate(source: str) -> str:
     detail = re.search(r"pub struct RmFrameErrorDetail \{(.*?)\n\}", source, re.DOTALL)
     assert detail is not None
     structs = [("RmFrameErrorDetail", ",".join(re.findall(r"pub (\w+: [^,]+),", detail[1])))]
-    structs += [(name, fields) for name, fields in re.findall(
-        r'^c_model_struct!\((\w+), "[^"]+", (.*?)\);', source, re.MULTILINE)]
+    structs += re.findall(
+        r'^c_model_struct!\((\w+), "[^"]+", (.*?)\);', source, re.MULTILINE)
     for name, fields in structs:
         output.extend("typedef struct { " + " ".join(declaration(
                 f.split(" => ")[0], precision, field=True) + ";" for f in split(fields))
