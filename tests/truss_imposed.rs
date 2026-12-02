@@ -79,7 +79,7 @@ fn replay<T: Float>(text: &str) {
         let bits = |v: Vec<T>| v.iter().map(|v| v.to_f64().to_bits()).collect::<Vec<_>>();
         let old = bits([u.clone(), r.clone(), f.clone()].concat());
         strain.fill(z);
-        prescribed.fill(z);
+        prescribed.fill(-z);
         truss_solve_imposed(&t, &strain, &prescribed, &mut w, &mut u, &mut r).unwrap();
         bar_forces_imposed(&t, &strain, &u, &mut f).unwrap();
         assert_eq!(bits([u, r, f].concat()), old);
