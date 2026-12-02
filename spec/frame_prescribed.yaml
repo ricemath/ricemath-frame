@@ -1,0 +1,26 @@
+name: frame_prescribed
+module: frame
+status: implemented
+row: FRAME-SOLVE-PRESCRIBED-DISPLACEMENTS
+functions: [frame_solve_prescribed]
+signatures: |
+  pub fn frame_solve_prescribed<T: Float>(frame: &Frame<'_, T>, prescribed: &[T], work: &mut [T], disp: &mut [T], react: &mut [T]) -> Result<(), Error>
+summary: "Linear plane frame settlements and support rotations"
+fixture: ../data/frame_prescribed.tsv frame_solve_prescribed
+formula: "Fixed displacement dp; free Kff df = P_f - sum(T^T fef)_f - Kfp dp. Recover local q=k T d+fef and fixed reactions; spring reactions=-spring*d. Zero prescriptions use frame_solve."
+range_note: "Check frame first, then prescribed length equal to dofs, finite values, nonzero only at fixed components, then check_slices. Springs alone are free. Same work length as frame_solve. InvalidInput names prescribed; mechanisms Unstable; nonfinite results NoValue."
+citations:
+  - source: "Partitioned direct stiffness equations, written from the mathematics; no source text was read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "60-digit mpmath partitioned assembly; fixed beam settlement and rotation, two-span settlement, portal member loads, hinge and spring; f64/f32 and invalid inputs"
+    test: tests/frame_prescribed.rs
+  - route: X
+    what: "numpy.linalg.solve of partitioned full stiffness; power-of-two k>=64 measured from typed mirror"
+    test: tests/frame_prescribed.rs
+  - route: P
+    what: "Fixed beam closed form; determinate rigid translation; superposition; zero prescriptions bitwise equal to frame_solve; legacy fixture replay"
+    test: tests/frame_prescribed.rs
+types: [f32, f64]

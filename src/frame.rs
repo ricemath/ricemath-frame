@@ -210,12 +210,13 @@ pub fn frame_solve<T: Float>(
 ) -> Result<(), Error> {
     frame.check()?;
     check_slices(frame.dofs(), work, disp, react)?;
-    solve(frame, &[], work, disp, react).map(|_| ())
+    solve(frame, &[], &[], work, disp, react).map(|_| ())
 }
 
 fn solve<T: Float>(
     frame: &Frame<'_, T>,
     axial: &[T],
+    prescribed: &[T],
     work: &mut [T],
     disp: &mut [T],
     react: &mut [T],
@@ -258,6 +259,8 @@ fn solve<T: Float>(
                 for (d, x) in ds.iter().zip(row) {
                     if let Some(b) = free(frame, *d) {
                         add(matrix, a * nf + b, x);
+                    } else if get(prescribed, *d) != T::ZERO {
+                        add(rhs, a, -(x * get(prescribed, *d)));
                     }
                 }
             }
@@ -286,7 +289,7 @@ fn solve<T: Float>(
     })?;
     let (mut change, mut norm) = (T::ZERO, T::ZERO);
     for (d, u) in disp.iter_mut().enumerate() {
-        let next = free(frame, d).map_or(T::ZERO, |a| get(rhs, a));
+        let next = free(frame, d).map_or(get(prescribed, d), |a| get(rhs, a));
         if (next - *u).abs() > change {
             change = (next - *u).abs();
         }
@@ -428,7 +431,7 @@ pub fn frame_solve_with_axial<T: Float>(
     }
     crate::error::check_finite("axial", axial)?;
     check_slices(frame.dofs(), work, disp, react)?;
-    solve(frame, axial, work, disp, react).map(|_| ())
+    solve(frame, axial, &[], work, disp, react).map(|_| ())
 }
 /// Iterates from zero axial force, updating tension-positive axial as `(N2-N1)/2` from elastic end forces.
 /// Returns the solve count when `max(abs(d_new-d_old)) <= tol * max(abs(d_new))`.
@@ -463,7 +466,7 @@ pub fn frame_solve_p_delta<T: Float>(
     axial.fill(T::ZERO);
     disp.fill(T::ZERO);
     for iteration in 1..=max_iter {
-        let (change, norm) = solve(frame, axial, work, disp, react)?;
+        let (change, norm) = solve(frame, axial, &[], work, disp, react)?;
         for (i, (m, a)) in frame.members.iter().zip(axial.iter_mut()).enumerate() {
             let q = forces(&parts(frame, i, m)?, dofs(m), disp)?;
             *a = q[3] * T::HALF - q[0] * T::HALF;
@@ -476,4 +479,46 @@ pub fn frame_solve_p_delta<T: Float>(
     Err(Error::NoValue {
         reason: "P-Delta iteration did not converge",
     })
+}
+
+/// Solves a frame with prescribed translations and rotations at fixed components.
+/// # Usage
+/// Give one finite value per dof, nonzero only where a support fixes that component.
+/// Springs alone are free components. Buffers have the same lengths as [`frame_solve`].
+/// Zero prescriptions reproduce [`frame_solve`] bit for bit.
+/// # Errors
+/// Checks the model, prescribed length, finite values, fixed components, then buffers.
+/// Invalid inputs give [`Error::InvalidInput`], mechanisms [`Error::Unstable`], and
+/// nonfinite results [`Error::NoValue`]. Errors may leave partial outputs.
+/// # Examples
+/// ```
+/// use ricemath_frame::{Frame, frame::frame_solve_prescribed};
+/// let f = Frame::<f64> { nodes: &[], members: &[], supports: &[],
+///     loads: &[], member_loads: &[] };
+/// frame_solve_prescribed(&f, &[], &mut [], &mut [], &mut []).unwrap();
+/// ```
+/// # See also
+/// [`frame_solve`], [`member_end_forces`] for settlement forces from the displacement.
+pub fn frame_solve_prescribed<T: Float>(
+    frame: &Frame<'_, T>,
+    prescribed: &[T],
+    work: &mut [T],
+    disp: &mut [T],
+    react: &mut [T],
+) -> Result<(), Error> {
+    frame.check()?;
+    if prescribed.len() != frame.dofs() {
+        return Err(invalid("prescribed", "must hold one value per dof"));
+    }
+    crate::error::check_finite("prescribed", prescribed)?;
+    for (d, &v) in prescribed.iter().enumerate() {
+        if v != T::ZERO && !restraint(frame, d).0 {
+            return Err(invalid("prescribed", "requires fixed components"));
+        }
+    }
+    check_slices(frame.dofs(), work, disp, react)?;
+    if prescribed.iter().all(|&v| v == T::ZERO) {
+        return frame_solve(frame, work, disp, react);
+    }
+    solve(frame, &[], prescribed, work, disp, react).map(|_| ())
 }
