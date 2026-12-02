@@ -436,7 +436,7 @@ pub fn frame_solve_with_axial<T: Float>(
 /// Give `max_iter >= 1`, finite `tol > 0`, one finite axial value per member; buffers as [`frame_solve`].
 /// Axial and displacement start at zero. Zero load converges in one solve; errors may leave partial outputs.
 /// # Errors
-/// Checks model, max_iter, tol, axial, buffers: [`Error::InvalidInput`]; nonpositive pivot: [`Error::Unstable`]; overflow or no convergence: [`Error::NoValue`].
+/// Checks model, `max_iter`, `tol`, `axial`, buffers: [`Error::InvalidInput`]; nonpositive pivot: [`Error::Unstable`]; overflow or no convergence: [`Error::NoValue`].
 /// # Examples
 /// For the [`frame_solve`] example: `frame_solve_p_delta(&frame, 50, 1e-5, &mut [0.0], &mut work, &mut disp, &mut react)?`.
 /// # See also
