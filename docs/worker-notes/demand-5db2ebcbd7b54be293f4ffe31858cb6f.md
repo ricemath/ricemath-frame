@@ -7,3 +7,4 @@ The initial example compile failed as expected because the source was absent; ad
 Wrote the API guide, model/function tables, detail layout and release notes; captured expected output directly from the built example. Next run smoke checks and static/shared comparisons, including a deliberate mismatch.
 Smoke test passed; static/shared example comparison passed. Changing the first displacement from 0 to 1 caused diff failure (exit 1); restored output and rechecked. New gate step added 0.714 seconds on a warm release build.
 Verified the new step with cc discovery disabled: it prints the specified SKIPPED message and reaches GATE GREEN. Full gate is running; no existing gate steps were changed.
+Full gate passed fixture/spec checks, Rust clippy, C lint (including the example), sanitizer smoke and script lint; workspace tests are compiling. Cumulative change is within 400 lines and only the seven task files plus this required worker note.
