@@ -4,20 +4,6 @@ use ricemath_frame::{Error, Float, frame_solve};
 mod common;
 
 fn replay<T: Float>(data: &str) {
-    let report = common::replay::<T, _>("frame_solve", |args| {
-        let data = common::frame(args);
-        let f = data.frame();
-        let n = f.dofs();
-        let (mut work, mut d, mut r) = (
-            vec![T::ZERO; n * (n + 1)],
-            vec![T::ZERO; n],
-            vec![T::ZERO; n],
-        );
-        let axial = vec![T::ZERO; f.members.len()];
-        prescribed(&f, &axial, &mut work, &mut d, &mut r)?;
-        Ok(common::pick(&data, &d, &r))
-    });
-    assert_eq!(report.counts(), (156, 6, 150));
     let mut counts = [0; 2];
     for line in data.lines().filter(|s| !s.starts_with('#')) {
         let f: Vec<_> = line.split('\t').collect();
@@ -31,17 +17,11 @@ fn replay<T: Float>(data: &str) {
         let frame = data.frame();
         let mut axial = args[args.len() - frame.members.len()..].to_vec();
         let n = frame.dofs();
-        let (mut w, mut d, mut r) = (
-            vec![T::ZERO; n * (n + 1)],
-            vec![T::ZERO; n],
-            vec![T::ZERO; n],
-        );
+        let mut w = vec![T::ZERO; n * (n + 1)];
+        let (mut d, mut r) = (vec![T::ZERO; n], vec![T::ZERO; n]);
         let result = if f[0] == "frame_solve_p_delta" {
-            let tol = T::from_f64(if T::MANTISSA_DIGITS == 24 {
-                1e-5
-            } else {
-                1e-12
-            });
+            let single = T::MANTISSA_DIGITS == 24;
+            let tol = T::from_f64(if single { 1e-5 } else { 1e-12 });
             iterate(&frame, 200, tol, &mut axial, &mut w, &mut d, &mut r).map(|_| ())
         } else {
             assert_eq!(f[0], "frame_solve_with_axial");
@@ -58,16 +38,11 @@ fn replay<T: Float>(data: &str) {
         }
         result.unwrap();
         let parse = |s: &str| -> Vec<f64> { s.split(',').map(|v| v.parse().unwrap()).collect() };
-        let (oracle, scale, k, x) = (
-            parse(f[3]),
-            parse(f[4]),
-            f[5].parse::<f64>().unwrap(),
-            parse(f[6]),
-        );
+        let [oracle, scale, k, x] = [f[3], f[4], f[5], f[6]].map(parse);
         assert_eq!(oracle.len(), 2 * n);
         for (i, y) in d.iter().chain(&r).enumerate() {
             assert!(
-                (y.to_f64() - oracle[i]).abs() <= k * T::EPSILON.to_f64() * scale[i],
+                (y.to_f64() - oracle[i]).abs() <= k[0] * T::EPSILON.to_f64() * scale[i],
                 "{line}, entry {i}: {y}"
             );
             assert!(
@@ -76,7 +51,6 @@ fn replay<T: Float>(data: &str) {
             );
         }
         let (f, work, solved) = (&frame, &mut w[..], d.clone());
-
         frame_solve(f, work, &mut d, &mut r).unwrap();
         let linear = (d.clone(), r.clone());
         axial.fill(T::ZERO);

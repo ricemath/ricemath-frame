@@ -96,7 +96,6 @@ if __name__ == "__main__":
             cases.append(Model(3, nodes, elems, [(j, 1, 1, 1, 0, 0, 0) for j in range(bays + 1)],
                                [(j + bays + 1, 0.01, -1, 0) for j in range(bays + 1)]))
         models = []
-        unstable = cases[0]
         for base in cases:
             elastic, _, _ = assemble(base, 60, atan=False)
             fixed, _ = restraints(base)
@@ -108,16 +107,11 @@ if __name__ == "__main__":
                 np.array([[float(elastic[a, b]) for b in free] for a in free]),
                 -np.array([[float(geo[a][b]) for b in free] for a in free])))
             critical = 1 / max(float(v.real) for v in roots if abs(v.imag) < 1e-9 and v.real > 0)
-            for ratio in (0.1, 0.4, 0.8):
+            for ratio in ((0.1, 0.4, 0.8, 2) if base is cases[0] else (0.1, 0.4, 0.8)):
                 loads = [(ld[0], *(float(dtype(v * critical * ratio)) for v in ld[1:]))
                          for ld in base.loads]
                 model = Model(3, base.nodes, base.elems, base.supports, loads)
-                models.append((model, "-"))
-            if base is cases[0]:
-                loads = [(ld[0], *(float(dtype(v * 2 * critical)) for v in ld[1:]))
-                         for ld in base.loads]
-                unstable = Model(3, base.nodes, base.elems, base.supports, loads)
-        models.append((unstable, "Unstable"))
+                models.append((model, "Unstable" if ratio == 2 else "-"))
         for model, error in models:
             for iterate in (False, True):
                 ends = elastic_solve(model, route="O")["end"]
