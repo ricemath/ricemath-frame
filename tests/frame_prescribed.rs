@@ -132,26 +132,41 @@ fn properties<T: Float>(f: &Frame<'_, T>, p: &[T], total: &[T], bound: f64) {
                 .iter()
                 .all(|v| v.abs() <= T::EPSILON * T::from_f64(128.0))
         );
-        for (given, name) in [(&p[..1], "prescribed"), (p, "work")] {
-            let result = frame_solve_prescribed(f, given, &mut [], &mut [], &mut []);
-            assert!(matches!(result, Err(Error::InvalidInput { name: got, .. }) if got == name));
-        }
-        let spring = [Support {
-            node: 0,
-            fix: [false; 3],
-            spring: [T::ONE; 3],
-        }];
-        let spring_frame = Frame {
-            supports: &spring,
-            ..unloaded
-        };
-        let result = frame_solve_prescribed(&spring_frame, &[shift; 6], &mut w, &mut u, &mut r);
-        assert!(matches!(
-            result,
-            Err(Error::InvalidInput {
-                name: "prescribed",
-                ..
-            })
-        ));
+        invalid_inputs(f, p);
     }
+}
+
+fn invalid_inputs<T: Float>(f: &Frame<'_, T>, p: &[T]) {
+    let (z, shift) = (T::ZERO, T::from_f64(0.125));
+    for (given, name) in [(&p[..1], "prescribed"), (p, "work")] {
+        let result = frame_solve_prescribed(f, given, &mut [], &mut [], &mut []);
+        assert!(matches!(result, Err(Error::InvalidInput { name: got, .. }) if got == name));
+    }
+    let bad_nodes = [[T::from_f64(f64::NAN), z]; 2];
+    let bad = Frame {
+        nodes: &bad_nodes,
+        ..*f
+    };
+    let result = frame_solve_prescribed(&bad, &[], &mut [], &mut [], &mut []);
+    assert!(matches!(
+        result,
+        Err(Error::InvalidInput { name: "nodes", .. })
+    ));
+    let spring = [Support {
+        node: 0,
+        fix: [false; 3],
+        spring: [T::ONE; 3],
+    }];
+    let spring_frame = Frame {
+        supports: &spring,
+        ..*f
+    };
+    let result = frame_solve_prescribed(&spring_frame, &[shift; 6], &mut [], &mut [], &mut []);
+    assert!(matches!(
+        result,
+        Err(Error::InvalidInput {
+            name: "prescribed",
+            ..
+        })
+    ));
 }
