@@ -63,45 +63,47 @@ macro_rules! c_arg {
 macro_rules! select64 { ($a:ident, $b:ident) => { $a }; }
 macro_rules! select32 { ($a:ident, $b:ident) => { $b }; }
 macro_rules! precision {
-    ($module:ident, $t:ty, $select:ident, $file:literal, $total:literal, $errors:literal, $column:literal) => {
+    ($module:ident, $t:ty, $select:ident, $file:literal, $total:literal, $errors:literal, $column:literal, $d:tt) => {
         mod $module {
             use super::*;
             type T = $t;
             fn small(name: &str, a: &[T], want: &str) -> bool {
+                let reordered;
+                let a = if name == "released_fixed_end" { reordered = [&a[..2], &a[3..], &a[2..3]].concat(); &reordered } else {a};
                 macro_rules! case {
-                    ($core:path, $c64:ident, $c32:ident, $shape:expr, $($arg:ident:$kind:ident),+) => {
-                        if name == stringify!($c64).strip_prefix("rm_frame_").unwrap() {
+                    ($dcore:path, $dc64:ident, $dc32:ident, $dshape:expr, $d($darg:ident:$dkind:ident),+) => {
+                        if name == stringify!($dc64).strip_prefix("rm_frame_").unwrap() {
                             let mut it = a[1..].iter();
-                            $(let $arg = read_arg!($kind, it);)+
+                            $d(let $darg = read_arg!($dkind, it);)+
                             assert!(it.next().is_none());
-                            let core = $core($(core_arg!($kind, $arg)),+).map(|v| v.bits());
-                            let marker = $shape;
-                            return compare(&core, &[$(stringify!($arg),)+ "out"], &marker.bits(), want, |detail| {
+                            let core = $dcore($d(core_arg!($dkind, $darg)),+).map(|v| v.bits());
+                            let marker = $dshape;
+                            return compare(&core, &[$d(stringify!($darg),)+ "out"], &marker.bits(), want, |detail| {
                                 let mut out = marker;
                                 // SAFETY: inputs and output are live, aligned, disjoint arrays; detail is separate or null.
-                                let code = unsafe { $select!($c64, $c32)($(c_arg!($kind, $arg),)+ &mut out, detail) };
+                                let code = unsafe { $select!($dc64, $dc32)($d(c_arg!($dkind, $darg),)+ &mut out, detail) };
                                 (code, out.bits())
                             });
                         }
                     };
                 }
-                case!(ricemath_frame::element::frame_local_stiffness, rm_frame_frame_local_stiffness, rm_frame_frame_local_stiffness_f32, [[91.0;6];6], e:s, a:s, i:s, l:s);
-                case!(ricemath_frame::element::frame_global_stiffness, rm_frame_frame_global_stiffness, rm_frame_frame_global_stiffness_f32, [[91.0;6];6], e:s, a:s, i:s, start:p, end:p);
-                case!(ricemath_frame::element::truss_global_stiffness, rm_frame_truss_global_stiffness, rm_frame_truss_global_stiffness_f32, [[91.0;4];4], e:s, a:s, start:p, end:p);
-                case!(ricemath_frame::release::released_local_stiffness, rm_frame_released_local_stiffness, rm_frame_released_local_stiffness_f32, [[91.0;6];6], e:s, a:s, i:s, l:s, release:r);
-                case!(ricemath_frame::release::released_fixed_end, rm_frame_released_fixed_end, rm_frame_released_fixed_end_f32, [91.0;6], l:s, release:r, fef:v);
-                case!(ricemath_frame::fixed_end::fef_uniform, rm_frame_fef_uniform, rm_frame_fef_uniform_f32, [91.0;6], w:s, l:s);
-                case!(ricemath_frame::fixed_end::fef_partial_uniform, rm_frame_fef_partial_uniform, rm_frame_fef_partial_uniform_f32, [91.0;6], w:s, a:s, b:s, l:s);
-                case!(ricemath_frame::fixed_end::fef_point, rm_frame_fef_point, rm_frame_fef_point_f32, [91.0;6], p:s, a:s, l:s);
-                case!(ricemath_frame::fixed_end::fef_couple, rm_frame_fef_couple, rm_frame_fef_couple_f32, [91.0;6], m:s, a:s, l:s);
-                case!(ricemath_frame::varying::fef_linear, rm_frame_fef_linear, rm_frame_fef_linear_f32, [91.0;6], w1:s, w2:s, a:s, b:s, l:s);
-                case!(ricemath_frame::varying::fef_axial_uniform, rm_frame_fef_axial_uniform, rm_frame_fef_axial_uniform_f32, [91.0;6], n:s, l:s);
-                case!(ricemath_frame::varying::fef_axial_point, rm_frame_fef_axial_point, rm_frame_fef_axial_point_f32, [91.0;6], p:s, a:s, l:s);
-                case!(ricemath_frame::thermal::fef_thermal, rm_frame_fef_thermal, rm_frame_fef_thermal_f32, [91.0;6], e:s, a:s, i:s, alpha:s, dt:s, dt_grad:s, depth:s);
-                case!(ricemath_frame::projection::local_load, rm_frame_local_load, rm_frame_local_load_f32, [91.0;2], qx:s, qy:s, start:p, end:p);
-                case!(ricemath_frame::projection::projected_load, rm_frame_projected_load, rm_frame_projected_load_f32, [91.0;2], qy:s, start:p, end:p);
-                case!(ricemath_frame::diagram::section_forces, rm_frame_section_forces, rm_frame_section_forces_f32, [91.0;3], q:v, w:s, n:s, l:s, x:s);
-                case!(ricemath_frame::diagram::section_deflection, rm_frame_section_deflection, rm_frame_section_deflection_f32, [91.0;2], d:v, e:s, i:s, w:s, l:s, x:s);
+                case!(ricemath_frame::element::frame_local_stiffness, rm_frame_frame_local_stiffness, rm_frame_frame_local_stiffness_f32, [[T::from_f64(91.0);6];6], e:s, a:s, i:s, l:s);
+                case!(ricemath_frame::element::frame_global_stiffness, rm_frame_frame_global_stiffness, rm_frame_frame_global_stiffness_f32, [[T::from_f64(91.0);6];6], e:s, a:s, i:s, start:p, end:p);
+                case!(ricemath_frame::element::truss_global_stiffness, rm_frame_truss_global_stiffness, rm_frame_truss_global_stiffness_f32, [[T::from_f64(91.0);4];4], e:s, a:s, start:p, end:p);
+                case!(ricemath_frame::release::released_local_stiffness, rm_frame_released_local_stiffness, rm_frame_released_local_stiffness_f32, [[T::from_f64(91.0);6];6], e:s, a:s, i:s, l:s, release:r);
+                case!(ricemath_frame::release::released_fixed_end, rm_frame_released_fixed_end, rm_frame_released_fixed_end_f32, [T::from_f64(91.0);6], l:s, fef:v, release:r);
+                case!(ricemath_frame::fixed_end::fef_uniform, rm_frame_fef_uniform, rm_frame_fef_uniform_f32, [T::from_f64(91.0);6], w:s, l:s);
+                case!(ricemath_frame::fixed_end::fef_partial_uniform, rm_frame_fef_partial_uniform, rm_frame_fef_partial_uniform_f32, [T::from_f64(91.0);6], w:s, a:s, b:s, l:s);
+                case!(ricemath_frame::fixed_end::fef_point, rm_frame_fef_point, rm_frame_fef_point_f32, [T::from_f64(91.0);6], p:s, a:s, l:s);
+                case!(ricemath_frame::fixed_end::fef_couple, rm_frame_fef_couple, rm_frame_fef_couple_f32, [T::from_f64(91.0);6], m:s, a:s, l:s);
+                case!(ricemath_frame::varying::fef_linear, rm_frame_fef_linear, rm_frame_fef_linear_f32, [T::from_f64(91.0);6], w1:s, w2:s, a:s, b:s, l:s);
+                case!(ricemath_frame::varying::fef_axial_uniform, rm_frame_fef_axial_uniform, rm_frame_fef_axial_uniform_f32, [T::from_f64(91.0);6], n:s, l:s);
+                case!(ricemath_frame::varying::fef_axial_point, rm_frame_fef_axial_point, rm_frame_fef_axial_point_f32, [T::from_f64(91.0);6], p:s, a:s, l:s);
+                case!(ricemath_frame::thermal::fef_thermal, rm_frame_fef_thermal, rm_frame_fef_thermal_f32, [T::from_f64(91.0);6], e:s, a:s, i:s, alpha:s, dt:s, dt_grad:s, depth:s);
+                case!(ricemath_frame::projection::local_load, rm_frame_local_load, rm_frame_local_load_f32, [T::from_f64(91.0);2], qx:s, qy:s, start:p, end:p);
+                case!(ricemath_frame::projection::projected_load, rm_frame_projected_load, rm_frame_projected_load_f32, [T::from_f64(91.0);2], qy:s, start:p, end:p);
+                case!(ricemath_frame::diagram::section_forces, rm_frame_section_forces, rm_frame_section_forces_f32, [T::from_f64(91.0);3], q:v, w:s, n:s, l:s, x:s);
+                case!(ricemath_frame::diagram::section_deflection, rm_frame_section_deflection, rm_frame_section_deflection_f32, [T::from_f64(91.0);2], d:v, e:s, i:s, w:s, l:s, x:s);
                 panic!("unknown function {name}")
             }
             fn model(name: &str, a: &[T], want: &str) -> bool {
@@ -117,32 +119,32 @@ macro_rules! precision {
                 let t = Truss { nodes:&d.nodes, bars:&d.bars, supports:&d.supports, loads:&d.loads };
                 let f = Frame { nodes:&d.nodes, members:&d.members, supports:&d.supports, loads:&d.loads, member_loads:&d.member_loads };
                 let n = d.nodes.len() * if is_frame {3} else {2};
-                let (mut w, mut u, mut r) = (vec![91.0;work_len(n)], vec![91.0;n], vec![91.0;n]);
+                let (mut w, mut u, mut r) = (vec![T::from_f64(91.0);work_len(n)], vec![T::from_f64(91.0);n], vec![T::from_f64(91.0);n]);
                 let solved = if is_frame { ricemath_frame::frame::frame_solve(&f, &mut w, &mut u, &mut r) } else { ricemath_frame::truss::truss_solve(&t, &mut w, &mut u, &mut r) };
                 let expected = solved.map(|()| [u.bits(), r.bits()].concat());
-                let mut cu = vec![91.0;n];
+                let mut cu = vec![T::from_f64(91.0);n];
                 let solve_want = if expected.is_err() || name.ends_with("solve") {want} else {"-"};
-                let mut ok = compare(&expected, &["model","work","work_len","disp","disp_len","react","react_len"], &vec![91.0;2*n].bits(), solve_want, |detail| {
-                    let (mut cw, mut cr) = (vec![91.0;work_len(n)], vec![91.0;n]); cu.fill(91.0);
+                let mut ok = compare(&expected, &["model","work","work_len","disp","disp_len","react","react_len"], &vec![T::from_f64(91.0);2*n].bits(), solve_want, |detail| {
+                    let (mut cw, mut cr) = (vec![T::from_f64(91.0);work_len(n)], vec![T::from_f64(91.0);n]); cu.fill(T::from_f64(91.0));
                     // SAFETY: all model arrays remain live; work, outputs, and detail are separate valid buffers.
                     let code = unsafe { if is_frame { $select!(rm_frame_frame_solve, rm_frame_frame_solve_f32)(&cf,cw.as_mut_ptr(),cw.len(),cu.as_mut_ptr(),n,cr.as_mut_ptr(),n,detail) } else { $select!(rm_frame_truss_solve, rm_frame_truss_solve_f32)(&ct,cw.as_mut_ptr(),cw.len(),cu.as_mut_ptr(),n,cr.as_mut_ptr(),n,detail) } };
                     (code, [cu.bits(), cr.bits()].concat())
                 });
                 if expected.is_err() || name.ends_with("solve") { return ok; }
                 macro_rules! forces {
-                    ($core:path, $c64:ident, $c32:ident, $model:ident, $cmodel:ident, $marker:expr) => {{
-                        let mut out = $marker;
-                        let expected = $core(&$model, &u, &mut out).map(|()| out.bits());
-                        ok &= compare(&expected, &["model","disp","disp_len","out","out_len"], &$marker.bits(), want, |detail| {
-                            let mut out = $marker;
+                    ($dcore:path, $dc64:ident, $dc32:ident, $dmodel:ident, $dcmodel:ident, $dmarker:expr) => {{
+                        let mut out = $dmarker;
+                        let expected = $dcore(&$dmodel, &u, &mut out).map(|()| out.bits());
+                        ok &= compare(&expected, &["model","disp","disp_len","out","out_len"], &$dmarker.bits(), want, |detail| {
+                            let mut out = $dmarker;
                             // SAFETY: model and displacement are readable; output and detail are separate writable buffers.
-                            let code = unsafe { $select!($c64,$c32)(&$cmodel,cu.as_ptr(),n,out.as_mut_ptr(),out.len(),detail) };
+                            let code = unsafe { $select!($dc64,$dc32)(&$dcmodel,cu.as_ptr(),n,out.as_mut_ptr(),out.len(),detail) };
                             (code,out.bits())
                         });
                     }};
                 }
-                if is_frame { forces!(ricemath_frame::frame::member_end_forces,rm_frame_member_end_forces,rm_frame_member_end_forces_f32,f,cf,vec![[91.0;6];members.len()]); }
-                else { forces!(ricemath_frame::truss::bar_forces,rm_frame_bar_forces,rm_frame_bar_forces_f32,t,ct,vec![91.0;bars.len()]); }
+                if is_frame { forces!(ricemath_frame::frame::member_end_forces,rm_frame_member_end_forces,rm_frame_member_end_forces_f32,f,cf,vec![[T::from_f64(91.0);6];members.len()]); }
+                else { forces!(ricemath_frame::truss::bar_forces,rm_frame_bar_forces,rm_frame_bar_forces_f32,t,ct,vec![T::from_f64(91.0);bars.len()]); }
                 ok
             }
             #[test]
@@ -167,5 +169,5 @@ macro_rules! precision {
         }
     };
 }
-precision!(double, f64, select64, "../../tests/fixtures/values.tsv", 2449, 63, 0);
-precision!(single, f32, select32, "../../tests/fixtures/values_f32.tsv", 2353, 66, 1);
+precision!(double, f64, select64, "../../tests/fixtures/values.tsv", 2449, 63, 0, $);
+precision!(single, f32, select32, "../../tests/fixtures/values_f32.tsv", 2353, 66, 1, $);
