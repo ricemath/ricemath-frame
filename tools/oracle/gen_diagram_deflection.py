@@ -12,15 +12,18 @@ import numpy as np
 import scipy
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-NAMES = ("section_forces_couple", "section_deflection_point", "section_deflection_couple",
-         "section_deflection_linear")
+NAMES = (
+    "section_forces_couple",
+    "section_deflection_point",
+    "section_deflection_couple",
+    "section_deflection_linear",
+)
 
 
 def shapes(x: object, length: object) -> list:
     """Return displacement interpolation weights."""
     r, s = x / length, (length - x) / length
-    return [s * s * (1 + 2 * r), length * r * s * s,
-            r * r * (3 - 2 * r), -length * r * r * s]
+    return [s * s * (1 + 2 * r), length * r * s * s, r * r * (3 - 2 * r), -length * r * r * s]
 
 
 def particular(kind: int, load: list, x: object) -> tuple:
@@ -33,10 +36,10 @@ def particular(kind: int, load: list, x: object) -> tuple:
     w1, w2, a, b = load
     slope = (w2 - w1) / (b - a)
     za, zb = max(zero, x - a), max(zero, x - b)
-    return (w1 * za**4 / 24 + slope * za**5 / 120
-            - w2 * zb**4 / 24 - slope * zb**5 / 120,
-            w1 * za**3 / 6 + slope * za**4 / 24
-            - w2 * zb**3 / 6 - slope * zb**4 / 24)
+    return (
+        w1 * za**4 / 24 + slope * za**5 / 120 - w2 * zb**4 / 24 - slope * zb**5 / 120,
+        w1 * za**3 / 6 + slope * za**4 / 24 - w2 * zb**3 / 6 - slope * zb**4 / 24,
+    )
 
 
 def end_forces(kind: int, load: list, length: object) -> tuple:
@@ -50,8 +53,10 @@ def end_forces(kind: int, load: list, length: object) -> tuple:
         r = a / length
         return m * 6 * r * (1 - r) / length, -m * (1 - r) * (1 - 3 * r)
     w1, w2, a, b = load
-    vals = [mp.quad(lambda s: (w1 + (w2 - w1) * (s - a) / (b - a))
-                    * shapes(s, length)[j], [a, b]) for j in (0, 1)]
+    vals = [
+        mp.quad(lambda s, j=j: (w1 + (w2 - w1) * (s - a) / (b - a)) * shapes(s, length)[j], [a, b])
+        for j in (0, 1)
+    ]
     return -vals[0], -vals[1]
 
 
@@ -83,7 +88,7 @@ def mirror(kind: int, raw: list, f: type) -> list:
     if kind == 3:
         w1, w2, a, b = load
         half = (b - a) / f(2)
-        mid, r = a + half, f(0.6)**f(0.5)
+        mid, r = a + half, f(0.6) ** f(0.5)
         acc = [f(0), f(0)]
         for t, wt in ((-r, f(5) / f(9)), (f(0), f(8) / f(9)), (r, f(5) / f(9))):
             s = mid + half * t
@@ -103,15 +108,13 @@ def mirror(kind: int, raw: list, f: type) -> list:
 
 
 def route_x(kind: int, v: list) -> list:
-    """Independent numpy route: solve the two zero-end boundary equations for integration constants."""
+    """Route X: numpy solves the zero-end boundary equations for integration constants."""
     if kind == 0:
-        return list(np.array([-v[0], v[1], -v[2] + v[1] * v[-1]
-                              - (v[6] if v[-1] > v[7] else 0)]))
+        return list(np.array([-v[0], v[1], -v[2] + v[1] * v[-1] - (v[6] if v[-1] > v[7] else 0)]))
     d, e, inertia = np.array(v[:6]), v[6], v[7]
     load, length, x = v[8:-2], v[-2], v[-1]
     pl, slope = particular(kind, load, length)
-    c2, c3 = np.linalg.solve([[length**2, length**3], [2 * length, 3 * length**2]],
-                             [-pl, -slope])
+    c2, c3 = np.linalg.solve([[length**2, length**3], [2 * length, 3 * length**2]], [-pl, -slope])
     n = np.array(shapes(x, length))
     y = n @ d[[1, 2, 4, 5]] + (c2 * x**2 + c3 * x**3 + particular(kind, load, x)[0]) / e / inertia
     return [d[0] * (1 - x / length) + d[3] * x / length, y]
@@ -124,11 +127,17 @@ def cases(kind: int) -> list[list]:
         for j in range(11):
             a = length * (0, 0.25, 0.5, 1)[j % 4]
             load = [-2.0, 5.0, min(a, length * 0.75), length] if kind == 3 else [3.0, a]
-            prefix = [2.0, 4.0, 3.0, 1.0, -2.0, 0.5] if kind == 0 else [0.1, -0.2, 0.3, -0.4, 0.5, -0.6, 8.0, 2.0]
+            prefix = (
+                [2.0, 4.0, 3.0, 1.0, -2.0, 0.5]
+                if kind == 0
+                else [0.1, -0.2, 0.3, -0.4, 0.5, -0.6, 8.0, 2.0]
+            )
             rows.append([*prefix, *load, length, length * j / 10])
         for a in (0.0, length / 4, length / 2, length):
             if kind != 3:
-                rows.extend([[*prefix, 3.0, a, length, x] for x in (a, float(np.nextafter(a, length)))])
+                rows.extend(
+                    [[*prefix, 3.0, a, length, x] for x in (a, float(np.nextafter(a, length)))]
+                )
     return rows
 
 
@@ -148,17 +157,56 @@ def rows_for(kind: int, f: type) -> list[str]:
     k = 16
     while k < 4 * worst:
         k *= 2
-    rows = [f"{NAMES[kind]}\t{','.join(map(repr, [j, *v]))}\t-\t{o!r}\t{s!r}\t{k}\t{x!r}"
-            for j, v, o, s, x in pending]
-    base = cases(kind)[0]
-    names = (["q"] * 6 + ["m", "a", "l", "x"] if kind == 0 else
-             ["d"] * 6 + ["e", "i"] + (["w1", "w2", "a", "b"] if kind == 3 else
-             ["p" if kind == 1 else "m", "a"]) + ["l", "x"])
-    for j, name in enumerate(names):
-        bad = base.copy()
-        bad[j] = math.nan
-        rows.append(f"{NAMES[kind]}\t{','.join(map(repr, [0, *bad]))}\tInvalidInput:{name}\t-\t-\t-\t-")
+    rows = [
+        f"{NAMES[kind]}\t{','.join(map(repr, [j, *v]))}\t-\t{o!r}\t{s!r}\t{k}\t{x!r}"
+        for j, v, o, s, x in pending
+    ]
+    rows.extend(error_rows(kind, f))
     return rows
+
+
+def error_rows(kind: int, f: type) -> list[str]:
+    """Generate nonfinite, range, precedence and result overflow cases."""
+    base = cases(kind)[0]
+    names = (
+        ["q"] * 6 + ["m", "a", "l", "x"]
+        if kind == 0
+        else ["d"] * 6
+        + ["e", "i"]
+        + (["w1", "w2", "a", "b"] if kind == 3 else ["p" if kind == 1 else "m", "a"])
+        + ["l", "x"]
+    )
+    errors = []
+    for j, name in enumerate(names):
+        for value in (math.nan, math.inf):
+            bad = base.copy()
+            bad[j] = value
+            errors.append((bad, f"InvalidInput:{name}"))
+    ranges = {"e": (0, -1), "i": (0, -1), "l": (0, -1), "a": (-1, 2), "b": (0, 2), "x": (-1, 2)}
+    for name, values in ranges.items():
+        if name in names:
+            for value in values:
+                bad = base.copy()
+                bad[names.index(name)] = value
+                errors.append((bad, f"InvalidInput:{name}"))
+    bad = base.copy()
+    bad[names.index("l")] = 0
+    bad[names.index("a")] = -1
+    errors.append((bad, "InvalidInput:l"))
+    bad = base.copy()
+    bad[-2:] = [4.0, 3.0]
+    if kind == 0:
+        bad[1] = float(np.finfo(f).max)
+    else:
+        bad[6] = float(np.finfo(f).tiny)
+        bad[7] = float(np.finfo(f).tiny)
+        bad[names.index("a")] = 1.0
+        if kind == 3:
+            bad[names.index("b")] = 2.0
+    errors.append((bad, "NoValue"))
+    return [
+        f"{NAMES[kind]}\t{','.join(map(repr, [0, *v]))}\t{error}\t-\t-\t-\t-" for v, error in errors
+    ]
 
 
 def main() -> None:
@@ -167,15 +215,19 @@ def main() -> None:
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
     mp.mp.dps = 60
-    header = (f"# gen_diagram_deflection.py 1.0; Python {sys.version.split()[0]}; mpmath {mp.__version__}; "
-              f"numpy {np.__version__}; scipy {scipy.__version__}; date {date}\n"
-              "# O: mpmath 60 digits; X: numpy boundary solve; P: Rust properties\n"
-              "# bound k*(eps*scale+tiny); scale=sum|terms|; k=power of two >=4*mirror error, >=16\n"
-              "function\targs\terror\to\tscale\tk\tx\n")
+    header = (
+        f"# gen_diagram_deflection.py 1.0; Python {sys.version.split()[0]}; "
+        f"mpmath {mp.__version__}; "
+        f"numpy {np.__version__}; scipy {scipy.__version__}; date {date}\n"
+        "# O: mpmath 60 digits; X: numpy boundary solve; P: Rust properties\n"
+        "# bound k*(eps*scale+tiny); scale=sum|terms|; k=power of two >=4*mirror error, >=16\n"
+        "function\targs\terror\to\tscale\tk\tx\n"
+    )
     for suffix, f in (("", np.float64), ("_f32", np.float32)):
         rows = [row for kind in range(4) for row in rows_for(kind, f)]
         (ROOT / "tests" / "data" / f"diagram_deflection{suffix}.tsv").write_text(
-            header + "\n".join(rows) + "\n", encoding="utf-8")
+            header + "\n".join(rows) + "\n", encoding="utf-8"
+        )
 
 
 if __name__ == "__main__":
