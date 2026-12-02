@@ -427,12 +427,27 @@ pub fn section_deflection_couple<T: Float>(
     values(v)
 }
 
+/// A transverse load varying linearly between two stations in local member axes.
+///
+/// [`section_deflection_linear`] checks these fields before evaluating the displacement.
+#[derive(Clone, Copy, Debug)]
+pub struct LinearLoad<T> {
+    /// Load intensity along local `y` at the start station `a` (finite).
+    pub w1: T,
+    /// Load intensity along local `y` at the end station `b` (finite).
+    pub w2: T,
+    /// Start station measured from the member start, with `0 <= a < b`.
+    pub a: T,
+    /// End station measured from the member start, with `b <= l`.
+    pub b: T,
+}
+
 /// The local displacements `[u, v]` under a load varying from `w1` at `a` to `w2` at `b`.
 ///
 /// # Usage
 ///
 /// Use local end displacements `d`, positive `e`, `i`, `l`, finite intensities `w1`, `w2`,
-/// `0 <= a < b <= l`, and `x` in `[0,l]`, in consistent units.
+/// supplied in `load`, with `0 <= a < b <= l`, and `x` in `[0,l]`, in consistent units.
 /// Adds the double integral of the fixed-end moment divided by `e*i` to Hermite interpolation.
 /// Both `f32` and `f64` work; forces, lengths and rigidity use one consistent unit system.
 ///
@@ -444,8 +459,9 @@ pub fn section_deflection_couple<T: Float>(
 /// # Examples
 ///
 /// ```
-/// use ricemath_frame::diagram::section_deflection_linear;
-/// let v = section_deflection_linear([0.0_f64; 6], 1.0, 1.0, 3.0, 4.0, 1.0, 3.0, 4.0, 4.0).unwrap();
+/// use ricemath_frame::diagram::{LinearLoad, section_deflection_linear};
+/// let load = LinearLoad { w1: 3.0, w2: 4.0, a: 1.0, b: 3.0 };
+/// let v = section_deflection_linear([0.0_f64; 6], 1.0, 1.0, load, 4.0, 4.0).unwrap();
 /// assert_eq!(v, [0.0, 0.0]);
 /// ```
 ///
@@ -456,13 +472,11 @@ pub fn section_deflection_linear<T: Float>(
     d: [T; 6],
     e: T,
     i: T,
-    w1: T,
-    w2: T,
-    a: T,
-    b: T,
+    load: LinearLoad<T>,
     l: T,
     x: T,
 ) -> Result<[T; 2], Error> {
+    let LinearLoad { w1, w2, a, b } = load;
     deflection_inputs(d, e, i)?;
     let q = crate::varying::fef_linear(w1, w2, a, b, l)?;
     let mut v = section_deflection(d, e, i, T::ZERO, l, x)?;
