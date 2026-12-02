@@ -9,7 +9,6 @@ import sys
 from importlib.metadata import version
 
 import numpy as np
-from scipy.linalg import eigvals
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from formulas import Model, assemble, restraints
@@ -36,40 +35,13 @@ def geometric(model: Model, axial: list, scalar: type) -> list:
     return out
 
 
-def matrices(model: Model, scalar: type) -> tuple:
-    """Build the elastic system and local axial recovery independently of Rust."""
-    elastic, load, data = assemble(model, 60, atan=False)
-    if scalar == mp.mpf:
-        return elastic, load, data
-    # These fixtures have exactly representable elastic entries (axis-aligned, binary lengths).
-    return (np.array(elastic.tolist(), dtype=scalar), np.array(list(load), dtype=scalar), data)
-
-
-def recover(data: list, disp: object, scalar: type) -> list:
-    """Recover tension as the mean of opposite local elastic end forces."""
-    result = []
-    for ds, _, _, t, kl, fef in data:
-        if scalar == mp.mpf:
-            q = kl * t * mp.matrix([disp[d] for d in ds]) + fef
-        else:
-            local = np.array(kl.tolist(), dtype=scalar)
-            rotation = np.array(t.tolist(), dtype=scalar)
-            q = local @ rotation @ np.array([disp[d] for d in ds], dtype=scalar)
-            q += np.array(list(fef), dtype=scalar)
-        result.append(q[3] * scalar(0.5) - q[0] * scalar(0.5))
-    return result
-
-
-def solution(reduced: list, load: list, scalar: type) -> object:
-    """Use high precision LU or numpy solving in the requested precision."""
-    if scalar == mp.mpf:
-        return mp.lu_solve(mp.matrix(reduced), mp.matrix(load))
-    return np.linalg.solve(np.array(reduced, dtype=scalar), np.array(load, dtype=scalar))
-
-
 def solve(model: Model, axial: list, scalar: type, *, iterate: bool) -> tuple:
     """Solve at prescribed axial forces or iterate to the precision tolerance."""
-    elastic, rhs, data = matrices(model, scalar)
+    elastic, rhs, data = assemble(model, 60, atan=False)
+    if scalar != mp.mpf:
+        # Axis-aligned members and binary lengths give exact elastic entries here.
+        elastic = np.array(elastic.tolist(), dtype=scalar)
+        rhs = np.array(list(rhs), dtype=scalar)
     fixed, spring = restraints(model)
     free = [d for d, flag in enumerate(fixed) if not flag]
     n = len(fixed)
@@ -82,7 +54,10 @@ def solve(model: Model, axial: list, scalar: type, *, iterate: bool) -> tuple:
         reduced = [[matrix[a, b] + (scalar(spring[a]) if a == b else 0) for b in free]
                    for a in free]
         new = [scalar(0)] * n
-        solved = solution(reduced, [rhs[d] for d in free], scalar)
+        load = [rhs[d] for d in free]
+        solved = (mp.lu_solve(mp.matrix(reduced), mp.matrix(load)) if scalar == mp.mpf
+                  else np.linalg.solve(np.array(reduced, dtype=scalar),
+                                       np.array(load, dtype=scalar)))
         for d, value in zip(free, solved, strict=True):
             new[d] = value
         change = max(abs(a - b) for a, b in zip(new, disp, strict=True))
@@ -92,39 +67,18 @@ def solve(model: Model, axial: list, scalar: type, *, iterate: bool) -> tuple:
                         if fixed[d] else -scalar(spring[d]) * disp[d] for d in range(n)]
             scale = [sum(abs(matrix[d, j] * disp[j]) for j in range(n)) for d in range(n)]
             return disp + reaction, scale * 2
-        axial = recover(data, disp, scalar)
+        axial = []
+        for ds, _, _, t, kl, fef in data:
+            if scalar == mp.mpf:
+                q = kl * t * mp.matrix([disp[d] for d in ds]) + fef
+            else:
+                local = np.array(kl.tolist(), dtype=scalar)
+                rotation = np.array(t.tolist(), dtype=scalar)
+                q = local @ rotation @ np.array([disp[d] for d in ds], dtype=scalar)
+                q += np.array(list(fef), dtype=scalar)
+            axial.append(q[3] * scalar(0.5) - q[0] * scalar(0.5))
     message = "oracle iteration did not converge"
     raise ArithmeticError(message)
-
-
-def models() -> list[Model]:
-    """Columns, a portal, and a two-bay frame with a released beam end."""
-    cases = [Model(3, [(0, j) for j in range(count + 1)],
-                   [(j, j + 1, 1000, 1, 1, 0) for j in range(count)],
-                   [(0, 1, 1, 1, 0, 0, 0)], [(count, 0.01, -1, 0)]) for count in (4, 8)]
-    for bays in (1, 2):
-        nodes = [(4 * j, y) for y in (0, 4) for j in range(bays + 1)]
-        elems = [(j, j + bays + 1, 1000, 1, 1, 0) for j in range(bays + 1)]
-        elems += [(j + bays + 1, j + bays + 2, 1000, 1, 1, int(bays == 2 and j == 0))
-                  for j in range(bays)]
-        cases.append(Model(3, nodes, elems, [(j, 1, 1, 1, 0, 0, 0) for j in range(bays + 1)],
-                           [(j + bays + 1, 0.01, -1, 0) for j in range(bays + 1)]))
-    return cases
-
-
-def buckling(model: Model) -> float:
-    """Find the first positive buckling multiplier of the linear axial pattern."""
-    elastic, rhs, data = matrices(model, mp.mpf)
-    fixed, _ = restraints(model)
-    free = [d for d, flag in enumerate(fixed) if not flag]
-    d = solution([[elastic[a, b] for b in free] for a in free], [rhs[a] for a in free], mp.mpf)
-    disp = [mp.mpf(0)] * len(fixed)
-    for index, value in zip(free, d, strict=True):
-        disp[index] = value
-    geo = geometric(model, recover(data, disp, mp.mpf), mp.mpf)
-    roots = eigvals(np.array([[float(elastic[a, b]) for b in free] for a in free]),
-                    -np.array([[float(geo[a][b]) for b in free] for a in free]))
-    return min(float(v.real) for v in roots if abs(v.imag) < 1e-9 and v.real > 0)
 
 
 def row(model: Model, dtype: type, *, iterate: bool, error: str = "-") -> str:
@@ -159,17 +113,38 @@ def generate(dtype: type, date: dt.date) -> None:
               "o/x=disp then react; O=60 digits, iteration tol=1e-40; "
              "X=numpy.linalg.solve; scale=sum|K_ij*d_j|; "
               "k=power of 2 >=4*max|mirror-O|/(eps*scale), >=64; bound=k*eps*scale")]
-    for base in models():
-        critical = buckling(base)
+    cases = [Model(3, [(0, j) for j in range(count + 1)],
+                   [(j, j + 1, 1000, 1, 1, 0) for j in range(count)],
+                   [(0, 1, 1, 1, 0, 0, 0)], [(count, 0.01, -1, 0)]) for count in (4, 8)]
+    for bays in (1, 2):
+        nodes = [(4 * j, y) for y in (0, 4) for j in range(bays + 1)]
+        elems = [(j, j + bays + 1, 1000, 1, 1, 0) for j in range(bays + 1)]
+        elems += [(j + bays + 1, j + bays + 2, 1000, 1, 1, int(bays == 2 and j == 0))
+                  for j in range(bays)]
+        cases.append(Model(3, nodes, elems, [(j, 1, 1, 1, 0, 0, 0) for j in range(bays + 1)],
+                           [(j + bays + 1, 0.01, -1, 0) for j in range(bays + 1)]))
+    unstable = cases[0]
+    for base in cases:
+        elastic, _, _ = assemble(base, 60, atan=False)
+        fixed, _ = restraints(base)
+        free = [d for d, flag in enumerate(fixed) if not flag]
+        ends = elastic_solve(base, route="O")["end"]
+        geo = geometric(base, [(q[3] - q[0]) / 2 for q in ends], mp.mpf)
+        # K v = -lambda Kg v; solve with nonsingular K, including singular Kg.
+        roots = np.linalg.eigvals(np.linalg.solve(
+            np.array([[float(elastic[a, b]) for b in free] for a in free]),
+            -np.array([[float(geo[a][b]) for b in free] for a in free])))
+        critical = 1 / max(float(v.real) for v in roots if abs(v.imag) < 1e-9 and v.real > 0)
         for ratio in (0.1, 0.4, 0.8):
             loads = [(ld[0], *(float(dtype(v * critical * ratio)) for v in ld[1:]))
                      for ld in base.loads]
             model = Model(3, base.nodes, base.elems, base.supports, loads)
             lines.extend(row(model, dtype, iterate=mode) for mode in (False, True))
-    base = models()[0]
-    factor = 2 * buckling(base)
-    base.loads = [(ld[0], *(float(dtype(v * factor)) for v in ld[1:])) for ld in base.loads]
-    lines.extend(row(base, dtype, iterate=mode, error="Unstable") for mode in (False, True))
+        if base is cases[0]:
+            loads = [(ld[0], *(float(dtype(v * 2 * critical)) for v in ld[1:]))
+                     for ld in base.loads]
+            unstable = Model(3, base.nodes, base.elems, base.supports, loads)
+    lines.extend(row(unstable, dtype, iterate=mode, error="Unstable") for mode in (False, True))
     suffix = "_f32" if dtype == np.float32 else ""
     (ROOT / f"p_delta{suffix}.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
