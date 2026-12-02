@@ -214,7 +214,11 @@ pub fn frame_solve<T: Float>(
 }
 
 fn solve<T: Float>(
-    frame: &Frame<'_, T>, axial: &[T], work: &mut [T], disp: &mut [T], react: &mut [T],
+    frame: &Frame<'_, T>,
+    axial: &[T],
+    work: &mut [T],
+    disp: &mut [T],
+    react: &mut [T],
 ) -> Result<(T, T), Error> {
     frame.check()?;
     let n = frame.dofs();
@@ -239,7 +243,9 @@ fn solve<T: Float>(
         };
         if get(axial, i) != T::ZERO {
             for (row, g) in kg.iter_mut().zip(geometric(frame, m, get(axial, i))?) {
-                for (x, y) in row.iter_mut().zip(g) { *x = *x + y; }
+                for (x, y) in row.iter_mut().zip(g) {
+                    *x = *x + y;
+                }
             }
         }
         let fg = rotate(p.fef, p.c, -p.s);
@@ -279,8 +285,12 @@ fn solve<T: Float>(
     let (mut change, mut norm) = (T::ZERO, T::ZERO);
     for (d, u) in disp.iter_mut().enumerate() {
         let next = free(frame, d).map_or(T::ZERO, |a| get(rhs, a));
-        if (next - *u).abs() > change { change = (next - *u).abs(); }
-        if next.abs() > norm { norm = next.abs(); }
+        if (next - *u).abs() > change {
+            change = (next - *u).abs();
+        }
+        if next.abs() > norm {
+            norm = next.abs();
+        }
         *u = next;
         values([*u])?;
     }
@@ -288,7 +298,12 @@ fn solve<T: Float>(
     Ok((change, norm))
 }
 
-fn reactions<T: Float>(frame: &Frame<'_, T>, axial: &[T], disp: &[T], react: &mut [T]) -> Result<(), Error> {
+fn reactions<T: Float>(
+    frame: &Frame<'_, T>,
+    axial: &[T],
+    disp: &[T],
+    react: &mut [T],
+) -> Result<(), Error> {
     react.fill(T::ZERO);
     for (i, m) in frame.members.iter().enumerate() {
         let p = parts(frame, i, m)?;
@@ -296,7 +311,11 @@ fn reactions<T: Float>(frame: &Frame<'_, T>, axial: &[T], disp: &[T], react: &mu
         let mut q = rotate(forces(&p, ds, disp)?, p.c, -p.s);
         if get(axial, i) != T::ZERO {
             for (v, row) in q.iter_mut().zip(geometric(frame, m, get(axial, i))?) {
-                *v = *v + row.iter().zip(ds).fold(T::ZERO, |sum, (k, d)| sum + *k * get(disp, d));
+                *v = *v
+                    + row
+                        .iter()
+                        .zip(ds)
+                        .fold(T::ZERO, |sum, (k, d)| sum + *k * get(disp, d));
             }
         }
         for (d, v) in ds.iter().zip(q) {
@@ -382,9 +401,11 @@ pub fn member_end_forces<T: Float>(
 }
 
 fn geometric<T: Float>(f: &Frame<'_, T>, m: &Member<T>, axial: T) -> Result<[[T; 6]; 6], Error> {
-    frame_global_geometric_stiffness(axial,
+    frame_global_geometric_stiffness(
+        axial,
         f.nodes.get(m.start).copied().unwrap_or([T::ZERO; 2]),
-        f.nodes.get(m.end).copied().unwrap_or([T::ZERO; 2]))
+        f.nodes.get(m.end).copied().unwrap_or([T::ZERO; 2]),
+    )
 }
 fn check_axial<T: Float>(frame: &Frame<'_, T>, axial: &[T]) -> Result<(), Error> {
     if axial.len() != frame.members.len() {
@@ -413,7 +434,11 @@ fn check_axial<T: Float>(frame: &Frame<'_, T>, axial: &[T]) -> Result<(), Error>
 /// # See also
 /// [`frame_solve_p_delta`] updates axial forces iteratively.
 pub fn frame_solve_with_axial<T: Float>(
-    frame: &Frame<'_, T>, axial: &[T], work: &mut [T], disp: &mut [T], react: &mut [T],
+    frame: &Frame<'_, T>,
+    axial: &[T],
+    work: &mut [T],
+    disp: &mut [T],
+    react: &mut [T],
 ) -> Result<(), Error> {
     frame.check()?;
     check_axial(frame, axial)?;
@@ -443,11 +468,18 @@ pub fn frame_solve_with_axial<T: Float>(
 /// # See also
 /// [`frame_solve_with_axial`] solves for prescribed axial forces.
 pub fn frame_solve_p_delta<T: Float>(
-    frame: &Frame<'_, T>, max_iter: usize, tol: T, axial: &mut [T],
-    work: &mut [T], disp: &mut [T], react: &mut [T],
+    frame: &Frame<'_, T>,
+    max_iter: usize,
+    tol: T,
+    axial: &mut [T],
+    work: &mut [T],
+    disp: &mut [T],
+    react: &mut [T],
 ) -> Result<usize, Error> {
     frame.check()?;
-    if max_iter == 0 { return Err(invalid("max_iter", "must be at least one")); }
+    if max_iter == 0 {
+        return Err(invalid("max_iter", "must be at least one"));
+    }
     crate::error::check_positive("tol", tol)?;
     check_axial(frame, axial)?;
     check_slices(frame.dofs(), work, disp, react)?;
@@ -460,7 +492,11 @@ pub fn frame_solve_p_delta<T: Float>(
             *a = q[3] * T::HALF - q[0] * T::HALF;
             values([*a])?;
         }
-        if change / tol <= norm { return Ok(iteration); }
+        if change / tol <= norm {
+            return Ok(iteration);
+        }
     }
-    Err(Error::NoValue { reason: "P-Delta iteration did not converge" })
+    Err(Error::NoValue {
+        reason: "P-Delta iteration did not converge",
+    })
 }

@@ -1,0 +1,29 @@
+name: p_delta
+module: frame
+status: implemented
+row: P-DELTA-FRAME-SOLVE
+functions: [frame_solve_with_axial, frame_solve_p_delta]
+signatures: |
+  pub fn frame_solve_with_axial<T: Float>(frame: &Frame<'_, T>, axial: &[T], work: &mut [T], disp: &mut [T], react: &mut [T]) -> Result<(), Error>
+  pub fn frame_solve_p_delta<T: Float>(frame: &Frame<'_, T>, max_iter: usize, tol: T, axial: &mut [T], work: &mut [T], disp: &mut [T], react: &mut [T]) -> Result<usize, Error>
+summary: "Plane frame second-order displacements and reactions, prescribed or iterated axial forces"
+fixture: ../data/p_delta.tsv frame_solve_p_delta
+formula: "Released elastic K plus global consistent Kg(axial); solve and include Kg in reactions. Iterate from axial=0 and disp=0; update axial=(N2-N1)/2 from elastic member_end_forces; stop at max|d_new-d_old| <= tol max|d_new|. Releases a <<cut 71 chars by kit>>
+range_note: "Frame inputs as frame_solve; axial one finite value per member, tension positive; max_iter>=1; finite tol>0. Check model, iteration controls, axial, workspace and outputs in signature order. Nonpositive pivot: Unstable; nonfini <<cut 90 chars by kit>>
+citations:
+  - source: "Consistent geometric stiffness and direct stiffness equations, written from the mathematics; no source text was read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "60-digit mpmath assembly and LU, iteration to 1e-40; 4/8-member columns, portal, two-bay released frame at 0.1/0.4/0.8 first buckling load; both precisions and unstable rows"
+    test: tests/p_delta.rs
+  - route: X
+    what: "Independent numpy.linalg.solve; typed mirror measures power-of-two k>=64; scale=sum|K_ij d_j|"
+    test: tests/p_delta.rs
+  - route: P
+    what: "Zero axial equals frame_solve bit for bit; eight-member cantilever within one percent of closed form; tension stiffens; no convergence and invalid inputs"
+    test: tests/p_delta.rs
+types: [f32, f64]
+
+KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 113 bytes)
