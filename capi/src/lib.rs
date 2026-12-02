@@ -284,7 +284,7 @@ mod tests {
                     fails! { $released(0.0, a, i, l, 4, ptr::null_mut()) => matrix; 1540 }
                     fails! { $fixed(l, ptr::null(), 4, &raw mut vector) => vector; 516 }
                     fails! { $projected(-2.0, &raw const start, ptr::null(), &raw mut pair) => pair; 772 }
-                    fails! { $local(<$t>::MAX, a, i, l, &raw mut matrix) => matrix; 3 }
+                    fails! { $local(<$t>::MAX, <$t>::MAX, i, l, &raw mut matrix) => matrix; 3 }
                 }
             }
         };
