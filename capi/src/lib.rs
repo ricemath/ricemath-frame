@@ -224,6 +224,80 @@ mod tests {
     use super::*;
     use core::{ffi::CStr, ptr};
 
+    fn dirty_detail() -> RmFrameErrorDetail {
+        RmFrameErrorDetail {
+            code: -1, set: 31, expected: 9, found: 9, index: 9,
+            expected_value: 9.0, found_value: 9.0, field: [65; 32], reason: [65; 128],
+        }
+    }
+
+    fn assert_text<const N: usize>(actual: [c_char; N], expected: &str) {
+        assert!(actual.into_iter().eq(expected.bytes().map(|b| c_char::from_ne_bytes([b]))
+            .chain(core::iter::repeat(0)).take(N)));
+    }
+
+    fn assert_detail(detail: RmFrameErrorDetail, code: i32, field: &str, reason: &str) {
+        assert_eq!(detail.code, code);
+        assert_eq!(detail.set, 0);
+        assert_eq!((detail.expected, detail.found, detail.index), (0, 0, 0));
+        assert_eq!((detail.expected_value, detail.found_value), (0.0, 0.0));
+        assert_text(detail.field, field);
+        assert_text(detail.reason, reason);
+    }
+
+    #[test]
+    fn detail_layout() {
+        use core::mem::{offset_of, size_of};
+        assert_eq!(size_of::<RmFrameErrorDetail>(), 208);
+        assert_eq!(offset_of!(RmFrameErrorDetail, code), 0);
+        assert_eq!(offset_of!(RmFrameErrorDetail, set), 4);
+        assert_eq!(offset_of!(RmFrameErrorDetail, expected), 8);
+        assert_eq!(offset_of!(RmFrameErrorDetail, found), 16);
+        assert_eq!(offset_of!(RmFrameErrorDetail, index), 24);
+        assert_eq!(offset_of!(RmFrameErrorDetail, expected_value), 32);
+        assert_eq!(offset_of!(RmFrameErrorDetail, found_value), 40);
+        assert_eq!(offset_of!(RmFrameErrorDetail, field), 48);
+        assert_eq!(offset_of!(RmFrameErrorDetail, reason), 80);
+        assert_eq!([RM_FRAME_DETAIL_EXPECTED, RM_FRAME_DETAIL_FOUND, RM_FRAME_DETAIL_INDEX,
+            RM_FRAME_DETAIL_EXPECTED_VALUE, RM_FRAME_DETAIL_FOUND_VALUE], [1, 2, 4, 8, 16]);
+    }
+
+    #[test]
+    fn core_fault_details() {
+        for dof in [0, 3] {
+            let detail = fault_of(&Error::Unstable { dof }, &[]).detail();
+            assert_eq!(detail.index, u64::try_from(dof).unwrap());
+            assert_eq!(detail.set, 4);
+            assert_eq!(detail, RmFrameErrorDetail { code: 2, set: 4,
+                index: u64::try_from(dof).unwrap(), ..Fault { code: 0, field: "",
+                reason: "", index: None }.detail() });
+        }
+        assert_detail(fault_of(&Error::InvalidInput { name: "members", reason: "test" },
+            &["model", "work"]).detail(), 257, "members", "test");
+        assert_detail(fault_of(&Error::NoValue { reason: "overflow" }, &[]).detail(),
+            3, "", "overflow");
+    }
+
+    #[test]
+    fn detail_text_boundaries() {
+        for (text, expected) in [
+            ("1234567890123456789012345678901", "1234567890123456789012345678901"),
+            ("12345678901234567890123456789012", "1234567890123456789012345678901"),
+            ("1234567890123456789012345678901234567890", "1234567890123456789012345678901"),
+            ("123456789012345678901234567890é", "123456789012345678901234567890"),
+        ] {
+            let detail = Fault { code: 1, field: text, reason: text, index: None }.detail();
+            assert_text(detail.field, expected);
+            assert_text(detail.reason, text);
+            let bytes = detail.field.map(|b| u8::from_ne_bytes(b.to_ne_bytes()));
+            assert_eq!(CStr::from_bytes_until_nul(&bytes).unwrap().to_str().unwrap(), expected);
+        }
+        let text = "a".repeat(126) + "é";
+        let mut bytes = [0; 128];
+        copy_text(&mut bytes, &text);
+        assert_text(bytes, &"a".repeat(126));
+    }
+
     macro_rules! check {
         ($call:expr => $out:ident == $expected:expr; $map:expr) => {
             // SAFETY: test arrays are live and aligned, with no concurrent access.
@@ -245,6 +319,51 @@ mod tests {
         ($test:ident, $t:ty, $local:ident, $global:ident, $truss:ident, $released:ident, $fixed:ident, $load:ident, $projected:ident) => {
             mod $test {
                 use super::*;
+                fn failed_case(case: u8) -> RmFrameErrorDetail {
+                    let mut detail = dirty_detail();
+                    let mut matrix: [[$t; 6]; 6] = [[17.0; 6]; 6];
+                    let mut vector: [$t; 6] = [17.0; 6];
+                    let fef: [$t; 6] = [0.0; 6];
+                    let (code, field, reason) = match case {
+                        0 => (1025, "l", "must be finite and greater than 0"),
+                        1 => (769, "release", "the code is not 0, 1, 2 or 3"),
+                        2 => (1284, "out", "the pointer is null"),
+                        _ => (516, "fef", "the pointer is null"),
+                    };
+                    for pointer in [&raw mut detail, ptr::null_mut()] {
+                        // SAFETY: arrays and detail are separate live aligned objects; nulls are rejected.
+                        let status = unsafe { match case {
+                            0 => $local(2.0, 3.0, 4.0, 0.0, &raw mut matrix, pointer),
+                            1 => $fixed(2.0, &raw const fef, 4, &raw mut vector, pointer),
+                            2 => $local(2.0, 3.0, 4.0, 5.0, ptr::null_mut(), pointer),
+                            _ => $fixed(2.0, ptr::null(), 0, &raw mut vector, pointer),
+                        } };
+                        assert_eq!(status, code);
+                        assert_eq!(matrix, [[17.0; 6]; 6]);
+                        assert_eq!(vector, [17.0; 6]);
+                        assert_detail(detail, code, field, reason);
+                    }
+                    detail
+                }
+                #[test]
+                fn details_and_success_clear() {
+                    for case in 0..4 {
+                        let mut detail = failed_case(case);
+                        let mut matrix: [[$t; 6]; 6] = [[17.0; 6]; 6];
+                        // SAFETY: matrix and detail are separate writable aligned objects.
+                        let status = unsafe { $local(2.0, 3.0, 4.0, 5.0, &raw mut matrix, &raw mut detail) };
+                        assert_eq!(status, 0);
+                        assert_detail(detail, 0, "", "");
+                    }
+                }
+                #[cfg(feature = "std")]
+                #[test]
+                fn concurrent_details() {
+                    let threads = [0, 1, 2, 3].map(|case| std::thread::spawn(move || failed_case(case)));
+                    for (case, thread) in (0..4).zip(threads) {
+                        assert_eq!(thread.join().unwrap(), failed_case(case));
+                    }
+                }
                 #[test]
                 fn core_bits() {
                     let (e, a, i, l): ($t, $t, $t, $t) = (2e8, 0.004, 1e-5, 4.0);
@@ -295,10 +414,11 @@ mod tests {
     #[cfg(feature = "std")]
     #[test]
     fn panic_becomes_status() {
-        assert_eq!(
-            invoke::<()>(&[], || panic!("test panic")),
-            Err(RM_FRAME_PANIC)
-        );
+        let mut detail = dirty_detail();
+        let result = invoke::<()>(&[], || panic!("test panic"));
+        // SAFETY: detail is a live aligned writable object.
+        assert_eq!(unsafe { finish(result, &raw mut detail) }, 5);
+        assert_detail(detail, 5, "", "the library had an internal error");
     }
 
     #[test]
