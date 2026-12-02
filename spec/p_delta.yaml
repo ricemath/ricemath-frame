@@ -11,9 +11,7 @@ fixture: ../data/p_delta.tsv frame_solve_p_delta
 formula: "Released elastic K plus global consistent Kg(axial); solve and include Kg in reactions. Iterate from axial=0 and disp=0; update axial=(N2-N1)/2 from elastic member_end_forces; stop at max|d_new-d_old| <= tol max|d_new|. Releases a <<cut 71 chars by kit>>
 range_note: "Frame inputs as frame_solve; axial one finite value per member, tension positive; max_iter>=1; finite tol>0. Check model, iteration controls, axial, workspace and outputs in signature order. Nonpositive pivot: Unstable; nonfini <<cut 90 chars by kit>>
 citations:
-  - source: "Consistent geometric stiffness and direct stiffness equations, written from the mathematics; no source text was read"
-    locator: missing
-    read: none
+  - {source: "Consistent geometric stiffness and direct stiffness equations; no source text was read", locator: missing, read: none}
 validation:
   - route: O
     what: "60-digit mpmath assembly and LU, iteration to 1e-40; 4/8-member columns, portal, two-bay released frame at 0.1/0.4/0.8 first buckling load; both precisions and unstable rows"

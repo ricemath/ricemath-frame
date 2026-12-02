@@ -4,6 +4,16 @@ use ricemath_frame::{Error, Float, frame_solve};
 mod common;
 
 fn replay<T: Float>(data: &str) {
+    let report = common::replay::<T, _>("frame_solve", |args| {
+        let data = common::frame(args);
+        let f = data.frame();
+        let n = f.dofs();
+        let mut w = vec![T::ZERO; n * (n + 1)];
+        let (mut d, mut r) = (vec![T::ZERO; n], vec![T::ZERO; n]);
+        prescribed(&f, &vec![T::ZERO; f.members.len()], &mut w, &mut d, &mut r)?;
+        Ok(common::pick(&data, &d, &r))
+    });
+    assert_eq!(report.counts(), (156, 6, 150));
     let mut counts = [0; 2];
     for line in data.lines().filter(|s| !s.starts_with('#')) {
         let f: Vec<_> = line.split('\t').collect();
