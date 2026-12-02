@@ -7,7 +7,7 @@ signatures: |
   pub fn timoshenko_local_stiffness<T: Float>(e: T, g: T, a: T, a_shear: T, i: T, l: T) -> Result<[[T; 6]; 6], Error>
   pub fn timoshenko_global_stiffness<T: Float>(e: T, g: T, a: T, a_shear: T, i: T, start: [T; 2], end: [T; 2]) -> Result<[[T; 6]; 6], Error>
 summary: "Local and global stiffness matrices for a plane frame member with shear deformation."
-fixture: values.tsv frame_local_stiffness
+fixture: ../data/timoshenko.tsv timoshenko_local_stiffness
 formula: "phi=12 E I/(G a_shear l^2); axial EA/l; bending matrix E I/((1+phi)l^3) times the stated symmetric Timoshenko matrix."
 range_note: "Positive finite inputs; f32 and f64; upper triangle and input errors."
 citations:
