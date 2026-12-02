@@ -46,77 +46,73 @@ fn properties<T: Float>() {
         assert_eq!(f[0], if fixed_end { -T::TWO } else { z });
         assert_eq!(r[0], -f[0]);
         let settlement = [T::from_f64(0.0625), z, T::from_f64(0.0625), z];
-        supports[1].fix[0] = true;
-        let t = Truss {
-            nodes: &nodes,
-            bars: &bars,
-            supports: &supports,
-            loads: &[],
+        let settlement = if fixed_end {
+            settlement
+        } else {
+            [settlement[0], z, z, z]
         };
         truss_solve_imposed(&t, &[z], &settlement, &mut w, &mut u, &mut r).unwrap();
         bar_forces_imposed(&t, &[z], &u, &mut f).unwrap();
-        assert_eq!(u, settlement);
+        assert_eq!(u, [settlement[0], z, settlement[0], z]);
         assert_eq!(f, [z]);
     }
 }
 
-struct Case<T> {
-    nodes: Vec<[T; 2]>,
-    bars: Vec<Bar<T>>,
-    supports: Vec<Support<T>>,
-    loads: Vec<NodalLoad<T>>,
-    strain: Vec<T>,
-    prescribed: Vec<T>,
-}
-impl<T: Float> Case<T> {
-    fn parse(text: &str) -> Self {
-        let fields: Vec<Vec<&str>> = text.split(';').map(|s| s.split(',').collect()).collect();
-        let value = |s: &str| T::from_f64(s.parse().unwrap());
-        let index = |s: &str| s.split('.').next().unwrap().parse::<usize>().unwrap();
-        Self {
-            nodes: fields[0]
-                .chunks(2)
-                .map(|v| [value(v[0]), value(v[1])])
-                .collect(),
-            bars: fields[1]
-                .chunks(4)
-                .map(|v| Bar {
-                    start: index(v[0]),
-                    end: index(v[1]),
-                    e: value(v[2]),
-                    area: value(v[3]),
-                })
-                .collect(),
-            supports: fields[2]
-                .chunks(2)
-                .zip(fields[3].chunks(2))
-                .enumerate()
-                .map(|(node, (f, k))| Support {
-                    node,
-                    fix: [value(f[0]) != T::ZERO, value(f[1]) != T::ZERO, false],
-                    spring: [value(k[0]), value(k[1]), T::ZERO],
-                })
-                .collect(),
-            loads: fields[4]
-                .chunks(2)
-                .enumerate()
-                .map(|(node, f)| NodalLoad {
-                    node,
-                    force: [value(f[0]), value(f[1]), T::ZERO],
-                })
-                .collect(),
-            strain: fields[5].iter().map(|s| value(s)).collect(),
-            prescribed: fields[6].iter().map(|s| value(s)).collect(),
-        }
-    }
-    fn model(&self) -> Truss<'_, T> {
-        Truss {
-            nodes: &self.nodes,
-            bars: &self.bars,
-            supports: &self.supports,
-            loads: &self.loads,
-        }
-    }
+fn parse<T: Float>(
+    text: &str,
+) -> (
+    Vec<[T; 2]>,
+    Vec<Bar<T>>,
+    Vec<Support<T>>,
+    Vec<NodalLoad<T>>,
+    Vec<T>,
+    Vec<T>,
+) {
+    let fields: Vec<Vec<T>> = text
+        .split(';')
+        .map(|s| {
+            s.split(',')
+                .map(|v| T::from_f64(v.parse().unwrap()))
+                .collect()
+        })
+        .collect();
+    let index = |v: T| v.to_f64().to_string().parse::<usize>().unwrap();
+    let nodes = fields[0].chunks(2).map(|v| [v[0], v[1]]).collect();
+    let bars = fields[1]
+        .chunks(4)
+        .map(|v| Bar {
+            start: index(v[0]),
+            end: index(v[1]),
+            e: v[2],
+            area: v[3],
+        })
+        .collect();
+    let supports = fields[2]
+        .chunks(2)
+        .zip(fields[3].chunks(2))
+        .enumerate()
+        .map(|(node, (f, k))| Support {
+            node,
+            fix: [f[0] != T::ZERO, f[1] != T::ZERO, false],
+            spring: [k[0], k[1], T::ZERO],
+        })
+        .collect();
+    let loads = fields[4]
+        .chunks(2)
+        .enumerate()
+        .map(|(node, f)| NodalLoad {
+            node,
+            force: [f[0], f[1], T::ZERO],
+        })
+        .collect();
+    (
+        nodes,
+        bars,
+        supports,
+        loads,
+        fields[5].clone(),
+        fields[6].clone(),
+    )
 }
 #[test]
 fn generated_bounds_errors_and_zero_equivalence() {
@@ -132,16 +128,21 @@ fn replay<T: Float>(data: &str) {
             counts[2] += 1;
             continue;
         }
-        let case = Case::<T>::parse(fields[2]);
-        let t = case.model();
+        let (nodes, bars, supports, loads, strain, prescribed) = parse::<T>(fields[2]);
+        let t = Truss {
+            nodes: &nodes,
+            bars: &bars,
+            supports: &supports,
+            loads: &loads,
+        };
         let (mut w, mut u, mut r, mut f) = (
             vec![T::ZERO; work_len(t.dofs())],
             vec![T::ZERO; t.dofs()],
             vec![T::ZERO; t.dofs()],
             vec![T::ZERO; t.bars.len()],
         );
-        truss_solve_imposed(&t, &case.strain, &case.prescribed, &mut w, &mut u, &mut r).unwrap();
-        bar_forces_imposed(&t, &case.strain, &u, &mut f).unwrap();
+        truss_solve_imposed(&t, &strain, &prescribed, &mut w, &mut u, &mut r).unwrap();
+        bar_forces_imposed(&t, &strain, &u, &mut f).unwrap();
         let y: Vec<_> = u.iter().chain(&r).chain(&f).map(|v| v.to_f64()).collect();
         let numbers = |s: &str| {
             s.split(',')
