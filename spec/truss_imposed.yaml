@@ -1,0 +1,27 @@
+name: truss_imposed
+module: truss
+status: implemented
+row: TRUSS-INITIAL-STRAIN-AND-SETTLEMENT
+functions: [truss_solve_imposed, bar_forces_imposed]
+signatures: |
+  pub fn truss_solve_imposed<T: Float>(truss: &Truss<'_, T>, strain: &[T], prescribed: &[T], work: &mut [T], disp: &mut [T], react: &mut [T]) -> Result<(), Error>
+  pub fn bar_forces_imposed<T: Float>(truss: &Truss<'_, T>, strain: &[T], disp: &[T], out: &mut [T]) -> Result<(), Error>
+summary: "Plane truss displacements, reactions and bar forces with initial strains and fixed support settlements."
+fixture: ../data/truss_imposed.tsv truss_solve_imposed
+formula: "K_ff d_f = F_f + F_initial,f - K_fs d_s; initial nodal loads EA strain along the bar; N = EA (elongation / L - strain); fixed reactions from member forces minus external loads; spring reactions -k d."
+range_note: "Valid Truss; finite strain per bar; finite prescribed displacement per dof, nonzero only at fixed components. Validate model, strain, prescribed, then work/disp/react (or disp/out); use existing errors. Zero inputs reproduce original functions bit for bit."
+citations:
+  - source: "Direct stiffness equations and initial strain mechanics; written from the mathematics; no source text was read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "60 digit mpmath equations; both precision data files replayed with measured power-of-two bounds; errors tested."
+    test: tests/truss_imposed.rs
+  - route: X
+    what: "Independent numpy.linalg.solve float64 outputs compared with O; scalar numpy LDL transpose mirror sets k >= 64 and >= four times error units."
+    test: tests/truss_imposed.rs
+  - route: P
+    what: "Free expansion carries zero force; restrained bar carries -EA strain; rigid settlement carries zero force; zero inputs reproduce original bits."
+    test: tests/truss_imposed.rs
+types: [f32, f64]
