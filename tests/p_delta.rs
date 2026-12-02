@@ -17,12 +17,8 @@ fn replay<T: Float>(data: &str) {
     let mut counts = [0; 2];
     for line in data.lines().filter(|s| !s.starts_with('#')) {
         let f: Vec<_> = line.split('\t').collect();
-        let parse = |s: &str| -> Vec<T> {
-            s.split(',')
-                .map(|v| T::from_f64(v.parse().unwrap()))
-                .collect()
-        };
-        let args = parse(f[1]);
+        let parse = |s: &str| -> Vec<f64> { s.split(',').map(|v| v.parse().unwrap()).collect() };
+        let args: Vec<T> = parse(f[1]).into_iter().map(T::from_f64).collect();
         let data = common::frame(&args);
         let frame = data.frame();
         let mut axial = args[args.len() - frame.members.len()..].to_vec();
@@ -44,7 +40,6 @@ fn replay<T: Float>(data: &str) {
             continue;
         }
         result.unwrap();
-        let parse = |s: &str| -> Vec<f64> { s.split(',').map(|v| v.parse().unwrap()).collect() };
         let [oracle, scale, k, x] = [f[3], f[4], f[5], f[6]].map(parse);
         assert_eq!(oracle.len(), 2 * n);
         for (i, y) in d.iter().chain(&r).enumerate() {
