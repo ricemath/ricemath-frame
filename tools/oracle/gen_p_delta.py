@@ -37,11 +37,13 @@ def geometric(model: Model, axial: list, scalar: type) -> list:
 
 def solve(model: Model, axial: list, scalar: type, *, iterate: bool) -> tuple:
     """Solve at prescribed axial forces or iterate to the precision tolerance."""
+    matrix_of = mp.matrix if scalar == mp.mpf else lambda a: np.array(a, dtype=scalar)
+    vector_of = lambda a: matrix_of(list(a))
     elastic, rhs, data = assemble(model, 60, atan=False)
-    if scalar != mp.mpf:
-        # Axis-aligned members and binary lengths give exact elastic entries here.
-        elastic = np.array(elastic.tolist(), dtype=scalar)
-        rhs = np.array(list(rhs), dtype=scalar)
+    # Axis-aligned members and binary lengths give exact elastic entries here.
+    elastic, rhs = matrix_of(elastic.tolist()), vector_of(rhs)
+    data = [(ds, matrix_of(kl.tolist()) @ matrix_of(t.tolist()), vector_of(fef))
+            for ds, _, _, t, kl, fef in data]
     fixed, spring = restraints(model)
     free = [d for d, flag in enumerate(fixed) if not flag]
     n = len(fixed)
@@ -49,15 +51,12 @@ def solve(model: Model, axial: list, scalar: type, *, iterate: bool) -> tuple:
     axial = [scalar(0)] * len(axial) if iterate else list(map(scalar, axial))
     tol = mp.mpf("1e-40") if scalar == mp.mpf else scalar(1e-5 if scalar == np.float32 else 1e-12)
     for _ in range(200):
-        geo = geometric(model, axial, scalar)
-        matrix = elastic + (mp.matrix(geo) if scalar == mp.mpf else np.array(geo, dtype=scalar))
+        matrix = elastic + matrix_of(geometric(model, axial, scalar))
         reduced = [[matrix[a, b] + (scalar(spring[a]) if a == b else 0) for b in free]
                    for a in free]
         new = [scalar(0)] * n
-        load = [rhs[d] for d in free]
-        solved = (mp.lu_solve(mp.matrix(reduced), mp.matrix(load)) if scalar == mp.mpf
-                  else np.linalg.solve(np.array(reduced, dtype=scalar),
-                                       np.array(load, dtype=scalar)))
+        solver = mp.lu_solve if scalar == mp.mpf else np.linalg.solve
+        solved = solver(matrix_of(reduced), vector_of(rhs[d] for d in free))
         for d, value in zip(free, solved, strict=True):
             new[d] = value
         change = max(abs(a - b) for a, b in zip(new, disp, strict=True))
@@ -68,14 +67,8 @@ def solve(model: Model, axial: list, scalar: type, *, iterate: bool) -> tuple:
             scale = [sum(abs(matrix[d, j] * disp[j]) for j in range(n)) for d in range(n)]
             return disp + reaction, scale * 2
         axial = []
-        for ds, _, _, t, kl, fef in data:
-            if scalar == mp.mpf:
-                q = kl * t * mp.matrix([disp[d] for d in ds]) + fef
-            else:
-                local = np.array(kl.tolist(), dtype=scalar)
-                rotation = np.array(t.tolist(), dtype=scalar)
-                q = local @ rotation @ np.array([disp[d] for d in ds], dtype=scalar)
-                q += np.array(list(fef), dtype=scalar)
+        for ds, recovery, fef in data:
+            q = recovery @ vector_of(disp[d] for d in ds) + fef
             axial.append(q[3] * scalar(0.5) - q[0] * scalar(0.5))
     message = "oracle iteration did not converge"
     raise ArithmeticError(message)
