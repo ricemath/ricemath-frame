@@ -1,0 +1,29 @@
+name: diagram_deflection
+module: diagram
+status: implemented
+row: SECTION-DEFLECTION-MORE-LOADS
+functions: [section_forces_couple, section_deflection_point, section_deflection_couple, section_deflection_linear]
+signatures: |
+  pub fn section_forces_couple<T: Float>(q: [T; 6], m: T, a: T, l: T, x: T) -> Result<[T; 3], Error>
+  pub fn section_deflection_point<T: Float>(d: [T; 6], e: T, i: T, p: T, a: T, l: T, x: T) -> Result<[T; 2], Error>
+  pub fn section_deflection_couple<T: Float>(d: [T; 6], e: T, i: T, m: T, a: T, l: T, x: T) -> Result<[T; 2], Error>
+  pub fn section_deflection_linear<T: Float>(d: [T; 6], e: T, i: T, w1: T, w2: T, a: T, b: T, l: T, x: T) -> Result<[T; 2], Error>
+summary: "local section forces under a couple and displacements under a point load, couple, or partial linear load"
+fixture: ../data/diagram_deflection.tsv section_deflection_point
+formula: "N=-q0; V=q1; M=x*q1-q2-m for x>a, else x*q1-q2. Displacements: linear u and Hermite v plus integral from 0 to x of (x-s)*M_fixed(s)/(e*i) ds. The fixed-end terms integrate to -M1*x^2/2+V1*x^3/6. Load terms: p*positive(x-a)^3/6; -m*positive(x-a)^2/2; w1*za^4/24+slope*za^5/120-w2*zb^4/24-slope*zb^5/120, za=positive(x-a), zb=positive(x-b), slope=(w2-w1)/(b-a). End particular displacements are zero exactly."
+range_note: "finite q or d; deflection e and i positive finite; finite load arguments; positive finite l; point/couple a in [0,l], linear 0<=a<b<=l; x in [0,l]. Validation: q,m,l,a,x for forces; d,e,i then fixed-end function rules then x for displacements."
+citations:
+  - source: "Euler-Bernoulli beam integration and Hermite interpolation; written from the mathematics; no source text was read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of fixed-end moment integrals; both typed data files, bounds measured from a numpy float mirror; invalid input and overflow rows"
+    test: tests/diagram_deflection.rs
+  - route: X
+    what: "numpy solves the two end boundary equations for independent integration constants; Rust replays the x column"
+    test: tests/diagram_deflection.rs
+  - route: P
+    what: "zero fixed-end deflections, point-load midspan p*l^3/(192*e*i), uniform full-span linear load equals section_deflection, couple jump and dM/dx=V away from the jump"
+    test: tests/diagram_deflection.rs
+types: [f32, f64]
