@@ -6,6 +6,7 @@ import itertools
 import pathlib
 import platform
 import sys
+from functools import partial
 from importlib.metadata import version
 
 import numpy as np
@@ -37,12 +38,11 @@ def geometric(model: Model, axial: list, scalar: type) -> list:
 
 def solve(model: Model, axial: list, scalar: type, *, iterate: bool) -> tuple:
     """Solve at prescribed axial forces or iterate to the precision tolerance."""
-    matrix_of = mp.matrix if scalar == mp.mpf else lambda a: np.array(a, dtype=scalar)
-    vector_of = lambda a: matrix_of(list(a))
+    matrix_of = mp.matrix if scalar == mp.mpf else partial(np.array, dtype=scalar)
     elastic, rhs, data = assemble(model, 60, atan=False)
     # Axis-aligned members and binary lengths give exact elastic entries here.
-    elastic, rhs = matrix_of(elastic.tolist()), vector_of(rhs)
-    data = [(ds, matrix_of(kl.tolist()) @ matrix_of(t.tolist()), vector_of(fef))
+    elastic, rhs = matrix_of(elastic.tolist()), matrix_of(list(rhs))
+    data = [(ds, matrix_of(kl.tolist()) @ matrix_of(t.tolist()), matrix_of(list(fef)))
             for ds, _, _, t, kl, fef in data]
     fixed, spring = restraints(model)
     free = [d for d, flag in enumerate(fixed) if not flag]
@@ -56,7 +56,7 @@ def solve(model: Model, axial: list, scalar: type, *, iterate: bool) -> tuple:
                    for a in free]
         new = [scalar(0)] * n
         solver = mp.lu_solve if scalar == mp.mpf else np.linalg.solve
-        solved = solver(matrix_of(reduced), vector_of(rhs[d] for d in free))
+        solved = solver(matrix_of(reduced), matrix_of([rhs[d] for d in free]))
         for d, value in zip(free, solved, strict=True):
             new[d] = value
         change = max(abs(a - b) for a, b in zip(new, disp, strict=True))
@@ -68,7 +68,7 @@ def solve(model: Model, axial: list, scalar: type, *, iterate: bool) -> tuple:
             return disp + reaction, scale * 2
         axial = []
         for ds, recovery, fef in data:
-            q = recovery @ vector_of(disp[d] for d in ds) + fef
+            q = recovery @ matrix_of([disp[d] for d in ds]) + fef
             axial.append(q[3] * scalar(0.5) - q[0] * scalar(0.5))
     message = "oracle iteration did not converge"
     raise ArithmeticError(message)
@@ -131,7 +131,8 @@ if __name__ == "__main__":
                         measured = abs(o - float(y)) / (float(np.finfo(dtype).eps) * s) if s else 0
                         while k < 4 * measured:
                             k *= 2
-                counts = [0, 0, len(model.nodes), len(model.elems), len(model.supports), len(model.loads), 0]
+                counts = [0, 0, len(model.nodes), len(model.elems),
+                          len(model.supports), len(model.loads), 0]
                 args = [*counts, *itertools.chain.from_iterable(model.nodes),
                         *itertools.chain.from_iterable(model.elems),
                         *itertools.chain.from_iterable(model.supports),
