@@ -352,6 +352,98 @@ s2p2v2!("Local components of a global load.", rm_frame_local_load, rm_frame_loca
 #[rustfmt::skip]
 s1p2v2!("Local components of a projected load.", rm_frame_projected_load, rm_frame_projected_load_f32, ricemath_frame::projection::projected_load, qy, start, end);
 
+macro_rules! scalars_v6 {
+    ($doc:literal, $f64:ident, $f32:ident, $core:path, $($arg:ident),+) => {
+        export!($doc, $f64, $core, f64, ($($arg: f64),+), [f64; 6], [], [], [$($arg),+]);
+        export!($doc, $f32, $core, f32, ($($arg: f32),+), [f32; 6], [], [], [$($arg),+]);
+    };
+}
+macro_rules! vector_scalars {
+    ($doc:literal, $f64:ident, $f32:ident, $core:path, $len:literal, $vector:ident, $($arg:ident),+) => {
+        export!($doc, $f64, $core, f64, ($vector: *const [f64; 6], $($arg: f64),+), [f64; $len], [$vector], [], [$vector, $($arg),+]);
+        export!($doc, $f32, $core, f32, ($vector: *const [f32; 6], $($arg: f32),+), [f32; $len], [$vector], [], [$vector, $($arg),+]);
+    };
+}
+#[rustfmt::skip]
+scalars_v6!("Uniform transverse fixed-end forces [N1, V1, M1, N2, V2, M2], in consistent caller units.", rm_frame_fef_uniform, rm_frame_fef_uniform_f32, ricemath_frame::fixed_end::fef_uniform, w, l);
+#[rustfmt::skip]
+scalars_v6!("Partial uniform fixed-end forces on [a, b], in consistent caller units.", rm_frame_fef_partial_uniform, rm_frame_fef_partial_uniform_f32, ricemath_frame::fixed_end::fef_partial_uniform, w, a, b, l);
+#[rustfmt::skip]
+scalars_v6!("Transverse point-load fixed-end forces, in consistent caller units.", rm_frame_fef_point, rm_frame_fef_point_f32, ricemath_frame::fixed_end::fef_point, p, a, l);
+#[rustfmt::skip]
+scalars_v6!("Couple fixed-end forces, in consistent caller units.", rm_frame_fef_couple, rm_frame_fef_couple_f32, ricemath_frame::fixed_end::fef_couple, m, a, l);
+#[rustfmt::skip]
+scalars_v6!("Linear transverse-load fixed-end forces on [a, b], in consistent caller units.", rm_frame_fef_linear, rm_frame_fef_linear_f32, ricemath_frame::varying::fef_linear, w1, w2, a, b, l);
+#[rustfmt::skip]
+scalars_v6!("Uniform axial-load fixed-end forces, in consistent caller units.", rm_frame_fef_axial_uniform, rm_frame_fef_axial_uniform_f32, ricemath_frame::varying::fef_axial_uniform, n, l);
+#[rustfmt::skip]
+scalars_v6!("Axial point-load fixed-end forces, in consistent caller units.", rm_frame_fef_axial_point, rm_frame_fef_axial_point_f32, ricemath_frame::varying::fef_axial_point, p, a, l);
+#[rustfmt::skip]
+scalars_v6!("Thermal fixed-end forces, in consistent caller force, length and temperature units.", rm_frame_fef_thermal, rm_frame_fef_thermal_f32, ricemath_frame::thermal::fef_thermal, e, a, i, alpha, dt, dt_grad, depth);
+#[rustfmt::skip]
+vector_scalars!("Local section forces [N, V, M] at x, in consistent caller units.", rm_frame_section_forces, rm_frame_section_forces_f32, ricemath_frame::diagram::section_forces, 3, q, w, n, l, x);
+#[rustfmt::skip]
+vector_scalars!("Local section displacements [u, v] at x, in consistent caller units.", rm_frame_section_deflection, rm_frame_section_deflection_f32, ricemath_frame::diagram::section_deflection, 2, d, e, i, w, l, x);
+
+macro_rules! ldlt_export {
+    ($name:ident, $t:ty) => {
+        /// Solves A x = b in consistent caller units; a holds factors and b holds x.
+        /// The row-major a slice has a_len entries and b has n entries.
+        /// Both slices may be modified on a core error, as in the Rust solver.
+        /// # Safety
+        /// Non-null a and b must be aligned, writable for their declared lengths,
+        /// and disjoint, with no concurrent access. Each length in bytes must fit
+        /// in isize, and each slice must lie in one allocation, even when empty.
+        /// detail is null or a separate aligned writable struct.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(
+            a: *mut $t,
+            a_len: usize,
+            b: *mut $t,
+            n: usize,
+            detail: *mut RmFrameErrorDetail,
+        ) -> i32 {
+            let inputs = &["a", "a_len", "b", "n"];
+            let result = (|| {
+                for (name, null) in [("a", a.is_null()), ("b", b.is_null())] {
+                    if null {
+                        return Err(Fault {
+                            code: argument_code(RM_FRAME_NULL_POINTER, name, inputs),
+                            field: name,
+                            reason: "the pointer is null",
+                            index: None,
+                        });
+                    }
+                }
+                // SAFETY: the caller guarantees separate writable slices of these lengths.
+                let (a, b) = unsafe {
+                    (
+                        core::slice::from_raw_parts_mut(a, a_len),
+                        core::slice::from_raw_parts_mut(b, n),
+                    )
+                };
+                invoke(inputs, || ricemath_frame::linalg::ldlt_solve(a, b))
+            })();
+            // SAFETY: the caller guarantees that detail is null or a separate writable struct.
+            unsafe { finish(result, detail) }
+        }
+    };
+}
+ldlt_export!(rm_frame_ldlt_solve, f64);
+ldlt_export!(rm_frame_ldlt_solve_f32, f32);
+
+fn checked_work_len(n: usize) -> Result<usize, Error> {
+    n.checked_add(1)
+        .and_then(|next| n.checked_mul(next))
+        .ok_or(Error::InvalidInput {
+            name: "n",
+            reason: "n * (n + 1) must fit in usize",
+        })?;
+    Ok(ricemath_frame::model::work_len(n))
+}
+#[rustfmt::skip]
+export!("Work slice length for n degrees of freedom (a count, independent of units).", rm_frame_work_len, checked_work_len, usize, (n: usize), usize, [], [], [n]);
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -653,7 +745,8 @@ mod tests {
                 fn errors_and_details() {
                     let mut out: [$t; 6] = [17.0; 6];
                     fails! { $uniform(10.0, 0.0, &raw mut out, ptr::null_mut()) => out; 513 }
-                    let error = ricemath_frame::fef_partial_uniform(10.0 as $t, 1.0, 5.0, 4.0).unwrap_err();
+                    let w: $t = 10.0;
+                    let error = ricemath_frame::fef_partial_uniform(w, 1.0, 5.0, 4.0).unwrap_err();
                     fails! { $partial(10.0, 1.0, 5.0, 4.0, &raw mut out, ptr::null_mut()) => out; error_code(&error, &["w", "a", "b", "l"]) }
                     let mut q: [$t; 6] = [0.0, 20.0, 10.0, 0.0, 20.0, -10.0];
                     let mut forces: [$t; 3] = [17.0; 3];
@@ -695,7 +788,10 @@ mod tests {
         let mut out = 17;
         let mut detail = dirty_detail();
         // SAFETY: out and detail are separate live aligned writable objects.
-        assert_eq!(unsafe { rm_frame_work_len(6, &raw mut out, &raw mut detail) }, 0);
+        assert_eq!(
+            unsafe { rm_frame_work_len(6, &raw mut out, &raw mut detail) },
+            0
+        );
         assert_eq!(out, 42);
         assert_detail(detail, 0, "", "");
         for n in [usize::MAX, usize::MAX / 2] {
@@ -708,7 +804,10 @@ mod tests {
         }
         fails! { rm_frame_work_len(6, ptr::null_mut(), ptr::null_mut()) => out; 516 }
         // SAFETY: out is a live aligned writable object; detail is optional.
-        assert_eq!(unsafe { rm_frame_work_len(0, &raw mut out, ptr::null_mut()) }, 0);
+        assert_eq!(
+            unsafe { rm_frame_work_len(0, &raw mut out, ptr::null_mut()) },
+            0
+        );
         assert_eq!(out, 0);
     }
 
