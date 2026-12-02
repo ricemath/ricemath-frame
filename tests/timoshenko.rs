@@ -2,6 +2,53 @@
 mod common;
 use ricemath_frame::release::{timoshenko_global_stiffness, timoshenko_local_stiffness};
 use ricemath_frame::{Error, Float};
+use std::fs;
+use std::path::PathBuf;
+
+fn replay<T: Float>(file: &str, function: &str, global: bool) {
+    let path: PathBuf = [env!("CARGO_MANIFEST_DIR"), "tests", "data", file]
+        .iter()
+        .collect();
+    let text = fs::read_to_string(path).unwrap();
+    let mut count = 0;
+    for line in text.lines().filter(|line| !line.starts_with('#')) {
+        let fields: Vec<_> = line.split('\t').collect();
+        if fields[0] != function {
+            continue;
+        }
+        let values: Vec<T> = fields[1]
+            .split_whitespace()
+            .map(|value| T::from_f64(value.parse().unwrap()))
+            .collect();
+        let entry = values[0];
+        let result = if global {
+            timoshenko_global_stiffness(
+                values[1],
+                values[2],
+                values[3],
+                values[4],
+                values[5],
+                [values[6], values[7]],
+                [values[8], values[9]],
+            )
+        } else {
+            timoshenko_local_stiffness(
+                values[1], values[2], values[3], values[4], values[5], values[6],
+            )
+        }
+        .unwrap();
+        let row = entry.to_f64() as usize / 6;
+        let column = entry.to_f64() as usize % 6;
+        let got = result[row][column].to_f64();
+        let oracle: f64 = fields[3].parse().unwrap();
+        let scale: f64 = fields[4].parse().unwrap();
+        let k: f64 = fields[5].parse().unwrap();
+        let tolerance = k * (T::EPSILON.to_f64() * scale + T::MIN_POSITIVE.to_f64());
+        assert!((got - oracle).abs() <= tolerance, "{line}: got {got:e}");
+        count += 1;
+    }
+    assert!(count > 0, "no rows for {function}");
+}
 fn check<T: Float>() {
     let k = timoshenko_local_stiffness(
         T::from_f64(200.0),
@@ -39,4 +86,12 @@ fn errors_name_inputs() {
         timoshenko_local_stiffness(0.0_f64, 1.0, 1.0, 1.0, 1.0, 1.0),
         Err(Error::InvalidInput { name: "e", .. })
     ));
+}
+
+#[test]
+fn generated_rows_match_oracle_and_float_route() {
+    replay::<f64>("timoshenko.tsv", "timoshenko_local_stiffness", false);
+    replay::<f32>("timoshenko_f32.tsv", "timoshenko_local_stiffness", false);
+    replay::<f64>("timoshenko.tsv", "timoshenko_global_stiffness", true);
+    replay::<f32>("timoshenko_f32.tsv", "timoshenko_global_stiffness", true);
 }
