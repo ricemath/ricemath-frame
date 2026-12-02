@@ -6,13 +6,13 @@ import platform
 import runpy
 from collections.abc import Iterable
 from importlib import import_module
+from importlib.metadata import version
 from itertools import chain
 from pathlib import Path
 
 import numpy as np
 
 mp = import_module("mpmath")
-scipy = import_module("scipy")
 ldlt_solve = runpy.run_path(str(Path(__file__).with_name("mirror.py")))["ldlt_solve"]
 
 
@@ -84,11 +84,11 @@ def write_data(date: str, dtype: type) -> None:
     rows = [
         (
             f"# gen_truss_imposed.py 1.0; Python {platform.python_version()}; "
-            f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; {date}"
+            f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {version("scipy")}; {date}"
         ),
         "# O: 60 digits; X: numpy.linalg.solve; mirror: scalar LDL transpose.",
         "# Bound |y-o| <= k eps scale; k power of two >=64 and >=4 mirror error units.",
-        "# function\tcase\tnodes;bars;fixed;spring;loads;strain;prescribed\terror\to\tscale\tk\tx",
+        "# function\tcase\tmodel(PLAN layout);strain;prescribed\terror\to\tscale\tk\tx",
     ]
     for number, (nodes, edges) in enumerate(models()):
         n = 2 * len(nodes)
@@ -105,14 +105,12 @@ def write_data(date: str, dtype: type) -> None:
             loads = [0.0] * n
             loads[-1] = -3.0
             prescribed = [0.001 * (i + 1) if fixed[i] else 0.0 for i in range(n)]
-            case: list = [nodes, bars, fixed, springs, loads, [initial] * len(bars), prescribed]
             rounded: list = [
-                [[float(dtype(v)) for v in item] for item in part]
-                if index < 2
-                else [float(dtype(v)) for v in part]
-                for index, part in enumerate(case)
+                [list(map(lambda v: float(dtype(v)), item)) for item in nodes],
+                [(a, b, float(dtype(e)), float(dtype(area))) for a, b, e, area in bars],
+                fixed, springs, loads, [float(dtype(initial))] * len(bars),
+                [float(dtype(v)) for v in prescribed],
             ]
-            rounded[1] = [(int(a), int(b), e, area) for a, b, e, area in rounded[1]]
             oracle, scale = evaluate(rounded, mp.mpf)
             x, _ = evaluate(rounded, np.float64)
             mirror, _ = evaluate(rounded, dtype, mirror=True)
@@ -122,10 +120,12 @@ def write_data(date: str, dtype: type) -> None:
                 if s
             )
             bound = 2 ** max(6, math.ceil(math.log2(max(1, 4 * units))))
-            args = ";".join(
-                encode(chain.from_iterable(part)) if i < 2 else encode(part)
-                for i, part in enumerate(rounded)
-            )
+            nodes, bars, fixed, springs, loads, strain, prescribed = rounded
+            supports = [(i, *fixed[2*i:2*i+2], *springs[2*i:2*i+2]) for i in range(n//2)]
+            forces = [(i, *loads[2*i:2*i+2]) for i in range(n//2)]
+            model = [0, 0, n//2, len(bars), n//2, n//2]
+            model.extend(chain.from_iterable([*nodes, *bars, *supports, *forces]))
+            args = ";".join(map(encode, (model, strain, prescribed)))
             rows.append("\t".join(("truss_solve_imposed", str(number), args, "-", encode(oracle),
                                     encode(scale), str(bound), encode(x))))
     rows.extend(
@@ -143,15 +143,10 @@ def encode(values: Iterable) -> str:
     return ",".join(str(float(v)) for v in values)
 
 
-def main() -> None:
-    """Generate both precision files for an explicitly supplied reproducible date."""
+if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
     with mp.workdps(60):
         for dtype in (np.float64, np.float32):
             write_data(date, dtype)
-
-
-if __name__ == "__main__":
-    main()
