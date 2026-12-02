@@ -39,11 +39,11 @@ def split(text: str) -> list[str]:
     """Split comma-separated Rust tokens, preserving nested arrays and strings."""
     parts, current = [], []
     depth, quoted = 0, False
-    for char in text:
+    for index, char in enumerate(text):
         if char == '"':
             quoted = not quoted
         if not quoted:
-            depth += (char in "([<") - (char in ")]>")
+            depth += (char in "([<") - (char in ")]" or char == ">" and text[index - 1] != "=")
         if char == "," and depth == 0 and not quoted:
             parts.append("".join(current).strip())
             current = []
@@ -75,8 +75,10 @@ def declaration(name: str, shape: str, precision: str, *, field: bool = False) -
         base = pointer[2]
         const = "const " if pointer[1] == "const" else ""
         array = re.fullmatch(r"\[(\w+); (\d+)\]", base)
-        if array and (field or (name == "out" and pointer[1] == "mut")):
-            return f"{const}{scalar[array[1]]} (*{name})[{array[2]}]"
+        if array:
+            if field or pointer[1] == "mut":
+                return f"{const}{scalar[array[1]]} (*{name})[{array[2]}]"
+            return f"{const}{scalar[array[1]]} {name}[{array[2]}]"
         mapped = declaration(name, base, precision, field=field)
         return const + mapped.replace(" " + name, " *" + name, 1)
     array = re.fullmatch(r"\[(\w+); (\d+)\]", shape)
@@ -139,8 +141,16 @@ def generate(source: str) -> str:
 
 def functions(source: str) -> list[str]:
     """Render declarations from the source's supported macro invocations."""
+    source = source.split("#[cfg(test)]")[0]
     output = []
-    templates = dict(re.findall(r"macro_rules! (\w+) \{(.*?)\n\}", source, re.DOTALL))
+    templates = {m[1]: m[2] for m in re.findall(
+        r"^([ ]*)macro_rules! (\w+) \{(.*?)^\1\}", source, re.DOTALL | re.MULTILINE,
+    )}
+    for match in re.finditer(r'pub unsafe extern "C" fn (.*?) -> i32', source, re.DOTALL):
+        if not re.search(r"detail: \*mut RmFrameErrorDetail,?\s*\)$", match[1]):
+            line = source[:match.start()].count("\n") + 1
+            message = f"capi/src/lib.rs:{line}: missing last argument detail"
+            raise ValueError(message)
     for number, line in enumerate(source.split("#[cfg(test)]", maxsplit=1)[0].splitlines(), 1):
         try:
             invocation = re.fullmatch(r'(\w+)!\((".*)\);', line)
@@ -154,18 +164,7 @@ def functions(source: str) -> list[str]:
                         parts[1], parts[4][1:-1] + ", out: " + parts[5]
                         + ", detail: *mut RmFrameErrorDetail", "i32", parts[3],
                     )))
-            if line.strip().startswith("precision! { f"):
-                precision, *names = split(line.strip()[len("precision! {"):-1])
-                body = templates["precision"]
-                keys = re.findall(r"\$(\w+):\w+", body.split("=>", 1)[0])
-                for entry in re.findall(r"model_export!\((.*?)\);", body):
-                    p = split(expand(entry, keys, [precision, *names]))
-                    args = f"model: *const {p[3]}<{precision}>"
-                    for ptr, ty, length in re.findall(r"(\w+): (.*?), (\w+): (?:read|write)", p[7]):
-                        args += f", {ptr}: {ty}, {length}: usize"
-                    output.extend((f"/* {p[0][1:-1]} (requires std). */", signature(
-                        p[1], args + ", detail: *mut RmFrameErrorDetail", "i32", precision,
-                    )))
+            output.extend(model_functions(line, templates))
             fixed = re.fullmatch(r'pub (?:unsafe )?extern "C" fn (\w+)\((.*?)\) -> (.*?) \{', line)
             if fixed:
                 output.extend(("/* Fixed functions. */", signature(*fixed.groups(), "f64")))
@@ -185,6 +184,24 @@ def functions(source: str) -> list[str]:
         except (ValueError, KeyError) as error:
             message = f"capi/src/lib.rs:{number}: {error}"
             raise ValueError(message) from error
+    return output
+
+
+def model_functions(line: str, templates: dict[str, str]) -> list[str]:
+    """Expand the model precision group in its std-only module."""
+    output = []
+    if line.strip().startswith("precision! { f"):
+        precision, *names = split(line.strip()[len("precision! {"):-1])
+        body = templates["precision"]
+        keys = re.findall(r"\$(\w+):\w+", body.split("=>", 1)[0])
+        for entry in re.findall(r"model_export!\((.*?)\);", body):
+            p = split(expand(entry, keys, [precision, *names]))
+            args = f"model: *const {p[3]}<{precision}>"
+            for ptr, ty, length in re.findall(r"(\w+): (.*?), (\w+): (?:read|write)", p[7]):
+                args += f", {ptr}: {ty}, {length}: usize"
+            output.extend((f"/* {p[0][1:-1]} (requires std). */", signature(
+                p[1], args + ", detail: *mut RmFrameErrorDetail", "i32", precision,
+            )))
     return output
 
 
