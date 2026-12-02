@@ -78,8 +78,8 @@ def evaluate(case: list, scalar: type, *, mirror: bool = False) -> tuple[list, l
 def write_data(date: str, dtype: type) -> None:
     """Round inputs first, then write oracle, scale, measured bound and route X vectors."""
     rows = [
-        f"# gen_truss_imposed.py 1.0; Python {platform.python_version()}; "
-        f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {version('scipy')}; {date}",
+        (f"# gen_truss_imposed.py 1.0; Python {platform.python_version()}; "
+        f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {version('scipy')}; {date}"),
         "# O: 60 digits; X: numpy.linalg.solve; mirror: scalar LDL transpose.",
         "# Bound |y-o| <= k eps scale; k power of two >=64 and >=4 mirror error units.",
         "# function\tcase\tmodel(PLAN layout);strain;prescribed\terror\to\tscale\tk\tx",

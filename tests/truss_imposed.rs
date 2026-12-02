@@ -48,14 +48,14 @@ fn replay<T: Float>(text: &str) {
         let t = data.truss();
         let result = truss_solve_imposed(&t, &strain, &prescribed, &mut w, &mut u, &mut r);
         if c[3] != "-" {
+            let expected = if c[3] == "nonfixed" {
+                "prescribed"
+            } else {
+                c[3]
+            };
             assert!(match result {
                 Err(Error::Unstable { .. }) => c[3] == "Unstable",
-                Err(Error::InvalidInput { name, .. }) =>
-                    name == if c[3] == "nonfixed" {
-                        "prescribed"
-                    } else {
-                        c[3]
-                    },
+                Err(Error::InvalidInput { name, .. }) => name == expected,
                 _ => false,
             });
             counts[1] += 1;
@@ -64,11 +64,7 @@ fn replay<T: Float>(text: &str) {
         result.unwrap();
         bar_forces_imposed(&t, &strain, &u, &mut f).unwrap();
         let y: Vec<_> = u.iter().chain(&r).chain(&f).map(|v| v.to_f64()).collect();
-        let (o, scale, x) = (
-            numbers::<f64>(c[4]),
-            numbers::<f64>(c[5]),
-            numbers::<f64>(c[7]),
-        );
+        let [o, scale, x] = [4, 5, 7].map(|i| numbers::<f64>(c[i]));
         let k = c[6].parse::<f64>().unwrap();
         assert_eq!(y.len(), o.len());
         for i in 0..y.len() {
@@ -80,19 +76,13 @@ fn replay<T: Float>(text: &str) {
         }
         truss_solve(&t, &mut w, &mut u, &mut r).unwrap();
         bar_forces(&t, &u, &mut f).unwrap();
-        let bits = |u: &[T], r: &[T], f: &[T]| {
-            u.iter()
-                .chain(r)
-                .chain(f)
-                .map(|v| v.to_f64().to_bits())
-                .collect::<Vec<_>>()
-        };
-        let old = bits(&u, &r, &f);
+        let bits = |v: Vec<T>| v.iter().map(|v| v.to_f64().to_bits()).collect::<Vec<_>>();
+        let old = bits([u.clone(), r.clone(), f.clone()].concat());
         strain.fill(z);
         prescribed.fill(z);
         truss_solve_imposed(&t, &strain, &prescribed, &mut w, &mut u, &mut r).unwrap();
         bar_forces_imposed(&t, &strain, &u, &mut f).unwrap();
-        assert_eq!(bits(&u, &r, &f), old);
+        assert_eq!(bits([u, r, f].concat()), old);
         counts[0] += 1;
     }
     assert_eq!(counts, [8, 4]);
@@ -122,12 +112,7 @@ fn properties<T: Float>(args: &str) {
         truss_solve_imposed(&t, &initial, &[z; 4], &mut w, &mut u, &mut r).unwrap();
         bar_forces_imposed(&t, &initial, &u, &mut f).unwrap();
         assert_eq!(f[0], if fixed { -T::TWO } else { z });
-        let p = [
-            T::from_f64(0.0625),
-            z,
-            if fixed { T::from_f64(0.0625) } else { z },
-            z,
-        ];
+        let p = [shift, z, if fixed { shift } else { z }, z];
         truss_solve_imposed(&t, &[z], &p, &mut w, &mut u, &mut r).unwrap();
         bar_forces_imposed(&t, &[z], &u, &mut f).unwrap();
         assert_eq!(u, [p[0], z, p[0], z]);
