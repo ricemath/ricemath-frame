@@ -280,12 +280,26 @@ mod tests {
                     fails! { $load(1.0, -2.0, &raw const start, &raw const start, &raw mut pair) => pair; 1025 }
                     fails! { $local(e, a, i, l, ptr::null_mut()) => matrix; 1284 }
                     fails! { $global(e, a, i, ptr::null(), &raw const end, &raw mut matrix) => matrix; 1028 }
+                    fails! { $global(e, a, i, ptr::null(), ptr::null(), ptr::null_mut()) => matrix; 1028 }
+                    fails! { $released(0.0, a, i, l, 4, ptr::null_mut()) => matrix; 1540 }
+                    fails! { $fixed(l, ptr::null(), 4, &raw mut vector) => vector; 516 }
+                    fails! { $projected(-2.0, &raw const start, ptr::null(), &raw mut pair) => pair; 772 }
+                    fails! { $local(<$t>::MAX, a, i, l, &raw mut matrix) => matrix; 3 }
                 }
             }
         };
     }
     precision! { f64_boundary, f64, rm_frame_frame_local_stiffness, rm_frame_frame_global_stiffness, rm_frame_truss_global_stiffness, rm_frame_released_local_stiffness, rm_frame_released_fixed_end, rm_frame_local_load, rm_frame_projected_load }
     precision! { f32_boundary, f32, rm_frame_frame_local_stiffness_f32, rm_frame_frame_global_stiffness_f32, rm_frame_truss_global_stiffness_f32, rm_frame_released_local_stiffness_f32, rm_frame_released_fixed_end_f32, rm_frame_local_load_f32, rm_frame_projected_load_f32 }
+
+    #[cfg(feature = "std")]
+    #[test]
+    fn panic_becomes_status() {
+        assert_eq!(
+            invoke::<()>(&[], || panic!("test panic")),
+            Err(RM_FRAME_PANIC)
+        );
+    }
 
     #[test]
     fn codes_and_version() {

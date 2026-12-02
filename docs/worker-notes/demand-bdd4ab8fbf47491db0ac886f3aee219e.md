@@ -4,3 +4,4 @@ Keep the C layer thin, preserve output on errors, and compare result bits with t
 Run focused Rust tests followed by the declared project gate; leave commits to the launcher.
 Read the plan, rules, provenance, core signatures and gate; wrote Rust boundary tests first and confirmed the focused command fails because the package does not exist. Implementing shared wrappers next.
 Both precision tests pass after adding the crate. Clippy found const indexing and test formatting issues; simplifying test helpers and the const version copy while keeping the 400-line limit.
+Clippy passes with no new lint exceptions; version copying uses const slice splitting. The full gate is running. Adding compact checks for null-pointer precedence and caught panics before final verification.
