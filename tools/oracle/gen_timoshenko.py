@@ -11,9 +11,10 @@ from typing import Any
 import numpy as np
 
 mp = import_module("mpmath")
+Matrix = type(mp.matrix(1, 1))
 
 
-def oracle(args: list[str]) -> Any:
+def oracle(args: list[str]) -> Matrix:
     """Build the 6 by 6 matrix from the stated closed form."""
     e, g, area, shear_area, inertia, length = map(mp.mpf, args)
     phi = 12 * e * inertia / (g * shear_area * length**2)
@@ -73,7 +74,7 @@ def globalize(matrix: np.ndarray, cosine: float, sine: float) -> np.ndarray:
 
 def global_rows(
     shear_area: float, length: float, length_text: str,
-    dtype: Any,
+    dtype: type,
 ) -> list[str]:
     """Make rotated route O and X rows for three member orientations."""
     rows = []
@@ -142,7 +143,7 @@ def error_rows() -> list[str]:
     return rows
 
 
-def generate(date: dt.date, dtype: Any) -> None:
+def generate(date: dt.date, dtype: type) -> None:
     """Write one precision file and measure its roundoff bound."""
     header = (f"# gen_timoshenko.py/1 Python {platform.python_version()}; mpmath {mp.__version__}; "
               f"numpy {np.__version__}; scipy {version('scipy')}; {date}; "
