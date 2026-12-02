@@ -74,7 +74,7 @@ def generate(date: dt.date, dtype: type) -> None:
     """Write exact typed inputs, O and X vectors and measured power-of-two bounds."""
     mp.mp.dps = 60
     lines = [f"# gen_frame_prescribed.py v1; {date}; Python {platform.python_version()}; "
-             f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {version(scipy)}",
+             f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {version("scipy")}",
              "# function args;prescribed error o scale k x; args=PLAN frame layout; "
              "o/x=disp,react,ends; O=60 digits; X=numpy.linalg.solve; "
              "scale=max|disp| or sum|Kij*dj|+|rhs|; k>=64, power of two>=4*mirror error/eps/scale"]
