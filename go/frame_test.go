@@ -95,7 +95,9 @@ func TestFixtureReadEdges(t *testing.T) {
 		bad  bool
 	}{
 		{"# comment\na\tb\n# another\nx\t\n", false},
-		{"a\tb\nx\n", true}, {"a\tb\nx\ty\tz\n", true}, {"# no header\n", true},
+		{"a\tb\nx\n", true},
+		{"a\tb\nx\ty\tz\n", true},
+		{"# no header\n", true},
 	} {
 		if err := os.WriteFile(path, []byte(tc.text), 0o600); err != nil {
 			t.Fatal(err)
@@ -119,9 +121,13 @@ func TestFixtureNumbers(t *testing.T) {
 		want    float64
 		ok, bad bool
 	}{
-		{"-", 0, false, false}, {"nan", math.NaN(), true, false},
-		{"inf", math.Inf(1), true, false}, {"-inf", math.Inf(-1), true, false},
-		{"1.25", 1.25, true, false}, {"bad", 0, false, true}, {"", 0, false, true},
+		{"-", 0, false, false},
+		{"nan", math.NaN(), true, false},
+		{"inf", math.Inf(1), true, false},
+		{"-inf", math.Inf(-1), true, false},
+		{"1.25", 1.25, true, false},
+		{"bad", 0, false, true},
+		{"", 0, false, true},
 	} {
 		got, ok, err := fixture.Float(tc.field)
 		if (err != nil) != tc.bad || ok != tc.ok || (!tc.bad && got != tc.want && !(math.IsNaN(got) && math.IsNaN(tc.want))) {
@@ -133,8 +139,11 @@ func TestFixtureNumbers(t *testing.T) {
 		want       []float64
 		bad        bool
 	}{
-		{"-", ",", nil, false}, {"1,2", ",", []float64{1, 2}, false},
-		{"1;2", ";", []float64{1, 2}, false}, {"1,bad", ",", nil, true}, {"1,-", ",", nil, true},
+		{"-", ",", nil, false},
+		{"1,2", ",", []float64{1, 2}, false},
+		{"1;2", ";", []float64{1, 2}, false},
+		{"1,bad", ",", nil, true},
+		{"1,-", ",", nil, true},
 	} {
 		got, err := fixture.Floats(tc.field, tc.sep)
 		if (err != nil) != tc.bad || (!tc.bad && !reflect.DeepEqual(got, tc.want)) {
