@@ -1,49 +1,7 @@
 //! Given prescribed supports, solve settlements without changing the linear limit.
 use ricemath_frame::frame::frame_solve_prescribed;
-use ricemath_frame::{
-    Error, Float, Frame, Member, Release, Support, frame_solve, member_end_forces, work_len,
-};
+use ricemath_frame::{Error, Float, Frame, Support, frame_solve, member_end_forces, work_len};
 mod common;
-
-#[test]
-fn fixed_beam_settlement() {
-    let f = Frame {
-        nodes: &[[0.0_f64, 0.0], [4.0, 0.0]],
-        members: &[Member {
-            start: 0,
-            end: 1,
-            e: 8.0,
-            area: 2.0,
-            inertia: 1.0,
-            release: Release::Neither,
-        }],
-        supports: &[
-            Support {
-                node: 0,
-                fix: [true; 3],
-                spring: [0.0; 3],
-            },
-            Support {
-                node: 1,
-                fix: [true; 3],
-                spring: [0.0; 3],
-            },
-        ],
-        loads: &[],
-        member_loads: &[],
-    };
-    let (mut w, mut u, mut r) = ([0.0; 42], [0.0; 6], [0.0; 6]);
-    frame_solve_prescribed(
-        &f,
-        &[0.0, 0.0, 0.0, 0.0, 0.125, 0.0],
-        &mut w,
-        &mut u,
-        &mut r,
-    )
-    .unwrap();
-    assert_eq!(r[1], -12.0 * 8.0 * 0.125 / 64.0);
-    assert_eq!(r[2], -6.0 * 8.0 * 0.125 / 16.0);
-}
 
 fn numbers<T: Float>(s: &str) -> Vec<T> {
     s.split(',')
@@ -69,7 +27,7 @@ fn replay<T: Float>(text: &str) {
         let data = common::frame(&numbers::<T>(args));
         let f = data.frame();
         let n = f.dofs();
-        let mut p = numbers::<T>(p);
+        let p = numbers::<T>(p);
         let (mut w, mut u, mut r) = (vec![z; work_len(n)], vec![z; n], vec![z; n]);
         let result = frame_solve_prescribed(&f, &p, &mut w, &mut u, &mut r);
         if c[2] != "-" {
@@ -100,30 +58,53 @@ fn replay<T: Float>(text: &str) {
                 "X {line}, entry {i}"
             );
         }
-        let imposed = (u.clone(), r.clone());
-        frame_solve(&f, &mut w, &mut u, &mut r).unwrap();
-        let linear = (u.clone(), r.clone());
-        p.fill(-z);
-        frame_solve_prescribed(&f, &p, &mut w, &mut u, &mut r).unwrap();
-        for (a, b) in u.iter().chain(&r).zip(linear.0.iter().chain(&linear.1)) {
-            assert_eq!(a.to_f64().to_bits(), b.to_f64().to_bits());
-        }
-        let unloaded = Frame {
-            loads: &[],
-            member_loads: &[],
-            ..f
-        };
-        p = numbers::<T>(c[1].split_once(';').unwrap().1);
-        frame_solve_prescribed(&unloaded, &p, &mut w, &mut u, &mut r).unwrap();
-        for ((a, b), total) in u
-            .iter()
-            .chain(&r)
-            .zip(linear.0.iter().chain(&linear.1))
-            .zip(imposed.0.iter().chain(&imposed.1))
-        {
-            assert!(
-                ((*a + *b) - *total).abs().to_f64()
-                    <= k * T::EPSILON.to_f64() * scale.iter().copied().fold(0.0, f64::max)
+        let total = [u, r].concat();
+        properties(
+            &f,
+            &p,
+            &total,
+            k * T::EPSILON.to_f64() * scale.iter().copied().fold(0.0, f64::max),
+        );
+        counts[0] += 1;
+    }
+    assert_eq!(counts, [5, 4]);
+}
+#[test]
+fn oracle_bounds_errors_and_properties() {
+    replay::<f64>(include_str!("data/frame_prescribed.tsv"));
+    replay::<f32>(include_str!("data/frame_prescribed_f32.tsv"));
+}
+
+fn properties<T: Float>(f: &Frame<'_, T>, p: &[T], total: &[T], bound: f64) {
+    let (z, n) = (T::ZERO, f.dofs());
+    let (mut w, mut u, mut r) = (vec![z; work_len(n)], vec![z; n], vec![z; n]);
+    frame_solve(f, &mut w, &mut u, &mut r).unwrap();
+    let linear = [u.clone(), r.clone()].concat();
+    frame_solve_prescribed(f, &vec![-z; n], &mut w, &mut u, &mut r).unwrap();
+    for (a, b) in u.iter().chain(&r).zip(&linear) {
+        assert_eq!(a.to_f64().to_bits(), b.to_f64().to_bits());
+    }
+    let unloaded = Frame {
+        loads: &[],
+        member_loads: &[],
+        ..*f
+    };
+    frame_solve_prescribed(&unloaded, p, &mut w, &mut u, &mut r).unwrap();
+    for ((a, b), total) in u.iter().chain(&r).zip(&linear).zip(total) {
+        assert!(((*a + *b) - *total).abs().to_f64() <= bound);
+    }
+    if f.members.len() == 1 {
+        let mut force = [[z; 6]];
+        member_end_forces(f, &u, &mut force).unwrap();
+        if p[4] != z {
+            let ei = f.members[0].e * f.members[0].inertia;
+            assert_eq!(
+                force[0][1],
+                -T::from_f64(12.0) * ei * p[4] / T::from_f64(64.0)
+            );
+            assert_eq!(
+                force[0][2],
+                -T::from_f64(6.0) * ei * p[4] / T::from_f64(16.0)
             );
         }
         // Given a determinate cantilever, equal support translation yields no member forces.
@@ -133,36 +114,44 @@ fn replay<T: Float>(text: &str) {
             spring: [z; 3],
         }];
         let cantilever = Frame {
-            nodes: &f.nodes[..2],
-            members: &f.members[..1],
             supports: &supports,
-            loads: &[],
-            member_loads: &[],
+            ..unloaded
         };
-        if f.members.len() == 1 {
-            let shift = T::from_f64(0.125);
-            let mut force = [[z; 6]];
-            frame_solve_prescribed(
-                &cantilever,
-                &[shift, shift, z, z, z, z],
-                &mut w,
-                &mut u,
-                &mut r,
-            )
-            .unwrap();
-            member_end_forces(&cantilever, &u, &mut force).unwrap();
-            assert!(
-                force[0]
-                    .iter()
-                    .all(|v| v.abs() <= T::EPSILON * T::from_f64(128.0))
-            );
+        let shift = T::from_f64(0.125);
+        frame_solve_prescribed(
+            &cantilever,
+            &[shift, shift, z, z, z, z],
+            &mut w,
+            &mut u,
+            &mut r,
+        )
+        .unwrap();
+        member_end_forces(&cantilever, &u, &mut force).unwrap();
+        assert!(
+            force[0]
+                .iter()
+                .all(|v| v.abs() <= T::EPSILON * T::from_f64(128.0))
+        );
+        for (given, name) in [(&p[..1], "prescribed"), (p, "work")] {
+            let result = frame_solve_prescribed(f, given, &mut [], &mut [], &mut []);
+            assert!(matches!(result, Err(Error::InvalidInput { name: got, .. }) if got == name));
         }
-        counts[0] += 1;
+        let spring = [Support {
+            node: 0,
+            fix: [false; 3],
+            spring: [T::ONE; 3],
+        }];
+        let spring_frame = Frame {
+            supports: &spring,
+            ..unloaded
+        };
+        let result = frame_solve_prescribed(&spring_frame, &[shift; 6], &mut w, &mut u, &mut r);
+        assert!(matches!(
+            result,
+            Err(Error::InvalidInput {
+                name: "prescribed",
+                ..
+            })
+        ));
     }
-    assert_eq!(counts, [5, 4]);
-}
-#[test]
-fn oracle_bounds_errors_and_properties() {
-    replay::<f64>(include_str!("data/frame_prescribed.tsv"));
-    replay::<f32>(include_str!("data/frame_prescribed_f32.tsv"));
 }
