@@ -126,8 +126,8 @@ if __name__ == "__main__":
                         while k < 4 * measured:
                             k *= 2
                 groups = [model.nodes, model.elems, model.supports, model.loads]
-                args = [0, 0, *map(len, groups), 0,
-                        *itertools.chain.from_iterable(itertools.chain.from_iterable(groups)), *axial]
+                entries = itertools.chain.from_iterable(itertools.chain.from_iterable(groups))
+                args = [0, 0, *map(len, groups), 0, *entries, *axial]
                 function = "frame_solve_p_delta" if iterate else "frame_solve_with_axial"
                 vectors = [oracle, scale, [k], independent]
                 lines.append("\t".join([function, ",".join(map(str, args)), error,
