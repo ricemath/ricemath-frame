@@ -184,6 +184,7 @@ Key prefix `FRAME-`.
 | FRAME-SOLVE | `frame` | RELEASES |
 | ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above |
 | RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row |
+| C-LIBRARY-1 to -7 | C library `capi/`: C functions for all functions in f64 and f32, model structs, error details, generated header, C test, fixture replay through C, thread test, docs/c-api.md | RELEASE-0-1-DRY-RUN |
 
 Each function row edits only its own module file(s) and spec file(s) and makes its own test file, so the
 six rows without a dependency run in parallel on disjoint files. Only the seed and the report row edit
@@ -194,7 +195,7 @@ six rows without a dependency run in parallel on disjoint files. Only the seed a
 
 3-D frames; P-Delta and geometric stiffness; load combinations and envelopes; prescribed displacements
 and inclined supports; shear deformation; tapered members; banded or sparse storage for large models;
-member loads of any kind in the section results; a Python package, calculator pages, a C ABI and other
+member loads of any kind in the section results; a Python package, calculator pages and other
 languages; the platform matrix. Design checks never in this crate (D13: separate crates, later).
 
 ## Not measured or not done in the seed

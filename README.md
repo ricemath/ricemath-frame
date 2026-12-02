@@ -124,6 +124,12 @@ Route X has 2,343 f64 rows and 2,244 f32 rows, using independent numpy/scipy flo
 The report's `worst` is the largest measured `|result - oracle| / (eps * scale + tiny)`, not a percentage or a guarantee for every model; each fixture has its own bound multiplier k.
 Error rows check error behavior; details and tolerance definitions are in [PLAN.md](PLAN.md), and the report omits standalone counts for model checks and `work_len`.
 
+## C library
+
+The unpublished C library `capi/` exposes every function with the bits of the Rust result in f64 and f32, models as C structs, and a no_std static library without model functions.
+It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code.
+See [docs/c-api.md](docs/c-api.md) for build, link and call instructions.
+
 ## Citations and licence
 
 The [specs](spec/) record every citation as `read: none`, `locator: missing`.
