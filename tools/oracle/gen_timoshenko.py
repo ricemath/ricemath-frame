@@ -5,6 +5,7 @@ import math
 import platform
 from importlib import import_module
 from importlib.metadata import version
+from typing import Any
 from pathlib import Path
 
 import numpy as np
@@ -12,7 +13,7 @@ import numpy as np
 mp = import_module("mpmath")
 
 
-def oracle(args: list[str]) -> mp.matrix:
+def oracle(args: list[str]) -> Any:
     """Build the 6 by 6 matrix from the stated closed form."""
     e, g, area, shear_area, inertia, length = map(mp.mpf, args)
     phi = 12 * e * inertia / (g * shear_area * length**2)
@@ -72,7 +73,7 @@ def globalize(matrix: np.ndarray, cosine: float, sine: float) -> np.ndarray:
 
 def global_rows(
     shear_area: float, length: float, length_text: str,
-    dtype: type[np.float64] | type[np.float32],
+    dtype: Any,
 ) -> list[str]:
     """Make rotated route O and X rows for three member orientations."""
     rows = []
@@ -141,7 +142,7 @@ def error_rows() -> list[str]:
     return rows
 
 
-def generate(date: dt.date, dtype: type[np.float64] | type[np.float32]) -> None:
+def generate(date: dt.date, dtype: Any) -> None:
     """Write one precision file and measure its roundoff bound."""
     header = (f"# gen_timoshenko.py/1 Python {platform.python_version()}; mpmath {mp.__version__}; "
               f"numpy {np.__version__}; scipy {version('scipy')}; {date}; "
