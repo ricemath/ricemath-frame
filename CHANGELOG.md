@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- C library `capi/` (static, shared and no_std static library, generated header `capi/include/ricemath_frame.h`, every function in f64 and f32, models as C structs, not published).
+
 ## 0.1.0 (not yet published)
 
 - Repository seeded (gate, rules, licences, lint standard v1).
