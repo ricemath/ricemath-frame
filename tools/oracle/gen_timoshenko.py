@@ -12,7 +12,7 @@ import numpy as np
 mp = import_module("mpmath")
 
 
-def oracle(args):
+def oracle(args: list[str]) -> mp.matrix:
     """Build the 6 by 6 matrix from the stated closed form."""
     e, g, area, shear_area, inertia, length = map(mp.mpf, args)
     phi = 12 * e * inertia / (g * shear_area * length**2)
@@ -34,7 +34,7 @@ def oracle(args):
     return result
 
 
-def route_x(args):
+def route_x(args: list[str]) -> np.ndarray:
     """Invert cantilever tip flexibility and expand it by relative motion."""
     e, g, area, shear_area, inertia, length = map(float, args)
     flexibility = np.array([
@@ -58,7 +58,7 @@ def route_x(args):
     return result
 
 
-def globalize(matrix, cosine, sine):
+def globalize(matrix: np.ndarray, cosine: float, sine: float) -> np.ndarray:
     """Rotate a local member matrix into global axes."""
     transform = np.zeros((6, 6))
     for node in (0, 3):
@@ -70,7 +70,78 @@ def globalize(matrix, cosine, sine):
     return transform.T @ matrix @ transform
 
 
-def generate(date, dtype):
+def global_rows(
+    shear_area: float, length: float, length_text: str,
+    dtype: type[np.float64] | type[np.float32],
+) -> list[str]:
+    """Make rotated route O and X rows for three member orientations."""
+    rows = []
+    for start, end in (("0 0", f"{length_text} 0"),
+                       ("0 0", f"0 {length_text}"),
+                       ("0 0", f"{3 * length / 5:.17g} {4 * length / 5:.17g}")):
+        sx, sy = map(mp.mpf, start.split())
+        ex, ey = map(mp.mpf, end.split())
+        actual_length = mp.sqrt((ex - sx)**2 + (ey - sy)**2)
+        cosine, sine = (ex - sx) / actual_length, (ey - sy) / actual_length
+        transform = mp.matrix(6, 6)
+        for node in (0, 3):
+            transform[node, node] = cosine
+            transform[node, node + 1] = sine
+            transform[node + 1, node] = -sine
+            transform[node + 1, node + 1] = cosine
+            transform[node + 2, node + 2] = 1
+        local_args = ["200", "200", "2", format(shear_area, ".17g"), "3", str(actual_length)]
+        with mp.workdps(60):
+            exact_global = transform.T * oracle(local_args) * transform
+        cos_x = float(ex - sx) / float(actual_length)
+        sin_x = float(ey - sy) / float(actual_length)
+        x_global = globalize(route_x(local_args), cos_x, sin_x)
+        local_matrix = np.asarray(
+            [[float(oracle(local_args)[r, c]) for c in range(6)] for r in range(6)],
+            dtype=dtype,
+        )
+        mirror_global = globalize(local_matrix, cos_x, sin_x)
+        global_inputs = ["200", "200", "2", format(shear_area, ".17g"), "3",
+                         *start.split(), *end.split()]
+        for row in range(6):
+            for column in range(row, 6):
+                value = exact_global[row, column]
+                scale = max(abs(value), mp.mpf("1e-300"))
+                xvalue = x_global[row, column]
+                assert abs(mp.mpf(float(xvalue)) - value) <= mp.mpf("1e-12") * max(scale, 1)
+                rounded = dtype(mirror_global[row, column])
+                error = float(abs(mp.mpf(float(rounded)) - value) /
+                              (np.finfo(dtype).eps * scale))
+                bound = 2 ** math.ceil(math.log2(max(16, 4 * error)))
+                args_text = " ".join(global_inputs)
+                rows.append(f"timoshenko_global_stiffness\t{row * 6 + column} {args_text}\t-\t"
+                            f"{mp.nstr(value, 25)}\t{mp.nstr(scale, 25)}\t{bound}\t"
+                            f"{xvalue:.17g}")
+    return rows
+
+
+def error_rows() -> list[str]:
+    """Make input-error rows for local properties and global endpoints."""
+    rows = []
+    local_valid = ["200", "200", "2", "24", "3", "1"]
+    for index, bad, name in ((0, "0", "e"), (1, "nan", "g"), (2, "-1", "a"),
+                             (3, "0", "a_shear"), (4, "inf", "i"), (5, "0", "l")):
+        bad_args = local_valid.copy()
+        bad_args[index] = bad
+        rows.append(f"timoshenko_local_stiffness\t0 {' '.join(bad_args)}\t{name}\t0\t1\t16\t0")
+    global_valid = [*local_valid[:5], "0", "0", "1", "0"]
+    for index, bad, name in ((0, "0", "e"), (1, "nan", "g"), (2, "-1", "a"),
+                             (3, "0", "a_shear"), (4, "inf", "i"),
+                             (5, "nan", "start"), (7, "inf", "end")):
+        bad_args = global_valid.copy()
+        bad_args[index] = bad
+        rows.append(f"timoshenko_global_stiffness\t0 {' '.join(bad_args)}\t{name}\t0\t1\t16\t0")
+    rows.append(f"timoshenko_global_stiffness\t0 {' '.join([*local_valid[:5], '0', '0', '0', '0'])}"
+                "\tend\t0\t1\t16\t0")
+    return rows
+
+
+def generate(date: dt.date, dtype: type[np.float64] | type[np.float32]) -> None:
     """Write one precision file and measure its roundoff bound."""
     header = (f"# gen_timoshenko.py/1 Python {platform.python_version()}; mpmath {mp.__version__}; "
               f"numpy {np.__version__}; scipy {version('scipy')}; {date}; "
@@ -96,61 +167,12 @@ def generate(date, dtype):
                                   (np.finfo(dtype).eps * scale))
                     bound = 2 ** math.ceil(math.log2(max(16, 4 * error)))
                     inputs = " ".join(args)
-                    rows.append(f"timoshenko_local_stiffness\t{row * 6 + column} {inputs}\t-\t"
-                                f"{mp.nstr(value, 25)}\t{mp.nstr(scale, 25)}\t{bound}\t{xvalue:.17g}")
-            for start, end in (("0 0", f"{length_text} 0"),
-                               ("0 0", f"0 {length_text}"),
-                               ("0 0", f"{3 * length / 5:.17g} {4 * length / 5:.17g}")):
-                sx, sy = map(mp.mpf, start.split())
-                ex, ey = map(mp.mpf, end.split())
-                actual_length = mp.sqrt((ex - sx)**2 + (ey - sy)**2)
-                cosine, sine = (ex - sx) / actual_length, (ey - sy) / actual_length
-                exact_global = mp.matrix(6, 6)
-                transform = mp.matrix(6, 6)
-                for node in (0, 3):
-                    transform[node, node] = cosine
-                    transform[node, node + 1] = sine
-                    transform[node + 1, node] = -sine
-                    transform[node + 1, node + 1] = cosine
-                    transform[node + 2, node + 2] = 1
-                local_args = ["200", "200", "2", format(shear_area, ".17g"), "3", str(actual_length)]
-                with mp.workdps(60):
-                    exact_global = transform.T * oracle(local_args) * transform
-                cos_x, sin_x = float(ex - sx) / float(actual_length), float(ey - sy) / float(actual_length)
-                x_global = globalize(route_x(local_args), cos_x, sin_x)
-                mirror_global = globalize(np.asarray([[float(oracle(local_args)[r, c])
-                                                       for c in range(6)] for r in range(6)],
-                                                     dtype=dtype), cos_x, sin_x)
-                global_inputs = ["200", "200", "2", format(shear_area, ".17g"), "3",
-                                 *start.split(), *end.split()]
-                for row in range(6):
-                    for column in range(row, 6):
-                        value = exact_global[row, column]
-                        scale = max(abs(value), mp.mpf("1e-300"))
-                        xvalue = x_global[row, column]
-                        assert abs(mp.mpf(float(xvalue)) - value) <= mp.mpf("1e-12") * max(scale, 1)
-                        rounded = dtype(mirror_global[row, column])
-                        error = float(abs(mp.mpf(float(rounded)) - value) /
-                                      (np.finfo(dtype).eps * scale))
-                        bound = 2 ** math.ceil(math.log2(max(16, 4 * error)))
-                        args_text = " ".join(global_inputs)
-                        rows.append(f"timoshenko_global_stiffness\t{row * 6 + column} {args_text}\t-\t"
-                                    f"{mp.nstr(value, 25)}\t{mp.nstr(scale, 25)}\t{bound}\t{xvalue:.17g}")
-    local_valid = ["200", "200", "2", "24", "3", "1"]
-    for index, bad, name in ((0, "0", "e"), (1, "nan", "g"), (2, "-1", "a"),
-                             (3, "0", "a_shear"), (4, "inf", "i"), (5, "0", "l")):
-        bad_args = local_valid.copy()
-        bad_args[index] = bad
-        rows.append(f"timoshenko_local_stiffness\t0 {' '.join(bad_args)}\t{name}\t0\t1\t16\t0")
-    global_valid = [*local_valid[:5], "0", "0", "1", "0"]
-    for index, bad, name in ((0, "0", "e"), (1, "nan", "g"), (2, "-1", "a"),
-                             (3, "0", "a_shear"), (4, "inf", "i"),
-                             (5, "nan", "start"), (7, "inf", "end")):
-        bad_args = global_valid.copy()
-        bad_args[index] = bad
-        rows.append(f"timoshenko_global_stiffness\t0 {' '.join(bad_args)}\t{name}\t0\t1\t16\t0")
-    rows.append(f"timoshenko_global_stiffness\t0 {' '.join([*local_valid[:5], '0', '0', '0', '0'])}"
-                "\tend\t0\t1\t16\t0")
+                    rows.append(
+                        f"timoshenko_local_stiffness\t{row * 6 + column} {inputs}\t-\t"
+                        f"{mp.nstr(value, 25)}\t{mp.nstr(scale, 25)}\t{bound}\t{xvalue:.17g}"
+                    )
+            rows.extend(global_rows(shear_area, length, length_text, dtype))
+    rows.extend(error_rows())
     suffix = "_f32" if dtype == np.float32 else ""
     output = Path(__file__).resolve().parents[2] / "tests" / "data" / f"timoshenko{suffix}.tsv"
     output.parent.mkdir(exist_ok=True)
