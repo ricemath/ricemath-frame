@@ -17,33 +17,28 @@ extern "C" {
 #endif
 /* Codes: kind + 256 * (k + 1), zero-based argument k; 0 success.
  * Kinds: 1 invalid_input, 2 unstable, 3 no_value, 4 null_pointer, 5 panic, 6 unknown_error.
- * Release codes are below. Use consistent units. Matrices are row-major.
+ * Use consistent units and row-major matrices.
  * Global x right, y up, counterclockwise rotation; [x, y, rotation] per node.
  * Local x start to end, y turned +90 degrees; forces on member [N1, V1, M1, N2, V2, M2].
- * Positive transverse loads act along local y; fixed-end forces oppose them.
  * Fixed-size outputs change only on success; solver slices follow core mutation rules on errors.
- * Pointers must be aligned, valid for their lengths, disjoint and without concurrent access.
  * Required pointers are non-null, even empty slices; model arrays may be null only at count 0.
- * Null detail is allowed; otherwise a separate writable struct is written on every return.
+ * Pointers must be valid, aligned and disjoint. Null detail is allowed; otherwise written each call.
  * No stored state: separate threads may call with separate outputs. Returned strings are static.
  * Model checks and solves require std and are absent from the no_std static library. */"""
 
 
 def split(text: str) -> list[str]:
     """Split Rust comma lists, preserving nested types and quoted doc strings."""
-    parts, current = [], []
-    depth, quoted = 0, False
+    parts, start, depth, quoted = [], 0, 0, False
     for index, char in enumerate(text):
         if char == '"':
             quoted = not quoted
         if not quoted:
             depth += (char in "([<") - (char in ")]" or (char == ">" and text[index - 1] != "="))
         if char == "," and depth == 0 and not quoted:
-            parts.append("".join(current).strip())
-            current = []
-        else:
-            current.append(char)
-    return [p for p in (*parts, "".join(current).strip()) if p]
+            parts.append(text[start:index].strip())
+            start = index + 1
+    return [p for p in (*parts, text[start:].strip()) if p]
 
 
 def cname(name: str, precision: str) -> str:
@@ -80,13 +75,8 @@ def declaration(item: str, precision: str, *, field: bool = False) -> str:
 
 
 def signature(name: str, args: str, result: str, precision: str) -> str:
-    """Render a function, enforcing the trailing detail on fallible calls."""
+    """Render a function from validated export arguments."""
     items = split(args)
-    if result == "i32" and name != "rm_frame_error_kind" and (
-        not items or items[-1] != "detail: *mut RmFrameErrorDetail"
-    ):
-        message = f"{name}: missing last argument detail"
-        raise ValueError(message)
     params = ", ".join(declaration(item, precision) for item in items) or "void"
     return declaration(name + ": " + result, precision) + f"({params});"
 
@@ -95,8 +85,13 @@ def exports(line: str, templates: dict[str, str]) -> list[str]:
     """Expand one source macro invocation into C declarations."""
     shape, text = line.split("!", 1)
     values = split(text.strip()[1:-2])
+    body = templates["model_export" if shape == "export" and values[2] in {"f32", "f64"}
+                     else shape]
+    args = re.search(r'pub unsafe extern "C" fn [^(]+\((.*?)\) -> i32', body, re.DOTALL)
+    if args and not re.search(r"detail: \*mut RmFrameErrorDetail,?\s*$", args[1]):
+        message = "missing last argument detail"
+        raise ValueError(message)
     if shape != "export":
-        body = templates[shape]
         names = re.findall(r"\$(\w+):\w+", body.split("=>", 1)[0])
         mapping = dict(zip(names, values, strict=False))
         body = re.sub(r"\$\(\$arg: (f64|f32)\),\+", lambda m: ", ".join(
@@ -106,8 +101,11 @@ def exports(line: str, templates: dict[str, str]) -> list[str]:
             args = re.search(r"fn (\w+)\((.*?)\) -> i32", body, re.DOTALL)
             assert args is not None
             return ["/* Linear algebra. */", signature(args[1], args[2], "i32", values[1])]
-        return [entry for call in re.findall(r"(?:model_)?export!\((.*?)\);", body)
-                for entry in exports("export!(" + call + ");", templates)]
+        calls = re.findall(r"(?:model_)?export!\((.*?)\);", body)
+        if not calls:
+            message = f"unsupported export shape {shape}"
+            raise ValueError(message)
+        return [entry for call in calls for entry in exports("export!(" + call + ");", templates)]
     doc, name, _core, precision, args, result, *tail = values
     if args.startswith("("):
         args = args[1:-1] + ", out: " + ("*mut " if precision == "usize" else "") + result
@@ -134,10 +132,10 @@ def generate(source: str) -> str:
     structs += re.findall(
         r'^c_model_struct!\((\w+), "[^"]+", (.*?)\);', source, re.MULTILINE)
     for name, fields in structs:
-        output.extend("typedef struct { " + " ".join(declaration(
+        output.append(" ".join("typedef struct { " + " ".join(declaration(
                 f.split(" => ")[0], precision, field=True) + ";" for f in split(fields))
                 + " } " + cname(name, precision) + ";"
-                for precision in (("f64",) if name == "RmFrameErrorDetail" else ("f64", "f32")))
+                for precision in (("f64",) if name == "RmFrameErrorDetail" else ("f64", "f32"))))
     source = source.split("#[cfg(test)]", maxsplit=1)[0]
     templates = {m[1]: m[2] for m in re.findall(
         r"^([ ]*)macro_rules! (\w+) \{(.*?)^\1\}", source, re.DOTALL | re.MULTILINE)}
@@ -154,7 +152,6 @@ def generate(source: str) -> str:
         except (ValueError, KeyError) as error:
             message = f"capi/src/lib.rs:{number}: {error}"
             raise ValueError(message) from error
-    # Each mechanics module forms one documented group; keep declarations in source order.
     grouped, previous = [], ""
     for entry in output:
         if not entry.startswith("/*") or entry != previous:
@@ -175,12 +172,11 @@ def main() -> int:
         print(error, file=sys.stderr)
         return 1
     path = ROOT / HEADER
-    if args.check:
-        if not path.exists() or path.read_text(encoding="utf-8") != header:
-            print(f"{HEADER} is stale: run python3 -I tools/gen_capi.py")
-            return 1
-    else:
+    if not args.check:
         path.write_text(header, encoding="utf-8")
+    elif not path.exists() or path.read_text(encoding="utf-8") != header:
+        print(f"{HEADER} is stale: run python3 -I tools/gen_capi.py")
+        return 1
     return 0
 
 

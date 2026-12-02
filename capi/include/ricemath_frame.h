@@ -8,14 +8,12 @@ extern "C" {
 #endif
 /* Codes: kind + 256 * (k + 1), zero-based argument k; 0 success.
  * Kinds: 1 invalid_input, 2 unstable, 3 no_value, 4 null_pointer, 5 panic, 6 unknown_error.
- * Release codes are below. Use consistent units. Matrices are row-major.
+ * Use consistent units and row-major matrices.
  * Global x right, y up, counterclockwise rotation; [x, y, rotation] per node.
  * Local x start to end, y turned +90 degrees; forces on member [N1, V1, M1, N2, V2, M2].
- * Positive transverse loads act along local y; fixed-end forces oppose them.
  * Fixed-size outputs change only on success; solver slices follow core mutation rules on errors.
- * Pointers must be aligned, valid for their lengths, disjoint and without concurrent access.
  * Required pointers are non-null, even empty slices; model arrays may be null only at count 0.
- * Null detail is allowed; otherwise a separate writable struct is written on every return.
+ * Pointers must be valid, aligned and disjoint. Null detail is allowed; otherwise written each call.
  * No stored state: separate threads may call with separate outputs. Returned strings are static.
  * Model checks and solves require std and are absent from the no_std static library. */
 #define RM_FRAME_OK 0 /* Success. */
@@ -35,20 +33,13 @@ extern "C" {
 #define RM_FRAME_DETAIL_EXPECTED_VALUE 8 /* The expected floating value is valid. */
 #define RM_FRAME_DETAIL_FOUND_VALUE 16 /* The found floating value is valid. */
 typedef struct { int32_t code; uint32_t set; uint64_t expected; uint64_t found; uint64_t index; double expected_value; double found_value; char field[32]; char reason[128]; } rm_frame_error_detail;
-typedef struct { size_t start; size_t end; double e; double area; } rm_frame_bar;
-typedef struct { size_t start; size_t end; float e; float area; } rm_frame_bar_f32;
-typedef struct { size_t start; size_t end; double e; double area; double inertia; int32_t release; } rm_frame_member;
-typedef struct { size_t start; size_t end; float e; float area; float inertia; int32_t release; } rm_frame_member_f32;
-typedef struct { size_t node; int32_t fix[3]; double spring[3]; } rm_frame_support;
-typedef struct { size_t node; int32_t fix[3]; float spring[3]; } rm_frame_support_f32;
-typedef struct { size_t node; double force[3]; } rm_frame_nodal_load;
-typedef struct { size_t node; float force[3]; } rm_frame_nodal_load_f32;
-typedef struct { size_t member; double fef[6]; } rm_frame_member_load;
-typedef struct { size_t member; float fef[6]; } rm_frame_member_load_f32;
-typedef struct { const double (*nodes)[2]; size_t n_nodes; const rm_frame_bar *bars; size_t n_bars; const rm_frame_support *supports; size_t n_supports; const rm_frame_nodal_load *loads; size_t n_loads; } rm_frame_truss;
-typedef struct { const float (*nodes)[2]; size_t n_nodes; const rm_frame_bar_f32 *bars; size_t n_bars; const rm_frame_support_f32 *supports; size_t n_supports; const rm_frame_nodal_load_f32 *loads; size_t n_loads; } rm_frame_truss_f32;
-typedef struct { const double (*nodes)[2]; size_t n_nodes; const rm_frame_member *members; size_t n_members; const rm_frame_support *supports; size_t n_supports; const rm_frame_nodal_load *loads; size_t n_loads; const rm_frame_member_load *member_loads; size_t n_member_loads; } rm_frame_frame;
-typedef struct { const float (*nodes)[2]; size_t n_nodes; const rm_frame_member_f32 *members; size_t n_members; const rm_frame_support_f32 *supports; size_t n_supports; const rm_frame_nodal_load_f32 *loads; size_t n_loads; const rm_frame_member_load_f32 *member_loads; size_t n_member_loads; } rm_frame_frame_f32;
+typedef struct { size_t start; size_t end; double e; double area; } rm_frame_bar; typedef struct { size_t start; size_t end; float e; float area; } rm_frame_bar_f32;
+typedef struct { size_t start; size_t end; double e; double area; double inertia; int32_t release; } rm_frame_member; typedef struct { size_t start; size_t end; float e; float area; float inertia; int32_t release; } rm_frame_member_f32;
+typedef struct { size_t node; int32_t fix[3]; double spring[3]; } rm_frame_support; typedef struct { size_t node; int32_t fix[3]; float spring[3]; } rm_frame_support_f32;
+typedef struct { size_t node; double force[3]; } rm_frame_nodal_load; typedef struct { size_t node; float force[3]; } rm_frame_nodal_load_f32;
+typedef struct { size_t member; double fef[6]; } rm_frame_member_load; typedef struct { size_t member; float fef[6]; } rm_frame_member_load_f32;
+typedef struct { const double (*nodes)[2]; size_t n_nodes; const rm_frame_bar *bars; size_t n_bars; const rm_frame_support *supports; size_t n_supports; const rm_frame_nodal_load *loads; size_t n_loads; } rm_frame_truss; typedef struct { const float (*nodes)[2]; size_t n_nodes; const rm_frame_bar_f32 *bars; size_t n_bars; const rm_frame_support_f32 *supports; size_t n_supports; const rm_frame_nodal_load_f32 *loads; size_t n_loads; } rm_frame_truss_f32;
+typedef struct { const double (*nodes)[2]; size_t n_nodes; const rm_frame_member *members; size_t n_members; const rm_frame_support *supports; size_t n_supports; const rm_frame_nodal_load *loads; size_t n_loads; const rm_frame_member_load *member_loads; size_t n_member_loads; } rm_frame_frame; typedef struct { const float (*nodes)[2]; size_t n_nodes; const rm_frame_member_f32 *members; size_t n_members; const rm_frame_support_f32 *supports; size_t n_supports; const rm_frame_nodal_load_f32 *loads; size_t n_loads; const rm_frame_member_load_f32 *member_loads; size_t n_member_loads; } rm_frame_frame_f32;
 /* Fixed functions. */
 int32_t rm_frame_error_kind(int32_t code);
 const char *rm_frame_error_kind_name(int32_t code);
