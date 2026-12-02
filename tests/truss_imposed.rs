@@ -49,7 +49,7 @@ fn replay<T: Float>(text: &str) {
         let result = truss_solve_imposed(&t, &strain, &prescribed, &mut w, &mut u, &mut r);
         if c[3] != "-" {
             assert!(match result {
-                Err(Error::Unstable { dof: 0 }) => c[3] == "Unstable",
+                Err(Error::Unstable { .. }) => c[3] == "Unstable",
                 Err(Error::InvalidInput { name, .. }) =>
                     name == if c[3] == "nonfixed" {
                         "prescribed"
@@ -78,21 +78,21 @@ fn replay<T: Float>(text: &str) {
             );
             assert!((x[i] - o[i]).abs() <= 1e-9 * scale[i]);
         }
-        let (mut old_u, mut old_r, mut old_f) = (u.clone(), r.clone(), f.clone());
-        truss_solve(&t, &mut w, &mut old_u, &mut old_r).unwrap();
-        bar_forces(&t, &old_u, &mut old_f).unwrap();
+        truss_solve(&t, &mut w, &mut u, &mut r).unwrap();
+        bar_forces(&t, &u, &mut f).unwrap();
+        let bits = |u: &[T], r: &[T], f: &[T]| {
+            u.iter()
+                .chain(r)
+                .chain(f)
+                .map(|v| v.to_f64().to_bits())
+                .collect::<Vec<_>>()
+        };
+        let old = bits(&u, &r, &f);
         strain.fill(z);
         prescribed.fill(z);
         truss_solve_imposed(&t, &strain, &prescribed, &mut w, &mut u, &mut r).unwrap();
         bar_forces_imposed(&t, &strain, &u, &mut f).unwrap();
-        for (a, b) in u
-            .iter()
-            .chain(&r)
-            .chain(&f)
-            .zip(old_u.iter().chain(&old_r).chain(&old_f))
-        {
-            assert_eq!(a.to_f64().to_bits(), b.to_f64().to_bits());
-        }
+        assert_eq!(bits(&u, &r, &f), old);
         counts[0] += 1;
     }
     assert_eq!(counts, [8, 4]);

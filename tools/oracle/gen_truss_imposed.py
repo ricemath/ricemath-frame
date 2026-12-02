@@ -16,19 +16,16 @@ mp = import_module("mpmath")
 ldlt_solve = runpy.run_path(str(Path(__file__).with_name("mirror.py")))["ldlt_solve"]
 
 
-def models() -> list:
-    """Return bar, triangle, six-bar panel and Pratt geometries."""
-    return [
-        ([(0, 0), (4, 0)], [(0, 1)]),
-        ([(0, 0), (4, 0), (2, 3)], [(0, 1), (0, 2), (1, 2)]),
-        ([(0, 0), (4, 0), (4, 3), (0, 3)], [(0, 1), (1, 2), (2, 3), (3, 0), (0, 2), (1, 3)]),
-        (
-            [(0, 0), (2, 0), (4, 0), (6, 0), (8, 0), (2, 2), (4, 2), (6, 2)],
-            [(0, 1), (1, 2), (2, 3), (3, 4), (5, 6), (6, 7), (1, 5),
-             (2, 6), (3, 7), (0, 5), (7, 4), (1, 6), (3, 6)],
-        ),
-    ]
-
+MODELS = [
+    ([(0, 0), (4, 0)], [(0, 1)]),
+    ([(0, 0), (4, 0), (2, 3)], [(0, 1), (0, 2), (1, 2)]),
+    ([(0, 0), (4, 0), (4, 3), (0, 3)], [(0, 1), (1, 2), (2, 3), (3, 0), (0, 2), (1, 3)]),
+    (
+        [(0, 0), (2, 0), (4, 0), (6, 0), (8, 0), (2, 2), (4, 2), (6, 2)],
+        [(0, 1), (1, 2), (2, 3), (3, 4), (5, 6), (6, 7), (1, 5),
+         (2, 6), (3, 7), (0, 5), (7, 4), (1, 6), (3, 6)],
+    ),
+]
 
 def evaluate(case: list, scalar: type, *, mirror: bool = False) -> tuple[list, list]:
     """Assemble full equations and return outputs and sums of absolute defining terms."""
@@ -82,15 +79,13 @@ def evaluate(case: list, scalar: type, *, mirror: bool = False) -> tuple[list, l
 def write_data(date: str, dtype: type) -> None:
     """Round inputs first, then write oracle, scale, measured bound and route X vectors."""
     rows = [
-        (
-            f"# gen_truss_imposed.py 1.0; Python {platform.python_version()}; "
-            f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {version("scipy")}; {date}"
-        ),
+        f"# gen_truss_imposed.py 1.0; Python {platform.python_version()}; "
+        f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {version('scipy')}; {date}",
         "# O: 60 digits; X: numpy.linalg.solve; mirror: scalar LDL transpose.",
         "# Bound |y-o| <= k eps scale; k power of two >=64 and >=4 mirror error units.",
         "# function\tcase\tmodel(PLAN layout);strain;prescribed\terror\to\tscale\tk\tx",
     ]
-    for number, (nodes, edges) in enumerate(models()):
+    for number, (nodes, edges) in enumerate(MODELS):
         n = 2 * len(nodes)
         fixed = [
             i in (0, 1, 3 if number == 0 else 2 * (1 if number < 3 else 4) + 1)
@@ -105,12 +100,9 @@ def write_data(date: str, dtype: type) -> None:
             loads = [0.0] * n
             loads[-1] = -3.0
             prescribed = [0.001 * (i + 1) if fixed[i] else 0.0 for i in range(n)]
-            rounded: list = [
-                [list(map(lambda v: float(dtype(v)), item)) for item in nodes],
-                [(a, b, float(dtype(e)), float(dtype(area))) for a, b, e, area in bars],
-                fixed, springs, loads, [float(dtype(initial))] * len(bars),
-                [float(dtype(v)) for v in prescribed],
-            ]
+            rounded: list = [nodes, bars, fixed, springs, loads,
+                             [float(dtype(initial))] * len(bars),
+                             [float(dtype(v)) for v in prescribed]]
             oracle, scale = evaluate(rounded, mp.mpf)
             x, _ = evaluate(rounded, np.float64)
             mirror, _ = evaluate(rounded, dtype, mirror=True)
@@ -120,7 +112,7 @@ def write_data(date: str, dtype: type) -> None:
                 if s
             )
             bound = 2 ** max(6, math.ceil(math.log2(max(1, 4 * units))))
-            nodes, bars, fixed, springs, loads, strain, prescribed = rounded
+            strain, prescribed = rounded[5:]
             supports = [(i, *fixed[2*i:2*i+2], *springs[2*i:2*i+2]) for i in range(n//2)]
             forces = [(i, *loads[2*i:2*i+2]) for i in range(n//2)]
             model = [0, 0, n//2, len(bars), n//2, n//2]
@@ -133,9 +125,8 @@ def write_data(date: str, dtype: type) -> None:
         for fault in ("strain", "prescribed", "nonfixed", "Unstable")
     )
     suffix = "_f32" if dtype is np.float32 else ""
-    (
-        Path(__file__).resolve().parents[2] / "tests" / "data" / f"truss_imposed{suffix}.tsv"
-    ).write_text("\n".join(rows) + "\n", encoding="utf-8")
+    path = Path(__file__).resolve().parents[2] / "tests/data" / f"truss_imposed{suffix}.tsv"
+    path.write_text("\n".join(rows) + "\n", encoding="utf-8")
 
 
 def encode(values: Iterable) -> str:

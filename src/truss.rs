@@ -316,13 +316,11 @@ fn check_strain<T: Float>(t: &Truss<'_, T>, strain: &[T]) -> Result<(), Error> {
 
 /// Solves initial bar strains and fixed support translations with `K_ff d_f = F_f - K_fs d_s`.
 /// # Usage
-/// Same units and workspace as [`truss_solve`]. One finite `strain` per bar (elongation
-/// positive), one finite `prescribed` per dof (nonzero only at fixed components).
-/// Adds equivalent nodal loads `EA strain`; reactions include initial forces and springs.
-/// Zero inputs reproduce [`truss_solve`] bit for bit.
+/// As [`truss_solve`]; finite `strain` per bar (elongation positive), finite `prescribed`
+/// per dof (nonzero only at fixed components). Initial loads are `EA strain` along each bar.
+/// Reactions include initial forces and springs; zero inputs reproduce the original bits.
 /// # Errors
-/// Checks model, strain, prescribed, work, disp, react in order. Returns named
-/// [`Error::InvalidInput`], [`Error::Unstable`] or [`Error::NoValue`] as [`truss_solve`].
+/// As [`truss_solve`]; checks model, strain, prescribed, work, disp, react in order.
 /// # Examples
 /// ```
 /// use ricemath_frame::{Truss, truss::truss_solve_imposed};
@@ -361,8 +359,7 @@ pub fn truss_solve_imposed<T: Float>(
 /// Same model and displacement rules as [`bar_forces`]; one finite initial `strain`
 /// per bar, positive for elongation. Zero strain reproduces [`bar_forces`] bit for bit.
 /// # Errors
-/// Checks model, strain, disp, out in order. Returns named [`Error::InvalidInput`]
-/// or [`Error::NoValue`] for nonfinite forces, as [`bar_forces`].
+/// As [`bar_forces`]; checks model, strain, disp, out in order.
 /// # Examples
 /// ```
 /// use ricemath_frame::{Truss, truss::bar_forces_imposed};
