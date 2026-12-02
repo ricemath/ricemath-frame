@@ -230,15 +230,6 @@ fn solve<T: Float>(
         *u = free(truss, d).map_or(get(prescribed, d), |i| get(rhs, i));
         values([*u])?;
     }
-    recover(truss, strain, disp, react)
-}
-
-fn recover<T: Float>(
-    truss: &Truss<'_, T>,
-    strain: &[T],
-    disp: &[T],
-    react: &mut [T],
-) -> Result<(), Error> {
     react.fill(T::ZERO);
     for (index, b) in truss.bars.iter().enumerate() {
         let [c, s, force] = axial(truss, b, disp, get(strain, index))?;
@@ -368,9 +359,6 @@ pub fn truss_solve_imposed<T: Float>(
         ));
     }
     check_slices(truss.dofs(), work, disp, react)?;
-    if strain.iter().chain(prescribed).all(|&v| v == T::ZERO) {
-        return truss_solve(truss, work, disp, react);
-    }
     solve(truss, strain, prescribed, work, disp, react)
 }
 
