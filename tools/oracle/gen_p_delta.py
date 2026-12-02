@@ -155,8 +155,10 @@ def generate(dtype: type, date: dt.date) -> None:
     """Write models at 0.1 through 0.8 of their first buckling load."""
     lines = [(f"# gen_p_delta.py v1; {date}; Python {platform.python_version()}; "
              f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {version('scipy')}"),
-             ("# function args error o scale k x; O=60 digits, iteration tol=1e-40; "
-             "X=numpy.linalg.solve; scale=sum|K_ij*d_j|; k=power of 2 >=4*mirror error, >=64")]
+             ("# function args error o scale k x; args=PLAN frame layout then axial; "
+              "o/x=disp then react; O=60 digits, iteration tol=1e-40; "
+             "X=numpy.linalg.solve; scale=sum|K_ij*d_j|; "
+              "k=power of 2 >=4*max|mirror-O|/(eps*scale), >=64; bound=k*eps*scale")]
     for base in models():
         critical = buckling(base)
         for ratio in (0.1, 0.4, 0.8):
