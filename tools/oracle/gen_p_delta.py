@@ -157,7 +157,7 @@ def row(model: Model, dtype: type, *, iterate: bool, error: str = "-") -> str:
             measured = abs(o - float(y)) / (float(np.finfo(dtype).eps) * s) if s else 0
             while k < 4 * measured:
                 k *= 2
-    counts = [len(model.nodes), len(model.elems), len(model.supports), len(model.loads)]
+    counts = [0, 0, len(model.nodes), len(model.elems), len(model.supports), len(model.loads), 0]
     args = [*counts, *itertools.chain.from_iterable(model.nodes),
             *itertools.chain.from_iterable(model.elems),
             *itertools.chain.from_iterable(model.supports),
