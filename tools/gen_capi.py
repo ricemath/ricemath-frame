@@ -43,7 +43,7 @@ def split(text: str) -> list[str]:
         if char == '"':
             quoted = not quoted
         if not quoted:
-            depth += (char in "([<") - (char in ")]" or char == ">" and text[index - 1] != "=")
+            depth += (char in "([<") - (char in ")]" or (char == ">" and text[index - 1] != "="))
         if char == "," and depth == 0 and not quoted:
             parts.append("".join(current).strip())
             current = []
@@ -61,7 +61,7 @@ def cname(name: str, suffix: str) -> str:
 def declaration(name: str, shape: str, precision: str, *, field: bool = False) -> str:
     """Map a supported Rust type to a C field or argument; reject unknown shapes."""
     name = name.strip()
-    shape = shape.strip().replace("$t", precision).replace("T", precision)
+    shape = re.sub(r"\bT\b", precision, shape.strip().replace("$t", precision))
     scalar = {"f64": "double", "f32": "float", "usize": "size_t", "i32": "int32_t",
               "u32": "uint32_t", "u64": "uint64_t", "c_char": "char"}
     scalar["RmFrameErrorDetail"] = "rm_frame_error_detail"
@@ -70,17 +70,8 @@ def declaration(name: str, shape: str, precision: str, *, field: bool = False) -
     model = re.fullmatch(r"(RmFrame\w+)<(f32|f64)>", shape)
     if model:
         return f"{cname(model[1], '_f32' if model[2] == 'f32' else '')} {name}"
-    pointer = re.fullmatch(r"\*(const|mut) (.+)", shape)
-    if pointer:
-        base = pointer[2]
-        const = "const " if pointer[1] == "const" else ""
-        array = re.fullmatch(r"\[(\w+); (\d+)\]", base)
-        if array:
-            if field or pointer[1] == "mut":
-                return f"{const}{scalar[array[1]]} (*{name})[{array[2]}]"
-            return f"{const}{scalar[array[1]]} {name}[{array[2]}]"
-        mapped = declaration(name, base, precision, field=field)
-        return const + mapped.replace(" " + name, " *" + name, 1)
+    if shape.startswith("*"):
+        return pointer_declaration(name, shape, precision, field=field)
     array = re.fullmatch(r"\[(\w+); (\d+)\]", shape)
     if array:
         return f"{scalar[array[1]]} {name}[{array[2]}]"
@@ -89,6 +80,22 @@ def declaration(name: str, shape: str, precision: str, *, field: bool = False) -
         return f"{scalar[matrix[1]]} {name}[{int(matrix[2]) * int(matrix[3])}]"
     message = f"unsupported type shape {shape}"
     raise ValueError(message)
+
+
+def pointer_declaration(name: str, shape: str, precision: str, *, field: bool) -> str:
+    """Render scalar, vector and model pointers with C const qualification."""
+    pointer = re.fullmatch(r"\*(const|mut) (.+)", shape)
+    assert pointer is not None
+    base = pointer[2]
+    const = "const " if pointer[1] == "const" else ""
+    array = re.fullmatch(r"\[(\w+); (\d+)\]", base)
+    if array:
+        scalar = "double" if array[1] == "f64" else "float"
+        if field or pointer[1] == "mut":
+            return f"{const}{scalar} (*{name})[{array[2]}]"
+        return f"{const}{scalar} {name}[{array[2]}]"
+    mapped = declaration(name, base, precision, field=field)
+    return const + mapped.replace(" " + name, " *" + name, 1)
 
 
 def signature(name: str, args: str, result: str, precision: str) -> str:
@@ -141,7 +148,7 @@ def generate(source: str) -> str:
 
 def functions(source: str) -> list[str]:
     """Render declarations from the source's supported macro invocations."""
-    source = source.split("#[cfg(test)]")[0]
+    source = source.split("#[cfg(test)]", maxsplit=1)[0]
     output = []
     templates = {m[1]: m[2] for m in re.findall(
         r"^([ ]*)macro_rules! (\w+) \{(.*?)^\1\}", source, re.DOTALL | re.MULTILINE,

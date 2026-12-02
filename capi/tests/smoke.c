@@ -11,8 +11,8 @@ static int failed;
 #define CALL(name, ...) CHECK(#name, name(__VA_ARGS__, NULL) == RM_FRAME_OK)
 #define JOIN_(a, b) a##b
 #define JOIN(a, b) JOIN_(a, b)
-#define TYPE(name) JOIN(rm_frame_##name, S)
-#define FN(name) JOIN(rm_frame_##name, S)
+#define TYPE(name, S) JOIN(rm_frame_##name, S)
+#define FN(name, S) JOIN(rm_frame_##name, S)
 /* One body instantiates both precisions, including their model layouts. */
 #define PRECISION(S, T, LIT, TOL, BAR, MEMBER, SUPPORT, NODAL, LOAD, AREA, RELEASE, SPRING) \
 static void JOIN(smoke, S)(void) { \
@@ -22,78 +22,78 @@ static void JOIN(smoke, S)(void) { \
     T out[36] = {0}, pair[2] = {0}, forces[3] = {0}; \
     const T e = LIT(2e8), a = LIT(0.004), inertia = LIT(1e-5); \
     if (sizeof(void *) == 8) { \
-        CHECK("bar size", sizeof(TYPE(bar)) == BAR); \
-        CHECK("bar e", offsetof(TYPE(bar), e) == 16); \
-        CHECK("bar area", offsetof(TYPE(bar), area) == AREA); \
-        CHECK("member size", sizeof(TYPE(member)) == MEMBER); \
-        CHECK("member release", offsetof(TYPE(member), release) == RELEASE); \
-        CHECK("release width", sizeof(((TYPE(member) *)0)->release) == sizeof(int32_t)); \
-        CHECK("support size", sizeof(TYPE(support)) == SUPPORT); \
-        CHECK("support fix", offsetof(TYPE(support), fix) == 8); \
-        CHECK("support spring", offsetof(TYPE(support), spring) == SPRING); \
-        CHECK("nodal size", sizeof(TYPE(nodal_load)) == NODAL); \
-        CHECK("nodal force", offsetof(TYPE(nodal_load), force) == 8); \
-        CHECK("member load size", sizeof(TYPE(member_load)) == LOAD); \
-        CHECK("member load fef", offsetof(TYPE(member_load), fef) == 8); \
-        CHECK("truss size", sizeof(TYPE(truss)) == 64); \
-        CHECK("frame size", sizeof(TYPE(frame)) == 80); \
+        CHECK("bar size", sizeof(TYPE(bar, S)) == BAR); \
+        CHECK("bar e", offsetof(TYPE(bar, S), e) == 16); \
+        CHECK("bar area", offsetof(TYPE(bar, S), area) == AREA); \
+        CHECK("member size", sizeof(TYPE(member, S)) == MEMBER); \
+        CHECK("member release", offsetof(TYPE(member, S), release) == RELEASE); \
+        CHECK("release width", sizeof(((TYPE(member, S) *)0)->release) == sizeof(int32_t)); \
+        CHECK("support size", sizeof(TYPE(support, S)) == SUPPORT); \
+        CHECK("support fix", offsetof(TYPE(support, S), fix) == 8); \
+        CHECK("support spring", offsetof(TYPE(support, S), spring) == SPRING); \
+        CHECK("nodal size", sizeof(TYPE(nodal_load, S)) == NODAL); \
+        CHECK("nodal force", offsetof(TYPE(nodal_load, S), force) == 8); \
+        CHECK("member load size", sizeof(TYPE(member_load, S)) == LOAD); \
+        CHECK("member load fef", offsetof(TYPE(member_load, S), fef) == 8); \
+        CHECK("truss size", sizeof(TYPE(truss, S)) == 64); \
+        CHECK("frame size", sizeof(TYPE(frame, S)) == 80); \
     } \
-    CALL(FN(frame_local_stiffness), e, a, inertia, 4, out); \
+    CALL(FN(frame_local_stiffness, S), e, a, inertia, 4, out); \
     for (size_t i = 0; i < 6; ++i) { for (size_t j = 0; j < 6; ++j) { \
         CHECK("symmetric stiffness", out[i * 6 + j] == out[j * 6 + i]); \
     } } \
-    CALL(FN(frame_global_stiffness), e, a, inertia, start, end, out); \
-    CALL(FN(truss_global_stiffness), e, a, start, end, out); \
+    CALL(FN(frame_global_stiffness, S), e, a, inertia, start, end, out); \
+    CALL(FN(truss_global_stiffness, S), e, a, start, end, out); \
     for (int32_t r = 0; r < 4; ++r) { \
-        CALL(FN(released_local_stiffness), e, a, inertia, 4, r, out); \
-        CALL(FN(released_fixed_end), 4, q, r, out); \
+        CALL(FN(released_local_stiffness, S), e, a, inertia, 4, r, out); \
+        CALL(FN(released_fixed_end, S), 4, q, r, out); \
     } \
-    CALL(FN(local_load), 1, -2, start, end, pair); \
-    CALL(FN(projected_load), -2, start, end, pair); \
-    CALL(FN(fef_uniform), 10, 4, out); \
+    CALL(FN(local_load, S), 1, -2, start, end, pair); \
+    CALL(FN(projected_load, S), -2, start, end, pair); \
+    CALL(FN(fef_uniform, S), 10, 4, out); \
     const double expected[6] = {0, -20, -40.0 / 3.0, 0, -20, 40.0 / 3.0}; \
     for (size_t i = 0; i < 6; ++i) { \
         CHECK("uniform signed forces", fabs((double)out[i] - expected[i]) <= TOL * fmax(1, fabs(expected[i]))); \
     } \
-    CALL(FN(fef_partial_uniform), 10, 1, 3, 4, out); \
-    CALL(FN(fef_point), 20, 1, 4, out); \
-    CALL(FN(fef_couple), 8, 1, 4, out); \
-    CALL(FN(fef_linear), 5, 15, 1, 3, 4, out); \
-    CALL(FN(fef_axial_uniform), 3, 4, out); \
-    CALL(FN(fef_axial_point), 20, 1, 4, out); \
-    CALL(FN(fef_thermal), e, a, inertia, LIT(1.2e-5), 30, 10, LIT(0.3), out); \
-    CALL(FN(section_forces), q, 10, 3, 4, LIT(1.5), forces); \
-    CALL(FN(section_deflection), d, e, inertia, 10, 4, LIT(1.5), pair); \
+    CALL(FN(fef_partial_uniform, S), 10, 1, 3, 4, out); \
+    CALL(FN(fef_point, S), 20, 1, 4, out); \
+    CALL(FN(fef_couple, S), 8, 1, 4, out); \
+    CALL(FN(fef_linear, S), 5, 15, 1, 3, 4, out); \
+    CALL(FN(fef_axial_uniform, S), 3, 4, out); \
+    CALL(FN(fef_axial_point, S), 20, 1, 4, out); \
+    CALL(FN(fef_thermal, S), e, a, inertia, LIT(1.2e-5), 30, 10, LIT(0.3), out); \
+    CALL(FN(section_forces, S), q, 10, 3, 4, LIT(1.5), forces); \
+    CALL(FN(section_deflection, S), d, e, inertia, 10, 4, LIT(1.5), pair); \
     T matrix[4] = {4, 2, 2, 3}, rhs[2] = {6, 5}; \
-    CALL(FN(ldlt_solve), matrix, 4, rhs, 2); \
+    CALL(FN(ldlt_solve, S), matrix, 4, rhs, 2); \
     for (size_t i = 0; i < 6; ++i) { out[i] = 17; } \
-    CHECK("invalid length 513", FN(fef_uniform)(10, 0, out, NULL) == 513); \
+    CHECK("invalid length 513", FN(fef_uniform, S)(10, 0, out, NULL) == 513); \
     for (size_t i = 0; i < 6; ++i) { CHECK("error preserves output", out[i] == 17); } \
     const T nodes[3][2] = {{0, 0}, {4, 0}, {2, 3}}; \
-    const TYPE(bar) bars[3] = {{0, 1, e, a}, {1, 2, e, a}, {0, 2, e, a}}; \
-    const TYPE(support) supports[2] = {{0, {1, 1, 0}, {0, 0, 0}}, {1, {0, 1, 0}, {0, 0, 0}}}; \
-    const TYPE(nodal_load) loads[1] = {{2, {10, -20, 0}}}; \
-    TYPE(truss) tr = {nodes, 3, bars, 3, supports, 2, loads, 1}; \
+    const TYPE(bar, S) bars[3] = {{0, 1, e, a}, {1, 2, e, a}, {0, 2, e, a}}; \
+    const TYPE(support, S) supports[2] = {{0, {1, 1, 0}, {0, 0, 0}}, {1, {0, 1, 0}, {0, 0, 0}}}; \
+    const TYPE(nodal_load, S) loads[1] = {{2, {10, -20, 0}}}; \
+    TYPE(truss, S) tr = {nodes, 3, bars, 3, supports, 2, loads, 1}; \
     T work[156] = {0}, disp[12] = {0}, react[12] = {0}, recovered[3][6] = {{0}}; \
-    CALL(FN(truss_check), &tr); \
-    CALL(FN(truss_solve), &tr, work, 42, disp, 6, react, 6); \
+    CALL(FN(truss_check, S), &tr); \
+    CALL(FN(truss_solve, S), &tr, work, 42, disp, 6, react, 6); \
     CHECK("truss x equilibrium", fabs((double)react[0] + (double)react[2] + (double)react[4] + 10) < 20 * TOL); \
     CHECK("truss y equilibrium", fabs((double)react[1] + (double)react[3] + (double)react[5] - 20) < 20 * TOL); \
-    CALL(FN(bar_forces), &tr, disp, 6, forces, 3); \
+    CALL(FN(bar_forces, S), &tr, disp, 6, forces, 3); \
     tr.supports = NULL; tr.n_supports = 0; \
-    CHECK("unsupported truss 2", FN(truss_solve)(&tr, work, 42, disp, 6, react, 6, NULL) == 2); \
-    CHECK("null model 260", FN(truss_check)(NULL, NULL) == 260); \
+    CHECK("unsupported truss 2", FN(truss_solve, S)(&tr, work, 42, disp, 6, react, 6, NULL) == 2); \
+    CHECK("null model 260", FN(truss_check, S)(NULL, NULL) == 260); \
     const T portal[4][2] = {{0, 0}, {0, 3}, {4, 3}, {4, 0}}; \
-    const TYPE(member) members[3] = {{0, 1, e, LIT(0.01), LIT(1e-4), 0}, \
+    const TYPE(member, S) members[3] = {{0, 1, e, LIT(0.01), LIT(1e-4), 0}, \
         {1, 2, e, LIT(0.01), LIT(1e-4), 1}, {2, 3, e, LIT(0.01), LIT(1e-4), 0}}; \
-    const TYPE(support) bases[2] = {{0, {1, 1, 1}, {0, 0, 0}}, {3, {1, 1, 1}, {0, 0, 0}}}; \
-    const TYPE(nodal_load) lateral[1] = {{1, {5, 0, 0}}}; \
-    TYPE(member_load) ml[1] = {{1, {0}}}; \
-    CALL(FN(fef_uniform), -10, 4, ml[0].fef); \
-    const TYPE(frame) fr = {portal, 4, members, 3, bases, 2, lateral, 1, ml, 1}; \
-    CALL(FN(frame_check), &fr); \
-    CALL(FN(frame_solve), &fr, work, 156, disp, 12, react, 12); \
-    CALL(FN(member_end_forces), &fr, disp, 12, recovered, 3); \
+    const TYPE(support, S) bases[2] = {{0, {1, 1, 1}, {0, 0, 0}}, {3, {1, 1, 1}, {0, 0, 0}}}; \
+    const TYPE(nodal_load, S) lateral[1] = {{1, {5, 0, 0}}}; \
+    TYPE(member_load, S) ml[1] = {{1, {0}}}; \
+    CALL(FN(fef_uniform, S), -10, 4, ml[0].fef); \
+    const TYPE(frame, S) fr = {portal, 4, members, 3, bases, 2, lateral, 1, ml, 1}; \
+    CALL(FN(frame_check, S), &fr); \
+    CALL(FN(frame_solve, S), &fr, work, 156, disp, 12, react, 12); \
+    CALL(FN(member_end_forces, S), &fr, disp, 12, recovered, 3); \
     for (size_t i = 0; i < 12; ++i) { CHECK("finite frame displacement", isfinite(disp[i])); \
         CHECK("finite frame reaction", isfinite(react[i])); } \
     for (size_t i = 0; i < 3; ++i) { for (size_t j = 0; j < 6; ++j) { \

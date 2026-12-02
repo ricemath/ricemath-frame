@@ -152,25 +152,25 @@ int32_t rm_frame_ldlt_solve_f32(float *a, size_t a_len, float *b, size_t n, rm_f
 /* Linear algebra: work length. */
 int32_t rm_frame_work_len(size_t n, size_t *out, rm_frame_error_detail *detail);
 /* Checks a C truss model. (requires std). */
-int32_t rm_frame_truss_check(const rm_framef64russ *model, rm_frame_error_detail *detail);
+int32_t rm_frame_truss_check(const rm_frame_truss *model, rm_frame_error_detail *detail);
 /* Checks a C frame model. (requires std). */
 int32_t rm_frame_frame_check(const rm_frame_frame *model, rm_frame_error_detail *detail);
 /* Solves truss displacements and support reactions. (requires std). */
-int32_t rm_frame_truss_solve(const rm_framef64russ *model, double *work, size_t work_len, double *disp, size_t disp_len, double *react, size_t react_len, rm_frame_error_detail *detail);
+int32_t rm_frame_truss_solve(const rm_frame_truss *model, double *work, size_t work_len, double *disp, size_t disp_len, double *react, size_t react_len, rm_frame_error_detail *detail);
 /* Recovers axial bar forces, one per bar. (requires std). */
-int32_t rm_frame_bar_forces(const rm_framef64russ *model, const double *disp, size_t disp_len, double *out, size_t out_len, rm_frame_error_detail *detail);
+int32_t rm_frame_bar_forces(const rm_frame_truss *model, const double *disp, size_t disp_len, double *out, size_t out_len, rm_frame_error_detail *detail);
 /* Solves frame displacements and support reactions. (requires std). */
 int32_t rm_frame_frame_solve(const rm_frame_frame *model, double *work, size_t work_len, double *disp, size_t disp_len, double *react, size_t react_len, rm_frame_error_detail *detail);
 /* Recovers local member end forces, one six-vector per member. (requires std). */
 int32_t rm_frame_member_end_forces(const rm_frame_frame *model, const double *disp, size_t disp_len, double (*out)[6], size_t out_len, rm_frame_error_detail *detail);
 /* Checks a C truss model. (requires std). */
-int32_t rm_frame_truss_check_f32(const rm_framef32russ_f32 *model, rm_frame_error_detail *detail);
+int32_t rm_frame_truss_check_f32(const rm_frame_truss_f32 *model, rm_frame_error_detail *detail);
 /* Checks a C frame model. (requires std). */
 int32_t rm_frame_frame_check_f32(const rm_frame_frame_f32 *model, rm_frame_error_detail *detail);
 /* Solves truss displacements and support reactions. (requires std). */
-int32_t rm_frame_truss_solve_f32(const rm_framef32russ_f32 *model, float *work, size_t work_len, float *disp, size_t disp_len, float *react, size_t react_len, rm_frame_error_detail *detail);
+int32_t rm_frame_truss_solve_f32(const rm_frame_truss_f32 *model, float *work, size_t work_len, float *disp, size_t disp_len, float *react, size_t react_len, rm_frame_error_detail *detail);
 /* Recovers axial bar forces, one per bar. (requires std). */
-int32_t rm_frame_bar_forces_f32(const rm_framef32russ_f32 *model, const float *disp, size_t disp_len, float *out, size_t out_len, rm_frame_error_detail *detail);
+int32_t rm_frame_bar_forces_f32(const rm_frame_truss_f32 *model, const float *disp, size_t disp_len, float *out, size_t out_len, rm_frame_error_detail *detail);
 /* Solves frame displacements and support reactions. (requires std). */
 int32_t rm_frame_frame_solve_f32(const rm_frame_frame_f32 *model, float *work, size_t work_len, float *disp, size_t disp_len, float *react, size_t react_len, rm_frame_error_detail *detail);
 /* Recovers local member end forces, one six-vector per member. (requires std). */
