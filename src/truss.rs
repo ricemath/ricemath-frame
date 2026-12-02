@@ -97,14 +97,22 @@ fn ends<T: Float>(t: &Truss<'_, T>, b: &Bar<T>) -> ([T; 2], [T; 2]) {
     )
 }
 
-fn axial<T: Float>(t: &Truss<'_, T>, b: &Bar<T>, u: &[T]) -> Result<[T; 3], Error> {
+fn axial<T: Float>(t: &Truss<'_, T>, b: &Bar<T>, u: &[T], strain: T) -> Result<[T; 3], Error> {
     let (start, end) = ends(t, b);
     let (c, s, l) = direction(start, end)?;
     let p = b.e * (b.area / l);
     let force = p
         * (c * (get(u, 2 * b.end) - get(u, 2 * b.start))
             + s * (get(u, 2 * b.end + 1) - get(u, 2 * b.start + 1)));
-    values([c, s, force])
+    values([
+        c,
+        s,
+        if strain == T::ZERO {
+            force
+        } else {
+            force - b.e * b.area * strain
+        },
+    ])
 }
 
 /// Solves the free stiffness equations `K u = P`, then recovers support reactions.
@@ -179,7 +187,7 @@ fn solve<T: Float>(
         let [c, s, force] = if get(strain, index) == T::ZERO {
             [T::ZERO; 3]
         } else {
-            imposed_force(truss, b, get(strain, index), &[])?
+            axial(truss, b, &[], get(strain, index))?
         };
         for ((&d, row), load) in
             dofs.iter()
@@ -233,7 +241,7 @@ fn recover<T: Float>(
 ) -> Result<(), Error> {
     react.fill(T::ZERO);
     for (index, b) in truss.bars.iter().enumerate() {
-        let [c, s, force] = imposed_force(truss, b, get(strain, index), disp)?;
+        let [c, s, force] = axial(truss, b, disp, get(strain, index))?;
         for (d, value) in [2 * b.start, 2 * b.start + 1, 2 * b.end, 2 * b.end + 1]
             .into_iter()
             .zip([-(c * force), -(s * force), c * force, s * force])
@@ -306,27 +314,9 @@ pub fn bar_forces<T: Float>(truss: &Truss<'_, T>, disp: &[T], out: &mut [T]) -> 
         return Err(invalid("out", "must hold one value per bar"));
     }
     for (b, value) in truss.bars.iter().zip(out) {
-        *value = axial(truss, b, disp)?[2];
+        *value = axial(truss, b, disp, T::ZERO)?[2];
     }
     Ok(())
-}
-
-fn imposed_force<T: Float>(
-    t: &Truss<'_, T>,
-    b: &Bar<T>,
-    strain: T,
-    u: &[T],
-) -> Result<[T; 3], Error> {
-    let [c, s, force] = axial(t, b, u)?;
-    values([
-        c,
-        s,
-        if strain == T::ZERO {
-            force
-        } else {
-            force - b.e * b.area * strain
-        },
-    ])
 }
 
 fn check_strain<T: Float>(t: &Truss<'_, T>, strain: &[T]) -> Result<(), Error> {
@@ -336,22 +326,15 @@ fn check_strain<T: Float>(t: &Truss<'_, T>, strain: &[T]) -> Result<(), Error> {
     check_finite("strain", strain)
 }
 
-/// Solves a truss with initial bar strains and prescribed fixed translations.
-///
+/// Solves initial bar strains and fixed support translations with `K_ff d_f = F_f - K_fs d_s`.
 /// # Usage
-/// Same model, units and workspace as [`truss_solve`]. `strain` has one finite,
-/// dimensionless value per bar, positive for free elongation. `prescribed` has one
-/// finite translation per dof, zero except at fixed components. The free equation is
-/// `K_ff d_f = F_f + F_initial,f - K_fs d_s`; initial loads are `EA strain` along each bar.
-/// Reactions include initial forces; springs react as `-spring * disp`.
-/// Zero strain and settlement give the same bits as [`truss_solve`].
-///
+/// Same units and workspace as [`truss_solve`]. One finite `strain` per bar (elongation
+/// positive), one finite `prescribed` per dof (nonzero only at fixed components).
+/// Adds equivalent nodal loads `EA strain`; reactions include initial forces and springs.
+/// Zero inputs reproduce [`truss_solve`] bit for bit.
 /// # Errors
-/// Checks the model, `strain` length and finiteness, `prescribed` length, finiteness
-/// and fixed components, then workspace and output lengths. Returns
-/// [`Error::InvalidInput`] with the argument name, [`Error::Unstable`] with the
-/// global failed dof, or [`Error::NoValue`] for nonfinite computed values.
-///
+/// Checks model, strain, prescribed, work, disp, react in order. Returns named
+/// [`Error::InvalidInput`], [`Error::Unstable`] or [`Error::NoValue`] as [`truss_solve`].
 /// # Examples
 /// ```
 /// use ricemath_frame::{Truss, truss::truss_solve_imposed};
@@ -359,7 +342,7 @@ fn check_strain<T: Float>(t: &Truss<'_, T>, strain: &[T]) -> Result<(), Error> {
 /// truss_solve_imposed(&t, &[], &[], &mut [], &mut [], &mut []).unwrap();
 /// ```
 /// # See also
-/// [`bar_forces_imposed`], [`truss_solve`], [`crate::work_len`].
+/// [`bar_forces_imposed`], [`truss_solve`].
 pub fn truss_solve_imposed<T: Float>(
     truss: &Truss<'_, T>,
     strain: &[T],
@@ -371,10 +354,7 @@ pub fn truss_solve_imposed<T: Float>(
     truss.check()?;
     check_strain(truss, strain)?;
     if prescribed.len() != truss.dofs() {
-        return Err(invalid(
-            "prescribed",
-            "must hold one value per degree of freedom",
-        ));
+        return Err(invalid("prescribed", "must hold one value per dof"));
     }
     check_finite("prescribed", prescribed)?;
     if prescribed
@@ -394,18 +374,13 @@ pub fn truss_solve_imposed<T: Float>(
     solve(truss, strain, prescribed, work, disp, react)
 }
 
-/// Returns bar forces with free initial strain removed: `EA (elongation / L - strain)`.
-///
+/// Returns tension-positive bar forces `EA (elongation / L - strain)`.
 /// # Usage
-/// Use after [`truss_solve_imposed`]. Model and displacement rules match [`bar_forces`];
-/// `strain` has one finite dimensionless value per bar, positive for free elongation.
-/// Zero strain gives the same bits as [`bar_forces`]. `out` holds tension-positive forces.
-///
+/// Same model and displacement rules as [`bar_forces`]; one finite initial `strain`
+/// per bar, positive for elongation. Zero strain reproduces [`bar_forces`] bit for bit.
 /// # Errors
-/// Checks the model, then `strain` length and finiteness, then `disp` and `out` lengths.
-/// Returns [`Error::InvalidInput`] for those inputs or [`Error::NoValue`] for nonfinite
-/// computed forces. Like [`bar_forces`], it does not check stability.
-///
+/// Checks model, strain, disp, out in order. Returns named [`Error::InvalidInput`]
+/// or [`Error::NoValue`] for nonfinite forces, as [`bar_forces`].
 /// # Examples
 /// ```
 /// use ricemath_frame::{Truss, truss::bar_forces_imposed};
