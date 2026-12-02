@@ -5,8 +5,8 @@ import math
 import platform
 from importlib import import_module
 from importlib.metadata import version
-from typing import Any
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 
