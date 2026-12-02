@@ -65,6 +65,7 @@ fn readme_indexes_root_functions() {
             "## Function index",
             "## Errors and input rules",
             "## Accuracy and validation",
+            "## C library",
             "## Citations and licence",
         ]
     );
