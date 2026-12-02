@@ -101,7 +101,7 @@ def pointer_declaration(name: str, shape: str, precision: str, *, field: bool) -
 def signature(name: str, args: str, result: str, precision: str) -> str:
     """Render one function signature with validated trailing detail."""
     items = split(args)
-    if not name.startswith(("rm_frame_error_kind", "rm_frame_version")) and (
+    if name not in {"rm_frame_error_kind", "rm_frame_error_kind_name", "rm_frame_version"} and (
         not items or items[-1] != "detail: *mut RmFrameErrorDetail"
     ):
         message = f"{name}: missing last argument detail"
