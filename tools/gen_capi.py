@@ -49,8 +49,7 @@ def split(text: str) -> list[str]:
             current = []
         else:
             current.append(char)
-    return [p for p in [*parts, "".join(current).strip()] if p]
-
+    return [p for p in (*parts, "".join(current).strip()) if p]
 
 
 def cname(name: str, suffix: str) -> str:
@@ -58,9 +57,9 @@ def cname(name: str, suffix: str) -> str:
     return "rm_frame" + re.sub(r"([A-Z])", r"_\1", name.removeprefix("RmFrame")).lower() + suffix
 
 
-def declaration(name: str, shape: str, precision: str, *, field: bool = False) -> str:
+def declaration(item: str, precision: str, *, field: bool = False) -> str:
     """Map a supported Rust type to a C field or argument; reject unknown shapes."""
-    name = name.strip()
+    name, shape = (part.strip() for part in item.split(":", 1))
     shape = re.sub(r"\bT\b", precision, shape.strip().replace("$t", precision))
     scalar = {"f64": "double", "f32": "float", "usize": "size_t", "i32": "int32_t",
               "u32": "uint32_t", "u64": "uint64_t", "c_char": "char"}
@@ -90,11 +89,11 @@ def pointer_declaration(name: str, shape: str, precision: str, *, field: bool) -
     const = "const " if pointer[1] == "const" else ""
     array = re.fullmatch(r"\[(\w+); (\d+)\]", base)
     if array:
-        scalar = declaration("", array[1], precision).strip()
+        scalar = declaration(": " + array[1], precision).strip()
         if field or pointer[1] == "mut":
             return f"{const}{scalar} (*{name})[{array[2]}]"
         return f"{const}{scalar} {name}[{array[2]}]"
-    mapped = declaration(name, base, precision, field=field)
+    mapped = declaration(name + ": " + base, precision, field=field)
     return const + mapped.replace(" " + name, " *" + name, 1)
 
 
@@ -106,8 +105,8 @@ def signature(name: str, args: str, result: str, precision: str) -> str:
     ):
         message = f"{name}: missing last argument detail"
         raise ValueError(message)
-    params = [declaration(*item.split(":", 1), precision) for item in items]
-    return declaration(name, result, precision) + "(" + (", ".join(params) or "void") + ");"
+    params = [declaration(item, precision) for item in items]
+    return declaration(name + ": " + result, precision) + "(" + (", ".join(params) or "void") + ");"
 
 
 def expand(template: str, names: list[str], values: list[str]) -> str:
@@ -126,22 +125,27 @@ def generate(source: str) -> str:
     for doc, name, value in re.findall(
         r"/// ([^\n]+)\npub const (RM_FRAME_\w+): (?:i32|u32) = (\d+);", source,
     ):
-        output.extend((f"/* {doc} */", f"#define {name} {value}"))
+        output.append(f"#define {name} {value} /* {doc} */")
     detail = re.search(r"pub struct RmFrameErrorDetail \{(.*?)\n\}", source, re.DOTALL)
     assert detail is not None
     fields = re.findall(r"pub (\w+): ([^,]+),", detail[1])
     output.append("typedef struct { " + " ".join(
-        declaration(n, t, "f64", field=True) + ";" for n, t in fields
+        declaration(n + ": " + t, "f64", field=True) + ";" for n, t in fields
     ) + " } rm_frame_error_detail;")
     for line in source.splitlines():
         if line.startswith("c_model_struct!("):
             name, _doc, *fields = split(line[len("c_model_struct!("):-2])
             for precision, suffix in (("f64", ""), ("f32", "_f32")):
                 output.append("typedef struct { " + " ".join(
-                    declaration(*f.split(" => ")[0].split(":", 1), precision, field=True)
+                    declaration(f.split(" => ")[0], precision, field=True)
                     + ";" for f in fields
                 ) + " } " + cname(name, suffix) + ";")
-    output.extend(functions(source))
+    previous = ""
+    for line in functions(source):
+        if not line.startswith("/*") or line != previous:
+            output.append(line)
+        if line.startswith("/*"):
+            previous = line
     output.extend(("#ifdef __cplusplus", "}", "#endif", "#endif", ""))
     return "\n".join(output)
 
@@ -164,7 +168,7 @@ def functions(source: str) -> list[str]:
             output.extend(model_functions(line, templates))
             fixed = re.fullmatch(r'pub (?:unsafe )?extern "C" fn (\w+)\((.*?)\) -> (.*?) \{', line)
             if fixed:
-                output.extend(("/* Fixed functions. */", signature(*fixed.groups(), "f64")))
+                output.extend(("/* Fixed functions. */", signature(fixed[1], fixed[2], fixed[3], "f64")))
             ldlt = re.fullmatch(r"ldlt_export!\((\w+), (\w+)\);", line)
             if ldlt:
                 body = templates["ldlt_export"]
