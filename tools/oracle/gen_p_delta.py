@@ -140,27 +140,28 @@ def buckling(model: Model) -> float:
     return min(float(v.real) for v in roots if abs(v.imag) < 1e-9 and v.real > 0)
 
 
-def row(model: Model, dtype: type, *, iterate: bool) -> str:
+def row(model: Model, dtype: type, *, iterate: bool, error: str = "-") -> str:
     """Encode a model and a measured power-of-two error bound for both routes."""
     from formulas import solve as elastic_solve
 
     ends = elastic_solve(model, route="O")["end"]
     axial = [float(dtype((q[3] - q[0]) / 2)) for q in ends]
-    oracle, scale = solve(model, axial, mp.mpf, iterate=iterate)
-    mirror_values, _ = solve(model, axial, dtype, iterate=iterate)
-    independent, _ = solve(model, axial, np.float64, iterate=iterate)
-    k = 64
-    for o, y, s in zip(oracle, mirror_values, scale, strict=True):
-        error = abs(o - float(y)) / (float(np.finfo(dtype).eps) * s) if s else 0
-        while k < 4 * error:
-            k *= 2
+    oracle, scale, independent, k = [0], [0], [0], 64
+    if error == "-":
+        oracle, scale = solve(model, axial, mp.mpf, iterate=iterate)
+        mirror_values, _ = solve(model, axial, dtype, iterate=iterate)
+        independent, _ = solve(model, axial, np.float64, iterate=iterate)
+        for o, y, s in zip(oracle, mirror_values, scale, strict=True):
+            measured = abs(o - float(y)) / (float(np.finfo(dtype).eps) * s) if s else 0
+            while k < 4 * measured:
+                k *= 2
     counts = [len(model.nodes), len(model.elems), len(model.supports), len(model.loads)]
     args = [*counts, *itertools.chain.from_iterable(model.nodes),
             *itertools.chain.from_iterable(model.elems), *itertools.chain.from_iterable(model.supports),
             *itertools.chain.from_iterable(model.loads), *axial]
     function = "frame_solve_p_delta" if iterate else "frame_solve_with_axial"
     vectors = [oracle, scale, [k], independent]
-    return "\t".join([function, ",".join(map(str, args)), "-",
+    return "\t".join([function, ",".join(map(str, args)), error,
                       *(",".join(mp.nstr(v, 62) for v in vector) for vector in vectors)])
 
 
@@ -177,8 +178,10 @@ def generate(dtype: type, date: dt.date) -> None:
                      for ld in base.loads]
             model = Model(3, base.nodes, base.elems, base.supports, loads)
             lines.extend(row(model, dtype, iterate=mode) for mode in (False, True))
-    for function in ("frame_solve_with_axial", "frame_solve_p_delta"):
-        lines.append(f"{function}\t-\tUnstable\t0\t0\t64\t0")
+    base = models()[0]
+    factor = 2 * buckling(base)
+    base.loads = [(ld[0], *(float(dtype(v * factor)) for v in ld[1:])) for ld in base.loads]
+    lines.extend(row(base, dtype, iterate=mode, error="Unstable") for mode in (False, True))
     suffix = "_f32" if dtype == np.float32 else ""
     (ROOT / f"p_delta{suffix}.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
