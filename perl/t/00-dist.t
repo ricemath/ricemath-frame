@@ -47,7 +47,7 @@ my ($version) = map { /^version\s*=\s*"([^"]+)"/msx ? $1 : () } <$cargo>;
 close $cargo;
 ok( defined $version, 'Cargo.toml declares a version' );
 is( $Math::RiceMath::Frame::VERSION,          $version, 'Perl and Cargo versions match' );
-is( scalar @Math::RiceMath::Frame::EXPORT_OK, 40,       'part two exports both precisions' );
+is( scalar @Math::RiceMath::Frame::EXPORT_OK, 82,       'part three exports both precisions' );
 done_testing;
 
 1;

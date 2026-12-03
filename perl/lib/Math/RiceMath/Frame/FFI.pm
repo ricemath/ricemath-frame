@@ -58,7 +58,8 @@ sub binding {
     my $api   = ffi();
     my $float = $single ? 'float' : 'double';
     my @names = split /[ ]/msx, $names;
-    my %width = ( start => 2, end => 2, fef => 6 );
+    return model_binding( $name, $cname, $names, $single ) if $names =~ /\A(?:frame|truss) /msx;
+    my %width = ( start => 2, end => 2, fef => 6, q => 6, d => 6, load => 4 );
     my $count = $name =~ /\A(?:work_len|check_slices)/msx;
     my @types = map {
               $count          ? 'size_t'
@@ -95,6 +96,76 @@ sub binding {
         return $linear ? { a => $matrix, b => $rhs } : $out;
     };
 }
+# Native pointer/count records retain their backing scalars for the whole C call.
+sub model_record {
+    my ( $model, $truss, $single ) = @_;
+    require FFI::Platypus::Buffer;
+    my $t = $single ? 'f' : 'd';
+    my @groups = ( 'nodes', $truss ? 'bars' : 'members', 'supports', 'loads' );
+    push @groups, 'member_loads' if !$truss;
+    my %format = (
+        nodes => "$t$t", bars => "J J $t$t x![J]",
+        members => "J J $t$t$t l x![J]",
+        supports => "J l3 x![$t] $t$t$t x![J]",
+        loads => "J $t$t$t x![J]", member_loads => "J $t$t$t$t$t$t x![J]",
+    );
+    my %width = ( nodes => 2, bars => 4, members => 6, supports => 7, loads => 4, member_loads => 7 );
+    my ( @keep, @fields );
+    for my $group (@groups) {
+        my $rows = $model->{$group} // [];
+        my $bytes = q{};
+        for my $row ( @{$rows} ) {
+            croak "$group records must have $width{$group} values\n"
+                if ref $row ne 'ARRAY' || @{$row} != $width{$group};
+            $bytes .= pack $format{$group}, @{$row};
+        }
+        push @keep, $bytes;
+        my ($ptr) = FFI::Platypus::Buffer::scalar_to_buffer( $keep[-1] );
+        push @fields, $ptr, scalar @{$rows};
+    }
+    return ( pack( 'J*', @fields ), \@keep );
+}
+sub model_binding {
+    my ( $name, $cname, $names, $single ) = @_;
+    my @names = split /[ ]/msx, $names;
+    my $float = $single ? 'float' : 'double';
+    my @types = ('opaque');
+    for my $arg ( @names[ 1 .. $#names ] ) {
+        push @types, $arg eq 'max_iter' ? 'size_t' : $arg eq 'tol' ? $float : ( "$float\[\]", 'size_t' );
+    }
+    my $iterated = $name =~ /\Aframe_solve_p_delta/msx;
+    push @types, 'size_t*' if $iterated;
+    my $fun = ffi()->function( $cname, [ @types, 'uint8[208]' ], 'sint32' );
+    return sub {
+        my @args = @_;
+        croak "wrong argument count for $name\n" if @args != @names;
+        croak "$names[0] must be a model hash reference\n" if ref $args[0] ne 'HASH';
+        my ( $record, $keep ) = model_record( $args[0], $names[0] eq 'truss', $single );
+        my ($ptr) = FFI::Platypus::Buffer::scalar_to_buffer($record);
+        my @call = ($ptr);
+        for my $j ( 1 .. $#names ) {
+            if ( $names[$j] eq 'max_iter' || $names[$j] eq 'tol' ) {
+                push @call, $args[$j];
+            }
+            else {
+                croak "$names[$j] must be an array reference\n" if ref $args[$j] ne 'ARRAY';
+                my $count = scalar @{ $args[$j] };
+                if ( $name =~ /\Amember_end_forces/msx && $names[$j] eq 'out' ) {
+                    croak "out must hold complete six-value vectors\n" if $count % 6;
+                    $count /= 6;
+                }
+                push @call, $args[$j], $count;
+            }
+        }
+        my $steps = 0;
+        push @call, \$steps if $iterated;
+        my $bytes = [ (0) x Math::RiceMath::Frame::FFI::Detail->size ];
+        my $status = $fun->call( @call, $bytes );
+        Math::RiceMath::Frame::Error->throw( Math::RiceMath::Frame::FFI::Detail->decode($bytes) ) if $status;
+        return $iterated ? $steps : undef;
+    };
+}
+
 1;
 __END__
 =head1 NAME

@@ -28,6 +28,27 @@ my @functions = (
     [ 'released_fixed_end',               'l fef release',             6 ],
     [ 'spring_local_stiffness',           'e a i l k1 k2',             36 ],
     [ 'spring_fixed_end',                 'e i l k1 k2 fef',           6 ],
+    [ 'frame_solve', 'frame work disp react', 0 ],
+    [ 'member_end_forces', 'frame disp out', 0 ],
+    [ 'frame_solve_with_axial', 'frame axial work disp react', 0 ],
+    [ 'frame_solve_p_delta', 'frame max_iter tol axial work disp react', 0 ],
+    [ 'frame_solve_prescribed', 'frame prescribed work disp react', 0 ],
+    [ 'fef_thermal', 'e a i alpha dt dt_grad depth', 6 ],
+    [ 'truss_solve', 'truss work disp react', 0 ],
+    [ 'bar_forces', 'truss disp out', 0 ],
+    [ 'truss_solve_imposed', 'truss strain prescribed work disp react', 0 ],
+    [ 'bar_forces_imposed', 'truss strain disp out', 0 ],
+    [ 'fef_linear', 'w1 w2 a b l', 6 ],
+    [ 'fef_axial_uniform', 'n l', 6 ],
+    [ 'fef_axial_point', 'p a l', 6 ],
+    [ 'section_forces', 'q w n l x', 3 ],
+    [ 'section_deflection', 'd e i w l x', 2 ],
+    [ 'section_forces_point', 'q p a l x', 3 ],
+    [ 'section_forces_linear', 'q w1 w2 a b l x', 3 ],
+    [ 'section_forces_couple', 'q m a l x', 3 ],
+    [ 'section_deflection_point', 'd e i p a l x', 2 ],
+    [ 'section_deflection_couple', 'd e i m a l x', 2 ],
+    [ 'section_deflection_linear', 'd e i load l x', 2 ],
 );
 
 for my $row (@functions) {
@@ -86,6 +107,41 @@ The library computes linear elastic displacements, reactions and member forces.
     released_fixed_end(l, fef, release); released_fixed_end_f32
     spring_local_stiffness(e, a, i, l, k1, k2); spring_local_stiffness_f32
     spring_fixed_end(e, i, l, k1, k2, fef); spring_fixed_end_f32
+
+    frame_solve(frame, work, disp, react); frame_solve_f32
+    member_end_forces(frame, disp, out); member_end_forces_f32
+    frame_solve_with_axial(frame, axial, work, disp, react); frame_solve_with_axial_f32
+    frame_solve_p_delta(frame, max_iter, tol, axial, work, disp, react); frame_solve_p_delta_f32
+    frame_solve_prescribed(frame, prescribed, work, disp, react); frame_solve_prescribed_f32
+    fef_thermal(e, a, i, alpha, dt, dt_grad, depth); fef_thermal_f32
+    truss_solve(truss, work, disp, react); truss_solve_f32
+    bar_forces(truss, disp, out); bar_forces_f32
+    truss_solve_imposed(truss, strain, prescribed, work, disp, react); truss_solve_imposed_f32
+    bar_forces_imposed(truss, strain, disp, out); bar_forces_imposed_f32
+    fef_linear(w1, w2, a, b, l); fef_linear_f32
+    fef_axial_uniform(n, l); fef_axial_uniform_f32
+    fef_axial_point(p, a, l); fef_axial_point_f32
+    section_forces(q, w, n, l, x); section_forces_f32
+    section_deflection(d, e, i, w, l, x); section_deflection_f32
+    section_forces_point(q, p, a, l, x); section_forces_point_f32
+    section_forces_linear(q, w1, w2, a, b, l, x); section_forces_linear_f32
+    section_forces_couple(q, m, a, l, x); section_forces_couple_f32
+    section_deflection_point(d, e, i, p, a, l, x); section_deflection_point_f32
+    section_deflection_couple(d, e, i, m, a, l, x); section_deflection_couple_f32
+    section_deflection_linear(d, e, i, load, l, x); section_deflection_linear_f32
+
+Models are hash references with nodes, bars or members, supports, loads and
+(frame only) member_loads. Each value is an array of record arrays in the field
+order of the C API: nodes [x,y], bars [start,end,e,area], members
+[start,end,e,area,inertia,release], supports [node,fix_x,fix_y,fix_r,kx,ky,kr],
+loads [node,fx,fy,m], member_loads [member,N1,V1,M1,N2,V2,M2]. Missing groups
+are empty. Truss rotational fields must be zero. Indices start at zero.
+Solvers update caller-owned flat work, disp and react arrays and return undef;
+frame_solve_p_delta also updates axial and returns the iteration count.
+Force recovery updates the flat out array and returns undef; member_end_forces
+uses six entries per member. Slice lengths follow the C API. Partial buffers
+can change on a core error. Distinct arguments must use distinct arrays.
+Section forces return [N,V,M], deflections [u,v]; load is [w1,w2,a,b].
 
 Stiffness functions return flat row-major arrays (36 entries, truss: 16).
 Fixed-end functions return six entries; load projection returns two.
