@@ -18,12 +18,13 @@ from ricemath_frame._native import LIB, PROTOTYPES, ROOT, ErrorDetail
 
 
 def _numbers(text: str) -> list[float]:
-    return [struct.unpack(">d", bytes.fromhex(v))[0] for v in text.split(",")]
+    return (
+        [] if text == "-" else [struct.unpack(">d", bytes.fromhex(v))[0] for v in text.split(",")]
+    )
 
 
 def _records() -> list[tuple[str, str, list[object], list[float]]]:
     # Hex bit patterns come from one native Rust fixture_results run, never hand-entered.
-    names = [n.value for n in ast.walk(ast.parse("[]")) if isinstance(n, ast.Constant)]
     source = (ROOT / "wasm/src/lib.rs").read_text().split("pub const FUNCTION_NAMES:", 1)[1]
     names = [
         line.split('c"')[1].split('"')[0]
