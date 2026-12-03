@@ -5,8 +5,11 @@
 use core::cell::RefCell;
 use core::ffi::{CStr, c_char};
 use ricemath_frame::{
-    Bar, Error, Float, Frame, Member, MemberLoad, NodalLoad, Release, Support, Truss, diagram,
-    element, fixed_end, frame, linalg, model, projection, release, thermal, truss, varying,
+    Bar, Error, Float, Frame, Member, MemberLoad, NodalLoad, Release, Support, Truss,
+    diagram::{self, LinearLoad},
+    element, fixed_end, frame, linalg, model, projection, release,
+    thermal::fef_thermal,
+    truss, varying,
 };
 use ricemath_frame_capi::{RmFrameErrorDetail, fault_of};
 
@@ -378,7 +381,7 @@ fn plain<T: Float, const N: usize, const K: usize>(
     vector(out, f(fixed::<T, N>(args)?), &names(list))
 }
 
-fn section<T: Float, const M: usize, const K: usize>(
+fn sec<T: Float, const M: usize, const K: usize>(
     (args, out, list): Io<'_>,
     f: impl FnOnce([T; 6], [T; M]) -> Result<[T; K], Error>,
 ) -> Res<()> {
@@ -399,7 +402,7 @@ macro_rules! plain {
 /// Calls a core function with a 6-value lead and scalars.
 macro_rules! sect {
     ($args:expr, $out:expr, $f:path, $q:ident; $($a:ident),+) => {
-        section::<T, _, _>(($args, $out, concat!(stringify!($q $($a)+), " out")), |$q, [$($a),+]| {
+        sec::<T, _, _>(($args, $out, concat!(stringify!($q $($a)+), " out")), |$q, [$($a),+]| {
             $f($q, $($a),+)
         })
     };
@@ -410,18 +413,7 @@ fn load_call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Res<(
         11 => plain!(args, out, varying::fef_linear, w1, w2, a, b, l),
         12 => plain!(args, out, varying::fef_axial_uniform, n, l),
         13 => plain!(args, out, varying::fef_axial_point, p, a, l),
-        _ => plain!(
-            args,
-            out,
-            thermal::fef_thermal,
-            e,
-            a,
-            i,
-            alpha,
-            dt,
-            dt_grad,
-            depth
-        ),
+        _ => plain!(args, out, fef_thermal, e, a, i, alpha, dt, dt_grad, depth),
     }
 }
 
@@ -434,17 +426,11 @@ fn diagram_call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Re
         27 => sect!(args, out, diagram::section_forces_couple, q; m, a, l, x),
         28 => sect!(args, out, diagram::section_deflection_point, d; e, i, p, a, l, x),
         29 => sect!(args, out, diagram::section_deflection_couple, d; e, i, m, a, l, x),
-        _ => section::<T, _, _>(
+        _ => sec::<T, _, _>(
             (args, out, "d e i load l x out"),
             |d, [e, i, w1, w2, a, b, l, x]| {
-                diagram::section_deflection_linear(
-                    d,
-                    e,
-                    i,
-                    diagram::LinearLoad { w1, w2, a, b },
-                    l,
-                    x,
-                )
+                let load = LinearLoad { w1, w2, a, b };
+                diagram::section_deflection_linear(d, e, i, load, l, x)
             },
         ),
     }
