@@ -1,9 +1,10 @@
 import enum
 from collections.abc import Sequence
+from typing import TypeAlias
 
-Point = Sequence[float]
-Matrix = tuple[tuple[float, ...], ...]
-Vector = tuple[float, ...]
+Point: TypeAlias = Sequence[float]
+Matrix: TypeAlias = tuple[tuple[float, ...], ...]
+Vector: TypeAlias = tuple[float, ...]
 
 __version__: str
 __all__: list[str]

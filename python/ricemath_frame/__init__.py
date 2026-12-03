@@ -15,8 +15,7 @@ from ._native import LIB, LibraryNotFoundError
 _FUNCTIONS = public()
 globals().update(_FUNCTIONS)
 __version__: str = LIB.rm_frame_version().decode()
-__all__ = [
-    *_FUNCTIONS,
+__all__ = list(_FUNCTIONS) + [
     "FrameError",
     "InvalidInputError",
     "LibraryNotFoundError",
