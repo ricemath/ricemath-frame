@@ -33,8 +33,7 @@ func frameFree[T Float](f *Frame[T], d int) int {
 }
 
 func memberDofs[T Float](m Member[T]) [6]int {
-	a, b := 3*m.Start, 3*m.End
-	return [6]int{a, a + 1, a + 2, b, b + 1, b + 2}
+	return [6]int{3 * m.Start, 3*m.Start + 1, 3*m.Start + 2, 3 * m.End, 3*m.End + 1, 3*m.End + 2}
 }
 
 func frameRotate[T Float](v [6]T, c, s T) [6]T {
@@ -72,7 +71,7 @@ func memberParts[T Float](f *Frame[T], i int, m Member[T]) (frameParts[T], error
 	return p, err
 }
 
-// frameMul accumulates every row in ascending column order, without fused products.
+// frameMul accumulates rows in column order, with explicitly rounded products.
 func frameMul[T Float](k [6][6]T, v [6]T) (out [6]T) {
 	for i, row := range k {
 		for j, x := range row {
@@ -212,6 +211,7 @@ func frameContribute[T Float](f *Frame[T], axial, prescribed, matrix, rhs, u []T
 	}
 	return values(rhs)
 }
+
 func frameGeometric[T Float](kg *[6][6]T, q *[6]T, g [6][6]T, ds [6]int, u []T) {
 	for i, row := range g {
 		sum := T(0)
@@ -227,6 +227,7 @@ func frameGeometric[T Float](kg *[6][6]T, q *[6]T, g [6][6]T, ds [6]int, u []T) 
 		}
 	}
 }
+
 func frameScatter[T Float](f *Frame[T], ds [6]int, kg [6][6]T, q [6]T, prescribed, matrix, rhs []T, recoverForces bool) {
 	for j, d := range ds {
 		a := frameFree(f, d)
@@ -276,12 +277,8 @@ func frameSolve[T Float](f *Frame[T], axial, prescribed, work, disp, react []T) 
 		if a := frameFree(f, d); a >= 0 {
 			next = rhs[a]
 		}
-		if delta := abs(next - old); delta > change {
-			change = delta
-		}
-		if abs(next) > norm {
-			norm = abs(next)
-		}
+		change = max(change, abs(next-old))
+		norm = max(norm, abs(next))
 		disp[d] = next
 		if err = values(disp[d : d+1]); err != nil {
 			return change, norm, err
@@ -292,7 +289,7 @@ func frameSolve[T Float](f *Frame[T], axial, prescribed, work, disp, react []T) 
 	return change, norm, err
 }
 
-func frameEach[T Float](f *Frame[T], disp []T, visit func(int, frameParts[T], [6]T) error) error {
+func frameEach[T Float](f *Frame[T], disp []T, visit func(int, frameParts[T], [6]T)) error {
 	for i, m := range f.Members {
 		p, err := memberParts(f, i, m)
 		if err != nil {
@@ -302,17 +299,13 @@ func frameEach[T Float](f *Frame[T], disp []T, visit func(int, frameParts[T], [6
 		if err != nil {
 			return err
 		}
-		if err := visit(i, p, q); err != nil {
-			return err
-		}
+		visit(i, p, q)
 	}
 	return nil
 }
 
-// MemberEndForces recovers local q=k*T*u+fef in [N1,V1,M1,N2,V2,M2] order.
-// Units: axial/shear force and bending moment; disp uses length and radians.
-// Errors: InvalidInputError for model, disp length, out length in order;
-// NoValueError for nonfinite results.
+// MemberEndForces recovers q=k*T*u+fef, [N1,V1,M1,N2,V2,M2], in force/moment units.
+// Errors: InvalidInputError for model, disp length, out length; NoValueError for nonfinite results.
 func MemberEndForces[T Float](frame *Frame[T], disp []T, out [][6]T) error {
 	if err := frame.Check(); err != nil {
 		return err
@@ -323,10 +316,7 @@ func MemberEndForces[T Float](frame *Frame[T], disp []T, out [][6]T) error {
 	if len(out) != len(frame.Members) {
 		return invalid("out", "must hold one vector per member")
 	}
-	return frameEach(frame, disp, func(i int, _ frameParts[T], q [6]T) error {
-		out[i] = q
-		return nil
-	})
+	return frameEach(frame, disp, func(i int, _ frameParts[T], q [6]T) { out[i] = q })
 }
 
 // FrameSolveWithAxial solves (K+Kg)*u=P-T^T*fef, axial tension positive.
@@ -337,18 +327,12 @@ func FrameSolveWithAxial[T Float](frame *Frame[T], axial, work, disp, react []T)
 }
 
 func frameUpdateAxial[T Float](f *Frame[T], disp, axial []T) error {
-	return frameEach(f, disp, func(i int, _ frameParts[T], q [6]T) error {
-		axial[i] = T(q[3]*T(0.5)) - T(q[0]*T(0.5))
-		return values(axial[i : i+1])
-	})
+	return frameEach(f, disp, func(i int, _ frameParts[T], q [6]T) { axial[i] = T(q[3]*T(0.5)) - T(q[0]*T(0.5)) })
 }
 
-// FrameSolvePDelta iterates from zero, updating axial=(N2-N1)/2 until
-// max(abs(u-new minus u-old))/tol <= max(abs(u-new)); returns the solve count.
-// Units: consistent force/length, rotations in radians, tol dimensionless.
-// Errors: InvalidInputError for model, max_iter, tol, axial, buffers in order;
-// UnstableError for a pivot; NoValueError for overflow or no convergence.
-// Errors may leave partial outputs; zero load converges in one solve.
+// FrameSolvePDelta iterates axial=(N2-N1)/2 from zero until max(abs(du))/tol <= max(abs(u)).
+// Units: force, length/radians, dimensionless tol. Errors: InvalidInputError for model,
+// max_iter, tol, axial, buffers; UnstableError for pivots; NoValueError for overflow/nonconvergence.
 func FrameSolvePDelta[T Float](frame *Frame[T], maxIter int, tol T, axial, work, disp, react []T) (int, error) {
 	if err := frame.Check(); err != nil {
 		return 0, err
