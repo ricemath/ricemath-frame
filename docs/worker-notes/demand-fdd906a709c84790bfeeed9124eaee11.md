@@ -1,9 +1,4 @@
-# Worker notes: demand-fdd906a709c84790bfeeed9124eaee11
-
-- 2026-12-03T09:38:29Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: tests/fixtures/MANIFEST, tools/lint/check_lints.py, tools/lint/ruff-baseline.toml, tools/oracle/formulas.py, tools/oracle/gen_fixtures.py, tools/oracle/mirror.py.
-- 2026-12-03T09:39:29Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-fdd906a709c84790bfeeed9124eaee11.md, tests/fixtures/MANIFEST, tools/lint/check_lints.py, tools/lint/ruff-baseline.toml, tools/oracle/formulas.py, tools/oracle/gen_fixtures.py, tools/oracle/mirror.py.
-- 2026-12-03T09:40:30Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: docs/worker-notes/demand-fdd906a709c84790bfeeed9124eaee11.md, tests/fixtures/MANIFEST, tools/lint/check_lints.py, tools/lint/ruff-baseline.toml, tools/oracle/formulas.py, tools/oracle/gen_fixtures.py, tools/oracle/mirror.py.
-- 2026-12-03T09:41:30Z launcher: no commit for 60 s; 271 s elapsed. Files changed so far: docs/worker-notes/demand-fdd906a709c84790bfeeed9124eaee11.md, tests/fixtures/MANIFEST, tools/lint/check_lints.py, tools/lint/ruff-baseline.toml, tools/oracle/formulas.py, tools/oracle/gen_fixtures.py, tools/oracle/mirror.py.
-- 2026-12-03T09:42:30Z launcher: no commit for 60 s; 331 s elapsed. Files changed so far: docs/worker-notes/demand-fdd906a709c84790bfeeed9124eaee11.md, tests/fixtures/MANIFEST, tools/lint/check_lints.py, tools/lint/ruff-baseline.toml, tools/oracle/formulas.py, tools/oracle/gen_fixtures.py, tools/oracle/mirror.py.
-- 2026-12-03T09:43:31Z launcher: no commit for 60 s; 391 s elapsed. Files changed so far: docs/worker-notes/demand-fdd906a709c84790bfeeed9124eaee11.md, tests/fixtures/MANIFEST, tools/lint/check_lints.py, tools/lint/ruff-baseline.toml, tools/oracle/formulas.py, tools/oracle/gen_fixtures.py, tools/oracle/mirror.py.
-- 2026-12-03T09:44:31Z launcher: no commit for 60 s; 452 s elapsed. Files changed so far: docs/worker-notes/demand-fdd906a709c84790bfeeed9124eaee11.md, tests/fixtures/MANIFEST, tools/lint/check_lints.py, tools/lint/ruff-baseline.toml, tools/oracle/formulas.py, tools/oracle/gen_fixtures.py, tools/oracle/mirror.py.
+Port the thermal and truss Go APIs with Rust operation order and errors.
+Write failing Go tests, then implement only the four assigned Go files.
+Replay generated fixtures for both float types and run the declared gate.
+Keep the base branch and leave commits to the launcher.
