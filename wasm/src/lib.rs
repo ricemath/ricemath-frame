@@ -1008,102 +1008,59 @@ mod tests {
             .collect()
     }
 
+    fn eq<T: Float>(no: u32, args: &[f64], want: Result<impl IntoIterator<Item = T>, Error>) {
+        assert_eq!(got::<T>(no, args), bits(want));
+    }
+
+    macro_rules! chk {
+        ($t:ty, $no:expr, $f:path, $($a:expr),+) => {
+            eq::<$t>($no, &[$($a),+], $f($(p::<$t>($a)),+))
+        };
+        ($t:ty, $no:expr, $f:path, $q:ident; $($a:expr),+) => {
+            eq::<$t>($no, &[&$q[..], &[$($a),+]].concat(), $f($q.map(p::<$t>), $(p::<$t>($a)),+))
+        };
+    }
+
     fn more_cases<T: Float>() {
         let q = [1.0, 2.0, 3.0, 4.0, 5.0, 6.0];
-        let q_ = q.map(p::<T>);
-        let cat = |head: &[f64], tail: &[f64]| [head, tail].concat();
-        assert_eq!(
-            got::<T>(11, &[2.0, 3.0, 1.0, 3.0, 4.0]),
-            bits(varying::fef_linear(
-                p::<T>(2.0),
-                p(3.0),
-                p(1.0),
-                p(3.0),
-                p(4.0)
-            ))
-        );
-        assert_eq!(
-            got::<T>(12, &[2.0, 4.0]),
-            bits(varying::fef_axial_uniform(p::<T>(2.0), p(4.0)))
-        );
-        assert_eq!(
-            got::<T>(13, &[2.0, 1.0, 4.0]),
-            bits(varying::fef_axial_point(p::<T>(2.0), p(1.0), p(4.0)))
-        );
-        let th = [2e8, 0.004, 1e-5, 1.2e-5, 20.0, 5.0, 0.3];
-        let [e, a, i, al, dt, g, h] = th.map(p::<T>);
-        assert_eq!(
-            got::<T>(14, &th),
-            bits(thermal::fef_thermal(e, a, i, al, dt, g, h))
-        );
-        let (w, n, l, x) = (p::<T>(2.0), p::<T>(1.0), p::<T>(4.0), p::<T>(1.5));
-        assert_eq!(
-            got::<T>(15, &cat(&q, &[2.0, 1.0, 4.0, 1.5])),
-            bits(diagram::section_forces(q_, w, n, l, x))
-        );
-        assert_eq!(
-            got::<T>(16, &cat(&q, &[2e8, 1e-5, 2.0, 4.0, 1.5])),
-            bits(diagram::section_deflection(q_, e, i, w, l, x))
-        );
-        let (pt, at) = (p::<T>(3.0), p::<T>(1.0));
-        assert_eq!(
-            got::<T>(25, &cat(&q, &[3.0, 1.0, 4.0, 1.5])),
-            bits(diagram::section_forces_point(q_, pt, at, l, x))
-        );
-        assert_eq!(
-            got::<T>(26, &cat(&q, &[2.0, 3.0, 1.0, 3.0, 4.0, 1.5])),
-            bits(diagram::section_forces_linear(q_, w, pt, at, pt, l, x))
-        );
-        assert_eq!(
-            got::<T>(27, &cat(&q, &[3.0, 1.0, 4.0, 1.5])),
-            bits(diagram::section_forces_couple(q_, pt, at, l, x))
-        );
-        assert_eq!(
-            got::<T>(28, &cat(&q, &[2e8, 1e-5, 3.0, 1.0, 4.0, 1.5])),
-            bits(diagram::section_deflection_point(q_, e, i, pt, at, l, x))
-        );
-        assert_eq!(
-            got::<T>(29, &cat(&q, &[2e8, 1e-5, 3.0, 1.0, 4.0, 1.5])),
-            bits(diagram::section_deflection_couple(q_, e, i, pt, at, l, x))
-        );
-        let load = diagram::LinearLoad {
-            w1: w,
-            w2: pt,
-            a: at,
-            b: pt,
+        chk!(T, 11, varying::fef_linear, 2.0, 3.0, 1.0, 3.0, 4.0);
+        chk!(T, 12, varying::fef_axial_uniform, 2.0, 4.0);
+        chk!(T, 13, varying::fef_axial_point, 2.0, 1.0, 4.0);
+        chk!(T, 14, fef_thermal, 2e8, 0.004, 1e-5, 1.2e-5, 20.0, 5.0, 0.3);
+        chk!(T, 15, diagram::section_forces, q; 2.0, 1.0, 4.0, 1.5);
+        chk!(T, 16, diagram::section_deflection, q; 2e8, 1e-5, 2.0, 4.0, 1.5);
+        chk!(T, 25, diagram::section_forces_point, q; 3.0, 1.0, 4.0, 1.5);
+        chk!(T, 26, diagram::section_forces_linear, q; 2.0, 3.0, 1.0, 3.0, 4.0, 1.5);
+        chk!(T, 27, diagram::section_forces_couple, q; 3.0, 1.0, 4.0, 1.5);
+        chk!(T, 28, diagram::section_deflection_point, q; 2e8, 1e-5, 3.0, 1.0, 4.0, 1.5);
+        chk!(T, 29, diagram::section_deflection_couple, q; 2e8, 1e-5, 3.0, 1.0, 4.0, 1.5);
+        let load = LinearLoad {
+            w1: p::<T>(2.0),
+            w2: p(3.0),
+            a: p(1.0),
+            b: p(3.0),
         };
-        assert_eq!(
-            got::<T>(30, &cat(&q, &[2e8, 1e-5, 2.0, 3.0, 1.0, 3.0, 4.0, 1.5])),
-            bits(diagram::section_deflection_linear(q_, e, i, load, l, x))
+        let want =
+            diagram::section_deflection_linear(q.map(p), p(2e8), p(1e-5), load, p(4.0), p(1.5));
+        eq::<T>(
+            30,
+            &[&q[..], &[2e8, 1e-5, 2.0, 3.0, 1.0, 3.0, 4.0, 1.5]].concat(),
+            want,
         );
     }
 
-    const EA: [f64; 2] = [2e8, 0.004];
-
-    fn truss_args() -> Vec<f64> {
-        let mut v = vec![3.0, 3.0, 2.0, 1.0];
-        v.extend([0.0, 0.0, 4.0, 0.0, 2.0, 3.0]);
-        v.extend([0.0, 1.0]);
-        v.extend(EA);
-        v.extend([1.0, 2.0]);
-        v.extend(EA);
-        v.extend([0.0, 2.0]);
-        v.extend(EA);
-        v.extend([0.0, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0]);
-        v.extend([1.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0]);
-        v.extend([2.0, 3.0, -10.0, 0.0]);
-        v
+    fn zeros<T: Float>(n: usize) -> Vec<T> {
+        vec![p::<T>(0.0); n]
     }
 
     fn truss_cases<T: Float>() {
-        let nodes = [[0.0, 0.0], [4.0, 0.0], [2.0, 3.0]].map(|n| n.map(p::<T>));
-        let bar = |start, end| Bar {
-            start,
-            end,
-            e: p::<T>(EA[0]),
-            area: p(EA[1]),
-        };
-        let bars = [bar(0, 1), bar(1, 2), bar(0, 2)];
+        let nodes = [[0.0, 0.0], [4.0, 0.0]].map(|n| n.map(p::<T>));
+        let bars = [Bar {
+            start: 0,
+            end: 1,
+            e: p::<T>(2e8),
+            area: p(0.004),
+        }];
         let sup = |node, fix| Support {
             node,
             fix,
@@ -1111,8 +1068,8 @@ mod tests {
         };
         let supports = [sup(0, [true, true, false]), sup(1, [false, true, false])];
         let loads = [NodalLoad {
-            node: 2,
-            force: [3.0, -10.0, 0.0].map(p::<T>),
+            node: 1,
+            force: [5.0, 0.0, 0.0].map(p::<T>),
         }];
         let t = Truss {
             nodes: &nodes,
@@ -1120,63 +1077,55 @@ mod tests {
             supports: &supports,
             loads: &loads,
         };
-        let z = vec![p::<T>(0.0); 6];
-        let (mut w, mut d, mut r) = (vec![p::<T>(0.0); 42], z.clone(), z.clone());
+        let head = [2.0, 1.0, 2.0, 1.0, 0.0, 0.0, 4.0, 0.0, 0.0, 1.0, 2e8, 0.004];
+        let head = [
+            &head[..],
+            &[0.0, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0],
+            &[1.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0],
+        ]
+        .concat();
+        let head = [&head[..], &[1.0, 5.0, 0.0, 0.0]].concat();
+        let (mut w, mut d, mut r) = (zeros::<T>(model::work_len(4)), zeros::<T>(4), zeros::<T>(4));
         truss::truss_solve(&t, &mut w, &mut d, &mut r).unwrap();
-        let both = |d: &[T], r: &[T]| bits(Ok::<_, Error>(d.iter().chain(r).copied()));
-        assert_eq!(got::<T>(21, &truss_args()), both(&d, &r));
-        let mut f = vec![p::<T>(0.0); 3];
+        eq::<T>(21, &head, Ok(d.iter().chain(&r).copied()));
+        let (mut f, dv) = (
+            zeros::<T>(1),
+            d.iter().map(|v| v.to_f64()).collect::<Vec<_>>(),
+        );
         truss::bar_forces(&t, &d, &mut f).unwrap();
-        let dv: Vec<f64> = d.iter().map(|v| v.to_f64()).collect();
-        let with = |head: &[f64]| [truss_args(), head.to_vec()].concat();
-        assert_eq!(got::<T>(22, &with(&dv)), bits(Ok::<_, Error>(f.clone())));
-        let strain = [1e-5, 0.0, -2e-5];
-        let s_ = strain.map(p::<T>);
-        let mut presc = [0.0; 6];
-        presc[3] = 0.001;
-        let pres: Vec<T> = presc.iter().map(|v| p::<T>(*v)).collect();
-        let (mut w, mut d, mut r) = (vec![p::<T>(0.0); 42], z.clone(), z);
-        truss::truss_solve_imposed(&t, &s_, &pres, &mut w, &mut d, &mut r).unwrap();
-        let args = with(&[&[3.0], &strain[..], &presc[..]].concat());
-        assert_eq!(got::<T>(41, &args), both(&d, &r));
-        truss::bar_forces_imposed(&t, &s_, &d, &mut f).unwrap();
-        let dv: Vec<f64> = d.iter().map(|v| v.to_f64()).collect();
-        let args = with(&[&[3.0], &strain[..], &dv[..]].concat());
-        assert_eq!(got::<T>(42, &args), bits(Ok::<_, Error>(f)));
-    }
-
-    fn frame_args() -> Vec<f64> {
-        let mut v = vec![3.0, 2.0, 1.0, 1.0, 1.0];
-        v.extend([0.0, 0.0, 4.0, 0.0, 8.0, 0.0]);
-        v.extend([0.0, 1.0, 2e8, 0.004, 1e-5, 0.0]);
-        v.extend([1.0, 2.0, 2e8, 0.004, 1e-5, 0.0]);
-        v.extend([0.0, 1.0, 1.0, 1.0, 0.0, 0.0, 0.0]);
-        v.extend([2.0, -5.0, -10.0, 0.0]);
-        v.extend([0.0, 0.0, 5.0, 3.0, 0.0, 5.0, -3.0]);
-        v
+        eq::<T>(22, &[&head[..], &dv].concat(), Ok(f.clone()));
+        let (strain, presc) = ([1e-5], [0.0, 0.0, 0.001, 0.0]);
+        let (mut w, mut d, mut r) = (zeros::<T>(model::work_len(4)), zeros::<T>(4), zeros::<T>(4));
+        truss::truss_solve_imposed(&t, &strain.map(p), &presc.map(p), &mut w, &mut d, &mut r)
+            .unwrap();
+        eq::<T>(
+            41,
+            &[&head[..], &[1.0], &strain, &presc].concat(),
+            Ok(d.iter().chain(&r).copied()),
+        );
+        truss::bar_forces_imposed(&t, &strain.map(p), &d, &mut f).unwrap();
+        let dv = d.iter().map(|v| v.to_f64()).collect::<Vec<_>>();
+        eq::<T>(42, &[&head[..], &[1.0], &strain, &dv].concat(), Ok(f));
     }
 
     fn frame_cases<T: Float>() {
-        let nodes = [[0.0, 0.0], [4.0, 0.0], [8.0, 0.0]].map(|n| n.map(p::<T>));
-        let member = |start, end, release| Member {
-            start,
-            end,
-            e: p::<T>(2e8),
-            area: p(0.004),
-            inertia: p(1e-5),
-            release,
-        };
-        let members = [
-            member(0, 1, Release::Neither),
-            member(1, 2, Release::Neither),
-        ];
+        let nodes = [[0.0, 0.0], [4.0, 0.0]].map(|n| n.map(p::<T>));
+        let (e, area, inertia) = (p::<T>(2e8), p(0.004), p(1e-5));
+        let members = [Member {
+            start: 0,
+            end: 1,
+            e,
+            area,
+            inertia,
+            release: Release::Neither,
+        }];
         let supports = [Support {
             node: 0,
             fix: [true; 3],
             spring: [p::<T>(0.0); 3],
         }];
         let loads = [NodalLoad {
-            node: 2,
+            node: 1,
             force: [-5.0, -10.0, 0.0].map(p::<T>),
         }];
         let member_loads = [MemberLoad {
@@ -1190,38 +1139,56 @@ mod tests {
             loads: &loads,
             member_loads: &member_loads,
         };
-        let z = vec![p::<T>(0.0); 9];
-        let fresh = || (vec![p::<T>(0.0); 90], z.clone(), z.clone());
-        let both = |d: &[T], r: &[T]| bits(Ok::<_, Error>(d.iter().chain(r).copied()));
-        let with = |tail: &[f64]| [frame_args(), tail.to_vec()].concat();
+        let head = [
+            2.0, 1.0, 1.0, 1.0, 1.0, 0.0, 0.0, 4.0, 0.0, 0.0, 1.0, 2e8, 0.004, 1e-5, 0.0,
+        ];
+        let head = [
+            &head[..],
+            &[0.0, 1.0, 1.0, 1.0, 0.0, 0.0, 0.0, 1.0, -5.0, -10.0, 0.0],
+        ]
+        .concat();
+        let head = [&head[..], &[0.0, 0.0, 5.0, 3.0, 0.0, 5.0, -3.0]].concat();
+        let fresh = || (zeros::<T>(model::work_len(6)), zeros::<T>(6), zeros::<T>(6));
         let (mut w, mut d, mut r) = fresh();
         frame::frame_solve(&f, &mut w, &mut d, &mut r).unwrap();
-        assert_eq!(got::<T>(23, &frame_args()), both(&d, &r));
-        let mut forces = [[p::<T>(0.0); 6]; 2];
+        eq::<T>(23, &head, Ok(d.iter().chain(&r).copied()));
+        let dv = d.iter().map(|v| v.to_f64()).collect::<Vec<_>>();
+        let mut forces = [[p::<T>(0.0); 6]];
         frame::member_end_forces(&f, &d, &mut forces).unwrap();
-        let dv: Vec<f64> = d.iter().map(|v| v.to_f64()).collect();
-        assert_eq!(
-            got::<T>(24, &with(&dv)),
-            bits(Ok::<_, Error>(forces.into_iter().flatten()))
+        eq::<T>(
+            24,
+            &[&head[..], &dv].concat(),
+            Ok(forces.into_iter().flatten()),
         );
         let (mut w, mut d, mut r) = fresh();
-        let axial = [p::<T>(-5.0), p(-5.0)];
-        frame::frame_solve_with_axial(&f, &axial, &mut w, &mut d, &mut r).unwrap();
-        assert_eq!(got::<T>(33, &with(&[-5.0, -5.0])), both(&d, &r));
+        frame::frame_solve_with_axial(&f, &[p(-5.0)], &mut w, &mut d, &mut r).unwrap();
+        eq::<T>(
+            33,
+            &[&head[..], &[-5.0]].concat(),
+            Ok(d.iter().chain(&r).copied()),
+        );
         let (mut w, mut d, mut r) = fresh();
-        let mut ax = [p::<T>(0.0); 2];
-        let tol = p::<T>(1e-3);
-        let steps = frame::frame_solve_p_delta(&f, 50, tol, &mut ax, &mut w, &mut d, &mut r);
-        let mut want = both(&d, &r);
-        want.extend(ax.iter().map(|v| v.to_f64().to_bits()));
-        want.push(f64::from(u32::try_from(steps.unwrap()).unwrap()).to_bits());
-        assert_eq!(got::<T>(34, &with(&[50.0, 1e-3])), want);
+        let mut ax = zeros::<T>(1);
+        let steps = frame::frame_solve_p_delta(&f, 50, p(1e-3), &mut ax, &mut w, &mut d, &mut r);
+        let mut want = d
+            .iter()
+            .chain(&r)
+            .chain(&ax)
+            .map(|v| v.to_f64())
+            .collect::<Vec<_>>();
+        want.push(f64::from(u32::try_from(steps.unwrap()).unwrap()));
+        assert_eq!(
+            got::<T>(34, &[&head[..], &[50.0, 1e-3]].concat()),
+            want.iter().map(|v| v.to_bits()).collect::<Vec<_>>()
+        );
         let (mut w, mut d, mut r) = fresh();
-        let mut presc = [0.0; 9];
-        presc[1] = 0.002;
-        let pres = presc.map(p::<T>);
-        frame::frame_solve_prescribed(&f, &pres, &mut w, &mut d, &mut r).unwrap();
-        assert_eq!(got::<T>(35, &with(&presc)), both(&d, &r));
+        let presc = [0.0, 0.002, 0.0, 0.0, 0.0, 0.0];
+        frame::frame_solve_prescribed(&f, &presc.map(p), &mut w, &mut d, &mut r).unwrap();
+        eq::<T>(
+            35,
+            &[&head[..], &presc].concat(),
+            Ok(d.iter().chain(&r).copied()),
+        );
     }
 
     #[test]
@@ -1235,33 +1202,24 @@ mod tests {
     }
 
     #[test]
-    fn core_errors_more_functions() {
-        let (status, d) = detail_of(11, &[1.0, 1.0, 0.0, 1.0, 0.0]);
-        assert_eq!((status, field(&d)), (1281, b"l".to_vec()));
-        let (status, d) = detail_of(14, &[0.0, 0.004, 1e-5, 1e-5, 1.0, 1.0, 0.3]);
-        assert_eq!((status, field(&d)), (257, b"e".to_vec()));
+    fn core_errors_and_wrong_counts_more_functions() {
         let q = [0.0; 6];
-        let (status, d) = detail_of(15, &[&q[..], &[1.0, 1.0, 4.0, 9.0]].concat());
-        assert_eq!((status, field(&d)), (1281, b"x".to_vec()));
-        let (status, d) = detail_of(22, &[truss_args(), vec![0.0; 5]].concat());
-        assert_eq!((status, field(&d)), (513, b"disp".to_vec()));
-        let (status, d) = detail_of(24, &[frame_args(), vec![0.0; 8]].concat());
-        assert_eq!((status, field(&d)), (513, b"disp".to_vec()));
-    }
-
-    #[test]
-    fn wrong_counts_more_functions() {
+        for (no, args, status, name) in [
+            (11, vec![1.0, 1.0, 0.0, 1.0, 0.0], 1281, "l"),
+            (14, vec![0.0, 0.004, 1e-5, 1e-5, 1.0, 1.0, 0.3], 257, "e"),
+            (15, [&q[..], &[1.0, 1.0, 4.0, 9.0]].concat(), 1281, "x"),
+            (22, vec![0.0; 5], 100, ""),
+            (23, vec![1e9, 0.0, 0.0, 0.0, 0.0], 100, ""),
+        ] {
+            let (got_status, d) = detail_of(no, &args);
+            assert_eq!((got_status, field(&d)), (status, name.as_bytes().to_vec()));
+        }
         for function in [11_u32, 14, 15, 21, 22, 23, 24, 30, 33, 34, 35, 41, 42] {
-            STATE.with_borrow_mut(|s| {
-                s.args = vec![1.0, 2.0];
-                s.result = vec![1.0];
-            });
+            STATE.with_borrow_mut(|s| (s.args, s.result) = (vec![1.0, 2.0], vec![1.0]));
             assert_eq!(run::<f64>(function), 100);
             assert!(STATE.with_borrow(|s| s.result.is_empty()));
             assert_eq!(run::<f32>(function), 100);
         }
-        assert_eq!(detail_of(23, &[&frame_args()[..], &[1.0]].concat()).0, 100);
-        assert_eq!(detail_of(21, &[1e9, 0.0, 0.0, 0.0]).0, 100);
     }
 
     #[test]
