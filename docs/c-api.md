@@ -142,6 +142,13 @@ and arrays use the selected precision. Every result column assumes status 0.
 | truss | `bar_forces` | `model, disp, disp_len, out, out_len` | Axial bar forces |
 | frame | `frame_solve` | `model, work, work_len, disp, disp_len, react, react_len` | Displacements and reactions |
 | frame | `member_end_forces` | `model, disp, disp_len, out, out_len` | Local end forces |
+| element | `frame_local_geometric_stiffness` | `n, l, out[36]` | Local 6×6 geometric stiffness |
+| element | `frame_global_geometric_stiffness` | `n, start[2], end[2], out[36]` | Global 6×6 geometric stiffness |
+| release | `timoshenko_local_stiffness` | `e, g, a, a_shear, i, l, out[36]` | Local 6×6 shear-deformable stiffness |
+| release | `timoshenko_global_stiffness` | `e, g, a, a_shear, i, start[2], end[2], out[36]` | Global 6×6 shear-deformable stiffness |
+| release | `spring_local_stiffness` | `e, a, i, l, k1, k2, out[36]` | Local stiffness with end springs |
+| release | `spring_fixed_end` | `e, i, l, k1, k2, fef[6], out[6]` | Fixed-end forces with end springs |
+| model | `check_slices` | `n, work, disp, react, out` | Slice lengths in values; `out` is `n` |
 
 ## Status codes and error details
 

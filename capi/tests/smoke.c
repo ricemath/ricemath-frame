@@ -90,8 +90,37 @@ static void error_details(void) {
     const unsigned char *bytes = (const unsigned char *)&detail;
     for (size_t i = 0; i < sizeof(detail); ++i) { check("detail zero", bytes[i] == 0); }
 }
+/* Given valid inputs, the added exports return status 0 and a finite or exact result. */
+static void added_exports(void) {
+    double m[36];
+    double v[6];
+    double s[2] = {0, 0};
+    double e[2] = {3, 4};
+    double f[6] = {0};
+    size_t n = 0;
+    float mf[36];
+    float vf[6];
+    float sf[2] = {0, 0};
+    float ef[2] = {3, 4};
+    float ff[6] = {0};
+    check("geometric local", rm_frame_frame_local_geometric_stiffness(1, 2, m, NULL) == 0);
+    check("geometric local f32", rm_frame_frame_local_geometric_stiffness_f32(1, 2, mf, NULL) == 0);
+    check("geometric global", rm_frame_frame_global_geometric_stiffness(1, s, e, m, NULL) == 0);
+    check("geometric global f32", rm_frame_frame_global_geometric_stiffness_f32(1, sf, ef, mf, NULL) == 0);
+    check("timoshenko local", rm_frame_timoshenko_local_stiffness(2e8, 8e7, 0.01, 0.005, 1e-4, 4, m, NULL) == 0);
+    check("timoshenko local f32", rm_frame_timoshenko_local_stiffness_f32(2e8f, 8e7f, 0.01f, 0.005f, 1e-4f, 4, mf, NULL) == 0);
+    check("timoshenko global", rm_frame_timoshenko_global_stiffness(2e8, 8e7, 0.01, 0.005, 1e-4, s, e, m, NULL) == 0);
+    check("timoshenko global f32", rm_frame_timoshenko_global_stiffness_f32(2e8f, 8e7f, 0.01f, 0.005f, 1e-4f, sf, ef, mf, NULL) == 0);
+    check("spring local", rm_frame_spring_local_stiffness(2e8, 0.01, 1e-4, 4, 100, 200, m, NULL) == 0);
+    check("spring local f32", rm_frame_spring_local_stiffness_f32(2e8f, 0.01f, 1e-4f, 4, 100, 200, mf, NULL) == 0);
+    check("spring fixed end", rm_frame_spring_fixed_end(2e8, 1e-4, 4, 100, 200, f, v, NULL) == 0);
+    check("spring fixed end f32", rm_frame_spring_fixed_end_f32(2e8f, 1e-4f, 4, 100, 200, ff, vf, NULL) == 0);
+    check("check slices", rm_frame_check_slices(6, 42, 6, 6, &n, NULL) == 0 && n == 6);
+    check("check slices f32", rm_frame_check_slices_f32(6, 42, 6, 6, &n, NULL) == 0);
+    check("check slices short work", rm_frame_check_slices(6, 41, 6, 6, &n, NULL) == 513);
+}
 int main(void) {
-    error_details();
+    error_details(); added_exports();
     smoke(); smoke_f32(); models(); models_f32();
     size_t length = 0; CALL(rm_frame_work_len, 6, &length);
     check("work length 42", length == 42);
