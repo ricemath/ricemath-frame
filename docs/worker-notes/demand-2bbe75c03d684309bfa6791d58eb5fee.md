@@ -4,3 +4,4 @@ Validate Python typing, fixture replay, and the declared project gate; record re
 The LDLT decoder stores flattened arguments as floats; convert its matrix length to int at the slicing boundary, matching the other decoder.
 Reproduced all four Pyright diagnostics before the edit. Initial Python suite: 151 passed, 4 replay status mismatches within one failed test (3.08 s), using existing native artifacts; full gate is rebuilding them.
 Pyright now reports zero diagnostics; Ruff checks and formatting pass. Gate stopped at staticcheck because its default cache is read-only; rerun with a writable temporary XDG cache.
+Fresh replay data still has four pre-existing prescribed-error mismatches (status 1025 versus 769); inspect argument decoding without changing the expected results or native code.
