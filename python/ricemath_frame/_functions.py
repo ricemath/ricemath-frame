@@ -135,8 +135,7 @@ def _argument(kind: str, value: object, ctype: type[Scalar]) -> object:
 
 
 def _convert(name: str, kinds: str, names: tuple, values: Iterable, ctype: type[Scalar]) -> tuple:
-    converted, keep = [], []
-    writes = []
+    converted, keep, writes = [], [], []
     for parameter, kind, value in zip(names, kinds, values, strict=True):
         if kind == "P":
             model = _model(value, ctype, truss=names[0] == "truss")
@@ -197,7 +196,6 @@ def _make(name: str, suffix: str) -> Callable[..., object]:
             "(member,fef[6]). Writable arguments are flat lists updated on success; "
             "member_end_forces uses six output values per member. P-delta returns iterations."
         )
-    shape = kinds
     signature = inspect.Signature(
         [
             inspect.Parameter(
@@ -205,7 +203,7 @@ def _make(name: str, suffix: str) -> Callable[..., object]:
                 inspect.Parameter.POSITIONAL_OR_KEYWORD,
                 annotation=_ANNOTATION.get(kind, "Sequence[float]"),
             )
-            for parameter, kind in zip(names, shape, strict=True)
+            for parameter, kind in zip(names, kinds, strict=True)
         ],
     )
     call.__signature__ = signature  # type: ignore[attr-defined]

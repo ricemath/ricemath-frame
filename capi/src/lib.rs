@@ -403,12 +403,8 @@ fn deflection_linear<T: ricemath_frame::Float>(
     l: T,
     x: T,
 ) -> Result<[T; 2], Error> {
-    let load = ricemath_frame::diagram::LinearLoad {
-        w1: load[0],
-        w2: load[1],
-        a: load[2],
-        b: load[3],
-    };
+    let [w1, w2, a, b] = load;
+    let load = ricemath_frame::diagram::LinearLoad { w1, w2, a, b };
     ricemath_frame::diagram::section_deflection_linear(d, e, i, load, l, x)
 }
 #[rustfmt::skip]
@@ -786,14 +782,12 @@ mod models {
             unsafe { iterations.write(count) };
             Ok(())
         }))
-        .unwrap_or({
-            Err(Fault {
-                code: RM_FRAME_PANIC,
-                field: "",
-                reason: "the library had an internal error",
-                index: None,
-            })
-        });
+        .unwrap_or(Err(Fault {
+            code: RM_FRAME_PANIC,
+            field: "",
+            reason: "the library had an internal error",
+            index: None,
+        }));
         // SAFETY: detail is null or a separate writable struct by the boundary contract.
         unsafe { finish(result, detail) }
     }
