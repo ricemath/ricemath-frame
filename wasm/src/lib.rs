@@ -1025,6 +1025,23 @@ mod tests {
         vec![p::<T>(0.0); n]
     }
 
+    /// Runs a solver on fresh lists; gives the displacements, then the reactions.
+    fn solve<T: Float>(n: usize, f: impl FnOnce(&mut [T], &mut [T], &mut [T])) -> Vec<T> {
+        let (mut w, mut d, mut r) = (zeros(model::work_len(n)), zeros(n), zeros(n));
+        f(&mut w, &mut d, &mut r);
+        d.extend(r);
+        d
+    }
+
+    fn sup<T: Float>(node: usize, fix: [bool; 3]) -> Support<T> {
+        let spring = [p::<T>(0.0); 3];
+        Support { node, fix, spring }
+    }
+
+    fn f64s<T: Float>(list: &[T]) -> Vec<f64> {
+        list.iter().map(|v| v.to_f64()).collect()
+    }
+
     fn truss_cases<T: Float>() {
         let nodes = [[0.0, 0.0], [4.0, 0.0]].map(|n| n.map(p::<T>));
         let bars = [Bar {
@@ -1033,11 +1050,6 @@ mod tests {
             e: p::<T>(2e8),
             area: p(0.004),
         }];
-        let sup = |node, fix| Support {
-            node,
-            fix,
-            spring: [p::<T>(0.0); 3],
-        };
         let supports = [sup(0, [true, true, false]), sup(1, [false, true, false])];
         let loads = [NodalLoad {
             node: 1,
@@ -1049,35 +1061,35 @@ mod tests {
             supports: &supports,
             loads: &loads,
         };
-        let head = [2.0, 1.0, 2.0, 1.0, 0.0, 0.0, 4.0, 0.0, 0.0, 1.0, 2e8, 0.004];
+        let head = [
+            2.0, 1.0, 2.0, 1.0, 0.0, 0.0, 4.0, 0.0, 0.0, 1.0, 2e8, 0.004, 0.0, 1.0, 1.0,
+        ];
         let head = [
             &head[..],
-            &[0.0, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0],
-            &[1.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0],
+            &[0.0; 4],
+            &[1.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 5.0, 0.0, 0.0],
         ]
         .concat();
-        let head = [&head[..], &[1.0, 5.0, 0.0, 0.0]].concat();
-        let (mut w, mut d, mut r) = (zeros::<T>(model::work_len(4)), zeros::<T>(4), zeros::<T>(4));
-        truss::truss_solve(&t, &mut w, &mut d, &mut r).unwrap();
-        eq::<T>(21, &head, Ok(d.iter().chain(&r).copied()));
-        let (mut f, dv) = (
-            zeros::<T>(1),
-            d.iter().map(|v| v.to_f64()).collect::<Vec<_>>(),
-        );
-        truss::bar_forces(&t, &d, &mut f).unwrap();
-        eq::<T>(22, &[&head[..], &dv].concat(), Ok(f.clone()));
+        let ds = solve::<T>(4, |w, d, r| truss::truss_solve(&t, w, d, r).unwrap());
+        eq::<T>(21, &head, Ok(ds.clone()));
+        let mut f = zeros::<T>(1);
+        truss::bar_forces(&t, &ds[..4], &mut f).unwrap();
+        eq::<T>(22, &[&head[..], &f64s(&ds[..4])].concat(), Ok(f.clone()));
         let (strain, presc) = ([1e-5], [0.0, 0.0, 0.0, 0.001]);
-        let (mut w, mut d, mut r) = (zeros::<T>(model::work_len(4)), zeros::<T>(4), zeros::<T>(4));
-        truss::truss_solve_imposed(&t, &strain.map(p), &presc.map(p), &mut w, &mut d, &mut r)
-            .unwrap();
+        let ds = solve::<T>(4, |w, d, r| {
+            truss::truss_solve_imposed(&t, &strain.map(p), &presc.map(p), w, d, r).unwrap();
+        });
         eq::<T>(
             41,
             &[&head[..], &[1.0], &strain, &presc].concat(),
-            Ok(d.iter().chain(&r).copied()),
+            Ok(ds.clone()),
         );
-        truss::bar_forces_imposed(&t, &strain.map(p), &d, &mut f).unwrap();
-        let dv = d.iter().map(|v| v.to_f64()).collect::<Vec<_>>();
-        eq::<T>(42, &[&head[..], &[1.0], &strain, &dv].concat(), Ok(f));
+        truss::bar_forces_imposed(&t, &strain.map(p), &ds[..4], &mut f).unwrap();
+        eq::<T>(
+            42,
+            &[&head[..], &[1.0], &strain, &f64s(&ds[..4])].concat(),
+            Ok(f),
+        );
     }
 
     fn frame_cases<T: Float>() {
@@ -1091,11 +1103,7 @@ mod tests {
             inertia,
             release: Release::Neither,
         }];
-        let supports = [Support {
-            node: 0,
-            fix: [true; 3],
-            spring: [p::<T>(0.0); 3],
-        }];
+        let supports = [sup(0, [true; 3])];
         let loads = [NodalLoad {
             node: 1,
             force: [-5.0, -10.0, 0.0].map(p::<T>),
@@ -1120,47 +1128,32 @@ mod tests {
         ]
         .concat();
         let head = [&head[..], &[0.0, 0.0, 5.0, 3.0, 0.0, 5.0, -3.0]].concat();
-        let fresh = || (zeros::<T>(model::work_len(6)), zeros::<T>(6), zeros::<T>(6));
-        let (mut w, mut d, mut r) = fresh();
-        frame::frame_solve(&f, &mut w, &mut d, &mut r).unwrap();
-        eq::<T>(23, &head, Ok(d.iter().chain(&r).copied()));
-        let dv = d.iter().map(|v| v.to_f64()).collect::<Vec<_>>();
+        let ds = solve::<T>(6, |w, d, r| frame::frame_solve(&f, w, d, r).unwrap());
+        eq::<T>(23, &head, Ok(ds.clone()));
         let mut forces = [[p::<T>(0.0); 6]];
-        frame::member_end_forces(&f, &d, &mut forces).unwrap();
+        frame::member_end_forces(&f, &ds[..6], &mut forces).unwrap();
         eq::<T>(
             24,
-            &[&head[..], &dv].concat(),
+            &[&head[..], &f64s(&ds[..6])].concat(),
             Ok(forces.into_iter().flatten()),
         );
-        let (mut w, mut d, mut r) = fresh();
-        frame::frame_solve_with_axial(&f, &[p(-5.0)], &mut w, &mut d, &mut r).unwrap();
-        eq::<T>(
-            33,
-            &[&head[..], &[-5.0]].concat(),
-            Ok(d.iter().chain(&r).copied()),
-        );
-        let (mut w, mut d, mut r) = fresh();
-        let mut ax = zeros::<T>(1);
-        let steps = frame::frame_solve_p_delta(&f, 50, p(1e-3), &mut ax, &mut w, &mut d, &mut r);
-        let mut want = d
-            .iter()
-            .chain(&r)
-            .chain(&ax)
-            .map(|v| v.to_f64())
-            .collect::<Vec<_>>();
-        want.push(f64::from(u32::try_from(steps.unwrap()).unwrap()));
-        assert_eq!(
-            got::<T>(34, &[&head[..], &[50.0, 1e-3]].concat()),
-            want.iter().map(|v| v.to_bits()).collect::<Vec<_>>()
-        );
-        let (mut w, mut d, mut r) = fresh();
+        let ds = solve::<T>(6, |w, d, r| {
+            frame::frame_solve_with_axial(&f, &[p(-5.0)], w, d, r).unwrap();
+        });
+        eq::<T>(33, &[&head[..], &[-5.0]].concat(), Ok(ds));
+        let (mut ax, mut steps) = (zeros::<T>(1), 0);
+        let mut ds = solve::<T>(6, |w, d, r| {
+            steps = frame::frame_solve_p_delta(&f, 50, p(1e-3), &mut ax, w, d, r).unwrap();
+        });
+        ds.extend(ax);
+        let want = [f64s(&ds), vec![f64::from(u32::try_from(steps).unwrap())]].concat();
+        let want: Vec<u64> = want.iter().map(|v| v.to_bits()).collect();
+        assert_eq!(got::<T>(34, &[&head[..], &[50.0, 1e-3]].concat()), want);
         let presc = [0.0, 0.002, 0.0, 0.0, 0.0, 0.0];
-        frame::frame_solve_prescribed(&f, &presc.map(p), &mut w, &mut d, &mut r).unwrap();
-        eq::<T>(
-            35,
-            &[&head[..], &presc].concat(),
-            Ok(d.iter().chain(&r).copied()),
-        );
+        let ds = solve::<T>(6, |w, d, r| {
+            frame::frame_solve_prescribed(&f, &presc.map(p), w, d, r).unwrap();
+        });
+        eq::<T>(35, &[&head[..], &presc].concat(), Ok(ds));
     }
 
     #[test]
