@@ -111,8 +111,7 @@ def test_coverage() -> None:
 )
 def test_error_details(name: str, suffix: str) -> None:
     """Given invalid input, when called, then class and detail match the C call."""
-    args = next(a for n, p, a, _ in RECORDS if n == name and p == "f64")
-    args = list(args)
+    args = list(next(a for n, p, a, _ in RECORDS if n == name and p == "f64"))
     args[1 if name.endswith("solve") else -1] = [] if name.endswith("solve") else -1.0
     parameters, kinds, out = PART2[name]
     ctype = ctypes.c_float if suffix else ctypes.c_double
