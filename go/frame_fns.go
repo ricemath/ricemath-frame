@@ -12,12 +12,12 @@ func frameRequire(err error) {
 }
 func frameMust[V any](v V, err error) V { frameRequire(err); return v }
 func frameRecover(err *error) {
-	if value := recover(); value != nil {
-		if failure, ok := value.(frameFailure); ok {
-			*err = failure.err
-		} else {
-			panic(value)
-		}
+	switch value := recover().(type) {
+	case nil:
+	case frameFailure:
+		*err = value.err
+	default:
+		panic(value)
 	}
 }
 
@@ -145,7 +145,6 @@ func FrameSolvePrescribed[T Float](frame *Frame[T], prescribed, work, disp, reac
 	return nil
 }
 
-// frameContribute shares member traversal between assembly and reaction recovery.
 func frameContribute[T Float](f *Frame[T], axial, prescribed, matrix, rhs, u []T, index []int) {
 	for i, m := range f.Members {
 		p := memberParts(f, i)
@@ -252,8 +251,7 @@ func frameSolve[T Float](f *Frame[T], axial, prescribed, work, disp, react []T) 
 	return change, norm
 }
 
-// MemberEndForces recovers q=k*T*u+fef, [N1,V1,M1,N2,V2,M2], in force/moment units.
-// Errors: InvalidInputError (model, disp length, out length), NoValueError (nonfinite results).
+// MemberEndForces recovers q=k*T*u+fef, [N1,V1,M1,N2,V2,M2], in force/moment units; errors: InvalidInputError (model, disp length, out length), NoValueError (nonfinite results).
 func MemberEndForces[T Float](frame *Frame[T], disp []T, out [][6]T) (err error) {
 	defer frameRecover(&err)
 	frameRequire(frame.Check())
@@ -269,8 +267,7 @@ func frameEach[T Float](f *Frame[T], disp []T, visit func(int, [6]T)) {
 	}
 }
 
-// FrameSolvePDelta iterates axial=(N2-N1)/2 until max(abs(du))/tol <= max(abs(u)).
-// Units: force, length/radians, dimensionless tol. Errors: InvalidInputError (model, max_iter, tol, axial, buffers), UnstableError, NoValueError (overflow/nonconvergence).
+// FrameSolvePDelta iterates axial=(N2-N1)/2 until max(abs(du))/tol <= max(abs(u)); units: force, length/radians, dimensionless tol. Errors: InvalidInputError (model, max_iter, tol, axial, buffers), UnstableError, NoValueError (overflow/nonconvergence).
 func FrameSolvePDelta[T Float](frame *Frame[T], maxIter int, tol T, axial, work, disp, react []T) (count int, err error) {
 	defer frameRecover(&err)
 	frameRequire(frame.Check())
