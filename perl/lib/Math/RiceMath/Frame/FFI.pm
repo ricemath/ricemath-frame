@@ -1,10 +1,10 @@
 package Math::RiceMath::Frame::FFI;
+use 5.020;
+use strict;
+use warnings;
 {
 
     package Math::RiceMath::Frame::FFI::Detail;    ## no critic (Modules::ProhibitMultiplePackages) -- The binding owns its internal record.
-    use 5.020;
-    use strict;
-    use warnings;
     use FFI::Platypus::Record;
     record_layout_1(
         sint32        => 'code',

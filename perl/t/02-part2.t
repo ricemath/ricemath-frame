@@ -57,6 +57,7 @@ sub replay {
         }
 
     }
+    return;
 }
 replay();
 for my $name (@Math::RiceMath::Frame::EXPORT_OK) {
@@ -78,8 +79,15 @@ for my $suffix ( q{}, '_f32' ) {
             $scale * ( $scale + 1 ),
             'work count'
         );
-        is( Math::RiceMath::Frame->can("check_slices$suffix")->( 1, [ 0, 0 ], [0], [0] ),
-            1, 'slice check' );
+        is( Math::RiceMath::Frame->can("check_slices$suffix")->(
+                $scale,
+                [ (0) x ( $scale * ( $scale + 1 ) ) ],
+                [ (0) x $scale ],
+                [ (0) x $scale ]
+            ),
+            $scale,
+            'slice check'
+        );
     }
 }
 
@@ -94,13 +102,31 @@ for my $case (
     )
 {
     my ( $name, $args, $class, $field, $position ) = @{$case};
-    my $error = dies { Math::RiceMath::Frame->can($name)->( @{$args} ) };
-    isa_ok( $error, ["Math::RiceMath::Frame::Error::$class"] );
-    is( $error->field,    $field,    'core field preserved' );
-    is( $error->position, $position, 'zero based C argument' );
-    ok( defined $error->reason, 'core reason preserved' );
-    is( $error->index, $class eq 'Unstable' ? 0 : undef, 'set distinguishes zero from absent' );
-    ok( length "$error", 'error stringifies' );
+    for my $suffix ( q{}, '_f32' ) {
+        my $error = dies { Math::RiceMath::Frame->can( $name . $suffix )->( @{$args} ) };
+        isa_ok( $error, ["Math::RiceMath::Frame::Error::$class"] );
+        is( $error->field,    $field,    'core field preserved' );
+        is( $error->position, $position, 'zero based C argument' );
+        ok( defined $error->reason, 'core reason preserved' );
+        is( $error->index, $class eq 'Unstable' ? 0 : undef, 'set distinguishes zero from absent' );
+        ok( length "$error", 'error stringifies' );
+        is( $error->kind_name, $class eq 'Unstable' ? 'unstable' : 'invalid_input', 'C kind name' );
+        is( $error->status,    $class eq 'Unstable' ? 2 : 1 + 256 * ( $position + 1 ), 'C status' );
+    }
+}
+
+# Given a missing override, when a fresh process loads it, then the typed message names both paths.
+{
+    local $ENV{RICEMATH_FRAME_LIB} = '/missing/ricemath-frame-library';
+    open my $child, '-|', $^X, '-Iperl/lib', '-MMath::RiceMath::Frame', '-e',
+        'eval {Math::RiceMath::Frame::fef_uniform(1,1)}; print ref($@), qq{\n}, $@;';
+    my $message = do { local $/ = undef; <$child> };
+    close $child;
+    like(
+        $message,
+        qr/LibraryNotFound.*RICEMATH_FRAME_LIB=.*default=.*target/msx,
+        'library search paths'
+    );
 }
 
 # Given public exports, when POD is read, then each name has documentation.
