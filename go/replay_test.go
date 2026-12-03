@@ -137,9 +137,9 @@ type bar[T Float] struct {
 }
 
 type member[T Float] struct {
-	start, end        int
-	e, area, inertia  T
-	release           releaseCode
+	start, end       int
+	e, area, inertia T
+	release          releaseCode
 }
 
 type support[T Float] struct {
