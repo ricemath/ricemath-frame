@@ -66,7 +66,7 @@ pub const FUNCTION_NAMES: [&CStr; 43] = [
 ];
 
 /// Number of functions that the C library exports (per precision).
-pub const C_EXPORT_COUNT: usize = 25;
+pub const C_EXPORT_COUNT: usize = 43;
 
 /// Why a call failed.
 #[derive(Clone, Copy, Debug)]
@@ -1113,7 +1113,7 @@ mod tests {
 
     #[test]
     fn names_and_exports() {
-        assert_eq!(FUNCTION_NAMES.len(), C_EXPORT_COUNT + 18);
+        assert_eq!(FUNCTION_NAMES.len(), C_EXPORT_COUNT);
         assert_eq!(rm_frame_wasm_function_count(), 43);
         assert_eq!(rm_frame_wasm_function_name(43), 0);
         // Native addresses do not fit in 32 bits, so only the size limit is checked here.

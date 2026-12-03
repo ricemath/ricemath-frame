@@ -140,3 +140,13 @@ def test_error_details(name: str, suffix: str) -> None:
         detail.reason.decode(),
         (status >> 8) - 1,
     )
+
+
+@pytest.mark.parametrize("suffix", ["", "_f32"])
+def test_keywords_and_short_vectors(suffix: str) -> None:
+    """Given keyword inputs or a short vector, then binding and length checks hold."""
+    function = getattr(frame, "fef_axial_point" + suffix)
+    assert function(p=3, a=1, l=4) == function(3, 1, 4)
+    function = getattr(frame, "section_deflection_linear" + suffix)
+    with pytest.raises(ValueError, match="expected 4 values"):
+        function([0.0] * 6, 1, 1, [1, 2, 3], 4, 2)
