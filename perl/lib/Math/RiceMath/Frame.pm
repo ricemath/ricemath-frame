@@ -61,14 +61,12 @@ Math::RiceMath::Frame - Linear elastic plane frame and truss mechanics
 =head1 DESCRIPTION
 
 This distribution binds the RiceMath Frame C library with FFI::Platypus.
-Functions are optionally imported by name. Floating arguments default to f64;
-the _f32 twins use f32. Points and vectors are array references; matrices are
+Functions are optionally imported by name. Floating arguments default to f64; the _f32 twins use f32. Points and vectors are array references; matrices are
 flat row-major array references. Release codes are 0 through 3 as in the C API.
 LDLT returns a hash reference with a (factorized matrix) and b (solution), leaving
 the input arrays unchanged. work_len returns the work count; check_slices takes
 array references and returns n on success.
 The library computes linear elastic displacements, reactions and member forces.
-It does not assess member adequacy.
 
 =head1 FUNCTIONS
 
