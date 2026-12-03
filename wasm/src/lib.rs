@@ -4,7 +4,9 @@
 //! that have no C export yet. Part 1 gives the calls of 20 functions; the others answer status 100.
 use core::cell::RefCell;
 use core::ffi::{CStr, c_char};
-use ricemath_frame::{Error, Float, Release, element, fixed_end, linalg, model, projection, release};
+use ricemath_frame::{
+    Error, Float, Release, element, fixed_end, linalg, model, projection, release,
+};
 use ricemath_frame_capi::{RmFrameErrorDetail, fault_of};
 
 /// Status of a call with a wrong count, an unknown number or a number not yet served.
@@ -149,12 +151,17 @@ fn values<T: Float>(list: &[f64]) -> Vec<T> {
 }
 
 fn ldlt<T: Float>(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    let (head, rest) = args.split_first().ok_or_else(|| bad("wrong argument count"))?;
+    let (head, rest) = args
+        .split_first()
+        .ok_or_else(|| bad("wrong argument count"))?;
     let (a, b) = rest
         .split_at_checked(counted(*head)?)
         .ok_or_else(|| bad("wrong argument count"))?;
     let (mut a, mut b) = (values::<T>(a), values::<T>(b));
-    core(linalg::ldlt_solve(&mut a, &mut b), &["a", "a_len", "b", "n"])?;
+    core(
+        linalg::ldlt_solve(&mut a, &mut b),
+        &["a", "a_len", "b", "n"],
+    )?;
     out.extend(b.iter().map(|v| v.to_f64()));
     Ok(())
 }
@@ -184,41 +191,70 @@ fn work_len<T: Float>(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
 }
 
 fn check_slices<T: Float>(args: &[f64]) -> Result<(), Fault> {
-    let (head, rest) = args.split_at_checked(3).ok_or_else(|| bad("wrong argument count"))?;
+    let (head, rest) = args
+        .split_at_checked(3)
+        .ok_or_else(|| bad("wrong argument count"))?;
     let (n, work_len, disp_len) = match *head {
         [n, w, d] => (counted(n)?, counted(w)?, counted(d)?),
         _ => return Err(bad("wrong argument count")),
     };
-    let (work, rest) = rest.split_at_checked(work_len).ok_or_else(|| bad("wrong argument count"))?;
-    let (disp, react) = rest.split_at_checked(disp_len).ok_or_else(|| bad("wrong argument count"))?;
+    let (work, rest) = rest
+        .split_at_checked(work_len)
+        .ok_or_else(|| bad("wrong argument count"))?;
+    let (disp, react) = rest
+        .split_at_checked(disp_len)
+        .ok_or_else(|| bad("wrong argument count"))?;
     let (work, disp, react) = (values::<T>(work), values::<T>(disp), values::<T>(react));
-    core(model::check_slices(n, &work, &disp, &react), &["n", "work", "disp", "react"])
+    core(
+        model::check_slices(n, &work, &disp, &react),
+        &["n", "work", "disp", "react"],
+    )
 }
 
 fn element_call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
     match function {
         0 => {
             let [e, a, i, l] = fixed::<T, 4>(args)?;
-            matrix(out, element::frame_local_stiffness(e, a, i, l), &["e", "a", "i", "l", "out"])
+            matrix(
+                out,
+                element::frame_local_stiffness(e, a, i, l),
+                &["e", "a", "i", "l", "out"],
+            )
         }
         1 => {
             let [e, a, i, sx, sy, ex, ey] = fixed::<T, 7>(args)?;
             let names = &["e", "a", "i", "start", "end", "out"];
-            matrix(out, element::frame_global_stiffness(e, a, i, [sx, sy], [ex, ey]), names)
+            matrix(
+                out,
+                element::frame_global_stiffness(e, a, i, [sx, sy], [ex, ey]),
+                names,
+            )
         }
         2 => {
             let [e, a, sx, sy, ex, ey] = fixed::<T, 6>(args)?;
             let names = &["e", "a", "start", "end", "out"];
-            matrix(out, element::truss_global_stiffness(e, a, [sx, sy], [ex, ey]), names)
+            matrix(
+                out,
+                element::truss_global_stiffness(e, a, [sx, sy], [ex, ey]),
+                names,
+            )
         }
         31 => {
             let [n, l] = fixed::<T, 2>(args)?;
-            matrix(out, element::frame_local_geometric_stiffness(n, l), &["n", "l", "out"])
+            matrix(
+                out,
+                element::frame_local_geometric_stiffness(n, l),
+                &["n", "l", "out"],
+            )
         }
         _ => {
             let [n, sx, sy, ex, ey] = fixed::<T, 5>(args)?;
             let names = &["n", "start", "end", "out"];
-            matrix(out, element::frame_global_geometric_stiffness(n, [sx, sy], [ex, ey]), names)
+            matrix(
+                out,
+                element::frame_global_geometric_stiffness(n, [sx, sy], [ex, ey]),
+                names,
+            )
         }
     }
 }
@@ -231,7 +267,11 @@ fn fixed_end_call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> 
         }
         8 => {
             let [w, a, b, l] = fixed::<T, 4>(args)?;
-            vector(out, fixed_end::fef_partial_uniform(w, a, b, l), &["w", "a", "b", "l", "out"])
+            vector(
+                out,
+                fixed_end::fef_partial_uniform(w, a, b, l),
+                &["w", "a", "b", "l", "out"],
+            )
         }
         9 => {
             let [p, a, l] = fixed::<T, 3>(args)?;
@@ -248,11 +288,19 @@ fn projection_call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) ->
     if function == 5 {
         let [qx, qy, sx, sy, ex, ey] = fixed::<T, 6>(args)?;
         let names = &["qx", "qy", "start", "end", "out"];
-        vector(out, projection::local_load(qx, qy, [sx, sy], [ex, ey]), names)
+        vector(
+            out,
+            projection::local_load(qx, qy, [sx, sy], [ex, ey]),
+            names,
+        )
     } else {
         let [qy, sx, sy, ex, ey] = fixed::<T, 5>(args)?;
         let names = &["qy", "start", "end", "out"];
-        vector(out, projection::projected_load(qy, [sx, sy], [ex, ey]), names)
+        vector(
+            out,
+            projection::projected_load(qy, [sx, sy], [ex, ey]),
+            names,
+        )
     }
 }
 
@@ -268,23 +316,36 @@ fn release_call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Re
             let [l, f0, f1, f2, f3, f4, f5, r] = fixed::<T, 8>(args)?;
             let names = &["l", "fef", "release", "out"];
             let r = release_of(r, names)?;
-            vector(out, release::released_fixed_end(l, [f0, f1, f2, f3, f4, f5], r), names)
+            vector(
+                out,
+                release::released_fixed_end(l, [f0, f1, f2, f3, f4, f5], r),
+                names,
+            )
         }
         37 => {
             let [e, g, a, shear, i, l] = fixed::<T, 6>(args)?;
             let names = &["e", "g", "a", "a_shear", "i", "l", "out"];
-            matrix(out, release::timoshenko_local_stiffness(e, g, a, shear, i, l), names)
+            matrix(
+                out,
+                release::timoshenko_local_stiffness(e, g, a, shear, i, l),
+                names,
+            )
         }
         38 => {
             let [e, g, a, shear, i, sx, sy, ex, ey] = fixed::<T, 9>(args)?;
             let names = &["e", "g", "a", "a_shear", "i", "start", "end", "out"];
-            let result = release::timoshenko_global_stiffness(e, g, a, shear, i, [sx, sy], [ex, ey]);
+            let result =
+                release::timoshenko_global_stiffness(e, g, a, shear, i, [sx, sy], [ex, ey]);
             matrix(out, result, names)
         }
         39 => {
             let [e, a, i, l, k1, k2] = fixed::<T, 6>(args)?;
             let names = &["e", "a", "i", "l", "k1", "k2", "out"];
-            matrix(out, release::spring_local_stiffness(e, a, i, l, k1, k2), names)
+            matrix(
+                out,
+                release::spring_local_stiffness(e, a, i, l, k1, k2),
+                names,
+            )
         }
         _ => {
             let [e, i, l, k1, k2, f0, f1, f2, f3, f4, f5] = fixed::<T, 11>(args)?;
@@ -356,7 +417,11 @@ fn address<P>(pointer: *const P) -> u32 {
 pub fn run<T: Float>(function: u32) -> i32 {
     STATE.with_borrow_mut(|state| {
         state.result.clear();
-        let State { args, result, detail } = state;
+        let State {
+            args,
+            result,
+            detail,
+        } = state;
         match call::<T>(function, args, result) {
             Ok(()) => {
                 *detail = clear_detail(0);
@@ -453,7 +518,10 @@ mod tests {
     use super::*;
 
     fn bits<T: Float>(r: Result<impl IntoIterator<Item = T>, Error>) -> Vec<u64> {
-        r.unwrap().into_iter().map(|v| v.to_f64().to_bits()).collect()
+        r.unwrap()
+            .into_iter()
+            .map(|v| v.to_f64().to_bits())
+            .collect()
     }
     fn flat<T: Float, const N: usize>(r: Result<[[T; N]; N], Error>) -> Vec<u64> {
         bits(r.map(|m| m.into_iter().flatten().collect::<Vec<T>>()))
@@ -475,38 +543,132 @@ mod tests {
         let f6 = fef.map(p::<T>);
         let (e_, a_, i_, l_, g_) = (p::<T>(e), p::<T>(a), p::<T>(i), p::<T>(l), p::<T>(g));
         let (s_, t_) = (sp(s), sp(t));
-        assert_eq!(got::<T>(0, &[e, a, i, l]), flat(element::frame_local_stiffness(e_, a_, i_, l_)));
-        assert_eq!(got::<T>(1, &[e, a, i, 0.0, 0.0, 3.0, 4.0]), flat(element::frame_global_stiffness(e_, a_, i_, s_, t_)));
-        assert_eq!(got::<T>(2, &[e, a, 0.0, 0.0, 3.0, 4.0]), flat(element::truss_global_stiffness(e_, a_, s_, t_)));
-        assert_eq!(got::<T>(31, &[10.0, l]), flat(element::frame_local_geometric_stiffness(p(10.0), l_)));
-        assert_eq!(got::<T>(32, &[10.0, 0.0, 0.0, 3.0, 4.0]), flat(element::frame_global_geometric_stiffness(p(10.0), s_, t_)));
-        assert_eq!(got::<T>(7, &[5.0, l]), bits(fixed_end::fef_uniform(p::<T>(5.0), l_)));
-        assert_eq!(got::<T>(8, &[5.0, 1.0, 3.0, l]), bits(fixed_end::fef_partial_uniform(p::<T>(5.0), p(1.0), p(3.0), l_)));
-        assert_eq!(got::<T>(9, &[5.0, 1.0, l]), bits(fixed_end::fef_point(p::<T>(5.0), p(1.0), l_)));
-        assert_eq!(got::<T>(10, &[5.0, 1.0, l]), bits(fixed_end::fef_couple(p::<T>(5.0), p(1.0), l_)));
-        assert_eq!(got::<T>(5, &[1.0, -2.0, 0.0, 0.0, 3.0, 4.0]), bits(projection::local_load(p::<T>(1.0), p(-2.0), s_, t_)));
-        assert_eq!(got::<T>(6, &[-2.0, 0.0, 0.0, 3.0, 4.0]), bits(projection::projected_load(p::<T>(-2.0), s_, t_)));
-        for (code, r) in [Release::Neither, Release::Start, Release::End, Release::Both].into_iter().enumerate() {
+        assert_eq!(
+            got::<T>(0, &[e, a, i, l]),
+            flat(element::frame_local_stiffness(e_, a_, i_, l_))
+        );
+        assert_eq!(
+            got::<T>(1, &[e, a, i, 0.0, 0.0, 3.0, 4.0]),
+            flat(element::frame_global_stiffness(e_, a_, i_, s_, t_))
+        );
+        assert_eq!(
+            got::<T>(2, &[e, a, 0.0, 0.0, 3.0, 4.0]),
+            flat(element::truss_global_stiffness(e_, a_, s_, t_))
+        );
+        assert_eq!(
+            got::<T>(31, &[10.0, l]),
+            flat(element::frame_local_geometric_stiffness(p(10.0), l_))
+        );
+        assert_eq!(
+            got::<T>(32, &[10.0, 0.0, 0.0, 3.0, 4.0]),
+            flat(element::frame_global_geometric_stiffness(p(10.0), s_, t_))
+        );
+        assert_eq!(
+            got::<T>(7, &[5.0, l]),
+            bits(fixed_end::fef_uniform(p::<T>(5.0), l_))
+        );
+        assert_eq!(
+            got::<T>(8, &[5.0, 1.0, 3.0, l]),
+            bits(fixed_end::fef_partial_uniform(
+                p::<T>(5.0),
+                p(1.0),
+                p(3.0),
+                l_
+            ))
+        );
+        assert_eq!(
+            got::<T>(9, &[5.0, 1.0, l]),
+            bits(fixed_end::fef_point(p::<T>(5.0), p(1.0), l_))
+        );
+        assert_eq!(
+            got::<T>(10, &[5.0, 1.0, l]),
+            bits(fixed_end::fef_couple(p::<T>(5.0), p(1.0), l_))
+        );
+        assert_eq!(
+            got::<T>(5, &[1.0, -2.0, 0.0, 0.0, 3.0, 4.0]),
+            bits(projection::local_load(p::<T>(1.0), p(-2.0), s_, t_))
+        );
+        assert_eq!(
+            got::<T>(6, &[-2.0, 0.0, 0.0, 3.0, 4.0]),
+            bits(projection::projected_load(p::<T>(-2.0), s_, t_))
+        );
+        for (code, r) in [
+            Release::Neither,
+            Release::Start,
+            Release::End,
+            Release::Both,
+        ]
+        .into_iter()
+        .enumerate()
+        {
             let c = f64::from(u8::try_from(code).unwrap());
-            assert_eq!(got::<T>(3, &[e, a, i, l, c]), flat(release::released_local_stiffness(e_, a_, i_, l_, r)));
+            assert_eq!(
+                got::<T>(3, &[e, a, i, l, c]),
+                flat(release::released_local_stiffness(e_, a_, i_, l_, r))
+            );
             let mut args = vec![l];
             args.extend(fef);
             args.push(c);
-            assert_eq!(got::<T>(4, &args), bits(release::released_fixed_end(l_, f6, r)));
+            assert_eq!(
+                got::<T>(4, &args),
+                bits(release::released_fixed_end(l_, f6, r))
+            );
         }
-        assert_eq!(got::<T>(37, &[e, g, a, 0.003, i, l]), flat(release::timoshenko_local_stiffness(e_, g_, a_, p(0.003), i_, l_)));
-        assert_eq!(got::<T>(38, &[e, g, a, 0.003, i, 0.0, 0.0, 3.0, 4.0]), flat(release::timoshenko_global_stiffness(e_, g_, a_, p(0.003), i_, s_, t_)));
-        assert_eq!(got::<T>(39, &[e, a, i, l, 1e4, 2e4]), flat(release::spring_local_stiffness(e_, a_, i_, l_, p(1e4), p(2e4))));
+        assert_eq!(
+            got::<T>(37, &[e, g, a, 0.003, i, l]),
+            flat(release::timoshenko_local_stiffness(
+                e_,
+                g_,
+                a_,
+                p(0.003),
+                i_,
+                l_
+            ))
+        );
+        assert_eq!(
+            got::<T>(38, &[e, g, a, 0.003, i, 0.0, 0.0, 3.0, 4.0]),
+            flat(release::timoshenko_global_stiffness(
+                e_,
+                g_,
+                a_,
+                p(0.003),
+                i_,
+                s_,
+                t_
+            ))
+        );
+        assert_eq!(
+            got::<T>(39, &[e, a, i, l, 1e4, 2e4]),
+            flat(release::spring_local_stiffness(
+                e_,
+                a_,
+                i_,
+                l_,
+                p(1e4),
+                p(2e4)
+            ))
+        );
         let mut args = vec![e, i, l, 1e4, 2e4];
         args.extend(fef);
-        assert_eq!(got::<T>(40, &args), bits(release::spring_fixed_end(e_, i_, l_, p(1e4), p(2e4), f6)));
+        assert_eq!(
+            got::<T>(40, &args),
+            bits(release::spring_fixed_end(e_, i_, l_, p(1e4), p(2e4), f6))
+        );
         assert_eq!(got::<T>(18, &[6.0]), vec![42.0_f64.to_bits()]);
         let mut x = [p::<T>(4.0)];
         let mut b = [p::<T>(8.0)];
         linalg::ldlt_solve(&mut [p::<T>(4.0)], &mut b).unwrap();
         x[0] = b[0];
         assert_eq!(got::<T>(17, &[1.0, 4.0, 8.0]), bits(Ok::<_, Error>(x)));
-        assert!(got::<T>(36, &[2.0, 6.0, 2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]).is_empty());
+        assert!(
+            got::<T>(
+                36,
+                &[
+                    2.0, 6.0, 2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0
+                ]
+            )
+            .is_empty()
+        );
     }
 
     #[test]
@@ -521,7 +683,11 @@ mod tests {
         (status, STATE.with_borrow(|s| s.detail))
     }
     fn field(d: &RmFrameErrorDetail) -> Vec<u8> {
-        d.field.iter().take_while(|c| **c != 0).map(|c| u8::from_ne_bytes(c.to_ne_bytes())).collect()
+        d.field
+            .iter()
+            .take_while(|c| **c != 0)
+            .map(|c| u8::from_ne_bytes(c.to_ne_bytes()))
+            .collect()
     }
 
     #[test]
@@ -542,7 +708,13 @@ mod tests {
 
     #[test]
     fn wrong_calls_give_100_and_no_result() {
-        for (function, args) in [(0_u32, vec![1.0]), (0, vec![0.0; 5]), (43, vec![]), (19, vec![]), (7, vec![])] {
+        for (function, args) in [
+            (0_u32, vec![1.0]),
+            (0, vec![0.0; 5]),
+            (43, vec![]),
+            (19, vec![]),
+            (7, vec![]),
+        ] {
             STATE.with_borrow_mut(|s| {
                 s.args = args;
                 s.result = vec![1.0];
