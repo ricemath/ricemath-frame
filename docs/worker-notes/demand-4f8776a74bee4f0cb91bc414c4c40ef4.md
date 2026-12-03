@@ -2,3 +2,4 @@ Inspect the existing projection and release Go ports against their Rust sources.
 Keep all fixture replays and property tests within the approved 800-line limit.
 Change only the four task Go files and this required worker note.
 Run focused race tests and the declared project gate; leave git writes to the launcher.
+Existing ports total 400 lines; fixture replays exist but Rust property ports and strict data replay checks are missing. CodeGraph index contains no symbols; using local source reads.
