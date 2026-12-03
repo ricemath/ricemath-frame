@@ -20,3 +20,5 @@ no_std tests and doctests passed. Documentation and the remaining language check
 Gate stopped at staticcheck because its default home cache is read-only. Rerunning with XDG_CACHE_HOME under ignored target/; repository settings are unchanged.
 Gate rerun uses a writable process-local cache and is progressing through the required checks.
 Gate rerun passed Rust and C checks and reached Go static analysis with its writable cache.
+Go static analysis passed with zero issues; race-build step failed because the filesystem is full. Checking disposable artifacts from this run before retrying.
+The full device is /tmp, while the checkout has ample capacity. Retry uses TMPDIR and GOCACHE under target/ without deleting shared files.
