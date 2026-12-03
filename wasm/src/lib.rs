@@ -465,6 +465,7 @@ impl<'a> Cursor<'a> {
 /// Nodes, middle rows (bars or members), supports and loads, with `n` their four counts.
 type Shared<T, M> = (Vec<[T; 2]>, Vec<M>, Vec<Support<T>>, Vec<NodalLoad<T>>);
 
+#[rustfmt::skip]
 fn shared<T: Float, M, const K: usize>(
     c: &mut Cursor<'_>,
     n: [usize; 4],
@@ -474,17 +475,10 @@ fn shared<T: Float, M, const K: usize>(
     let mid = c.rows(n[1], mid)?;
     let supports = c.rows(n[2], |[node, a, b, r, k0, k1, k2]: [f64; 7]| {
         let spring = [k0, k1, k2].map(T::from_f64);
-        Ok(Support {
-            node: counted(node)?,
-            fix: [flag(a)?, flag(b)?, flag(r)?],
-            spring,
-        })
+        Ok(Support { node: counted(node)?, fix: [flag(a)?, flag(b)?, flag(r)?], spring })
     })?;
     let loads = c.rows(n[3], |[node, fx, fy, mz]: [f64; 4]| {
-        Ok(NodalLoad {
-            node: counted(node)?,
-            force: [fx, fy, mz].map(T::from_f64),
-        })
+        Ok(NodalLoad { node: counted(node)?, force: [fx, fy, mz].map(T::from_f64) })
     })?;
     Ok((nodes, mid, supports, loads))
 }
@@ -513,28 +507,15 @@ fn emit<T: Float>(out: &mut Vec<f64>, list: impl IntoIterator<Item = T>) {
     out.extend(list.into_iter().map(Float::to_f64));
 }
 
+#[rustfmt::skip]
 fn truss_call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Res<()> {
     let mut c = Cursor(args);
     let n = [c.count()?, c.count()?, c.count()?, c.count()?];
     let (nodes, bars, supports, loads) = shared::<T, _, 4>(&mut c, n, |[s, e, young, area]| {
-        Ok(Bar {
-            start: counted(s)?,
-            end: counted(e)?,
-            e: T::from_f64(young),
-            area: T::from_f64(area),
-        })
+        Ok(Bar { start: counted(s)?, end: counted(e)?, e: T::from_f64(young), area: T::from_f64(area) })
     })?;
-    let t = Truss {
-        nodes: &nodes,
-        bars: &bars,
-        supports: &supports,
-        loads: &loads,
-    };
-    let len = if function == 41 || function == 42 {
-        c.count()?
-    } else {
-        0
-    };
+    let t = Truss { nodes: &nodes, bars: &bars, supports: &supports, loads: &loads };
+    let len = if function == 41 || function == 42 { c.count()? } else { 0 };
     let strain = values::<T>(c.take(len)?);
     let rest = values::<T>(c.0);
     match function {
@@ -560,36 +541,20 @@ fn truss_call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Res<
     }
 }
 
+#[rustfmt::skip]
 fn frame_call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Res<()> {
     let mut c = Cursor(args);
     let n = [c.count()?, c.count()?, c.count()?, c.count()?];
     let ml = c.count()?;
-    let (nodes, members, supports, loads) =
-        shared::<T, _, 6>(&mut c, n, |[s, end, young, a, i, code]| {
-            let release = release_of(T::from_f64(code), &["frame"])?;
-            let [e, area, inertia] = [young, a, i].map(T::from_f64);
-            Ok(Member {
-                start: counted(s)?,
-                end: counted(end)?,
-                e,
-                area,
-                inertia,
-                release,
-            })
-        })?;
-    let member_loads = c.rows(ml, |[member, f0, f1, f2, f3, f4, f5]: [f64; 7]| {
-        Ok(MemberLoad {
-            member: counted(member)?,
-            fef: [f0, f1, f2, f3, f4, f5].map(T::from_f64),
-        })
+    let (nodes, members, supports, loads) = shared::<T, _, 6>(&mut c, n, |[s, end, young, a, i, code]| {
+        let release = release_of(T::from_f64(code), &["frame"])?;
+        let [e, area, inertia] = [young, a, i].map(T::from_f64);
+        Ok(Member { start: counted(s)?, end: counted(end)?, e, area, inertia, release })
     })?;
-    let f = Frame {
-        nodes: &nodes,
-        members: &members,
-        supports: &supports,
-        loads: &loads,
-        member_loads: &member_loads,
-    };
+    let member_loads = c.rows(ml, |[member, f0, f1, f2, f3, f4, f5]: [f64; 7]| {
+        Ok(MemberLoad { member: counted(member)?, fef: [f0, f1, f2, f3, f4, f5].map(T::from_f64) })
+    })?;
+    let f = Frame { nodes: &nodes, members: &members, supports: &supports, loads: &loads, member_loads: &member_loads };
     let rest = values::<T>(c.0);
     match function {
         23 if rest.is_empty() => solved(f.dofs(), out, |w, d, r| {
@@ -993,6 +958,7 @@ mod tests {
         };
     }
 
+    #[rustfmt::skip]
     fn more_cases<T: Float>() {
         let q = [1.0, 2.0, 3.0, 4.0, 5.0, 6.0];
         chk!(T, 11, varying::fef_linear, 2.0, 3.0, 1.0, 3.0, 4.0);
@@ -1006,19 +972,9 @@ mod tests {
         chk!(T, 27, diagram::section_forces_couple, q; 3.0, 1.0, 4.0, 1.5);
         chk!(T, 28, diagram::section_deflection_point, q; 2e8, 1e-5, 3.0, 1.0, 4.0, 1.5);
         chk!(T, 29, diagram::section_deflection_couple, q; 2e8, 1e-5, 3.0, 1.0, 4.0, 1.5);
-        let load = LinearLoad {
-            w1: p::<T>(2.0),
-            w2: p(3.0),
-            a: p(1.0),
-            b: p(3.0),
-        };
-        let want =
-            diagram::section_deflection_linear(q.map(p), p(2e8), p(1e-5), load, p(4.0), p(1.5));
-        eq::<T>(
-            30,
-            &[&q[..], &[2e8, 1e-5, 2.0, 3.0, 1.0, 3.0, 4.0, 1.5]].concat(),
-            want,
-        );
+        let load = LinearLoad { w1: p::<T>(2.0), w2: p(3.0), a: p(1.0), b: p(3.0) };
+        let want = diagram::section_deflection_linear(q.map(p), p(2e8), p(1e-5), load, p(4.0), p(1.5));
+        eq::<T>(30, &[&q[..], &[2e8, 1e-5, 2.0, 3.0, 1.0, 3.0, 4.0, 1.5]].concat(), want);
     }
 
     fn f64s<T: Float>(list: &[T]) -> Vec<f64> {
@@ -1037,34 +993,20 @@ mod tests {
         d
     }
 
+    #[rustfmt::skip]
     fn sup<T: Float>(node: usize, fix: [bool; 3]) -> Support<T> {
-        let spring = [p::<T>(0.0); 3];
-        Support { node, fix, spring }
+        Support { node, fix, spring: [p::<T>(0.0); 3] }
     }
 
+    #[rustfmt::skip]
     fn truss_cases<T: Float>() {
         let nodes = [[0.0, 0.0], [4.0, 0.0]].map(|n| n.map(p::<T>));
-        let bars = [Bar {
-            start: 0,
-            end: 1,
-            e: p::<T>(2e8),
-            area: p(0.004),
-        }];
+        let bars = [Bar { start: 0, end: 1, e: p::<T>(2e8), area: p(0.004) }];
         let supports = [sup(0, [true, true, false]), sup(1, [false, true, false])];
-        let loads = [NodalLoad {
-            node: 1,
-            force: [5.0, 0.0, 0.0].map(p::<T>),
-        }];
-        let t = Truss {
-            nodes: &nodes,
-            bars: &bars,
-            supports: &supports,
-            loads: &loads,
-        };
-        let head = [
-            2.0, 1.0, 2.0, 1.0, 0.0, 0.0, 4.0, 0.0, 0.0, 1.0, 2e8, 0.004, 0.0, 1.0, 1.0, 0.0, 0.0,
-            0.0, 0.0, 1.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 5.0, 0.0, 0.0,
-        ];
+        let loads = [NodalLoad { node: 1, force: [5.0, 0.0, 0.0].map(p::<T>) }];
+        let t = Truss { nodes: &nodes, bars: &bars, supports: &supports, loads: &loads };
+        let head = [2.0, 1.0, 2.0, 1.0, 0.0, 0.0, 4.0, 0.0, 0.0, 1.0, 2e8, 0.004, 0.0, 1.0, 1.0, 0.0, 0.0,
+            0.0, 0.0, 1.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 5.0, 0.0, 0.0];
         let ds = solve::<T>(4, |w, d, r| truss::truss_solve(&t, w, d, r).unwrap());
         eq::<T>(21, &head, Ok(ds.clone()));
         let mut f = zeros::<T>(1);
@@ -1074,62 +1016,27 @@ mod tests {
         let ds = solve::<T>(4, |w, d, r| {
             truss::truss_solve_imposed(&t, &strain.map(p), &presc.map(p), w, d, r).unwrap();
         });
-        eq::<T>(
-            41,
-            &[&head[..], &[1.0], &strain, &presc].concat(),
-            Ok(ds.clone()),
-        );
+        eq::<T>(41, &[&head[..], &[1.0], &strain, &presc].concat(), Ok(ds.clone()));
         truss::bar_forces_imposed(&t, &strain.map(p), &ds[..4], &mut f).unwrap();
-        eq::<T>(
-            42,
-            &[&head[..], &[1.0], &strain, &f64s(&ds[..4])].concat(),
-            Ok(f),
-        );
+        eq::<T>(42, &[&head[..], &[1.0], &strain, &f64s(&ds[..4])].concat(), Ok(f));
     }
 
+    #[rustfmt::skip]
     fn frame_cases<T: Float>() {
         let nodes = [[0.0, 0.0], [4.0, 0.0]].map(|n| n.map(p::<T>));
-        let (e, area, inertia) = (p::<T>(2e8), p(0.004), p(1e-5));
-        let members = [Member {
-            start: 0,
-            end: 1,
-            e,
-            area,
-            inertia,
-            release: Release::Neither,
-        }];
+        let members = [Member { start: 0, end: 1, e: p::<T>(2e8), area: p(0.004), inertia: p(1e-5), release: Release::Neither }];
         let supports = [sup(0, [true; 3])];
-        let loads = [NodalLoad {
-            node: 1,
-            force: [-5.0, -10.0, 0.0].map(p::<T>),
-        }];
-        let member_loads = [MemberLoad {
-            member: 0,
-            fef: [0.0, 5.0, 3.0, 0.0, 5.0, -3.0].map(p::<T>),
-        }];
-        let f = Frame {
-            nodes: &nodes,
-            members: &members,
-            supports: &supports,
-            loads: &loads,
-            member_loads: &member_loads,
-        };
-        let head = [
-            2.0, 1.0, 1.0, 1.0, 1.0, 0.0, 0.0, 4.0, 0.0, 0.0, 1.0, 2e8, 0.004, 1e-5, 0.0, 0.0, 1.0,
-            1.0, 1.0, 0.0, 0.0, 0.0, 1.0, -5.0, -10.0, 0.0, 0.0, 0.0, 5.0, 3.0, 0.0, 5.0, -3.0,
-        ];
+        let loads = [NodalLoad { node: 1, force: [-5.0, -10.0, 0.0].map(p::<T>) }];
+        let member_loads = [MemberLoad { member: 0, fef: [0.0, 5.0, 3.0, 0.0, 5.0, -3.0].map(p::<T>) }];
+        let f = Frame { nodes: &nodes, members: &members, supports: &supports, loads: &loads, member_loads: &member_loads };
+        let head = [2.0, 1.0, 1.0, 1.0, 1.0, 0.0, 0.0, 4.0, 0.0, 0.0, 1.0, 2e8, 0.004, 1e-5, 0.0, 0.0, 1.0,
+            1.0, 1.0, 0.0, 0.0, 0.0, 1.0, -5.0, -10.0, 0.0, 0.0, 0.0, 5.0, 3.0, 0.0, 5.0, -3.0];
         let ds = solve::<T>(6, |w, d, r| frame::frame_solve(&f, w, d, r).unwrap());
         eq::<T>(23, &head, Ok(ds.clone()));
         let mut forces = [[p::<T>(0.0); 6]];
         frame::member_end_forces(&f, &ds[..6], &mut forces).unwrap();
-        eq::<T>(
-            24,
-            &[&head[..], &f64s(&ds[..6])].concat(),
-            Ok(forces.into_iter().flatten()),
-        );
-        let ds = solve::<T>(6, |w, d, r| {
-            frame::frame_solve_with_axial(&f, &[p(-5.0)], w, d, r).unwrap();
-        });
+        eq::<T>(24, &[&head[..], &f64s(&ds[..6])].concat(), Ok(forces.into_iter().flatten()));
+        let ds = solve::<T>(6, |w, d, r| { frame::frame_solve_with_axial(&f, &[p(-5.0)], w, d, r).unwrap(); });
         eq::<T>(33, &[&head[..], &[-5.0]].concat(), Ok(ds));
         let (mut ax, mut steps) = (zeros::<T>(1), 0);
         let mut ds = solve::<T>(6, |w, d, r| {
@@ -1140,9 +1047,7 @@ mod tests {
         let want: Vec<u64> = want.iter().map(|v| v.to_bits()).collect();
         assert_eq!(got::<T>(34, &[&head[..], &[50.0, 1e-3]].concat()), want);
         let presc = [0.0, 0.002, 0.0, 0.0, 0.0, 0.0];
-        let ds = solve::<T>(6, |w, d, r| {
-            frame::frame_solve_prescribed(&f, &presc.map(p), w, d, r).unwrap();
-        });
+        let ds = solve::<T>(6, |w, d, r| { frame::frame_solve_prescribed(&f, &presc.map(p), w, d, r).unwrap(); });
         eq::<T>(35, &[&head[..], &presc].concat(), Ok(ds));
     }
 
