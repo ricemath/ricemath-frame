@@ -7,7 +7,6 @@ Matrix: TypeAlias = tuple[tuple[float, ...], ...]
 Vector: TypeAlias = tuple[float, ...]
 
 __version__: str
-__all__: list[str]
 
 class Release(enum.IntEnum):
     NEITHER = 0
