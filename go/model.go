@@ -10,7 +10,7 @@ type Bar[T Float] struct {
 }
 
 // Release identifies zero end moments of a frame member; it is dimensionless.
-// Its zero value retains both moments. Frame.Check does not validate enum values.
+// Zero retains both moments; Check does not validate enum values.
 type Release int
 
 const (
@@ -20,8 +20,7 @@ const (
 	ReleaseBoth
 )
 
-// String returns the dimensionless release name, or Release(n) for unknown n.
-// It returns no error.
+// String returns the dimensionless release name or Release(n); no errors.
 func (r Release) String() string {
 	if r >= ReleaseNeither && r <= ReleaseBoth {
 		return [...]string{"Neither", "Start", "End", "Both"}[r]
@@ -46,7 +45,7 @@ type Support[T Float] struct {
 	Spring [3]T
 }
 
-// NodalLoad holds global [Fx,Fy,Mz] at Node, with force and force*length units.
+// NodalLoad holds global [Fx,Fy,Mz] (force, force, force*length) at Node.
 // Check rejects invalid indices, nonfinite values, and truss moments.
 type NodalLoad[T Float] struct {
 	Node  int
@@ -61,8 +60,8 @@ type MemberLoad[T Float] struct {
 	Fef    [6]T
 }
 
-// Truss is a plane axial model. Nodes are [x,y] lengths; global dof=2*node+j.
-// Use one consistent unit set. Check reports InvalidInputError in field order.
+// Truss uses [x,y] lengths and global dof=2*node+j in consistent units.
+// Check returns InvalidInputError in field order.
 type Truss[T Float] struct {
 	Nodes    [][2]T
 	Bars     []Bar[T]
@@ -70,9 +69,8 @@ type Truss[T Float] struct {
 	Loads    []NodalLoad[T]
 }
 
-// Frame is a plane bending model. Nodes are [x,y] lengths; global dof=3*node+j,
-// with components [ux,uy,rz]. Use one consistent unit set.
-// Check reports InvalidInputError in field order.
+// Frame uses [x,y] lengths and global dof=3*node+j for [ux,uy,rz] in consistent units.
+// Check returns InvalidInputError in field order.
 type Frame[T Float] struct {
 	Nodes       [][2]T
 	Members     []Member[T]
@@ -91,9 +89,8 @@ func (f Truss[T]) Dofs() int { return 2 * len(f.Nodes) }
 // Dofs returns 3*len(Nodes), a dimensionless count; it returns no error.
 func (f Frame[T]) Dofs() int { return 3 * len(f.Nodes) }
 
-// Check validates nodes, bars, supports, then loads in consistent units.
-// It returns InvalidInputError at the first invalid field; E and Area must be
-// finite and positive. Mechanisms require solving the stiffness equations.
+// Check returns InvalidInputError in nodes, bars, supports, loads order.
+// E and Area must be finite and positive in consistent units; mechanisms need a solve.
 func (f Truss[T]) Check() error {
 	if err := checkNodes(f.Nodes); err != nil {
 		return err
@@ -109,9 +106,8 @@ func (f Truss[T]) Check() error {
 	return checkLoads(f.Loads, len(f.Nodes), 2)
 }
 
-// Check validates nodes, members, supports, loads, then member_loads in consistent units.
-// It returns InvalidInputError at the first invalid field; E, Area and Inertia
-// must be finite and positive. Mechanisms require solving the stiffness equations.
+// Check returns InvalidInputError in nodes, members, supports, loads, member_loads order.
+// E, Area, Inertia must be finite and positive in consistent units; mechanisms need a solve.
 func (f Frame[T]) Check() error {
 	if err := checkNodes(f.Nodes); err != nil {
 		return err
@@ -138,10 +134,9 @@ func (f Frame[T]) Check() error {
 	return nil
 }
 
-// CheckSlices checks len(work)>=n*(n+1), len(disp)==n and len(react)==n in that
-// order. Counts are dimensionless; values are not inspected. It returns
-// InvalidInputError named work, disp, or react at the first invalid length.
-// n has the same nonnegative, representable-product preconditions as WorkLen.
+// CheckSlices checks len(work)>=n*(n+1), len(disp)==n, len(react)==n in order.
+// Counts are dimensionless; n has WorkLen preconditions. InvalidInputError names
+// the first short work or mismatched disp/react; values are not inspected.
 func CheckSlices[T any](n int, work, disp, react []T) error {
 	if len(work) < WorkLen(n) {
 		return invalid("work", "must hold at least n * (n + 1) values")
