@@ -132,6 +132,7 @@ for my $case (
 open my $pod, '<', 'perl/lib/Math/RiceMath/Frame.pm';
 my $text = do { local $/ = undef; <$pod> };
 close $pod;
+$text =~ s/\A.*?__END__//msx;
 for my $name (@Math::RiceMath::Frame::EXPORT_OK) {
     like( $text, qr/\b\Q$name\E\b/msx, "$name documented" );
 }
