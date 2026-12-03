@@ -46,8 +46,8 @@ open my $cargo, '<', File::Spec->catfile( $dist, '..', 'Cargo.toml' );
 my ($version) = map { /^version\s*=\s*"([^"]+)"/msx ? $1 : () } <$cargo>;
 close $cargo;
 ok( defined $version, 'Cargo.toml declares a version' );
-is( $Math::RiceMath::Frame::VERSION,    $version, 'Perl and Cargo versions match' );
-is( \@Math::RiceMath::Frame::EXPORT_OK, [],       'the skeleton exports no functions' );
+is( $Math::RiceMath::Frame::VERSION,          $version, 'Perl and Cargo versions match' );
+is( scalar @Math::RiceMath::Frame::EXPORT_OK, 40,       'part two exports both precisions' );
 done_testing;
 
 1;
