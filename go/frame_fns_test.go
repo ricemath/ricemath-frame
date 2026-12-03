@@ -104,7 +104,7 @@ func pDeltaReplay[T Float](t *testing.T) {
 	t.Logf("%s: %v", name, counts)
 }
 
-func TestSolvePDelta(t *testing.T) { pDeltaReplay[float64](t); pDeltaReplay[float32](t) }
+func TestFrameSolvePDelta(t *testing.T) { pDeltaReplay[float64](t); pDeltaReplay[float32](t) }
 
 func frameTestModel() Frame[float64] {
 	return Frame[float64]{
@@ -261,4 +261,79 @@ func pDeltaProperties[T Float](t *testing.T, f *Frame[T], axial, w, u, r []T) {
 			t.Fatal("continuum limit", solved[24], exact)
 		}
 	}
+}
+
+// Given prescribed support motion, when solved, then rigid translation is force-free and zero motion preserves bits.
+func TestFrameSolvePrescribed(t *testing.T) {
+	f := frameTestModel()
+	f.Loads = nil
+	w, u, r := frameBuffers(&f)
+	q := make([][6]float64, 1)
+	if err := SolvePrescribed(&f, []float64{0.125, 0.125, 0, 0, 0, 0}, w, u, r); err != nil {
+		t.Fatal(err)
+	}
+	if err := MemberEndForces(&f, u, q); err != nil {
+		t.Fatal(err)
+	}
+	for _, v := range q[0] {
+		frameClose(t, v, 0, 128*epsilon[float64]())
+	}
+	frameClose(t, u[3], 0.125, 8*epsilon[float64]())
+	frameClose(t, u[4], 0.125, 8*epsilon[float64]())
+	if err := Solve(&f, w, u, r); err != nil {
+		t.Fatal(err)
+	}
+	linear := append(append([]float64(nil), u...), r...)
+	p := make([]float64, f.Dofs())
+	for i := range p {
+		p[i] = math.Copysign(0, -1)
+	}
+	if err := SolvePrescribed(&f, p, w, u, r); err != nil {
+		t.Fatal(err)
+	}
+	for i, v := range append(append([]float64(nil), u...), r...) {
+		if math.Float64bits(v) != math.Float64bits(linear[i]) {
+			t.Fatalf("zero prescription changed bits at %d", i)
+		}
+	}
+}
+
+// Given multiple invalid inputs, when called, then validation reports the first argument in Rust order.
+func TestFrameSolveValidationOrder(t *testing.T) {
+	f := frameTestModel()
+	w, u, r := frameBuffers(&f)
+	p := make([]float64, f.Dofs())
+	for _, tc := range []struct {
+		name string
+		err  error
+	}{
+		{"prescribed", SolvePrescribed(&f, nil, nil, nil, nil)},
+		{"prescribed", SolvePrescribed(&f, []float64{0, 0, 0, 1, 0, 0}, nil, nil, nil)},
+		{"prescribed", SolvePrescribed(&f, []float64{math.NaN(), 0, 0, 0, 0, 0}, nil, nil, nil)},
+		{"work", SolvePrescribed(&f, p, nil, nil, nil)},
+		{"axial", SolveWithAxial(&f, nil, nil, nil, nil)},
+		{"axial", SolveWithAxial(&f, []float64{math.Inf(1)}, nil, nil, nil)},
+		{"work", SolveWithAxial(&f, []float64{0}, nil, nil, nil)},
+	} {
+		frameInputError(t, tc.err, tc.name)
+	}
+	for _, tc := range []struct {
+		count int
+		tol   float64
+		axial []float64
+		name  string
+	}{
+		{-1, math.NaN(), nil, "max_iter"}, {0, 0, nil, "max_iter"}, {1, 0, nil, "tol"},
+		{1, math.NaN(), nil, "tol"}, {1, math.Inf(1), nil, "tol"}, {1, 1, nil, "axial"},
+		{1, 1, []float64{math.NaN()}, "axial"},
+	} {
+		_, err := SolvePDelta(&f, tc.count, tc.tol, tc.axial, w, u, r)
+		frameInputError(t, err, tc.name)
+	}
+	f.Nodes[0][0] = math.NaN()
+	for _, err := range []error{Solve(&f, nil, nil, nil), SolvePrescribed(&f, nil, nil, nil, nil), SolveWithAxial(&f, nil, nil, nil, nil), MemberEndForces(&f, nil, nil)} {
+		frameInputError(t, err, "nodes")
+	}
+	_, err := SolvePDelta(&f, 0, 0, nil, nil, nil, nil)
+	frameInputError(t, err, "nodes")
 }
