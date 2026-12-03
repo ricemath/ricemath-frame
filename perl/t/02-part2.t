@@ -6,6 +6,19 @@ use autodie qw(open close);
 use Test2::V0;
 use Math::RiceMath::Frame qw(fef_uniform);
 
+# Given no optional FFI dependency, module loading still permits syntax and POD checks.
+{
+    open my $child, '-|', $^X, '-Iperl/lib', '-e',
+        'BEGIN { unshift @INC, sub { die qq{native dependency requested\n} if $_[1] eq q{FFI/Platypus.pm}; return; } } use Math::RiceMath::Frame; print Math::RiceMath::Frame->can(q{fef_uniform}) ? q{loaded} : q{missing}; eval { Math::RiceMath::Frame::fef_uniform(1,1) }; print qq{\n}, $@;';
+    my $message = do { local $/ = undef; <$child> };
+    close $child;
+    like(
+        $message,
+        qr/\Aloaded\nnative dependency requested/msx,
+        'native dependency is loaded only on invocation'
+    );
+}
+
 # Given native Rust bit records, when both precisions run, then results retain every bit.
 # The gate produces these records in one run of the Rust functions, not the C wrapper.
 my @names = qw(frame_local_stiffness frame_global_stiffness truss_global_stiffness
