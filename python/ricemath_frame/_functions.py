@@ -12,6 +12,9 @@ from ._native import LIB, PROTOTYPES, ErrorDetail, _argtypes
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable, Sequence
+    from typing import SupportsFloat, SupportsInt
+
+    Scalar = ctypes.c_float | ctypes.c_double
 
 
 class Release(enum.IntEnum):
@@ -91,9 +94,7 @@ def _structure(label: str, fields: list) -> type[ctypes.Structure]:
     return type(label, (ctypes.Structure,), {"_fields_": fields})
 
 
-def _model(
-    value: dict, ctype: type[ctypes.c_float | ctypes.c_double], *, truss: bool
-) -> ctypes.Structure:
+def _model(value: dict, ctype: type[Scalar], *, truss: bool) -> ctypes.Structure:
     """Convert model rows in C field order; ctypes retains every backing array."""
     size = ctypes.c_size_t
     bar = _structure("Bar", [("start", size), ("end", size), ("e", ctype), ("area", ctype)])
@@ -125,11 +126,11 @@ def _model(
     return _structure("Model", fields)(*arrays)
 
 
-def _argument(kind: str, value: object, ctype: type[ctypes.c_float | ctypes.c_double]) -> object:
+def _argument(kind: str, value: object, ctype: type[Scalar]) -> object:
     if kind == "f":
-        return float(cast("float", value))
+        return float(cast("str | SupportsFloat", value))
     if kind == "i":
-        return int(cast("int", value))
+        return int(cast("str | SupportsInt", value))
     if kind in "pvh":
         length = {"p": 2, "v": 6, "h": 4}[kind]
         values = cast("Sequence[float]", value)
@@ -145,7 +146,7 @@ def _convert(
     kinds: str,
     names: tuple,
     values: Iterable,
-    ctype: type[ctypes.c_float | ctypes.c_double],
+    ctype: type[Scalar],
 ) -> tuple:
     converted, keep = [], []
     writes = []
