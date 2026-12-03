@@ -168,13 +168,13 @@ fn rows<T: Float>(w: &mut impl Write, text: &str, source: &str, total: &mut usiz
                 }
                 m.push(f64::from(u32::try_from(strain.len())?));
                 m.extend(strain);
-                // Error rows exercise the solve, as in the Rust fixture closure.
-                let u = emit::<T>(w, 41, &id, &[m.clone(), p].concat(), expected)?;
+                let solve_args = [m.clone(), p].concat();
                 if f == 42 && error == "-" {
+                    let mut u = Vec::new();
+                    call::<T>(41, &solve_args, &mut u).map_err(|e| format!("{id}: {e:?}"))?;
                     m.extend_from_slice(part(&u, 0, dofs)?);
-                    emit::<T>(w, 42, &format!("{id}:forces"), &m, "-")?;
-                    *total += 1;
-                }
+                    emit::<T>(w, 42, &id, &m, "-")?;
+                } else { emit::<T>(w, 41, &id, &solve_args, expected)?; }
                 *total += 1;
                 continue;
             }
@@ -198,7 +198,7 @@ fn rows<T: Float>(w: &mut impl Write, text: &str, source: &str, total: &mut usiz
                 match call::<T>(solve, &m, &mut u) {
                     Ok(()) => m.extend_from_slice(part(&u, 0, dofs)?),
                     Err(_) => {
-                        function = solve;
+                        function = usize::try_from(solve)?;
                     }
                 }
             }
