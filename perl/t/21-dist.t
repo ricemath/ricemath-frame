@@ -2,6 +2,7 @@ package main;
 use 5.020;
 use strict;
 use warnings;
+use Carp       qw(croak);
 use autodie    qw(open close);
 use File::Copy qw(copy);
 use File::Find qw(find);
@@ -12,8 +13,8 @@ use FindBin    qw($Bin);
 use Test2::V0;
 
 # Given a copy of the distribution outside the tree, when it is built, then distcheck and dist work.
-my $make = `make --version 2>&1`;
-skip_all('make is not installed') if $? != 0;
+my @found = grep { -x File::Spec->catfile( $_, q{make} ) } File::Spec->path;
+skip_all(q{make is not installed}) if !@found;
 my $src = File::Spec->catdir( $Bin, '..' );
 my $tmp = tempdir( CLEANUP => 1 );
 my $dir = File::Spec->catdir( $tmp, 'perl' );
@@ -23,7 +24,7 @@ find(
             my $rel = File::Spec->abs2rel( $File::Find::name, $src );
             my $to  = File::Spec->catfile( $dir, $rel );
             if ( -d $File::Find::name ) { make_path($to) }
-            else                        { copy( $File::Find::name, $to ) or die "copy failed: $!" }
+            else { copy( $File::Find::name, $to ) or croak "copy failed: $!" }
             return;
         },
     },
@@ -33,7 +34,7 @@ find(
 sub run_in {
     my (@command) = @_;
     my $pid = fork;
-    die 'fork failed' if !defined $pid;
+    croak 'fork failed' if !defined $pid;
     if ( !$pid ) {
         chdir $dir or exit 126;
         open STDOUT, '>', File::Spec->devnull;
