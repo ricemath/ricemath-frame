@@ -112,7 +112,12 @@ def _model(value: dict, ctype: type, *, truss: bool) -> ctypes.Structure:
     fields, arrays = [], []
     for key, row_type in types.items():
         rows = value.get(key, ())
-        array = (row_type * len(rows))(*(row_type(*row) for row in rows))
+        array = (row_type * len(rows))(
+            *(
+                row_type(*(tuple(v) if isinstance(v, (list, tuple)) else v for v in row))
+                for row in rows
+            )
+        )
         fields.extend([(key, ctypes.POINTER(row_type)), ("n_" + key, size)])
         arrays.extend([array, len(rows)])
     return _structure("Model", fields)(*arrays)
