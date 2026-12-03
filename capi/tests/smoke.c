@@ -92,8 +92,17 @@ static void error_details(void) {
 }
 /* Given valid inputs, the added exports return status 0 and a finite or exact result. */
 static void added_exports(void) {
-    double m[36], v[6], s[2] = {0, 0}, e[2] = {3, 4}, f[6] = {0}; size_t n = 0;
-    float mf[36], vf[6], sf[2] = {0, 0}, ef[2] = {3, 4}, ff[6] = {0};
+    double m[36];
+    double v[6];
+    double s[2] = {0, 0};
+    double e[2] = {3, 4};
+    double f[6] = {0};
+    size_t n = 0;
+    float mf[36];
+    float vf[6];
+    float sf[2] = {0, 0};
+    float ef[2] = {3, 4};
+    float ff[6] = {0};
     check("geometric local", rm_frame_frame_local_geometric_stiffness(1, 2, m, NULL) == 0);
     check("geometric local f32", rm_frame_frame_local_geometric_stiffness_f32(1, 2, mf, NULL) == 0);
     check("geometric global", rm_frame_frame_global_geometric_stiffness(1, s, e, m, NULL) == 0);
