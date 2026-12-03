@@ -121,8 +121,7 @@ func ReleasedFixedEnd[T Float](l T, fef [6]T, release Release) ([6]T, error) {
 	if err := checkFinite("fef", fef[:]...); err != nil {
 		return [6]T{}, err
 	}
-	f := fef
-	threeHalf := fromF64[T](3) / (2 * l)
+	f, threeHalf := fef, fromF64[T](3)/(2*l)
 	if release == ReleaseStart || release == ReleaseBoth {
 		f = subtractRatio(f, [6]T{0, threeHalf, 1, 0, -threeHalf, 0.5}, f[2])
 		f[2] = 0
