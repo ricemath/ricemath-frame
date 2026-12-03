@@ -113,53 +113,42 @@ func frameAssert(ok bool, name, reason string) {
 	}
 }
 
-func frameInputs[T Float](f *Frame[T], name string, input, work, disp, react []T) {
-	frameRequire(f.Check())
-	if name != "" {
-		n := len(f.Members)
-		if name == "prescribed" {
-			n = f.Dofs()
-		}
-		frameAssert(len(input) == n, name, "must hold one finite value per component")
-		frameRequire(checkFinite(name, input...))
-		if name == "prescribed" {
-			for d, v := range input {
-				fixed, _ := frameRestraint(f, d)
-				frameAssert(v == 0 || fixed, name, "requires fixed components")
-			}
-		}
-	}
+// FrameSolve solves K*u=P-T^T*fef in length/radians and force/moment units; errors: InvalidInputError (model, buffers), UnstableError (global pivot), NoValueError (overflow).
+func FrameSolve[T Float](frame *Frame[T], work, disp, react []T) (err error) {
+	defer frameRecover(&err)
+	frameRequire(frame.Check())
+	frameRequire(CheckSlices(frame.Dofs(), work, disp, react))
+	frameSolve(frame, nil, nil, work, disp, react)
+	return nil
+}
+
+// FrameSolveWithAxial solves (K+Kg)*u=P-T^T*fef with tension-positive forces; units: force, length/radians, force/moment. Errors: InvalidInputError (model, axial, buffers), UnstableError, NoValueError.
+func FrameSolveWithAxial[T Float](frame *Frame[T], axial, work, disp, react []T) (err error) {
+	defer frameRecover(&err)
+	frameRequire(frame.Check())
+	frameAxialInputs(frame, axial, work, disp, react)
+	frameSolve(frame, axial, nil, work, disp, react)
+	return nil
+}
+
+func frameAxialInputs[T Float](f *Frame[T], axial, work, disp, react []T) {
+	frameAssert(len(axial) == len(f.Members), "axial", "must hold one finite value per member")
+	frameRequire(checkFinite("axial", axial...))
 	frameRequire(CheckSlices(f.Dofs(), work, disp, react))
 }
 
-// FrameSolve solves K*u=P-T^T*fef; units are length/radians and force/moment.
-// Errors: InvalidInputError (model, buffers), UnstableError (global pivot), NoValueError (overflow).
-func FrameSolve[T Float](frame *Frame[T], work, disp, react []T) error {
-	return frameCheckedSolve(frame, "", nil, work, disp, react)
-}
-
-// FrameSolveWithAxial solves (K+Kg)*u=P-T^T*fef, with tension-positive axial forces.
-// Units: force, length/radians, force/moment. Errors: InvalidInputError (model, axial, buffers), UnstableError, NoValueError.
-func FrameSolveWithAxial[T Float](frame *Frame[T], axial, work, disp, react []T) error {
-	return frameCheckedSolve(frame, "axial", axial, work, disp, react)
-}
-
-// FrameSolvePrescribed solves Kff*uf=Pf-T^T*fef-Kfc*uc for fixed prescriptions.
-// Units: length/radians, force/moment. Errors: InvalidInputError (model, prescribed length/finite/fixed, buffers), UnstableError, NoValueError.
-func FrameSolvePrescribed[T Float](frame *Frame[T], prescribed, work, disp, react []T) error {
-	return frameCheckedSolve(frame, "prescribed", prescribed, work, disp, react)
-}
-
-func frameCheckedSolve[T Float](f *Frame[T], name string, input, work, disp, react []T) (err error) {
+// FrameSolvePrescribed solves Kff*uf=Pf-T^T*fef-Kfc*uc in length/radians and force/moment units. Errors: InvalidInputError (model, prescribed length/finite/fixed, buffers), UnstableError, NoValueError.
+func FrameSolvePrescribed[T Float](frame *Frame[T], prescribed, work, disp, react []T) (err error) {
 	defer frameRecover(&err)
-	frameInputs(f, name, input, work, disp, react)
-	var axial, prescribed []T
-	if name == "axial" {
-		axial = input
-	} else {
-		prescribed = input
+	frameRequire(frame.Check())
+	frameAssert(len(prescribed) == frame.Dofs(), "prescribed", "must hold one value per dof")
+	frameRequire(checkFinite("prescribed", prescribed...))
+	for d, v := range prescribed {
+		fixed, _ := frameRestraint(frame, d)
+		frameAssert(v == 0 || fixed, "prescribed", "requires fixed components")
 	}
-	frameSolve(f, axial, prescribed, work, disp, react)
+	frameRequire(CheckSlices(frame.Dofs(), work, disp, react))
+	frameSolve(frame, nil, prescribed, work, disp, react)
 	return nil
 }
 
@@ -214,7 +203,6 @@ func frameContribute[T Float](f *Frame[T], axial, prescribed, matrix, rhs, u []T
 			}
 		}
 	}
-	frameRequire(values(rhs))
 }
 
 func frameScatter[T Float](ds [6]int, kg [6][6]T, q [6]T, prescribed, matrix, rhs []T, index []int, recoverForces bool) {
@@ -267,6 +255,7 @@ func frameSolve[T Float](f *Frame[T], axial, prescribed, work, disp, react []T) 
 	}
 	clear(react)
 	frameContribute(f, axial, nil, nil, react, disp, index)
+	frameRequire(values(react))
 	return change, norm
 }
 
@@ -294,7 +283,7 @@ func FrameSolvePDelta[T Float](frame *Frame[T], maxIter int, tol T, axial, work,
 	frameRequire(frame.Check())
 	frameAssert(maxIter >= 1, "max_iter", "must be at least one")
 	frameRequire(checkPositive("tol", tol))
-	frameInputs(frame, "axial", axial, work, disp, react)
+	frameAxialInputs(frame, axial, work, disp, react)
 	clear(axial)
 	clear(disp)
 	for iteration := 1; iteration <= maxIter; iteration++ {
