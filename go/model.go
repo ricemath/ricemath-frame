@@ -6,7 +6,7 @@ import "strconv"
 // Units: E force/length^2, Area length^2. Truss.Check rejects invalid bars.
 type Bar[T Float] struct {
 	Start, End int
-	E, Area T
+	E, Area    T
 }
 
 // Release identifies zero end moments of a frame member; it is dimensionless.
@@ -32,24 +32,24 @@ func (r Release) String() string {
 // Member joins Start and End with axial rigidity E*Area and bending rigidity E*Inertia.
 // Units: E force/length^2, Area length^2, Inertia length^4. Frame.Check rejects invalid members.
 type Member[T Float] struct {
-	Start, End int
+	Start, End       int
 	E, Area, Inertia T
-	Release Release
+	Release          Release
 }
 
 // Support restrains Node in [x,y,rotation] order: Fix imposes zero displacement;
 // Spring multiplies displacement (force/length) or rotation (force*length).
 // Check rejects invalid indices or springs, fixed springs, and truss rotation.
 type Support[T Float] struct {
-	Node int
-	Fix [3]bool
+	Node   int
+	Fix    [3]bool
 	Spring [3]T
 }
 
 // NodalLoad holds global [Fx,Fy,Mz] at Node, with force and force*length units.
 // Check rejects invalid indices, nonfinite values, and truss moments.
 type NodalLoad[T Float] struct {
-	Node int
+	Node  int
 	Force [3]T
 }
 
@@ -58,26 +58,26 @@ type NodalLoad[T Float] struct {
 // Frame.Check rejects invalid member indices and nonfinite Fef values.
 type MemberLoad[T Float] struct {
 	Member int
-	Fef [6]T
+	Fef    [6]T
 }
 
 // Truss is a plane axial model. Nodes are [x,y] lengths; global dof=2*node+j.
 // Use one consistent unit set. Check reports InvalidInputError in field order.
 type Truss[T Float] struct {
-	Nodes [][2]T
-	Bars []Bar[T]
+	Nodes    [][2]T
+	Bars     []Bar[T]
 	Supports []Support[T]
-	Loads []NodalLoad[T]
+	Loads    []NodalLoad[T]
 }
 
 // Frame is a plane bending model. Nodes are [x,y] lengths; global dof=3*node+j,
 // with components [ux,uy,rz]. Use one consistent unit set.
 // Check reports InvalidInputError in field order.
 type Frame[T Float] struct {
-	Nodes [][2]T
-	Members []Member[T]
-	Supports []Support[T]
-	Loads []NodalLoad[T]
+	Nodes       [][2]T
+	Members     []Member[T]
+	Supports    []Support[T]
+	Loads       []NodalLoad[T]
 	MemberLoads []MemberLoad[T]
 }
 
