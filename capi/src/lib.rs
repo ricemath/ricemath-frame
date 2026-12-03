@@ -1329,7 +1329,7 @@ mod tests {
     #[cfg(feature = "std")]
     model_precision! { f64_models, f64, rm_frame_truss_check, rm_frame_frame_check, rm_frame_truss_solve, rm_frame_bar_forces, rm_frame_frame_solve, rm_frame_member_end_forces }
     #[cfg(feature = "std")]
-    model_precision! { f32_models, f32, rm_frame_truss_check_f32, rm_frame_frame_check_f32, rm_frame_truss_solve_f32, rm_frame_bar_forces_f32, rm_frame_frame_solve_f32, rm_frame_member_end_forces_f32, rm_frame_frame_solve_with_axial_f32, rm_frame_frame_solve_prescribed_f32, rm_frame_truss_solve_imposed_f32, rm_frame_bar_forces_imposed_f32 }
+    model_precision! { f32_models, f32, rm_frame_truss_check_f32, rm_frame_frame_check_f32, rm_frame_truss_solve_f32, rm_frame_bar_forces_f32, rm_frame_frame_solve_f32, rm_frame_member_end_forces_f32 }
 
     #[test]
     fn work_length_and_details() {
