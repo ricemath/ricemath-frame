@@ -17,7 +17,8 @@ use warnings;
         return bless \%self, $class;
     }
     for my $name (@fields) {
-        no strict 'refs';   ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Table accessors.
+        ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Table accessors.
+        no strict 'refs';
         *{$name} = sub { return $_[0]{$name} };
     }
 
