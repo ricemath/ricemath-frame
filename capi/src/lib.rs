@@ -727,8 +727,7 @@ mod models {
     /// As for the other model solves; `iterations` must be non-null, aligned and writable.
     pub unsafe fn p_delta<T: Float>(
         model: *const RmFrameFrame<T>,
-        max_iter: usize,
-        tol: T,
+        iteration: (usize, T),
         axial: (*mut T, usize),
         work: (*mut T, usize),
         disp: (*mut T, usize),
@@ -775,8 +774,8 @@ mod models {
             let (a, w, d, r) = (axial, work, disp, react);
             let count = ricemath_frame::frame::frame_solve_p_delta(
                 &frame,
-                max_iter,
-                tol,
+                iteration.0,
+                iteration.1,
                 span(a),
                 span(w),
                 span(d),
@@ -787,7 +786,7 @@ mod models {
             unsafe { iterations.write(count) };
             Ok(())
         }))
-        .unwrap_or_else(|_| {
+        .unwrap_or({
             Err(Fault {
                 code: RM_FRAME_PANIC,
                 field: "",
