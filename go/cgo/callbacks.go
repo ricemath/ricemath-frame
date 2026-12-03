@@ -5,6 +5,36 @@ package framecgo
 /*
 #include <stdlib.h>
 #include "ricemath_frame.h"
+// Primitive input arrays contain no Go pointers. All model records live in C.
+#define MODEL(T,S) \
+static int32_t model##S(int op, const size_t *ids, const T *v, const int32_t *flags, size_t nn, size_t ne, size_t ns, size_t nl, size_t nm, T *work, size_t nw, T *disp, size_t nd, T *react, size_t nr, T *out, size_t no, rm_frame_error_detail *detail) { \
+ T (*nodes)[2] = calloc(nn+1, sizeof(*nodes)); \
+ rm_frame_bar##S *bars = calloc(ne+1, sizeof(*bars)); \
+ rm_frame_member##S *members = calloc(ne+1, sizeof(*members)); \
+ rm_frame_support##S *supports = calloc(ns+1, sizeof(*supports)); \
+ rm_frame_nodal_load##S *loads = calloc(nl+1, sizeof(*loads)); \
+ rm_frame_member_load##S *ml = calloc(nm+1, sizeof(*ml)); \
+ int32_t code = RM_FRAME_UNKNOWN_ERROR; \
+ if (!nodes || !bars || !members || !supports || !loads || !ml) goto cleanup; \
+ for (size_t i=0;i<nn;i++) for(size_t j=0;j<2;j++) nodes[i][j]=*v++; \
+ for (size_t i=0;i<ne;i++) { if(op<3) { bars[i].start=*ids++; bars[i].end=*ids++; bars[i].e=*v++; bars[i].area=*v++; } else { members[i].start=*ids++; members[i].end=*ids++; members[i].e=*v++; members[i].area=*v++; members[i].inertia=*v++; members[i].release=*flags++; } } \
+ for (size_t i=0;i<ns;i++) { supports[i].node=*ids++; for(size_t j=0;j<3;j++) { supports[i].fix[j]=*flags++; supports[i].spring[j]=*v++; } } \
+ for (size_t i=0;i<nl;i++) { loads[i].node=*ids++; for(size_t j=0;j<3;j++) loads[i].force[j]=*v++; } \
+ for (size_t i=0;i<nm;i++) { ml[i].member=*ids++; for(size_t j=0;j<6;j++) ml[i].fef[j]=*v++; } \
+ rm_frame_truss##S tr={nodes,nn,bars,ne,supports,ns,loads,nl}; \
+ rm_frame_frame##S fr={nodes,nn,members,ne,supports,ns,loads,nl,ml,nm}; \
+ switch(op) { \
+ case 0: code=rm_frame_truss_check##S(&tr,detail); break; \
+ case 1: code=rm_frame_truss_solve##S(&tr,work,nw,disp,nd,react,nr,detail); break; \
+ case 2: code=rm_frame_bar_forces##S(&tr,disp,nd,out,no,detail); break; \
+ case 3: code=rm_frame_frame_check##S(&fr,detail); break; \
+ case 4: code=rm_frame_frame_solve##S(&fr,work,nw,disp,nd,react,nr,detail); break; \
+ case 5: code=rm_frame_member_end_forces##S(&fr,disp,nd,(T (*)[6])out,no,detail); break; \
+ } \
+ cleanup: free(nodes); free(bars); free(members); free(supports); free(loads); free(ml); return code; \
+}
+MODEL(double,)
+MODEL(float,_f32)
 */
 import "C"
 
@@ -14,219 +44,122 @@ import (
 	frame "github.com/ricemath/ricemath-frame-rust/go"
 )
 
-// arena owns the C arrays referenced by a model for one synchronous call.
-type arena []unsafe.Pointer
-
-func allocate[T any](a *arena, n int) []T {
-	p := C.calloc(C.size_t(max(n, 1)), C.size_t(unsafe.Sizeof(*new(T))))
-	if p == nil {
-		panic("C model allocation failed")
+// modelCall packs scalar arrays, then C creates and frees the model in one call.
+func modelCall[T frame.Float](tr *frame.Truss[T], fr *frame.Frame[T], op int, work, disp, react []T, out unsafe.Pointer, count int) error {
+	var nodes [][2]T
+	var supports []frame.Support[T]
+	var loads []frame.NodalLoad[T]
+	var ne, nm int
+	if tr != nil {
+		nodes, supports, loads, ne = tr.Nodes, tr.Supports, tr.Loads, len(tr.Bars)
+	} else {
+		nodes, supports, loads, ne, nm = fr.Nodes, fr.Supports, fr.Loads, len(fr.Members), len(fr.MemberLoads)
 	}
-	*a = append(*a, p)
-	return unsafe.Slice((*T)(p), max(n, 1))
-}
-
-func (a arena) free() {
-	for _, p := range a {
-		C.free(p)
+	values := make([]T, 0, 2*len(nodes)+3*ne+3*len(supports)+3*len(loads)+6*nm)
+	ids := make([]C.size_t, 0, 2*ne+len(supports)+len(loads)+nm)
+	flags := make([]C.int32_t, 0, ne+3*len(supports))
+	for _, v := range nodes {
+		values = append(values, v[:]...)
 	}
-}
-
-func withModel[F, M any](f F, build func(*arena, F) M, call func(M, *C.rm_frame_error_detail) C.int32_t) error {
-	var a arena
-	defer func() { a.free() }()
+	if tr != nil {
+		for _, v := range tr.Bars {
+			ids = append(ids, C.size_t(v.Start), C.size_t(v.End))
+			values = append(values, v.E, v.Area)
+		}
+	} else {
+		for _, v := range fr.Members {
+			ids = append(ids, C.size_t(v.Start), C.size_t(v.End))
+			values = append(values, v.E, v.Area, v.Inertia)
+			flags = append(flags, releaseCode(v.Release))
+		}
+	}
+	for _, v := range supports {
+		ids = append(ids, C.size_t(v.Node))
+		values = append(values, v.Spring[:]...)
+		for _, b := range v.Fix {
+			flag := C.int32_t(0)
+			if b {
+				flag = 1
+			}
+			flags = append(flags, flag)
+		}
+	}
+	for _, v := range loads {
+		ids = append(ids, C.size_t(v.Node))
+		values = append(values, v.Force[:]...)
+	}
+	if fr != nil {
+		for _, v := range fr.MemberLoads {
+			ids = append(ids, C.size_t(v.Member))
+			values = append(values, v.Fef[:]...)
+		}
+	}
 	var detail C.rm_frame_error_detail
-	code := call(build(&a, f), &detail)
+	var code C.int32_t
+	if unsafe.Sizeof(*new(T)) == 4 {
+		code = C.model_f32(C.int(op), (*C.size_t)(pointer(ids)), (*C.float)(pointer(values)), (*C.int32_t)(pointer(flags)), C.size_t(len(nodes)), C.size_t(ne), C.size_t(len(supports)), C.size_t(len(loads)), C.size_t(nm), (*C.float)(pointer(work)), C.size_t(len(work)), (*C.float)(pointer(disp)), C.size_t(len(disp)), (*C.float)(pointer(react)), C.size_t(len(react)), (*C.float)(out), C.size_t(count), &detail)
+	} else {
+		code = C.model(C.int(op), (*C.size_t)(pointer(ids)), (*C.double)(pointer(values)), (*C.int32_t)(pointer(flags)), C.size_t(len(nodes)), C.size_t(ne), C.size_t(len(supports)), C.size_t(len(loads)), C.size_t(nm), (*C.double)(pointer(work)), C.size_t(len(work)), (*C.double)(pointer(disp)), C.size_t(len(disp)), (*C.double)(pointer(react)), C.size_t(len(react)), (*C.double)(out), C.size_t(count), &detail)
+	}
 	return finish(code, &detail)
-}
-
-func store[T any](a *arena, value T) *T {
-	p := &allocate[T](a, 1)[0]
-	*p = value
-	return p
-}
-
-func flag(b bool) C.int32_t {
-	if b {
-		return 1
-	}
-	return 0
-}
-
-func common(a *arena, nodes [][2]float64, supports []frame.Support[float64], loads []frame.NodalLoad[float64]) (*[2]C.double, *C.rm_frame_support, *C.rm_frame_nodal_load) {
-	ns := allocate[[2]C.double](a, len(nodes))
-	for i, n := range nodes {
-		ns[i] = [2]C.double{C.double(n[0]), C.double(n[1])}
-	}
-	ss := allocate[C.rm_frame_support](a, len(supports))
-	for i, v := range supports {
-		ss[i].node = C.size_t(v.Node)
-		for j := range v.Fix {
-			ss[i].fix[j], ss[i].spring[j] = flag(v.Fix[j]), C.double(v.Spring[j])
-		}
-	}
-	ls := allocate[C.rm_frame_nodal_load](a, len(loads))
-	for i, v := range loads {
-		ls[i].node = C.size_t(v.Node)
-		for j := range v.Force {
-			ls[i].force[j] = C.double(v.Force[j])
-		}
-	}
-	return &ns[0], &ss[0], &ls[0]
-}
-
-func trussModel(a *arena, f *frame.Truss[float64]) *C.rm_frame_truss {
-	ns, ss, ls := common(a, f.Nodes, f.Supports, f.Loads)
-	bs := allocate[C.rm_frame_bar](a, len(f.Bars))
-	for i, v := range f.Bars {
-		bs[i] = C.rm_frame_bar{start: C.size_t(v.Start), end: C.size_t(v.End), e: C.double(v.E), area: C.double(v.Area)}
-	}
-	return store(a, C.rm_frame_truss{nodes: ns, n_nodes: C.size_t(len(f.Nodes)), bars: &bs[0], n_bars: C.size_t(len(f.Bars)), supports: ss, n_supports: C.size_t(len(f.Supports)), loads: ls, n_loads: C.size_t(len(f.Loads))})
-}
-
-func frameModel(a *arena, f *frame.Frame[float64]) *C.rm_frame_frame {
-	ns, ss, ls := common(a, f.Nodes, f.Supports, f.Loads)
-	ms := allocate[C.rm_frame_member](a, len(f.Members))
-	for i, v := range f.Members {
-		ms[i] = C.rm_frame_member{start: C.size_t(v.Start), end: C.size_t(v.End), e: C.double(v.E), area: C.double(v.Area), inertia: C.double(v.Inertia), release: releaseCode(v.Release)}
-	}
-	ml := allocate[C.rm_frame_member_load](a, len(f.MemberLoads))
-	for i, v := range f.MemberLoads {
-		ml[i].member = C.size_t(v.Member)
-		for j := range v.Fef {
-			ml[i].fef[j] = C.double(v.Fef[j])
-		}
-	}
-	return store(a, C.rm_frame_frame{nodes: ns, n_nodes: C.size_t(len(f.Nodes)), members: &ms[0], n_members: C.size_t(len(f.Members)), supports: ss, n_supports: C.size_t(len(f.Supports)), loads: ls, n_loads: C.size_t(len(f.Loads)), member_loads: &ml[0], n_member_loads: C.size_t(len(f.MemberLoads))})
 }
 
 // TrussCheck calls the C API; units and errors match package frame.
 func TrussCheck(f *frame.Truss[float64]) error {
-	return withModel(f, trussModel, func(m *C.rm_frame_truss, detail *C.rm_frame_error_detail) C.int32_t {
-		return C.rm_frame_truss_check(m, detail)
-	})
+	return modelCall[float64](f, nil, 0, nil, nil, nil, pointer([]float64{}), 0)
 }
 
 // TrussSolve calls the C API; units and errors match package frame.
 func TrussSolve(f *frame.Truss[float64], work, disp, react []float64) error {
-	return withModel(f, trussModel, func(m *C.rm_frame_truss, detail *C.rm_frame_error_detail) C.int32_t {
-		return C.rm_frame_truss_solve(m, (*C.double)(pointer(work)), C.size_t(len(work)), (*C.double)(pointer(disp)), C.size_t(len(disp)), (*C.double)(pointer(react)), C.size_t(len(react)), detail)
-	})
+	return modelCall[float64](f, nil, 1, work, disp, react, pointer([]float64{}), 0)
 }
 
 // BarForces calls the C API; units and errors match package frame.
-func BarForces(f *frame.Truss[float64], disp []float64, out []float64) error {
-	return withModel(f, trussModel, func(m *C.rm_frame_truss, detail *C.rm_frame_error_detail) C.int32_t {
-		return C.rm_frame_bar_forces(m, (*C.double)(pointer(disp)), C.size_t(len(disp)), (*C.double)(pointer(out)), C.size_t(len(out)), detail)
-	})
+func BarForces(f *frame.Truss[float64], disp, out []float64) error {
+	return modelCall[float64](f, nil, 2, nil, disp, nil, pointer(out), len(out))
 }
 
 // FrameCheck calls the C API; units and errors match package frame.
 func FrameCheck(f *frame.Frame[float64]) error {
-	return withModel(f, frameModel, func(m *C.rm_frame_frame, detail *C.rm_frame_error_detail) C.int32_t {
-		return C.rm_frame_frame_check(m, detail)
-	})
+	return modelCall[float64](nil, f, 3, nil, nil, nil, pointer([]float64{}), 0)
 }
 
 // Solve calls the C API; units and errors match package frame.
 func Solve(f *frame.Frame[float64], work, disp, react []float64) error {
-	return withModel(f, frameModel, func(m *C.rm_frame_frame, detail *C.rm_frame_error_detail) C.int32_t {
-		return C.rm_frame_frame_solve(m, (*C.double)(pointer(work)), C.size_t(len(work)), (*C.double)(pointer(disp)), C.size_t(len(disp)), (*C.double)(pointer(react)), C.size_t(len(react)), detail)
-	})
+	return modelCall[float64](nil, f, 4, work, disp, react, pointer([]float64{}), 0)
 }
 
 // MemberEndForces calls the C API; units and errors match package frame.
 func MemberEndForces(f *frame.Frame[float64], disp []float64, out [][6]float64) error {
-	return withModel(f, frameModel, func(m *C.rm_frame_frame, detail *C.rm_frame_error_detail) C.int32_t {
-		return C.rm_frame_member_end_forces(m, (*C.double)(pointer(disp)), C.size_t(len(disp)), (*[6]C.double)(pointer(out)), C.size_t(len(out)), detail)
-	})
-}
-
-func commonF32(a *arena, nodes [][2]float32, supports []frame.Support[float32], loads []frame.NodalLoad[float32]) (*[2]C.float, *C.rm_frame_support_f32, *C.rm_frame_nodal_load_f32) {
-	ns := allocate[[2]C.float](a, len(nodes))
-	for i, n := range nodes {
-		ns[i] = [2]C.float{C.float(n[0]), C.float(n[1])}
-	}
-	ss := allocate[C.rm_frame_support_f32](a, len(supports))
-	for i, v := range supports {
-		ss[i].node = C.size_t(v.Node)
-		for j := range v.Fix {
-			ss[i].fix[j], ss[i].spring[j] = flag(v.Fix[j]), C.float(v.Spring[j])
-		}
-	}
-	ls := allocate[C.rm_frame_nodal_load_f32](a, len(loads))
-	for i, v := range loads {
-		ls[i].node = C.size_t(v.Node)
-		for j := range v.Force {
-			ls[i].force[j] = C.float(v.Force[j])
-		}
-	}
-	return &ns[0], &ss[0], &ls[0]
-}
-
-func trussModelF32(a *arena, f *frame.Truss[float32]) *C.rm_frame_truss_f32 {
-	ns, ss, ls := commonF32(a, f.Nodes, f.Supports, f.Loads)
-	bs := allocate[C.rm_frame_bar_f32](a, len(f.Bars))
-	for i, v := range f.Bars {
-		bs[i] = C.rm_frame_bar_f32{start: C.size_t(v.Start), end: C.size_t(v.End), e: C.float(v.E), area: C.float(v.Area)}
-	}
-	return store(a, C.rm_frame_truss_f32{nodes: ns, n_nodes: C.size_t(len(f.Nodes)), bars: &bs[0], n_bars: C.size_t(len(f.Bars)), supports: ss, n_supports: C.size_t(len(f.Supports)), loads: ls, n_loads: C.size_t(len(f.Loads))})
-}
-
-func frameModelF32(a *arena, f *frame.Frame[float32]) *C.rm_frame_frame_f32 {
-	ns, ss, ls := commonF32(a, f.Nodes, f.Supports, f.Loads)
-	ms := allocate[C.rm_frame_member_f32](a, len(f.Members))
-	for i, v := range f.Members {
-		ms[i] = C.rm_frame_member_f32{start: C.size_t(v.Start), end: C.size_t(v.End), e: C.float(v.E), area: C.float(v.Area), inertia: C.float(v.Inertia), release: releaseCode(v.Release)}
-	}
-	ml := allocate[C.rm_frame_member_load_f32](a, len(f.MemberLoads))
-	for i, v := range f.MemberLoads {
-		ml[i].member = C.size_t(v.Member)
-		for j := range v.Fef {
-			ml[i].fef[j] = C.float(v.Fef[j])
-		}
-	}
-	return store(a, C.rm_frame_frame_f32{nodes: ns, n_nodes: C.size_t(len(f.Nodes)), members: &ms[0], n_members: C.size_t(len(f.Members)), supports: ss, n_supports: C.size_t(len(f.Supports)), loads: ls, n_loads: C.size_t(len(f.Loads)), member_loads: &ml[0], n_member_loads: C.size_t(len(f.MemberLoads))})
+	return modelCall[float64](nil, f, 5, nil, disp, nil, pointer(out), len(out))
 }
 
 // TrussCheckF32 calls the C API; units and errors match package frame.
 func TrussCheckF32(f *frame.Truss[float32]) error {
-	return withModel(f, trussModelF32, func(m *C.rm_frame_truss_f32, detail *C.rm_frame_error_detail) C.int32_t {
-		return C.rm_frame_truss_check_f32(m, detail)
-	})
+	return modelCall[float32](f, nil, 0, nil, nil, nil, pointer([]float32{}), 0)
 }
 
 // TrussSolveF32 calls the C API; units and errors match package frame.
 func TrussSolveF32(f *frame.Truss[float32], work, disp, react []float32) error {
-	return withModel(f, trussModelF32, func(m *C.rm_frame_truss_f32, detail *C.rm_frame_error_detail) C.int32_t {
-		return C.rm_frame_truss_solve_f32(m, (*C.float)(pointer(work)), C.size_t(len(work)), (*C.float)(pointer(disp)), C.size_t(len(disp)), (*C.float)(pointer(react)), C.size_t(len(react)), detail)
-	})
+	return modelCall[float32](f, nil, 1, work, disp, react, pointer([]float32{}), 0)
 }
 
 // BarForcesF32 calls the C API; units and errors match package frame.
-func BarForcesF32(f *frame.Truss[float32], disp []float32, out []float32) error {
-	return withModel(f, trussModelF32, func(m *C.rm_frame_truss_f32, detail *C.rm_frame_error_detail) C.int32_t {
-		return C.rm_frame_bar_forces_f32(m, (*C.float)(pointer(disp)), C.size_t(len(disp)), (*C.float)(pointer(out)), C.size_t(len(out)), detail)
-	})
+func BarForcesF32(f *frame.Truss[float32], disp, out []float32) error {
+	return modelCall[float32](f, nil, 2, nil, disp, nil, pointer(out), len(out))
 }
 
 // FrameCheckF32 calls the C API; units and errors match package frame.
 func FrameCheckF32(f *frame.Frame[float32]) error {
-	return withModel(f, frameModelF32, func(m *C.rm_frame_frame_f32, detail *C.rm_frame_error_detail) C.int32_t {
-		return C.rm_frame_frame_check_f32(m, detail)
-	})
+	return modelCall[float32](nil, f, 3, nil, nil, nil, pointer([]float32{}), 0)
 }
 
 // SolveF32 calls the C API; units and errors match package frame.
 func SolveF32(f *frame.Frame[float32], work, disp, react []float32) error {
-	return withModel(f, frameModelF32, func(m *C.rm_frame_frame_f32, detail *C.rm_frame_error_detail) C.int32_t {
-		return C.rm_frame_frame_solve_f32(m, (*C.float)(pointer(work)), C.size_t(len(work)), (*C.float)(pointer(disp)), C.size_t(len(disp)), (*C.float)(pointer(react)), C.size_t(len(react)), detail)
-	})
+	return modelCall[float32](nil, f, 4, work, disp, react, pointer([]float32{}), 0)
 }
 
 // MemberEndForcesF32 calls the C API; units and errors match package frame.
 func MemberEndForcesF32(f *frame.Frame[float32], disp []float32, out [][6]float32) error {
-	return withModel(f, frameModelF32, func(m *C.rm_frame_frame_f32, detail *C.rm_frame_error_detail) C.int32_t {
-		return C.rm_frame_member_end_forces_f32(m, (*C.float)(pointer(disp)), C.size_t(len(disp)), (*[6]C.float)(pointer(out)), C.size_t(len(out)), detail)
-	})
+	return modelCall[float32](nil, f, 5, nil, disp, nil, pointer(out), len(out))
 }
