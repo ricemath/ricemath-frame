@@ -10,3 +10,4 @@ Rust workspace tests and documentation examples pass. Found one Rust parity gap:
 Regression failed as expected with out=[-Inf]; BarForcesImposed now validates before assignment. Projection error tests already exist from the earlier row, so avoided duplicating them.
 Focused race tests pass after the overflow fix; golangci-lint reports zero issues. Gate passed Rust std/no_std tests, docs, microcontroller build and C smoke tests.
 Gate stopped at staticcheck because its default cache is read-only. Rerunning the unchanged gate with tool caches under /tmp.
+Gate rerun reached Go static analysis with writable caches; all preceding checks pass again. Final diff contains only the four assigned Go files and required worker notes.
