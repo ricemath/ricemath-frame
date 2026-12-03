@@ -11,10 +11,9 @@ func condense[T Float](k *[6][6]T, r int) {
 	for x := range k {
 		column[x] = k[x][r]
 	}
-	diagonal := pivot[r]
 	for x := range k {
 		for y := range k[x] {
-			value := k[x][y] - T(column[x]*T(pivot[y]/diagonal))
+			value := k[x][y] - T(column[x]*T(pivot[y]/pivot[r]))
 			if x == r || y == r {
 				value = 0
 			}
@@ -23,18 +22,40 @@ func condense[T Float](k *[6][6]T, r int) {
 	}
 }
 
+// checkPositives checks that every v is finite and greater than 0, in order, by name.
+func checkPositives[T Float](names []string, v ...T) error {
+	for n, x := range v {
+		if err := checkPositive(names[n], x); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// finish6 returns k, or the NoValueError of its first entry that is not finite.
+func finish6[T Float](k [6][6]T) ([6][6]T, error) {
+	if err := checkMatrix6(k); err != nil {
+		return [6][6]T{}, err
+	}
+	return k, nil
+}
+
+// finish returns f, or the NoValueError of its first entry that is not finite.
+func finish[T Float](f [6]T) ([6]T, error) {
+	if err := values(f[:]); err != nil {
+		return [6]T{}, err
+	}
+	return f, nil
+}
+
 // ReleasedLocalStiffness returns the local stiffness matrix of a frame element whose
 // end moments are released at the start, the end or both (static condensation of the
 // rotation degrees of freedom 2 and 5 of LocalStiffness). Units: one consistent set.
 // Errors: InvalidInputError for e, a, i, l (in this order) not finite and positive;
 // NoValueError when an entry is not finite.
 func ReleasedLocalStiffness[T Float](e, a, i, l T, release Release) ([6][6]T, error) {
-	var zero [6][6]T
-	if err := checkSection(e, a, i); err != nil {
-		return zero, err
-	}
-	if err := checkPositive("l", l); err != nil {
-		return zero, err
+	if err := checkPositives([]string{"e", "a", "i", "l"}, e, a, i, l); err != nil {
+		return [6][6]T{}, err
 	}
 	k := localMatrix(parts(e, a, i, l))
 	if release == ReleaseStart || release == ReleaseBoth {
@@ -43,37 +64,19 @@ func ReleasedLocalStiffness[T Float](e, a, i, l T, release Release) ([6][6]T, er
 	if release == ReleaseEnd || release == ReleaseBoth {
 		condense(&k, 5)
 	}
-	if err := checkMatrix6(k); err != nil {
-		return zero, err
-	}
-	return k, nil
+	return finish6(k)
 }
+
+var timoshenkoNames = []string{"e", "g", "a", "a_shear", "i", "l"}
 
 // timoshenkoParts returns the axial stiffness, 12EI/(l^3(1+phi)), 6EI/(l^2(1+phi)),
 // (4+phi)EI/(l(1+phi)) and (2-phi)EI/(l(1+phi)) with phi = 12EI/(G*As*l^2).
 func timoshenkoParts[T Float](e, g, a, aShear, i, l T) [5]T {
-	axial := e * (a / l)
 	phi := (fromF64[T](12) * e * i / g) / aShear / l / l
 	d := 1 / (1 + phi)
 	ei := e * (i / l)
-	q := fromF64[T](12) * ei / l / l * d
-	r := fromF64[T](6) * ei / l * d
-	h := T((fromF64[T](4) + phi) * ei) * d
-	j := T((fromF64[T](2) - phi) * ei) * d
-	return [5]T{axial, q, r, h, j}
-}
-
-// checkTimoshenko checks e, g, a, aShear and i (finite and greater than 0, in this order).
-func checkTimoshenko[T Float](e, g, a, aShear, i T) error {
-	for _, c := range []struct {
-		name string
-		v    T
-	}{{"e", e}, {"g", g}, {"a", a}, {"a_shear", aShear}, {"i", i}} {
-		if err := checkPositive(c.name, c.v); err != nil {
-			return err
-		}
-	}
-	return nil
+	return [5]T{e * (a / l), fromF64[T](12) * ei / l / l * d, fromF64[T](6) * ei / l * d,
+		T((fromF64[T](4)+phi)*ei) * d, T((fromF64[T](2)-phi)*ei) * d}
 }
 
 // TimoshenkoLocalStiffness returns the local stiffness matrix of a frame element with
@@ -82,19 +85,10 @@ func checkTimoshenko[T Float](e, g, a, aShear, i T) error {
 // Errors: InvalidInputError for e, g, a, aShear, i, l (in this order) not finite and
 // positive; NoValueError when an entry is not finite.
 func TimoshenkoLocalStiffness[T Float](e, g, a, aShear, i, l T) ([6][6]T, error) {
-	var zero [6][6]T
-	if err := checkTimoshenko(e, g, a, aShear, i); err != nil {
-		return zero, err
+	if err := checkPositives(timoshenkoNames, e, g, a, aShear, i, l); err != nil {
+		return [6][6]T{}, err
 	}
-	if err := checkPositive("l", l); err != nil {
-		return zero, err
-	}
-	t := timoshenkoParts(e, g, a, aShear, i, l)
-	k := localMatrix([5]T{t[0], t[1], t[2], t[3], t[4]})
-	if err := checkMatrix6(k); err != nil {
-		return zero, err
-	}
-	return k, nil
+	return finish6(localMatrix(timoshenkoParts(e, g, a, aShear, i, l)))
 }
 
 // TimoshenkoGlobalStiffness returns the global stiffness matrix of a frame element with
@@ -102,25 +96,18 @@ func TimoshenkoLocalStiffness[T Float](e, g, a, aShear, i, l T) ([6][6]T, error)
 // Errors: InvalidInputError for e, g, a, aShear, i (in this order) not finite and positive,
 // a nonfinite start or end, or end equal to start; NoValueError when an entry is not finite.
 func TimoshenkoGlobalStiffness[T Float](e, g, a, aShear, i T, start, end [2]T) ([6][6]T, error) {
-	var zero [6][6]T
-	if err := checkTimoshenko(e, g, a, aShear, i); err != nil {
-		return zero, err
+	if err := checkPositives(timoshenkoNames, e, g, a, aShear, i); err != nil {
+		return [6][6]T{}, err
 	}
 	c, s, l, err := direction(start, end)
 	if err != nil {
-		return zero, err
+		return [6][6]T{}, err
 	}
 	t := timoshenkoParts(e, g, a, aShear, i, l)
-	axial, q, gl, h, h2 := t[0], t[1], t[2], t[3], t[4]
-	cc, ss, cs := c*c, s*s, c*s
-	xx := T(cc*axial) + T(ss*q)
-	xy := cs * (axial - q)
-	yy := T(ss*axial) + T(cc*q)
-	k := globalMatrix(xx, xy, yy, s*gl, c*gl, h, h2)
-	if err := checkMatrix6(k); err != nil {
-		return zero, err
-	}
-	return k, nil
+	axial, q := t[0], t[1]
+	xx := T(c*c*axial) + T(s*s*q)
+	yy := T(s*s*axial) + T(c*c*q)
+	return finish6(globalMatrix(xx, (c*s)*(axial-q), yy, s*t[2], c*t[2], t[3], t[4]))
 }
 
 // subtractRatio returns f - ratio*fr entry by entry.
@@ -137,16 +124,14 @@ func subtractRatio[T Float](f, ratio [6]T, fr T) [6]T {
 // Errors: InvalidInputError for l not finite and positive, then a nonfinite entry of fef
 // (name fef); NoValueError when an entry of the result is not finite.
 func ReleasedFixedEnd[T Float](l T, fef [6]T, release Release) ([6]T, error) {
-	var zero [6]T
 	if err := checkPositive("l", l); err != nil {
-		return zero, err
+		return [6]T{}, err
 	}
 	if err := checkFinite("fef", fef[:]...); err != nil {
-		return zero, err
+		return [6]T{}, err
 	}
 	f := fef
 	threeHalf := fromF64[T](3) / (2 * l)
-	inv := 1 / l
 	if release == ReleaseStart || release == ReleaseBoth {
 		f = subtractRatio(f, [6]T{0, threeHalf, 1, 0, -threeHalf, 0.5}, f[2])
 		f[2] = 0
@@ -154,27 +139,22 @@ func ReleasedFixedEnd[T Float](l T, fef [6]T, release Release) ([6]T, error) {
 	if release == ReleaseEnd || release == ReleaseBoth {
 		ratio := [6]T{0, threeHalf, 0.5, 0, -threeHalf, 1}
 		if release == ReleaseBoth {
+			inv := 1 / l
 			ratio = [6]T{0, inv, 0, 0, -inv, 1}
 		}
 		f = subtractRatio(f, ratio, f[5])
 		f[5] = 0
 	}
-	if err := values(f[:]); err != nil {
-		return zero, err
-	}
-	return f, nil
+	return finish(f)
 }
 
 // springInverse returns the entries [p, q, r] of the inverse of the 2x2 matrix of the
 // end rotations with the springs k1 and k2, for the bending stiffness c = EI/l.
 // Errors: InvalidInputError for k1, then k2, not finite and nonnegative.
 func springInverse[T Float](c, k1, k2 T) ([3]T, error) {
-	for _, s := range []struct {
-		name string
-		v    T
-	}{{"k1", k1}, {"k2", k2}} {
-		if !isFinite(s.v) || s.v < 0 {
-			return [3]T{}, invalid(s.name, "must be finite and nonnegative")
+	for n, s := range [2]T{k1, k2} {
+		if !isFinite(s) || s < 0 {
+			return [3]T{}, invalid([2]string{"k1", "k2"}[n], "must be finite and nonnegative")
 		}
 	}
 	h := 2 * c
@@ -189,18 +169,13 @@ func springInverse[T Float](c, k1, k2 T) ([3]T, error) {
 // Errors: InvalidInputError for e, a, i, l (in this order) not finite and positive, then
 // k1 and k2 not finite and nonnegative; NoValueError when an entry is not finite.
 func SpringLocalStiffness[T Float](e, a, i, l, k1, k2 T) ([6][6]T, error) {
-	var zero [6][6]T
-	if err := checkSection(e, a, i); err != nil {
-		return zero, err
-	}
-	if err := checkPositive("l", l); err != nil {
-		return zero, err
+	if err := checkPositives([]string{"e", "a", "i", "l"}, e, a, i, l); err != nil {
+		return [6][6]T{}, err
 	}
 	inv, err := springInverse(e*(i/l), k1, k2)
 	if err != nil {
-		return zero, err
+		return [6][6]T{}, err
 	}
-	p, q, r := inv[0], inv[1], inv[2]
 	original := localMatrix(parts(e, a, i, l))
 	out := original
 	for x := range out {
@@ -209,15 +184,12 @@ func SpringLocalStiffness[T Float](e, a, i, l, k1, k2 T) ([6][6]T, error) {
 			if x > y {
 				b, d = d, b
 			}
-			u := T(b[2] * (T(p*d[2]) + T(q*d[5])))
-			v := T(b[5] * (T(q*d[2]) + T(r*d[5])))
+			u := T(b[2] * (T(inv[0]*d[2]) + T(inv[1]*d[5])))
+			v := T(b[5] * (T(inv[1]*d[2]) + T(inv[2]*d[5])))
 			out[x][y] = original[x][y] - (u + v)
 		}
 	}
-	if err := checkMatrix6(out); err != nil {
-		return zero, err
-	}
-	return out, nil
+	return finish6(out)
 }
 
 // SpringFixedEnd returns the fixed-end vector fef of a member with rotational springs k1
@@ -226,32 +198,22 @@ func SpringLocalStiffness[T Float](e, a, i, l, k1, k2 T) ([6][6]T, error) {
 // and k2 not finite and nonnegative, then a nonfinite entry of fef (name fef);
 // NoValueError when an entry of the result is not finite.
 func SpringFixedEnd[T Float](e, i, l, k1, k2 T, fef [6]T) ([6]T, error) {
-	var zero [6]T
-	for _, c := range []struct {
-		name string
-		v    T
-	}{{"e", e}, {"i", i}, {"l", l}} {
-		if err := checkPositive(c.name, c.v); err != nil {
-			return zero, err
-		}
+	if err := checkPositives([]string{"e", "i", "l"}, e, i, l); err != nil {
+		return [6]T{}, err
 	}
 	inv, err := springInverse(e*(i/l), k1, k2)
 	if err != nil {
-		return zero, err
+		return [6]T{}, err
 	}
 	if err := checkFinite("fef", fef[:]...); err != nil {
-		return zero, err
+		return [6]T{}, err
 	}
-	p, q, r := inv[0], inv[1], inv[2]
-	u := T(p*fef[2]) + T(q*fef[5])
-	v := T(q*fef[2]) + T(r*fef[5])
+	u := T(inv[0]*fef[2]) + T(inv[1]*fef[5])
+	v := T(inv[1]*fef[2]) + T(inv[2]*fef[5])
 	k := localMatrix(parts(e, 1, i, l))
 	out := fef
 	for n := range out {
 		out[n] = fef[n] - (T(k[n][2]*u) + T(k[n][5]*v))
 	}
-	if err := values(out[:]); err != nil {
-		return zero, err
-	}
-	return out, nil
+	return finish(out)
 }
