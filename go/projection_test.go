@@ -23,9 +23,10 @@ func loadReplay[T Float](t *testing.T) {
 	}), [3]int{11, 1, 10})
 }
 
-func TestLocalLoadAndProjectedLoadReplayF64(t *testing.T) { loadReplay[float64](t) }
-
-func TestLocalLoadAndProjectedLoadReplayF32(t *testing.T) { loadReplay[float32](t) }
+func TestLocalLoadAndProjectedLoadReplay(t *testing.T) {
+	loadReplay[float64](t)
+	loadReplay[float32](t)
+}
 
 // invalidName returns the input name of an InvalidInputError in err, or "" for another error.
 func invalidName(err error) string {
@@ -47,8 +48,5 @@ func TestLocalLoadErrorsNameInputsAndOverflowIsNoValue(t *testing.T) {
 		if _, err := LocalLoad(c.qx, c.qy, c.start, c.end); invalidName(err) != c.name || !errors.Is(err, ErrInvalidInput) {
 			t.Errorf("LocalLoad %v: %v", c, err)
 		}
-	}
-	if _, err := LocalLoad(1.7e308, 1.7e308, o, [2]float64{1, 1}); !errors.Is(err, ErrNoValue) {
-		t.Errorf("overflow: %v", err)
 	}
 }

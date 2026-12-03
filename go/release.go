@@ -1,8 +1,5 @@
 package frame
 
-// The products are written with explicit conversions so that no compiler fuses a multiply
-// and an add: the order of operations is the one of the Rust crate.
-
 // condense removes the degree of freedom r from k by static condensation: every entry
 // becomes k[x][y] - k[x][r]*(k[r][y]/k[r][r]), and row r and column r become zero.
 func condense[T Float](k *[6][6]T, r int) {
