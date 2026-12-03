@@ -2,6 +2,25 @@ package frame
 
 import "errors"
 
+// frameFailure unwinds only internal solver errors to the public error boundary.
+type frameFailure struct{ err error }
+
+func frameRequire(err error) {
+	if err != nil {
+		panic(frameFailure{err})
+	}
+}
+func frameMust[V any](v V, err error) V { frameRequire(err); return v }
+func frameRecover(err *error) {
+	if value := recover(); value != nil {
+		if failure, ok := value.(frameFailure); ok {
+			*err = failure.err
+		} else {
+			panic(value)
+		}
+	}
+}
+
 func frameGet[T Float](v []T, i int) T {
 	if i < len(v) {
 		return v[i]
@@ -39,18 +58,12 @@ type frameParts[T Float] struct {
 	ds   [6]int
 }
 
-func memberParts[T Float](f *Frame[T], i int) (p frameParts[T], err error) {
+func memberParts[T Float](f *Frame[T], i int) (p frameParts[T]) {
 	m := f.Members[i]
 	p.ds = [6]int{3 * m.Start, 3*m.Start + 1, 3*m.Start + 2, 3 * m.End, 3*m.End + 1, 3*m.End + 2}
-	var l T
-	p.c, p.s, l, err = direction(f.Nodes[m.Start], f.Nodes[m.End])
-	if err != nil {
-		return p, err
-	}
-	p.k, err = ReleasedLocalStiffness(m.E, m.Area, m.Inertia, l, m.Release)
-	if err != nil {
-		return p, err
-	}
+	c, s, l, err := direction(f.Nodes[m.Start], f.Nodes[m.End])
+	frameRequire(err)
+	p.c, p.s, p.k = c, s, frameMust(ReleasedLocalStiffness(m.E, m.Area, m.Inertia, l, m.Release))
 	for _, load := range f.MemberLoads {
 		if load.Member == i {
 			for j, x := range load.Fef {
@@ -58,11 +71,9 @@ func memberParts[T Float](f *Frame[T], i int) (p frameParts[T], err error) {
 			}
 		}
 	}
-	if err = values(p.fef[:]); err != nil {
-		return p, err
-	}
-	p.fef, err = ReleasedFixedEnd(l, p.fef, m.Release)
-	return p, err
+	frameRequire(values(p.fef[:]))
+	p.fef = frameMust(ReleasedFixedEnd(l, p.fef, m.Release))
+	return p
 }
 
 func (p frameParts[T]) vector(u []T) (ue [6]T) {
@@ -72,13 +83,13 @@ func (p frameParts[T]) vector(u []T) (ue [6]T) {
 	return ue
 }
 
-func (p frameParts[T]) forces(u []T) ([6]T, error) {
+func (p frameParts[T]) forces(u []T) [6]T {
 	ue := p.vector(u)
 	q := frameMul(p.k, frameRotate(ue, p.c, p.s))
 	for i := range q {
 		q[i] += p.fef[i]
 	}
-	return finish(q)
+	return frameMust(finish(q))
 }
 
 func frameGlobal[T Float](p frameParts[T]) (kg [6][6]T) {
@@ -143,45 +154,35 @@ func FrameSolvePrescribed[T Float](frame *Frame[T], prescribed, work, disp, reac
 	return frameCheckedSolve(frame, "prescribed", prescribed, work, disp, react)
 }
 
-func frameCheckedSolve[T Float](f *Frame[T], name string, input, work, disp, react []T) error {
-	if err := frameInputs(f, name, input, work, disp, react); err != nil {
-		return err
-	}
+func frameCheckedSolve[T Float](f *Frame[T], name string, input, work, disp, react []T) (err error) {
+	defer frameRecover(&err)
+	frameRequire(frameInputs(f, name, input, work, disp, react))
 	var axial, prescribed []T
 	if name == "axial" {
 		axial = input
 	} else {
 		prescribed = input
 	}
-	_, _, err := frameSolve(f, axial, prescribed, work, disp, react)
-	return err
+	frameSolve(f, axial, prescribed, work, disp, react)
+	return nil
 }
 
 // frameContribute shares member traversal between assembly and reaction recovery.
-func frameContribute[T Float](f *Frame[T], axial, prescribed, matrix, rhs, u []T, index []int) error {
+func frameContribute[T Float](f *Frame[T], axial, prescribed, matrix, rhs, u []T, index []int) {
 	for i, m := range f.Members {
-		p, err := memberParts(f, i)
-		if err != nil {
-			return err
-		}
+		p := memberParts(f, i)
 		q, kg := p.fef, [6][6]T{}
 		if u == nil {
 			kg = frameGlobal(p)
 			if m.Release == ReleaseNeither {
-				kg, err = GlobalStiffness(m.E, m.Area, m.Inertia, f.Nodes[m.Start], f.Nodes[m.End])
+				kg = frameMust(GlobalStiffness(m.E, m.Area, m.Inertia, f.Nodes[m.Start], f.Nodes[m.End]))
 			}
 		} else {
-			q, err = p.forces(u)
-		}
-		if err != nil {
-			return err
+			q = p.forces(u)
 		}
 		q = frameRotate(q, p.c, -p.s)
 		if frameGet(axial, i) != 0 {
-			g, err := GlobalGeometricStiffness(axial[i], f.Nodes[m.Start], f.Nodes[m.End])
-			if err != nil {
-				return err
-			}
+			g := frameMust(GlobalGeometricStiffness(axial[i], f.Nodes[m.Start], f.Nodes[m.End]))
 			if u == nil {
 				for j, row := range g {
 					for k, x := range row {
@@ -217,7 +218,7 @@ func frameContribute[T Float](f *Frame[T], axial, prescribed, matrix, rhs, u []T
 			}
 		}
 	}
-	return values(rhs)
+	frameRequire(values(rhs))
 }
 
 func frameScatter[T Float](ds [6]int, kg [6][6]T, q [6]T, prescribed, matrix, rhs []T, index []int, recoverForces bool) {
@@ -240,7 +241,7 @@ func frameScatter[T Float](ds [6]int, kg [6][6]T, q [6]T, prescribed, matrix, rh
 	}
 }
 
-func frameSolve[T Float](f *Frame[T], axial, prescribed, work, disp, react []T) (change, norm T, err error) {
+func frameSolve[T Float](f *Frame[T], axial, prescribed, work, disp, react []T) (change, norm T) {
 	index, nf := make([]int, f.Dofs()), 0
 	for d := range index {
 		index[d] = -1
@@ -252,19 +253,17 @@ func frameSolve[T Float](f *Frame[T], axial, prescribed, work, disp, react []T) 
 	matrix, rhs := work[:nf*nf], work[nf*nf:nf*nf+nf]
 	clear(matrix)
 	clear(rhs)
-	if err = frameContribute(f, axial, prescribed, matrix, rhs, nil, index); err != nil {
-		return change, norm, err
-	}
-	if err = LdltSolve(matrix, rhs); err != nil {
+	frameContribute(f, axial, prescribed, matrix, rhs, nil, index)
+	if err := LdltSolve(matrix, rhs); err != nil {
 		var unstable *UnstableError
 		if errors.As(err, &unstable) {
 			for d, a := range index {
 				if a == unstable.Dof {
-					return change, norm, &UnstableError{Dof: d}
+					frameRequire(&UnstableError{Dof: d})
 				}
 			}
 		}
-		return change, norm, err
+		frameRequire(err)
 	}
 	for d, old := range disp {
 		next := frameGet(prescribed, d)
@@ -272,72 +271,49 @@ func frameSolve[T Float](f *Frame[T], axial, prescribed, work, disp, react []T) 
 			next = rhs[a]
 		}
 		change, norm, disp[d] = max(change, abs(next-old)), max(norm, abs(next)), next
-		if err = values(disp[d : d+1]); err != nil {
-			return change, norm, err
-		}
+		frameRequire(values(disp[d : d+1]))
 	}
 	clear(react)
-	err = frameContribute(f, axial, nil, nil, react, disp, index)
-	return change, norm, err
+	frameContribute(f, axial, nil, nil, react, disp, index)
+	return change, norm
 }
 
 // MemberEndForces recovers q=k*T*u+fef, [N1,V1,M1,N2,V2,M2], in force/moment units.
 // Errors: InvalidInputError (model, disp length, out length), NoValueError (nonfinite results).
-func MemberEndForces[T Float](frame *Frame[T], disp []T, out [][6]T) error {
-	if err := frame.Check(); err != nil {
-		return err
-	}
+func MemberEndForces[T Float](frame *Frame[T], disp []T, out [][6]T) (err error) {
+	defer frameRecover(&err)
+	frameRequire(frame.Check())
 	if len(disp) != frame.Dofs() {
-		return invalid("disp", "must hold one value per degree of freedom")
+		frameRequire(invalid("disp", "must hold one value per degree of freedom"))
 	}
 	if len(out) != len(frame.Members) {
-		return invalid("out", "must hold one vector per member")
+		frameRequire(invalid("out", "must hold one vector per member"))
 	}
-	return frameEach(frame, disp, func(i int, q [6]T) error { out[i] = q; return nil })
+	frameEach(frame, disp, func(i int, q [6]T) { out[i] = q })
+	return nil
 }
 
-func frameEach[T Float](f *Frame[T], disp []T, visit func(int, [6]T) error) error {
+func frameEach[T Float](f *Frame[T], disp []T, visit func(int, [6]T)) {
 	for i := range f.Members {
-		p, err := memberParts(f, i)
-		if err != nil {
-			return err
-		}
-		q, err := p.forces(disp)
-		if err != nil {
-			return err
-		}
-		if err = visit(i, q); err != nil {
-			return err
-		}
+		visit(i, memberParts(f, i).forces(disp))
 	}
-	return nil
 }
 
 // FrameSolvePDelta iterates axial=(N2-N1)/2 until max(abs(du))/tol <= max(abs(u)).
 // Units: force, length/radians, dimensionless tol. Errors: InvalidInputError (model, max_iter, tol, axial, buffers), UnstableError, NoValueError (overflow/nonconvergence).
-func FrameSolvePDelta[T Float](frame *Frame[T], maxIter int, tol T, axial, work, disp, react []T) (int, error) {
-	if err := frame.Check(); err != nil {
-		return 0, err
-	}
+func FrameSolvePDelta[T Float](frame *Frame[T], maxIter int, tol T, axial, work, disp, react []T) (count int, err error) {
+	defer frameRecover(&err)
+	frameRequire(frame.Check())
 	if maxIter < 1 {
-		return 0, invalid("max_iter", "must be at least one")
+		frameRequire(invalid("max_iter", "must be at least one"))
 	}
-	if err := checkPositive("tol", tol); err != nil {
-		return 0, err
-	}
-	if err := frameInputs(frame, "axial", axial, work, disp, react); err != nil {
-		return 0, err
-	}
+	frameRequire(checkPositive("tol", tol))
+	frameRequire(frameInputs(frame, "axial", axial, work, disp, react))
 	clear(axial)
 	clear(disp)
 	for iteration := 1; iteration <= maxIter; iteration++ {
-		change, norm, err := frameSolve(frame, axial, nil, work, disp, react)
-		if err != nil {
-			return 0, err
-		}
-		if err = frameEach(frame, disp, func(i int, q [6]T) error { axial[i] = T(q[3]*T(0.5)) - T(q[0]*T(0.5)); return values(axial[i : i+1]) }); err != nil {
-			return 0, err
-		}
+		change, norm := frameSolve(frame, axial, nil, work, disp, react)
+		frameEach(frame, disp, func(i int, q [6]T) { axial[i] = T(q[3]*T(0.5)) - T(q[0]*T(0.5)); frameRequire(values(axial[i : i+1])) })
 		if change/tol <= norm {
 			return iteration, nil
 		}
