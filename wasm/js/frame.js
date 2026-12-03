@@ -1,0 +1,156 @@
+// JavaScript wrapper of the ricemath-frame WebAssembly module.
+// It computes nothing: every number comes from the module.
+
+/** Status codes: the kinds of the C library and the call error of the module. */
+export const STATUS = Object.freeze({
+  OK: 0,
+  INVALID_INPUT: 1,
+  UNSTABLE: 2,
+  NO_VALUE: 3,
+  NULL_POINTER: 4,
+  PANIC: 5,
+  UNKNOWN_ERROR: 6,
+  BAD_CALL: 100,
+});
+
+/** Error of a call: status, code name, detail field name and reason. */
+export class FrameError extends Error {
+  /**
+   * @param {number} status Status of the call (kind plus 256 times argument position).
+   * @param {string} code Name of the status kind.
+   * @param {string} input Field name of the detail struct.
+   * @param {string} reason Reason of the detail struct.
+   */
+  constructor(status, code, input, reason) {
+    super(`${code}: ${input}: ${reason}`);
+    this.name = 'FrameError';
+    this.status = status;
+    this.code = code;
+    this.input = input;
+    this.reason = reason;
+  }
+}
+
+// Result shapes: 'list' is one list; 'solve' is disp and react; 'pdelta' adds axial and iterations.
+// Each row: member, function name, argument names, result shape.
+const MEMBERS = [
+  ['frameLocalStiffness', 'frame_local_stiffness', ['e', 'a', 'i', 'l'], 'list'],
+  ['frameGlobalStiffness', 'frame_global_stiffness', ['e', 'a', 'i', 'startX', 'startY', 'endX', 'endY'], 'list'],
+  ['trussGlobalStiffness', 'truss_global_stiffness', ['e', 'a', 'startX', 'startY', 'endX', 'endY'], 'list'],
+  ['releasedLocalStiffness', 'released_local_stiffness', ['e', 'a', 'i', 'l', 'release'], 'list'],
+  ['releasedFixedEnd', 'released_fixed_end', ['l', 'fef', 'release'], 'list'],
+  ['localLoad', 'local_load', ['qx', 'qy', 'startX', 'startY', 'endX', 'endY'], 'list'],
+  ['projectedLoad', 'projected_load', ['qy', 'startX', 'startY', 'endX', 'endY'], 'list'],
+  ['fefUniform', 'fef_uniform', ['w', 'l'], 'list'],
+  ['fefPartialUniform', 'fef_partial_uniform', ['w', 'a', 'b', 'l'], 'list'],
+  ['fefPoint', 'fef_point', ['p', 'a', 'l'], 'list'],
+  ['fefCouple', 'fef_couple', ['m', 'a', 'l'], 'list'],
+  ['fefLinear', 'fef_linear', ['w1', 'w2', 'a', 'b', 'l'], 'list'],
+  ['fefAxialUniform', 'fef_axial_uniform', ['n', 'l'], 'list'],
+  ['fefAxialPoint', 'fef_axial_point', ['p', 'a', 'l'], 'list'],
+  ['fefThermal', 'fef_thermal', ['e', 'a', 'i', 'alpha', 'dt', 'dtGrad', 'depth'], 'list'],
+  ['sectionForces', 'section_forces', ['q', 'w', 'n', 'l', 'x'], 'list'],
+  ['sectionDeflection', 'section_deflection', ['d', 'e', 'i', 'w', 'l', 'x'], 'list'],
+  ['ldltSolve', 'ldlt_solve', ['length', 'a', 'b'], 'list'],
+  ['workLen', 'work_len', ['n'], 'list'],
+  ['trussSolve', 'truss_solve', ['truss'], 'solve'],
+  ['barForces', 'bar_forces', ['truss', 'disp'], 'list'],
+  ['frameSolve', 'frame_solve', ['frame'], 'solve'],
+  ['memberEndForces', 'member_end_forces', ['frame', 'disp'], 'list'],
+  ['sectionForcesPoint', 'section_forces_point', ['q', 'p', 'a', 'l', 'x'], 'list'],
+  ['sectionForcesLinear', 'section_forces_linear', ['q', 'w1', 'w2', 'a', 'b', 'l', 'x'], 'list'],
+  ['sectionForcesCouple', 'section_forces_couple', ['q', 'm', 'a', 'l', 'x'], 'list'],
+  ['sectionDeflectionPoint', 'section_deflection_point', ['d', 'e', 'i', 'p', 'a', 'l', 'x'], 'list'],
+  ['sectionDeflectionCouple', 'section_deflection_couple', ['d', 'e', 'i', 'm', 'a', 'l', 'x'], 'list'],
+  ['sectionDeflectionLinear', 'section_deflection_linear', ['d', 'e', 'i', 'w1', 'w2', 'a', 'b', 'l', 'x'], 'list'],
+  ['frameLocalGeometricStiffness', 'frame_local_geometric_stiffness', ['n', 'l'], 'list'],
+  ['frameGlobalGeometricStiffness', 'frame_global_geometric_stiffness', ['n', 'startX', 'startY', 'endX', 'endY'], 'list'],
+  ['frameSolveWithAxial', 'frame_solve_with_axial', ['frame', 'axial'], 'solve'],
+  ['frameSolvePDelta', 'frame_solve_p_delta', ['frame', 'maxIter', 'tol'], 'pdelta'],
+  ['frameSolvePrescribed', 'frame_solve_prescribed', ['frame', 'prescribed'], 'solve'],
+  ['checkSlices', 'check_slices', ['n', 'workLength', 'dispLength', 'work', 'disp', 'react'], 'list'],
+  ['timoshenkoLocalStiffness', 'timoshenko_local_stiffness', ['e', 'g', 'a', 'aShear', 'i', 'l'], 'list'],
+  ['timoshenkoGlobalStiffness', 'timoshenko_global_stiffness', ['e', 'g', 'a', 'aShear', 'i', 'startX', 'startY', 'endX', 'endY'], 'list'],
+  ['springLocalStiffness', 'spring_local_stiffness', ['e', 'a', 'i', 'l', 'k1', 'k2'], 'list'],
+  ['springFixedEnd', 'spring_fixed_end', ['e', 'i', 'l', 'k1', 'k2', 'fef'], 'list'],
+  ['trussSolveImposed', 'truss_solve_imposed', ['truss', 'strainLength', 'strain', 'prescribed'], 'solve'],
+  ['barForcesImposed', 'bar_forces_imposed', ['truss', 'strainLength', 'strain', 'disp'], 'list'],
+];
+
+/** The record of a count-led model starts with the node count; a node has 2 (truss) or 3 (frame) dofs. */
+const DOFS = { truss_solve: 2, truss_solve_imposed: 2 };
+
+function flatten(args) {
+  const out = [];
+  for (const v of args) {
+    if (typeof v === 'number') out.push(v);
+    else out.push(...v);
+  }
+  return out;
+}
+
+function shape(kind, name, list, args) {
+  if (kind === 'list') return list;
+  const dofs = (DOFS[name] ?? 3) * flatten(args)[0];
+  const disp = list.slice(0, dofs);
+  const react = list.slice(dofs, 2 * dofs);
+  if (kind === 'solve') return Object.freeze({ disp, react });
+  const axial = list.slice(2 * dofs, list.length - 1);
+  return Object.freeze({ disp, react, axial, iterations: list[list.length - 1] });
+}
+
+/**
+ * Loads the module.
+ * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} source
+ */
+export async function load(source) {
+  const module = source instanceof WebAssembly.Module ? source : await WebAssembly.compile(source);
+  const { exports } = await WebAssembly.instantiate(module, {});
+  const text = (ptr) => {
+    const bytes = new Uint8Array(exports.memory.buffer, ptr);
+    return new TextDecoder().decode(bytes.subarray(0, bytes.indexOf(0)));
+  };
+  const functionNames = Object.freeze(
+    Array.from({ length: exports.rm_frame_wasm_function_count() }, (_, k) => text(exports.rm_frame_wasm_function_name(k))),
+  );
+  const detail = (status) => {
+    const view = new DataView(exports.memory.buffer, exports.rm_frame_wasm_error_ptr(), 208);
+    const cstr = (at, len) => {
+      const raw = new Uint8Array(exports.memory.buffer, view.byteOffset + at, len);
+      return new TextDecoder().decode(raw.subarray(0, raw.indexOf(0) < 0 ? len : raw.indexOf(0)));
+    };
+    return new FrameError(status, text(exports.rm_frame_wasm_status_name(status)), cstr(48, 32), cstr(80, 128));
+  };
+  const precision = (entry) => {
+    const call = (name, args) => {
+      const number = functionNames.indexOf(name);
+      if (number < 0) {
+        throw new FrameError(STATUS.BAD_CALL, 'bad_call', 'name', `unknown function ${name}`);
+      }
+      const values = flatten(args);
+      const ptr = exports.rm_frame_wasm_args(values.length);
+      if (ptr === 0 && values.length > 0) {
+        throw new FrameError(STATUS.BAD_CALL, 'bad_call', 'args', 'list too long');
+      }
+      new Float64Array(exports.memory.buffer, ptr, values.length).set(values);
+      const status = exports[entry](number);
+      if (status !== 0) throw detail(status);
+      const len = exports.rm_frame_wasm_result_len();
+      return new Float64Array(exports.memory.buffer, exports.rm_frame_wasm_result_ptr(), len).slice();
+    };
+    const api = { call };
+    for (const [member, name, argNames, kind] of MEMBERS) {
+      const fn = (...args) => shape(kind, name, call(name, args), args);
+      fn.argNames = Object.freeze([...argNames]);
+      api[member] = fn;
+    }
+    return Object.freeze(api);
+  };
+  return Object.freeze({
+    version: text(exports.rm_frame_wasm_version()),
+    exports,
+    functionNames,
+    f64: precision('rm_frame_wasm_call'),
+    f32: precision('rm_frame_wasm_call_f32'),
+  });
+}
