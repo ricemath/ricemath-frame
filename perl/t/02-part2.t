@@ -68,6 +68,7 @@ for my $name (@Math::RiceMath::Frame::EXPORT_OK) {
 # Given model buffers and LDLT systems, when called, then both precisions return core results.
 for my $suffix ( q{}, '_f32' ) {
     my $solve = Math::RiceMath::Frame->can("ldlt_solve$suffix");
+    is( $solve->( [], [] ), { a => [], b => [] }, 'empty system' );
     for my $scale ( 1, 2 ) {
 
         # Exact results from Rust ldlt_solve([4,0,2,3], [4*s,8*s]) and work_len.
@@ -119,7 +120,7 @@ for my $case (
 {
     local $ENV{RICEMATH_FRAME_LIB} = '/missing/ricemath-frame-library';
     open my $child, '-|', $^X, '-Iperl/lib', '-MMath::RiceMath::Frame', '-e',
-        'eval {Math::RiceMath::Frame::fef_uniform(1,1)}; print ref($@), qq{\n}, $@;';
+        'eval {Math::RiceMath::Frame::fef_uniform(1,1)}; print ref($@), qq{\n}, $@; delete $ENV{RICEMATH_FRAME_LIB}; print Math::RiceMath::Frame::work_len(0);';
     my $message = do { local $/ = undef; <$child> };
     close $child;
     like(
