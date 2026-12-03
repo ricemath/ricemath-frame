@@ -1,12 +1,10 @@
 package frame
 
-// LdltSolve solves A*x=b in place using dense LDL^T without pivoting.
-// n=len(b); a holds at least n*n row-major entries. Only the lower triangle
-// and diagonal are read. On success b holds x; a holds L below the diagonal,
-// D on the diagonal, and L[j,k]*D[k] above it. Units satisfy A*x=b.
-// It returns InvalidInputError for a short a, or UnstableError at the first
-// pivot j that fails D[j] > 1024*epsilon*A[j,j], including NaN pivots.
-// Both slices may be partially overwritten on error.
+// LdltSolve solves A*x=b in place by dense LDL^T, with units satisfying A*x=b.
+// n=len(b); a needs n*n row-major entries. Only lower A is read; a becomes
+// L below, D on, and L[j,k]*D[k] above its diagonal; b becomes x.
+// InvalidInputError names short a; UnstableError identifies the first pivot j
+// failing D[j]>1024*epsilon*A[j,j] (including NaN). Errors may overwrite slices.
 func LdltSolve[T Float](a, b []T) error {
 	n := len(b)
 	if n > 0 && n > len(a)/n {
