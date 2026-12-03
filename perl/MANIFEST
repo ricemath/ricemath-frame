@@ -4,3 +4,7 @@ Makefile.PL
 MANIFEST
 lib/Math/RiceMath/Frame.pm
 t/00-dist.t
+lib/Math/RiceMath/Frame/FFI.pm
+lib/Math/RiceMath/Frame/Error.pm
+t/02-part2.t
+t/03-part3.t
