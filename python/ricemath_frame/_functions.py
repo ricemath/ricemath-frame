@@ -12,7 +12,6 @@ from ._native import LIB, PROTOTYPES, ErrorDetail, _argtypes
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable, Sequence
-    from typing import SupportsFloat, SupportsInt
 
     Scalar = ctypes.c_float | ctypes.c_double
 
@@ -121,9 +120,9 @@ def _model(value: dict, ctype: type[Scalar], *, truss: bool) -> ctypes.Structure
 
 def _argument(kind: str, value: object, ctype: type[Scalar]) -> object:
     if kind == "f":
-        return float(cast("str | SupportsFloat", value))
+        return float(cast("float", value))
     if kind == "i":
-        return int(cast("str | SupportsInt", value))
+        return int(cast("int", value))
     if kind in "pvh":
         length = {"p": 2, "v": 6, "h": 4}[kind]
         values = cast("Sequence[float]", value)
