@@ -484,7 +484,9 @@ s5v6v6!("Fixed-end forces with end rotation springs.", rm_frame_spring_fixed_end
 
 fn checked_slices(n: usize, work: usize, disp: usize, react: usize) -> Result<usize, Error> {
     // SAFETY: a slice of a zero-sized type is valid for any length at a dangling aligned pointer.
-    let make = |len| unsafe { core::slice::from_raw_parts(core::ptr::NonNull::<()>::dangling().as_ptr(), len) };
+    let make = |len| unsafe {
+        core::slice::from_raw_parts(core::ptr::NonNull::<()>::dangling().as_ptr(), len)
+    };
     ricemath_frame::model::check_slices(n, make(work), make(disp), make(react))?;
     Ok(n)
 }
@@ -519,8 +521,8 @@ c_model_struct!(RmFrameFrame, "C plane frame; null arrays require zero counts.",
 #[cfg(feature = "std")]
 mod models {
     use super::{
-        Error, Fault, RM_FRAME_NULL_POINTER, RM_FRAME_PANIC, RmFrameErrorDetail, RmFrameFrame,
-        RmFrameSupport, RmFrameTruss, argument_code, fault_of, finish, release_of,
+        argument_code, fault_of, finish, release_of, Error, Fault, RmFrameErrorDetail,
+        RmFrameFrame, RmFrameSupport, RmFrameTruss, RM_FRAME_NULL_POINTER, RM_FRAME_PANIC,
     };
     use ricemath_frame::{Bar, Float, Frame, Member, MemberLoad, NodalLoad, Support, Truss};
     use std::vec::Vec;
@@ -726,13 +728,11 @@ mod tests {
     }
 
     fn assert_text<const N: usize>(actual: [c_char; N], expected: &str) {
-        assert!(
-            actual.into_iter().eq(expected
-                .bytes()
-                .map(|b| c_char::from_ne_bytes([b]))
-                .chain(core::iter::repeat(0))
-                .take(N))
-        );
+        assert!(actual.into_iter().eq(expected
+            .bytes()
+            .map(|b| c_char::from_ne_bytes([b]))
+            .chain(core::iter::repeat(0))
+            .take(N)));
     }
 
     fn assert_detail(detail: RmFrameErrorDetail, code: i32, field: &str, reason: &str) {
