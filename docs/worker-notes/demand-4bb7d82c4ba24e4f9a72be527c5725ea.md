@@ -9,3 +9,4 @@ Focused race tests passed: 270 frame rows per type and 26 P-Delta rows per type.
 Shared internal error unwinding keeps the original reduced-system operations and public error types. Replay-only coverage is now 445 lines; reducing the remaining overhead before the gate.
 - 2026-12-03T05:21:07Z launcher: no commit for 60 s; 510 s elapsed. Files changed so far: docs/worker-notes/demand-4bb7d82c4ba24e4f9a72be527c5725ea.md, go/frame_fns.go, go/frame_fns_test.go.
 Gate reached Go analysis, then hit a read-only staticcheck cache; rerunning with temporary cache paths. Reused replayCase and fixture.Floats; row now 431 lines.
+- 2026-12-03T05:24:37Z launcher: no commit for 60 s; 721 s elapsed. Files changed so far: docs/worker-notes/demand-4bb7d82c4ba24e4f9a72be527c5725ea.md, go/frame_fns.go, go/frame_fns_test.go.
