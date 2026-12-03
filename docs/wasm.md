@@ -9,7 +9,7 @@ It has no import and no formula of its own. It uses the C library `capi/` for st
 | --- | --- | --- |
 | 1 | Crate, call exports, 20 functions, this document | done |
 | 2 | The other 21 calls (frame, thermal, truss, varying, diagram) | done |
-| 3 | JavaScript wrapper | not done |
+| 3 | JavaScript wrapper | done |
 | 4 | Gate step: types check and fixture replay | not done |
 | 5 | Document and example | not done |
 
@@ -89,3 +89,32 @@ Parts 1 and 2 serve the numbers below. The others (19 `truss_check`, 20 `frame_c
 | 40 | `spring_fixed_end` | e, i, l, k1, k2, fef (6) | 6 |
 | 41 | `truss_solve_imposed` | truss, strain length, strain, prescribed | disp, react |
 | 42 | `bar_forces_imposed` | truss, strain length, strain, disp | one per bar |
+
+## JavaScript wrapper
+
+`wasm/js/frame.js` is an ES module for Node 22 and browsers (no import, no network). `wasm/js/frame.d.ts` holds the hand-written types; `wasm/js/package.json` is the private package `@ricemath/frame`.
+The wrapper computes nothing: every number comes from the module.
+
+Exports:
+
+- `STATUS`: frozen object with the C kinds and `BAD_CALL: 100`.
+- `FrameError`: `status`, `code` (status name), `input` (field of the detail struct) and `reason`.
+- `load(source)`: `source` is an `ArrayBuffer`, a typed array or a `WebAssembly.Module`. It gives exactly `version`, `exports`, `functionNames`, `f64` and `f32`. A function number is found by its name in `functionNames`.
+
+Each precision object has `call(name, args)` and one camelCase member per function. Members take the arguments of the table above in order; a list argument is spread into the argument list. An unknown name throws status 100 and makes no call. A non-zero status throws `FrameError`.
+A list result is a `Float64Array`. A solve gives a frozen object `{ disp, react }`; `frameSolvePDelta` adds `axial` and `iterations`.
+
+Members: `frameLocalStiffness`, `frameGlobalStiffness`, `trussGlobalStiffness`, `releasedLocalStiffness`, `releasedFixedEnd`, `localLoad`, `projectedLoad`, `fefUniform`, `fefPartialUniform`, `fefPoint`, `fefCouple`, `fefLinear`, `fefAxialUniform`, `fefAxialPoint`, `fefThermal`, `sectionForces`, `sectionDeflection`, `ldltSolve`, `workLen`, `trussSolve`, `barForces`, `frameSolve`, `memberEndForces`, `sectionForcesPoint`, `sectionForcesLinear`, `sectionForcesCouple`, `sectionDeflectionPoint`, `sectionDeflectionCouple`, `sectionDeflectionLinear`, `frameLocalGeometricStiffness`, `frameGlobalGeometricStiffness`, `frameSolveWithAxial`, `frameSolvePDelta`, `frameSolvePrescribed`, `checkSlices`, `timoshenkoLocalStiffness`, `timoshenkoGlobalStiffness`, `springLocalStiffness`, `springFixedEnd`, `trussSolveImposed`, `barForcesImposed`. Each is made from one table in `frame.js` (member, function name, argument names).
+
+```js
+import { readFile } from 'node:fs/promises';
+import { load, FrameError } from './wasm/js/frame.js';
+
+const m = await load(await readFile('ricemath_frame_wasm.wasm'));
+console.log(m.version, m.f64.fefUniform(10, 4));
+try {
+  m.f64.fefUniform(10, -4);
+} catch (e) {
+  if (e instanceof FrameError) console.log(e.status, e.code, e.input, e.reason);
+}
+```
