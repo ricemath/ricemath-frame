@@ -80,87 +80,70 @@ func releaseCode(r frame.Release) C.int32_t {
 	return C.int32_t(r)
 }
 
-// LocalStiffness uses the units and errors of frame.LocalStiffness.
 func LocalStiffness(e float64, a float64, i float64, l float64) ([6][6]float64, error) {
 	return fixed[float64, [6][6]float64](0, []float64{e, a, i, l}, frame.ReleaseNeither)
 }
 
-// GlobalStiffness uses the units and errors of frame.GlobalStiffness.
 func GlobalStiffness(e float64, a float64, i float64, start [2]float64, end [2]float64) ([6][6]float64, error) {
 	return fixed[float64, [6][6]float64](1, []float64{e, a, i, start[0], start[1], end[0], end[1]}, frame.ReleaseNeither)
 }
 
-// TrussGlobalStiffness uses the units and errors of frame.TrussGlobalStiffness.
 func TrussGlobalStiffness(e float64, a float64, start [2]float64, end [2]float64) ([4][4]float64, error) {
 	return fixed[float64, [4][4]float64](2, []float64{e, a, start[0], start[1], end[0], end[1]}, frame.ReleaseNeither)
 }
 
-// ReleasedLocalStiffness uses the units and errors of frame.ReleasedLocalStiffness.
 func ReleasedLocalStiffness(e float64, a float64, i float64, l float64, release frame.Release) ([6][6]float64, error) {
 	return fixed[float64, [6][6]float64](3, []float64{e, a, i, l}, release)
 }
 
-// ReleasedFixedEnd uses the units and errors of frame.ReleasedFixedEnd.
 func ReleasedFixedEnd(l float64, fef [6]float64, release frame.Release) ([6]float64, error) {
 	return fixed[float64, [6]float64](4, []float64{l, fef[0], fef[1], fef[2], fef[3], fef[4], fef[5]}, release)
 }
 
-// LocalLoad uses the units and errors of frame.LocalLoad.
 func LocalLoad(qx float64, qy float64, start [2]float64, end [2]float64) ([2]float64, error) {
 	return fixed[float64, [2]float64](5, []float64{qx, qy, start[0], start[1], end[0], end[1]}, frame.ReleaseNeither)
 }
 
-// ProjectedLoad uses the units and errors of frame.ProjectedLoad.
 func ProjectedLoad(qy float64, start [2]float64, end [2]float64) ([2]float64, error) {
 	return fixed[float64, [2]float64](6, []float64{qy, start[0], start[1], end[0], end[1]}, frame.ReleaseNeither)
 }
 
-// FefUniform uses the units and errors of frame.FefUniform.
 func FefUniform(w float64, l float64) ([6]float64, error) {
 	return fixed[float64, [6]float64](7, []float64{w, l}, frame.ReleaseNeither)
 }
 
-// FefPartialUniform uses the units and errors of frame.FefPartialUniform.
 func FefPartialUniform(w float64, a float64, b float64, l float64) ([6]float64, error) {
 	return fixed[float64, [6]float64](8, []float64{w, a, b, l}, frame.ReleaseNeither)
 }
 
-// FefPoint uses the units and errors of frame.FefPoint.
 func FefPoint(p float64, a float64, l float64) ([6]float64, error) {
 	return fixed[float64, [6]float64](9, []float64{p, a, l}, frame.ReleaseNeither)
 }
 
-// FefCouple uses the units and errors of frame.FefCouple.
 func FefCouple(m float64, a float64, l float64) ([6]float64, error) {
 	return fixed[float64, [6]float64](10, []float64{m, a, l}, frame.ReleaseNeither)
 }
 
-// FefLinear uses the units and errors of frame.FefLinear.
 func FefLinear(w1 float64, w2 float64, a float64, b float64, l float64) ([6]float64, error) {
 	return fixed[float64, [6]float64](11, []float64{w1, w2, a, b, l}, frame.ReleaseNeither)
 }
 
-// FefAxialUniform uses the units and errors of frame.FefAxialUniform.
 func FefAxialUniform(n float64, l float64) ([6]float64, error) {
 	return fixed[float64, [6]float64](12, []float64{n, l}, frame.ReleaseNeither)
 }
 
-// FefAxialPoint uses the units and errors of frame.FefAxialPoint.
 func FefAxialPoint(p float64, a float64, l float64) ([6]float64, error) {
 	return fixed[float64, [6]float64](13, []float64{p, a, l}, frame.ReleaseNeither)
 }
 
-// FefThermal uses the units and errors of frame.FefThermal.
 func FefThermal(e float64, a float64, i float64, alpha float64, dt float64, dtGrad float64, depth float64) ([6]float64, error) {
 	return fixed[float64, [6]float64](14, []float64{e, a, i, alpha, dt, dtGrad, depth}, frame.ReleaseNeither)
 }
 
-// SectionForces uses the units and errors of frame.SectionForces.
 func SectionForces(q [6]float64, w float64, n float64, l float64, x float64) ([3]float64, error) {
 	return fixed[float64, [3]float64](15, []float64{q[0], q[1], q[2], q[3], q[4], q[5], w, n, l, x}, frame.ReleaseNeither)
 }
 
-// SectionDeflection uses the units and errors of frame.SectionDeflection.
 func SectionDeflection(d [6]float64, e float64, i float64, w float64, l float64, x float64) ([2]float64, error) {
 	return fixed[float64, [2]float64](16, []float64{d[0], d[1], d[2], d[3], d[4], d[5], e, i, w, l, x}, frame.ReleaseNeither)
 }
@@ -171,87 +154,70 @@ func LdltSolve(a, b []float64) error {
 	return finish(C.rm_frame_ldlt_solve((*C.double)(pointer(a)), C.size_t(len(a)), (*C.double)(pointer(b)), C.size_t(len(b)), &detail), &detail)
 }
 
-// LocalStiffnessF32 uses the units and errors of frame.LocalStiffness.
 func LocalStiffnessF32(e float32, a float32, i float32, l float32) ([6][6]float32, error) {
 	return fixed[float32, [6][6]float32](0, []float32{e, a, i, l}, frame.ReleaseNeither)
 }
 
-// GlobalStiffnessF32 uses the units and errors of frame.GlobalStiffness.
 func GlobalStiffnessF32(e float32, a float32, i float32, start [2]float32, end [2]float32) ([6][6]float32, error) {
 	return fixed[float32, [6][6]float32](1, []float32{e, a, i, start[0], start[1], end[0], end[1]}, frame.ReleaseNeither)
 }
 
-// TrussGlobalStiffnessF32 uses the units and errors of frame.TrussGlobalStiffness.
 func TrussGlobalStiffnessF32(e float32, a float32, start [2]float32, end [2]float32) ([4][4]float32, error) {
 	return fixed[float32, [4][4]float32](2, []float32{e, a, start[0], start[1], end[0], end[1]}, frame.ReleaseNeither)
 }
 
-// ReleasedLocalStiffnessF32 uses the units and errors of frame.ReleasedLocalStiffness.
 func ReleasedLocalStiffnessF32(e float32, a float32, i float32, l float32, release frame.Release) ([6][6]float32, error) {
 	return fixed[float32, [6][6]float32](3, []float32{e, a, i, l}, release)
 }
 
-// ReleasedFixedEndF32 uses the units and errors of frame.ReleasedFixedEnd.
 func ReleasedFixedEndF32(l float32, fef [6]float32, release frame.Release) ([6]float32, error) {
 	return fixed[float32, [6]float32](4, []float32{l, fef[0], fef[1], fef[2], fef[3], fef[4], fef[5]}, release)
 }
 
-// LocalLoadF32 uses the units and errors of frame.LocalLoad.
 func LocalLoadF32(qx float32, qy float32, start [2]float32, end [2]float32) ([2]float32, error) {
 	return fixed[float32, [2]float32](5, []float32{qx, qy, start[0], start[1], end[0], end[1]}, frame.ReleaseNeither)
 }
 
-// ProjectedLoadF32 uses the units and errors of frame.ProjectedLoad.
 func ProjectedLoadF32(qy float32, start [2]float32, end [2]float32) ([2]float32, error) {
 	return fixed[float32, [2]float32](6, []float32{qy, start[0], start[1], end[0], end[1]}, frame.ReleaseNeither)
 }
 
-// FefUniformF32 uses the units and errors of frame.FefUniform.
 func FefUniformF32(w float32, l float32) ([6]float32, error) {
 	return fixed[float32, [6]float32](7, []float32{w, l}, frame.ReleaseNeither)
 }
 
-// FefPartialUniformF32 uses the units and errors of frame.FefPartialUniform.
 func FefPartialUniformF32(w float32, a float32, b float32, l float32) ([6]float32, error) {
 	return fixed[float32, [6]float32](8, []float32{w, a, b, l}, frame.ReleaseNeither)
 }
 
-// FefPointF32 uses the units and errors of frame.FefPoint.
 func FefPointF32(p float32, a float32, l float32) ([6]float32, error) {
 	return fixed[float32, [6]float32](9, []float32{p, a, l}, frame.ReleaseNeither)
 }
 
-// FefCoupleF32 uses the units and errors of frame.FefCouple.
 func FefCoupleF32(m float32, a float32, l float32) ([6]float32, error) {
 	return fixed[float32, [6]float32](10, []float32{m, a, l}, frame.ReleaseNeither)
 }
 
-// FefLinearF32 uses the units and errors of frame.FefLinear.
 func FefLinearF32(w1 float32, w2 float32, a float32, b float32, l float32) ([6]float32, error) {
 	return fixed[float32, [6]float32](11, []float32{w1, w2, a, b, l}, frame.ReleaseNeither)
 }
 
-// FefAxialUniformF32 uses the units and errors of frame.FefAxialUniform.
 func FefAxialUniformF32(n float32, l float32) ([6]float32, error) {
 	return fixed[float32, [6]float32](12, []float32{n, l}, frame.ReleaseNeither)
 }
 
-// FefAxialPointF32 uses the units and errors of frame.FefAxialPoint.
 func FefAxialPointF32(p float32, a float32, l float32) ([6]float32, error) {
 	return fixed[float32, [6]float32](13, []float32{p, a, l}, frame.ReleaseNeither)
 }
 
-// FefThermalF32 uses the units and errors of frame.FefThermal.
 func FefThermalF32(e float32, a float32, i float32, alpha float32, dt float32, dtGrad float32, depth float32) ([6]float32, error) {
 	return fixed[float32, [6]float32](14, []float32{e, a, i, alpha, dt, dtGrad, depth}, frame.ReleaseNeither)
 }
 
-// SectionForcesF32 uses the units and errors of frame.SectionForces.
 func SectionForcesF32(q [6]float32, w float32, n float32, l float32, x float32) ([3]float32, error) {
 	return fixed[float32, [3]float32](15, []float32{q[0], q[1], q[2], q[3], q[4], q[5], w, n, l, x}, frame.ReleaseNeither)
 }
 
-// SectionDeflectionF32 uses the units and errors of frame.SectionDeflection.
 func SectionDeflectionF32(d [6]float32, e float32, i float32, w float32, l float32, x float32) ([2]float32, error) {
 	return fixed[float32, [2]float32](16, []float32{d[0], d[1], d[2], d[3], d[4], d[5], e, i, w, l, x}, frame.ReleaseNeither)
 }

@@ -100,42 +100,36 @@ func frameModel(a *arena, f *frame.Frame[float64]) *C.rm_frame_frame {
 	return store(a, C.rm_frame_frame{nodes: ns, n_nodes: C.size_t(len(f.Nodes)), members: &ms[0], n_members: C.size_t(len(f.Members)), supports: ss, n_supports: C.size_t(len(f.Supports)), loads: ls, n_loads: C.size_t(len(f.Loads)), member_loads: &ml[0], n_member_loads: C.size_t(len(f.MemberLoads))})
 }
 
-// TrussCheck calls the C truss_check function with caller-owned error details.
 func TrussCheck(f *frame.Truss[float64]) error {
 	return withModel(f, trussModel, func(m *C.rm_frame_truss, detail *C.rm_frame_error_detail) C.int32_t {
 		return C.rm_frame_truss_check(m, detail)
 	})
 }
 
-// TrussSolve calls the C truss_solve function with caller-owned error details.
 func TrussSolve(f *frame.Truss[float64], work, disp, react []float64) error {
 	return withModel(f, trussModel, func(m *C.rm_frame_truss, detail *C.rm_frame_error_detail) C.int32_t {
 		return C.rm_frame_truss_solve(m, (*C.double)(pointer(work)), C.size_t(len(work)), (*C.double)(pointer(disp)), C.size_t(len(disp)), (*C.double)(pointer(react)), C.size_t(len(react)), detail)
 	})
 }
 
-// BarForces calls the C bar_forces function with caller-owned error details.
 func BarForces(f *frame.Truss[float64], disp []float64, out []float64) error {
 	return withModel(f, trussModel, func(m *C.rm_frame_truss, detail *C.rm_frame_error_detail) C.int32_t {
 		return C.rm_frame_bar_forces(m, (*C.double)(pointer(disp)), C.size_t(len(disp)), (*C.double)(pointer(out)), C.size_t(len(out)), detail)
 	})
 }
 
-// FrameCheck calls the C frame_check function with caller-owned error details.
 func FrameCheck(f *frame.Frame[float64]) error {
 	return withModel(f, frameModel, func(m *C.rm_frame_frame, detail *C.rm_frame_error_detail) C.int32_t {
 		return C.rm_frame_frame_check(m, detail)
 	})
 }
 
-// Solve calls the C frame_solve function with caller-owned error details.
 func Solve(f *frame.Frame[float64], work, disp, react []float64) error {
 	return withModel(f, frameModel, func(m *C.rm_frame_frame, detail *C.rm_frame_error_detail) C.int32_t {
 		return C.rm_frame_frame_solve(m, (*C.double)(pointer(work)), C.size_t(len(work)), (*C.double)(pointer(disp)), C.size_t(len(disp)), (*C.double)(pointer(react)), C.size_t(len(react)), detail)
 	})
 }
 
-// MemberEndForces calls the C member_end_forces function with caller-owned error details.
 func MemberEndForces(f *frame.Frame[float64], disp []float64, out [][6]float64) error {
 	return withModel(f, frameModel, func(m *C.rm_frame_frame, detail *C.rm_frame_error_detail) C.int32_t {
 		return C.rm_frame_member_end_forces(m, (*C.double)(pointer(disp)), C.size_t(len(disp)), (*[6]C.double)(pointer(out)), C.size_t(len(out)), detail)
@@ -189,42 +183,36 @@ func frameModelF32(a *arena, f *frame.Frame[float32]) *C.rm_frame_frame_f32 {
 	return store(a, C.rm_frame_frame_f32{nodes: ns, n_nodes: C.size_t(len(f.Nodes)), members: &ms[0], n_members: C.size_t(len(f.Members)), supports: ss, n_supports: C.size_t(len(f.Supports)), loads: ls, n_loads: C.size_t(len(f.Loads)), member_loads: &ml[0], n_member_loads: C.size_t(len(f.MemberLoads))})
 }
 
-// TrussCheckF32 calls the C truss_check function with caller-owned error details.
 func TrussCheckF32(f *frame.Truss[float32]) error {
 	return withModel(f, trussModelF32, func(m *C.rm_frame_truss_f32, detail *C.rm_frame_error_detail) C.int32_t {
 		return C.rm_frame_truss_check_f32(m, detail)
 	})
 }
 
-// TrussSolveF32 calls the C truss_solve function with caller-owned error details.
 func TrussSolveF32(f *frame.Truss[float32], work, disp, react []float32) error {
 	return withModel(f, trussModelF32, func(m *C.rm_frame_truss_f32, detail *C.rm_frame_error_detail) C.int32_t {
 		return C.rm_frame_truss_solve_f32(m, (*C.float)(pointer(work)), C.size_t(len(work)), (*C.float)(pointer(disp)), C.size_t(len(disp)), (*C.float)(pointer(react)), C.size_t(len(react)), detail)
 	})
 }
 
-// BarForcesF32 calls the C bar_forces function with caller-owned error details.
 func BarForcesF32(f *frame.Truss[float32], disp []float32, out []float32) error {
 	return withModel(f, trussModelF32, func(m *C.rm_frame_truss_f32, detail *C.rm_frame_error_detail) C.int32_t {
 		return C.rm_frame_bar_forces_f32(m, (*C.float)(pointer(disp)), C.size_t(len(disp)), (*C.float)(pointer(out)), C.size_t(len(out)), detail)
 	})
 }
 
-// FrameCheckF32 calls the C frame_check function with caller-owned error details.
 func FrameCheckF32(f *frame.Frame[float32]) error {
 	return withModel(f, frameModelF32, func(m *C.rm_frame_frame_f32, detail *C.rm_frame_error_detail) C.int32_t {
 		return C.rm_frame_frame_check_f32(m, detail)
 	})
 }
 
-// SolveF32 calls the C frame_solve function with caller-owned error details.
 func SolveF32(f *frame.Frame[float32], work, disp, react []float32) error {
 	return withModel(f, frameModelF32, func(m *C.rm_frame_frame_f32, detail *C.rm_frame_error_detail) C.int32_t {
 		return C.rm_frame_frame_solve_f32(m, (*C.float)(pointer(work)), C.size_t(len(work)), (*C.float)(pointer(disp)), C.size_t(len(disp)), (*C.float)(pointer(react)), C.size_t(len(react)), detail)
 	})
 }
 
-// MemberEndForcesF32 calls the C member_end_forces function with caller-owned error details.
 func MemberEndForcesF32(f *frame.Frame[float32], disp []float32, out [][6]float32) error {
 	return withModel(f, frameModelF32, func(m *C.rm_frame_frame_f32, detail *C.rm_frame_error_detail) C.int32_t {
 		return C.rm_frame_member_end_forces_f32(m, (*C.float)(pointer(disp)), C.size_t(len(disp)), (*[6]C.float)(pointer(out)), C.size_t(len(out)), detail)
