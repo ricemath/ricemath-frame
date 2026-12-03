@@ -10,3 +10,4 @@ Confirmed the mismatch is outside test scope: C counts strain_len when locating 
 Full Python suite: 151 passed, 1 failed in 6.45 s, solely the four exact status mismatches; negative controls confirm changed bits, status, and field are rejected. Recorded the protected-path decision in NEEDS_OWNER.json; gate still running.
 Gate has passed format, clippy, lint, core/C/WebAssembly workspace tests so far; the new replay module is 236 lines and diff whitespace checks pass. Waiting for remaining gate stages to establish the final result.
 Gate also passed no_std host tests and validation-report comparison; no implementation or fixture files changed. Remaining blocker remains the protected WebAssembly error-code mapping.
+First gate run stopped in Go staticcheck because its default cache is read-only. Retrying with XDG_CACHE_HOME under target/ to avoid any repository change and reach the Python replay stage.
