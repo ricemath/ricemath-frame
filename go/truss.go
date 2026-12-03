@@ -24,7 +24,7 @@ func trussFree[T Float](t *Truss[T], d int) int {
 	}
 	return n
 }
-func trussDofs(b int, e int) [4]int { return [4]int{2 * b, 2*b + 1, 2 * e, 2*e + 1} }
+
 func trussAxial[T Float](t *Truss[T], b Bar[T], u []T, strain T) ([3]T, error) {
 	c, s, l, err := direction(t.Nodes[b.Start], t.Nodes[b.End])
 	if err != nil {
@@ -45,7 +45,7 @@ func trussAssemble[T Float](t *Truss[T], strain, prescribed, k, rhs []T) {
 	nf := len(rhs)
 	for index, b := range t.Bars {
 		kg := frameMust(TrussGlobalStiffness(b.E, b.Area, t.Nodes[b.Start], t.Nodes[b.End]))
-		dofs := trussDofs(b.Start, b.End)
+		dofs := [4]int{2 * b.Start, 2*b.Start + 1, 2 * b.End, 2*b.End + 1}
 		var c, s, force T
 		if frameGet(strain, index) != 0 {
 			v := frameMust(trussAxial(t, b, nil, strain[index]))
@@ -119,7 +119,7 @@ func trussRecover[T Float](t *Truss[T], strain, u, r []T) {
 		v := frameMust(trussAxial(t, b, u, frameGet(strain, index)))
 		c, s, force := v[0], v[1], v[2]
 		vals := [4]T{-T(c * force), -T(s * force), T(c * force), T(s * force)}
-		for a, d := range trussDofs(b.Start, b.End) {
+		for a, d := range [4]int{2 * b.Start, 2*b.Start + 1, 2 * b.End, 2*b.End + 1} {
 			if trussFixed(t, d) {
 				r[d] += vals[a]
 			}
