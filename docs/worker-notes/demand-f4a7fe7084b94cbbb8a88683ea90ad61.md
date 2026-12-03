@@ -2,3 +2,4 @@ Implement the Perl distribution skeleton, strict lint configuration, and gate in
 Read PLAN.md and repository rules before changing the named files.
 Start with the distribution test and verify it fails before adding the module.
 Run focused Perl checks and the full project gate; record any environment limitations.
+The new distribution test failed as expected without MANIFEST. Added the six dist files and gate steps; next run focused lint and prove.
