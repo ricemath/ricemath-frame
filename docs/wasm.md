@@ -10,7 +10,7 @@ It has no import and no formula of its own. It uses the C library `capi/` for st
 | 1 | Crate, call exports, 20 functions, this document | done |
 | 2 | The other 21 calls (frame, thermal, truss, varying, diagram) | done |
 | 3 | JavaScript wrapper | done |
-| 4 | Gate step: types check and fixture replay | not done |
+| 4 | Gate step: types check and fixture replay | done |
 | 5 | Document and example | not done |
 
 ## Module ABI
@@ -118,3 +118,28 @@ try {
   if (e instanceof FrameError) console.log(e.status, e.code, e.input, e.reason);
 }
 ```
+
+## Tests and proof of equal bits
+
+Run `nice -n 10 tools/gate.sh`. With Node and the `wasm32-unknown-unknown` target installed,
+the gate builds the release module into `target/wasm/`, checks it has no imports, checks the
+wrapper declarations, and replays all 18 fixture files in both precisions. Missing Node or
+the target prints `SKIPPED:`. No package installation or network access is needed.
+
+`wasm/examples/fixture_results.rs` includes the fixture data directly and translates the
+layouts used by the Rust tests into ABI arguments. It requires successful rows to return
+`Ok` and error rows to give the specified core error; `BadCall` fails the run.
+Each tab-separated record is `R`, precision, function number, source and case, argument
+bits, result bits, status, and detail field (empty lists and fields use `-`). Floats use
+16 lowercase hex digits of their f64 bits, including widened f32 results. `END <count>`
+terminates the stream. Supplemental probes cover LDLT, work length and slice checking;
+reserved function numbers 19 and 20 have no implementation and are excluded.
+
+`wasm/tests/replay.mjs` loads the module through the wrapper and compares complete result
+lists, status and detail field, including signed zero and NaN bits. It rejects missing
+function coverage or an incorrect final count and prints at most 20 differences.
+It also compares `fefUniform`, `frameLocalStiffness` and `sectionForcesPoint` with `call`
+in both precisions. `wasm/tests/check-types.mjs` compares runtime value exports with both
+source declarations and the declaration file, and both precision objects with `Functions`.
+It checks that the package is private and has no dependencies. These checks prove ABI and
+wrapper agreement with native Rust; the Rust tests provide the independent oracle checks.
