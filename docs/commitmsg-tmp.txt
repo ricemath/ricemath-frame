@@ -1,0 +1,3 @@
+FRAME-PERL-2: decode the C detail from a byte buffer, not FFI::Platypus::Record
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
