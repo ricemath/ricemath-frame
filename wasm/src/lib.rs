@@ -519,9 +519,7 @@ fn truss_call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Res<
     let strain = values::<T>(c.take(len)?);
     let rest = values::<T>(c.0);
     match function {
-        21 if rest.is_empty() => solved(t.dofs(), out, |w, d, r| {
-            cn(truss::truss_solve(&t, w, d, r), "model work disp react")
-        }),
+        21 if rest.is_empty() => solved(t.dofs(), out, |w, d, r| cn(truss::truss_solve(&t, w, d, r), "model work disp react")),
         41 => solved(t.dofs(), out, |w, d, r| {
             let result = truss::truss_solve_imposed(&t, &strain, &rest, w, d, r);
             cn(result, "model strain prescribed work disp react")
@@ -557,15 +555,10 @@ fn frame_call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Res<
     let f = Frame { nodes: &nodes, members: &members, supports: &supports, loads: &loads, member_loads: &member_loads };
     let rest = values::<T>(c.0);
     match function {
-        23 if rest.is_empty() => solved(f.dofs(), out, |w, d, r| {
-            cn(frame::frame_solve(&f, w, d, r), "model work disp react")
-        }),
+        23 if rest.is_empty() => solved(f.dofs(), out, |w, d, r| cn(frame::frame_solve(&f, w, d, r), "model work disp react")),
         24 => {
             let mut forces = vec![[T::ZERO; 6]; members.len()];
-            cn(
-                frame::member_end_forces(&f, &rest, &mut forces),
-                "model disp out",
-            )?;
+            cn(frame::member_end_forces(&f, &rest, &mut forces), "model disp out")?;
             emit(out, forces.into_iter().flatten());
             Ok(())
         }
