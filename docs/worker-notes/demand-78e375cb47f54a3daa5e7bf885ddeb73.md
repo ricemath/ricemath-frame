@@ -25,3 +25,4 @@ The full device is /tmp, while the checkout has ample capacity. Retry uses TMPDI
 Gate retry is running with workspace-backed temporary storage and caches to avoid the full shared /tmp.
 Workspace-backed gate run passed Rust and C checks and is rebuilding the Go tools and tests.
 Go formatting and static analysis passed; the race-test build is now using checkout storage.
+Go race tests and benchmarks passed; cross builds and final language checks remain.
