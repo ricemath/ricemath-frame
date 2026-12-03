@@ -214,3 +214,23 @@ sub run {
     return \%report;
 }
 1;
+
+__END__
+
+=head1 NAME
+
+Replay - Replay native fixture records through the public Perl functions
+
+=head1 DESCRIPTION
+
+Reads the Rust example's R records and final END count. The function table
+maps ABI numbers to public Perl names and integer positions. Model records
+and caller-owned solver buffers are reconstructed without invoking a private
+binding. Results are compared as exact f64 bit strings, including widened
+f32 results, together with the status and core error field.
+
+C<run> returns row counts, coverage, the difference count and at most ten
+diagnostics. Malformed records, missing END and data after END are fatal.
+Reserved function numbers 19 and 20 have no public implementation.
+
+=cut
