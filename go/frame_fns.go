@@ -130,12 +130,14 @@ func memberGlobal[T Float](f *Frame[T], i int, m Member[T], axial []T) ([6][6]T,
 	if err != nil {
 		return [6][6]T{}, [6]T{}, err
 	}
-	kg := frameGlobal(p)
+	var kg [6][6]T
 	if m.Release == ReleaseNeither {
 		kg, err = GlobalStiffness(m.E, m.Area, m.Inertia, f.Nodes[m.Start], f.Nodes[m.End])
 		if err != nil {
 			return kg, [6]T{}, err
 		}
+	} else {
+		kg = frameGlobal(p)
 	}
 	if frameGet(axial, i) != 0 {
 		g, e := GlobalGeometricStiffness(frameGet(axial, i), f.Nodes[m.Start], f.Nodes[m.End])
@@ -305,10 +307,11 @@ func MemberEndForces[T Float](frame *Frame[T], disp []T, out [][6]T) error {
 		if err != nil {
 			return err
 		}
-		out[i], err = frameForces(p, memberDofs(m), disp)
+		q, err := frameForces(p, memberDofs(m), disp)
 		if err != nil {
 			return err
 		}
+		out[i] = q
 	}
 	return nil
 }
