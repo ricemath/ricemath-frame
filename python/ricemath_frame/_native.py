@@ -73,8 +73,14 @@ PROTOTYPES: tuple[tuple[str, str, int | str], ...] = (
 
 def _argtypes(kinds: str, ctype: type, out: int | str) -> list[object]:
     pointer = ctypes.POINTER(ctype)
-    table = {"f": [ctype], "p": [pointer], "v": [pointer], "i": [ctypes.c_int32],
-             "n": [ctypes.c_size_t], "P": [ctypes.c_void_p]}
+    table = {
+        "f": [ctype],
+        "p": [pointer],
+        "v": [pointer],
+        "i": [ctypes.c_int32],
+        "n": [ctypes.c_size_t],
+        "P": [ctypes.c_void_p],
+    }
     types: list[object] = []
     for kind in kinds:
         types += table.get(kind, [pointer, ctypes.c_size_t])
