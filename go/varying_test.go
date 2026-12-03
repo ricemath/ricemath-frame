@@ -96,15 +96,15 @@ func TestFefAxialPointAtTheStartAndUnusedComponents(t *testing.T) {
 		t.Errorf("start: %v", f)
 	}
 	for _, f := range [][6]float64{
-		must6(FefLinear(3, -1.5, 0.25, 1.25, 2)), must6(FefLinear(0, 4, 0, 1, 1)), must6(FefLinear(-2, -2, 1, 3, 4)),
+		must6(FefLinear[float64](3, -1.5, 0.25, 1.25, 2)), must6(FefLinear[float64](0, 4, 0, 1, 1)), must6(FefLinear[float64](-2, -2, 1, 3, 4)),
 	} {
 		if f[0] != 0 || f[3] != 0 {
 			t.Errorf("transverse load has axial entries: %v", f)
 		}
 	}
 	for _, f := range [][6]float64{
-		must6(FefAxialUniform(-2.5, 10)), must6(FefAxialUniform(5, 4)), must6(FefAxialPoint(12, 2.5, 6)),
-		must6(FefAxialPoint(-7, 0, 0.2)), must6(FefAxialPoint(8, 4, 4)),
+		must6(FefAxialUniform[float64](-2.5, 10)), must6(FefAxialUniform[float64](5, 4)), must6(FefAxialPoint[float64](12, 2.5, 6)),
+		must6(FefAxialPoint[float64](-7, 0, 0.2)), must6(FefAxialPoint[float64](8, 4, 4)),
 	} {
 		if f[1] != 0 || f[2] != 0 || f[4] != 0 || f[5] != 0 {
 			t.Errorf("axial load has transverse entries: %v", f)
