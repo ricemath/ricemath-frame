@@ -11,7 +11,7 @@ It has no import and no formula of its own. It uses the C library `capi/` for st
 | 2 | The other 21 calls (frame, thermal, truss, varying, diagram) | done |
 | 3 | JavaScript wrapper | done |
 | 4 | Gate step: types check and fixture replay | done |
-| 5 | Document and example | not done |
+| 5 | Document and example | done |
 
 ## Module ABI
 
