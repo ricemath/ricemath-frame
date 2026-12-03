@@ -86,9 +86,9 @@ func SectionDeflection[T Float](d [6]T, e T, i T, w T, l T, x T) ([2]T, error) {
 	t := x * (l - x)
 	part := T(T(w/T(fromF64[T](24)*e))/i) * T(t*t)
 	v := T(n[0]*d[1]) + T(n[1]*d[2])
-	v = v + T(n[2]*d[4])
-	v = v + T(n[3]*d[5])
-	v = v + part
+	v += T(n[2] * d[4])
+	v += T(n[3] * d[5])
+	v += part
 	return finite2([2]T{u, v})
 }
 
@@ -158,7 +158,7 @@ func SectionForcesCouple[T Float](q [6]T, m T, a T, l T, x T) ([3]T, error) {
 	if err := firstError(checkFinite("q", q[:]...), checkFinite("m", m), checkPositive("l", l)); err != nil {
 		return [3]T{}, err
 	}
-	if !(isFinite(a) && a >= 0 && a <= l) {
+	if !isFinite(a) || a < 0 || a > l {
 		return [3]T{}, invalid("a", "must be finite and between 0 and l")
 	}
 	v, err := SectionForces(q, 0, 0, l, x)
@@ -166,7 +166,7 @@ func SectionForcesCouple[T Float](q [6]T, m T, a T, l T, x T) ([3]T, error) {
 		return [3]T{}, err
 	}
 	if x > a {
-		v[2] = v[2] - m
+		v[2] -= m
 	}
 	return finite3(v)
 }
@@ -179,7 +179,7 @@ func deflectionWith[T Float](d [6]T, e, i, l, x T, q [6]T, extra func(z T) T) ([
 		return [2]T{}, err
 	}
 	if x > 0 && x < l {
-		v[1] = v[1] + T(T(T(momentIntegral(q, x)+extra(x))/e)/i)
+		v[1] += T(T(T(momentIntegral(q, x)+extra(x))/e) / i)
 	}
 	return finite2(v)
 }

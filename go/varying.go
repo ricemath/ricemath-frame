@@ -34,7 +34,7 @@ func gaussLinear[T Float](w1, w2, a, b, l T) [4]T {
 	for p, x := range xs {
 		load := T(T(w1+w2)/2) + T(T(T(w2-w1)/2)*ts[p])
 		for k, n := range shapeFactored(x/l, (l-x)/l, l) {
-			acc[k] = acc[k] + T(ws[p]*T(load*n))
+			acc[k] += T(ws[p] * T(load*n))
 		}
 	}
 	for k := range acc {
@@ -57,7 +57,7 @@ func FefLinear[T Float](w1 T, w2 T, a T, b T, l T) ([6]T, error) {
 			return [6]T{}, step
 		}
 	}
-	if !(isFinite(b) && a < b && b <= l) {
+	if !isFinite(b) || a >= b || b > l {
 		return [6]T{}, invalid("b", "must be finite, with a < b <= l")
 	}
 	c := gaussLinear(w1, w2, a, b, l)
@@ -91,7 +91,7 @@ func FefAxialPoint[T Float](p T, a T, l T) ([6]T, error) {
 	if err := checkPositive("l", l); err != nil {
 		return [6]T{}, err
 	}
-	if !(isFinite(a) && a >= 0 && a <= l) {
+	if !isFinite(a) || a < 0 || a > l {
 		return [6]T{}, invalid("a", "must be finite, with 0 <= a <= l")
 	}
 	return finish([6]T{-T(p * T(T(l-a)/l)), 0, 0, -T(p * T(a/l)), 0, 0})
