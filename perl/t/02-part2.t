@@ -19,40 +19,44 @@ my @names = qw(frame_local_stiffness frame_global_stiffness truss_global_stiffne
     timoshenko_local_stiffness timoshenko_global_stiffness spring_local_stiffness spring_fixed_end);
 my %arrays = ( start => 2, end => 2, fef => 6 );
 my %seen;
+
 sub replay {
-open my $records, '<', $ENV{RICEMATH_FRAME_RESULTS};
+    open my $records, '<', $ENV{RICEMATH_FRAME_RESULTS};
 
-my @records = <$records>;
-close $records;
-for my $line (@records) {
-    chomp $line;
-    my ( $tag, $type, $id, $source, $args, $bits, $status ) = split /\t/msx, $line;
-    next if $tag ne 'R' || $status || $id == 17 || $id == 18 || $id >= @names || $id == 36;
-    my $name = $names[$id] . ( $type eq 'f32' ? '_f32' : q{} );
-    next if !Math::RiceMath::Frame->can($name) || $seen{"$name:$args"}++;
-    my @raw = map { unpack 'd>', pack 'H*', $_ } split /,/msx, $args;
-    my @input;
-    for my $arg ( @{ Math::RiceMath::Frame::FFI::arguments($name) } ) {
-        push @input, $arrays{$arg} ? [ splice @raw, 0, $arrays{$arg} ] : shift @raw;
-    }
-    my $result   = Math::RiceMath::Frame->can($name)->(@input);
-    my $format   = $type eq 'f32' ? 'f*' : 'd*';
-    my @expected = map { unpack 'd>', pack 'H*', $_ } split /,/msx, $bits;
-    is( unpack( 'H*', pack $format, @{$result} ),
-        unpack( 'H*', pack $format, @expected ),
-        "$name $source Rust bits"
-    );
-    $seen{$name}++;
-    if ($id == 32) {
-        # A power-of-two axial load scales these native bits exactly.
-        $input[0] *= 2;
-        my $scaled = Math::RiceMath::Frame->can($name)->(@input);
-        is(unpack('H*', pack $format, @{$scaled}),
-            unpack('H*', pack $format, map {2*$_} @expected), 'second geometric input bits');
+    my @records = <$records>;
+    close $records;
+    for my $line (@records) {
+        chomp $line;
+        my ( $tag, $type, $id, $source, $args, $bits, $status ) = split /\t/msx, $line;
+        next if $tag ne 'R' || $status || $id == 17 || $id == 18 || $id >= @names || $id == 36;
+        my $name = $names[$id] . ( $type eq 'f32' ? '_f32' : q{} );
+        next if !Math::RiceMath::Frame->can($name) || $seen{"$name:$args"}++;
+        my @raw = map { unpack 'd>', pack 'H*', $_ } split /,/msx, $args;
+        my @input;
+        for my $arg ( @{ Math::RiceMath::Frame::FFI::arguments($name) } ) {
+            push @input, $arrays{$arg} ? [ splice @raw, 0, $arrays{$arg} ] : shift @raw;
+        }
+        my $result   = Math::RiceMath::Frame->can($name)->(@input);
+        my $format   = $type eq 'f32' ? 'f*' : 'd*';
+        my @expected = map { unpack 'd>', pack 'H*', $_ } split /,/msx, $bits;
+        is( unpack( 'H*', pack $format, @{$result} ),
+            unpack( 'H*', pack $format, @expected ),
+            "$name $source Rust bits"
+        );
         $seen{$name}++;
-    }
+        if ( $id == 32 ) {
 
-}
+            # A power-of-two axial load scales these native bits exactly.
+            $input[0] *= 2;
+            my $scaled = Math::RiceMath::Frame->can($name)->(@input);
+            is( unpack( 'H*', pack $format, @{$scaled} ),
+                unpack( 'H*', pack $format, map { 2 * $_ } @expected ),
+                'second geometric input bits'
+            );
+            $seen{$name}++;
+        }
+
+    }
 }
 replay();
 for my $name (@Math::RiceMath::Frame::EXPORT_OK) {

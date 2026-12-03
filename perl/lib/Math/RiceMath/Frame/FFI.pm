@@ -1,24 +1,25 @@
 package Math::RiceMath::Frame::FFI;
 {
-package Math::RiceMath::Frame::FFI::Detail; ## no critic (Modules::ProhibitMultiplePackages) -- The binding owns its internal record.
-use 5.020;
-use strict;
-use warnings;
-use FFI::Platypus::Record;
-record_layout_1(
-    sint32        => 'code',
-    uint32        => 'set',
-    uint64        => 'expected',
-    uint64        => 'found',
-    uint64        => 'index',
-    double        => 'expected_value',
-    double        => 'found_value',
-    'string(32)'  => 'field',
-    'string(128)' => 'reason',
-);
+
+    package Math::RiceMath::Frame::FFI::Detail;    ## no critic (Modules::ProhibitMultiplePackages) -- The binding owns its internal record.
+    use 5.020;
+    use strict;
+    use warnings;
+    use FFI::Platypus::Record;
+    record_layout_1(
+        sint32        => 'code',
+        uint32        => 'set',
+        uint64        => 'expected',
+        uint64        => 'found',
+        uint64        => 'index',
+        double        => 'expected_value',
+        double        => 'found_value',
+        'string(32)'  => 'field',
+        'string(128)' => 'reason',
+    );
 
 }
-use Carp qw(croak);
+use Carp           qw(croak);
 use File::Basename qw(dirname);
 use File::Spec;
 use FFI::Platypus 2.00;
