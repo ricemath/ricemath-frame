@@ -61,15 +61,20 @@ def _make(name: str, suffix: str) -> Callable[..., object]:
     function = getattr(LIB, f"rm_frame_{name}{suffix}")
     names = PARAMETERS[name]
 
-    def call(*args: object) -> object:
+    def call(*args: object, **kwargs: object) -> object:
+        bound = call.__signature__.bind(*args, **kwargs)
         detail = ErrorDetail()
         converted: list[object] = []
         keep: list[object] = []
-        for kind, value in zip(kinds, args, strict=True):
+        for kind, value in zip(kinds, bound.arguments.values(), strict=True):
             if kind == "f":
                 converted.append(float(value))  # type: ignore[arg-type]
             elif kind in "pv":
-                converted.append((ctype * len(value))(*value))  # type: ignore[arg-type]
+                length = 2 if kind == "p" else 6
+                if len(value) != length:
+                    message = f"expected {length} values"
+                    raise ValueError(message)
+                converted.append((ctype * length)(*value))  # type: ignore[arg-type]
             elif kind == "i":
                 converted.append(int(value))  # type: ignore[call-overload]
             elif kind == "M":

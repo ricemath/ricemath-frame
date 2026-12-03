@@ -521,8 +521,8 @@ c_model_struct!(RmFrameFrame, "C plane frame; null arrays require zero counts.",
 #[cfg(feature = "std")]
 mod models {
     use super::{
-        argument_code, fault_of, finish, release_of, Error, Fault, RmFrameErrorDetail,
-        RmFrameFrame, RmFrameSupport, RmFrameTruss, RM_FRAME_NULL_POINTER, RM_FRAME_PANIC,
+        Error, Fault, RM_FRAME_NULL_POINTER, RM_FRAME_PANIC, RmFrameErrorDetail, RmFrameFrame,
+        RmFrameSupport, RmFrameTruss, argument_code, fault_of, finish, release_of,
     };
     use ricemath_frame::{Bar, Float, Frame, Member, MemberLoad, NodalLoad, Support, Truss};
     use std::vec::Vec;
@@ -728,11 +728,13 @@ mod tests {
     }
 
     fn assert_text<const N: usize>(actual: [c_char; N], expected: &str) {
-        assert!(actual.into_iter().eq(expected
-            .bytes()
-            .map(|b| c_char::from_ne_bytes([b]))
-            .chain(core::iter::repeat(0))
-            .take(N)));
+        assert!(
+            actual.into_iter().eq(expected
+                .bytes()
+                .map(|b| c_char::from_ne_bytes([b]))
+                .chain(core::iter::repeat(0))
+                .take(N))
+        );
     }
 
     fn assert_detail(detail: RmFrameErrorDetail, code: i32, field: &str, reason: &str) {
