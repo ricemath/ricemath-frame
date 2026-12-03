@@ -155,3 +155,13 @@ fn load_node_equal_to_node_count_is_invalid() {
         "loads",
     );
 }
+
+#[test]
+fn zero_start_spring_has_exactly_zero_moment_coupling() {
+    // Given a perfect start hinge and an end spring of 2, when condensing,
+    // then translation cannot couple to the released start rotation.
+    let k = ricemath_frame::release::spring_local_stiffness(1.0_f64, 1.0, 1.0, 1.0, 0.0, 2.0)
+        .unwrap_or_else(|e| panic!("{e:?}"));
+    let coupling = k.get(1).and_then(|row| row.get(2)).copied();
+    assert_eq!(coupling.map(f64::to_bits), Some(0));
+}
