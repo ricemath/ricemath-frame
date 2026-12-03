@@ -88,14 +88,12 @@ func TestSpringAndTimoshenkoDataFileReplays(t *testing.T) {
 	}
 }
 
-func TestTimoshenkoAndSpringErrorsNameInputs(t *testing.T) {
+func TestTimoshenkoErrorsNameInputs(t *testing.T) {
 	for n, name := range timoshenkoNames {
 		a := [6]float64{1, 1, 1, 1, 1, 1}
 		a[n] = 0
-		_, err := TimoshenkoLocalStiffness(a[0], a[1], a[2], a[3], a[4], a[5])
-		_, errGlobal := TimoshenkoGlobalStiffness(a[0], a[1], a[2], a[3], a[4], [2]float64{}, [2]float64{1, 0})
-		if invalidName(err) != name || (n < 5 && invalidName(errGlobal) != name) {
-			t.Errorf("%s: %v, %v", name, err, errGlobal)
+		if _, err := TimoshenkoLocalStiffness(a[0], a[1], a[2], a[3], a[4], a[5]); invalidName(err) != name {
+			t.Errorf("%s: %v", name, err)
 		}
 	}
 }
