@@ -50,13 +50,13 @@ func invoke(fn any, name string, a []float64) (float64, error) {
 	args, pos := make([]reflect.Value, f.Type().NumIn()), 1
 	for i := range args {
 		v := reflect.New(f.Type().In(i)).Elem()
-		switch v.Kind() {
-		case reflect.Array:
+		switch {
+		case v.Kind() == reflect.Array:
 			for j := 0; j < v.Len(); j++ {
 				v.Index(j).SetFloat(a[pos])
 				pos++
 			}
-		case reflect.Int:
+		case v.Kind() == reflect.Int:
 			v.SetInt(int64(a[pos]))
 			pos++
 		default:
