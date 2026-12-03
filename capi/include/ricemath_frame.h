@@ -85,6 +85,19 @@ int32_t rm_frame_section_forces(const double q[6], double w, double n, double l,
 int32_t rm_frame_section_forces_f32(const float q[6], float w, float n, float l, float x, float out[3], rm_frame_error_detail *detail);
 int32_t rm_frame_section_deflection(const double d[6], double e, double i, double w, double l, double x, double out[2], rm_frame_error_detail *detail);
 int32_t rm_frame_section_deflection_f32(const float d[6], float e, float i, float w, float l, float x, float out[2], rm_frame_error_detail *detail);
+int32_t rm_frame_section_forces_point(const double q[6], double p, double a, double l, double x, double out[3], rm_frame_error_detail *detail);
+int32_t rm_frame_section_forces_point_f32(const float q[6], float p, float a, float l, float x, float out[3], rm_frame_error_detail *detail);
+int32_t rm_frame_section_forces_linear(const double q[6], double w1, double w2, double a, double b, double l, double x, double out[3], rm_frame_error_detail *detail);
+int32_t rm_frame_section_forces_linear_f32(const float q[6], float w1, float w2, float a, float b, float l, float x, float out[3], rm_frame_error_detail *detail);
+int32_t rm_frame_section_forces_couple(const double q[6], double m, double a, double l, double x, double out[3], rm_frame_error_detail *detail);
+int32_t rm_frame_section_forces_couple_f32(const float q[6], float m, float a, float l, float x, float out[3], rm_frame_error_detail *detail);
+int32_t rm_frame_section_deflection_point(const double d[6], double e, double i, double p, double a, double l, double x, double out[2], rm_frame_error_detail *detail);
+int32_t rm_frame_section_deflection_point_f32(const float d[6], float e, float i, float p, float a, float l, float x, float out[2], rm_frame_error_detail *detail);
+int32_t rm_frame_section_deflection_couple(const double d[6], double e, double i, double m, double a, double l, double x, double out[2], rm_frame_error_detail *detail);
+int32_t rm_frame_section_deflection_couple_f32(const float d[6], float e, float i, float m, float a, float l, float x, float out[2], rm_frame_error_detail *detail);
+/* Local section displacements [u, v] at x for a linear load [w1, w2, a, b], in consistent caller units. */
+int32_t rm_frame_section_deflection_linear(const double d[6], double e, double i, const double load[4], double l, double x, double out[2], rm_frame_error_detail *detail);
+int32_t rm_frame_section_deflection_linear_f32(const float d[6], float e, float i, const float load[4], float l, float x, float out[2], rm_frame_error_detail *detail);
 /* Linear algebra. */
 int32_t rm_frame_ldlt_solve(double *a, size_t a_len, double *b, size_t n, rm_frame_error_detail *detail);
 int32_t rm_frame_ldlt_solve_f32(float *a, size_t a_len, float *b, size_t n, rm_frame_error_detail *detail);
@@ -114,12 +127,23 @@ int32_t rm_frame_truss_solve(const rm_frame_truss *model, double *work, size_t w
 int32_t rm_frame_bar_forces(const rm_frame_truss *model, const double *disp, size_t disp_len, double *out, size_t out_len, rm_frame_error_detail *detail);
 int32_t rm_frame_frame_solve(const rm_frame_frame *model, double *work, size_t work_len, double *disp, size_t disp_len, double *react, size_t react_len, rm_frame_error_detail *detail);
 int32_t rm_frame_member_end_forces(const rm_frame_frame *model, const double *disp, size_t disp_len, double (*out)[6], size_t out_len, rm_frame_error_detail *detail);
+int32_t rm_frame_frame_solve_with_axial(const rm_frame_frame *model, const double *axial, size_t axial_len, double *work, size_t work_len, double *disp, size_t disp_len, double *react, size_t react_len, rm_frame_error_detail *detail);
+int32_t rm_frame_frame_solve_prescribed(const rm_frame_frame *model, const double *prescribed, size_t prescribed_len, double *work, size_t work_len, double *disp, size_t disp_len, double *react, size_t react_len, rm_frame_error_detail *detail);
+int32_t rm_frame_truss_solve_imposed(const rm_frame_truss *model, const double *strain, size_t strain_len, const double *prescribed, size_t prescribed_len, double *work, size_t work_len, double *disp, size_t disp_len, double *react, size_t react_len, rm_frame_error_detail *detail);
+int32_t rm_frame_bar_forces_imposed(const rm_frame_truss *model, const double *strain, size_t strain_len, const double *disp, size_t disp_len, double *out, size_t out_len, rm_frame_error_detail *detail);
 int32_t rm_frame_truss_check_f32(const rm_frame_truss_f32 *model, rm_frame_error_detail *detail);
 int32_t rm_frame_frame_check_f32(const rm_frame_frame_f32 *model, rm_frame_error_detail *detail);
 int32_t rm_frame_truss_solve_f32(const rm_frame_truss_f32 *model, float *work, size_t work_len, float *disp, size_t disp_len, float *react, size_t react_len, rm_frame_error_detail *detail);
 int32_t rm_frame_bar_forces_f32(const rm_frame_truss_f32 *model, const float *disp, size_t disp_len, float *out, size_t out_len, rm_frame_error_detail *detail);
 int32_t rm_frame_frame_solve_f32(const rm_frame_frame_f32 *model, float *work, size_t work_len, float *disp, size_t disp_len, float *react, size_t react_len, rm_frame_error_detail *detail);
 int32_t rm_frame_member_end_forces_f32(const rm_frame_frame_f32 *model, const float *disp, size_t disp_len, float (*out)[6], size_t out_len, rm_frame_error_detail *detail);
+int32_t rm_frame_frame_solve_with_axial_f32(const rm_frame_frame_f32 *model, const float *axial, size_t axial_len, float *work, size_t work_len, float *disp, size_t disp_len, float *react, size_t react_len, rm_frame_error_detail *detail);
+int32_t rm_frame_frame_solve_prescribed_f32(const rm_frame_frame_f32 *model, const float *prescribed, size_t prescribed_len, float *work, size_t work_len, float *disp, size_t disp_len, float *react, size_t react_len, rm_frame_error_detail *detail);
+int32_t rm_frame_truss_solve_imposed_f32(const rm_frame_truss_f32 *model, const float *strain, size_t strain_len, const float *prescribed, size_t prescribed_len, float *work, size_t work_len, float *disp, size_t disp_len, float *react, size_t react_len, rm_frame_error_detail *detail);
+int32_t rm_frame_bar_forces_imposed_f32(const rm_frame_truss_f32 *model, const float *strain, size_t strain_len, const float *disp, size_t disp_len, float *out, size_t out_len, rm_frame_error_detail *detail);
+/* Fixed functions. */
+int32_t rm_frame_frame_solve_p_delta(const rm_frame_frame *model, size_t max_iter, double tol, double *axial, size_t axial_len, double *work, size_t work_len, double *disp, size_t disp_len, double *react, size_t react_len, size_t *iterations, rm_frame_error_detail *detail);
+int32_t rm_frame_frame_solve_p_delta_f32(const rm_frame_frame_f32 *model, size_t max_iter, float tol, float *axial, size_t axial_len, float *work, size_t work_len, float *disp, size_t disp_len, float *react, size_t react_len, size_t *iterations, rm_frame_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif

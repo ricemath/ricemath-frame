@@ -724,8 +724,12 @@ mod models {
             // SAFETY: the caller guarantees readable aligned model arrays.
             let parts = unsafe { frame_parts(model) }?;
             let frame = parts.frame();
+            let span = |s: (*mut T, usize)| {
+                // SAFETY: the boundary contract guarantees a separate writable slice; null was rejected.
+                unsafe { core::slice::from_raw_parts_mut(s.0, s.1) }
+            };
             let (a, w, d, r) = (axial, work, disp, react);
-            let count = ricemath_frame::frame_solve_p_delta(&frame, max_iter, tol, slice!(write, a, a.1), slice!(write, w, w.1), slice!(write, d, d.1), slice!(write, r, r.1)).map_err(|e| fault_of(&e, inputs))?;
+            let count = ricemath_frame::frame::frame_solve_p_delta(&frame, max_iter, tol, span(a), span(w), span(d), span(r)).map_err(|e| fault_of(&e, inputs))?;
             // SAFETY: iterations is non-null, aligned and writable by the boundary contract.
             unsafe { iterations.write(count) };
             Ok(())
@@ -741,10 +745,10 @@ mod models {
             model_export!("Recovers axial bar forces, one per bar.", $bf, $t, RmFrameTruss, truss_parts, truss, ricemath_frame::bar_forces, [disp: *const $t, disp_len: read, out: *mut $t, out_len: write]);
             model_export!("Solves frame displacements and support reactions.", $fs, $t, RmFrameFrame, frame_parts, frame, ricemath_frame::frame_solve, [work: *mut $t, work_len: write, disp: *mut $t, disp_len: write, react: *mut $t, react_len: write]);
             model_export!("Recovers local member end forces, one six-vector per member.", $mf, $t, RmFrameFrame, frame_parts, frame, ricemath_frame::member_end_forces, [disp: *const $t, disp_len: read, out: *mut [$t; 6], out_len: write]);
-            model_export!("Solves a frame with known member axial forces.", $fa, $t, RmFrameFrame, frame_parts, frame, ricemath_frame::frame_solve_with_axial, [axial: *const $t, axial_len: read, work: *mut $t, work_len: write, disp: *mut $t, disp_len: write, react: *mut $t, react_len: write]);
-            model_export!("Solves a frame with prescribed support displacements.", $fp, $t, RmFrameFrame, frame_parts, frame, ricemath_frame::frame_solve_prescribed, [prescribed: *const $t, prescribed_len: read, work: *mut $t, work_len: write, disp: *mut $t, disp_len: write, react: *mut $t, react_len: write]);
-            model_export!("Solves a truss with initial bar strains and prescribed displacements.", $ti, $t, RmFrameTruss, truss_parts, truss, ricemath_frame::truss_solve_imposed, [strain: *const $t, strain_len: read, prescribed: *const $t, prescribed_len: read, work: *mut $t, work_len: write, disp: *mut $t, disp_len: write, react: *mut $t, react_len: write]);
-            model_export!("Recovers axial bar forces with initial bar strains.", $bi, $t, RmFrameTruss, truss_parts, truss, ricemath_frame::bar_forces_imposed, [strain: *const $t, strain_len: read, disp: *const $t, disp_len: read, out: *mut $t, out_len: write]);
+            model_export!("Solves a frame with known member axial forces.", $fa, $t, RmFrameFrame, frame_parts, frame, ricemath_frame::frame::frame_solve_with_axial, [axial: *const $t, axial_len: read, work: *mut $t, work_len: write, disp: *mut $t, disp_len: write, react: *mut $t, react_len: write]);
+            model_export!("Solves a frame with prescribed support displacements.", $fp, $t, RmFrameFrame, frame_parts, frame, ricemath_frame::frame::frame_solve_prescribed, [prescribed: *const $t, prescribed_len: read, work: *mut $t, work_len: write, disp: *mut $t, disp_len: write, react: *mut $t, react_len: write]);
+            model_export!("Solves a truss with initial bar strains and prescribed displacements.", $ti, $t, RmFrameTruss, truss_parts, truss, ricemath_frame::truss::truss_solve_imposed, [strain: *const $t, strain_len: read, prescribed: *const $t, prescribed_len: read, work: *mut $t, work_len: write, disp: *mut $t, disp_len: write, react: *mut $t, react_len: write]);
+            model_export!("Recovers axial bar forces with initial bar strains.", $bi, $t, RmFrameTruss, truss_parts, truss, ricemath_frame::truss::bar_forces_imposed, [strain: *const $t, strain_len: read, disp: *const $t, disp_len: read, out: *mut $t, out_len: write]);
         };
     }
     precision! { f64, rm_frame_truss_check, rm_frame_frame_check, rm_frame_truss_solve, rm_frame_bar_forces, rm_frame_frame_solve, rm_frame_member_end_forces, rm_frame_frame_solve_with_axial, rm_frame_frame_solve_prescribed, rm_frame_truss_solve_imposed, rm_frame_bar_forces_imposed }
@@ -752,6 +756,26 @@ mod models {
 }
 #[cfg(feature = "std")]
 pub use models::*;
+#[cfg(feature = "std")]
+#[rustfmt::skip]
+/// P-delta frame solve; writes the iteration count to `iterations`. Uses consistent model units.
+/// # Safety
+/// As for the other frame solves; `iterations` is non-null, aligned and writable.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_frame_frame_solve_p_delta(model: *const RmFrameFrame<f64>, max_iter: usize, tol: f64, axial: *mut f64, axial_len: usize, work: *mut f64, work_len: usize, disp: *mut f64, disp_len: usize, react: *mut f64, react_len: usize, iterations: *mut usize, detail: *mut RmFrameErrorDetail) -> i32 {
+    // SAFETY: the caller upholds the contract documented above.
+    unsafe { p_delta(model, max_iter, tol, (axial, axial_len), (work, work_len), (disp, disp_len), (react, react_len), iterations, detail) }
+}
+#[cfg(feature = "std")]
+#[rustfmt::skip]
+/// P-delta frame solve; writes the iteration count to `iterations`. Uses consistent model units.
+/// # Safety
+/// As for the other frame solves; `iterations` is non-null, aligned and writable.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_frame_frame_solve_p_delta_f32(model: *const RmFrameFrame<f32>, max_iter: usize, tol: f32, axial: *mut f32, axial_len: usize, work: *mut f32, work_len: usize, disp: *mut f32, disp_len: usize, react: *mut f32, react_len: usize, iterations: *mut usize, detail: *mut RmFrameErrorDetail) -> i32 {
+    // SAFETY: the caller upholds the contract documented above.
+    unsafe { p_delta(model, max_iter, tol, (axial, axial_len), (work, work_len), (disp, disp_len), (react, react_len), iterations, detail) }
+}
 
 #[cfg(test)]
 mod tests {
