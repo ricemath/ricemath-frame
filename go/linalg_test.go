@@ -55,8 +55,5 @@ func testLdltSolve[T Float](t *testing.T) {
 	if err := LdltSolve([]T{}, []T{}); err != nil {
 		t.Fatal(err)
 	}
-	var got *InvalidInputError
-	if err := LdltSolve([]T{1, 1, 1}, []T{1, 1}); !errors.As(err, &got) || got.Name != "a" || got.Reason != "must hold at least n * n values" {
-		t.Fatalf("error %v", err)
-	}
+	modelError(t, LdltSolve([]T{1, 1, 1}, []T{1, 1}), "a")
 }
