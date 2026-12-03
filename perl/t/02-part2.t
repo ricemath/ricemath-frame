@@ -1,0 +1,87 @@
+package main;
+use 5.020;
+use strict;
+use warnings;
+use autodie qw(open close);
+use Test2::V0;
+use Math::RiceMath::Frame qw(fef_uniform);
+
+# Given native Rust bit records, when both precisions run, then results retain every bit.
+# The gate produces these records in one run of the Rust functions, not the C wrapper.
+my @names = qw(frame_local_stiffness frame_global_stiffness truss_global_stiffness
+    released_local_stiffness released_fixed_end local_load projected_load fef_uniform
+    fef_partial_uniform fef_point fef_couple fef_linear fef_axial_uniform fef_axial_point
+    fef_thermal section_forces section_deflection ldlt_solve work_len truss_check frame_check
+    truss_solve bar_forces frame_solve member_end_forces section_forces_point
+    section_forces_linear section_forces_couple section_deflection_point section_deflection_couple
+    section_deflection_linear frame_local_geometric_stiffness frame_global_geometric_stiffness
+    frame_solve_with_axial frame_solve_p_delta frame_solve_prescribed check_slices
+    timoshenko_local_stiffness timoshenko_global_stiffness spring_local_stiffness spring_fixed_end);
+my %arrays = ( start => 2, end => 2, fef => 6 );
+my %seen;
+open my $records, '<', $ENV{RICEMATH_FRAME_RESULTS};
+while ( my $line = <$records> ) {
+    chomp $line;
+    my ( $tag, $type, $id, $source, $args, $bits, $status ) = split /\t/msx, $line;
+    next if $tag ne 'R' || $status || $id == 17 || $id == 18 || $id == 36;
+    my $name = $names[$id] . ( $type eq 'f32' ? '_f32' : q{} );
+    next if !Math::RiceMath::Frame->can($name) || $seen{"$name:$args"}++;
+    my @raw = map { unpack 'd>', pack 'H*', $_ } split /,/msx, $args;
+    my @input;
+    for my $arg ( @{ Math::RiceMath::Frame::FFI::arguments($name) } ) {
+        push @input, $arrays{$arg} ? [ splice @raw, 0, $arrays{$arg} ] : shift @raw;
+    }
+    my $result = Math::RiceMath::Frame->can($name)->(@input);
+    my $format = $type eq 'f32' ? 'f*' : 'd*';
+    my @expected = map { unpack 'd>', pack 'H*', $_ } split /,/msx, $bits;
+    is( unpack( 'H*', pack $format, @{$result} ),
+        unpack( 'H*', pack $format, @expected ), "$name $source Rust bits" );
+    $seen{$name}++;
+}
+close $records;
+for my $name (@Math::RiceMath::Frame::EXPORT_OK) {
+    next if $name =~ /(?:ldlt_solve|work_len|check_slices)/msx;
+    cmp_ok( $seen{$name}, '>=', 2, "$name has two distinct valid inputs" );
+}
+
+# Given model buffers and LDLT systems, when called, then both precisions return core results.
+for my $suffix ( q{}, '_f32' ) {
+    my $solve = Math::RiceMath::Frame->can("ldlt_solve$suffix");
+    for my $scale ( 1, 2 ) {
+        # Exact results from Rust ldlt_solve([4,0,2,3], [4*s,8*s]) and work_len.
+        is( $solve->( [4,0,2,3], [4*$scale,8*$scale] ),
+            { a => [4,2,0.5,2], b => [-0.5*$scale,3*$scale] }, 'LDLT factor and solution' );
+        is( Math::RiceMath::Frame->can("work_len$suffix")->($scale), $scale*($scale+1), 'work count' );
+        is( Math::RiceMath::Frame->can("check_slices$suffix")->(1, [0,0], [0], [0]), 2, 'slice check' );
+    }
+}
+
+# Given invalid inputs in each module, when called, then the C detail becomes a typed error.
+for my $case (
+    [ frame_local_stiffness => [0,1,1,1], 'InvalidInput', 'e', 0 ],
+    [ fef_uniform => [1,0], 'InvalidInput', 'l', 1 ],
+    [ ldlt_solve => [[0],[1]], 'Unstable', q{}, undef ],
+    [ check_slices => [1,[],[0],[0]], 'InvalidInput', 'work', 1 ],
+    [ local_load => [1,1,[0,0],[0,0]], 'InvalidInput', 'end', 3 ],
+    [ released_local_stiffness => [1,1,1,1,4], 'InvalidInput', 'release', 4 ],
+) {
+    my ( $name, $args, $class, $field, $position ) = @{$case};
+    my $error = dies { Math::RiceMath::Frame->can($name)->(@{$args}) };
+    isa_ok( $error, ["Math::RiceMath::Frame::Error::$class"] );
+    is( $error->field, $field, 'core field preserved' );
+    is( $error->position, $position, 'zero based C argument' );
+    ok( length $error->reason, 'core reason preserved' );
+    is( $error->index, $class eq 'Unstable' ? 0 : undef, 'set distinguishes zero from absent' );
+    ok( length "$error", 'error stringifies' );
+}
+
+# Given public exports, when POD is read, then each name has documentation.
+open my $pod, '<', 'perl/lib/Math/RiceMath/Frame.pm';
+my $text = do { local $/ = undef; <$pod> };
+close $pod;
+for my $name (@Math::RiceMath::Frame::EXPORT_OK) {
+    like( $text, qr/\b\Q$name\E\b/msx, "$name documented" );
+}
+is( fef_uniform(0,1), [0,0,0,0,0,0], 'Exporter imports public functions' );
+done_testing;
+1;
