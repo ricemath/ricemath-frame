@@ -159,72 +159,92 @@ func frameInputs[T Float](f *Frame[T], name string, input, work, disp, react []T
 	return CheckSlices(f.Dofs(), work, disp, react)
 }
 
-func memberGlobal[T Float](f *Frame[T], i int, m Member[T], axial []T) ([6][6]T, [6]T, error) {
-	p, err := memberParts(f, i, m)
-	if err != nil {
-		return [6][6]T{}, [6]T{}, err
-	}
-	var kg [6][6]T
-	if m.Release == ReleaseNeither {
-		kg, err = GlobalStiffness(m.E, m.Area, m.Inertia, f.Nodes[m.Start], f.Nodes[m.End])
-		if err != nil {
-			return kg, [6]T{}, err
-		}
-	} else {
-		kg = frameGlobal(p)
-	}
-	if frameGet(axial, i) != 0 {
-		g, e := GlobalGeometricStiffness(frameGet(axial, i), f.Nodes[m.Start], f.Nodes[m.End])
-		if e != nil {
-			return kg, [6]T{}, e
-		}
-		for r := range kg {
-			for c := range kg[r] {
-				kg[r][c] += g[r][c]
-			}
-		}
-	}
-	return kg, frameRotate(p.fef, p.c, -p.s), nil
-}
-
-func frameAssemble[T Float](f *Frame[T], axial, prescribed, matrix, rhs []T) error {
-	nf := len(rhs)
+// frameContribute uses the same member, load and spring traversal for assembly
+// (u is nil) and reaction recovery. Each sum retains the Rust accumulation order.
+func frameContribute[T Float](f *Frame[T], axial, prescribed, matrix, rhs, u []T) error {
 	for i, m := range f.Members {
-		kg, fg, err := memberGlobal(f, i, m, axial)
+		p, err := memberParts(f, i, m)
 		if err != nil {
 			return err
 		}
 		ds := memberDofs(m)
-		for j, d := range ds {
-			a := frameFree(f, d)
-			if a < 0 {
-				continue
+		q, kg := p.fef, [6][6]T{}
+		if u == nil {
+			kg = frameGlobal(p)
+			if m.Release == ReleaseNeither {
+				kg, err = GlobalStiffness(m.E, m.Area, m.Inertia, f.Nodes[m.Start], f.Nodes[m.End])
 			}
-			rhs[a] -= fg[j]
-			for k, d2 := range ds {
-				x := kg[j][k]
-				if b := frameFree(f, d2); b >= 0 {
-					matrix[a*nf+b] += x
-				} else if frameGet(prescribed, d2) != 0 {
-					rhs[a] -= T(x * frameGet(prescribed, d2))
-				}
-			}
+		} else {
+			q, err = frameForces(p, ds, u)
 		}
+		if err != nil {
+			return err
+		}
+		q = frameRotate(q, p.c, -p.s)
+		if frameGet(axial, i) != 0 {
+			g, err := GlobalGeometricStiffness(frameGet(axial, i), f.Nodes[m.Start], f.Nodes[m.End])
+			if err != nil {
+				return err
+			}
+			frameGeometric(&kg, &q, g, ds, u)
+		}
+		frameScatter(f, ds, kg, q, prescribed, matrix, rhs, u != nil)
 	}
 	for _, load := range f.Loads {
 		for j, v := range load.Force {
-			if a := frameFree(f, 3*load.Node+j); a >= 0 {
+			d := 3*load.Node + j
+			if a := frameFree(f, d); u == nil && a >= 0 {
 				rhs[a] += v
+			} else if u != nil && a < 0 {
+				rhs[d] -= v
 			}
 		}
 	}
 	for d := 0; d < f.Dofs(); d++ {
 		if a := frameFree(f, d); a >= 0 {
 			_, spring := frameRestraint(f, d)
-			matrix[a*nf+a] += spring
+			if u == nil {
+				matrix[a*len(rhs)+a] += spring
+			} else {
+				rhs[d] = -T(spring * u[d])
+			}
 		}
 	}
-	return nil
+	return values(rhs)
+}
+func frameGeometric[T Float](kg *[6][6]T, q *[6]T, g [6][6]T, ds [6]int, u []T) {
+	for i, row := range g {
+		sum := T(0)
+		for j, x := range row {
+			if u == nil {
+				kg[i][j] += x
+			} else {
+				sum += T(x * u[ds[j]])
+			}
+		}
+		if u != nil {
+			q[i] += sum
+		}
+	}
+}
+func frameScatter[T Float](f *Frame[T], ds [6]int, kg [6][6]T, q [6]T, prescribed, matrix, rhs []T, recoverForces bool) {
+	for j, d := range ds {
+		a := frameFree(f, d)
+		if recoverForces {
+			if a < 0 {
+				rhs[d] += q[j]
+			}
+		} else if a >= 0 {
+			rhs[a] -= q[j]
+			for k, d2 := range ds {
+				if b := frameFree(f, d2); b >= 0 {
+					matrix[a*len(rhs)+b] += kg[j][k]
+				} else if frameGet(prescribed, d2) != 0 {
+					rhs[a] -= T(kg[j][k] * prescribed[d2])
+				}
+			}
+		}
+	}
 }
 
 func frameSolve[T Float](f *Frame[T], axial, prescribed, work, disp, react []T) (change, norm T, err error) {
@@ -237,7 +257,7 @@ func frameSolve[T Float](f *Frame[T], axial, prescribed, work, disp, react []T) 
 	matrix, rhs := work[:nf*nf], work[nf*nf:nf*nf+nf]
 	clear(matrix)
 	clear(rhs)
-	if err = frameAssemble(f, axial, prescribed, matrix, rhs); err != nil {
+	if err = frameContribute(f, axial, prescribed, matrix, rhs, nil); err != nil {
 		return change, norm, err
 	}
 	if err = LdltSolve(matrix, rhs); err != nil {
@@ -267,7 +287,8 @@ func frameSolve[T Float](f *Frame[T], axial, prescribed, work, disp, react []T) 
 			return change, norm, err
 		}
 	}
-	err = frameReactions(f, axial, disp, react)
+	clear(react)
+	err = frameContribute(f, axial, nil, nil, react, disp)
 	return change, norm, err
 }
 
@@ -282,53 +303,6 @@ func frameEach[T Float](f *Frame[T], disp []T, visit func(int, frameParts[T], [6
 			return err
 		}
 		if err := visit(i, p, q); err != nil {
-			return err
-		}
-	}
-	return nil
-}
-func frameReactions[T Float](f *Frame[T], axial, disp, react []T) error {
-	clear(react)
-	err := frameEach(f, disp, func(i int, p frameParts[T], local [6]T) error {
-		m := f.Members[i]
-		ds := memberDofs(m)
-		q := frameRotate(local, p.c, -p.s)
-		if frameGet(axial, i) != 0 {
-			g, err := GlobalGeometricStiffness(frameGet(axial, i), f.Nodes[m.Start], f.Nodes[m.End])
-			if err != nil {
-				return err
-			}
-			var ue [6]T
-			for j, d := range ds {
-				ue[j] = disp[d]
-			}
-			for j, v := range frameMul(g, ue) {
-				q[j] += v
-			}
-		}
-		for j, d := range ds {
-			if fixed, _ := frameRestraint(f, d); fixed {
-				react[d] += q[j]
-			}
-		}
-		return nil
-	})
-	if err != nil {
-		return err
-	}
-	for _, load := range f.Loads {
-		for j, v := range load.Force {
-			d := 3*load.Node + j
-			if fixed, _ := frameRestraint(f, d); fixed {
-				react[d] -= v
-			}
-		}
-	}
-	for d := range react {
-		if fixed, spring := frameRestraint(f, d); !fixed {
-			react[d] = -T(spring * disp[d])
-		}
-		if err := values(react[d : d+1]); err != nil {
 			return err
 		}
 	}
