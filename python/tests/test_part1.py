@@ -62,6 +62,16 @@ def _records() -> list[tuple[str, str, list[object], list[float]]]:
 
 
 RECORDS = _records()
+# Additional native Rust probes: one-by-one LDLT, zero work length, and one-DOF slices.
+# Rust printed f64 4008000000000000 and f32 40400000 for the LDLT solution.
+for _precision in ("f64", "f32"):
+    RECORDS.extend(
+        [
+            ("ldlt_solve", _precision, [[2], [6]], _numbers("4008000000000000")),
+            ("work_len", _precision, [0], [0]),
+            ("check_slices", _precision, [1, 2, 1, 1], []),
+        ]
+    )
 
 
 @pytest.mark.parametrize(("name", "precision", "args", "want"), RECORDS)
@@ -86,6 +96,11 @@ def test_coverage() -> None:
     assert {(n, p) for n, p, _, _ in RECORDS} == {
         (n, p) for n in PARAMETERS for p in ("f64", "f32")
     }
+    assert all(
+        sum(n == name and p == precision for n, p, _, _ in RECORDS) >= 2
+        for name in PARAMETERS
+        for precision in ("f64", "f32")
+    )
 
 
 @pytest.mark.parametrize("suffix", ["", "_f32"])
@@ -128,6 +143,14 @@ def test_error_details(name: str, args: list, suffix: str) -> None:
         (status >> 8) - 1 if status >= 256 else None,
     )
     assert isinstance(error, ValueError if status & 255 == 1 else ArithmeticError)
+    for field, flag in (
+        ("expected", 1),
+        ("found", 2),
+        ("index", 4),
+        ("expected_value", 8),
+        ("found_value", 16),
+    ):
+        assert getattr(error, field) == (getattr(detail, field) if detail.set & flag else None)
 
 
 def test_stub_and_version() -> None:
