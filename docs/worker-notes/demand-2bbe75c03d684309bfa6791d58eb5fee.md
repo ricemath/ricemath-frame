@@ -7,3 +7,4 @@ Added independent replay decoding, all-function mapping, per-call comparison, an
 Confirmed both replay tests fail explicitly with RICEMATH_FRAME_RESULTS unset (0.11 s); configured Python ruff check and format checks pass.
 Full replay ran 8158 rows in 2.40 s and exposed four truss_solve_imposed prescribed-error status mismatches (C 1025 versus native 769); checking provenance of argument positions before proceeding.
 Confirmed the mismatch is outside test scope: C counts strain_len when locating prescribed (fourth C argument), while wasm/src/lib.rs omits slice lengths (third argument). Running the required gate and full Python suite without masking the difference.
+Full Python suite: 151 passed, 1 failed in 6.45 s, solely the four exact status mismatches; negative controls confirm changed bits, status, and field are rejected. Recorded the protected-path decision in NEEDS_OWNER.json; gate still running.
