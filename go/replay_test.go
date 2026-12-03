@@ -8,7 +8,7 @@ package frame
 //
 // A function under test is a Go function value of the arguments of the row. The first
 // argument of a function with a vector or matrix result is the entry: at and at2 pick it.
-// The decoders int, release, truss, frame and pick turn the other arguments into the
+// The decoders intOf, release, truss, frame and pick turn the other arguments into the
 // arguments of the function. Examples:
 //
 //	func(a []T) (T, error) { k, err := LocalStiffness(a[1], a[2], a[3], a[4]); return at2(k, a[0]), err }
@@ -86,8 +86,8 @@ func rows[T Float]() []row {
 	return out
 }
 
-// int returns a count or an index of the fixture arguments (a small non-negative integer).
-func int[T Float](v T) int {
+// intOf returns a count or an index of the fixture arguments (a small non-negative integer).
+func intOf[T Float](v T) int {
 	text := strconv.FormatFloat(float64(v), 'f', -1, 64)
 	n, err := strconv.Atoi(text)
 	if err != nil {
@@ -101,7 +101,7 @@ func at[T Float](v [6]T, index T) T { return v[int(index)] }
 
 // at2 returns the entry index = row*cols + column of a matrix result.
 func at2[T Float, M ~[6][6]T | ~[4][4]T](m M, index T) T {
-	i := int(index)
+	i := intOf(index)
 	switch k := any(m).(type) {
 	case [6][6]T:
 		return k[i/6][i%6]
@@ -332,8 +332,7 @@ func replay[T Float](t tester, function string, f func([]T) (T, error)) report {
 	eps, tiny := float64(epsilon[T]()), float64(minPositive[T]())
 	var rep report
 	var failures []string
-	type step struct{ y, bound float64 }
-	last := map[string]step{}
+	last := stepMap{}
 	for _, r := range rows[T]() {
 		if r.function != function {
 			continue
@@ -356,7 +355,7 @@ func replay[T Float](t tester, function string, f func([]T) (T, error)) report {
 			failures = append(failures, fmt.Sprintf("%s: expected %e, got the error %v", where, r.o, err))
 			continue
 		}
-		failures = append(failures, checkRow(&rep, last2(last), where, r, float64(got), eps, tiny)...)
+		failures = append(failures, checkRow(&rep, last, where, r, float64(got), eps, tiny)...)
 	}
 	if rep.rows == 0 {
 		t.Fatalf("%s: no rows of %s", file, function)
@@ -365,4 +364,88 @@ func replay[T Float](t tester, function string, f func([]T) (T, error)) report {
 		t.Errorf("failed rows: %d in %s %s:\n%s", len(failures), file, function, strings.Join(failures, "\n"))
 	}
 	return rep
+}
+
+// step is the last value and bound of a route P group.
+type step struct{ y, bound float64 }
+
+// stepMap holds the last step of each route P group.
+type stepMap map[string]step
+
+// checkRow checks the routes O, X and P of one value row and returns the failures.
+func checkRow(rep *report, last stepMap, where string, r row, y, eps, tiny float64) []string {
+	var out []string
+	unit := eps*r.scale + tiny
+	bound := r.k * unit
+	if d := math.Abs(y-r.o) / unit; d > rep.worst {
+		rep.worst = d
+	}
+	if !within(math.Abs(y-r.o), bound) {
+		out = append(out, fmt.Sprintf("%s: route O: got %e, oracle %e, error %e, bound %e",
+			where, y, r.o, math.Abs(y-r.o), bound))
+	}
+	if r.hasX {
+		rep.xRows++
+		if !within(math.Abs(y-r.x), bound+math.Abs(r.x-r.o)) {
+			out = append(out, fmt.Sprintf("%s: route X: got %e, float64 %e", where, y, r.x))
+		}
+	}
+	if r.mono != "-" {
+		if p, ok := last[r.group]; ok {
+			d := y - p.y
+			if r.mono != "up" {
+				d = p.y - y
+			}
+			if !within(-d, 2*math.Max(bound, p.bound)) {
+				out = append(out, fmt.Sprintf("%s: route P: not %s: %e then %e", where, r.mono, p.y, y))
+			}
+		}
+		last[r.group] = step{y, bound}
+	}
+	return out
+}
+
+// fakeTester records the messages of replay without failing the test.
+type fakeTester struct{ errors, fatals []string }
+
+func (*fakeTester) Helper() {}
+
+func (f *fakeTester) Errorf(format string, args ...any) {
+	f.errors = append(f.errors, fmt.Sprintf(format, args...))
+}
+
+func (f *fakeTester) Fatalf(format string, args ...any) {
+	f.fatals = append(f.fatals, fmt.Sprintf(format, args...))
+}
+
+func TestReplayRejectsWrongResults(t *testing.T) {
+	wrong := func(a []float64) (float64, error) {
+		k, err := LocalStiffness(a[1], a[2], a[3], a[4])
+		return at2(k, a[0]) * (1 + 1e-6), err
+	}
+	var f fakeTester
+	replay(&f, "frame_local_stiffness", wrong)
+	if len(f.errors) != 1 || !strings.HasPrefix(f.errors[0], "failed rows") {
+		t.Fatalf("wrong results not rejected: %v", f.errors)
+	}
+	replay(&f, "no_such_function", wrong)
+	if len(f.fatals) != 1 || !strings.Contains(f.fatals[0], "no rows") {
+		t.Fatalf("missing function not rejected: %v", f.fatals)
+	}
+}
+
+func TestReplayHelpers(t *testing.T) {
+	if fileOf[float64]() != "values.tsv" || fileOf[float32]() != "values_f32.tsv" {
+		t.Fatal("fileOf")
+	}
+	if len(rows[float64]()) < 1080 || len(rows[float32]()) < 1005 {
+		t.Fatal("rows")
+	}
+	if epsilon[float32]() != float32(math.Ldexp(1, -23)) || epsilon[float64]() != math.Ldexp(1, -52) {
+		t.Fatal("epsilon")
+	}
+	if !errorMatches("InvalidInput:e", invalid("e", "r")) || errorMatches("InvalidInput:a", invalid("e", "r")) ||
+		!errorMatches("NoValue", &NoValueError{}) || !errorMatches("Unstable", &UnstableError{}) {
+		t.Fatal("errorMatches")
+	}
 }
