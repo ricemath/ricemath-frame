@@ -11,8 +11,9 @@ import "C"
 
 import (
 	"fmt"
-	frame "github.com/ricemath/ricemath-frame-rust/go"
 	"unsafe"
+
+	frame "github.com/ricemath/ricemath-frame-rust/go"
 )
 
 func finish(code C.int32_t, d *C.rm_frame_error_detail) error {
