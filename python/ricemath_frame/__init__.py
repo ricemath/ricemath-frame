@@ -26,4 +26,4 @@ __all__ = [
     "UnknownError",
     "UnstableError",
 ]
-__all__.extend(_FUNCTIONS)
+__all__ += [name for name in sorted(_FUNCTIONS) if name not in __all__]

@@ -2,7 +2,9 @@
 
 import ctypes
 import os
+import re
 import struct
+from collections import Counter
 
 import pytest
 import ricemath_frame as frame
@@ -55,11 +57,7 @@ def _model_args(name: str, values: list) -> list:
 def _records() -> list:
     # Hex patterns are produced by one native Rust fixture_results run, never hand-entered.
     source = (ROOT / "wasm/src/lib.rs").read_text().split("pub const FUNCTION_NAMES:", 1)[1]
-    names = [
-        line.split('c"')[1].split('"')[0]
-        for line in source.split("];", 1)[0].splitlines()
-        if 'c"' in line
-    ]
+    names = re.findall(r'c"([^"]+)"', source.split("];", 1)[0])
     records, seen = [], {}
     for line in (ROOT / os.environ["RICEMATH_FRAME_RESULTS"]).read_text().splitlines():
         if line.startswith("END "):
@@ -104,11 +102,9 @@ def test_native_bits(name: str, precision: str, args: list, want: list) -> None:
 
 def test_coverage() -> None:
     """Then every new function has two distinct valid inputs in each precision."""
-    assert all(
-        sum(n == name and p == precision for n, p, _, _ in RECORDS) == 2
-        for name in PART2
-        for precision in ("f64", "f32")
-    )
+    assert Counter((n, p) for n, p, _, _ in RECORDS) == {
+        (name, precision): 2 for name in PART2 for precision in ("f64", "f32")
+    }
 
 
 @pytest.mark.parametrize("suffix", ["", "_f32"])
@@ -119,10 +115,7 @@ def test_error_details(name: str, suffix: str) -> None:
     """Given invalid input, when called, then class and detail match the C call."""
     args = next(a for n, p, a, _ in RECORDS if n == name and p == "f64")
     args = list(args)
-    if name.endswith("solve"):
-        args[1] = []
-    else:
-        args[-1] = -1.0
+    args[1 if name.endswith("solve") else -1] = [] if name.endswith("solve") else -1.0
     parameters, kinds, out = PART2[name]
     ctype = ctypes.c_float if suffix else ctypes.c_double
     converted, _keep, _writes = _convert(name, kinds, parameters, args, ctype)
