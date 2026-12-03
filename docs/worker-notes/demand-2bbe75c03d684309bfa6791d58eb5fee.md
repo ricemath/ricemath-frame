@@ -13,3 +13,4 @@ Gate also passed no_std host tests and validation-report comparison; no implemen
 First gate run stopped in Go staticcheck because its default cache is read-only. Retrying with XDG_CACHE_HOME under target/ to avoid any repository change and reach the Python replay stage.
 Gate retry has reached Go staticcheck with a writable target cache; all preceding stages passed again. Exact replay and missing-environment verification are complete; waiting on gate termination.
 - 2026-12-03T15:33:04Z launcher: no commit for 60 s; 454 s elapsed. Files changed so far: docs/worker-notes/demand-2bbe75c03d684309bfa6791d58eb5fee.md, python/tests/test_replay.py.
+Writable-cache retry passed Go staticcheck/golangci-lint and race tests; cross builds are now running. The owner decision is needed because the only identified code correction is in protected wasm/src/lib.rs.
