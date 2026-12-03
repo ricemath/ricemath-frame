@@ -66,6 +66,7 @@ fn readme_indexes_root_functions() {
             "## Errors and input rules",
             "## Accuracy and validation",
             "## C library",
+            "## JavaScript and WebAssembly",
             "## Citations and licence",
         ]
     );
