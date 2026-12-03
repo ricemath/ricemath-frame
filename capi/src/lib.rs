@@ -445,6 +445,56 @@ fn checked_work_len(n: usize) -> Result<usize, Error> {
 #[rustfmt::skip]
 export!("Work slice length for n degrees of freedom (a count, independent of units).", rm_frame_work_len, checked_work_len, usize, (n: usize), usize, [], [], [n]);
 
+macro_rules! scalars_m6 {
+    ($doc:literal, $f64:ident, $f32:ident, $core:path, $($arg:ident),+) => {
+        export!($doc, $f64, $core, f64, ($($arg: f64),+), [[f64; 6]; 6], [], [], [$($arg),+]);
+        export!($doc, $f32, $core, f32, ($($arg: f32),+), [[f32; 6]; 6], [], [], [$($arg),+]);
+    };
+}
+macro_rules! s1p2m6 {
+    ($doc:literal, $f64:ident, $f32:ident, $core:path, $n:ident, $start:ident, $end:ident) => {
+        export!($doc, $f64, $core, f64, ($n: f64, $start: *const [f64; 2], $end: *const [f64; 2]), [[f64; 6]; 6], [$start, $end], [], [$n, $start, $end]);
+        export!($doc, $f32, $core, f32, ($n: f32, $start: *const [f32; 2], $end: *const [f32; 2]), [[f32; 6]; 6], [$start, $end], [], [$n, $start, $end]);
+    };
+}
+macro_rules! s5p2m6 {
+    ($doc:literal, $f64:ident, $f32:ident, $core:path, $e:ident, $g:ident, $a:ident, $s:ident, $i:ident, $start:ident, $end:ident) => {
+        export!($doc, $f64, $core, f64, ($e: f64, $g: f64, $a: f64, $s: f64, $i: f64, $start: *const [f64; 2], $end: *const [f64; 2]), [[f64; 6]; 6], [$start, $end], [], [$e, $g, $a, $s, $i, $start, $end]);
+        export!($doc, $f32, $core, f32, ($e: f32, $g: f32, $a: f32, $s: f32, $i: f32, $start: *const [f32; 2], $end: *const [f32; 2]), [[f32; 6]; 6], [$start, $end], [], [$e, $g, $a, $s, $i, $start, $end]);
+    };
+}
+macro_rules! s5v6v6 {
+    ($doc:literal, $f64:ident, $f32:ident, $core:path, $e:ident, $i:ident, $l:ident, $k1:ident, $k2:ident, $fef:ident) => {
+        export!($doc, $f64, $core, f64, ($e: f64, $i: f64, $l: f64, $k1: f64, $k2: f64, $fef: *const [f64; 6]), [f64; 6], [$fef], [], [$e, $i, $l, $k1, $k2, $fef]);
+        export!($doc, $f32, $core, f32, ($e: f32, $i: f32, $l: f32, $k1: f32, $k2: f32, $fef: *const [f32; 6]), [f32; 6], [$fef], [], [$e, $i, $l, $k1, $k2, $fef]);
+    };
+}
+#[rustfmt::skip]
+scalars_m6!("Local geometric stiffness of a frame member, row-major 6 x 6.", rm_frame_frame_local_geometric_stiffness, rm_frame_frame_local_geometric_stiffness_f32, ricemath_frame::element::frame_local_geometric_stiffness, n, l);
+#[rustfmt::skip]
+s1p2m6!("Global geometric stiffness of a frame member, row-major 6 x 6.", rm_frame_frame_global_geometric_stiffness, rm_frame_frame_global_geometric_stiffness_f32, ricemath_frame::element::frame_global_geometric_stiffness, n, start, end);
+#[rustfmt::skip]
+scalars_m6!("Timoshenko local stiffness, row-major 6 x 6.", rm_frame_timoshenko_local_stiffness, rm_frame_timoshenko_local_stiffness_f32, ricemath_frame::release::timoshenko_local_stiffness, e, g, a, a_shear, i, l);
+#[rustfmt::skip]
+s5p2m6!("Timoshenko global stiffness, row-major 6 x 6.", rm_frame_timoshenko_global_stiffness, rm_frame_timoshenko_global_stiffness_f32, ricemath_frame::release::timoshenko_global_stiffness, e, g, a, a_shear, i, start, end);
+#[rustfmt::skip]
+scalars_m6!("Local stiffness with end rotation springs, row-major 6 x 6.", rm_frame_spring_local_stiffness, rm_frame_spring_local_stiffness_f32, ricemath_frame::release::spring_local_stiffness, e, a, i, l, k1, k2);
+#[rustfmt::skip]
+s5v6v6!("Fixed-end forces with end rotation springs.", rm_frame_spring_fixed_end, rm_frame_spring_fixed_end_f32, ricemath_frame::release::spring_fixed_end, e, i, l, k1, k2, fef);
+
+fn checked_slices(n: usize, work: usize, disp: usize, react: usize) -> Result<usize, Error> {
+    // SAFETY: a slice of a zero-sized type is valid for any length at a dangling aligned pointer.
+    let make = |len| unsafe {
+        core::slice::from_raw_parts(core::ptr::NonNull::<()>::dangling().as_ptr(), len)
+    };
+    ricemath_frame::model::check_slices(n, make(work), make(disp), make(react))?;
+    Ok(n)
+}
+#[rustfmt::skip]
+export!("Checks the slice lengths of a solve: work, disp and react are lengths in values.", rm_frame_check_slices, checked_slices, usize, (n: usize, work: usize, disp: usize, react: usize), usize, [], [], [n, work, disp, react]);
+#[rustfmt::skip]
+export!("Checks the slice lengths of a solve: work, disp and react are lengths in values.", rm_frame_check_slices_f32, checked_slices, usize, (n: usize, work: usize, disp: usize, react: usize), usize, [], [], [n, work, disp, react]);
+
 macro_rules! c_model_struct {
     ($name:ident, $doc:literal, $($field:ident: $ty:ty => $description:literal),+ $(,)?) => {
         #[doc = $doc]

@@ -90,6 +90,23 @@ int32_t rm_frame_ldlt_solve(double *a, size_t a_len, double *b, size_t n, rm_fra
 int32_t rm_frame_ldlt_solve_f32(float *a, size_t a_len, float *b, size_t n, rm_frame_error_detail *detail);
 /* Work slice length for n degrees of freedom (a count, independent of units). */
 int32_t rm_frame_work_len(size_t n, size_t *out, rm_frame_error_detail *detail);
+/* element */
+int32_t rm_frame_frame_local_geometric_stiffness(double n, double l, double out[36], rm_frame_error_detail *detail);
+int32_t rm_frame_frame_local_geometric_stiffness_f32(float n, float l, float out[36], rm_frame_error_detail *detail);
+int32_t rm_frame_frame_global_geometric_stiffness(double n, const double start[2], const double end[2], double out[36], rm_frame_error_detail *detail);
+int32_t rm_frame_frame_global_geometric_stiffness_f32(float n, const float start[2], const float end[2], float out[36], rm_frame_error_detail *detail);
+/* release */
+int32_t rm_frame_timoshenko_local_stiffness(double e, double g, double a, double a_shear, double i, double l, double out[36], rm_frame_error_detail *detail);
+int32_t rm_frame_timoshenko_local_stiffness_f32(float e, float g, float a, float a_shear, float i, float l, float out[36], rm_frame_error_detail *detail);
+int32_t rm_frame_timoshenko_global_stiffness(double e, double g, double a, double a_shear, double i, const double start[2], const double end[2], double out[36], rm_frame_error_detail *detail);
+int32_t rm_frame_timoshenko_global_stiffness_f32(float e, float g, float a, float a_shear, float i, const float start[2], const float end[2], float out[36], rm_frame_error_detail *detail);
+int32_t rm_frame_spring_local_stiffness(double e, double a, double i, double l, double k1, double k2, double out[36], rm_frame_error_detail *detail);
+int32_t rm_frame_spring_local_stiffness_f32(float e, float a, float i, float l, float k1, float k2, float out[36], rm_frame_error_detail *detail);
+int32_t rm_frame_spring_fixed_end(double e, double i, double l, double k1, double k2, const double fef[6], double out[6], rm_frame_error_detail *detail);
+int32_t rm_frame_spring_fixed_end_f32(float e, float i, float l, float k1, float k2, const float fef[6], float out[6], rm_frame_error_detail *detail);
+/* Checks the slice lengths of a solve: work, disp and react are lengths in values. */
+int32_t rm_frame_check_slices(size_t n, size_t work, size_t disp, size_t react, size_t *out, rm_frame_error_detail *detail);
+int32_t rm_frame_check_slices_f32(size_t n, size_t work, size_t disp, size_t react, size_t *out, rm_frame_error_detail *detail);
 /* Model checks and solves (requires std). */
 int32_t rm_frame_truss_check(const rm_frame_truss *model, rm_frame_error_detail *detail);
 int32_t rm_frame_frame_check(const rm_frame_frame *model, rm_frame_error_detail *detail);
