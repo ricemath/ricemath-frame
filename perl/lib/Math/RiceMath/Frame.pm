@@ -36,9 +36,11 @@ for my $row (@functions) {
         my $name = $base . ($single ? '_f32' : q{});
         my $cname = 'rm_frame_' . ($base eq 'work_len' ? $base : $name);
         push @EXPORT_OK, $name;
+        Math::RiceMath::Frame::FFI::arguments($name, $args);
+        my $call;
         no strict 'refs';
         *{$name} = sub {
-            my $call = Math::RiceMath::Frame::FFI::binding($name, $cname, $args, $length, $single);
+            $call //= Math::RiceMath::Frame::FFI::binding($name, $cname, $args, $length, $single);
             return $call->(@_);
         };
     }
