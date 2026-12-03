@@ -171,3 +171,71 @@ fn zero_start_spring_has_exactly_zero_moment_coupling() {
     let coupling = k.get(1).and_then(|row| row.get(2)).copied();
     assert_eq!(coupling.map(f64::to_bits), Some(0));
 }
+
+#[test]
+fn fixed_frame_load_uses_its_node_and_opposite_sign() {
+    // Given three fixed nodes, when only node two is loaded, then its three
+    // reactions balance the load and the other nodes have exact zero reactions.
+    let supports = [0, 1, 2].map(|node| Support {
+        node,
+        fix: [true; 3],
+        spring: [0.0; 3],
+    });
+    let frame = Frame {
+        nodes: &[[0.0_f64; 2]; 3],
+        members: &[],
+        supports: &supports,
+        loads: &[NodalLoad {
+            node: 2,
+            force: [4.0, -12.0, 32.0],
+        }],
+        member_loads: &[],
+    };
+    let mut disp = [0.0; 9];
+    let mut react = [0.0; 9];
+    assert_eq!(
+        frame_solve(&frame, &mut [0.0; 90], &mut disp, &mut react),
+        Ok(())
+    );
+    assert_eq!(react, [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -4.0, 12.0, -32.0]);
+    assert_eq!(disp, [0.0; 9]);
+}
+
+#[test]
+fn truss_recovers_force_at_the_fixed_end_node() {
+    // Given a horizontal bar fixed at its end, when the start is pulled right
+    // by eight, then the end reaction is minus eight by axial equilibrium.
+    let truss = Truss {
+        nodes: &[[0.0_f64, 0.0], [4.0, 0.0]],
+        bars: &[ricemath_frame::Bar {
+            start: 0,
+            end: 1,
+            e: 8.0,
+            area: 2.0,
+        }],
+        supports: &[
+            Support {
+                node: 0,
+                fix: [false, true, false],
+                spring: [0.0; 3],
+            },
+            Support {
+                node: 1,
+                fix: [true, true, false],
+                spring: [0.0; 3],
+            },
+        ],
+        loads: &[NodalLoad {
+            node: 0,
+            force: [8.0, 0.0, 0.0],
+        }],
+    };
+    let mut disp = [0.0; 4];
+    let mut react = [0.0; 4];
+    assert_eq!(
+        truss_solve(&truss, &mut [0.0; 20], &mut disp, &mut react),
+        Ok(())
+    );
+    assert_eq!(disp, [2.0, 0.0, 0.0, 0.0]);
+    assert_eq!(react, [0.0, 0.0, -8.0, 0.0]);
+}
