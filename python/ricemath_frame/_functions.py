@@ -65,7 +65,7 @@ def _make(name: str, suffix: str) -> Callable[..., object]:
         bound = signature.bind(*args, **kwargs)
         detail = ErrorDetail()
         converted: list[object] = []
-        keep: list[object] = []
+        keep: list[ctypes.Array] = []
         for kind, value in zip(kinds, bound.arguments.values(), strict=True):
             if kind == "f":
                 converted.append(float(value))  # type: ignore[arg-type]
@@ -87,7 +87,7 @@ def _make(name: str, suffix: str) -> Callable[..., object]:
             result = ctypes.c_size_t()
             check(function(*converted, ctypes.byref(result), ctypes.byref(detail)), detail)
             return result.value if name == "work_len" else None
-        if out:
+        if isinstance(out, int) and out:
             result = (ctype * out)()
             check(function(*converted, result, ctypes.byref(detail)), detail)
             values = tuple(result)
@@ -109,7 +109,7 @@ def _make(name: str, suffix: str) -> Callable[..., object]:
             for parameter, kind in zip(names, shape, strict=True)
         ],
     )
-    setattr(call, "__signature__", signature)
+    call.__signature__ = signature  # type: ignore[attr-defined]
     return call
 
 
