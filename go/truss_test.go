@@ -43,11 +43,9 @@ func trussReplay[T Float](t *testing.T) {
 
 func TestTrussSolveBarForcesReplays(t *testing.T) { trussReplay[float64](t); trussReplay[float32](t) }
 
-func numbers[T Float](s string) []T {
-	v := must(fixture.Floats(s, ","))
-	out := make([]T, len(v))
-	for i, x := range v {
-		out[i] = T(x)
+func numbers[T Float](s string) (out []T) {
+	for _, v := range must(fixture.Floats(s, ",")) {
+		out = append(out, T(v))
 	}
 	return out
 }

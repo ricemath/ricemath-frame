@@ -12,11 +12,7 @@ func TestFefThermalReplays(t *testing.T) {
 }
 
 func TestFefThermalErrorNamesAndOrder(t *testing.T) {
-	_, err := FefThermal(1.0, 1, 1, 1, 1, 1, 0)
 	var in *InvalidInputError
-	if !errors.As(err, &in) || in.Name != "depth" {
-		t.Fatalf("depth: %v", err)
-	}
 	for index, name := range []string{"e", "a", "i", "alpha", "dt", "dt_grad", "depth"} {
 		args := [7]float64{1, 1, 1, 1, 1, 1, 1}
 		for k := index; k < 7; k++ {
