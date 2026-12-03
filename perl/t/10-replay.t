@@ -6,10 +6,32 @@ use Carp qw(croak);
 use FindBin qw($Bin);
 use lib "$Bin/lib";
 use Test2::V0;
+use IPC::Open3 qw(open3);
+use Symbol qw(gensym);
 
 croak 'RICEMATH_FRAME_RESULTS must name the Rust fixture results file'
     if !defined $ENV{RICEMATH_FRAME_RESULTS} || !length $ENV{RICEMATH_FRAME_RESULTS};
 require Replay;
+
+# Given an unset environment variable, when the test starts, then it names the missing input.
+{
+    local %ENV = %ENV;
+    delete $ENV{RICEMATH_FRAME_RESULTS};
+    my $error = gensym;
+    my $pid = open3( undef, my $output, $error, $^X, '-Iperl/lib', "$Bin/10-replay.t" );
+    my $stderr = do { local $/ = undef; <$error> };
+    close $error or croak 'cannot close child stderr';
+    close $output or croak 'cannot close child stdout';
+    waitpid $pid, 0;
+    isnt( $?, 0, 'missing environment fails' );
+    like( $stderr, qr/RICEMATH_FRAME_RESULTS/msx, 'missing environment diagnostic names variable' );
+}
+
+# Given signed zero in either precision, when packed, then the sign bit survives.
+is( Replay::bits( Replay::number('8000000000000000'), 'f64' ),
+    '8000000000000000', 'f64 signed zero bits' );
+is( Replay::bits( Replay::number('8000000000000000'), 'f32' ),
+    '80000000', 'f32 signed zero bits' );
 
 # Given Rust records, when every row calls the public API, then status, bits and field agree.
 my $report = Replay::run( $ENV{RICEMATH_FRAME_RESULTS} );

@@ -171,7 +171,7 @@ sub compare {
     my $ok = eval { $got = encode( invoke( $type, $functions[$fn], $args ) ); 1; };
     if ( !$ok ) {
         my $error = $@;
-        die $error if !ref $error || !$error->isa('Math::RiceMath::Frame::Error');
+        croak $error if !ref $error || !$error->isa('Math::RiceMath::Frame::Error');
         $code = $error->status;
         $input = length $error->field ? $error->field : '-';
     }
@@ -184,11 +184,13 @@ sub compare {
 sub run {
     my ($path) = @_;
     open my $file, '<', $path;
+    my @lines = <$file>;
+    close $file;
     my %report = ( count => 0, differences => 0, seen => {}, messages => [] );
-    while ( my $line = <$file> ) {
+    for my $line (@lines) {
         chomp $line;
         croak 'END must be last' if defined $report{end};
-        if ( $line =~ /\AEND ([0-9]+)\z/msx ) {
+        if ( $line =~ /\AEND[ ]([0-9]+)\z/msx ) {
             $report{end} = 0 + $1;
             next;
         }
@@ -200,7 +202,6 @@ sub run {
             push @{ $report{messages} }, $message if $report{differences} <= 10;
         }
     }
-    close $file;
     croak 'missing END count' if !defined $report{end};
     return \%report;
 }
