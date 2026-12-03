@@ -18,7 +18,8 @@ func checkStation[T Float](x, l T) error {
 	return nil
 }
 
-// checkSpan checks that name is finite and at least 0 (a) or finite and greater than a (b).
+// checkAbove checks that v is finite and at least floor (a not negative), or, when strict,
+// finite and greater than floor (b greater than a).
 func checkAbove[T Float](name string, v, floor T, strict bool) error {
 	if isFinite(v) && (v > floor || (!strict && v >= floor)) {
 		return nil
