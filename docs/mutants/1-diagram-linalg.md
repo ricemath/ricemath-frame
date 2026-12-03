@@ -35,3 +35,7 @@ Two workers respect the repository CPU limit.
 The broader six-file scan found 1,118 candidates but was interrupted after its
 scratch filesystem filled; no complete scan of those additional candidates is
 claimed. Focused verification used scratch storage under the ignored `target/`.
+
+`tools/gate.sh` exited 0 and ended with `GATE GREEN`, using writable task-local
+scratch and caches. The new tests passed in default and no_std modes, with each
+new test reported at 0.00 seconds; no production code was changed.
