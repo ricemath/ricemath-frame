@@ -51,6 +51,18 @@ is( Replay::core_status( 'ldlt_solve', 4 * 256 + 1 ),
     'nonmodel status stays unchanged'
 );
 
+is( Replay::core_status( 'truss_solve_imposed', 256 + 1 ),
+    256 + 1, 'model argument position stays unchanged' );
+is( Replay::core_status( 'frame_solve_p_delta', 3 * 256 + 1 ),
+    3 * 256 + 1,
+    'P-delta tolerance position stays unchanged'
+);
+like(
+    dies { Replay::core_status( 'truss_solve_imposed', 3 * 256 + 1 ) },
+    qr/unexpected C length argument error/msx,
+    'unexpected length errors fail replay'
+);
+
 # Given Rust records, when every row calls the public API, then status, bits and field agree.
 my $report = Replay::run( $ENV{RICEMATH_FRAME_RESULTS} );
 note($_) for @{ $report->{messages} };

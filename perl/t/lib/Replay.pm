@@ -244,6 +244,8 @@ maps ABI numbers to public Perl names and integer positions. Model records
 and caller-owned solver buffers are reconstructed without invoking a private
 binding. Results are compared as exact f64 bit strings, including widened
 f32 results, together with the status and core error field.
+C model slice-length arguments are removed from encoded status positions
+before comparison with the Rust signature; unexpected length errors are fatal.
 
 C<run> returns row counts, coverage, the difference count and at most ten
 diagnostics. Malformed records, missing END and data after END are fatal.
