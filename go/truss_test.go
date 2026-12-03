@@ -356,3 +356,12 @@ func TestTrussSolveImposedFreeExpansionAndRigidShift(t *testing.T) {
 	imposedProperties[float64](t)
 	imposedProperties[float32](t)
 }
+
+func TestBarForcesImposedOverflowPreservesOutput(t *testing.T) {
+	tr := Truss[float64]{Nodes: [][2]float64{{0, 0}, {1, 0}}, Bars: []Bar[float64]{{0, 1, math.MaxFloat64, 1}}}
+	out := []float64{7}
+	err := BarForcesImposed(&tr, []float64{2}, make([]float64, 4), out)
+	if !errors.Is(err, ErrNoValue) || out[0] != 0 {
+		t.Fatalf("overflow: out=%v err=%v", out, err)
+	}
+}
