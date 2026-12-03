@@ -115,6 +115,7 @@ func frameAssert(ok bool, name, reason string) {
 		frameRequire(invalid(name, reason))
 	}
 }
+
 func frameInputs[T Float](f *Frame[T], name string, input, work, disp, react []T) {
 	frameRequire(f.Check())
 	if name != "" {
