@@ -11,3 +11,4 @@ Shared internal error unwinding keeps the original reduced-system operations and
 Gate reached Go analysis, then hit a read-only staticcheck cache; rerunning with temporary cache paths. Reused replayCase and fixture.Floats; row now 431 lines.
 - 2026-12-03T05:24:37Z launcher: no commit for 60 s; 721 s elapsed. Files changed so far: docs/worker-notes/demand-4bb7d82c4ba24e4f9a72be527c5725ea.md, go/frame_fns.go, go/frame_fns_test.go.
 - 2026-12-03T05:26:07Z launcher: no commit for 60 s; 811 s elapsed. Files changed so far: docs/worker-notes/demand-4bb7d82c4ba24e4f9a72be527c5725ea.md, go/frame_fns.go, go/frame_fns_test.go.
+Final: 385 Go lines; all Go race tests and vet pass. Gate stops only on four required API names rejected by revive; owner decision recorded. Omitted Rust ports: cantilever, portal_equilibrium_and_release, mechanism_and_slice_errors, p_delta::properties.
