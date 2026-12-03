@@ -5,3 +5,4 @@ Run focused race tests and the declared project gate; leave git writes to the la
 Existing ports total 400 lines; fixture replays exist but Rust property ports and strict data replay checks are missing. CodeGraph index contains no symbols; using local source reads.
 Baseline focused race tests pass. Added all release, spring-limit, and Timoshenko Rust property ports; hardened data replays against malformed/unknown rows and NaN. Actual generated data totals are 60 spring and 854 Timoshenko rows per type, including errors.
 Focused race tests pass with all Rust property ports retained; expanded both-precision error-order coverage and documented exported formulas/units. Preparing full gate without changes to fixtures or shared helpers.
+All four task files total 714 lines after formatting; no requested property tests omitted. Gate passed fixture/spec/docs checks, Rust lint, C lint and Python lint; Rust test builds are in progress.
