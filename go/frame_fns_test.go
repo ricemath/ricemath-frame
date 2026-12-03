@@ -29,9 +29,13 @@ func frameModel[T Float](d data[T]) (f Frame[T]) {
 }
 
 func frameReplay[T Float](t *testing.T) {
-	solvers := []func(*Frame[T], []T, []T, []T) error{Solve[T], func(f *Frame[T], w, u, r []T) error { return SolvePrescribed(f, make([]T, f.Dofs()), w, u, r) }}
-	solvers = append(solvers, func(f *Frame[T], w, u, r []T) error { return SolveWithAxial(f, make([]T, len(f.Members)), w, u, r) })
-	for mode, solve := range append(solvers, Solve[T]) {
+	solvers := []func(*Frame[T], []T, []T, []T) error{
+		Solve[T],
+		func(f *Frame[T], w, u, r []T) error { return SolvePrescribed(f, make([]T, f.Dofs()), w, u, r) },
+		func(f *Frame[T], w, u, r []T) error { return SolveWithAxial(f, make([]T, len(f.Members)), w, u, r) },
+		Solve[T],
+	}
+	for mode, solve := range solvers {
 		name, counts := "frame_solve", [3]int{156, 6, 150}
 		if mode == 3 {
 			name, counts = "member_end_forces", [3]int{114, 6, 108}
@@ -114,9 +118,11 @@ func frameTestModel() Frame[float64] {
 		Loads:    []NodalLoad[float64]{{Node: 1, Force: [3]float64{0, -3, 0}}},
 	}
 }
+
 func frameBuffers[T Float](f *Frame[T]) (w, u, r []T) {
 	return make([]T, WorkLen(f.Dofs())), make([]T, f.Dofs()), make([]T, f.Dofs())
 }
+
 func frameClose(t *testing.T, got, want, tol float64) {
 	t.Helper()
 	if math.Abs(got-want) > tol*math.Max(1, math.Abs(want)) {
@@ -131,7 +137,7 @@ func TestFrameSolveCantilever(t *testing.T) {
 	if err := Solve(&f, w, u, r); err != nil {
 		t.Fatal(err)
 	}
-	frameClose(t, u[4], -3*math.Pow(4, 3)/(3*128*0.5), 8*epsilon[float64]())
+	frameClose(t, u[4], -3*4*4*4/(3*128*0.5), 8*epsilon[float64]())
 	frameClose(t, r[2], 12, 8*epsilon[float64]())
 }
 
@@ -182,6 +188,7 @@ func TestFrameSolvePortalEquilibriumAndRelease(t *testing.T) {
 		t.Fatal("released moment", q[1][5])
 	}
 }
+
 func frameInputError(t *testing.T, err error, name string) {
 	t.Helper()
 	var in *InvalidInputError
@@ -205,12 +212,16 @@ func TestFrameSolveMechanismAndSliceErrors(t *testing.T) {
 		name string
 		err  error
 	}{
-		{"work", Solve(&f, nil, nil, nil)}, {"disp", Solve(&f, w, nil, nil)}, {"react", Solve(&f, w, u, nil)},
-		{"disp", MemberEndForces(&f, nil, nil)}, {"out", MemberEndForces(&f, u, nil)},
+		{"work", Solve(&f, nil, nil, nil)},
+		{"disp", Solve(&f, w, nil, nil)},
+		{"react", Solve(&f, w, u, nil)},
+		{"disp", MemberEndForces(&f, nil, nil)},
+		{"out", MemberEndForces(&f, u, nil)},
 	} {
 		frameInputError(t, tc.err, tc.name)
 	}
 }
+
 func pDeltaProperties[T Float](t *testing.T, f *Frame[T], axial, w, u, r []T) {
 	t.Helper()
 	solved := append([]T(nil), u...)
@@ -256,7 +267,7 @@ func pDeltaProperties[T Float](t *testing.T, f *Frame[T], axial, w, u, r []T) {
 	if len(f.Members) == 8 {
 		h, p := float64(f.Loads[0].Force[0]), -float64(f.Loads[0].Force[1])
 		v := 8 * math.Sqrt(p/1000)
-		exact := h * 512 / 3000 * 3 * (math.Tan(v) - v) / math.Pow(v, 3)
+		exact := h * 512 / 3000 * 3 * (math.Tan(v) - v) / (v * v * v)
 		if math.Abs(float64(solved[24])/exact-1) >= 0.01 {
 			t.Fatal("continuum limit", solved[24], exact)
 		}
@@ -323,8 +334,12 @@ func TestFrameSolveValidationOrder(t *testing.T) {
 		axial []float64
 		name  string
 	}{
-		{-1, math.NaN(), nil, "max_iter"}, {0, 0, nil, "max_iter"}, {1, 0, nil, "tol"},
-		{1, math.NaN(), nil, "tol"}, {1, math.Inf(1), nil, "tol"}, {1, 1, nil, "axial"},
+		{-1, math.NaN(), nil, "max_iter"},
+		{0, 0, nil, "max_iter"},
+		{1, 0, nil, "tol"},
+		{1, math.NaN(), nil, "tol"},
+		{1, math.Inf(1), nil, "tol"},
+		{1, 1, nil, "axial"},
 		{1, 1, []float64{math.NaN()}, "axial"},
 	} {
 		_, err := SolvePDelta(&f, tc.count, tc.tol, tc.axial, w, u, r)
