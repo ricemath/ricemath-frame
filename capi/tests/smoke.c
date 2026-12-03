@@ -36,6 +36,10 @@ static void JOIN(smoke, S)(void) { \
     CALL(FN(fef_linear, S), 5, 15, 1, 3, 4, out); CALL(FN(fef_axial_uniform, S), 3, 4, out); CALL(FN(fef_axial_point, S), 20, 1, 4, out); \
     CALL(FN(fef_thermal, S), e, a, inertia, LIT(1.2e-5), 30, 10, LIT(0.3), out); CALL(FN(section_forces, S), q, 10, 3, 4, LIT(1.5), forces); \
     CALL(FN(section_deflection, S), d, e, inertia, 10, 4, LIT(1.5), pair); \
+    CALL(FN(section_forces_point, S), q, 10, 1, 4, LIT(1.5), forces); CALL(FN(section_forces_linear, S), q, 5, 15, 1, 3, 4, LIT(1.5), forces); \
+    CALL(FN(section_forces_couple, S), q, 10, 1, 4, LIT(1.5), forces); CALL(FN(section_deflection_point, S), d, e, inertia, 10, 1, 4, LIT(1.5), pair); \
+    CALL(FN(section_deflection_couple, S), d, e, inertia, 10, 1, 4, LIT(1.5), pair); \
+    const T load[4] = {5, 15, 1, 3}; CALL(FN(section_deflection_linear, S), d, e, inertia, load, 4, LIT(1.5), pair); \
     T matrix[4] = {4, 2, 2, 3}; T rhs[2] = {6, 5}; CALL(FN(ldlt_solve, S), matrix, 4, rhs, 2); \
     for (size_t i = 0; i < 6; ++i) { out[i] = 17; } check("invalid length 513", FN(fef_uniform, S)(10, 0, out, NULL) == 513); \
     for (size_t i = 0; i < 6; ++i) { check("error preserves output", out[i] == 17); } \
@@ -49,6 +53,8 @@ static void JOIN(models, S)(void) { \
     CALL(FN(truss_check, S), &tr); CALL(FN(truss_solve, S), &tr, work, 42, disp, 6, react, 6); \
     check("truss x equilibrium", fabs((double)react[0] + (double)react[2] + (double)react[4] + 10) < 20 * (TOL)); \
     check("truss y equilibrium", fabs((double)react[1] + (double)react[3] + (double)react[5] - 20) < 20 * (TOL)); \
+    const T zeros[12] = {0}; CALL(FN(truss_solve_imposed, S), &tr, zeros, 3, zeros, 6, work, 42, disp, 6, react, 6); \
+    CALL(FN(bar_forces_imposed, S), &tr, zeros, 3, disp, 6, forces, 3); \
     CALL(FN(bar_forces, S), &tr, disp, 6, forces, 3); tr.supports = NULL; tr.n_supports = 0; \
     check("unsupported truss 2", FN(truss_solve, S)(&tr, work, 42, disp, 6, react, 6, NULL) == 2); \
     check("null model 260", FN(truss_check, S)(NULL, NULL) == 260); \
@@ -59,6 +65,9 @@ static void JOIN(models, S)(void) { \
     CALL(FN(fef_uniform, S), -10, 4, ml[0].fef); \
     const FN(frame, S) fr = {portal, 4, members, 3, bases, 2, lateral, 1, ml, 1}; \
     CALL(FN(frame_check, S), &fr); CALL(FN(frame_solve, S), &fr, work, 156, disp, 12, react, 12); CALL(FN(member_end_forces, S), &fr, disp, 12, recovered, 3); \
+    CALL(FN(frame_solve_with_axial, S), &fr, zeros, 3, work, 156, disp, 12, react, 12); CALL(FN(frame_solve_prescribed, S), &fr, zeros, 12, work, 156, disp, 12, react, 12); \
+    T axial[3] = {0}; size_t iterations = 0; CALL(FN(frame_solve_p_delta, S), &fr, 20, (T)(TOL), axial, 3, work, 156, disp, 12, react, 12, &iterations); \
+    check("p-delta iterations", iterations >= 1 && iterations <= 20); \
     for (size_t i = 0; i < 12; ++i) { check("finite frame displacement", isfinite(disp[i])); check("finite frame reaction", isfinite(react[i])); } \
     for (size_t i = 0; i < 18; ++i) { check("finite member forces", isfinite(recovered[i / 6][i % 6])); } \
 }

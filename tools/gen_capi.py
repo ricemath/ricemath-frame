@@ -91,6 +91,13 @@ def exports(line: str, templates: dict[str, str]) -> list[str]:
     if args and not re.search(r"detail: \*mut RmFrameErrorDetail,?\s*$", args[1]):
         message = "missing last argument detail"
         raise ValueError(message)
+    if shape == "p_delta_export":
+        name, precision, *slices = values
+        args = f"model: *const RmFrameFrame<{precision}>, max_iter: usize, tol: {precision}"
+        args += "".join(f", {p}: *mut {precision}, {n}: usize"
+                        for p, n in zip(slices[::2], slices[1::2], strict=True))
+        args += ", iterations: *mut usize, detail: *mut RmFrameErrorDetail"
+        return ["/* Fixed functions. */", signature(name, args, "i32", precision)]
     if shape != "export":
         names = re.findall(r"\$(\w+):\w+", body.split("=>", 1)[0])
         mapping = dict(zip(names, values, strict=False))
@@ -142,7 +149,9 @@ def generate(source: str) -> str:
     for number, line in enumerate(source.splitlines(), 1):
         try:
             fixed = re.fullmatch(r'pub (?:unsafe )?extern "C" fn (\w+)\((.*?)\) -> (.*?) \{', line)
-            entries = (["/* Fixed functions. */", signature(fixed[1], fixed[2], fixed[3], "f64")]
+            entries = (["/* Fixed functions. */", signature(
+                           fixed[1], fixed[2], fixed[3],
+                           "f32" if "<f32>" in fixed[2] else "f64")]
                        if fixed else [])
             if re.match(r"\w+!\(", line) and not line.startswith("c_model_struct!"):
                 entries += exports(line, templates)
