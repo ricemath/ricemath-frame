@@ -367,6 +367,12 @@ def element_ends(f: type, nd: int, elem: tuple, u: list) -> tuple:
     return q, rotate(c, s, q, back=True)
 
 
+def load_entries(f: type, model: object) -> list:
+    """Return the (degree of freedom, value) pairs of the nodal loads, in the model order."""
+    nd = model.dofs
+    return [(nd * int(ld[0]) + j, f(ld[1 + j])) for ld in model.loads for j in range(nd)]
+
+
 def assemble(f: type, model: object, free: list, elems: list) -> tuple:
     """Return the free stiffness matrix kff and the free load vector rhs."""
     nd = model.dofs
@@ -383,11 +389,9 @@ def assemble(f: type, model: object, free: list, elems: list) -> tuple:
             for b, db in enumerate(dof):
                 if da in where and db in where:
                     kff[where[da]][where[db]] = kff[where[da]][where[db]] + kg[a][b]
-    for ld in model.loads:
-        for j in range(nd):
-            d = nd * int(ld[0]) + j
-            if d in where:
-                rhs[where[d]] = rhs[where[d]] + f(ld[1 + j])
+    for d, value in load_entries(f, model):
+        if d in where:
+            rhs[where[d]] = rhs[where[d]] + value
     return kff, rhs
 
 
@@ -416,11 +420,9 @@ def solve(f: type, model: object) -> dict:
         for a, da in enumerate(elem[0]):
             if fixed[da]:
                 react[da] = react[da] + qg[a]
-    for ld in model.loads:
-        for j in range(nd):
-            d = nd * int(ld[0]) + j
-            if fixed[d]:
-                react[d] = react[d] - f(ld[1 + j])
+    for d, value in load_entries(f, model):
+        if fixed[d]:
+            react[d] = react[d] - value
     for d in free:
         react[d] = -(spring[d] * u[d])
     return {"disp": u, "react": react, "end": ends}
