@@ -375,7 +375,6 @@ def load_entries(f: type, model: object) -> list:
 
 def assemble(f: type, model: object, free: list, elems: list) -> tuple:
     """Return the free stiffness matrix kff and the free load vector rhs."""
-    nd = model.dofs
     where = {d: a for a, d in enumerate(free)}
     kff = [[f(0)] * len(free) for _ in free]
     rhs = [f(0)] * len(free)
