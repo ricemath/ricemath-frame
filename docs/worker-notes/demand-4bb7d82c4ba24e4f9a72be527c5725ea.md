@@ -11,3 +11,4 @@ Shared assembly/reaction traversal is implemented; focused tests are running. Th
 Focused race tests passed after factoring. Go lint reports four package-name stutter errors for the exact required FrameSolve* APIs; no lint exceptions or protected configuration edits are permitted.
 The complete gate is running with its lint cache redirected to writable temporary storage; no protected lint configuration or fixture file has been changed.
 The full gate passed Rust and C checks, then staticcheck hit its read-only cache directory. Re-running with XDG_CACHE_HOME in /tmp to distinguish environment failure from the confirmed API lint conflict.
+Stopped for the confirmed API naming conflict, recorded in NEEDS_OWNER.json. Focused race tests pass; the full gate fails only on four revive exported-name findings. The Go files total 696 lines (down from 758), so the 400-line budget is still unresolved; all original tests remain.
