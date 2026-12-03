@@ -61,7 +61,8 @@ func projectionErrors[T Float](t *testing.T) {
 		{"qx", nan, nan, [2]T{nan, 0}, [2]T{nan, 0}},
 		{"qy", 1, inf, [2]T{nan, 0}, [2]T{nan, 0}},
 		{"start", 1, 1, [2]T{0, nan}, [2]T{nan, 0}},
-		{"end", 1, 1, o, [2]T{inf, 0}}, {"end", 1, 1, p, p},
+		{"end", 1, 1, o, [2]T{inf, 0}},
+		{"end", 1, 1, p, p},
 	} {
 		_, err := LocalLoad(c.qx, c.qy, c.start, c.end)
 		if invalidName(err) != c.name {

@@ -67,8 +67,10 @@ func timoshenkoParts[T Float](e, g, a, aShear, i, l T) [5]T {
 	phi := (fromF64[T](12) * e * i / g) / aShear / l / l
 	d := 1 / (1 + phi)
 	ei := e * (i / l)
-	return [5]T{e * (a / l), fromF64[T](12) * ei / l / l * d, fromF64[T](6) * ei / l * d,
-		T((fromF64[T](4)+phi)*ei) * d, T((fromF64[T](2)-phi)*ei) * d}
+	return [5]T{
+		e * (a / l), fromF64[T](12) * ei / l / l * d, fromF64[T](6) * ei / l * d,
+		T((fromF64[T](4)+phi)*ei) * d, T((fromF64[T](2)-phi)*ei) * d,
+	}
 }
 
 // TimoshenkoLocalStiffness returns the local stiffness matrix of a frame element with
