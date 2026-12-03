@@ -96,8 +96,8 @@ def exports(line: str, templates: dict[str, str]) -> list[str]:
         args = f"model: *const RmFrameFrame<{precision}>, max_iter: usize, tol: {precision}"
         args += "".join(f", {p}: *mut {precision}, {n}: usize"
                         for p, n in zip(slices[::2], slices[1::2], strict=True))
-        return ["/* Fixed functions. */", signature(name,
-                args + ", iterations: *mut usize, detail: *mut RmFrameErrorDetail", "i32", precision)]
+        args += ", iterations: *mut usize, detail: *mut RmFrameErrorDetail"
+        return ["/* Fixed functions. */", signature(name, args, "i32", precision)]
     if shape != "export":
         names = re.findall(r"\$(\w+):\w+", body.split("=>", 1)[0])
         mapping = dict(zip(names, values, strict=False))

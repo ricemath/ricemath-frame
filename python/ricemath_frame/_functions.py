@@ -102,8 +102,7 @@ def _model(value: dict, ctype: type[Scalar], *, truss: bool) -> ctypes.Structure
         "supports": support,
         "loads": load,
     }
-    if not truss:
-        types["member_loads"] = member_load
+    types.update({} if truss else {"member_loads": member_load})
     fields, arrays = [], []
     for key, row_type in types.items():
         rows = value.get(key, ())
@@ -142,12 +141,8 @@ def _convert(name: str, kinds: str, names: tuple, values: Iterable, ctype: type[
         elif kind in "MRW":
             array = (ctype * len(value))(*value)  # type: ignore[arg-type]
             keep.append(array)
-            length = (
-                len(array) // 6
-                if name == "member_end_forces" and parameter == "out"
-                else len(array)
-            )
-            converted += [array, length]
+            width = 6 if (name, parameter) == ("member_end_forces", "out") else 1
+            converted += [array, len(array) // width]
             if kind == "W":
                 writes.append((value, array))
         else:
