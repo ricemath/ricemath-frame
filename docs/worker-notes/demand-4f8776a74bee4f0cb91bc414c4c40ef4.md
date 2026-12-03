@@ -10,3 +10,5 @@ Gate passed Rust tests in std/no_std modes, validation report comparison, docume
 Gate stopped at staticcheck because its home cache is read-only. Re-running the same declared gate with XDG_CACHE_HOME in /tmp; no repository config or lint exceptions changed.
 Writable-cache gate reached Go lint and found an existing dynamic fixture-read warning and a new builtin-name shadow. Cleaning the fixture path and renaming the numeric limit; rechecking lint before full gate.
 Go lint now reports zero issues after fixture-path cleaning and test variable rename. Re-running the complete declared gate with the writable cache; all requested tests and replays remain within 714 task-file lines.
+Full gate now passes Go lint with zero issues and all race tests (package 1.467 s); final cross builds remain.
+Complete: declared gate exited 0 with final line GATE GREEN using XDG_CACHE_HOME=/tmp/frame-go-4-cache. All requested ports/replays/property tests retained; task Go files total 714 lines; no fixture/shared-helper changes or manual git writes.
