@@ -2,3 +2,4 @@ I will reduce the existing Go frame port and its tests to the requested 400-line
 I will preserve the five public APIs, numerical operation order, and fixture replays.
 I will reuse existing Go helpers where applicable and retain meaningful error and property coverage.
 I will run the focused race tests and the repository gate before handing over.
+Baseline focused race tests passed; investigating shared validation and matrix operations to remove duplication without changing numerical accumulation.
