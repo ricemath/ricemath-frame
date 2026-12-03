@@ -93,6 +93,13 @@ class:
 | `UnknownError` | `RuntimeError` | any other kind |
 | `LibraryNotFoundError` | `OSError` | no C call (the import failed) |
 
+The enum `Release` (`IntEnum`) is the other public class; it holds the release codes of the C
+library:
+
+| Class | Also derives from | C constants |
+|---|---|---|
+| `Release` | `enum.IntEnum` | `RM_FRAME_RELEASE_NEITHER` to `RM_FRAME_RELEASE_BOTH` (0 to 3) |
+
 The fields of a `FrameError` copy the status code and the detail struct of the C call: `status`,
 `kind`, `kind_name`, `name` (the field name), `reason`, `position` (the argument position, or
 `None`), `expected`, `found`, `index`, `expected_value` and `found_value` (each `None` when the
