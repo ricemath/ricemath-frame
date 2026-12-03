@@ -17,7 +17,7 @@ my $ffi;
 my %arguments;
 sub arguments {
     my ($name, $args) = @_;
-    $arguments{$name} = [split / /msx, $args] if defined $args;
+    $arguments{$name} = [split /[ ]/msx, $args] if defined $args;
     return $arguments{$name};
 }
 sub ffi {
@@ -39,7 +39,7 @@ sub binding {
     my ( $name, $cname, $names, $length, $single ) = @_;
     my $api = ffi();
     my $float = $single ? 'float' : 'double';
-    my @names = split / /msx, $names;
+    my @names = split /[ ]/msx, $names;
     my %width = (start => 2, end => 2, fef => 6);
     my $count = $name =~ /\A(?:work_len|check_slices)/msx;
     my @types = map { $count ? 'size_t' : $_ eq 'release' ? 'sint32'

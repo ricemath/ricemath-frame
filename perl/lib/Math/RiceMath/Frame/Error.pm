@@ -13,6 +13,7 @@ sub throw {
             'rm_frame_error_kind_name', ['sint32'], 'string' )->call($code),
         field => $detail->field, reason => $detail->reason,
         position => $code >= 256 ? int($code / 256) - 1 : undef );
+    $error{$_} =~ s/\x00.*\z//msx for qw(field reason);
     my $bit = 1;
     for my $name (qw(expected found index expected_value found_value)) {
         $error{$name} = $detail->set & $bit ? $detail->$name : undef;
