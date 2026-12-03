@@ -120,9 +120,9 @@ def _model(value: dict, ctype: type[Scalar], *, truss: bool) -> ctypes.Structure
 
 def _argument(kind: str, value: object, ctype: type[Scalar]) -> object:
     if kind == "f":
-        return float(cast("float", value))
+        return float(cast("str | float", value))
     if kind == "i":
-        return int(cast("int", value))
+        return int(cast("str | int", value))
     if kind in "pvh":
         length = {"p": 2, "v": 6, "h": 4}[kind]
         values = cast("Sequence[float]", value)
