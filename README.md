@@ -130,6 +130,8 @@ The unpublished C library `capi/` exposes every function with the bits of the Ru
 It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code.
 See [docs/c-api.md](docs/c-api.md) for build, link and call instructions.
 
+A pure Go port of every function is in `go/` (package `frame`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
+
 ## Citations and licence
 
 The [specs](spec/) record every citation as `read: none`, `locator: missing`.
