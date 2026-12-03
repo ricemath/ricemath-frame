@@ -121,44 +121,30 @@ func must6(f [6]float64, err error) [6]float64 {
 
 func TestFefLinearAndAxialInputErrorsNameTheArgument(t *testing.T) {
 	inf, nan := math.Inf(1), math.NaN()
-	for _, c := range []struct {
-		name string
-		f    [6]float64
-		err  error
-	}{
-		{"b", must6e(FefLinear(1, 1, 0, 0, 4)), nil}, {"b", must6e(FefLinear(1, 2, 2, 1, 4)), nil},
-		{"b", must6e(FefLinear(1, 2, 0, 5, 4)), nil}, {"a", must6e(FefLinear(1, 2, -0.1, 1, 4)), nil},
-		{"a", must6e(FefAxialPoint(1, -0.5, 4)), nil}, {"a", must6e(FefAxialPoint(1, 3, 2)), nil},
-		{"l", must6e(FefLinear(1, 2, 0, 1, 0)), nil}, {"l", must6e(FefAxialUniform(1, 0)), nil},
-		{"l", must6e(FefAxialPoint(1, 0, 0)), nil}, {"w1", must6e(FefLinear(inf, 1, 0, 1, 4)), nil},
-		{"w2", must6e(FefLinear(1, nan, 0, 1, 4)), nil}, {"n", must6e(FefAxialUniform(nan, 4)), nil},
-		{"p", must6e(FefAxialPoint(inf, 1, 4)), nil}, {"l", must6e(FefLinear(1, 1, 0, 1, -2)), nil},
-	} {
-		_ = c
-	}
-	checkNamed(t, "w1", FefLinear(inf, 1, 0, 1, 4))
-	checkNamed(t, "w2", FefLinear(1, nan, 0, 1, 4))
-	checkNamed(t, "l", FefLinear(1, 2, 0, 1, 0))
-	checkNamed(t, "a", FefLinear(1, 2, -0.1, 1, 4))
-	checkNamed(t, "b", FefLinear(1, 1, 0, 0, 4))
-	checkNamed(t, "b", FefLinear(1, 2, 2, 1, 4))
-	checkNamed(t, "b", FefLinear(1, 2, 0, 5, 4))
-	checkNamed(t, "l", FefLinear(1, 1, 0, 1, -2))
-	checkNamed(t, "n", FefAxialUniform(nan, 4))
-	checkNamed(t, "l", FefAxialUniform(1, 0))
-	checkNamed(t, "p", FefAxialPoint(inf, 1, 4))
-	checkNamed(t, "l", FefAxialPoint(1, 0, 0))
-	checkNamed(t, "a", FefAxialPoint(1, -0.5, 4))
-	checkNamed(t, "a", FefAxialPoint(1, 3, 2))
+	checkNamed(t, "w1", errOf(FefLinear(inf, 1, 0, 1, 4)))
+	checkNamed(t, "w2", errOf(FefLinear(1, nan, 0, 1, 4)))
+	checkNamed(t, "l", errOf(FefLinear(1, 2, 0, 1, 0)))
+	checkNamed(t, "a", errOf(FefLinear(1, 2, -0.1, 1, 4)))
+	checkNamed(t, "b", errOf(FefLinear(1, 1, 0, 0, 4)))
+	checkNamed(t, "b", errOf(FefLinear(1, 2, 2, 1, 4)))
+	checkNamed(t, "b", errOf(FefLinear(1, 2, 0, 5, 4)))
+	checkNamed(t, "l", errOf(FefLinear(1, 1, 0, 1, -2)))
+	checkNamed(t, "n", errOf(FefAxialUniform(nan, 4)))
+	checkNamed(t, "l", errOf(FefAxialUniform(1, 0)))
+	checkNamed(t, "p", errOf(FefAxialPoint(inf, 1, 4)))
+	checkNamed(t, "l", errOf(FefAxialPoint(1, 0, 0)))
+	checkNamed(t, "a", errOf(FefAxialPoint(1, -0.5, 4)))
+	checkNamed(t, "a", errOf(FefAxialPoint(1, 3, 2)))
 	if _, err := FefAxialUniform(1e300, 1e300); !errors.Is(err, ErrNoValue) {
 		t.Errorf("overflow: %v", err)
 	}
 }
 
-func must6e(f [6]float64, _ error) [6]float64 { return f }
+// errOf returns the error of a call.
+func errOf[V any](_ V, err error) error { return err }
 
 // checkNamed checks that err is an InvalidInputError for name, as errors.As finds it.
-func checkNamed[V any](t *testing.T, name string, _ V, err error) {
+func checkNamed(t *testing.T, name string, err error) {
 	t.Helper()
 	var in *InvalidInputError
 	if !errors.As(err, &in) || in.Name != name {
