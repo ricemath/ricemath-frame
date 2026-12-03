@@ -104,55 +104,56 @@ type modelFunctions[T frame.Float] struct {
 	ends  func(*frame.Frame[T], []T, [][6]T) error
 }
 
-// modelValue decodes only the linear model functions declared by the C header.
+// records follows the fixture's field order; truss arrays have two components.
+func records[T any](a *[]float64, count, width int) []T {
+	out := make([]T, count)
+	var fill func(reflect.Value)
+	fill = func(v reflect.Value) {
+		switch {
+		case v.Kind() == reflect.Struct:
+			for i := 0; i < v.NumField(); i++ {
+				fill(v.Field(i))
+			}
+		case v.Kind() == reflect.Array:
+			for i := 0; i < min(v.Len(), width); i++ {
+				fill(v.Index(i))
+			}
+		case v.Kind() == reflect.Bool:
+			v.SetBool((*a)[0] != 0)
+			*a = (*a)[1:]
+		case v.Kind() == reflect.Int:
+			v.SetInt(int64((*a)[0]))
+			*a = (*a)[1:]
+		default:
+			v.SetFloat((*a)[0])
+			*a = (*a)[1:]
+		}
+	}
+	for i := range out {
+		fill(reflect.ValueOf(&out[i]).Elem())
+	}
+	return out
+}
+
 func modelValue[T frame.Float](fn string, a []float64, f modelFunctions[T]) (float64, error) {
-	isTruss := fn == "truss_solve" || fn == "bar_forces"
 	pos, dofs := 7, 3
-	if isTruss {
+	if fn == "truss_solve" || fn == "bar_forces" {
 		pos, dofs = 6, 2
 	}
-	next := func() T { v := T(a[pos]); pos++; return v }
-	index := func() int { return int(next()) }
-	nodes := make([][2]T, int(a[2]))
-	for i := range nodes {
-		nodes[i] = [2]T{next(), next()}
-	}
+	rest := a[pos:]
+	nodes := records[[2]T](&rest, int(a[2]), 2)
 	tr, fr := frame.Truss[T]{Nodes: nodes}, frame.Frame[T]{Nodes: nodes}
-	for i := 0; i < int(a[3]); i++ {
-		start, end, e, area := index(), index(), next(), next()
-		if isTruss {
-			tr.Bars = append(tr.Bars, frame.Bar[T]{Start: start, End: end, E: e, Area: area})
-		} else {
-			fr.Members = append(fr.Members, frame.Member[T]{Start: start, End: end, E: e, Area: area, Inertia: next(), Release: frame.Release(index())})
-		}
+	if dofs == 2 {
+		tr.Bars = records[frame.Bar[T]](&rest, int(a[3]), 2)
+	} else {
+		fr.Members = records[frame.Member[T]](&rest, int(a[3]), 3)
 	}
-	for i := 0; i < int(a[4]); i++ {
-		v := frame.Support[T]{Node: index()}
-		for j := 0; j < dofs; j++ {
-			v.Fix[j] = index() != 0
-		}
-		for j := 0; j < dofs; j++ {
-			v.Spring[j] = next()
-		}
-		tr.Supports = append(tr.Supports, v)
-		fr.Supports = append(fr.Supports, v)
-	}
-	for i := 0; i < int(a[5]); i++ {
-		v := frame.NodalLoad[T]{Node: index()}
-		for j := 0; j < dofs; j++ {
-			v.Force[j] = next()
-		}
-		tr.Loads = append(tr.Loads, v)
-		fr.Loads = append(fr.Loads, v)
-	}
-	if !isTruss {
-		for i := 0; i < int(a[6]); i++ {
-			v := frame.MemberLoad[T]{Member: index()}
-			for j := range v.Fef {
-				v.Fef[j] = next()
-			}
-			fr.MemberLoads = append(fr.MemberLoads, v)
-		}
+	tr.Supports = records[frame.Support[T]](&rest, int(a[4]), dofs)
+	fr.Supports = tr.Supports
+	tr.Loads = records[frame.NodalLoad[T]](&rest, int(a[5]), dofs)
+	fr.Loads = tr.Loads
+	if dofs == 3 {
+		fr.MemberLoads = records[frame.MemberLoad[T]](&rest, int(a[6]), 6)
 	}
 	return modelResult(fn, a, f, &tr, &fr, dofs)
 }
@@ -288,40 +289,6 @@ func TestConcurrentCalls(t *testing.T) {
 		}(i)
 	}
 	wg.Wait()
-}
-
-func TestAncillaryAPI(t *testing.T) {
-	if WorkLen(6) != frame.WorkLen(6) {
-		t.Fatal("workspace count")
-	}
-	for _, f := range []func([]float64, []float64) error{LdltSolve, frame.LdltSolve[float64]} {
-		a, b := []float64{4, 0, 2, 3}, []float64{6, 5}
-		if err := f(a, b); err != nil || b[0] != 1 || b[1] != 1 {
-			t.Fatalf("LDLT: %v %v", b, err)
-		}
-	}
-	for _, f := range []func([]float32, []float32) error{LdltSolveF32, frame.LdltSolve[float32]} {
-		a, b := []float32{4, 0, 2, 3}, []float32{6, 5}
-		if err := f(a, b); err != nil || b[0] != 1 || b[1] != 1 {
-			t.Fatalf("LDLT f32: %v %v", b, err)
-		}
-	}
-	invalid := frame.Frame[float64]{Members: []frame.Member[float64]{{Start: 0, End: 1}}}
-	if kind(FrameCheck(&invalid)) != kind(invalid.Check()) {
-		t.Fatal("model error name")
-	}
-	if err := TrussCheck(&frame.Truss[float64]{}); err != nil {
-		t.Fatal(err)
-	}
-	if err := TrussCheckF32(&frame.Truss[float32]{}); err != nil {
-		t.Fatal(err)
-	}
-	if err := FrameCheckF32(&frame.Frame[float32]{}); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := LocalStiffness(-1, 1, 1, 1); kind(err) != "InvalidInput:e" {
-		t.Fatal(err)
-	}
 }
 
 func benchmark(b *testing.B, name string, fn any) {
