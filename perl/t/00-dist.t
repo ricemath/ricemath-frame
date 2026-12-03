@@ -1,3 +1,5 @@
+package main;
+
 use 5.020;
 use strict;
 use warnings;
@@ -11,7 +13,8 @@ use Test2::V0;
 # Given the distribution, when its manifest is read, then it lists every file exactly once.
 my $dist = File::Spec->catdir( $Bin, '..' );
 open my $manifest, '<', File::Spec->catfile( $dist, 'MANIFEST' );
-my @listed = map { chomp; $_ } <$manifest>;
+my @listed = <$manifest>;
+chomp @listed;
 close $manifest;
 my @actual;
 find(
@@ -40,3 +43,5 @@ ok( defined $version, 'Cargo.toml declares a version' );
 is( $Math::RiceMath::Frame::VERSION, $version, 'Perl and Cargo versions match' );
 is( \@Math::RiceMath::Frame::EXPORT_OK, [], 'the skeleton exports no functions' );
 done_testing;
+
+1;
