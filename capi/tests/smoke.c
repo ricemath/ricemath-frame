@@ -74,7 +74,7 @@ static void JOIN(models, S)(void) { \
 #define DOUBLE(x) x
 #define SINGLE(x) x##F
 PRECISION(, double, DOUBLE, 1e-12, 32, 48, 48, 32, 56, 24, 40, 24)
-PRECISION(_f32, float, SINGLE, 1e-5, 24, 32, 32, 24, 32, 20, 28, 20)
+PRECISION(_f32, float, SINGLE, 1e-5f, 24, 32, 32, 24, 32, 20, 28, 20)
 /* Given caller-owned detail, errors describe the call and success clears it. */
 static void error_details(void) {
     const size_t actual[] = {sizeof(rm_frame_error_detail),
