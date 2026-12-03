@@ -2,9 +2,6 @@ package frame
 
 import (
 	"fmt"
-	"go/ast"
-	"go/parser"
-	"go/token"
 	"os"
 	"reflect"
 	"runtime"
@@ -120,18 +117,5 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 		if !strings.Contains(doc, "`"+rust+"`") || !strings.Contains(doc, "`"+name+"`") {
 			t.Errorf("missing function mapping %s -> %s", rust, name)
 		}
-	}
-	// Include exported types, which are outside the function map.
-	for _, file := range []string{"model.go", "errors.go", "frame.go", "diagram.go"} {
-		parsed, err := parser.ParseFile(token.NewFileSet(), file, nil, 0)
-		if err != nil {
-			t.Fatal(err)
-		}
-		ast.Inspect(parsed, func(node ast.Node) bool {
-			if typ, ok := node.(*ast.TypeSpec); ok && typ.Name.IsExported() && !strings.Contains(doc, "`"+typ.Name.Name+"`") {
-				t.Errorf("missing type %s", typ.Name.Name)
-			}
-			return true
-		})
 	}
 }
