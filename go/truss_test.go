@@ -152,18 +152,18 @@ func TestTrussSolveSliceErrorsNameFirstArgument(t *testing.T) {
 		return "none"
 	}
 	z := func(n int) []float64 { return make([]float64, n) }
-	for got, want := range map[string]string{
-		name(TrussSolve(&tr, nil, nil, nil)):       "work",
-		name(TrussSolve(&tr, z(42), nil, nil)):     "disp",
-		name(TrussSolve(&tr, z(42), z(6), nil)):    "react",
-		name(BarForces(&tr, nil, nil)):             "disp",
-		name(BarForces(&tr, z(6), z(1))):           "out",
-		name(BarForcesImposed(&tr, z(1), nil, nil)): "strain",
-	} {
-		if got != want {
+	check := func(err error, want string) {
+		t.Helper()
+		if got := name(err); got != want {
 			t.Errorf("name %s, want %s", got, want)
 		}
 	}
+	check(TrussSolve(&tr, nil, nil, nil), "work")
+	check(TrussSolve(&tr, z(42), nil, nil), "disp")
+	check(TrussSolve(&tr, z(42), z(6), nil), "react")
+	check(BarForces(&tr, nil, nil), "disp")
+	check(BarForces(&tr, z(6), z(1)), "out")
+	check(BarForcesImposed(&tr, z(1), nil, nil), "strain")
 }
 
 func numbers[T Float](s string) []T {
