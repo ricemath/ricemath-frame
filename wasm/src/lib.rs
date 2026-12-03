@@ -1,11 +1,15 @@
 //! WebAssembly module with a plain C ABI over `ricemath-frame`, with no formulas of its own.
 //! The host writes an argument list of f64, calls one numbered export and reads an f64 result list.
 //! Numbers 0 to 24 follow the export order of the C library; later numbers are core functions
-//! that have no C export yet. Part 1 gives the calls of 20 functions; the others answer status 100.
+//! that have no C export yet. Parts 1 and 2 give the calls of 41 functions; the others answer status 100.
 use core::cell::RefCell;
 use core::ffi::{CStr, c_char};
 use ricemath_frame::{
-    Error, Float, Release, element, fixed_end, linalg, model, projection, release,
+    Bar, Error, Float, Frame, Member, MemberLoad, NodalLoad, Release, Support, Truss,
+    diagram::{self, LinearLoad},
+    element, fixed_end, frame, linalg, model, projection, release,
+    thermal::fef_thermal,
+    truss, varying,
 };
 use ricemath_frame_capi::{RmFrameErrorDetail, fault_of};
 
@@ -356,6 +360,232 @@ fn release_call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Re
     }
 }
 
+type Res<V> = Result<V, Fault>;
+
+fn flag(v: f64) -> Res<bool> {
+    let one = count(v).filter(|n| *n < 2);
+    one.map(|n| n == 1)
+        .ok_or_else(|| bad("a fix flag is not 0 or 1"))
+}
+
+fn names(list: &str) -> Vec<&str> {
+    list.split(' ').collect()
+}
+
+fn cn<V>(result: Result<V, Error>, list: &str) -> Res<V> {
+    core(result, &names(list))
+}
+
+type Io<'a> = (&'a [f64], &'a mut Vec<f64>, &'a str);
+
+fn plain<T: Float, const N: usize, const K: usize>(
+    (args, out, list): Io<'_>,
+    f: impl FnOnce([T; N]) -> Result<[T; K], Error>,
+) -> Res<()> {
+    vector(out, f(fixed::<T, N>(args)?), &names(list))
+}
+
+fn sec<T: Float, const M: usize, const K: usize>(
+    (args, out, list): Io<'_>,
+    f: impl FnOnce([T; 6], [T; M]) -> Result<[T; K], Error>,
+) -> Res<()> {
+    let (head, tail) = args
+        .split_first_chunk::<6>()
+        .ok_or_else(|| bad("wrong argument count"))?;
+    let (lead, rest) = ((*head).map(T::from_f64), fixed::<T, M>(tail)?);
+    vector(out, f(lead, rest), &names(list))
+}
+
+/// Calls a core function of plain scalars; the argument names are the parameter names.
+macro_rules! plain {
+    ($args:expr, $out:expr, $f:path, $($a:ident),+) => {
+        plain::<T, _, _>(($args, $out, concat!(stringify!($($a)+), " out")), |[$($a),+]| $f($($a),+))
+    };
+}
+
+/// Calls a core function with a 6-value lead and scalars.
+macro_rules! sect {
+    ($args:expr, $out:expr, $f:path, $q:ident; $($a:ident),+) => {
+        sec::<T, _, _>(($args, $out, concat!(stringify!($q $($a)+), " out")), |$q, [$($a),+]| {
+            $f($q, $($a),+)
+        })
+    };
+}
+
+fn load_call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Res<()> {
+    match function {
+        11 => plain!(args, out, varying::fef_linear, w1, w2, a, b, l),
+        12 => plain!(args, out, varying::fef_axial_uniform, n, l),
+        13 => plain!(args, out, varying::fef_axial_point, p, a, l),
+        _ => plain!(args, out, fef_thermal, e, a, i, alpha, dt, dt_grad, depth),
+    }
+}
+
+fn diagram_call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Res<()> {
+    match function {
+        15 => sect!(args, out, diagram::section_forces, q; w, n, l, x),
+        16 => sect!(args, out, diagram::section_deflection, d; e, i, w, l, x),
+        25 => sect!(args, out, diagram::section_forces_point, q; p, a, l, x),
+        26 => sect!(args, out, diagram::section_forces_linear, q; w1, w2, a, b, l, x),
+        27 => sect!(args, out, diagram::section_forces_couple, q; m, a, l, x),
+        28 => sect!(args, out, diagram::section_deflection_point, d; e, i, p, a, l, x),
+        29 => sect!(args, out, diagram::section_deflection_couple, d; e, i, m, a, l, x),
+        _ => sec::<T, _, _>(
+            (args, out, "d e i load l x out"),
+            |d, [e, i, w1, w2, a, b, l, x]| {
+                let load = LinearLoad { w1, w2, a, b };
+                diagram::section_deflection_linear(d, e, i, load, l, x)
+            },
+        ),
+    }
+}
+
+const COUNT: Fault = Fault::BadCall("wrong argument count");
+
+struct Cursor<'a>(&'a [f64]);
+
+impl<'a> Cursor<'a> {
+    fn take(&mut self, n: usize) -> Res<&'a [f64]> {
+        let (head, tail) = self.0.split_at_checked(n).ok_or(COUNT)?;
+        self.0 = tail;
+        Ok(head)
+    }
+    fn count(&mut self) -> Res<usize> {
+        counted(self.take(1)?.first().copied().unwrap_or(0.0))
+    }
+    fn rows<const K: usize, V>(&mut self, n: usize, f: impl Fn([f64; K]) -> Res<V>) -> Res<Vec<V>> {
+        let rows = self.take(n.checked_mul(K).ok_or(COUNT)?)?;
+        rows.chunks_exact(K)
+            .filter_map(|r| <[f64; K]>::try_from(r).ok())
+            .map(f)
+            .collect()
+    }
+}
+
+/// Nodes, middle rows (bars or members), supports and loads, with `n` their four counts.
+type Shared<T, M> = (Vec<[T; 2]>, Vec<M>, Vec<Support<T>>, Vec<NodalLoad<T>>);
+
+#[rustfmt::skip]
+fn shared<T: Float, M, const K: usize>(
+    c: &mut Cursor<'_>,
+    n: [usize; 4],
+    mid: impl Fn([f64; K]) -> Res<M>,
+) -> Res<Shared<T, M>> {
+    let nodes = c.rows(n[0], |r: [f64; 2]| Ok(r.map(T::from_f64)))?;
+    let mid = c.rows(n[1], mid)?;
+    let supports = c.rows(n[2], |[node, a, b, r, k0, k1, k2]: [f64; 7]| {
+        let spring = [k0, k1, k2].map(T::from_f64);
+        Ok(Support { node: counted(node)?, fix: [flag(a)?, flag(b)?, flag(r)?], spring })
+    })?;
+    let loads = c.rows(n[3], |[node, fx, fy, mz]: [f64; 4]| {
+        Ok(NodalLoad { node: counted(node)?, force: [fx, fy, mz].map(T::from_f64) })
+    })?;
+    Ok((nodes, mid, supports, loads))
+}
+
+/// Runs a solver on zeroed work, displacement and reaction lists; the result is the
+/// displacements, then the reactions.
+fn solved<T: Float, R>(
+    dofs: usize,
+    out: &mut Vec<f64>,
+    run: impl FnOnce(&mut [T], &mut [T], &mut [T]) -> Res<R>,
+) -> Res<R> {
+    if dofs
+        .checked_mul(dofs.saturating_add(1))
+        .is_none_or(|w| w > MAX_VALUES)
+    {
+        return Err(bad("the model is too large"));
+    }
+    let mut work = vec![T::ZERO; model::work_len(dofs)];
+    let (mut disp, mut react) = (vec![T::ZERO; dofs], vec![T::ZERO; dofs]);
+    let done = run(&mut work, &mut disp, &mut react)?;
+    emit(out, disp.into_iter().chain(react));
+    Ok(done)
+}
+
+fn emit<T: Float>(out: &mut Vec<f64>, list: impl IntoIterator<Item = T>) {
+    out.extend(list.into_iter().map(Float::to_f64));
+}
+
+#[rustfmt::skip]
+fn truss_call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Res<()> {
+    let mut c = Cursor(args);
+    let n = [c.count()?, c.count()?, c.count()?, c.count()?];
+    let (nodes, bars, supports, loads) = shared::<T, _, 4>(&mut c, n, |[s, e, young, area]| {
+        Ok(Bar { start: counted(s)?, end: counted(e)?, e: T::from_f64(young), area: T::from_f64(area) })
+    })?;
+    let t = Truss { nodes: &nodes, bars: &bars, supports: &supports, loads: &loads };
+    let len = if function == 41 || function == 42 { c.count()? } else { 0 };
+    let strain = values::<T>(c.take(len)?);
+    let rest = values::<T>(c.0);
+    match function {
+        21 if rest.is_empty() => solved(t.dofs(), out, |w, d, r| cn(truss::truss_solve(&t, w, d, r), "model work disp react")),
+        41 => solved(t.dofs(), out, |w, d, r| {
+            let result = truss::truss_solve_imposed(&t, &strain, &rest, w, d, r);
+            cn(result, "model strain prescribed work disp react")
+        }),
+        21 => Err(COUNT),
+        _ => {
+            let mut f = vec![T::ZERO; bars.len()];
+            if function == 42 {
+                let result = truss::bar_forces_imposed(&t, &strain, &rest, &mut f);
+                cn(result, "model strain disp out")?;
+            } else {
+                cn(truss::bar_forces(&t, &rest, &mut f), "model disp out")?;
+            }
+            emit(out, f);
+            Ok(())
+        }
+    }
+}
+
+#[rustfmt::skip]
+fn frame_call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Res<()> {
+    let mut c = Cursor(args);
+    let n = [c.count()?, c.count()?, c.count()?, c.count()?];
+    let ml = c.count()?;
+    let (nodes, members, supports, loads) = shared::<T, _, 6>(&mut c, n, |[s, end, young, a, i, code]| {
+        let release = release_of(T::from_f64(code), &["frame"])?;
+        let [e, area, inertia] = [young, a, i].map(T::from_f64);
+        Ok(Member { start: counted(s)?, end: counted(end)?, e, area, inertia, release })
+    })?;
+    let member_loads = c.rows(ml, |[member, f0, f1, f2, f3, f4, f5]: [f64; 7]| {
+        Ok(MemberLoad { member: counted(member)?, fef: [f0, f1, f2, f3, f4, f5].map(T::from_f64) })
+    })?;
+    let f = Frame { nodes: &nodes, members: &members, supports: &supports, loads: &loads, member_loads: &member_loads };
+    let rest = values::<T>(c.0);
+    match function {
+        23 if rest.is_empty() => solved(f.dofs(), out, |w, d, r| cn(frame::frame_solve(&f, w, d, r), "model work disp react")),
+        24 => {
+            let mut forces = vec![[T::ZERO; 6]; members.len()];
+            cn(frame::member_end_forces(&f, &rest, &mut forces), "model disp out")?;
+            emit(out, forces.into_iter().flatten());
+            Ok(())
+        }
+        33 => solved(f.dofs(), out, |w, d, r| {
+            let result = frame::frame_solve_with_axial(&f, &rest, w, d, r);
+            cn(result, "model axial work disp react")
+        }),
+        34 if rest.len() == 2 => {
+            let max_iter = counted(rest.first().map_or(-1.0, |v| v.to_f64()))?;
+            let tol = rest.get(1).copied().unwrap_or(T::ZERO);
+            let mut axial = vec![T::ZERO; members.len()];
+            let steps = solved(f.dofs(), out, |w, d, r| {
+                let result = frame::frame_solve_p_delta(&f, max_iter, tol, &mut axial, w, d, r);
+                cn(result, "model max_iter tol axial work disp react")
+            })?;
+            emit(out, axial);
+            out.push(u32::try_from(steps).map_or(0.0, f64::from));
+            Ok(())
+        }
+        23 | 34 => Err(COUNT),
+        _ => solved(f.dofs(), out, |w, d, r| {
+            let result = frame::frame_solve_prescribed(&f, &rest, w, d, r);
+            cn(result, "model prescribed work disp react")
+        }),
+    }
+}
+
 /// Calls one function. The count of `args` and the number are checked; core errors are `Core`.
 /// Floats are rounded to `T`. A matrix result is row-major and a struct result is in field order.
 /// A slice argument is the rest of the list; where two slices meet, a length comes first.
@@ -374,6 +604,10 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
         17 => ldlt::<T>(args, out),
         18 => work_len(args, out),
         36 => check_slices::<T>(args),
+        11..=14 => load_call::<T>(function, args, out),
+        15 | 16 | 25..=30 => diagram_call::<T>(function, args, out),
+        21 | 41 | 42 | 22 => truss_call::<T>(function, args, out),
+        23 | 24 | 33..=35 => frame_call::<T>(function, args, out),
         _ => Err(bad("unknown function number")),
     }
 }
@@ -704,6 +938,143 @@ mod tests {
             .collect()
     }
 
+    fn eq<T: Float>(no: u32, args: &[f64], want: Result<impl IntoIterator<Item = T>, Error>) {
+        assert_eq!(got::<T>(no, args), bits(want));
+    }
+
+    macro_rules! chk {
+        ($t:ty, $no:expr, $f:path, $($a:expr),+) => {
+            eq::<$t>($no, &[$($a),+], $f($(p::<$t>($a)),+))
+        };
+        ($t:ty, $no:expr, $f:path, $q:ident; $($a:expr),+) => {
+            eq::<$t>($no, &[&$q[..], &[$($a),+]].concat(), $f($q.map(p::<$t>), $(p::<$t>($a)),+))
+        };
+    }
+
+    #[rustfmt::skip]
+    fn more_cases<T: Float>() {
+        let q = [1.0, 2.0, 3.0, 4.0, 5.0, 6.0];
+        chk!(T, 11, varying::fef_linear, 2.0, 3.0, 1.0, 3.0, 4.0);
+        chk!(T, 12, varying::fef_axial_uniform, 2.0, 4.0);
+        chk!(T, 13, varying::fef_axial_point, 2.0, 1.0, 4.0);
+        chk!(T, 14, fef_thermal, 2e8, 0.004, 1e-5, 1.2e-5, 20.0, 5.0, 0.3);
+        chk!(T, 15, diagram::section_forces, q; 2.0, 1.0, 4.0, 1.5);
+        chk!(T, 16, diagram::section_deflection, q; 2e8, 1e-5, 2.0, 4.0, 1.5);
+        chk!(T, 25, diagram::section_forces_point, q; 3.0, 1.0, 4.0, 1.5);
+        chk!(T, 26, diagram::section_forces_linear, q; 2.0, 3.0, 1.0, 3.0, 4.0, 1.5);
+        chk!(T, 27, diagram::section_forces_couple, q; 3.0, 1.0, 4.0, 1.5);
+        chk!(T, 28, diagram::section_deflection_point, q; 2e8, 1e-5, 3.0, 1.0, 4.0, 1.5);
+        chk!(T, 29, diagram::section_deflection_couple, q; 2e8, 1e-5, 3.0, 1.0, 4.0, 1.5);
+        let load = LinearLoad { w1: p::<T>(2.0), w2: p(3.0), a: p(1.0), b: p(3.0) };
+        let want = diagram::section_deflection_linear(q.map(p), p(2e8), p(1e-5), load, p(4.0), p(1.5));
+        eq::<T>(30, &[&q[..], &[2e8, 1e-5, 2.0, 3.0, 1.0, 3.0, 4.0, 1.5]].concat(), want);
+    }
+
+    fn f64s<T: Float>(list: &[T]) -> Vec<f64> {
+        list.iter().map(|v| v.to_f64()).collect()
+    }
+
+    fn zeros<T: Float>(n: usize) -> Vec<T> {
+        vec![p::<T>(0.0); n]
+    }
+
+    /// Runs a solver on fresh lists; gives the displacements, then the reactions.
+    fn solve<T: Float>(n: usize, f: impl FnOnce(&mut [T], &mut [T], &mut [T])) -> Vec<T> {
+        let (mut w, mut d, mut r) = (zeros(model::work_len(n)), zeros(n), zeros(n));
+        f(&mut w, &mut d, &mut r);
+        d.extend(r);
+        d
+    }
+
+    #[rustfmt::skip]
+    fn sup<T: Float>(node: usize, fix: [bool; 3]) -> Support<T> {
+        Support { node, fix, spring: [p::<T>(0.0); 3] }
+    }
+
+    #[rustfmt::skip]
+    fn truss_cases<T: Float>() {
+        let nodes = [[0.0, 0.0], [4.0, 0.0]].map(|n| n.map(p::<T>));
+        let bars = [Bar { start: 0, end: 1, e: p::<T>(2e8), area: p(0.004) }];
+        let supports = [sup(0, [true, true, false]), sup(1, [false, true, false])];
+        let loads = [NodalLoad { node: 1, force: [5.0, 0.0, 0.0].map(p::<T>) }];
+        let t = Truss { nodes: &nodes, bars: &bars, supports: &supports, loads: &loads };
+        let head = [2.0, 1.0, 2.0, 1.0, 0.0, 0.0, 4.0, 0.0, 0.0, 1.0, 2e8, 0.004, 0.0, 1.0, 1.0, 0.0, 0.0,
+            0.0, 0.0, 1.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 5.0, 0.0, 0.0];
+        let ds = solve::<T>(4, |w, d, r| truss::truss_solve(&t, w, d, r).unwrap());
+        eq::<T>(21, &head, Ok(ds.clone()));
+        let mut f = zeros::<T>(1);
+        truss::bar_forces(&t, &ds[..4], &mut f).unwrap();
+        eq::<T>(22, &[&head[..], &f64s(&ds[..4])].concat(), Ok(f.clone()));
+        let (strain, presc) = ([1e-5], [0.0, 0.0, 0.0, 0.001]);
+        let ds = solve::<T>(4, |w, d, r| {
+            truss::truss_solve_imposed(&t, &strain.map(p), &presc.map(p), w, d, r).unwrap();
+        });
+        eq::<T>(41, &[&head[..], &[1.0], &strain, &presc].concat(), Ok(ds.clone()));
+        truss::bar_forces_imposed(&t, &strain.map(p), &ds[..4], &mut f).unwrap();
+        eq::<T>(42, &[&head[..], &[1.0], &strain, &f64s(&ds[..4])].concat(), Ok(f));
+    }
+
+    #[rustfmt::skip]
+    fn frame_cases<T: Float>() {
+        let nodes = [[0.0, 0.0], [4.0, 0.0]].map(|n| n.map(p::<T>));
+        let members = [Member { start: 0, end: 1, e: p::<T>(2e8), area: p(0.004), inertia: p(1e-5), release: Release::Neither }];
+        let supports = [sup(0, [true; 3])];
+        let loads = [NodalLoad { node: 1, force: [-5.0, -10.0, 0.0].map(p::<T>) }];
+        let member_loads = [MemberLoad { member: 0, fef: [0.0, 5.0, 3.0, 0.0, 5.0, -3.0].map(p::<T>) }];
+        let f = Frame { nodes: &nodes, members: &members, supports: &supports, loads: &loads, member_loads: &member_loads };
+        let head = [2.0, 1.0, 1.0, 1.0, 1.0, 0.0, 0.0, 4.0, 0.0, 0.0, 1.0, 2e8, 0.004, 1e-5, 0.0, 0.0, 1.0,
+            1.0, 1.0, 0.0, 0.0, 0.0, 1.0, -5.0, -10.0, 0.0, 0.0, 0.0, 5.0, 3.0, 0.0, 5.0, -3.0];
+        let ds = solve::<T>(6, |w, d, r| frame::frame_solve(&f, w, d, r).unwrap());
+        eq::<T>(23, &head, Ok(ds.clone()));
+        let mut forces = [[p::<T>(0.0); 6]];
+        frame::member_end_forces(&f, &ds[..6], &mut forces).unwrap();
+        eq::<T>(24, &[&head[..], &f64s(&ds[..6])].concat(), Ok(forces.into_iter().flatten()));
+        let ds = solve::<T>(6, |w, d, r| { frame::frame_solve_with_axial(&f, &[p(-5.0)], w, d, r).unwrap(); });
+        eq::<T>(33, &[&head[..], &[-5.0]].concat(), Ok(ds));
+        let (mut ax, mut steps) = (zeros::<T>(1), 0);
+        let mut ds = solve::<T>(6, |w, d, r| {
+            steps = frame::frame_solve_p_delta(&f, 50, p(1e-3), &mut ax, w, d, r).unwrap();
+        });
+        ds.extend(ax);
+        let want = [f64s(&ds), vec![f64::from(u32::try_from(steps).unwrap())]].concat();
+        let want: Vec<u64> = want.iter().map(|v| v.to_bits()).collect();
+        assert_eq!(got::<T>(34, &[&head[..], &[50.0, 1e-3]].concat()), want);
+        let presc = [0.0, 0.002, 0.0, 0.0, 0.0, 0.0];
+        let ds = solve::<T>(6, |w, d, r| { frame::frame_solve_prescribed(&f, &presc.map(p), w, d, r).unwrap(); });
+        eq::<T>(35, &[&head[..], &presc].concat(), Ok(ds));
+    }
+
+    #[test]
+    fn core_bits_more_functions() {
+        more_cases::<f64>();
+        more_cases::<f32>();
+        truss_cases::<f64>();
+        truss_cases::<f32>();
+        frame_cases::<f64>();
+        frame_cases::<f32>();
+    }
+
+    #[test]
+    fn core_errors_and_wrong_counts_more_functions() {
+        let q = [0.0; 6];
+        for (no, args, status, name) in [
+            (11, vec![1.0, 1.0, 0.0, 1.0, 0.0], 1281, "l"),
+            (14, vec![0.0, 0.004, 1e-5, 1e-5, 1.0, 1.0, 0.3], 257, "e"),
+            (15, [&q[..], &[1.0, 1.0, 4.0, 9.0]].concat(), 1281, "x"),
+            (22, vec![0.0; 5], 513, "disp"),
+            (23, vec![1e9, 0.0, 0.0, 0.0, 0.0], 100, ""),
+        ] {
+            let (got_status, d) = detail_of(no, &args);
+            assert_eq!((got_status, field(&d)), (status, name.as_bytes().to_vec()));
+        }
+        for function in [11_u32, 14, 15, 21, 22, 23, 24, 30, 33, 34, 35, 41, 42] {
+            STATE.with_borrow_mut(|s| (s.args, s.result) = (vec![1.0, 2.0], vec![1.0]));
+            assert_eq!(run::<f64>(function), 100);
+            assert!(STATE.with_borrow(|s| s.result.is_empty()));
+            assert_eq!(run::<f32>(function), 100);
+        }
+    }
+
     #[test]
     fn core_errors_give_c_codes() {
         let (status, d) = detail_of(0, &[2e8, 0.004, 1e-5, 0.0]);
@@ -727,6 +1098,7 @@ mod tests {
             (0, vec![0.0; 5]),
             (43, vec![]),
             (19, vec![]),
+            (20, vec![]),
             (7, vec![]),
         ] {
             STATE.with_borrow_mut(|s| {
