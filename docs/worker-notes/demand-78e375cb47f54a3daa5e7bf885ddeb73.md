@@ -16,3 +16,5 @@ Added boundary tests for short work, zero-index instability, empty models, prese
 - 2026-12-03T15:52:35Z launcher: no commit for 60 s; 404 s elapsed. Files changed so far: docs/worker-notes/demand-78e375cb47f54a3daa5e7bf885ddeb73.md, perl/MANIFEST, perl/lib/Math/RiceMath/Frame.pm, perl/lib/Math/RiceMath/Frame/FFI.pm, perl/t/00-dist.t, perl/t/02-part2.t, perl/t/03-part3.t.
 Perl suite and Perlcritic pass; gate progressed from compilation into passing Rust integration tests. No additional source changes needed.
 Default-feature Rust tests and validation report comparison passed; gate is running no_std and remaining binding checks.
+no_std tests and doctests passed. Documentation and the remaining language checks are in progress.
+Gate stopped at staticcheck because its default home cache is read-only. Rerunning with XDG_CACHE_HOME under ignored target/; repository settings are unchanged.
