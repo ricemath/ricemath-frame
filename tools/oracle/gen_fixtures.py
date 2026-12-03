@@ -338,10 +338,10 @@ def element_rows(fx: Fixture) -> None:
                      lambda e, a, i, x1, y1, x2, y2: fo.frame_global_stiffness_s(
                          e, a, i, (x1, y1), (x2, y2)),
                      lambda f, e, a, i, x1, y1, x2, y2: mi.frame_global(
-                         f, e, a, i, (x1, y1), (x2, y2)),
+                         f, (e, a, i), (x1, y1), (x2, y2)),
                      lambda e, a, i, x1, y1, x2, y2: x_frame_global(e, a, i, (x1, y1), (x2, y2))),
                     plain=lambda f, e, a, i, x1, y1, x2, y2: plain_global(
-                        f, e, a, i, (x1, y1), (x2, y2)))
+                        f, (e, a, i), (x1, y1), (x2, y2)))
     truss_cases = [
         (E, A, (0, 0), (4, 0)), (E, A, (0, 0), (0, -3)), (E, A, (0, 0), (3, 4)),
         (E, A, (-1, 7), (2.5, 0.5)), (E, A, (1e6, 2e6), (1e6 + 3, 2e6 + 4)),
@@ -380,8 +380,9 @@ def x_local_list(e: float, a: float, i: float, length: float) -> list:
     return out.tolist()
 
 
-def plain_global(f: type, e: float, a: float, i: float, start: tuple, end: tuple) -> list:
-    """Return the global stiffness with the plain length sqrt(dx^2 + dy^2)."""
+def plain_global(f: type, props: tuple, start: tuple, end: tuple) -> list:
+    """Return the global stiffness with the plain length sqrt(dx^2 + dy^2); props is (e, a, i)."""
+    e, a, i = props
     length = mi.plain_length(f, start, end)
     dx, dy = f(end[0]) - f(start[0]), f(end[1]) - f(start[1])
     c, s = dx / length, dy / length
@@ -409,12 +410,12 @@ def release_rows(fx: Fixture) -> None:
                                 (1.0, 1.0, 1.0, 1.0), (2e11, 1.0, 1.0, 1e13)):
             vector_case(fx, "released_local_stiffness", [e, a, i, length, float(code)],
                         (fo.released_local_stiffness, fo.released_local_stiffness_s,
-                         lambda f, e, a, i, length, c: mi.released(f, e, a, i, length, int(c)),
+                         lambda f, e, a, i, length, c: mi.released(f, (e, a, i), length, int(c)),
                          x_released))
     for e, a, i, length in ((E, -A, IZ, 4.0), (E, A, IZ, math.nan)):
         vector_case(fx, "released_local_stiffness", [e, a, i, length, 1.0],
                     (fo.released_local_stiffness, fo.released_local_stiffness_s,
-                     lambda f, e, a, i, length, c: mi.released(f, e, a, i, length, int(c)),
+                     lambda f, e, a, i, length, c: mi.released(f, (e, a, i), length, int(c)),
                      x_released))
     fefs = [
         (0, -30.0, -20.0, 0, -30.0, 20.0), (5.0, -12.5, -9.375, -5.0, -7.5, 5.625),
@@ -461,7 +462,7 @@ def fixed_end_rows(fx: Fixture) -> None:
         vector_case(fx, "fef_partial_uniform", [w, a, b, length],
                     (fo.fef_partial_uniform,
                      lambda w, a, b, length: fo.fef_quad_s(w, w, a, b, length),
-                     lambda f, w, a, b, length: mi.fef_linear(f, w, w, a, b, length),
+                     lambda f, w, a, b, length: mi.fef_linear(f, (w, w), (a, b), length),
                      lambda w, a, b, length: x_fef_linear(w, w, a, b, length)))
     for p, a, length in ((-50.0, 2.0, 6.0), (-50.0, 0.0, 6.0), (-50.0, 6.0, 6.0), (20.0, 1.5, 4.0),
                          (1.0, 6.0 * (1 - 2**-12), 6.0), (1.0, 6.0 * 2**-12, 6.0),
@@ -481,7 +482,9 @@ def varying_rows(fx: Fixture) -> None:
                                  (2.0, 2.0, 1.0, 2.0, 4.0), (1.0, 2.0, 2.0, 2.0 + 2**-18, 4.0),
                                  (1.0, 1.0, 0.0, 0.0, 4.0), (math.inf, 1.0, 0.0, 1.0, 4.0)):
         vector_case(fx, "fef_linear", [w1, w2, a, b, length],
-                    (fo.fef_linear, fo.fef_quad_s, mi.fef_linear, x_fef_linear))
+                    (fo.fef_linear, fo.fef_quad_s,
+                     lambda f, w1, w2, a, b, length: mi.fef_linear(f, (w1, w2), (a, b), length),
+                     x_fef_linear))
     for n, length in ((5.0, 4.0), (-2.5, 10.0), (1e-6, 3.0), (1.0, -1.0)):
         vector_case(fx, "fef_axial_uniform", [n, length],
                     (fo.fef_axial_uniform, fo.fef_axial_uniform_s, mi.fef_axial_uniform,
@@ -553,7 +556,7 @@ def sec_s(*a: float) -> list:
 
 def sec_m(f: type, *a: float) -> list:
     """Mirror in the fixture layout."""
-    return mi.section_forces(f, a[:6], *a[6:])
+    return mi.section_forces(f, a[:6], a[6], a[7], a[9])
 
 
 def defl_o(*a: float) -> tuple:
@@ -568,7 +571,7 @@ def defl_s(*a: float) -> list:
 
 def defl_m(f: type, *a: float) -> list:
     """Mirror in the fixture layout."""
-    return mi.section_deflection(f, a[:6], *a[6:])
+    return mi.section_deflection(f, a[:6], a[6:8], a[8], a[9:11])
 
 
 # ---------------------------------------------------------------- structures
