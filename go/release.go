@@ -24,7 +24,7 @@ func checkPositives[T Float](names []string, v ...T) error {
 	return nil
 }
 
-// finish6 returns k, or the NoValueError of its first entry that is not finite.
+// finish6 and finish return the result, or the NoValueError of an entry that is not finite.
 func finish6[T Float](k [6][6]T) ([6][6]T, error) {
 	if err := checkMatrix6(k); err != nil {
 		return [6][6]T{}, err
@@ -32,7 +32,6 @@ func finish6[T Float](k [6][6]T) ([6][6]T, error) {
 	return k, nil
 }
 
-// finish returns f, or the NoValueError of its first entry that is not finite.
 func finish[T Float](f [6]T) ([6]T, error) {
 	if err := values(f[:]); err != nil {
 		return [6]T{}, err
