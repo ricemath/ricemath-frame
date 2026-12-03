@@ -54,10 +54,6 @@ __END__
 
 Math::RiceMath::Frame - Linear elastic plane frame and truss mechanics
 
-=head1 SYNOPSIS
-
-    use Math::RiceMath::Frame;
-
 =head1 DESCRIPTION
 
 This distribution binds the RiceMath Frame C library with FFI::Platypus.
