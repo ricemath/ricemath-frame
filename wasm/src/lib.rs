@@ -510,7 +510,7 @@ fn solved<T: Float, R>(
 }
 
 fn emit<T: Float>(out: &mut Vec<f64>, list: impl IntoIterator<Item = T>) {
-    out.extend(list.into_iter().map(|v| v.to_f64()));
+    out.extend(list.into_iter().map(Float::to_f64));
 }
 
 fn truss_call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Res<()> {
