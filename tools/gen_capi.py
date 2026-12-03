@@ -97,10 +97,11 @@ def exports(line: str, templates: dict[str, str]) -> list[str]:
         body = re.sub(r"\$\(\$arg: (f64|f32)\),\+", lambda m: ", ".join(
             f"{v}: {m[1]}" for v in values[len(names) - 1:]), body)
         body = re.sub(r"\$(\w+)", lambda m: mapping.get(m[1], m[0]), body)
-        if shape == "ldlt_export":
+        if shape in {"ldlt_export", "p_delta_export"}:
             args = re.search(r"fn (\w+)\((.*?)\) -> i32", body, re.DOTALL)
             assert args is not None
-            return ["/* Linear algebra. */", signature(args[1], args[2], "i32", values[1])]
+            return ["/* Linear algebra. */" if shape == "ldlt_export" else "/* Fixed functions. */",
+                    signature(args[1], args[2], "i32", values[1])]
         calls = re.findall(r"(?:model_)?export!\((.*?)\);", body)
         if not calls:
             message = f"unsupported export shape {shape}"
