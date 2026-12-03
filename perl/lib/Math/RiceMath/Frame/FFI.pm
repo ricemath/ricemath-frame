@@ -1,4 +1,6 @@
-package Math::RiceMath::Frame::FFI::Detail;
+package Math::RiceMath::Frame::FFI;
+{
+package Math::RiceMath::Frame::FFI::Detail; ## no critic (Modules::ProhibitMultiplePackages) -- The binding owns its internal record.
 use 5.020;
 use strict;
 use warnings;
@@ -15,7 +17,8 @@ record_layout_1(
     'string(128)' => 'reason',
 );
 
-package Math::RiceMath::Frame::FFI;
+}
+use Carp qw(croak);
 use File::Basename qw(dirname);
 use File::Spec;
 use FFI::Platypus 2.00;
@@ -37,7 +40,7 @@ sub ffi {
         'libricemath_frame_capi.' . ( $^O eq 'darwin' ? 'dylib' : 'so' ) );
     my $path = $ENV{RICEMATH_FRAME_LIB} // $default;
     if ( !-f $path ) {
-        die bless { message => "C library missing: RICEMATH_FRAME_LIB=$path; default=$default" },
+        croak bless { message => "C library missing: RICEMATH_FRAME_LIB=$path; default=$default" },
             'Math::RiceMath::Frame::Error::LibraryNotFound';
     }
     $ffi = FFI::Platypus->new( api => 2 );
@@ -64,10 +67,10 @@ sub binding {
         [ @types, @out_type, 'record(Math::RiceMath::Frame::FFI::Detail)*' ], 'sint32' );
     return sub {
         my @args = @_;
-        die "wrong argument count for $name\n" if @args != @names;
+        croak "wrong argument count for $name\n" if @args != @names;
         for my $j ( 0 .. $#names ) {
             my $w = $width{ $names[$j] };
-            die "$names[$j] must have $w values\n"
+            croak "$names[$j] must have $w values\n"
                 if $w
                 && ( ref( $args[$j] ) ne 'ARRAY' || @{ $args[$j] } != $w );
         }
@@ -75,16 +78,16 @@ sub binding {
             @args = ( $args[0], map { scalar @{$_} } @args[ 1 .. 3 ] );
         }
         my $linear = $name =~ /\Aldlt_solve/msx;
-        my ( $a, $b );
+        my ( $matrix, $rhs );
         if ($linear) {
-            ( $a, $b ) = map { [ @{$_} ] } @args;
-            @args = ( $a, scalar @{$a}, $b, scalar @{$b} );
+            ( $matrix, $rhs ) = map { [ @{$_} ] } @args;
+            @args = ( $matrix, scalar @{$matrix}, $rhs, scalar @{$rhs} );
         }
         my $out    = $count ? 0 : [ (0) x $length ];
         my $detail = Math::RiceMath::Frame::FFI::Detail->new;
         my $status = $fun->call( @args, ( $length ? ( $count ? \$out : $out ) : () ), $detail );
         Math::RiceMath::Frame::Error->throw($detail) if $status;
-        return $linear ? { a => $a, b => $b } : $out;
+        return $linear ? { a => $matrix, b => $rhs } : $out;
     };
 }
 1;
