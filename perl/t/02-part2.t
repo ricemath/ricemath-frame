@@ -65,7 +65,7 @@ for my $name (@Math::RiceMath::Frame::EXPORT_OK) {
     cmp_ok( $seen{$name}, '>=', 2, "$name has two distinct valid inputs" );
 }
 
-# Given model buffers and LDLT systems, when called, then both precisions return core results.
+# Given model buffers and LDLT systems, both precisions return core results.
 for my $suffix ( q{}, '_f32' ) {
     my $solve = Math::RiceMath::Frame->can("ldlt_solve$suffix");
     is( $solve->( [], [] ), { a => [], b => [] }, 'empty system' );
@@ -128,6 +128,7 @@ for my $case (
         qr/LibraryNotFound.*RICEMATH_FRAME_LIB=.*default=.*target/msx,
         'library search paths'
     );
+    like( $message, qr/0\z/msx, 'repository fallback loads after missing override' );
 }
 
 # Given public exports, when POD is read, then each name has documentation.
