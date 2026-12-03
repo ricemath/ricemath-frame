@@ -3,6 +3,7 @@ package frame
 import (
 	"math"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -26,10 +27,6 @@ func frameModel[T Float](d data[T]) (f Frame[T]) {
 	return f
 }
 
-func frameBuffers[T Float](f *Frame[T]) (w, u, r []T) {
-	return make([]T, WorkLen(f.Dofs())), make([]T, f.Dofs()), make([]T, f.Dofs())
-}
-
 func frameReplay[T Float](t *testing.T) {
 	solvers := []func(*Frame[T], []T, []T, []T) error{FrameSolve[T], func(f *Frame[T], w, u, r []T) error { return FrameSolvePrescribed(f, make([]T, f.Dofs()), w, u, r) }}
 	for mode, solve := range append(solvers, FrameSolve[T]) {
@@ -40,7 +37,7 @@ func frameReplay[T Float](t *testing.T) {
 		replayCase(t, name, func(a []T) (T, error) {
 			d := frame(a)
 			f := frameModel(d)
-			w, u, r := frameBuffers(&f)
+			w, u, r := make([]T, WorkLen(f.Dofs())), make([]T, f.Dofs()), make([]T, f.Dofs())
 			if err := solve(&f, w, u, r); err != nil {
 				return 0, err
 			}
@@ -59,7 +56,7 @@ func pDeltaReplay[T Float](t *testing.T) {
 	if is32[T]() {
 		name, tol = "p_delta_f32.tsv", T(1e-5)
 	}
-	contents := must(os.ReadFile("../tests/data/" + name))
+	contents := must(os.ReadFile(filepath.Clean("../tests/data/" + name)))
 	var err error
 	counts := [2]int{}
 	for _, line := range strings.Split(strings.TrimSpace(string(contents)), "\n") {
@@ -74,24 +71,21 @@ func pDeltaReplay[T Float](t *testing.T) {
 		}
 		f := frameModel(frame(a))
 		axial := append([]T(nil), a[len(a)-len(f.Members):]...)
-		w, u, r := frameBuffers(&f)
+		w, u, r := make([]T, WorkLen(f.Dofs())), make([]T, f.Dofs()), make([]T, f.Dofs())
 		if cols[0] == "frame_solve_p_delta" {
 			_, err = FrameSolvePDelta(&f, 200, tol, axial, w, u, r)
 		} else {
 			err = FrameSolveWithAxial(&f, axial, w, u, r)
 		}
-		if cols[2] != "-" {
+		if cols[2] != "-" || err != nil {
 			if !errorMatches(cols[2], err) {
 				t.Fatal(err)
 			}
 			counts[1]++
 			continue
 		}
-		if err != nil {
-			t.Fatal(err)
-		}
 		oracle, scale, x := must(fixture.Floats(cols[3], ",")), must(fixture.Floats(cols[4], ",")), must(fixture.Floats(cols[6], ","))
-		actual := append(u, r...)
+		actual := append(append([]T(nil), u...), r...)
 		if len(oracle) != len(actual) {
 			t.Fatal("vector length")
 		}
