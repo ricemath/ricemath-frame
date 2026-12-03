@@ -123,11 +123,8 @@ for my $case (
         'eval {Math::RiceMath::Frame::fef_uniform(1,1)}; print ref($@), qq{\n}, $@; delete $ENV{RICEMATH_FRAME_LIB}; print Math::RiceMath::Frame::work_len(0);';
     my $message = do { local $/ = undef; <$child> };
     close $child;
-    like(
-        $message,
-        qr/LibraryNotFound.*RICEMATH_FRAME_LIB=.*default=.*target/msx,
-        'library search paths'
-    );
+    like( $message, qr/LibraryNotFound.*default=.*target/msx, 'search paths' );
+    like( $message, qr/\Q$ENV{RICEMATH_FRAME_LIB}\E/msx,      'override named' );
     like( $message, qr/0\z/msx, 'repository fallback loads after missing override' );
 }
 

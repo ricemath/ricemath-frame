@@ -28,9 +28,7 @@ my $ffi;
 my %arguments;
 
 sub arguments {
-    my ( $name, $args ) = @_;
-    $arguments{$name} = [ split /[ ]/msx, $args ] if defined $args;
-    return $arguments{$name};
+    return $arguments{ $_[0] } //= [ split /[ ]/msx, $_[1] ];
 }
 
 sub ffi {
