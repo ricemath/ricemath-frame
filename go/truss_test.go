@@ -87,17 +87,7 @@ func imposedReplay[T Float](t *testing.T, file string) {
 		}
 		must(0, err)
 		must(0, BarForcesImposed(&tr, strain, u, f))
-		o, scale, x := numbers[float64](c[4]), numbers[float64](c[5]), numbers[float64](c[7])
-		y := append(append(append([]T(nil), u...), r...), f...)
-		if len(y) != len(o) {
-			t.Fatal("output length")
-		}
-		for i, v := range y {
-			if !(math.Abs(float64(v)-o[i]) <= num(c[6])*float64(epsilon[T]())*scale[i]) || !(math.Abs(x[i]-o[i]) <= 1e-9*scale[i]) {
-				t.Fatalf("%s entry %d: %v", c[1], i, v)
-			}
-		}
-		imposedZero(t, &tr, strain, p, w, u, r, f)
+		imposedZero(t, &tr, strain, p, w, u, r, f, c)
 		counts[0]++
 	}
 	t.Logf("%s: ok rows %d, error rows %d", file, counts[0], counts[1])
@@ -106,8 +96,18 @@ func imposedReplay[T Float](t *testing.T, file string) {
 	}
 }
 
-func imposedZero[T Float](t *testing.T, tr *Truss[T], strain, p, w, u, r, f []T) {
+func imposedZero[T Float](t *testing.T, tr *Truss[T], strain, p, w, u, r, f []T, c []string) {
 	t.Helper()
+	o, scale, x := numbers[float64](c[4]), numbers[float64](c[5]), numbers[float64](c[7])
+	y := append(append(append([]T(nil), u...), r...), f...)
+	if len(y) != len(o) {
+		t.Fatal("output length")
+	}
+	for i, v := range y {
+		if !(math.Abs(float64(v)-o[i]) <= num(c[6])*float64(epsilon[T]())*scale[i]) || !(math.Abs(x[i]-o[i]) <= 1e-9*scale[i]) {
+			t.Fatalf("%s entry %d: %v", c[1], i, v)
+		}
+	}
 	must(0, TrussSolve(tr, w, u, r))
 	must(0, BarForces(tr, u, f))
 	old := append(append(append([]T(nil), u...), r...), f...)
