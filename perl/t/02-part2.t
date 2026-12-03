@@ -71,7 +71,7 @@ for my $suffix ( q{}, '_f32' ) {
     is( $solve->( [], [] ), { a => [], b => [] }, 'empty system' );
     for my $scale ( 1, 2 ) {
 
-        # Exact results from Rust ldlt_solve([4,0,2,3], [4*s,8*s]) and work_len.
+        # Exact LDLT factor and solution; doubling the right-hand side doubles the solution.
         is( $solve->( [ 4, 0, 2, 3 ], [ 4 * $scale, 8 * $scale ] ),
             { a => [ 4, 2, 0.5, 2 ], b => [ -0.5 * $scale, 3 * $scale ] },
             'LDLT factor and solution'
