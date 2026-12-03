@@ -221,17 +221,7 @@ func pDeltaReplay[T Float](t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		oracle, scale, x := vectorNumbers(cols[3]), vectorNumbers(cols[4]), vectorNumbers(cols[6])
-		k := num(cols[5])
-		actual := append(append([]T(nil), u...), r...)
-		if len(oracle) != len(actual) {
-			t.Fatal("vector length")
-		}
-		for i, v := range actual {
-			if math.Abs(float64(v)-oracle[i]) > k*float64(epsilon[T]())*scale[i] || math.Abs(x[i]-oracle[i]) > 1e-9*scale[i] {
-				t.Fatalf("%s %s entry %d: %g", name, cols[0], i, v)
-			}
-		}
+		checkPDeltaBounds(t, name, cols, u, r)
 		pDeltaProperties(t, &f, axial, w, u, r)
 		success++
 	}
@@ -288,7 +278,7 @@ func pDeltaProperties[T Float](t *testing.T, f *Frame[T], axial, w, u, r []T) {
 	if len(f.Members) == 8 {
 		h, p := float64(f.Loads[0].Force[0]), -float64(f.Loads[0].Force[1])
 		v := 8 * math.Sqrt(p/1000)
-		exact := h * 512 / 3000 * 3 * (math.Tan(v) - v) / math.Pow(v, 3)
+		exact := h * 512 / 3000 * 3 * (math.Tan(v) - v) / (v * v * v)
 		if math.Abs(float64(solved[24])/exact-1) >= 0.01 {
 			t.Fatal("cantilever bound")
 		}
@@ -316,5 +306,20 @@ func TestFrameSolvePrescribed(t *testing.T) {
 	p[3] = 1
 	if err := FrameSolvePrescribed(&f, p, w, u, r); inputName(err) != "prescribed" {
 		t.Fatal(err)
+	}
+}
+
+func checkPDeltaBounds[T Float](t *testing.T, name string, cols []string, u, r []T) {
+	t.Helper()
+	oracle, scale, x := vectorNumbers(cols[3]), vectorNumbers(cols[4]), vectorNumbers(cols[6])
+	k := num(cols[5])
+	actual := append(append([]T(nil), u...), r...)
+	if len(oracle) != len(actual) {
+		t.Fatal("vector length")
+	}
+	for i, v := range actual {
+		if math.Abs(float64(v)-oracle[i]) > k*float64(epsilon[T]())*scale[i] || math.Abs(x[i]-oracle[i]) > 1e-9*scale[i] {
+			t.Fatalf("%s %s entry %d: %g", name, cols[0], i, v)
+		}
 	}
 }

@@ -1,5 +1,7 @@
 package frame
 
+import "errors"
+
 func frameGet[T Float](v []T, i int) T {
 	if i < len(v) {
 		return v[i]
@@ -203,7 +205,8 @@ func frameSolve[T Float](f *Frame[T], axial, prescribed, work, disp, react []T) 
 		return change, norm, err
 	}
 	if err = LdltSolve(matrix, rhs); err != nil {
-		if unstable, ok := err.(*UnstableError); ok {
+		var unstable *UnstableError
+		if errors.As(err, &unstable) {
 			for d := 0; d < f.Dofs(); d++ {
 				if frameFree(f, d) == unstable.Dof {
 					return change, norm, &UnstableError{Dof: d}
