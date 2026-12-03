@@ -2,7 +2,6 @@ package frame
 
 import "errors"
 
-// frameFailure unwinds only internal solver errors to the public error boundary.
 type frameFailure struct{ err error }
 
 func frameRequire(err error) {
@@ -89,7 +88,6 @@ func (p frameParts[T]) forces(u []T) [6]T {
 }
 
 func frameGlobal[T Float](p frameParts[T]) (kg [6][6]T) {
-	// Rows of T^T are columns of T; both products sum all six entries in order.
 	tt := [6][6]T{{p.c, -p.s, 0, 0, 0, 0}, {p.s, p.c, 0, 0, 0, 0}, {0, 0, 1, 0, 0, 0}, {0, 0, 0, p.c, -p.s, 0}, {0, 0, 0, p.s, p.c, 0}, {0, 0, 0, 0, 0, 1}}
 	for j, column := range tt {
 		out := frameMul(tt, frameMul(p.k, column))
@@ -125,8 +123,7 @@ func FrameSolveWithAxial[T Float](frame *Frame[T], axial, work, disp, react []T)
 }
 
 func frameAxialInputs[T Float](f *Frame[T], axial, work, disp, react []T) {
-	frameAssert(len(axial) == len(f.Members), "axial", "must hold one finite value per member")
-	frameRequire(checkFinite("axial", axial...))
+	frameAssert(len(axial) == len(f.Members) && checkFinite("axial", axial...) == nil, "axial", "must hold one finite value per member")
 	frameRequire(CheckSlices(f.Dofs(), work, disp, react))
 }
 
