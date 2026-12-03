@@ -46,11 +46,10 @@ def _records() -> list[tuple[str, str, list[object], list[float]]]:
             continue
         values = _numbers(raw)
         if name == "ldlt_solve":
-            n = int(values[0])
-            args = [values[1 : 1 + n * n], values[1 + n * n :]]
+            n = len(_numbers(want))
+            args = [values[: n * n], values[n * n :]]
         elif name == "check_slices":
-            n = int(values[0])
-            args = [n, *map(int, values[1:])]
+            args = [int(values[1]), *map(int, values)]
         else:
             args = []
             for kind in kinds[name]:
@@ -115,7 +114,7 @@ def test_error_details(name: str, args: list, suffix: str) -> None:
             converted.append(value)
     if out:
         result = ctypes.c_size_t() if out == "n" else (ctype * out)()
-        converted.append(ctypes.byref(result))
+        converted.append(ctypes.byref(result) if out == "n" else result)
     detail = ErrorDetail()
     status = getattr(LIB, "rm_frame_" + name + suffix)(*converted, ctypes.byref(detail))
     assert status != 0
