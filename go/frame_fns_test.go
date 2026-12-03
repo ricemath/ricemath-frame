@@ -52,13 +52,12 @@ func frameReplay[T Float](t *testing.T) {
 }
 func TestFrameSolveReplays(t *testing.T) { frameReplay[float64](t); frameReplay[float32](t) }
 func pDeltaReplay[T Float](t *testing.T) {
-	name, tol := "p_delta.tsv", T(1e-12)
+	name, tol, counts := "p_delta.tsv", T(1e-12), [2]int{}
 	if is32[T]() {
 		name, tol = "p_delta_f32.tsv", T(1e-5)
 	}
 	contents := must(os.ReadFile(filepath.Clean("../tests/data/" + name)))
 	var err error
-	counts := [2]int{}
 	for _, line := range strings.Split(strings.TrimSpace(string(contents)), "\n") {
 		if strings.HasPrefix(line, "#") {
 			continue
