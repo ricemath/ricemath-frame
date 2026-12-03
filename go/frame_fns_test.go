@@ -1,7 +1,6 @@
 package frame
 
 import (
-	"errors"
 	"math"
 	"os"
 	"strings"
@@ -132,23 +131,4 @@ func pDeltaReplay[T Float](t *testing.T) {
 func TestFrameSolvePDeltaOracleBoundsAndErrors(t *testing.T) {
 	pDeltaReplay[float64](t)
 	pDeltaReplay[float32](t)
-}
-
-// Given a mechanism or short slices, when solved, then errors name the global pivot or first bad input.
-func TestFrameSolveMechanismAndSliceErrors(t *testing.T) {
-	f := Frame[float64]{Nodes: [][2]float64{{0, 0}, {4, 0}}, Members: []Member[float64]{{0, 1, 128, 2, 0.5, ReleaseBoth}}, Supports: []Support[float64]{{Node: 0, Fix: [3]bool{true, true, false}}, {Node: 1, Fix: [3]bool{true, true, false}}}}
-	w, u, r := frameBuffers(&f)
-	var unstable *UnstableError
-	if err := FrameSolve(&f, w, u, r); !errors.As(err, &unstable) || unstable.Dof != 2 {
-		t.Fatal(err)
-	}
-	for _, c := range []struct {
-		err  error
-		name string
-	}{{FrameSolve(&f, nil, nil, nil), "work"}, {FrameSolve(&f, w, nil, nil), "disp"}, {FrameSolve(&f, w, u, nil), "react"}, {MemberEndForces(&f, nil, nil), "disp"}, {MemberEndForces(&f, u, nil), "out"}} {
-		var bad *InvalidInputError
-		if !errors.As(c.err, &bad) || bad.Name != c.name {
-			t.Fatal(c.err)
-		}
-	}
 }

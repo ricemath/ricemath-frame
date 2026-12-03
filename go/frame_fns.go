@@ -110,30 +110,28 @@ func frameGlobal[T Float](p frameParts[T]) (kg [6][6]T) {
 	return kg
 }
 
-func frameInputs[T Float](f *Frame[T], name string, input, work, disp, react []T) error {
-	if err := f.Check(); err != nil {
-		return err
+func frameAssert(ok bool, name, reason string) {
+	if !ok {
+		frameRequire(invalid(name, reason))
 	}
+}
+func frameInputs[T Float](f *Frame[T], name string, input, work, disp, react []T) {
+	frameRequire(f.Check())
 	if name != "" {
 		n := len(f.Members)
 		if name == "prescribed" {
 			n = f.Dofs()
 		}
-		if len(input) != n {
-			return invalid(name, "must hold one finite value per component")
-		}
-		if err := checkFinite(name, input...); err != nil {
-			return err
-		}
+		frameAssert(len(input) == n, name, "must hold one finite value per component")
+		frameRequire(checkFinite(name, input...))
 		if name == "prescribed" {
 			for d, v := range input {
-				if fixed, _ := frameRestraint(f, d); v != 0 && !fixed {
-					return invalid(name, "requires fixed components")
-				}
+				fixed, _ := frameRestraint(f, d)
+				frameAssert(v == 0 || fixed, name, "requires fixed components")
 			}
 		}
 	}
-	return CheckSlices(f.Dofs(), work, disp, react)
+	frameRequire(CheckSlices(f.Dofs(), work, disp, react))
 }
 
 // FrameSolve solves K*u=P-T^T*fef; units are length/radians and force/moment.
@@ -156,7 +154,7 @@ func FrameSolvePrescribed[T Float](frame *Frame[T], prescribed, work, disp, reac
 
 func frameCheckedSolve[T Float](f *Frame[T], name string, input, work, disp, react []T) (err error) {
 	defer frameRecover(&err)
-	frameRequire(frameInputs(f, name, input, work, disp, react))
+	frameInputs(f, name, input, work, disp, react)
 	var axial, prescribed []T
 	if name == "axial" {
 		axial = input
@@ -242,26 +240,22 @@ func frameScatter[T Float](ds [6]int, kg [6][6]T, q [6]T, prescribed, matrix, rh
 }
 
 func frameSolve[T Float](f *Frame[T], axial, prescribed, work, disp, react []T) (change, norm T) {
-	index, nf := make([]int, f.Dofs()), 0
+	index, free := make([]int, f.Dofs()), []int{}
 	for d := range index {
 		index[d] = -1
 		if fixed, _ := frameRestraint(f, d); !fixed {
-			index[d] = nf
-			nf++
+			index[d] = len(free)
+			free = append(free, d)
 		}
 	}
+	nf := len(free)
 	matrix, rhs := work[:nf*nf], work[nf*nf:nf*nf+nf]
-	clear(matrix)
-	clear(rhs)
+	clear(work[:nf*(nf+1)])
 	frameContribute(f, axial, prescribed, matrix, rhs, nil, index)
 	if err := LdltSolve(matrix, rhs); err != nil {
 		var unstable *UnstableError
 		if errors.As(err, &unstable) {
-			for d, a := range index {
-				if a == unstable.Dof {
-					frameRequire(&UnstableError{Dof: d})
-				}
-			}
+			frameRequire(&UnstableError{Dof: free[unstable.Dof]})
 		}
 		frameRequire(err)
 	}
@@ -283,12 +277,8 @@ func frameSolve[T Float](f *Frame[T], axial, prescribed, work, disp, react []T) 
 func MemberEndForces[T Float](frame *Frame[T], disp []T, out [][6]T) (err error) {
 	defer frameRecover(&err)
 	frameRequire(frame.Check())
-	if len(disp) != frame.Dofs() {
-		frameRequire(invalid("disp", "must hold one value per degree of freedom"))
-	}
-	if len(out) != len(frame.Members) {
-		frameRequire(invalid("out", "must hold one vector per member"))
-	}
+	frameAssert(len(disp) == frame.Dofs(), "disp", "must hold one value per degree of freedom")
+	frameAssert(len(out) == len(frame.Members), "out", "must hold one vector per member")
 	frameEach(frame, disp, func(i int, q [6]T) { out[i] = q })
 	return nil
 }
@@ -304,11 +294,9 @@ func frameEach[T Float](f *Frame[T], disp []T, visit func(int, [6]T)) {
 func FrameSolvePDelta[T Float](frame *Frame[T], maxIter int, tol T, axial, work, disp, react []T) (count int, err error) {
 	defer frameRecover(&err)
 	frameRequire(frame.Check())
-	if maxIter < 1 {
-		frameRequire(invalid("max_iter", "must be at least one"))
-	}
+	frameAssert(maxIter >= 1, "max_iter", "must be at least one")
 	frameRequire(checkPositive("tol", tol))
-	frameRequire(frameInputs(frame, "axial", axial, work, disp, react))
+	frameInputs(frame, "axial", axial, work, disp, react)
 	clear(axial)
 	clear(disp)
 	for iteration := 1; iteration <= maxIter; iteration++ {
