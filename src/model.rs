@@ -484,6 +484,22 @@ mod tests {
     }
 
     #[test]
+    fn endpoint_check_rejects_equal_and_missing_indices() {
+        // Given valid coordinates, when either index is absent or both indices are
+        // equal, then the endpoint check itself rejects them before later checks.
+        for (start, end) in [(0, 0), (0, 3), (3, 0)] {
+            assert_eq!(
+                super::check_ends("bars", &NODES, start, end),
+                Err(Error::InvalidInput {
+                    name: "bars",
+                    reason: "a node index is out of range, or start equals end",
+                })
+            );
+        }
+        assert_eq!(super::check_ends("bars", &NODES, 0, 1), Ok(()));
+    }
+
+    #[test]
     fn truss_checks() {
         let bars = [bar(0, 1, 1e-3), bar(1, 2, 1e-3)];
         let load = [NodalLoad {
