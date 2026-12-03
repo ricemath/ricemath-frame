@@ -77,47 +77,24 @@ func invoke(fn any, name string, a []float64) (float64, error) {
 	return value.Index(entry).Float(), nil
 }
 
-func fixedFunctions(f32 bool) map[string][2]any {
-	if f32 {
-		return map[string][2]any{
-			"frame_local_stiffness":    {LocalStiffnessF32, frame.LocalStiffness[float32]},
-			"frame_global_stiffness":   {GlobalStiffnessF32, frame.GlobalStiffness[float32]},
-			"truss_global_stiffness":   {TrussGlobalStiffnessF32, frame.TrussGlobalStiffness[float32]},
-			"released_local_stiffness": {ReleasedLocalStiffnessF32, frame.ReleasedLocalStiffness[float32]},
-			"released_fixed_end":       {ReleasedFixedEndF32, frame.ReleasedFixedEnd[float32]},
-			"local_load":               {LocalLoadF32, frame.LocalLoad[float32]},
-			"projected_load":           {ProjectedLoadF32, frame.ProjectedLoad[float32]},
-			"fef_uniform":              {FefUniformF32, frame.FefUniform[float32]},
-			"fef_partial_uniform":      {FefPartialUniformF32, frame.FefPartialUniform[float32]},
-			"fef_point":                {FefPointF32, frame.FefPoint[float32]},
-			"fef_couple":               {FefCoupleF32, frame.FefCouple[float32]},
-			"fef_linear":               {FefLinearF32, frame.FefLinear[float32]},
-			"fef_axial_uniform":        {FefAxialUniformF32, frame.FefAxialUniform[float32]},
-			"fef_axial_point":          {FefAxialPointF32, frame.FefAxialPoint[float32]},
-			"fef_thermal":              {FefThermalF32, frame.FefThermal[float32]},
-			"section_forces":           {SectionForcesF32, frame.SectionForces[float32]},
-			"section_deflection":       {SectionDeflectionF32, frame.SectionDeflection[float32]},
-		}
-	}
-	return map[string][2]any{
-		"frame_local_stiffness":    {LocalStiffness, frame.LocalStiffness[float64]},
-		"frame_global_stiffness":   {GlobalStiffness, frame.GlobalStiffness[float64]},
-		"truss_global_stiffness":   {TrussGlobalStiffness, frame.TrussGlobalStiffness[float64]},
-		"released_local_stiffness": {ReleasedLocalStiffness, frame.ReleasedLocalStiffness[float64]},
-		"released_fixed_end":       {ReleasedFixedEnd, frame.ReleasedFixedEnd[float64]},
-		"local_load":               {LocalLoad, frame.LocalLoad[float64]},
-		"projected_load":           {ProjectedLoad, frame.ProjectedLoad[float64]},
-		"fef_uniform":              {FefUniform, frame.FefUniform[float64]},
-		"fef_partial_uniform":      {FefPartialUniform, frame.FefPartialUniform[float64]},
-		"fef_point":                {FefPoint, frame.FefPoint[float64]},
-		"fef_couple":               {FefCouple, frame.FefCouple[float64]},
-		"fef_linear":               {FefLinear, frame.FefLinear[float64]},
-		"fef_axial_uniform":        {FefAxialUniform, frame.FefAxialUniform[float64]},
-		"fef_axial_point":          {FefAxialPoint, frame.FefAxialPoint[float64]},
-		"fef_thermal":              {FefThermal, frame.FefThermal[float64]},
-		"section_forces":           {SectionForces, frame.SectionForces[float64]},
-		"section_deflection":       {SectionDeflection, frame.SectionDeflection[float64]},
-	}
+var fixedFunctions = map[string][4]any{
+	"frame_local_stiffness":    {LocalStiffness, frame.LocalStiffness[float64], LocalStiffnessF32, frame.LocalStiffness[float32]},
+	"frame_global_stiffness":   {GlobalStiffness, frame.GlobalStiffness[float64], GlobalStiffnessF32, frame.GlobalStiffness[float32]},
+	"truss_global_stiffness":   {TrussGlobalStiffness, frame.TrussGlobalStiffness[float64], TrussGlobalStiffnessF32, frame.TrussGlobalStiffness[float32]},
+	"released_local_stiffness": {ReleasedLocalStiffness, frame.ReleasedLocalStiffness[float64], ReleasedLocalStiffnessF32, frame.ReleasedLocalStiffness[float32]},
+	"released_fixed_end":       {ReleasedFixedEnd, frame.ReleasedFixedEnd[float64], ReleasedFixedEndF32, frame.ReleasedFixedEnd[float32]},
+	"local_load":               {LocalLoad, frame.LocalLoad[float64], LocalLoadF32, frame.LocalLoad[float32]},
+	"projected_load":           {ProjectedLoad, frame.ProjectedLoad[float64], ProjectedLoadF32, frame.ProjectedLoad[float32]},
+	"fef_uniform":              {FefUniform, frame.FefUniform[float64], FefUniformF32, frame.FefUniform[float32]},
+	"fef_partial_uniform":      {FefPartialUniform, frame.FefPartialUniform[float64], FefPartialUniformF32, frame.FefPartialUniform[float32]},
+	"fef_point":                {FefPoint, frame.FefPoint[float64], FefPointF32, frame.FefPoint[float32]},
+	"fef_couple":               {FefCouple, frame.FefCouple[float64], FefCoupleF32, frame.FefCouple[float32]},
+	"fef_linear":               {FefLinear, frame.FefLinear[float64], FefLinearF32, frame.FefLinear[float32]},
+	"fef_axial_uniform":        {FefAxialUniform, frame.FefAxialUniform[float64], FefAxialUniformF32, frame.FefAxialUniform[float32]},
+	"fef_axial_point":          {FefAxialPoint, frame.FefAxialPoint[float64], FefAxialPointF32, frame.FefAxialPoint[float32]},
+	"fef_thermal":              {FefThermal, frame.FefThermal[float64], FefThermalF32, frame.FefThermal[float32]},
+	"section_forces":           {SectionForces, frame.SectionForces[float64], SectionForcesF32, frame.SectionForces[float32]},
+	"section_deflection":       {SectionDeflection, frame.SectionDeflection[float64], SectionDeflectionF32, frame.SectionDeflection[float32]},
 }
 
 type modelFunctions[T frame.Float] struct {
@@ -229,7 +206,11 @@ func TestAgreement(t *testing.T) {
 				t.Fatal(err)
 			}
 			f32 := strings.Contains(file, "f32")
-			functions := fixedFunctions(f32)
+			functions := fixedFunctions
+			offset := 0
+			if f32 {
+				offset = 2
+			}
 			eps, tiny := math.Ldexp(1, -52), math.Ldexp(1, -1022)
 			if f32 {
 				eps, tiny = math.Ldexp(1, -23), math.Ldexp(1, -126)
@@ -253,8 +234,8 @@ func TestAgreement(t *testing.T) {
 				if model {
 					x, xe, y, ye = modelPair(f32, fn, a)
 				} else {
-					x, xe = invoke(pair[0], fn, a)
-					y, ye = invoke(pair[1], fn, a)
+					x, xe = invoke(pair[offset], fn, a)
+					y, ye = invoke(pair[offset+1], fn, a)
 				}
 				if kind(xe) != r[2] || kind(ye) != r[2] {
 					t.Fatalf("row %d %s: errors C=%v Go=%v want %s", row, fn, xe, ye, r[2])
