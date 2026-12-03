@@ -25,5 +25,5 @@ __all__ = [
     "Release",
     "UnknownError",
     "UnstableError",
-    *_FUNCTIONS,
 ]
+__all__.extend(_FUNCTIONS)
