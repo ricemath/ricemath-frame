@@ -4,3 +4,4 @@ Start with the distribution test and verify it fails before adding the module.
 Run focused Perl checks and the full project gate; record any environment limitations.
 The new distribution test failed as expected without MANIFEST. Added the six dist files and gate steps; next run focused lint and prove.
 Focused prove passed 10 assertions; applied perltidy formatting. Added a Test2-missing skip in the test so syntax checks also work on hosts without that test dependency. Full gate is running.
+Verified missing FFI::Platypus and missing Test2::V0 gate branches, each with perlcritic absent: both printed named SKIPPED lines and ended GATE GREEN. Full gate is compiling Rust tests.
