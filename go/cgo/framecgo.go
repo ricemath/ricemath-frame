@@ -6,6 +6,27 @@ package framecgo
 #cgo CFLAGS: -I${SRCDIR}/../../capi/include
 #cgo LDFLAGS: ${SRCDIR}/../../target/release/libricemath_frame_capi.a -ldl -lpthread -lm
 #include "ricemath_frame.h"
+#define RM_CASES(S) \
+case 0: return rm_frame_frame_local_stiffness##S(a[0], a[1], a[2], a[3], out, detail); \
+case 1: return rm_frame_frame_global_stiffness##S(a[0], a[1], a[2], a+3, a+5, out, detail); \
+case 2: return rm_frame_truss_global_stiffness##S(a[0], a[1], a+2, a+4, out, detail); \
+case 3: return rm_frame_released_local_stiffness##S(a[0], a[1], a[2], a[3], release, out, detail); \
+case 4: return rm_frame_released_fixed_end##S(a[0], a+1, release, out, detail); \
+case 5: return rm_frame_local_load##S(a[0], a[1], a+2, a+4, out, detail); \
+case 6: return rm_frame_projected_load##S(a[0], a+1, a+3, out, detail); \
+case 7: return rm_frame_fef_uniform##S(a[0], a[1], out, detail); \
+case 8: return rm_frame_fef_partial_uniform##S(a[0], a[1], a[2], a[3], out, detail); \
+case 9: return rm_frame_fef_point##S(a[0], a[1], a[2], out, detail); \
+case 10: return rm_frame_fef_couple##S(a[0], a[1], a[2], out, detail); \
+case 11: return rm_frame_fef_linear##S(a[0], a[1], a[2], a[3], a[4], out, detail); \
+case 12: return rm_frame_fef_axial_uniform##S(a[0], a[1], out, detail); \
+case 13: return rm_frame_fef_axial_point##S(a[0], a[1], a[2], out, detail); \
+case 14: return rm_frame_fef_thermal##S(a[0], a[1], a[2], a[3], a[4], a[5], a[6], out, detail); \
+case 15: return rm_frame_section_forces##S(a+0, a[6], a[7], a[8], a[9], out, detail); \
+case 16: return rm_frame_section_deflection##S(a+0, a[6], a[7], a[8], a[9], a[10], out, detail); \
+default: return RM_FRAME_UNKNOWN_ERROR;
+static int32_t call64(int op, const double *a, int32_t release, double *out, rm_frame_error_detail *detail) { switch(op) { RM_CASES() } }
+static int32_t call32(int op, const float *a, int32_t release, float *out, rm_frame_error_detail *detail) { switch(op) { RM_CASES(_f32) } }
 */
 import "C"
 
@@ -39,130 +60,109 @@ func pointer[T any](s []T) unsafe.Pointer {
 	return unsafe.Pointer(&s[0])
 }
 
-// result gives a fixed-array C call a separate output and error record.
-func result[R any](call func(unsafe.Pointer, *C.rm_frame_error_detail) C.int32_t) (out R, err error) {
+// fixed dispatches only the fixed-array shapes declared in the header.
+func fixed[T frame.Float, R any](op int, args []T, release frame.Release) (out R, err error) {
 	var detail C.rm_frame_error_detail
-	code := call(unsafe.Pointer(&out), &detail)
+	var code C.int32_t
+	if unsafe.Sizeof(*new(T)) == 4 {
+		code = C.call32(C.int(op), (*C.float)(pointer(args)), releaseCode(release), (*C.float)(unsafe.Pointer(&out)), &detail)
+	} else {
+		code = C.call64(C.int(op), (*C.double)(pointer(args)), releaseCode(release), (*C.double)(unsafe.Pointer(&out)), &detail)
+	}
 	return out, finish(code, &detail)
 }
 
-// LocalStiffness calls the C frame_local_stiffness function; units and errors match frame.LocalStiffness.
+// releaseCode preserves invalid enum values when narrowing at the C boundary.
+func releaseCode(r frame.Release) C.int32_t {
+	if r < 0 || r > 3 {
+		return -1
+	}
+	return C.int32_t(r)
+}
+
+// LocalStiffness uses the units and errors of frame.LocalStiffness.
 func LocalStiffness(e float64, a float64, i float64, l float64) ([6][6]float64, error) {
-	return result[[6][6]float64](func(output unsafe.Pointer, detail *C.rm_frame_error_detail) C.int32_t {
-		return C.rm_frame_frame_local_stiffness(C.double(e), C.double(a), C.double(i), C.double(l), (*C.double)(output), detail)
-	})
+	return fixed[float64, [6][6]float64](0, []float64{e, a, i, l}, frame.ReleaseNeither)
 }
 
-// GlobalStiffness calls the C frame_global_stiffness function; units and errors match frame.GlobalStiffness.
+// GlobalStiffness uses the units and errors of frame.GlobalStiffness.
 func GlobalStiffness(e float64, a float64, i float64, start [2]float64, end [2]float64) ([6][6]float64, error) {
-	return result[[6][6]float64](func(output unsafe.Pointer, detail *C.rm_frame_error_detail) C.int32_t {
-		return C.rm_frame_frame_global_stiffness(C.double(e), C.double(a), C.double(i), (*C.double)(pointer(start[:])), (*C.double)(pointer(end[:])), (*C.double)(output), detail)
-	})
+	return fixed[float64, [6][6]float64](1, []float64{e, a, i, start[0], start[1], end[0], end[1]}, frame.ReleaseNeither)
 }
 
-// TrussGlobalStiffness calls the C truss_global_stiffness function; units and errors match frame.TrussGlobalStiffness.
+// TrussGlobalStiffness uses the units and errors of frame.TrussGlobalStiffness.
 func TrussGlobalStiffness(e float64, a float64, start [2]float64, end [2]float64) ([4][4]float64, error) {
-	return result[[4][4]float64](func(output unsafe.Pointer, detail *C.rm_frame_error_detail) C.int32_t {
-		return C.rm_frame_truss_global_stiffness(C.double(e), C.double(a), (*C.double)(pointer(start[:])), (*C.double)(pointer(end[:])), (*C.double)(output), detail)
-	})
+	return fixed[float64, [4][4]float64](2, []float64{e, a, start[0], start[1], end[0], end[1]}, frame.ReleaseNeither)
 }
 
-// ReleasedLocalStiffness calls the C released_local_stiffness function; units and errors match frame.ReleasedLocalStiffness.
+// ReleasedLocalStiffness uses the units and errors of frame.ReleasedLocalStiffness.
 func ReleasedLocalStiffness(e float64, a float64, i float64, l float64, release frame.Release) ([6][6]float64, error) {
-	return result[[6][6]float64](func(output unsafe.Pointer, detail *C.rm_frame_error_detail) C.int32_t {
-		return C.rm_frame_released_local_stiffness(C.double(e), C.double(a), C.double(i), C.double(l), C.int32_t(release), (*C.double)(output), detail)
-	})
+	return fixed[float64, [6][6]float64](3, []float64{e, a, i, l}, release)
 }
 
-// ReleasedFixedEnd calls the C released_fixed_end function; units and errors match frame.ReleasedFixedEnd.
+// ReleasedFixedEnd uses the units and errors of frame.ReleasedFixedEnd.
 func ReleasedFixedEnd(l float64, fef [6]float64, release frame.Release) ([6]float64, error) {
-	return result[[6]float64](func(output unsafe.Pointer, detail *C.rm_frame_error_detail) C.int32_t {
-		return C.rm_frame_released_fixed_end(C.double(l), (*C.double)(pointer(fef[:])), C.int32_t(release), (*C.double)(output), detail)
-	})
+	return fixed[float64, [6]float64](4, []float64{l, fef[0], fef[1], fef[2], fef[3], fef[4], fef[5]}, release)
 }
 
-// LocalLoad calls the C local_load function; units and errors match frame.LocalLoad.
+// LocalLoad uses the units and errors of frame.LocalLoad.
 func LocalLoad(qx float64, qy float64, start [2]float64, end [2]float64) ([2]float64, error) {
-	return result[[2]float64](func(output unsafe.Pointer, detail *C.rm_frame_error_detail) C.int32_t {
-		return C.rm_frame_local_load(C.double(qx), C.double(qy), (*C.double)(pointer(start[:])), (*C.double)(pointer(end[:])), (*C.double)(output), detail)
-	})
+	return fixed[float64, [2]float64](5, []float64{qx, qy, start[0], start[1], end[0], end[1]}, frame.ReleaseNeither)
 }
 
-// ProjectedLoad calls the C projected_load function; units and errors match frame.ProjectedLoad.
+// ProjectedLoad uses the units and errors of frame.ProjectedLoad.
 func ProjectedLoad(qy float64, start [2]float64, end [2]float64) ([2]float64, error) {
-	return result[[2]float64](func(output unsafe.Pointer, detail *C.rm_frame_error_detail) C.int32_t {
-		return C.rm_frame_projected_load(C.double(qy), (*C.double)(pointer(start[:])), (*C.double)(pointer(end[:])), (*C.double)(output), detail)
-	})
+	return fixed[float64, [2]float64](6, []float64{qy, start[0], start[1], end[0], end[1]}, frame.ReleaseNeither)
 }
 
-// FefUniform calls the C fef_uniform function; units and errors match frame.FefUniform.
+// FefUniform uses the units and errors of frame.FefUniform.
 func FefUniform(w float64, l float64) ([6]float64, error) {
-	return result[[6]float64](func(output unsafe.Pointer, detail *C.rm_frame_error_detail) C.int32_t {
-		return C.rm_frame_fef_uniform(C.double(w), C.double(l), (*C.double)(output), detail)
-	})
+	return fixed[float64, [6]float64](7, []float64{w, l}, frame.ReleaseNeither)
 }
 
-// FefPartialUniform calls the C fef_partial_uniform function; units and errors match frame.FefPartialUniform.
+// FefPartialUniform uses the units and errors of frame.FefPartialUniform.
 func FefPartialUniform(w float64, a float64, b float64, l float64) ([6]float64, error) {
-	return result[[6]float64](func(output unsafe.Pointer, detail *C.rm_frame_error_detail) C.int32_t {
-		return C.rm_frame_fef_partial_uniform(C.double(w), C.double(a), C.double(b), C.double(l), (*C.double)(output), detail)
-	})
+	return fixed[float64, [6]float64](8, []float64{w, a, b, l}, frame.ReleaseNeither)
 }
 
-// FefPoint calls the C fef_point function; units and errors match frame.FefPoint.
+// FefPoint uses the units and errors of frame.FefPoint.
 func FefPoint(p float64, a float64, l float64) ([6]float64, error) {
-	return result[[6]float64](func(output unsafe.Pointer, detail *C.rm_frame_error_detail) C.int32_t {
-		return C.rm_frame_fef_point(C.double(p), C.double(a), C.double(l), (*C.double)(output), detail)
-	})
+	return fixed[float64, [6]float64](9, []float64{p, a, l}, frame.ReleaseNeither)
 }
 
-// FefCouple calls the C fef_couple function; units and errors match frame.FefCouple.
+// FefCouple uses the units and errors of frame.FefCouple.
 func FefCouple(m float64, a float64, l float64) ([6]float64, error) {
-	return result[[6]float64](func(output unsafe.Pointer, detail *C.rm_frame_error_detail) C.int32_t {
-		return C.rm_frame_fef_couple(C.double(m), C.double(a), C.double(l), (*C.double)(output), detail)
-	})
+	return fixed[float64, [6]float64](10, []float64{m, a, l}, frame.ReleaseNeither)
 }
 
-// FefLinear calls the C fef_linear function; units and errors match frame.FefLinear.
+// FefLinear uses the units and errors of frame.FefLinear.
 func FefLinear(w1 float64, w2 float64, a float64, b float64, l float64) ([6]float64, error) {
-	return result[[6]float64](func(output unsafe.Pointer, detail *C.rm_frame_error_detail) C.int32_t {
-		return C.rm_frame_fef_linear(C.double(w1), C.double(w2), C.double(a), C.double(b), C.double(l), (*C.double)(output), detail)
-	})
+	return fixed[float64, [6]float64](11, []float64{w1, w2, a, b, l}, frame.ReleaseNeither)
 }
 
-// FefAxialUniform calls the C fef_axial_uniform function; units and errors match frame.FefAxialUniform.
+// FefAxialUniform uses the units and errors of frame.FefAxialUniform.
 func FefAxialUniform(n float64, l float64) ([6]float64, error) {
-	return result[[6]float64](func(output unsafe.Pointer, detail *C.rm_frame_error_detail) C.int32_t {
-		return C.rm_frame_fef_axial_uniform(C.double(n), C.double(l), (*C.double)(output), detail)
-	})
+	return fixed[float64, [6]float64](12, []float64{n, l}, frame.ReleaseNeither)
 }
 
-// FefAxialPoint calls the C fef_axial_point function; units and errors match frame.FefAxialPoint.
+// FefAxialPoint uses the units and errors of frame.FefAxialPoint.
 func FefAxialPoint(p float64, a float64, l float64) ([6]float64, error) {
-	return result[[6]float64](func(output unsafe.Pointer, detail *C.rm_frame_error_detail) C.int32_t {
-		return C.rm_frame_fef_axial_point(C.double(p), C.double(a), C.double(l), (*C.double)(output), detail)
-	})
+	return fixed[float64, [6]float64](13, []float64{p, a, l}, frame.ReleaseNeither)
 }
 
-// FefThermal calls the C fef_thermal function; units and errors match frame.FefThermal.
+// FefThermal uses the units and errors of frame.FefThermal.
 func FefThermal(e float64, a float64, i float64, alpha float64, dt float64, dtGrad float64, depth float64) ([6]float64, error) {
-	return result[[6]float64](func(output unsafe.Pointer, detail *C.rm_frame_error_detail) C.int32_t {
-		return C.rm_frame_fef_thermal(C.double(e), C.double(a), C.double(i), C.double(alpha), C.double(dt), C.double(dtGrad), C.double(depth), (*C.double)(output), detail)
-	})
+	return fixed[float64, [6]float64](14, []float64{e, a, i, alpha, dt, dtGrad, depth}, frame.ReleaseNeither)
 }
 
-// SectionForces calls the C section_forces function; units and errors match frame.SectionForces.
+// SectionForces uses the units and errors of frame.SectionForces.
 func SectionForces(q [6]float64, w float64, n float64, l float64, x float64) ([3]float64, error) {
-	return result[[3]float64](func(output unsafe.Pointer, detail *C.rm_frame_error_detail) C.int32_t {
-		return C.rm_frame_section_forces((*C.double)(pointer(q[:])), C.double(w), C.double(n), C.double(l), C.double(x), (*C.double)(output), detail)
-	})
+	return fixed[float64, [3]float64](15, []float64{q[0], q[1], q[2], q[3], q[4], q[5], w, n, l, x}, frame.ReleaseNeither)
 }
 
-// SectionDeflection calls the C section_deflection function; units and errors match frame.SectionDeflection.
+// SectionDeflection uses the units and errors of frame.SectionDeflection.
 func SectionDeflection(d [6]float64, e float64, i float64, w float64, l float64, x float64) ([2]float64, error) {
-	return result[[2]float64](func(output unsafe.Pointer, detail *C.rm_frame_error_detail) C.int32_t {
-		return C.rm_frame_section_deflection((*C.double)(pointer(d[:])), C.double(e), C.double(i), C.double(w), C.double(l), C.double(x), (*C.double)(output), detail)
-	})
+	return fixed[float64, [2]float64](16, []float64{d[0], d[1], d[2], d[3], d[4], d[5], e, i, w, l, x}, frame.ReleaseNeither)
 }
 
 // LdltSolve solves in place; units and errors match frame.LdltSolve.
@@ -171,123 +171,89 @@ func LdltSolve(a, b []float64) error {
 	return finish(C.rm_frame_ldlt_solve((*C.double)(pointer(a)), C.size_t(len(a)), (*C.double)(pointer(b)), C.size_t(len(b)), &detail), &detail)
 }
 
-// LocalStiffnessF32 calls the C frame_local_stiffness function; units and errors match frame.LocalStiffness.
+// LocalStiffnessF32 uses the units and errors of frame.LocalStiffness.
 func LocalStiffnessF32(e float32, a float32, i float32, l float32) ([6][6]float32, error) {
-	return result[[6][6]float32](func(output unsafe.Pointer, detail *C.rm_frame_error_detail) C.int32_t {
-		return C.rm_frame_frame_local_stiffness_f32(C.float(e), C.float(a), C.float(i), C.float(l), (*C.float)(output), detail)
-	})
+	return fixed[float32, [6][6]float32](0, []float32{e, a, i, l}, frame.ReleaseNeither)
 }
 
-// GlobalStiffnessF32 calls the C frame_global_stiffness function; units and errors match frame.GlobalStiffness.
+// GlobalStiffnessF32 uses the units and errors of frame.GlobalStiffness.
 func GlobalStiffnessF32(e float32, a float32, i float32, start [2]float32, end [2]float32) ([6][6]float32, error) {
-	return result[[6][6]float32](func(output unsafe.Pointer, detail *C.rm_frame_error_detail) C.int32_t {
-		return C.rm_frame_frame_global_stiffness_f32(C.float(e), C.float(a), C.float(i), (*C.float)(pointer(start[:])), (*C.float)(pointer(end[:])), (*C.float)(output), detail)
-	})
+	return fixed[float32, [6][6]float32](1, []float32{e, a, i, start[0], start[1], end[0], end[1]}, frame.ReleaseNeither)
 }
 
-// TrussGlobalStiffnessF32 calls the C truss_global_stiffness function; units and errors match frame.TrussGlobalStiffness.
+// TrussGlobalStiffnessF32 uses the units and errors of frame.TrussGlobalStiffness.
 func TrussGlobalStiffnessF32(e float32, a float32, start [2]float32, end [2]float32) ([4][4]float32, error) {
-	return result[[4][4]float32](func(output unsafe.Pointer, detail *C.rm_frame_error_detail) C.int32_t {
-		return C.rm_frame_truss_global_stiffness_f32(C.float(e), C.float(a), (*C.float)(pointer(start[:])), (*C.float)(pointer(end[:])), (*C.float)(output), detail)
-	})
+	return fixed[float32, [4][4]float32](2, []float32{e, a, start[0], start[1], end[0], end[1]}, frame.ReleaseNeither)
 }
 
-// ReleasedLocalStiffnessF32 calls the C released_local_stiffness function; units and errors match frame.ReleasedLocalStiffness.
+// ReleasedLocalStiffnessF32 uses the units and errors of frame.ReleasedLocalStiffness.
 func ReleasedLocalStiffnessF32(e float32, a float32, i float32, l float32, release frame.Release) ([6][6]float32, error) {
-	return result[[6][6]float32](func(output unsafe.Pointer, detail *C.rm_frame_error_detail) C.int32_t {
-		return C.rm_frame_released_local_stiffness_f32(C.float(e), C.float(a), C.float(i), C.float(l), C.int32_t(release), (*C.float)(output), detail)
-	})
+	return fixed[float32, [6][6]float32](3, []float32{e, a, i, l}, release)
 }
 
-// ReleasedFixedEndF32 calls the C released_fixed_end function; units and errors match frame.ReleasedFixedEnd.
+// ReleasedFixedEndF32 uses the units and errors of frame.ReleasedFixedEnd.
 func ReleasedFixedEndF32(l float32, fef [6]float32, release frame.Release) ([6]float32, error) {
-	return result[[6]float32](func(output unsafe.Pointer, detail *C.rm_frame_error_detail) C.int32_t {
-		return C.rm_frame_released_fixed_end_f32(C.float(l), (*C.float)(pointer(fef[:])), C.int32_t(release), (*C.float)(output), detail)
-	})
+	return fixed[float32, [6]float32](4, []float32{l, fef[0], fef[1], fef[2], fef[3], fef[4], fef[5]}, release)
 }
 
-// LocalLoadF32 calls the C local_load function; units and errors match frame.LocalLoad.
+// LocalLoadF32 uses the units and errors of frame.LocalLoad.
 func LocalLoadF32(qx float32, qy float32, start [2]float32, end [2]float32) ([2]float32, error) {
-	return result[[2]float32](func(output unsafe.Pointer, detail *C.rm_frame_error_detail) C.int32_t {
-		return C.rm_frame_local_load_f32(C.float(qx), C.float(qy), (*C.float)(pointer(start[:])), (*C.float)(pointer(end[:])), (*C.float)(output), detail)
-	})
+	return fixed[float32, [2]float32](5, []float32{qx, qy, start[0], start[1], end[0], end[1]}, frame.ReleaseNeither)
 }
 
-// ProjectedLoadF32 calls the C projected_load function; units and errors match frame.ProjectedLoad.
+// ProjectedLoadF32 uses the units and errors of frame.ProjectedLoad.
 func ProjectedLoadF32(qy float32, start [2]float32, end [2]float32) ([2]float32, error) {
-	return result[[2]float32](func(output unsafe.Pointer, detail *C.rm_frame_error_detail) C.int32_t {
-		return C.rm_frame_projected_load_f32(C.float(qy), (*C.float)(pointer(start[:])), (*C.float)(pointer(end[:])), (*C.float)(output), detail)
-	})
+	return fixed[float32, [2]float32](6, []float32{qy, start[0], start[1], end[0], end[1]}, frame.ReleaseNeither)
 }
 
-// FefUniformF32 calls the C fef_uniform function; units and errors match frame.FefUniform.
+// FefUniformF32 uses the units and errors of frame.FefUniform.
 func FefUniformF32(w float32, l float32) ([6]float32, error) {
-	return result[[6]float32](func(output unsafe.Pointer, detail *C.rm_frame_error_detail) C.int32_t {
-		return C.rm_frame_fef_uniform_f32(C.float(w), C.float(l), (*C.float)(output), detail)
-	})
+	return fixed[float32, [6]float32](7, []float32{w, l}, frame.ReleaseNeither)
 }
 
-// FefPartialUniformF32 calls the C fef_partial_uniform function; units and errors match frame.FefPartialUniform.
+// FefPartialUniformF32 uses the units and errors of frame.FefPartialUniform.
 func FefPartialUniformF32(w float32, a float32, b float32, l float32) ([6]float32, error) {
-	return result[[6]float32](func(output unsafe.Pointer, detail *C.rm_frame_error_detail) C.int32_t {
-		return C.rm_frame_fef_partial_uniform_f32(C.float(w), C.float(a), C.float(b), C.float(l), (*C.float)(output), detail)
-	})
+	return fixed[float32, [6]float32](8, []float32{w, a, b, l}, frame.ReleaseNeither)
 }
 
-// FefPointF32 calls the C fef_point function; units and errors match frame.FefPoint.
+// FefPointF32 uses the units and errors of frame.FefPoint.
 func FefPointF32(p float32, a float32, l float32) ([6]float32, error) {
-	return result[[6]float32](func(output unsafe.Pointer, detail *C.rm_frame_error_detail) C.int32_t {
-		return C.rm_frame_fef_point_f32(C.float(p), C.float(a), C.float(l), (*C.float)(output), detail)
-	})
+	return fixed[float32, [6]float32](9, []float32{p, a, l}, frame.ReleaseNeither)
 }
 
-// FefCoupleF32 calls the C fef_couple function; units and errors match frame.FefCouple.
+// FefCoupleF32 uses the units and errors of frame.FefCouple.
 func FefCoupleF32(m float32, a float32, l float32) ([6]float32, error) {
-	return result[[6]float32](func(output unsafe.Pointer, detail *C.rm_frame_error_detail) C.int32_t {
-		return C.rm_frame_fef_couple_f32(C.float(m), C.float(a), C.float(l), (*C.float)(output), detail)
-	})
+	return fixed[float32, [6]float32](10, []float32{m, a, l}, frame.ReleaseNeither)
 }
 
-// FefLinearF32 calls the C fef_linear function; units and errors match frame.FefLinear.
+// FefLinearF32 uses the units and errors of frame.FefLinear.
 func FefLinearF32(w1 float32, w2 float32, a float32, b float32, l float32) ([6]float32, error) {
-	return result[[6]float32](func(output unsafe.Pointer, detail *C.rm_frame_error_detail) C.int32_t {
-		return C.rm_frame_fef_linear_f32(C.float(w1), C.float(w2), C.float(a), C.float(b), C.float(l), (*C.float)(output), detail)
-	})
+	return fixed[float32, [6]float32](11, []float32{w1, w2, a, b, l}, frame.ReleaseNeither)
 }
 
-// FefAxialUniformF32 calls the C fef_axial_uniform function; units and errors match frame.FefAxialUniform.
+// FefAxialUniformF32 uses the units and errors of frame.FefAxialUniform.
 func FefAxialUniformF32(n float32, l float32) ([6]float32, error) {
-	return result[[6]float32](func(output unsafe.Pointer, detail *C.rm_frame_error_detail) C.int32_t {
-		return C.rm_frame_fef_axial_uniform_f32(C.float(n), C.float(l), (*C.float)(output), detail)
-	})
+	return fixed[float32, [6]float32](12, []float32{n, l}, frame.ReleaseNeither)
 }
 
-// FefAxialPointF32 calls the C fef_axial_point function; units and errors match frame.FefAxialPoint.
+// FefAxialPointF32 uses the units and errors of frame.FefAxialPoint.
 func FefAxialPointF32(p float32, a float32, l float32) ([6]float32, error) {
-	return result[[6]float32](func(output unsafe.Pointer, detail *C.rm_frame_error_detail) C.int32_t {
-		return C.rm_frame_fef_axial_point_f32(C.float(p), C.float(a), C.float(l), (*C.float)(output), detail)
-	})
+	return fixed[float32, [6]float32](13, []float32{p, a, l}, frame.ReleaseNeither)
 }
 
-// FefThermalF32 calls the C fef_thermal function; units and errors match frame.FefThermal.
+// FefThermalF32 uses the units and errors of frame.FefThermal.
 func FefThermalF32(e float32, a float32, i float32, alpha float32, dt float32, dtGrad float32, depth float32) ([6]float32, error) {
-	return result[[6]float32](func(output unsafe.Pointer, detail *C.rm_frame_error_detail) C.int32_t {
-		return C.rm_frame_fef_thermal_f32(C.float(e), C.float(a), C.float(i), C.float(alpha), C.float(dt), C.float(dtGrad), C.float(depth), (*C.float)(output), detail)
-	})
+	return fixed[float32, [6]float32](14, []float32{e, a, i, alpha, dt, dtGrad, depth}, frame.ReleaseNeither)
 }
 
-// SectionForcesF32 calls the C section_forces function; units and errors match frame.SectionForces.
+// SectionForcesF32 uses the units and errors of frame.SectionForces.
 func SectionForcesF32(q [6]float32, w float32, n float32, l float32, x float32) ([3]float32, error) {
-	return result[[3]float32](func(output unsafe.Pointer, detail *C.rm_frame_error_detail) C.int32_t {
-		return C.rm_frame_section_forces_f32((*C.float)(pointer(q[:])), C.float(w), C.float(n), C.float(l), C.float(x), (*C.float)(output), detail)
-	})
+	return fixed[float32, [3]float32](15, []float32{q[0], q[1], q[2], q[3], q[4], q[5], w, n, l, x}, frame.ReleaseNeither)
 }
 
-// SectionDeflectionF32 calls the C section_deflection function; units and errors match frame.SectionDeflection.
+// SectionDeflectionF32 uses the units and errors of frame.SectionDeflection.
 func SectionDeflectionF32(d [6]float32, e float32, i float32, w float32, l float32, x float32) ([2]float32, error) {
-	return result[[2]float32](func(output unsafe.Pointer, detail *C.rm_frame_error_detail) C.int32_t {
-		return C.rm_frame_section_deflection_f32((*C.float)(pointer(d[:])), C.float(e), C.float(i), C.float(w), C.float(l), C.float(x), (*C.float)(output), detail)
-	})
+	return fixed[float32, [2]float32](16, []float32{d[0], d[1], d[2], d[3], d[4], d[5], e, i, w, l, x}, frame.ReleaseNeither)
 }
 
 // LdltSolveF32 solves in place; units and errors match frame.LdltSolve.
