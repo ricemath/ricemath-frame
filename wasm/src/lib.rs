@@ -166,7 +166,7 @@ fn ldlt<T: Float>(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
     Ok(())
 }
 
-fn work_len<T: Float>(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+fn work_len(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
     let [n] = fixed::<f64, 1>(args)?;
     let n = counted(n)?;
     let names = &["n", "out"];
@@ -372,7 +372,7 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
         5 | 6 => projection_call::<T>(function, args, out),
         3 | 4 | 37..=40 => release_call::<T>(function, args, out),
         17 => ldlt::<T>(args, out),
-        18 => work_len::<T>(args, out),
+        18 => work_len(args, out),
         36 => check_slices::<T>(args),
         _ => Err(bad("unknown function number")),
     }
@@ -414,6 +414,7 @@ fn address<P>(pointer: *const P) -> u32 {
 }
 
 /// Runs the call on the stored argument list; gives the status (0, a C code or 100).
+#[must_use]
 pub fn run<T: Float>(function: u32) -> i32 {
     STATE.with_borrow_mut(|state| {
         state.result.clear();
@@ -536,13 +537,9 @@ mod tests {
     }
 
     fn each_function<T: Float>() {
-        let (e, a, i, l, g) = (2e8, 0.004, 1e-5, 4.0, 8e7);
-        let (s, t) = ([0.0, 0.0], [3.0, 4.0]);
-        let fef = [0.0, 5.0, 3.0, 0.0, 5.0, -3.0];
-        let sp = |v: [f64; 2]| v.map(p::<T>);
-        let f6 = fef.map(p::<T>);
-        let (e_, a_, i_, l_, g_) = (p::<T>(e), p::<T>(a), p::<T>(i), p::<T>(l), p::<T>(g));
-        let (s_, t_) = (sp(s), sp(t));
+        let (e, a, i, l) = (2e8, 0.004, 1e-5, 4.0);
+        let (e_, a_, i_, l_) = (p::<T>(e), p::<T>(a), p::<T>(i), p::<T>(l));
+        let (s_, t_) = ([p::<T>(0.0); 2], [p::<T>(3.0), p::<T>(4.0)]);
         assert_eq!(
             got::<T>(0, &[e, a, i, l]),
             flat(element::frame_local_stiffness(e_, a_, i_, l_))
@@ -570,7 +567,12 @@ mod tests {
         x[0] = b[0];
         assert_eq!(got::<T>(17, &[1.0, 4.0, 8.0]), bits(Ok::<_, Error>(x)));
         assert_eq!(
-            got::<T>(36, &[2.0, 6.0, 2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]),
+            got::<T>(
+                36,
+                &[
+                    2.0, 6.0, 2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0
+                ]
+            ),
             Vec::<u64>::new()
         );
     }
@@ -607,6 +609,14 @@ mod tests {
             got::<T>(6, &[-2.0, 0.0, 0.0, 3.0, 4.0]),
             bits(projection::projected_load(p::<T>(-2.0), s_, t_))
         );
+    }
+
+    fn release_cases<T: Float>() {
+        let (e, a, i, l, g) = (2e8, 0.004, 1e-5, 4.0, 8e7);
+        let fef = [0.0, 5.0, 3.0, 0.0, 5.0, -3.0];
+        let f6 = fef.map(p::<T>);
+        let (e_, a_, i_, l_, g_) = (p::<T>(e), p::<T>(a), p::<T>(i), p::<T>(l), p::<T>(g));
+        let (s_, t_) = ([p::<T>(0.0); 2], [p::<T>(3.0), p::<T>(4.0)]);
         for (code, r) in [
             Release::Neither,
             Release::Start,
@@ -669,27 +679,16 @@ mod tests {
             got::<T>(40, &args),
             bits(release::spring_fixed_end(e_, i_, l_, p(1e4), p(2e4), f6))
         );
-        assert_eq!(got::<T>(18, &[6.0]), vec![42.0_f64.to_bits()]);
-        let mut x = [p::<T>(4.0)];
-        let mut b = [p::<T>(8.0)];
-        linalg::ldlt_solve(&mut [p::<T>(4.0)], &mut b).unwrap();
-        x[0] = b[0];
-        assert_eq!(got::<T>(17, &[1.0, 4.0, 8.0]), bits(Ok::<_, Error>(x)));
-        assert!(
-            got::<T>(
-                36,
-                &[
-                    2.0, 6.0, 2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0
-                ]
-            )
-            .is_empty()
-        );
     }
 
     #[test]
     fn core_bits_f64_and_f32() {
         each_function::<f64>();
         each_function::<f32>();
+        load_cases::<f64>();
+        load_cases::<f32>();
+        release_cases::<f64>();
+        release_cases::<f32>();
     }
 
     fn detail_of(function: u32, args: &[f64]) -> (i32, RmFrameErrorDetail) {
