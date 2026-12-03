@@ -99,7 +99,7 @@ func TestSpringLocalStiffnessSpringFixedEndAndTimoshenkoLocalStiffnessGlobalStif
 	}
 }
 
-func TestTimoshenkoErrorsNameInputs(t *testing.T) {
+func TestTimoshenkoLocalStiffnessErrorsNameInputs(t *testing.T) {
 	for n, name := range timoshenkoNames {
 		a := [6]float64{1, 1, 1, 1, 1, 1}
 		a[n] = 0
@@ -295,4 +295,63 @@ func TestTimoshenkoLocalStiffnessAndTimoshenkoGlobalStiffnessProperties(t *testi
 	if !(g[0][0] > 0) {
 		t.Fatal("global stiffness")
 	}
+}
+
+func releaseErrorOrder[T Float](t *testing.T) {
+	nan := T(math.NaN())
+	for _, bad := range []T{0, -1, nan, T(math.Inf(1))} {
+		for n, name := range []string{"e", "g", "a", "a_shear", "i", "l"} {
+			a := [6]T{1, 1, 1, 1, 1, 1}
+			a[n] = bad
+			for j := n + 1; j < len(a); j++ {
+				a[j] = nan
+			}
+			_, err := TimoshenkoLocalStiffness(a[0], a[1], a[2], a[3], a[4], a[5])
+			if invalidName(err) != name {
+				t.Errorf("local want %s, got %v", name, err)
+			}
+			if n < 5 {
+				_, err = TimoshenkoGlobalStiffness(a[0], a[1], a[2], a[3], a[4], [2]T{nan, 0}, [2]T{})
+				if invalidName(err) != name {
+					t.Errorf("global want %s, got %v", name, err)
+				}
+			}
+		}
+	}
+	for _, c := range []struct {
+		name       string
+		start, end [2]T
+	}{
+		{"start", [2]T{nan, 0}, [2]T{nan, 0}}, {"end", [2]T{}, [2]T{0, nan}}, {"end", [2]T{}, [2]T{}},
+	} {
+		_, err := TimoshenkoGlobalStiffness(T(1), T(1), T(1), T(1), T(1), c.start, c.end)
+		if invalidName(err) != c.name {
+			t.Errorf("want %s, got %v", c.name, err)
+		}
+	}
+	for n, name := range []string{"e", "a", "i", "l", "k1", "k2"} {
+		a := [6]T{1, 1, 1, 1, 1, 1}
+		for j := n; j < len(a); j++ {
+			a[j] = nan
+		}
+		_, err := SpringLocalStiffness(a[0], a[1], a[2], a[3], a[4], a[5])
+		if invalidName(err) != name {
+			t.Errorf("spring stiffness want %s, got %v", name, err)
+		}
+	}
+	for n, name := range []string{"e", "i", "l", "k1", "k2", "fef"} {
+		a := [5]T{1, 1, 1, 1, 1}
+		for j := n; j < len(a); j++ {
+			a[j] = nan
+		}
+		_, err := SpringFixedEnd(a[0], a[1], a[2], a[3], a[4], [6]T{nan})
+		if invalidName(err) != name {
+			t.Errorf("spring forces want %s, got %v", name, err)
+		}
+	}
+}
+
+func TestSpringLocalStiffnessSpringFixedEndAndTimoshenkoLocalStiffnessErrorOrder(t *testing.T) {
+	releaseErrorOrder[float64](t)
+	releaseErrorOrder[float32](t)
 }
