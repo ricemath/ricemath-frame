@@ -107,8 +107,8 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 	doc := readGoDocument(t)
 	for rust, port := range goPorts {
 		name := runtime.FuncForPC(reflect.ValueOf(port).Pointer()).Name()
-		name = strings.TrimPrefix(name[strings.LastIndex(name, ".")+1:], "*")
 		name, _, _ = strings.Cut(name, "[")
+		name = name[strings.LastIndex(name, ".")+1:]
 		if !strings.Contains(doc, "`"+rust+"`") || !strings.Contains(doc, "`"+name+"`") {
 			t.Errorf("missing function mapping %s -> %s", rust, name)
 		}
