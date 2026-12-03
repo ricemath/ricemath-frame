@@ -26,3 +26,5 @@ Gate retry is running with workspace-backed temporary storage and caches to avoi
 Workspace-backed gate run passed Rust and C checks and is rebuilding the Go tools and tests.
 Go formatting and static analysis passed; the race-test build is now using checkout storage.
 Go race tests and benchmarks passed; cross builds and final language checks remain.
+Go cross builds passed; WebAssembly and Node replay checks are running.
+COMPLETE: full tools/gate.sh exited 0 and ended GATE GREEN; Perl suite passed 2,006 assertions. Used only workspace-backed cache/temp environment overrides; no fixtures or core code changed.
