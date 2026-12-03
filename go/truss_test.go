@@ -124,7 +124,7 @@ func TestTrussSolveTriangleEquilibriumAndMethodOfJoints(t *testing.T) {
 
 func TestTrussSolvePrattEquilibrium(t *testing.T) {
 	nodes := [][2]float64{{0, 0}, {2, 0}, {4, 0}, {6, 0}, {8, 0}, {2, 3}, {4, 3}, {6, 3}}
-	var bars []Bar[float64]
+	bars := make([]Bar[float64], 0, 13)
 	for _, p := range [][2]int{{0, 1}, {1, 2}, {2, 3}, {3, 4}, {0, 5}, {5, 6}, {6, 7}, {7, 4}, {1, 5}, {2, 6}, {3, 7}, {5, 2}, {2, 7}} {
 		bars = append(bars, tbar(p[0], p[1]))
 	}
@@ -197,7 +197,7 @@ func bitsOf[T Float](vs ...[]T) (out []uint64) {
 }
 
 func imposedReplay[T Float](t *testing.T, file string) {
-	text, err := os.ReadFile(filepath.Join("..", "tests", "data", file))
+	text, err := os.ReadFile(filepath.Clean(filepath.Join("..", "tests", "data", file)))
 	if err != nil {
 		t.Fatal(err)
 	}
