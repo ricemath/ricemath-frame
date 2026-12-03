@@ -13,6 +13,7 @@ type Bar[T Float] struct {
 // Zero retains both moments; Check does not validate enum values.
 type Release int
 
+// ReleaseNeither, ReleaseStart, ReleaseEnd and ReleaseBoth release no, start, end or both moments (dimensionless; no errors).
 const (
 	ReleaseNeither Release = iota
 	ReleaseStart
