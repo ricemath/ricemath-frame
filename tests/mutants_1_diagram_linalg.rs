@@ -59,7 +59,7 @@ fn pivot_boundaries<T: Float>() {
     assert_eq!(ldlt_solve(&mut a, &mut rhs), Ok(()));
     assert!(rhs.iter().all(|&x| x == T::ZERO));
     // Given an exactly reached limit, when factoring, then reject equality.
-    let mut a = [T::ONE, T::ZERO, T::ONE, T::ONE + limit];
+    let mut a = [T::ONE + limit, T::ZERO, T::ONE, T::ONE];
     assert_eq!(
         ldlt_solve(&mut a, &mut [T::ZERO; 2]),
         Err(Error::Unstable { dof: 1 })
