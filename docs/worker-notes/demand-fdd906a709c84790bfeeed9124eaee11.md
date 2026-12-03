@@ -6,3 +6,4 @@ The merged head already contains all five ports and most tests; checking Rust pa
 Focused race tests pass: 178 f64 rows, 157 f32 rows, and 12 imposed rows per type. Added missing imposed properties and negative-zero equivalence; tightened bound checks.
 Extended focused race tests pass; full gate is running. Ported all requested Rust properties and compacted slice-error cases into a table.
 Gate passed fixture, spec, lint and formatting checks; Rust test builds are in progress. All requested property ports fit within the row budget.
+Rust workspace tests and documentation examples pass. Found one Rust parity gap: imposed-force overflow currently overwrites output before validating it; a regression test is running.
