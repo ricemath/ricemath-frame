@@ -3,18 +3,13 @@ package frame
 // condense removes the degree of freedom r from k by static condensation: every entry
 // becomes k[x][y] - k[x][r]*(k[r][y]/k[r][r]), and row r and column r become zero.
 func condense[T Float](k *[6][6]T, r int) {
-	pivot := k[r]
-	var column [6]T
-	for x := range k {
-		column[x] = k[x][r]
-	}
+	o := *k
 	for x := range k {
 		for y := range k[x] {
-			value := k[x][y] - T(column[x]*T(pivot[y]/pivot[r]))
+			k[x][y] = o[x][y] - T(o[x][r]*T(o[r][y]/o[r][r]))
 			if x == r || y == r {
-				value = 0
+				k[x][y] = 0
 			}
-			k[x][y] = value
 		}
 	}
 }

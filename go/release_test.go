@@ -25,7 +25,6 @@ func TestReleasedLocalStiffnessAndFixedEndReplays(t *testing.T) {
 	releaseReplay[float32](t)
 }
 
-// tsvRun maps the entry and the arguments of a data row to the entry of the result.
 func tsvRun[T Float](function string, a []T) (T, error) {
 	entry, a := intOf(a[0]), a[1:]
 	switch function {
@@ -43,11 +42,9 @@ func tsvRun[T Float](function string, a []T) (T, error) {
 	return k[entry/6][entry%6], err
 }
 
-// replayDataFile replays a file of tests/data (function, entry and arguments, error, o,
-// scale, k, x) against o with the bound k*(eps*scale+tiny) (tiny for the Timoshenko file only).
-// It returns the number of rows by function, and of the error rows under "error".
+// replayDataFile replays a file of tests/data against o with the bound k*(eps*scale+tiny)
+// and returns the number of rows by function, and of the error rows under "error".
 func replayDataFile[T Float](t *testing.T, name string, timo bool) map[string]int {
-	t.Helper()
 	text, err := os.ReadFile(filepath.Join("..", "tests", "data", name))
 	if err != nil {
 		t.Fatal(err)
