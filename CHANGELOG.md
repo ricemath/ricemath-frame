@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Python package `python/ricemath_frame` (ctypes over the C library, all calls in f64 and f32, same bits as the native build, thread test, example in `docs/python.md`, not published).
 - WebAssembly module `wasm/` and JavaScript wrapper `wasm/js/` (all calls in f64 and f32, same bits as the native build, example in `docs/wasm.md`, not published).
 - C library `capi/` (static, shared and no_std static library, generated header `capi/include/ricemath_frame.h`, every function in f64 and f32, models as C structs, not published).
 
