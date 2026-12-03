@@ -172,3 +172,11 @@ wrapper agreement with native Rust; the Rust tests provide the independent oracl
 `wasm/js/example.mjs` prints the output below. The gate runs it and compares.
 
 <!-- expected output of wasm/js/example.mjs -->
+```text
+version 0.1.0
+fefUniform(10, 4): 0 -20 -13.333333333333334 0 -20 13.333333333333334
+trussGlobalStiffness: 28800000 38400000 -28800000 -38400000 38400000 51200000.00000001 -38400000 -51200000.00000001 -28800000 -38400000 28800000 38400000 -38400000 -51200000.00000001 38400000 51200000.00000001
+sectionForcesPoint f32: 0 10 10
+ldltSolve: 0.09090909090909091 0.6363636363636364
+error: 513 invalid_input l must be finite and greater than 0
+```
