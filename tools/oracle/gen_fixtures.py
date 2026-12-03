@@ -737,7 +737,15 @@ def structure_case(fx: Fixture, dofs: int, name: str, raw: list[float], names: t
             fx.dropped.append(f"{name} (the f32 mirror finds a pivot below the limit)")
             return
         raise
-    xv = x_solve(m)
+    planned = plan_parts(fx, (dofs, name, names), (o, s, mv, x_solve(m)))
+    emit_planned(fx, (name, names, a), planned)
+
+
+def plan_parts(fx: Fixture, ident: tuple, results: tuple) -> list:
+    """Compare the routes of one structure and return the planned rows with their errors."""
+    dofs, name, names = ident
+    o, s, mv, xv = results
+    solve_fn, end_fn = names
     ends_o = [v for q in o["end"] for v in (q if isinstance(q, list) else [q])]
     ends_s = [v for q in s["end"] for v in (q if isinstance(q, list) else [q])]
     if dofs == 2:
@@ -756,6 +764,12 @@ def structure_case(fx: Fixture, dofs: int, name: str, raw: list[float], names: t
         of, sf = [float(v) for v in ov], [float(v) for v in sc]
         errs = [error_units(fx, mvv[i], of[i], sf[i]) for i in range(len(of))]
         planned.append((fn, kind, of, sf, errs, xvv))
+    return planned
+
+
+def emit_planned(fx: Fixture, ident: tuple, planned: list) -> None:
+    """Add the rows of one structure, or record the dropped function in f32."""
+    name, names, a = ident
     for fn in names:
         k = pow2_k(max(e for p in planned if p[0] == fn for e in p[4]))
         if k > K_MAX_F32:

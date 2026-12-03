@@ -505,9 +505,12 @@ def fef_axial_point_s(p: float, a: float, length: float) -> list:
         return [-mpf(p) - n2, mpf(0), mpf(0), n2, mpf(0), mpf(0)]
 
 
-def fef_thermal(e: float, a: float, i: float, alpha: float, dt: float, dt_grad: float,
-                depth: float) -> tuple:
-    """Route O: the forces that hold a member with a temperature change."""
+def fef_thermal(*args: float) -> tuple:
+    """Route O: the forces that hold a member with a temperature change.
+
+    The arguments are e, a, i, alpha, dt, dt_grad, depth.
+    """
+    e, a, i, alpha, dt, dt_grad, depth = args
     check_section(e, a, i)
     finite("alpha", alpha)
     finite("dt", dt)
@@ -521,9 +524,12 @@ def fef_thermal(e: float, a: float, i: float, alpha: float, dt: float, dt_grad: 
         return out, [abs(x) for x in out]
 
 
-def fef_thermal_s(e: float, a: float, i: float, alpha: float, dt: float, dt_grad: float,
-                  depth: float) -> list:
-    """Route S: minus the stiffness times the free thermal end displacements of a cantilever."""
+def fef_thermal_s(*args: float) -> list:
+    """Route S: minus the stiffness times the free thermal end displacements of a cantilever.
+
+    The arguments are e, a, i, alpha, dt, dt_grad, depth.
+    """
+    e, a, i, alpha, dt, dt_grad, depth = args
     with mp.workdps(S_DPS):
         el = mpf(1)
         k = local_matrix(*parts(e, a, i, el))
