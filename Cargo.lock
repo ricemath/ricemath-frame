@@ -21,3 +21,11 @@ version = "0.1.0"
 dependencies = [
  "ricemath-frame",
 ]
+
+[[package]]
+name = "ricemath-frame-wasm"
+version = "0.1.0"
+dependencies = [
+ "ricemath-frame",
+ "ricemath-frame-capi",
+]

@@ -1,0 +1,68 @@
+# WebAssembly module and JavaScript wrapper
+
+The workspace member `wasm/` (crate `ricemath-frame-wasm`, not published) is a WebAssembly module with a plain C ABI.
+It has no import and no formula of its own. It uses the C library `capi/` for status codes and error detail.
+
+## Status
+
+| Part | Content | State |
+| --- | --- | --- |
+| 1 | Crate, call exports, 20 functions, this document | done |
+| 2 | The other calls | not done |
+| 3 | JavaScript wrapper | not done |
+| 4 | Gate step: types check and fixture replay | not done |
+| 5 | Document and example | not done |
+
+## Module ABI
+
+All lists are f64. The f32 export rounds each float argument to f32 and gives f32 results as f64.
+An integer wider than 53 bits travels as its bit pattern in an f64 slot (`f64::from_bits`).
+A count (a length, or `n` of `work_len`) is a whole number from 0 to 2^53.
+An address is a `u32` in the module memory. State is one record per module: the argument list, the result list and one detail struct of the C library.
+
+Exports:
+
+| Export | Meaning |
+| --- | --- |
+| `rm_frame_wasm_args(count) -> u32` | Sets the argument list to `count` values (zero) and gives its address; 0 if `count` is above 16777216. |
+| `rm_frame_wasm_call(function) -> i32` | Calls function number `function` in f64; gives the status. |
+| `rm_frame_wasm_call_f32(function) -> i32` | The same, with each float argument rounded to f32. |
+| `rm_frame_wasm_result_ptr() -> u32`, `rm_frame_wasm_result_len() -> u32` | Address and length of the result list. |
+| `rm_frame_wasm_error_ptr() -> u32` | Address of the detail struct of the C library (`RmFrameErrorDetail`, 208 bytes; layout in `docs/c-api.md`). |
+| `rm_frame_wasm_function_count() -> u32` | Count of function numbers. |
+| `rm_frame_wasm_function_name(function) -> u32` | Address of the nul-terminated name; 0 for an unknown number. |
+| `rm_frame_wasm_status_name(status) -> u32` | Address of the nul-terminated status name. |
+| `rm_frame_wasm_version() -> u32` | Address of the nul-terminated core version. |
+
+Call order: `args(count)`, write the values at the address (read the address again after every call: memory can grow), `call`, then read the status. On status 0 read `result_ptr` and `result_len`. On another status the result list is empty and the detail struct holds the error.
+A call must not hold an address across another `args` call.
+
+Status: 0 is success. A core error gives its C code (kind plus 256 times the one-based argument position, see `docs/c-api.md`). 100 (`RM_FRAME_WASM_BAD_CALL`, name `bad_call`) is a wrong argument count, an unknown number, a list above 16777216 values or a function that a later part adds.
+
+Record layout: a matrix result is row-major. A slice argument is the rest of the list; where two slices meet, a length comes first.
+
+Function numbers: 0 to 24 follow the export order of the C library; 25 and up are core functions that have no C export yet, in module order. A later C part adds the missing C exports at the end in the same order.
+Part 1 serves the numbers below. The others answer status 100 until part 2.
+
+| No. | Function | Arguments | Result |
+| --- | --- | --- | --- |
+| 0 | `frame_local_stiffness` | e, a, i, l | 36 |
+| 1 | `frame_global_stiffness` | e, a, i, start x, start y, end x, end y | 36 |
+| 2 | `truss_global_stiffness` | e, a, start x, start y, end x, end y | 16 |
+| 3 | `released_local_stiffness` | e, a, i, l, release (0 to 3) | 36 |
+| 4 | `released_fixed_end` | l, fef (6), release | 6 |
+| 5 | `local_load` | qx, qy, start x, start y, end x, end y | 2 |
+| 6 | `projected_load` | qy, start x, start y, end x, end y | 2 |
+| 7 | `fef_uniform` | w, l | 6 |
+| 8 | `fef_partial_uniform` | w, a, b, l | 6 |
+| 9 | `fef_point` | p, a, l | 6 |
+| 10 | `fef_couple` | m, a, l | 6 |
+| 17 | `ldlt_solve` | a length, a (row-major), b | x (as long as b) |
+| 18 | `work_len` | n | 1 |
+| 31 | `frame_local_geometric_stiffness` | n, l | 36 |
+| 32 | `frame_global_geometric_stiffness` | n, start x, start y, end x, end y | 36 |
+| 36 | `check_slices` | n, work length, disp length, work, disp, react | empty |
+| 37 | `timoshenko_local_stiffness` | e, g, a, a shear, i, l | 36 |
+| 38 | `timoshenko_global_stiffness` | e, g, a, a shear, i, start x, start y, end x, end y | 36 |
+| 39 | `spring_local_stiffness` | e, a, i, l, k1, k2 | 36 |
+| 40 | `spring_fixed_end` | e, i, l, k1, k2, fef (6) | 6 |
