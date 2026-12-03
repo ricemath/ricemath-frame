@@ -86,9 +86,10 @@ sub binding {
             @args = ( $matrix, scalar @{$matrix}, $rhs, scalar @{$rhs} );
         }
         my $out    = $count ? 0 : [ (0) x $length ];
-        my $detail = Math::RiceMath::Frame::FFI::Detail->new;
-        my $status = $fun->call( @args, ( $length ? ( $count ? \$out : $out ) : () ), $detail );
-        Math::RiceMath::Frame::Error->throw($detail) if $status;
+        my $bytes  = [ (0) x Math::RiceMath::Frame::FFI::Detail->size ];
+        my $status = $fun->call( @args, ( $length ? ( $count ? \$out : $out ) : () ), $bytes );
+        Math::RiceMath::Frame::Error->throw( Math::RiceMath::Frame::FFI::Detail->decode($bytes) )
+            if $status;
         return $linear ? { a => $matrix, b => $rhs } : $out;
     };
 }
