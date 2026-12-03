@@ -132,6 +132,12 @@ See [docs/c-api.md](docs/c-api.md) for build, link and call instructions.
 
 A pure Go port of every function is in `go/` (package `frame`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
 
+## JavaScript and WebAssembly
+
+The unpublished workspace member `wasm/` builds a WebAssembly module with a plain C ABI, and `wasm/js/` holds an ES module wrapper for Node and browsers.
+Every number comes from the module; nothing is published.
+See [docs/wasm.md](docs/wasm.md) for the build and the calls.
+
 ## Citations and licence
 
 The [specs](spec/) record every citation as `read: none`, `locator: missing`.
