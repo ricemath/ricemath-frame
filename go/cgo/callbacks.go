@@ -9,8 +9,9 @@ package framecgo
 import "C"
 
 import (
-	frame "github.com/ricemath/ricemath-frame-rust/go"
 	"unsafe"
+
+	frame "github.com/ricemath/ricemath-frame-rust/go"
 )
 
 // arena owns the C arrays referenced by a model for one synchronous call.
@@ -24,11 +25,13 @@ func allocate[T any](a *arena, n int) []T {
 	*a = append(*a, p)
 	return unsafe.Slice((*T)(p), max(n, 1))
 }
+
 func (a arena) free() {
 	for _, p := range a {
 		C.free(p)
 	}
 }
+
 func flag(b bool) C.int32_t {
 	if b {
 		return 1
@@ -57,6 +60,7 @@ func common(a *arena, nodes [][2]float64, supports []frame.Support[float64], loa
 	}
 	return &ns[0], &ss[0], &ls[0]
 }
+
 func trussModel(a *arena, f *frame.Truss[float64]) C.rm_frame_truss {
 	ns, ss, ls := common(a, f.Nodes, f.Supports, f.Loads)
 	bs := allocate[C.rm_frame_bar](a, len(f.Bars))
@@ -65,6 +69,7 @@ func trussModel(a *arena, f *frame.Truss[float64]) C.rm_frame_truss {
 	}
 	return C.rm_frame_truss{nodes: ns, n_nodes: C.size_t(len(f.Nodes)), bars: &bs[0], n_bars: C.size_t(len(f.Bars)), supports: ss, n_supports: C.size_t(len(f.Supports)), loads: ls, n_loads: C.size_t(len(f.Loads))}
 }
+
 func frameModel(a *arena, f *frame.Frame[float64]) C.rm_frame_frame {
 	ns, ss, ls := common(a, f.Nodes, f.Supports, f.Loads)
 	ms := allocate[C.rm_frame_member](a, len(f.Members))
@@ -156,6 +161,7 @@ func commonF32(a *arena, nodes [][2]float32, supports []frame.Support[float32], 
 	}
 	return &ns[0], &ss[0], &ls[0]
 }
+
 func trussModelF32(a *arena, f *frame.Truss[float32]) C.rm_frame_truss_f32 {
 	ns, ss, ls := commonF32(a, f.Nodes, f.Supports, f.Loads)
 	bs := allocate[C.rm_frame_bar_f32](a, len(f.Bars))
@@ -164,6 +170,7 @@ func trussModelF32(a *arena, f *frame.Truss[float32]) C.rm_frame_truss_f32 {
 	}
 	return C.rm_frame_truss_f32{nodes: ns, n_nodes: C.size_t(len(f.Nodes)), bars: &bs[0], n_bars: C.size_t(len(f.Bars)), supports: ss, n_supports: C.size_t(len(f.Supports)), loads: ls, n_loads: C.size_t(len(f.Loads))}
 }
+
 func frameModelF32(a *arena, f *frame.Frame[float32]) C.rm_frame_frame_f32 {
 	ns, ss, ls := commonF32(a, f.Nodes, f.Supports, f.Loads)
 	ms := allocate[C.rm_frame_member_f32](a, len(f.Members))
