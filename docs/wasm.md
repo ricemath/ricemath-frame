@@ -13,6 +13,29 @@ It has no import and no formula of its own. It uses the C library `capi/` for st
 | 4 | Gate step: types check and fixture replay | done |
 | 5 | Document and example | done |
 
+## Build
+
+The owner installs the target once: `rustup target add wasm32-unknown-unknown`. Then:
+
+```sh
+cargo build --release -p ricemath-frame-wasm --target wasm32-unknown-unknown
+```
+
+The module is `target/wasm32-unknown-unknown/release/ricemath_frame_wasm.wasm`. The gate copies it to `target/wasm/`.
+
+## Use from Node
+
+Use Node 22. Read the `.wasm` file, pass the bytes to `load` of `wasm/js/frame.js`, and call the members of `m.f64` or `m.f32` (code in the section "JavaScript wrapper" and in `wasm/js/example.mjs`).
+
+## Rules
+
+- One instance per thread. The module has one state record and no lock.
+- The module has no import: instantiate it with an empty import object.
+- The f32 object rounds each float argument to f32; its results are widened to f64.
+- A count is a whole number from 0 to 2^53; a list has at most 16777216 values.
+- A panic in the module is a `WebAssembly.RuntimeError`, not a `FrameError`.
+- The package `@ricemath/frame` is private and is not published.
+
 ## Module ABI
 
 All lists are f64. The f32 export rounds each float argument to f32 and gives f32 results as f64.
@@ -143,3 +166,9 @@ in both precisions. `wasm/tests/check-types.mjs` compares runtime value exports 
 source declarations and the declaration file, and both precision objects with `Functions`.
 It checks that the package is private and has no dependencies. These checks prove ABI and
 wrapper agreement with native Rust; the Rust tests provide the independent oracle checks.
+
+## Example
+
+`wasm/js/example.mjs` prints the output below. The gate runs it and compares.
+
+<!-- expected output of wasm/js/example.mjs -->
