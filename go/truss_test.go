@@ -76,13 +76,7 @@ func imposedReplay[T Float](t *testing.T, file string) {
 		w, u, r, f := make([]T, WorkLen(n)), make([]T, n), make([]T, n), make([]T, len(tr.Bars))
 		err := TrussSolveImposed(&tr, strain, p, w, u, r)
 		if c[3] != "-" {
-			want := "InvalidInput:" + c[3]
-			if c[3] == "nonfixed" {
-				want = "InvalidInput:prescribed"
-			}
-			if c[3] == "Unstable" {
-				want = c[3]
-			}
+			want := map[string]string{"strain": "InvalidInput:strain", "prescribed": "InvalidInput:prescribed", "nonfixed": "InvalidInput:prescribed", "Unstable": "Unstable"}[c[3]]
 			if !errorMatches(want, err) {
 				t.Fatalf("%s: %v", c[1], err)
 			}
