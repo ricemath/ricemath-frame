@@ -4,8 +4,8 @@ use strict;
 use warnings;
 {
 
-    package Math::RiceMath::Frame::FFI::Detail
-        ;  ## no critic (Modules::ProhibitMultiplePackages) -- The binding owns its internal record.
+    ## no critic (Modules::ProhibitMultiplePackages) -- The binding owns its internal record.
+    package Math::RiceMath::Frame::FFI::Detail;
     my @fields = qw(code set expected found index expected_value found_value field reason);
 
     sub size { return 208 }
@@ -17,8 +17,7 @@ use warnings;
         return bless \%self, $class;
     }
     for my $name (@fields) {
-        no strict 'refs'
-            ; ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Accessors are generated from one list.
+        no strict 'refs';   ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Table accessors.
         *{$name} = sub { return $_[0]{$name} };
     }
 
