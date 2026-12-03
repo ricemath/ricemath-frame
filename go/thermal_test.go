@@ -27,13 +27,6 @@ func within64(t *testing.T, actual, expected float64, ulps uint64) {
 	}
 }
 
-func isZero(t *testing.T, v float64) {
-	t.Helper()
-	if math.Float64bits(math.Abs(v)) != 0 {
-		t.Errorf("%v is not zero", v)
-	}
-}
-
 func TestFefThermalComponentsAndSuperposition(t *testing.T) {
 	e, a, i, alpha, depth := 210.0, 0.7, 0.03, 0.000012, 0.4
 	for _, dt := range []float64{-23, 0, 37} {
@@ -45,10 +38,10 @@ func TestFefThermalComponentsAndSuperposition(t *testing.T) {
 				t.Fatal(err)
 			}
 			for _, k := range []int{1, 2, 4, 5} {
-				isZero(t, uni[k])
+				within64(t, math.Abs(uni[k]), 0, 0)
 			}
 			for _, k := range []int{0, 1, 3, 4} {
-				isZero(t, bend[k])
+				within64(t, math.Abs(bend[k]), 0, 0)
 			}
 			within64(t, uni[3], -uni[0], 0)
 			within64(t, math.Abs(uni[0]), e*a*alpha*math.Abs(dt), 8)
@@ -94,8 +87,8 @@ func TestFefThermalLocalRotationPreservesLoadLength(t *testing.T) {
 func TestFefThermalProjectedLoadPreservesVerticalLoad(t *testing.T) {
 	for _, end := range [][2]float64{{0, 5}, {0, -5}} {
 		w, _ := ProjectedLoad(-10.0, [2]float64{}, end)
-		isZero(t, w[0])
-		isZero(t, w[1])
+		within64(t, math.Abs(w[0]), 0, 0)
+		within64(t, math.Abs(w[1]), 0, 0)
 	}
 	for _, end := range [][2]float64{{3, 4}, {-3, 4}, {3, -4}, {-3, -4}} {
 		w, _ := ProjectedLoad(-10.0, [2]float64{}, end)
