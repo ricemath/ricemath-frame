@@ -1,0 +1,3 @@
+Go: port thermal.rs and truss.rs (FefThermal, TrussSolve, BarForces, imposed variants) with replays
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
