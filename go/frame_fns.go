@@ -76,11 +76,8 @@ func memberParts[T Float](f *Frame[T], i int) (p frameParts[T]) {
 	return p
 }
 
-func (p frameParts[T]) vector(u []T) (ue [6]T) {
-	for i, d := range p.ds {
-		ue[i] = frameGet(u, d)
-	}
-	return ue
+func (p frameParts[T]) vector(u []T) [6]T {
+	return [6]T{frameGet(u, p.ds[0]), frameGet(u, p.ds[1]), frameGet(u, p.ds[2]), frameGet(u, p.ds[3]), frameGet(u, p.ds[4]), frameGet(u, p.ds[5])}
 }
 
 func (p frameParts[T]) forces(u []T) [6]T {

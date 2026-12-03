@@ -5,6 +5,8 @@ import (
 	"os"
 	"strings"
 	"testing"
+
+	"github.com/ricemath/ricemath-frame-rust/go/internal/fixture"
 )
 
 func frameModel[T Float](d data[T]) (f Frame[T]) {
@@ -41,7 +43,7 @@ func frameReplay[T Float](t *testing.T) {
 		if mode == 4 {
 			name, counts = "member_end_forces", [3]int{114, 6, 108}
 		}
-		rep := replay(t, name, func(a []T) (T, error) {
+		replayCase(t, name, func(a []T) (T, error) {
 			d := frame(a)
 			f := frameModel(d)
 			w, u, r := frameBuffers(&f)
@@ -54,22 +56,11 @@ func frameReplay[T Float](t *testing.T) {
 			q := make([][6]T, len(f.Members))
 			err := MemberEndForces(&f, u, q)
 			return q[d.index/6][d.index%6], err
-		})
-		if rep.counts() != counts {
-			t.Fatal(rep)
-		}
-		t.Logf("%s mode %d: %+v", fileOf[T](), mode, rep)
+		}, counts)
 	}
 }
 func TestFrameSolveReplays(t *testing.T) { frameReplay[float64](t); frameReplay[float32](t) }
-func vectorNumbers(s string) []float64 {
-	parts := strings.Split(s, ",")
-	v := make([]float64, len(parts))
-	for i, p := range parts {
-		v[i] = num(p)
-	}
-	return v
-}
+func vectorNumbers(s string) []float64   { return must(fixture.Floats(s, ",")) }
 
 func pDeltaReplay[T Float](t *testing.T) {
 	t.Helper()
@@ -77,10 +68,8 @@ func pDeltaReplay[T Float](t *testing.T) {
 	if is32[T]() {
 		name, tol = "p_delta_f32.tsv", T(1e-5)
 	}
-	contents, err := os.ReadFile("../tests/data/" + name)
-	if err != nil {
-		t.Fatal(err)
-	}
+	contents := must(os.ReadFile("../tests/data/" + name))
+	var err error
 	counts := [2]int{}
 	for _, line := range strings.Split(strings.TrimSpace(string(contents)), "\n") {
 		if strings.HasPrefix(line, "#") {
