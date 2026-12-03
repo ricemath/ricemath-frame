@@ -1,8 +1,0 @@
-FRAME-GO-4-PROJECTION-AND-RELEASE: port projection and release to Go
-
-Adds LocalLoad, ProjectedLoad, ReleasedLocalStiffness, TimoshenkoLocalStiffness,
-TimoshenkoGlobalStiffness, ReleasedFixedEnd, SpringLocalStiffness and SpringFixedEnd,
-with fixture replays and ports of the Rust tests. Go is not installed on this machine,
-so the new code was not compiled or run here.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
