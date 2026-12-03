@@ -9,3 +9,4 @@ Full replay ran 8158 rows in 2.40 s and exposed four truss_solve_imposed prescri
 Confirmed the mismatch is outside test scope: C counts strain_len when locating prescribed (fourth C argument), while wasm/src/lib.rs omits slice lengths (third argument). Running the required gate and full Python suite without masking the difference.
 Full Python suite: 151 passed, 1 failed in 6.45 s, solely the four exact status mismatches; negative controls confirm changed bits, status, and field are rejected. Recorded the protected-path decision in NEEDS_OWNER.json; gate still running.
 Gate has passed format, clippy, lint, core/C/WebAssembly workspace tests so far; the new replay module is 236 lines and diff whitespace checks pass. Waiting for remaining gate stages to establish the final result.
+Gate also passed no_std host tests and validation-report comparison; no implementation or fixture files changed. Remaining blocker remains the protected WebAssembly error-code mapping.
