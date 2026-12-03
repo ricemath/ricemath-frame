@@ -14,7 +14,7 @@ use Math::RiceMath::Frame qw(fef_uniform);
     close $child;
     like(
         $message,
-        qr/\Aloaded\nnative dependency requested/msx,
+        qr/\Aloaded\nnative[ ]dependency[ ]requested/msx,
         'native dependency is loaded only on invocation'
     );
 }
