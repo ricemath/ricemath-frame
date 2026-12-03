@@ -237,8 +237,9 @@ func BarForcesImposed[T Float](truss *Truss[T], strain []T, disp []T, out []T) (
 	frameRequire(BarForces(truss, disp, out))
 	for i, b := range truss.Bars {
 		if strain[i] != 0 {
-			out[i] = T(out[i] - T(T(b.E*b.Area)*strain[i]))
-			frameRequire(values(out[i : i+1]))
+			next := T(out[i] - T(T(b.E*b.Area)*strain[i]))
+			frameRequire(values([]T{next}))
+			out[i] = next
 		}
 	}
 	return nil
