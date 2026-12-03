@@ -7,7 +7,7 @@ import (
 	frame "github.com/ricemath/ricemath-frame-rust/go"
 )
 
-func ExampleFrameLocalStiffness() {
+func ExampleFrame_localStiffness() {
 	// docs:start
 	k, err := frame.LocalStiffness(200000000.0, 0.004, 8e-05, 4.0)
 	if err != nil {
@@ -41,7 +41,7 @@ func ExampleLocalLoad() {
 	// local load: [-8 -6]
 }
 
-func ExampleFrameSolve() {
+func ExampleFrame_solve() {
 	model := frame.Frame[float64]{
 		Nodes:    [][2]float64{{0, 0}, {4, 0}},
 		Members:  []frame.Member[float64]{{Start: 0, End: 1, E: 200000000, Area: 0.004, Inertia: 8e-05, Release: frame.ReleaseNeither}},
