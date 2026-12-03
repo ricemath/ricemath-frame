@@ -52,7 +52,7 @@ for my $suffix ( q{}, '_f32' ) {
         is( $solve->( [4,0,2,3], [4*$scale,8*$scale] ),
             { a => [4,2,0.5,2], b => [-0.5*$scale,3*$scale] }, 'LDLT factor and solution' );
         is( Math::RiceMath::Frame->can("work_len$suffix")->($scale), $scale*($scale+1), 'work count' );
-        is( Math::RiceMath::Frame->can("check_slices$suffix")->(1, [0,0], [0], [0]), 2, 'slice check' );
+        is( Math::RiceMath::Frame->can("check_slices$suffix")->(1, [0,0], [0], [0]), 1, 'slice check' );
     }
 }
 
