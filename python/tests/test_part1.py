@@ -74,41 +74,41 @@ for _precision in ("f64", "f32"):
     )
 
 # Global geometric stiffness probes below also come from a native Rust run.
-RECORDS.append(
-    (
-        "frame_global_geometric_stiffness",
-        "f64",
-        [7, [1, 2], [4, 6]],
-        _numbers(
-            "3ff13404ea4a8c17,bfe9ce075f6fd220,bfe1eb851eb851eb,bff13404ea4a8c17,"
-            "3fe9ce075f6fd220,bfe1eb851eb851eb,bfe9ce075f6fd220,3fe35a858793dd98,"
-            "3fdae147ae147ae1,3fe9ce075f6fd220,bfe35a858793dd98,3fdae147ae147ae1,"
-            "bfe1eb851eb851eb,3fdae147ae147ae1,4012aaaaaaaaaaab,3fe1eb851eb851eb,"
-            "bfdae147ae147ae1,bff2aaaaaaaaaaab,bff13404ea4a8c17,3fe9ce075f6fd220,"
-            "3fe1eb851eb851eb,3ff13404ea4a8c17,bfe9ce075f6fd220,3fe1eb851eb851eb,"
-            "3fe9ce075f6fd220,bfe35a858793dd98,bfdae147ae147ae1,bfe9ce075f6fd220,"
-            "3fe35a858793dd98,bfdae147ae147ae1,bfe1eb851eb851eb,3fdae147ae147ae1,"
-            "bff2aaaaaaaaaaab,3fe1eb851eb851eb,bfdae147ae147ae1,4012aaaaaaaaaaab"
+RECORDS.extend(
+    [
+        (
+            "frame_global_geometric_stiffness",
+            "f64",
+            [7, [1, 2], [4, 6]],
+            _numbers(
+                "3ff13404ea4a8c17,bfe9ce075f6fd220,bfe1eb851eb851eb,bff13404ea4a8c17,"
+                "3fe9ce075f6fd220,bfe1eb851eb851eb,bfe9ce075f6fd220,3fe35a858793dd98,"
+                "3fdae147ae147ae1,3fe9ce075f6fd220,bfe35a858793dd98,3fdae147ae147ae1,"
+                "bfe1eb851eb851eb,3fdae147ae147ae1,4012aaaaaaaaaaab,3fe1eb851eb851eb,"
+                "bfdae147ae147ae1,bff2aaaaaaaaaaab,bff13404ea4a8c17,3fe9ce075f6fd220,"
+                "3fe1eb851eb851eb,3ff13404ea4a8c17,bfe9ce075f6fd220,3fe1eb851eb851eb,"
+                "3fe9ce075f6fd220,bfe35a858793dd98,bfdae147ae147ae1,bfe9ce075f6fd220,"
+                "3fe35a858793dd98,bfdae147ae147ae1,bfe1eb851eb851eb,3fdae147ae147ae1,"
+                "bff2aaaaaaaaaaab,3fe1eb851eb851eb,bfdae147ae147ae1,4012aaaaaaaaaaab"
+            ),
         ),
-    )
-)
-RECORDS.append(
-    (
-        "frame_global_geometric_stiffness",
-        "f32",
-        [7, [1, 2], [4, 6]],
-        _numbers(
-            "3ff1340500000000,bfe9ce0780000000,bfe1eb8520000000,bff1340500000000,"
-            "3fe9ce0780000000,bfe1eb8520000000,bfe9ce0780000000,3fe35a85a0000000,"
-            "3fdae147c0000000,3fe9ce0780000000,bfe35a85a0000000,3fdae147c0000000,"
-            "bfe1eb8520000000,3fdae147c0000000,4012aaaaa0000000,3fe1eb8520000000,"
-            "bfdae147c0000000,bff2aaaaa0000000,bff1340500000000,3fe9ce0780000000,"
-            "3fe1eb8520000000,3ff1340500000000,bfe9ce0780000000,3fe1eb8520000000,"
-            "3fe9ce0780000000,bfe35a85a0000000,bfdae147c0000000,bfe9ce0780000000,"
-            "3fe35a85a0000000,bfdae147c0000000,bfe1eb8520000000,3fdae147c0000000,"
-            "bff2aaaaa0000000,3fe1eb8520000000,bfdae147c0000000,4012aaaaa0000000"
+        (
+            "frame_global_geometric_stiffness",
+            "f32",
+            [7, [1, 2], [4, 6]],
+            _numbers(
+                "3ff1340500000000,bfe9ce0780000000,bfe1eb8520000000,bff1340500000000,"
+                "3fe9ce0780000000,bfe1eb8520000000,bfe9ce0780000000,3fe35a85a0000000,"
+                "3fdae147c0000000,3fe9ce0780000000,bfe35a85a0000000,3fdae147c0000000,"
+                "bfe1eb8520000000,3fdae147c0000000,4012aaaaa0000000,3fe1eb8520000000,"
+                "bfdae147c0000000,bff2aaaaa0000000,bff1340500000000,3fe9ce0780000000,"
+                "3fe1eb8520000000,3ff1340500000000,bfe9ce0780000000,3fe1eb8520000000,"
+                "3fe9ce0780000000,bfe35a85a0000000,bfdae147c0000000,bfe9ce0780000000,"
+                "3fe35a85a0000000,bfdae147c0000000,bfe1eb8520000000,3fdae147c0000000,"
+                "bff2aaaaa0000000,3fe1eb8520000000,bfdae147c0000000,4012aaaaa0000000"
+            ),
         ),
-    )
+    ]
 )
 
 
@@ -209,7 +209,7 @@ def test_missing_library(tmp_path: Path) -> None:
     missing = str(tmp_path / "missing.so")
     result = subprocess.run(  # The interpreter and script are fixed, with no shell.
         [sys.executable, "-c", "import ricemath_frame"],
-        env={**os.environ, "RICEMATH_FRAME_LIB": missing},
+        env=os.environ | {"RICEMATH_FRAME_LIB": missing},
         capture_output=True,
         text=True,
         check=False,
@@ -224,6 +224,6 @@ def test_keyword_calls() -> None:
     """Keyword calls obey the declared signature; short points fail before C reads."""
     assert frame.fef_uniform(w=2, l=3) == frame.fef_uniform(2, 3)
     with pytest.raises(TypeError):
-        getattr(frame, "fef_uniform")(2)
+        frame.fef_uniform(*[2])
     with pytest.raises(ValueError, match="expected 2 values"):
         frame.projected_load(2, [0], [1, 1])
