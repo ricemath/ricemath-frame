@@ -1234,7 +1234,7 @@ mod tests {
         let mut v = vec![3.0, 2.0, 1.0, 1.0, 1.0];
         v.extend([0.0, 0.0, 4.0, 0.0, 8.0, 0.0]);
         v.extend([0.0, 1.0, 2e8, 0.004, 1e-5, 0.0]);
-        v.extend([1.0, 2.0, 2e8, 0.004, 1e-5, 1.0]);
+        v.extend([1.0, 2.0, 2e8, 0.004, 1e-5, 0.0]);
         v.extend([0.0, 1.0, 1.0, 1.0, 0.0, 0.0, 0.0]);
         v.extend([2.0, -5.0, -10.0, 0.0]);
         v.extend([0.0, 0.0, 5.0, 3.0, 0.0, 5.0, -3.0]);
@@ -1251,7 +1251,7 @@ mod tests {
             inertia: p(1e-5),
             release,
         };
-        let members = [member(0, 1, Release::Neither), member(1, 2, Release::Start)];
+        let members = [member(0, 1, Release::Neither), member(1, 2, Release::Neither)];
         let supports = [Support {
             node: 0,
             fix: [true; 3],
