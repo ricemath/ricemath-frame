@@ -134,11 +134,16 @@ func SolvePrescribed[T Float](frame *Frame[T], prescribed, work, disp, react []T
 	frameRequire(frame.Check())
 	frameAssert(len(prescribed) == frame.Dofs(), "prescribed", "must hold one value per dof")
 	frameRequire(checkFinite("prescribed", prescribed...))
+	zero := true
 	for d, v := range prescribed {
+		zero = zero && v == 0
 		fixed, _ := frameRestraint(frame, d)
 		frameAssert(v == 0 || fixed, "prescribed", "requires fixed components")
 	}
 	frameRequire(CheckSlices(frame.Dofs(), work, disp, react))
+	if zero {
+		prescribed = nil
+	}
 	frameSolve(frame, nil, prescribed, work, disp, react)
 	return nil
 }
