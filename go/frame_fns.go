@@ -81,8 +81,7 @@ func (p frameParts[T]) vector(u []T) [6]T {
 }
 
 func (p frameParts[T]) forces(u []T) [6]T {
-	ue := p.vector(u)
-	q := frameMul(p.k, frameRotate(ue, p.c, p.s))
+	q := frameMul(p.k, frameRotate(p.vector(u), p.c, p.s))
 	for i := range q {
 		q[i] += p.fef[i]
 	}
@@ -90,9 +89,8 @@ func (p frameParts[T]) forces(u []T) [6]T {
 }
 
 func frameGlobal[T Float](p frameParts[T]) (kg [6][6]T) {
-	c, s := p.c, p.s
 	// Rows of T^T are columns of T; both products sum all six entries in order.
-	tt := [6][6]T{{c, -s, 0, 0, 0, 0}, {s, c, 0, 0, 0, 0}, {0, 0, 1, 0, 0, 0}, {0, 0, 0, c, -s, 0}, {0, 0, 0, s, c, 0}, {0, 0, 0, 0, 0, 1}}
+	tt := [6][6]T{{p.c, -p.s, 0, 0, 0, 0}, {p.s, p.c, 0, 0, 0, 0}, {0, 0, 1, 0, 0, 0}, {0, 0, 0, p.c, -p.s, 0}, {0, 0, 0, p.s, p.c, 0}, {0, 0, 0, 0, 0, 1}}
 	for j, column := range tt {
 		out := frameMul(tt, frameMul(p.k, column))
 		for i, v := range out {
