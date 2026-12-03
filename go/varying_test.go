@@ -8,9 +8,9 @@ import (
 
 func varyingReplay[T Float](t *testing.T) {
 	t.Helper()
-	replayCase(t, "fef_linear", fefRow(func(a []T) ([6]T, error) { return FefLinear(a[1], a[2], a[3], a[4], a[5]) }), [3]int{38, 2, 36})
-	replayCase(t, "fef_axial_uniform", fefRow(func(a []T) ([6]T, error) { return FefAxialUniform(a[1], a[2]) }), [3]int{19, 1, 18})
-	replayCase(t, "fef_axial_point", fefRow(func(a []T) ([6]T, error) { return FefAxialPoint(a[1], a[2], a[3]) }), [3]int{43, 1, 36})
+	replayCase(t, "fef_linear", fefRow(func(a []T) ([6]T, error) { return FefLinear[T](a[1], a[2], a[3], a[4], a[5]) }), [3]int{38, 2, 36})
+	replayCase(t, "fef_axial_uniform", fefRow(func(a []T) ([6]T, error) { return FefAxialUniform[T](a[1], a[2]) }), [3]int{19, 1, 18})
+	replayCase(t, "fef_axial_point", fefRow(func(a []T) ([6]T, error) { return FefAxialPoint[T](a[1], a[2], a[3]) }), [3]int{43, 1, 36})
 }
 
 func TestFefLinearAxialReplaysF64(t *testing.T) { varyingReplay[float64](t) }
@@ -41,7 +41,7 @@ func TestFefLinearLoadIsInEquilibrium(t *testing.T) {
 	}
 	for _, c := range cases {
 		w1, w2, a, b, l := c[0], c[1], c[2], c[3], c[4]
-		f, err := FefLinear(w1, w2, a, b, l)
+		f, err := FefLinear[float64](w1, w2, a, b, l)
 		if err != nil {
 			t.Fatalf("%v: %v", c, err)
 		}
@@ -60,14 +60,14 @@ func TestFefLinearLoadIsInEquilibrium(t *testing.T) {
 
 func TestFefAxialLoadsAreInEquilibrium(t *testing.T) {
 	for _, c := range [][2]float64{{5, 4}, {-2.5, 10}, {1e-6, 3}, {-7, 0.2}} {
-		f, err := FefAxialUniform(c[0], c[1])
+		f, err := FefAxialUniform[float64](c[0], c[1])
 		total := -(c[0] * c[1])
 		if err != nil || !withinUlps(f[0]+f[3]-total, largest(f[0], f[3], total), 16) {
 			t.Errorf("uniform %v: %v %v", c, f, err)
 		}
 	}
 	for _, c := range [][3]float64{{12, 0, 6}, {12, 2.5, 6}, {12, 6, 6}, {-7, 0.1, 0.2}, {3, 1, 4}} {
-		f, err := FefAxialPoint(c[0], c[1], c[2])
+		f, err := FefAxialPoint[float64](c[0], c[1], c[2])
 		if err != nil || !withinUlps(f[0]+f[3]+c[0], largest(f[0], f[3], c[0]), 16) {
 			t.Errorf("point %v: %v %v", c, f, err)
 		}
@@ -77,9 +77,9 @@ func TestFefAxialLoadsAreInEquilibrium(t *testing.T) {
 func TestFefLinearTrianglePlusMirrorIsUniform(t *testing.T) {
 	for _, c := range [][2]float64{{6, 4}, {-3.5, 8}, {1, 1}, {math.Pow(2, -18), 2}} {
 		w, l := c[0], c[1]
-		rise, _ := FefLinear(0, w, 0, l, l)
-		fall, _ := FefLinear(w, 0, 0, l, l)
-		both, _ := FefLinear(w, w, 0, l, l)
+		rise, _ := FefLinear[float64](0, w, 0, l, l)
+		fall, _ := FefLinear[float64](w, 0, 0, l, l)
+		both, _ := FefLinear[float64](w, w, 0, l, l)
 		for i := range both {
 			sum := rise[i] + fall[i]
 			if !withinUlps(sum-both[i], math.Max(math.Abs(sum), math.Abs(both[i])), 8) {
@@ -91,7 +91,7 @@ func TestFefLinearTrianglePlusMirrorIsUniform(t *testing.T) {
 
 func TestFefAxialPointAtTheStartAndUnusedComponents(t *testing.T) {
 	p := 12.5
-	f, _ := FefAxialPoint(p, 0, 4)
+	f, _ := FefAxialPoint[float64](p, 0, 4)
 	if f[0] != -p || f[3] != 0 || f[1] != 0 || f[2] != 0 || f[4] != 0 || f[5] != 0 {
 		t.Errorf("start: %v", f)
 	}
@@ -121,21 +121,21 @@ func must6(f [6]float64, err error) [6]float64 {
 
 func TestFefLinearAndAxialInputErrorsNameTheArgument(t *testing.T) {
 	inf, nan := math.Inf(1), math.NaN()
-	checkNamed(t, "w1", errOf(FefLinear(inf, 1, 0, 1, 4)))
-	checkNamed(t, "w2", errOf(FefLinear(1, nan, 0, 1, 4)))
-	checkNamed(t, "l", errOf(FefLinear(1, 2, 0, 1, 0)))
-	checkNamed(t, "a", errOf(FefLinear(1, 2, -0.1, 1, 4)))
-	checkNamed(t, "b", errOf(FefLinear(1, 1, 0, 0, 4)))
-	checkNamed(t, "b", errOf(FefLinear(1, 2, 2, 1, 4)))
-	checkNamed(t, "b", errOf(FefLinear(1, 2, 0, 5, 4)))
-	checkNamed(t, "l", errOf(FefLinear(1, 1, 0, 1, -2)))
-	checkNamed(t, "n", errOf(FefAxialUniform(nan, 4)))
-	checkNamed(t, "l", errOf(FefAxialUniform(1, 0)))
-	checkNamed(t, "p", errOf(FefAxialPoint(inf, 1, 4)))
-	checkNamed(t, "l", errOf(FefAxialPoint(1, 0, 0)))
-	checkNamed(t, "a", errOf(FefAxialPoint(1, -0.5, 4)))
-	checkNamed(t, "a", errOf(FefAxialPoint(1, 3, 2)))
-	if _, err := FefAxialUniform(1e300, 1e300); !errors.Is(err, ErrNoValue) {
+	checkNamed(t, "w1", errOf(FefLinear[float64](inf, 1, 0, 1, 4)))
+	checkNamed(t, "w2", errOf(FefLinear[float64](1, nan, 0, 1, 4)))
+	checkNamed(t, "l", errOf(FefLinear[float64](1, 2, 0, 1, 0)))
+	checkNamed(t, "a", errOf(FefLinear[float64](1, 2, -0.1, 1, 4)))
+	checkNamed(t, "b", errOf(FefLinear[float64](1, 1, 0, 0, 4)))
+	checkNamed(t, "b", errOf(FefLinear[float64](1, 2, 2, 1, 4)))
+	checkNamed(t, "b", errOf(FefLinear[float64](1, 2, 0, 5, 4)))
+	checkNamed(t, "l", errOf(FefLinear[float64](1, 1, 0, 1, -2)))
+	checkNamed(t, "n", errOf(FefAxialUniform[float64](nan, 4)))
+	checkNamed(t, "l", errOf(FefAxialUniform[float64](1, 0)))
+	checkNamed(t, "p", errOf(FefAxialPoint[float64](inf, 1, 4)))
+	checkNamed(t, "l", errOf(FefAxialPoint[float64](1, 0, 0)))
+	checkNamed(t, "a", errOf(FefAxialPoint[float64](1, -0.5, 4)))
+	checkNamed(t, "a", errOf(FefAxialPoint[float64](1, 3, 2)))
+	if _, err := FefAxialUniform[float64](1e300, 1e300); !errors.Is(err, ErrNoValue) {
 		t.Errorf("overflow: %v", err)
 	}
 }
