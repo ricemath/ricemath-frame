@@ -5,7 +5,7 @@ use ricemath_frame::linalg::ldlt_solve;
 use ricemath_frame::{Error, Float, Frame, NodalLoad, Support, Truss, frame_solve, truss_solve};
 
 fn invalid<T: core::fmt::Debug>(result: Result<T, Error>, want: &str) {
-    assert!(matches!(result, Err(Error::InvalidInput { name, .. }) if name == want));
+    assert!(matches!(result.err(), Some(Error::InvalidInput { name, .. }) if name == want));
 }
 
 fn diagram_boundaries<T: Float>() {
@@ -18,6 +18,12 @@ fn diagram_boundaries<T: Float>() {
         invalid(
             section_forces_linear([T::ZERO; 6], T::ONE, T::ONE, a, T::ONE, T::TWO, T::ZERO),
             "a",
+        );
+    }
+    for x in [T::from_f64(-1.0), T::from_f64(f64::NAN)] {
+        invalid(
+            section_forces_point([T::ZERO; 6], T::ONE, T::ONE, T::TWO, x),
+            "x",
         );
     }
     for l in [T::ONE, T::ZERO, T::from_f64(f64::NAN)] {
