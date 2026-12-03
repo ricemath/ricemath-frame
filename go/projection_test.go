@@ -14,7 +14,6 @@ func loadRow[T Float](f func(a []T) ([2]T, error)) func([]T) (T, error) {
 }
 
 func loadReplay[T Float](t *testing.T) {
-	t.Helper()
 	replayCase(t, "local_load", loadRow(func(a []T) ([2]T, error) {
 		return LocalLoad(a[1], a[2], [2]T{a[3], a[4]}, [2]T{a[5], a[6]})
 	}), [3]int{9, 1, 7})

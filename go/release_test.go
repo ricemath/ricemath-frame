@@ -9,7 +9,6 @@ import (
 )
 
 func releaseReplay[T Float](t *testing.T) {
-	t.Helper()
 	replayCase(t, "released_local_stiffness", func(a []T) (T, error) {
 		k, err := ReleasedLocalStiffness(a[1], a[2], a[3], a[4], Release(release(a[5])))
 		return at2(k, a[0]), err
@@ -45,10 +44,7 @@ func tsvRun[T Float](function string, a []T) (T, error) {
 // replayDataFile replays a file of tests/data against o with the bound k*(eps*scale+tiny)
 // and returns the number of rows by function, and of the error rows under "error".
 func replayDataFile[T Float](t *testing.T, name string, timo bool) map[string]int {
-	text, err := os.ReadFile(filepath.Join("..", "tests", "data", name))
-	if err != nil {
-		t.Fatal(err)
-	}
+	text := must(os.ReadFile(filepath.Join("..", "tests", "data", name)))
 	eps, tiny := float64(epsilon[T]()), 0.0
 	if timo {
 		tiny = float64(minPositive[T]())
