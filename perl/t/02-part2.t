@@ -32,6 +32,7 @@ my @names = qw(frame_local_stiffness frame_global_stiffness truss_global_stiffne
     timoshenko_local_stiffness timoshenko_global_stiffness spring_local_stiffness spring_fixed_end);
 my %arrays = ( start => 2, end => 2, fef => 6 );
 my %seen;
+my %part2 = map { ( $_ => 1 ) } ( 0 .. 10, 17, 18, 31, 32, 36 .. 40 );
 
 sub replay {
     open my $records, '<', $ENV{RICEMATH_FRAME_RESULTS};
@@ -41,10 +42,8 @@ sub replay {
     for my $line (@records) {
         chomp $line;
         my ( $tag, $type, $id, $source, $args, $bits, $status ) = split /\t/msx, $line;
-        next if $tag ne 'R' || $status || $id == 17 || $id == 18 || $id >= @names || $id == 36;
+        next if $tag ne 'R' || $status || !$part2{$id} || $id == 17 || $id == 18 || $id == 36;
         my $name = $names[$id] . ( $type eq 'f32' ? '_f32' : q{} );
-        next if $id >= 19 && $id <= 30 || $id >= 33 && $id <= 35;
-        next if $id >= 11 && $id <= 16;
         next if !Math::RiceMath::Frame->can($name) || $seen{"$name:$args"}++;
         my @raw = map { unpack 'd>', pack 'H*', $_ } split /,/msx, $args;
         my @input;
@@ -75,7 +74,7 @@ sub replay {
     return;
 }
 replay();
-for my $name (map { ($_, $_ . '_f32') } @names[0 .. 10, 17, 18, 31, 32, 36 .. 40]) {
+for my $name ( map { ( $_, $_ . '_f32' ) } @names[ 0 .. 10, 17, 18, 31, 32, 36 .. 40 ] ) {
     next if $name =~ /(?:ldlt_solve|work_len|check_slices)/msx;
     cmp_ok( $seen{$name}, '>=', 2, "$name has two distinct valid inputs" );
 }
