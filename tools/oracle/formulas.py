@@ -505,9 +505,12 @@ def fef_axial_point_s(p: float, a: float, length: float) -> list:
         return [-mpf(p) - n2, mpf(0), mpf(0), n2, mpf(0), mpf(0)]
 
 
-def fef_thermal(e: float, a: float, i: float, alpha: float, dt: float, dt_grad: float,
-                depth: float) -> tuple:
-    """Route O: the forces that hold a member with a temperature change."""
+def fef_thermal(*args: float) -> tuple:
+    """Route O: the forces that hold a member with a temperature change.
+
+    The arguments are e, a, i, alpha, dt, dt_grad, depth.
+    """
+    e, a, i, alpha, dt, dt_grad, depth = args
     check_section(e, a, i)
     finite("alpha", alpha)
     finite("dt", dt)
@@ -521,9 +524,12 @@ def fef_thermal(e: float, a: float, i: float, alpha: float, dt: float, dt_grad: 
         return out, [abs(x) for x in out]
 
 
-def fef_thermal_s(e: float, a: float, i: float, alpha: float, dt: float, dt_grad: float,
-                  depth: float) -> list:
-    """Route S: minus the stiffness times the free thermal end displacements of a cantilever."""
+def fef_thermal_s(*args: float) -> list:
+    """Route S: minus the stiffness times the free thermal end displacements of a cantilever.
+
+    The arguments are e, a, i, alpha, dt, dt_grad, depth.
+    """
+    e, a, i, alpha, dt, dt_grad, depth = args
     with mp.workdps(S_DPS):
         el = mpf(1)
         k = local_matrix(*parts(e, a, i, el))
@@ -613,9 +619,12 @@ def section_forces_s(q: tuple, w: float, n: float, length: float, x: float) -> l
         return [nn, vv, mm]
 
 
-def section_deflection(d: tuple, e: float, i: float, w: float, length: float,
-                       x: float) -> tuple:
-    """Route O: [u, v] at x: linear and Hermite interpolation plus the fixed-end particular."""
+def section_deflection(d: tuple, e: float, i: float, w: float, *station: float) -> tuple:
+    """Route O: [u, v] at x: linear and Hermite interpolation plus the fixed-end particular.
+
+    The station arguments are the member length and x.
+    """
+    length, x = station
     finite("d", *d)
     positive("e", e)
     positive("i", i)
@@ -636,9 +645,12 @@ def section_deflection(d: tuple, e: float, i: float, w: float, length: float,
         return [u, v], sc
 
 
-def section_deflection_s(d: tuple, e: float, i: float, w: float, length: float,
-                         x: float) -> list:
-    """Route S: expanded Hermite polynomials and the double integral of the fixed-end moment."""
+def section_deflection_s(d: tuple, e: float, i: float, w: float, *station: float) -> list:
+    """Route S: expanded Hermite polynomials and the double integral of the fixed-end moment.
+
+    The station arguments are the member length and x.
+    """
+    length, x = station
     with mp.workdps(S_DPS):
         el = mpf(length)
         dd = [mpf(v) for v in d]
@@ -668,12 +680,10 @@ class Model:
     mloads: list = field(default_factory=list)  # frame: (member, f0..f5)
 
 
-def check_model(m: Model) -> None:
-    """Return the input rules of a truss or a frame, in the order of the stub doc."""
+def check_elements(m: Model) -> None:
+    """Return the input rules of the bars or members of a model."""
     nn = len(m.nodes)
     elem_name = "bars" if m.dofs == 2 else "members"
-    for p in m.nodes:
-        finite("nodes", *p)
     for el in m.elems:
         st, en = int(el[0]), int(el[1])
         if st >= nn or en >= nn or st == en:
@@ -682,6 +692,14 @@ def check_model(m: Model) -> None:
             positive(elem_name, v)
         if m.nodes[st] == m.nodes[en]:
             raise InvalidError(elem_name)
+
+
+def check_model(m: Model) -> None:
+    """Return the input rules of a truss or a frame, in the order of the stub doc."""
+    nn = len(m.nodes)
+    for p in m.nodes:
+        finite("nodes", *p)
+    check_elements(m)
     for sup in m.supports:
         if int(sup[0]) >= nn:
             raise InvalidError(name="supports")
@@ -854,17 +872,8 @@ def solve_core(m: Model, dps: int, *, atan: bool, element_reactions: bool) -> di
         for dof, _, _, t, k, f in data:
             ue = mpmath.matrix([u[d] for d in dof])
             ends.append(k * (t * ue) + f)
-        react = [mpf(0)] * n
         if element_reactions:
-            for (dof, _, _, t, _, _), q in zip(data, ends, strict=True):
-                qg = t.T * q
-                for a, da in enumerate(dof):
-                    react[da] += qg[a]
-            pload = [mpf(0)] * n
-            for ld in m.loads:
-                for j in range(m.dofs):
-                    pload[m.dofs * int(ld[0]) + j] += mpf(ld[1 + j])
-            react = [react[d] - pload[d] for d in range(n)]
+            react = element_react(m, data, ends, n)
         else:
             ku = big_k * mpmath.matrix(u)
             react = [ku[d] - load[d] for d in range(n)]
@@ -872,3 +881,17 @@ def solve_core(m: Model, dps: int, *, atan: bool, element_reactions: bool) -> di
             if not fixed[d]:
                 react[d] = -spring[d] * u[d]
         return {"disp": u, "react": react, "end": [[q[r] for r in range(q.rows)] for q in ends]}
+
+
+def element_react(m: Model, data: list, ends: list, n: int) -> list:
+    """Return the reactions from the element end forces, minus the nodal loads."""
+    react = [mpf(0)] * n
+    for (dof, _, _, t, _, _), q in zip(data, ends, strict=True):
+        qg = t.T * q
+        for a, da in enumerate(dof):
+            react[da] += qg[a]
+    pload = [mpf(0)] * n
+    for ld in m.loads:
+        for j in range(m.dofs):
+            pload[m.dofs * int(ld[0]) + j] += mpf(ld[1 + j])
+    return [react[d] - pload[d] for d in range(n)]
