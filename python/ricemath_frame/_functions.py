@@ -62,7 +62,7 @@ def _make(name: str, suffix: str) -> Callable[..., object]:
     names = PARAMETERS[name]
 
     def call(*args: object, **kwargs: object) -> object:
-        bound = call.__signature__.bind(*args, **kwargs)
+        bound = signature.bind(*args, **kwargs)
         detail = ErrorDetail()
         converted: list[object] = []
         keep: list[object] = []
@@ -99,7 +99,7 @@ def _make(name: str, suffix: str) -> Callable[..., object]:
     call.__name__ = call.__qualname__ = name + suffix
     call.__doc__ = f"Call `rm_frame_{name}{suffix}` and return its result."
     shape = kinds
-    call.__signature__ = inspect.Signature(  # type: ignore[attr-defined]
+    signature = inspect.Signature(
         [
             inspect.Parameter(
                 parameter,
@@ -109,6 +109,7 @@ def _make(name: str, suffix: str) -> Callable[..., object]:
             for parameter, kind in zip(names, shape, strict=True)
         ],
     )
+    setattr(call, "__signature__", signature)
     return call
 
 
