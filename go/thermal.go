@@ -18,9 +18,5 @@ func FefThermal[T Float](e T, a T, i T, alpha T, dt T, dtGrad T, depth T) ([6]T,
 	}
 	nn := T(T(e*a) * T(alpha*dt))
 	mm := T(T(e*i) * T(T(alpha*dtGrad)/depth))
-	out := [6]T{nn, 0, -mm, -nn, 0, mm}
-	if err := values(out[:]); err != nil {
-		return zero, err
-	}
-	return out, nil
+	return finish([6]T{nn, 0, -mm, -nn, 0, mm})
 }
