@@ -271,30 +271,39 @@ func frameSolve[T Float](f *Frame[T], axial, prescribed, work, disp, react []T) 
 	return change, norm, err
 }
 
-func frameReactions[T Float](f *Frame[T], axial, disp, react []T) error {
-	clear(react)
+func frameEach[T Float](f *Frame[T], disp []T, visit func(int, frameParts[T], [6]T) error) error {
 	for i, m := range f.Members {
 		p, err := memberParts(f, i, m)
 		if err != nil {
 			return err
 		}
-		ds := memberDofs(m)
-		local, err := frameForces(p, ds, disp)
+		q, err := frameForces(p, memberDofs(m), disp)
 		if err != nil {
 			return err
 		}
+		if err := visit(i, p, q); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+func frameReactions[T Float](f *Frame[T], axial, disp, react []T) error {
+	clear(react)
+	err := frameEach(f, disp, func(i int, p frameParts[T], local [6]T) error {
+		m := f.Members[i]
+		ds := memberDofs(m)
 		q := frameRotate(local, p.c, -p.s)
 		if frameGet(axial, i) != 0 {
-			g, e := GlobalGeometricStiffness(frameGet(axial, i), f.Nodes[m.Start], f.Nodes[m.End])
-			if e != nil {
-				return e
+			g, err := GlobalGeometricStiffness(frameGet(axial, i), f.Nodes[m.Start], f.Nodes[m.End])
+			if err != nil {
+				return err
 			}
-			for j, row := range g {
-				sum := T(0)
-				for k, x := range row {
-					sum += T(x * frameGet(disp, ds[k]))
-				}
-				q[j] += sum
+			var ue [6]T
+			for j, d := range ds {
+				ue[j] = disp[d]
+			}
+			for j, v := range frameMul(g, ue) {
+				q[j] += v
 			}
 		}
 		for j, d := range ds {
@@ -302,6 +311,10 @@ func frameReactions[T Float](f *Frame[T], axial, disp, react []T) error {
 				react[d] += q[j]
 			}
 		}
+		return nil
+	})
+	if err != nil {
+		return err
 	}
 	for _, load := range f.Loads {
 		for j, v := range load.Force {
@@ -313,7 +326,7 @@ func frameReactions[T Float](f *Frame[T], axial, disp, react []T) error {
 	}
 	for d := range react {
 		if fixed, spring := frameRestraint(f, d); !fixed {
-			react[d] = -T(spring * frameGet(disp, d))
+			react[d] = -T(spring * disp[d])
 		}
 		if err := values(react[d : d+1]); err != nil {
 			return err
@@ -336,18 +349,10 @@ func MemberEndForces[T Float](frame *Frame[T], disp []T, out [][6]T) error {
 	if len(out) != len(frame.Members) {
 		return invalid("out", "must hold one vector per member")
 	}
-	for i, m := range frame.Members {
-		p, err := memberParts(frame, i, m)
-		if err != nil {
-			return err
-		}
-		q, err := frameForces(p, memberDofs(m), disp)
-		if err != nil {
-			return err
-		}
+	return frameEach(frame, disp, func(i int, _ frameParts[T], q [6]T) error {
 		out[i] = q
-	}
-	return nil
+		return nil
+	})
 }
 
 // FrameSolveWithAxial solves (K+Kg)*u=P-T^T*fef, axial tension positive.
@@ -358,21 +363,10 @@ func FrameSolveWithAxial[T Float](frame *Frame[T], axial, work, disp, react []T)
 }
 
 func frameUpdateAxial[T Float](f *Frame[T], disp, axial []T) error {
-	for i, m := range f.Members {
-		p, err := memberParts(f, i, m)
-		if err != nil {
-			return err
-		}
-		q, err := frameForces(p, memberDofs(m), disp)
-		if err != nil {
-			return err
-		}
+	return frameEach(f, disp, func(i int, _ frameParts[T], q [6]T) error {
 		axial[i] = T(q[3]*T(0.5)) - T(q[0]*T(0.5))
-		if err = values(axial[i : i+1]); err != nil {
-			return err
-		}
-	}
-	return nil
+		return values(axial[i : i+1])
+	})
 }
 
 // FrameSolvePDelta iterates from zero, updating axial=(N2-N1)/2 until
