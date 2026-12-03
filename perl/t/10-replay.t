@@ -59,7 +59,7 @@ is( Replay::core_status( 'frame_solve_p_delta', 3 * 256 + 1 ),
 );
 like(
     dies { Replay::core_status( 'truss_solve_imposed', 3 * 256 + 1 ) },
-    qr/unexpected C length argument error/msx,
+    qr/unexpected[ ]C[ ]length[ ]argument[ ]error/msx,
     'unexpected length errors fail replay'
 );
 
