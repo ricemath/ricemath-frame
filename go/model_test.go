@@ -126,8 +126,14 @@ func TestCheckSlices(t *testing.T) {
 		n, w, d, r int
 		name       string
 	}{
-		{6, 42, 6, 6, ""}, {6, 43, 6, 6, ""}, {6, 41, 5, 5, "work"}, {6, 42, 5, 5, "disp"},
-		{6, 42, 6, 5, "react"}, {6, 42, 7, 6, "disp"}, {6, 42, 6, 7, "react"}, {0, 0, 0, 0, ""},
+		{6, 42, 6, 6, ""},
+		{6, 43, 6, 6, ""},
+		{6, 41, 5, 5, "work"},
+		{6, 42, 5, 5, "disp"},
+		{6, 42, 6, 5, "react"},
+		{6, 42, 7, 6, "disp"},
+		{6, 42, 6, 7, "react"},
+		{0, 0, 0, 0, ""},
 	} {
 		modelError(t, CheckSlices(tc.n, make([]float64, tc.w), make([]float64, tc.d), make([]float64, tc.r)), tc.name)
 	}
@@ -141,5 +147,61 @@ func TestRelease(t *testing.T) {
 	}
 	if Release(-1).String() != "Release(-1)" || Release(4).String() != "Release(4)" {
 		t.Fatal("unknown release")
+	}
+}
+
+// Given split uniform spans, the two fixed-end vectors sum to the whole span.
+func TestMemberLoadSpanSuperposition(t *testing.T) {
+	t.Run("f64", func(t *testing.T) { testSpanSuperposition[float64](t) })
+	t.Run("f32", func(t *testing.T) { testSpanSuperposition[float32](t) })
+}
+
+func testSpanSuperposition[T Float](t *testing.T) {
+	t.Helper()
+	for _, w := range []T{3, -1.5} {
+		full := must(FefUniform(w, T(4)))
+		whole := must(FefPartialUniform(w, 0, 4, 4))
+		for i, v := range full {
+			if abs(v-whole[i]) > 64*epsilon[T]()*(abs(v)+abs(whole[i])) {
+				t.Fatalf("whole span entry %d", i)
+			}
+		}
+		for _, c := range []T{0.5, 1, 2.5, 3.25} {
+			left := must(FefPartialUniform(w, 0, c, 4))
+			right := must(FefPartialUniform(w, c, 4, 4))
+			for i, v := range full {
+				if abs(left[i]+right[i]-v) > 64*epsilon[T]()*(abs(left[i])+abs(right[i])+abs(v)) {
+					t.Fatalf("split %g entry %d", c, i)
+				}
+			}
+		}
+	}
+}
+
+func TestFrameValidationOrder(t *testing.T) {
+	f := Frame[float64]{
+		Nodes: [][2]float64{{0, 0}, {4, 0}}, Members: []Member[float64]{{0, 1, 1, 1, 1, ReleaseNeither}},
+		Supports: []Support[float64]{{Node: 9}}, Loads: []NodalLoad[float64]{{Node: 9}}, MemberLoads: []MemberLoad[float64]{{Member: 9}},
+	}
+	modelError(t, f.Check(), "supports")
+	f.Supports = nil
+	modelError(t, f.Check(), "loads")
+	f.Loads = nil
+	modelError(t, f.Check(), "member_loads")
+	// Indices are checked before properties, which are checked before length.
+	f.Members[0].End = 9
+	f.Members[0].E = 0
+	var got *InvalidInputError
+	if err := f.Check(); !errors.As(err, &got) || got.Reason != "a node index is out of range, or start equals end" {
+		t.Fatal(err)
+	}
+	f.Members[0].End = 1
+	f.Nodes[1] = f.Nodes[0]
+	if err := f.Check(); !errors.As(err, &got) || got.Reason != "a value must be finite and greater than 0" {
+		t.Fatal(err)
+	}
+	f.Members[0].E = 1
+	if err := f.Check(); !errors.As(err, &got) || got.Reason != "the two end nodes are at one point" {
+		t.Fatal(err)
 	}
 }
