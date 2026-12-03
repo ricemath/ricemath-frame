@@ -2,7 +2,6 @@ package frame
 
 import (
 	"math"
-	"reflect"
 	"strings"
 	"testing"
 
@@ -19,16 +18,11 @@ func trussModel[T Float](d data[T]) Truss[T] {
 }
 func trussReplay[T Float](t *testing.T) {
 	for mode, name := range []string{"truss_solve", "bar_forces"} {
-		counts := [3]int{114, 6, 108}
-		if mode == 1 {
-			counts = [3]int{38, 6, 32}
-		}
+		counts := [][3]int{{114, 6, 108}, {38, 6, 32}}
 		if is32[T]() {
-			counts = [3]int{98, 6, 92}
-			if mode == 1 {
-				counts = [3]int{33, 6, 27}
-			}
+			counts = [][3]int{{98, 6, 92}, {33, 6, 27}}
 		}
+
 		replayCase(t, name, func(a []T) (T, error) {
 			d := truss(a)
 			tr := trussModel(d)
@@ -42,7 +36,7 @@ func trussReplay[T Float](t *testing.T) {
 			}
 			err := BarForces(&tr, u, f)
 			return f[d.index], err
-		}, counts)
+		}, counts[mode])
 	}
 }
 func TestTrussSolveBarForcesReplays(t *testing.T) { trussReplay[float64](t); trussReplay[float32](t) }
@@ -144,9 +138,7 @@ func imposedZero[T Float](t *testing.T, tr *Truss[T], strain, p, w, u, r, f []T)
 			t.Fatalf("zero equivalence entry %d", i)
 		}
 	}
-	if !reflect.DeepEqual(u, u) {
-		t.Fatal("nonfinite displacement")
-	}
+
 }
 func TestTrussSolveImposedBarForcesImposedGeneratedBoundsErrorsAndZeroEquivalence(t *testing.T) {
 	imposedReplay[float64](t, "truss_imposed.tsv")

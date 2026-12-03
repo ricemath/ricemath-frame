@@ -3,20 +3,12 @@ package frame
 import "errors"
 
 func trussFixed[T Float](t *Truss[T], d int) bool {
-	for _, s := range t.Supports {
-		if s.Node == d/2 && s.Fix[d%2] {
-			return true
-		}
-	}
-	return false
+	fixed, _ := frameRestraint(&Frame[T]{Supports: t.Supports}, 3*(d/2)+d%2)
+	return fixed
 }
-func trussSpring[T Float](t *Truss[T], d int) (sum T) {
-	for _, s := range t.Supports {
-		if s.Node == d/2 {
-			sum += s.Spring[d%2]
-		}
-	}
-	return sum
+func trussSpring[T Float](t *Truss[T], d int) T {
+	_, spring := frameRestraint(&Frame[T]{Supports: t.Supports}, 3*(d/2)+d%2)
+	return spring
 }
 func trussFree[T Float](t *Truss[T], d int) int {
 	if trussFixed(t, d) {
@@ -29,11 +21,6 @@ func trussFree[T Float](t *Truss[T], d int) int {
 		}
 	}
 	return n
-}
-func trussAdd[T Float](a []T, i int, v T) {
-	if i < len(a) {
-		a[i] += v
-	}
 }
 func trussDofs(b int, e int) [4]int { return [4]int{2 * b, 2*b + 1, 2 * e, 2*e + 1} }
 func trussAxial[T Float](t *Truss[T], b Bar[T], u []T, strain T) (c, s, force T, err error) {
@@ -66,13 +53,13 @@ func trussAssemble[T Float](t *Truss[T], strain, prescribed, k, rhs []T) {
 				continue
 			}
 			if loads[a] != 0 {
-				trussAdd(rhs, i, -loads[a])
+				rhs[i] -= loads[a]
 			}
 			for bi, e := range dofs {
 				if j := trussFree(t, e); j >= 0 {
-					trussAdd(k, i*nf+j, kg[a][bi])
+					k[i*nf+j] += kg[a][bi]
 				} else if p := frameGet(prescribed, e); p != 0 {
-					trussAdd(rhs, i, -T(kg[a][bi]*p))
+					rhs[i] -= T(kg[a][bi] * p)
 				}
 			}
 		}
@@ -80,13 +67,13 @@ func trussAssemble[T Float](t *Truss[T], strain, prescribed, k, rhs []T) {
 	for _, load := range t.Loads {
 		for j := 0; j < 2; j++ {
 			if i := trussFree(t, 2*load.Node+j); i >= 0 {
-				trussAdd(rhs, i, load.Force[j])
+				rhs[i] += load.Force[j]
 			}
 		}
 	}
 	for d := 0; d < t.Dofs(); d++ {
 		if i := trussFree(t, d); i >= 0 {
-			trussAdd(k, i*nf+i, trussSpring(t, d))
+			k[i*nf+i] += trussSpring(t, d)
 		}
 	}
 }
@@ -95,13 +82,13 @@ func frameMust3[T Float](c, s, f T, err error) (T, T, T) {
 	return c, s, f
 }
 func trussSolveCore[T Float](t *Truss[T], strain, prescribed, work, disp, react []T) {
-	n := t.Dofs()
-	nf := 0
-	for d := 0; d < n; d++ {
+	free := []int{}
+	for d := 0; d < t.Dofs(); d++ {
 		if !trussFixed(t, d) {
-			nf++
+			free = append(free, d)
 		}
 	}
+	nf := len(free)
 	k, rhs := work[:nf*nf], work[nf*nf:nf*nf+nf]
 	clear(k)
 	clear(rhs)
@@ -109,17 +96,7 @@ func trussSolveCore[T Float](t *Truss[T], strain, prescribed, work, disp, react 
 	if err := LdltSolve(k, rhs); err != nil {
 		var u *UnstableError
 		if errors.As(err, &u) {
-			free, dof := 0, n
-			for d := 0; d < n; d++ {
-				if !trussFixed(t, d) {
-					if free == u.Dof {
-						dof = d
-						break
-					}
-					free++
-				}
-			}
-			err = &UnstableError{Dof: dof}
+			err = &UnstableError{Dof: free[u.Dof]}
 		}
 		frameRequire(err)
 	}
@@ -140,14 +117,14 @@ func trussRecover[T Float](t *Truss[T], strain, u, r []T) {
 		vals := [4]T{-T(c * force), -T(s * force), T(c * force), T(s * force)}
 		for a, d := range trussDofs(b.Start, b.End) {
 			if trussFixed(t, d) {
-				trussAdd(r, d, vals[a])
+				r[d] += vals[a]
 			}
 		}
 	}
 	for _, load := range t.Loads {
 		for j := 0; j < 2; j++ {
 			if d := 2*load.Node + j; trussFixed(t, d) {
-				trussAdd(r, d, -load.Force[j])
+				r[d] -= load.Force[j]
 			}
 		}
 	}
