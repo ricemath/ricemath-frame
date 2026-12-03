@@ -52,8 +52,93 @@ timoshenko_local_stiffness_f32 = _FUNCTIONS["timoshenko_local_stiffness_f32"]
 truss_global_stiffness = _FUNCTIONS["truss_global_stiffness"]
 truss_global_stiffness_f32 = _FUNCTIONS["truss_global_stiffness_f32"]
 work_len = _FUNCTIONS["work_len"]
+frame_solve = _FUNCTIONS["frame_solve"]
+frame_solve_f32 = _FUNCTIONS["frame_solve_f32"]
+member_end_forces = _FUNCTIONS["member_end_forces"]
+member_end_forces_f32 = _FUNCTIONS["member_end_forces_f32"]
+frame_solve_with_axial = _FUNCTIONS["frame_solve_with_axial"]
+frame_solve_with_axial_f32 = _FUNCTIONS["frame_solve_with_axial_f32"]
+frame_solve_p_delta = _FUNCTIONS["frame_solve_p_delta"]
+frame_solve_p_delta_f32 = _FUNCTIONS["frame_solve_p_delta_f32"]
+frame_solve_prescribed = _FUNCTIONS["frame_solve_prescribed"]
+frame_solve_prescribed_f32 = _FUNCTIONS["frame_solve_prescribed_f32"]
+fef_thermal = _FUNCTIONS["fef_thermal"]
+fef_thermal_f32 = _FUNCTIONS["fef_thermal_f32"]
+truss_solve = _FUNCTIONS["truss_solve"]
+truss_solve_f32 = _FUNCTIONS["truss_solve_f32"]
+bar_forces = _FUNCTIONS["bar_forces"]
+bar_forces_f32 = _FUNCTIONS["bar_forces_f32"]
+truss_solve_imposed = _FUNCTIONS["truss_solve_imposed"]
+truss_solve_imposed_f32 = _FUNCTIONS["truss_solve_imposed_f32"]
+bar_forces_imposed = _FUNCTIONS["bar_forces_imposed"]
+bar_forces_imposed_f32 = _FUNCTIONS["bar_forces_imposed_f32"]
+fef_linear = _FUNCTIONS["fef_linear"]
+fef_linear_f32 = _FUNCTIONS["fef_linear_f32"]
+fef_axial_uniform = _FUNCTIONS["fef_axial_uniform"]
+fef_axial_uniform_f32 = _FUNCTIONS["fef_axial_uniform_f32"]
+fef_axial_point = _FUNCTIONS["fef_axial_point"]
+fef_axial_point_f32 = _FUNCTIONS["fef_axial_point_f32"]
+section_forces = _FUNCTIONS["section_forces"]
+section_forces_f32 = _FUNCTIONS["section_forces_f32"]
+section_deflection = _FUNCTIONS["section_deflection"]
+section_deflection_f32 = _FUNCTIONS["section_deflection_f32"]
+section_forces_point = _FUNCTIONS["section_forces_point"]
+section_forces_point_f32 = _FUNCTIONS["section_forces_point_f32"]
+section_forces_linear = _FUNCTIONS["section_forces_linear"]
+section_forces_linear_f32 = _FUNCTIONS["section_forces_linear_f32"]
+section_forces_couple = _FUNCTIONS["section_forces_couple"]
+section_forces_couple_f32 = _FUNCTIONS["section_forces_couple_f32"]
+section_deflection_point = _FUNCTIONS["section_deflection_point"]
+section_deflection_point_f32 = _FUNCTIONS["section_deflection_point_f32"]
+section_deflection_couple = _FUNCTIONS["section_deflection_couple"]
+section_deflection_couple_f32 = _FUNCTIONS["section_deflection_couple_f32"]
+section_deflection_linear = _FUNCTIONS["section_deflection_linear"]
+section_deflection_linear_f32 = _FUNCTIONS["section_deflection_linear_f32"]
 __version__: str = LIB.rm_frame_version().decode()
 __all__ = [
+    "frame_solve",
+    "frame_solve_f32",
+    "member_end_forces",
+    "member_end_forces_f32",
+    "frame_solve_with_axial",
+    "frame_solve_with_axial_f32",
+    "frame_solve_p_delta",
+    "frame_solve_p_delta_f32",
+    "frame_solve_prescribed",
+    "frame_solve_prescribed_f32",
+    "fef_thermal",
+    "fef_thermal_f32",
+    "truss_solve",
+    "truss_solve_f32",
+    "bar_forces",
+    "bar_forces_f32",
+    "truss_solve_imposed",
+    "truss_solve_imposed_f32",
+    "bar_forces_imposed",
+    "bar_forces_imposed_f32",
+    "fef_linear",
+    "fef_linear_f32",
+    "fef_axial_uniform",
+    "fef_axial_uniform_f32",
+    "fef_axial_point",
+    "fef_axial_point_f32",
+    "section_forces",
+    "section_forces_f32",
+    "section_deflection",
+    "section_deflection_f32",
+    "section_forces_point",
+    "section_forces_point_f32",
+    "section_forces_linear",
+    "section_forces_linear_f32",
+    "section_forces_couple",
+    "section_forces_couple_f32",
+    "section_deflection_point",
+    "section_deflection_point_f32",
+    "section_deflection_couple",
+    "section_deflection_couple_f32",
+    "section_deflection_linear",
+    "section_deflection_linear_f32",
+
     "FrameError",
     "InvalidInputError",
     "LibraryNotFoundError",
