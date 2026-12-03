@@ -8,7 +8,7 @@ It has no import and no formula of its own. It uses the C library `capi/` for st
 | Part | Content | State |
 | --- | --- | --- |
 | 1 | Crate, call exports, 20 functions, this document | done |
-| 2 | The other calls | not done |
+| 2 | The other 21 calls (frame, thermal, truss, varying, diagram) | done |
 | 3 | JavaScript wrapper | not done |
 | 4 | Gate step: types check and fixture replay | not done |
 | 5 | Document and example | not done |
@@ -39,10 +39,12 @@ A call must not hold an address across another `args` call.
 
 Status: 0 is success. A core error gives its C code (kind plus 256 times the one-based argument position, see `docs/c-api.md`). 100 (`RM_FRAME_WASM_BAD_CALL`, name `bad_call`) is a wrong argument count, an unknown number, a list above 16777216 values or a function that a later part adds.
 
+Model records (numbers 21 to 24, 33 to 35, 41, 42): the list starts with the model, all values f64. Truss: counts `nodes, bars, supports, loads`, then the rows: node (x, y), bar (start, end, e, area), support (node, fix x, y, rotation as 0 or 1, spring x, y, rotation), load (node, fx, fy, mz). Frame: counts `nodes, members, supports, loads, member loads`, then node rows, member rows (start, end, e, a, i, release 0 to 3), support rows, load rows and member load rows (member, fef 6). The tail after the model is named in the table. The module makes the zeroed work, displacement and reaction lists itself. Solve calls give the displacements, then the reactions; `frame_solve_p_delta` then adds the axial forces and the iteration count.
+
 Record layout: a matrix result is row-major. A slice argument is the rest of the list; where two slices meet, a length comes first.
 
 Function numbers: 0 to 24 follow the export order of the C library; 25 and up are core functions that have no C export yet, in module order. A later C part adds the missing C exports at the end in the same order.
-Part 1 serves the numbers below. The others answer status 100 until part 2.
+Parts 1 and 2 serve the numbers below. The others (19 `truss_check`, 20 `frame_check`) answer status 100.
 
 | No. | Function | Arguments | Result |
 | --- | --- | --- | --- |
@@ -57,12 +59,33 @@ Part 1 serves the numbers below. The others answer status 100 until part 2.
 | 8 | `fef_partial_uniform` | w, a, b, l | 6 |
 | 9 | `fef_point` | p, a, l | 6 |
 | 10 | `fef_couple` | m, a, l | 6 |
+| 11 | `fef_linear` | w1, w2, a, b, l | 6 |
+| 12 | `fef_axial_uniform` | n, l | 6 |
+| 13 | `fef_axial_point` | p, a, l | 6 |
+| 14 | `fef_thermal` | e, a, i, alpha, dt, dt grad, depth | 6 |
+| 15 | `section_forces` | q (6), w, n, l, x | 3 |
+| 16 | `section_deflection` | d (6), e, i, w, l, x | 2 |
 | 17 | `ldlt_solve` | a length, a (row-major), b | x (as long as b) |
 | 18 | `work_len` | n | 1 |
+| 21 | `truss_solve` | truss | disp, react |
+| 22 | `bar_forces` | truss, disp | one per bar |
+| 23 | `frame_solve` | frame | disp, react |
+| 24 | `member_end_forces` | frame, disp | 6 per member |
+| 25 | `section_forces_point` | q (6), p, a, l, x | 3 |
+| 26 | `section_forces_linear` | q (6), w1, w2, a, b, l, x | 3 |
+| 27 | `section_forces_couple` | q (6), m, a, l, x | 3 |
+| 28 | `section_deflection_point` | d (6), e, i, p, a, l, x | 2 |
+| 29 | `section_deflection_couple` | d (6), e, i, m, a, l, x | 2 |
+| 30 | `section_deflection_linear` | d (6), e, i, w1, w2, a, b, l, x | 2 |
 | 31 | `frame_local_geometric_stiffness` | n, l | 36 |
 | 32 | `frame_global_geometric_stiffness` | n, start x, start y, end x, end y | 36 |
+| 33 | `frame_solve_with_axial` | frame, axial (one per member) | disp, react |
+| 34 | `frame_solve_p_delta` | frame, max iter, tol | disp, react, axial, iteration count |
+| 35 | `frame_solve_prescribed` | frame, prescribed (one per dof) | disp, react |
 | 36 | `check_slices` | n, work length, disp length, work, disp, react | empty |
 | 37 | `timoshenko_local_stiffness` | e, g, a, a shear, i, l | 36 |
 | 38 | `timoshenko_global_stiffness` | e, g, a, a shear, i, start x, start y, end x, end y | 36 |
 | 39 | `spring_local_stiffness` | e, a, i, l, k1, k2 | 36 |
 | 40 | `spring_fixed_end` | e, i, l, k1, k2, fef (6) | 6 |
+| 41 | `truss_solve_imposed` | truss, strain length, strain, prescribed | disp, react |
+| 42 | `bar_forces_imposed` | truss, strain length, strain, disp | one per bar |
