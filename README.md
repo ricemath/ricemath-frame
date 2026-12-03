@@ -132,6 +132,8 @@ See [docs/c-api.md](docs/c-api.md) for build, link and call instructions.
 
 A pure Go port of every function is in `go/` (package `frame`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
 
+A Perl binding of the C library with FFI::Platypus is in `perl/`; it is not on CPAN. See [docs/perl.md](docs/perl.md).
+
 ## JavaScript and WebAssembly
 
 The unpublished workspace member `wasm/` builds a WebAssembly module with a plain C ABI, and `wasm/js/` holds an ES module wrapper for Node and browsers.
