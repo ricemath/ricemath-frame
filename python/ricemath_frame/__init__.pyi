@@ -11,34 +11,34 @@ Seq: TypeAlias = Sequence[Real]
 Vec: TypeAlias = Vector
 
 __version__: str
-__all__ = ['FrameError', 'InvalidInputError', 'LibraryNotFoundError', 'NoValueError']
-__all__ += ['NullPointerError', 'PanicError', 'Release', 'UnknownError', 'UnstableError']
-__all__ += ['frame_local_stiffness', 'frame_local_stiffness_f32', 'frame_global_stiffness']
-__all__ += ['frame_global_stiffness_f32', 'truss_global_stiffness', 'truss_global_stiffness_f32']
-__all__ += ['frame_local_geometric_stiffness', 'frame_local_geometric_stiffness_f32']
-__all__ += ['frame_global_geometric_stiffness', 'frame_global_geometric_stiffness_f32']
-__all__ += ['fef_uniform', 'fef_uniform_f32', 'fef_partial_uniform', 'fef_partial_uniform_f32']
-__all__ += ['fef_point', 'fef_point_f32', 'fef_couple', 'fef_couple_f32', 'ldlt_solve']
-__all__ += ['ldlt_solve_f32', 'work_len', 'check_slices', 'check_slices_f32', 'local_load']
-__all__ += ['local_load_f32', 'projected_load', 'projected_load_f32', 'released_local_stiffness']
-__all__ += ['released_local_stiffness_f32', 'timoshenko_local_stiffness']
-__all__ += ['timoshenko_local_stiffness_f32', 'timoshenko_global_stiffness']
-__all__ += ['timoshenko_global_stiffness_f32', 'released_fixed_end', 'released_fixed_end_f32']
-__all__ += ['spring_local_stiffness', 'spring_local_stiffness_f32', 'spring_fixed_end']
-__all__ += ['spring_fixed_end_f32', 'frame_solve', 'frame_solve_f32', 'member_end_forces']
-__all__ += ['member_end_forces_f32', 'frame_solve_with_axial', 'frame_solve_with_axial_f32']
-__all__ += ['frame_solve_p_delta', 'frame_solve_p_delta_f32', 'frame_solve_prescribed']
-__all__ += ['frame_solve_prescribed_f32', 'fef_thermal', 'fef_thermal_f32', 'truss_solve']
-__all__ += ['truss_solve_f32', 'bar_forces', 'bar_forces_f32', 'truss_solve_imposed']
-__all__ += ['truss_solve_imposed_f32', 'bar_forces_imposed', 'bar_forces_imposed_f32']
-__all__ += ['fef_linear', 'fef_linear_f32', 'fef_axial_uniform', 'fef_axial_uniform_f32']
-__all__ += ['fef_axial_point', 'fef_axial_point_f32', 'section_forces', 'section_forces_f32']
-__all__ += ['section_deflection', 'section_deflection_f32', 'section_forces_point']
-__all__ += ['section_forces_point_f32', 'section_forces_linear', 'section_forces_linear_f32']
-__all__ += ['section_forces_couple', 'section_forces_couple_f32', 'section_deflection_point']
-__all__ += ['section_deflection_point_f32', 'section_deflection_couple']
-__all__ += ['section_deflection_couple_f32', 'section_deflection_linear']
-__all__ += ['section_deflection_linear_f32']
+__all__ = ["FrameError", "InvalidInputError", "LibraryNotFoundError", "NoValueError"]
+__all__ += ["NullPointerError", "PanicError", "Release", "UnknownError", "UnstableError"]
+__all__ += ["frame_local_stiffness", "frame_local_stiffness_f32", "frame_global_stiffness"]
+__all__ += ["frame_global_stiffness_f32", "truss_global_stiffness", "truss_global_stiffness_f32"]
+__all__ += ["frame_local_geometric_stiffness", "frame_local_geometric_stiffness_f32"]
+__all__ += ["frame_global_geometric_stiffness", "frame_global_geometric_stiffness_f32"]
+__all__ += ["fef_uniform", "fef_uniform_f32", "fef_partial_uniform", "fef_partial_uniform_f32"]
+__all__ += ["fef_point", "fef_point_f32", "fef_couple", "fef_couple_f32", "ldlt_solve"]
+__all__ += ["ldlt_solve_f32", "work_len", "check_slices", "check_slices_f32", "local_load"]
+__all__ += ["local_load_f32", "projected_load", "projected_load_f32", "released_local_stiffness"]
+__all__ += ["released_local_stiffness_f32", "timoshenko_local_stiffness"]
+__all__ += ["timoshenko_local_stiffness_f32", "timoshenko_global_stiffness"]
+__all__ += ["timoshenko_global_stiffness_f32", "released_fixed_end", "released_fixed_end_f32"]
+__all__ += ["spring_local_stiffness", "spring_local_stiffness_f32", "spring_fixed_end"]
+__all__ += ["spring_fixed_end_f32", "frame_solve", "frame_solve_f32", "member_end_forces"]
+__all__ += ["member_end_forces_f32", "frame_solve_with_axial", "frame_solve_with_axial_f32"]
+__all__ += ["frame_solve_p_delta", "frame_solve_p_delta_f32", "frame_solve_prescribed"]
+__all__ += ["frame_solve_prescribed_f32", "fef_thermal", "fef_thermal_f32", "truss_solve"]
+__all__ += ["truss_solve_f32", "bar_forces", "bar_forces_f32", "truss_solve_imposed"]
+__all__ += ["truss_solve_imposed_f32", "bar_forces_imposed", "bar_forces_imposed_f32"]
+__all__ += ["fef_linear", "fef_linear_f32", "fef_axial_uniform", "fef_axial_uniform_f32"]
+__all__ += ["fef_axial_point", "fef_axial_point_f32", "section_forces", "section_forces_f32"]
+__all__ += ["section_deflection", "section_deflection_f32", "section_forces_point"]
+__all__ += ["section_forces_point_f32", "section_forces_linear", "section_forces_linear_f32"]
+__all__ += ["section_forces_couple", "section_forces_couple_f32", "section_deflection_point"]
+__all__ += ["section_deflection_point_f32", "section_deflection_couple"]
+__all__ += ["section_deflection_couple_f32", "section_deflection_linear"]
+__all__ += ["section_deflection_linear_f32"]
 
 class Release(enum.IntEnum):
     NEITHER = 0
@@ -131,9 +131,7 @@ def frame_solve(frame: dict, work: Buf, disp: Buf, react: Buf) -> None: ...
 def frame_solve_f32(frame: dict, work: Buf, disp: Buf, react: Buf) -> None: ...
 def member_end_forces(frame: dict, disp: Seq, out: Buf) -> None: ...
 def member_end_forces_f32(frame: dict, disp: Seq, out: Buf) -> None: ...
-def frame_solve_with_axial(
-    frame: dict, axial: Seq, work: Buf, disp: Buf, react: Buf
-) -> None: ...
+def frame_solve_with_axial(frame: dict, axial: Seq, work: Buf, disp: Buf, react: Buf) -> None: ...
 def frame_solve_with_axial_f32(
     frame: dict, axial: Seq, work: Buf, disp: Buf, react: Buf
 ) -> None: ...
@@ -199,9 +197,5 @@ def section_deflection_couple(
 def section_deflection_couple_f32(
     d: Seq, e: Real, i: Real, m: Real, a: Real, l: Real, x: Real
 ) -> Vec: ...
-def section_deflection_linear(
-    d: Seq, e: Real, i: Real, load: Seq, l: Real, x: Real
-) -> Vec: ...
-def section_deflection_linear_f32(
-    d: Seq, e: Real, i: Real, load: Seq, l: Real, x: Real
-) -> Vec: ...
+def section_deflection_linear(d: Seq, e: Real, i: Real, load: Seq, l: Real, x: Real) -> Vec: ...
+def section_deflection_linear_f32(d: Seq, e: Real, i: Real, load: Seq, l: Real, x: Real) -> Vec: ...
