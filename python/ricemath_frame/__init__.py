@@ -105,4 +105,4 @@ __all__ = [
     "work_len",
 ]
 
-__all__ += sorted(name for name in _FUNCTIONS if name not in __all__)
+__all__ += [name for name in sorted(_FUNCTIONS) if name not in __all__]

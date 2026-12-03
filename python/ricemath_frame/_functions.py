@@ -193,6 +193,13 @@ def _make(name: str, suffix: str) -> Callable[..., object]:
 
     call.__name__ = call.__qualname__ = name + suffix
     call.__doc__ = f"Call `rm_frame_{name}{suffix}` and return its result."
+    if "P" in kinds:
+        call.__doc__ += (
+            " Models map C field names to rows: nodes (x,y), bars or members in C order, "
+            "supports (node,fix[3],spring[3]), loads (node,force[3]), and member_loads "
+            "(member,fef[6]). Writable arguments are flat lists updated on success; "
+            "member_end_forces uses six output values per member. P-delta returns iterations."
+        )
     shape = kinds
     signature = inspect.Signature(
         [
