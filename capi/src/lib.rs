@@ -395,8 +395,20 @@ vector_scalars!("Local section forces [N, V, M] at x for a couple, in consistent
 vector_scalars!("Local section displacements [u, v] at x for a point load, in consistent caller units.", rm_frame_section_deflection_point, rm_frame_section_deflection_point_f32, ricemath_frame::diagram::section_deflection_point, 2, d, e, i, p, a, l, x);
 #[rustfmt::skip]
 vector_scalars!("Local section displacements [u, v] at x for a couple, in consistent caller units.", rm_frame_section_deflection_couple, rm_frame_section_deflection_couple_f32, ricemath_frame::diagram::section_deflection_couple, 2, d, e, i, m, a, l, x);
-fn deflection_linear<T: ricemath_frame::Float>(d: [T; 6], e: T, i: T, load: [T; 4], l: T, x: T) -> Result<[T; 2], Error> {
-    let load = ricemath_frame::diagram::LinearLoad { w1: load[0], w2: load[1], a: load[2], b: load[3] };
+fn deflection_linear<T: ricemath_frame::Float>(
+    d: [T; 6],
+    e: T,
+    i: T,
+    load: [T; 4],
+    l: T,
+    x: T,
+) -> Result<[T; 2], Error> {
+    let load = ricemath_frame::diagram::LinearLoad {
+        w1: load[0],
+        w2: load[1],
+        a: load[2],
+        b: load[3],
+    };
     ricemath_frame::diagram::section_deflection_linear(d, e, i, load, l, x)
 }
 #[rustfmt::skip]
@@ -713,11 +725,43 @@ mod models {
     /// Solves a frame with the P-delta iteration and writes the iteration count.
     /// # Safety
     /// As for the other model solves; `iterations` must be non-null, aligned and writable.
-    pub unsafe fn p_delta<T: Float>(model: *const RmFrameFrame<T>, max_iter: usize, tol: T, axial: (*mut T, usize), work: (*mut T, usize), disp: (*mut T, usize), react: (*mut T, usize), iterations: *mut usize, detail: *mut RmFrameErrorDetail) -> i32 {
-        let inputs = &["model", "max_iter", "tol", "axial", "axial_len", "work", "work_len", "disp", "disp_len", "react", "react_len", "iterations"];
+    pub unsafe fn p_delta<T: Float>(
+        model: *const RmFrameFrame<T>,
+        max_iter: usize,
+        tol: T,
+        axial: (*mut T, usize),
+        work: (*mut T, usize),
+        disp: (*mut T, usize),
+        react: (*mut T, usize),
+        iterations: *mut usize,
+        detail: *mut RmFrameErrorDetail,
+    ) -> i32 {
+        let inputs = &[
+            "model",
+            "max_iter",
+            "tol",
+            "axial",
+            "axial_len",
+            "work",
+            "work_len",
+            "disp",
+            "disp_len",
+            "react",
+            "react_len",
+            "iterations",
+        ];
         let result = std::panic::catch_unwind(core::panic::AssertUnwindSafe(|| {
-            for (name, null) in [("model", model.is_null()), ("axial", axial.0.is_null()), ("work", work.0.is_null()), ("disp", disp.0.is_null()), ("react", react.0.is_null()), ("iterations", iterations.is_null())] {
-                if null { return Err(null_fault(name, name, inputs)); }
+            for (name, null) in [
+                ("model", model.is_null()),
+                ("axial", axial.0.is_null()),
+                ("work", work.0.is_null()),
+                ("disp", disp.0.is_null()),
+                ("react", react.0.is_null()),
+                ("iterations", iterations.is_null()),
+            ] {
+                if null {
+                    return Err(null_fault(name, name, inputs));
+                }
             }
             // SAFETY: the caller guarantees a readable aligned model; null was rejected.
             let model = unsafe { &*model };
@@ -729,11 +773,28 @@ mod models {
                 unsafe { core::slice::from_raw_parts_mut(s.0, s.1) }
             };
             let (a, w, d, r) = (axial, work, disp, react);
-            let count = ricemath_frame::frame::frame_solve_p_delta(&frame, max_iter, tol, span(a), span(w), span(d), span(r)).map_err(|e| fault_of(&e, inputs))?;
+            let count = ricemath_frame::frame::frame_solve_p_delta(
+                &frame,
+                max_iter,
+                tol,
+                span(a),
+                span(w),
+                span(d),
+                span(r),
+            )
+            .map_err(|e| fault_of(&e, inputs))?;
             // SAFETY: iterations is non-null, aligned and writable by the boundary contract.
             unsafe { iterations.write(count) };
             Ok(())
-        })).unwrap_or_else(|_| Err(Fault { code: RM_FRAME_PANIC, field: "", reason: "the library had an internal error", index: None }));
+        }))
+        .unwrap_or_else(|_| {
+            Err(Fault {
+                code: RM_FRAME_PANIC,
+                field: "",
+                reason: "the library had an internal error",
+                index: None,
+            })
+        });
         // SAFETY: detail is null or a separate writable struct by the boundary contract.
         unsafe { finish(result, detail) }
     }
