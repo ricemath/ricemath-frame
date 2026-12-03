@@ -8,3 +8,5 @@ Focused race tests pass with all Rust property ports retained; expanded both-pre
 All four task files total 714 lines after formatting; no requested property tests omitted. Gate passed fixture/spec/docs checks, Rust lint, C lint and Python lint; Rust test builds are in progress.
 Gate passed Rust tests in std/no_std modes, validation report comparison, documentation, embedded builds, C checks and Go build/vet/formatters; Go static analysis is running before race tests and cross builds.
 Gate stopped at staticcheck because its home cache is read-only. Re-running the same declared gate with XDG_CACHE_HOME in /tmp; no repository config or lint exceptions changed.
+Writable-cache gate reached Go lint and found an existing dynamic fixture-read warning and a new builtin-name shadow. Cleaning the fixture path and renaming the numeric limit; rechecking lint before full gate.
+Go lint now reports zero issues after fixture-path cleaning and test variable rename. Re-running the complete declared gate with the writable cache; all requested tests and replays remain within 714 task-file lines.

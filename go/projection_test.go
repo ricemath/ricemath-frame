@@ -75,16 +75,16 @@ func projectionErrors[T Float](t *testing.T) {
 			}
 		}
 	}
-	max := math.MaxFloat64
+	largest := math.MaxFloat64
 	if is32[T]() {
-		max = math.MaxFloat32
+		largest = math.MaxFloat32
 	}
-	_, err := LocalLoad(T(max), T(max), o, [2]T{1, 1})
+	_, err := LocalLoad(T(largest), T(largest), o, [2]T{1, 1})
 	var no *NoValueError
 	if !errors.As(err, &no) {
 		t.Errorf("LocalLoad overflow: %v", err)
 	}
-	_, err = ProjectedLoad(T(1), [2]T{-T(max), 0}, [2]T{T(max), 0})
+	_, err = ProjectedLoad(T(1), [2]T{-T(largest), 0}, [2]T{T(largest), 0})
 	if !errors.As(err, &no) {
 		t.Errorf("ProjectedLoad unrepresentable direction: %v", err)
 	}
