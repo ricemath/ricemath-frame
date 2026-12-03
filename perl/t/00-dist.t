@@ -8,7 +8,13 @@ use autodie qw(open close);
 use File::Find qw(find);
 use File::Spec;
 use FindBin qw($Bin);
-use Test2::V0;
+BEGIN {
+    if ( !eval { require Test2::V0; 1 } ) {
+        print "1..0 # SKIP Test2::V0 is not installed\n";
+        exit 0;
+    }
+    Test2::V0->import;
+}
 
 # Given the distribution, when its manifest is read, then it lists every file exactly once.
 my $dist = File::Spec->catdir( $Bin, '..' );
