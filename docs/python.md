@@ -1,0 +1,130 @@
+# Python package
+
+## Status
+
+The package `python/ricemath_frame` is not published. There is no wheel, no upload to PyPI and no
+release. It uses the standard library only (Python 3.10 or later) and computes linear elastic plane
+mechanics: displacements, reactions and member forces, with no design checks.
+
+## Why ctypes
+
+The package binds the C library of [docs/c-api.md](c-api.md) with `ctypes`. It has no formula of
+its own and no compiled extension, so every result has the bits of the Rust result in the same
+precision. Each public function has a name with the suffix `_f32` for the single precision call of
+the C function.
+
+## Setup
+
+Build the C library, then put the package on the path:
+
+```sh
+cargo build --release -p ricemath-frame-capi
+PYTHONPATH=python python3 python/examples/example.py
+```
+
+The package looks for `target/release/libricemath_frame_capi.so` (the platform name of the
+shared library). To use another file, set `RICEMATH_FRAME_LIB` to its full path. When no library is
+found, the import raises `LibraryNotFoundError`.
+
+## API
+
+Vectors and matrices are returned as tuples. Output buffers (`work`, `disp`, `react`, `out`) are
+lists of floats that the call fills; `work_len(n)` gives the length of `work` for `n` degrees of
+freedom. A model is a dict with the keys `nodes`, `bars` (or `members`), `supports`, `loads` and
+`member_loads`, each a list of rows in the field order of the C struct. `Release` is an `IntEnum`
+with `NEITHER`, `START`, `END` and `BOTH`. The type stub `python/ricemath_frame/__init__.pyi` gives
+the signature of each function. `work_len` has one precision only.
+
+| Function | Single precision | C function |
+|---|---|---|
+| `bar_forces` | `bar_forces_f32` | `rm_frame_bar_forces` |
+| `bar_forces_imposed` | `bar_forces_imposed_f32` | `rm_frame_bar_forces_imposed` |
+| `check_slices` | `check_slices_f32` | `rm_frame_check_slices` |
+| `fef_axial_point` | `fef_axial_point_f32` | `rm_frame_fef_axial_point` |
+| `fef_axial_uniform` | `fef_axial_uniform_f32` | `rm_frame_fef_axial_uniform` |
+| `fef_couple` | `fef_couple_f32` | `rm_frame_fef_couple` |
+| `fef_linear` | `fef_linear_f32` | `rm_frame_fef_linear` |
+| `fef_partial_uniform` | `fef_partial_uniform_f32` | `rm_frame_fef_partial_uniform` |
+| `fef_point` | `fef_point_f32` | `rm_frame_fef_point` |
+| `fef_thermal` | `fef_thermal_f32` | `rm_frame_fef_thermal` |
+| `fef_uniform` | `fef_uniform_f32` | `rm_frame_fef_uniform` |
+| `frame_global_geometric_stiffness` | `frame_global_geometric_stiffness_f32` | `rm_frame_frame_global_geometric_stiffness` |
+| `frame_global_stiffness` | `frame_global_stiffness_f32` | `rm_frame_frame_global_stiffness` |
+| `frame_local_geometric_stiffness` | `frame_local_geometric_stiffness_f32` | `rm_frame_frame_local_geometric_stiffness` |
+| `frame_local_stiffness` | `frame_local_stiffness_f32` | `rm_frame_frame_local_stiffness` |
+| `frame_solve` | `frame_solve_f32` | `rm_frame_frame_solve` |
+| `frame_solve_p_delta` | `frame_solve_p_delta_f32` | `rm_frame_frame_solve_p_delta` |
+| `frame_solve_prescribed` | `frame_solve_prescribed_f32` | `rm_frame_frame_solve_prescribed` |
+| `frame_solve_with_axial` | `frame_solve_with_axial_f32` | `rm_frame_frame_solve_with_axial` |
+| `ldlt_solve` | `ldlt_solve_f32` | `rm_frame_ldlt_solve` |
+| `local_load` | `local_load_f32` | `rm_frame_local_load` |
+| `member_end_forces` | `member_end_forces_f32` | `rm_frame_member_end_forces` |
+| `projected_load` | `projected_load_f32` | `rm_frame_projected_load` |
+| `released_fixed_end` | `released_fixed_end_f32` | `rm_frame_released_fixed_end` |
+| `released_local_stiffness` | `released_local_stiffness_f32` | `rm_frame_released_local_stiffness` |
+| `section_deflection` | `section_deflection_f32` | `rm_frame_section_deflection` |
+| `section_deflection_couple` | `section_deflection_couple_f32` | `rm_frame_section_deflection_couple` |
+| `section_deflection_linear` | `section_deflection_linear_f32` | `rm_frame_section_deflection_linear` |
+| `section_deflection_point` | `section_deflection_point_f32` | `rm_frame_section_deflection_point` |
+| `section_forces` | `section_forces_f32` | `rm_frame_section_forces` |
+| `section_forces_couple` | `section_forces_couple_f32` | `rm_frame_section_forces_couple` |
+| `section_forces_linear` | `section_forces_linear_f32` | `rm_frame_section_forces_linear` |
+| `section_forces_point` | `section_forces_point_f32` | `rm_frame_section_forces_point` |
+| `spring_fixed_end` | `spring_fixed_end_f32` | `rm_frame_spring_fixed_end` |
+| `spring_local_stiffness` | `spring_local_stiffness_f32` | `rm_frame_spring_local_stiffness` |
+| `timoshenko_global_stiffness` | `timoshenko_global_stiffness_f32` | `rm_frame_timoshenko_global_stiffness` |
+| `timoshenko_local_stiffness` | `timoshenko_local_stiffness_f32` | `rm_frame_timoshenko_local_stiffness` |
+| `truss_global_stiffness` | `truss_global_stiffness_f32` | `rm_frame_truss_global_stiffness` |
+| `truss_solve` | `truss_solve_f32` | `rm_frame_truss_solve` |
+| `truss_solve_imposed` | `truss_solve_imposed_f32` | `rm_frame_truss_solve_imposed` |
+| `work_len` | (none) | `rm_frame_work_len` |
+
+A failed call raises a subclass of `FrameError`. Each error class also derives from a standard
+class:
+
+| Class | Also derives from | C error kind |
+|---|---|---|
+| `FrameError` | `Exception` | base class |
+| `InvalidInputError` | `ValueError` | 1 |
+| `UnstableError` | `ArithmeticError` | 2 |
+| `NoValueError` | `ArithmeticError` | 3 |
+| `NullPointerError` | `ValueError` | 4 |
+| `PanicError` | `RuntimeError` | 5 |
+| `UnknownError` | `RuntimeError` | any other kind |
+| `LibraryNotFoundError` | `OSError` | no C call (the import failed) |
+
+The fields of a `FrameError` copy the status code and the detail struct of the C call: `status`,
+`kind`, `kind_name`, `name` (the field name), `reason`, `position` (the argument position, or
+`None`), `expected`, `found`, `index`, `expected_value` and `found_value` (each `None` when the
+detail does not set it).
+
+## Threads
+
+The calls may run in separate threads. The C library has no state, each call makes its own detail
+struct, and `ctypes` releases the interpreter lock during a foreign call. The caller owns the
+buffers: use separate writable buffers in each thread. The test `python/tests/test_threads.py` runs
+every function of the fixture rows from 8 threads, 4 times, and compares each result with the serial
+run.
+
+## Equal bits
+
+The test `python/tests/test_replay.py` replays every row of the native fixture results through the
+package. The result bits, the status codes and the detail field names equal those of the Rust core,
+in f64 and in f32.
+
+## Example
+
+The script [python/examples/example.py](../python/examples/example.py) imports the package and `sys`
+only. It prints the same lines as the C example, in the same formats. The test
+`python/tests/test_example.py` runs it and compares its output with this block, copied from a run,
+and this block with the block of [docs/c-api.md](c-api.md):
+
+<!-- expected output of python/examples/example.py -->
+```text
+disp 0 0 5.83333333333333e-05 0 0.000102404426949529 -8.45446758069887e-05
+react -10 2.5 -0 17.5 -0 0
+bar forces 11.6666666666667 -21.0323824402066 -3.00462606288666
+fef_uniform 0 -20 -13.3333333333333 0 -20 13.3333333333333
+fef_uniform_f32 0 -20 -13.3333 0 -20 13.3333
+unsupported 2 2 unstable index 3
+```

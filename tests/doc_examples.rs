@@ -67,6 +67,7 @@ fn readme_indexes_root_functions() {
             "## Accuracy and validation",
             "## C library",
             "## JavaScript and WebAssembly",
+            "## Python",
             "## Citations and licence",
         ]
     );
