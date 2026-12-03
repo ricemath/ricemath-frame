@@ -5,13 +5,13 @@ from __future__ import annotations
 import ctypes
 import enum
 import inspect
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 from ._errors import check
 from ._native import LIB, PROTOTYPES, ErrorDetail, _argtypes
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Sequence
+    from collections.abc import Callable, Iterable, Sequence
 
 
 class Release(enum.IntEnum):
@@ -87,11 +87,13 @@ def _length(value: Sequence[float] | int) -> int:
     return value if isinstance(value, int) else len(value)
 
 
-def _structure(label: str, fields: list) -> type:
+def _structure(label: str, fields: list) -> type[ctypes.Structure]:
     return type(label, (ctypes.Structure,), {"_fields_": fields})
 
 
-def _model(value: dict, ctype: type, *, truss: bool) -> ctypes.Structure:
+def _model(
+    value: dict, ctype: type[ctypes.c_float] | type[ctypes.c_double], *, truss: bool
+) -> ctypes.Structure:
     """Convert model rows in C field order; ctypes retains every backing array."""
     size = ctypes.c_size_t
     bar = _structure("Bar", [("start", size), ("end", size), ("e", ctype), ("area", ctype)])
@@ -123,21 +125,30 @@ def _model(value: dict, ctype: type, *, truss: bool) -> ctypes.Structure:
     return _structure("Model", fields)(*arrays)
 
 
-def _argument(kind: str, value: object, ctype: type) -> object:
+def _argument(
+    kind: str, value: object, ctype: type[ctypes.c_float] | type[ctypes.c_double]
+) -> object:
     if kind == "f":
-        return float(value)
+        return float(cast("float", value))
     if kind == "i":
-        return int(value)
+        return int(cast("int", value))
     if kind in "pvh":
         length = {"p": 2, "v": 6, "h": 4}[kind]
-        if len(value) != length:
+        values = cast("Sequence[float]", value)
+        if len(values) != length:
             message = f"expected {length} values"
             raise ValueError(message)
-        return (ctype * length)(*value)
-    return _length(value)
+        return (ctype * length)(*values)
+    return _length(cast("Sequence[float] | int", value))
 
 
-def _convert(name: str, kinds: str, names: tuple, values: object, ctype: type) -> tuple:
+def _convert(
+    name: str,
+    kinds: str,
+    names: tuple,
+    values: Iterable,
+    ctype: type[ctypes.c_float] | type[ctypes.c_double],
+) -> tuple:
     converted, keep = [], []
     writes = []
     for parameter, kind, value in zip(names, kinds, values, strict=True):
