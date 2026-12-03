@@ -1,0 +1,3 @@
+FRAME-GO-4: cut projection and release Go files to the 400-line budget
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
