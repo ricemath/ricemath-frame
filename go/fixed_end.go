@@ -22,7 +22,7 @@ func gauss[T Float](w, a, b, l T) [4]T {
 	ws := [3]T{outer, inner, outer}
 	for p, x := range xs {
 		for k, n := range shape(x/l, (l-x)/l, l) {
-			acc[k] = acc[k] + T(ws[p]*T(w*n))
+			acc[k] += T(ws[p] * T(w*n))
 		}
 	}
 	for k := range acc {

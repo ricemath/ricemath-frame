@@ -189,9 +189,14 @@ func TestFrameLocalStiffnessOverflowIsNoValue(t *testing.T) {
 
 // geometricReplay replays a geometric fixture file (no column line; fields: function,
 // args with the entry first, error, o, scale, k, x).
-func geometricReplay[T Float](t *testing.T, path string) {
+func geometricReplay[T Float](t *testing.T) {
 	t.Helper()
-	text, err := os.ReadFile(path)
+	path := "../tests/data/geometric.tsv"
+	text, err := os.ReadFile("../tests/data/geometric.tsv")
+	if is32[T]() {
+		path = "../tests/data/geometric_f32.tsv"
+		text, err = os.ReadFile("../tests/data/geometric_f32.tsv")
+	}
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -292,8 +297,8 @@ func geometricProperties[T Float](t *testing.T) {
 }
 
 func TestFrameLocalGeometricStiffnessFixtureBoundsAndErrors(t *testing.T) {
-	geometricReplay[float64](t, "../tests/data/geometric.tsv")
-	geometricReplay[float32](t, "../tests/data/geometric_f32.tsv")
+	geometricReplay[float64](t)
+	geometricReplay[float32](t)
 	geometricProperties[float64](t)
 	geometricProperties[float32](t)
 }
