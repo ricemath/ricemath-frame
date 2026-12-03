@@ -360,17 +360,9 @@ fn release_call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Re
 type Res<V> = Result<V, Fault>;
 
 fn flag(v: f64) -> Res<bool> {
-    match count(v) {
-        Some(0) => Ok(false),
-        Some(1) => Ok(true),
-        _ => core(
-            Err(Error::InvalidInput {
-                name: "supports",
-                reason: "a fix flag is not 0 or 1",
-            }),
-            &[],
-        ),
-    }
+    let one = count(v).filter(|n| *n < 2);
+    one.map(|n| n == 1)
+        .ok_or_else(|| bad("a fix flag is not 0 or 1"))
 }
 
 fn names(list: &str) -> Vec<&str> {
@@ -393,59 +385,68 @@ fn section<T: Float, const M: usize, const K: usize>(
     let (head, tail) = args
         .split_first_chunk::<6>()
         .ok_or_else(|| bad("wrong argument count"))?;
-    vector(
-        out,
-        f((*head).map(T::from_f64), fixed::<T, M>(tail)?),
-        &names(list),
-    )
+    let (lead, rest) = ((*head).map(T::from_f64), fixed::<T, M>(tail)?);
+    vector(out, f(lead, rest), &names(list))
+}
+
+/// Calls a core function of plain scalars; the argument names are the parameter names.
+macro_rules! plain {
+    ($args:expr, $out:expr, $f:path, $($a:ident),+) => {
+        plain::<T, _, _>(($args, $out, concat!(stringify!($($a)+), " out")), |[$($a),+]| $f($($a),+))
+    };
+}
+
+/// Calls a core function with a 6-value lead and scalars.
+macro_rules! sect {
+    ($args:expr, $out:expr, $f:path, $q:ident; $($a:ident),+) => {
+        section::<T, _, _>(($args, $out, concat!(stringify!($q $($a)+), " out")), |$q, [$($a),+]| {
+            $f($q, $($a),+)
+        })
+    };
 }
 
 fn load_call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Res<()> {
     match function {
-        11 => plain::<T, _, _>((args, out, "w1 w2 a b l out"), |[w1, w2, a, b, l]| {
-            varying::fef_linear(w1, w2, a, b, l)
-        }),
-        12 => plain::<T, _, _>((args, out, "n l out"), |[n, l]| {
-            varying::fef_axial_uniform(n, l)
-        }),
-        13 => plain::<T, _, _>((args, out, "p a l out"), |[p, a, l]| {
-            varying::fef_axial_point(p, a, l)
-        }),
-        _ => plain::<T, _, _>(
-            (args, out, "e a i alpha dt dt_grad depth out"),
-            |[e, a, i, al, dt, g, h]| thermal::fef_thermal(e, a, i, al, dt, g, h),
+        11 => plain!(args, out, varying::fef_linear, w1, w2, a, b, l),
+        12 => plain!(args, out, varying::fef_axial_uniform, n, l),
+        13 => plain!(args, out, varying::fef_axial_point, p, a, l),
+        _ => plain!(
+            args,
+            out,
+            thermal::fef_thermal,
+            e,
+            a,
+            i,
+            alpha,
+            dt,
+            dt_grad,
+            depth
         ),
     }
 }
 
 fn diagram_call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Res<()> {
-    let io = |s| (args, out, s);
     match function {
-        15 => section::<T, _, _>(io("q w n l x out"), |q, [w, n, l, x]| {
-            diagram::section_forces(q, w, n, l, x)
-        }),
-        16 => section::<T, _, _>(io("d e i w l x out"), |d, [e, i, w, l, x]| {
-            diagram::section_deflection(d, e, i, w, l, x)
-        }),
-        25 => section::<T, _, _>(io("q p a l x out"), |q, [p, a, l, x]| {
-            diagram::section_forces_point(q, p, a, l, x)
-        }),
-        26 => section::<T, _, _>(io("q w1 w2 a b l x out"), |q, [w1, w2, a, b, l, x]| {
-            diagram::section_forces_linear(q, w1, w2, a, b, l, x)
-        }),
-        27 => section::<T, _, _>(io("q m a l x out"), |q, [m, a, l, x]| {
-            diagram::section_forces_couple(q, m, a, l, x)
-        }),
-        28 => section::<T, _, _>(io("d e i load a l x out"), |d, [e, i, p, a, l, x]| {
-            diagram::section_deflection_point(d, e, i, p, a, l, x)
-        }),
-        29 => section::<T, _, _>(io("d e i load a l x out"), |d, [e, i, m, a, l, x]| {
-            diagram::section_deflection_couple(d, e, i, m, a, l, x)
-        }),
-        _ => section::<T, _, _>(io("d e i load l x out"), |d, [e, i, w1, w2, a, b, l, x]| {
-            let load = diagram::LinearLoad { w1, w2, a, b };
-            diagram::section_deflection_linear(d, e, i, load, l, x)
-        }),
+        15 => sect!(args, out, diagram::section_forces, q; w, n, l, x),
+        16 => sect!(args, out, diagram::section_deflection, d; e, i, w, l, x),
+        25 => sect!(args, out, diagram::section_forces_point, q; p, a, l, x),
+        26 => sect!(args, out, diagram::section_forces_linear, q; w1, w2, a, b, l, x),
+        27 => sect!(args, out, diagram::section_forces_couple, q; m, a, l, x),
+        28 => sect!(args, out, diagram::section_deflection_point, d; e, i, p, a, l, x),
+        29 => sect!(args, out, diagram::section_deflection_couple, d; e, i, m, a, l, x),
+        _ => section::<T, _, _>(
+            (args, out, "d e i load l x out"),
+            |d, [e, i, w1, w2, a, b, l, x]| {
+                diagram::section_deflection_linear(
+                    d,
+                    e,
+                    i,
+                    diagram::LinearLoad { w1, w2, a, b },
+                    l,
+                    x,
+                )
+            },
+        ),
     }
 }
 
@@ -464,20 +465,20 @@ impl<'a> Cursor<'a> {
         counted(self.take(1)?.first().copied().unwrap_or(0.0))
     }
     fn rows<const K: usize, V>(&mut self, n: usize, f: impl Fn([f64; K]) -> Res<V>) -> Res<Vec<V>> {
-        let len = n
-            .checked_mul(K)
-            .ok_or_else(|| bad("wrong argument count"))?;
-        let rows = self.take(len)?.chunks_exact(K);
-        rows.filter_map(|r| <[f64; K]>::try_from(r).ok())
+        let rows = self.take(
+            n.checked_mul(K)
+                .ok_or_else(|| bad("wrong argument count"))?,
+        )?;
+        rows.chunks_exact(K)
+            .filter_map(|r| <[f64; K]>::try_from(r).ok())
             .map(f)
             .collect()
     }
     fn done(&self) -> Res<()> {
-        if self.0.is_empty() {
-            Ok(())
-        } else {
-            Err(bad("wrong argument count"))
-        }
+        self.0
+            .is_empty()
+            .then_some(())
+            .ok_or_else(|| bad("wrong argument count"))
     }
     fn prefixed<T: Float>(&mut self) -> Res<Vec<T>> {
         let n = self.count()?;
