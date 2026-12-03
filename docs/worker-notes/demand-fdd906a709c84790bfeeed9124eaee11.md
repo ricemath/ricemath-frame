@@ -5,3 +5,4 @@ Reused frameModel, fixture.Read, numbers parsing, and errorMatches; reduced dupl
 Focused race tests passed all fixture rows. Reused frameRestraint and finish; simplified checked indexing and global pivot mapping to cut production code.
 All required replays remain; four Go files now below 400 lines using existing frame and fixture helpers. Running full project gate next.
 Gate reached Go checks, then rejected formatting. Applied gofumpt/goimports; rechecking formatted budget before rerunning gate.
+Formatting fixed; gate retry hit a transient disappearing CodeGraph lock during lint self-test copying. Retrying unchanged gate; optional omitted Rust properties: thermal_components_and_superposition, thermal_forces_hold_free_expansion_and_curvature, local_rotation_preserves_load_length, projected_load_preserves_total_vertical_load, triangle_equilibrium_and_method_of_joints, pratt_equilibrium.
