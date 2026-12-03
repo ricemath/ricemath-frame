@@ -111,8 +111,10 @@ func TestDiagramDataReplays(t *testing.T) {
 		rows int
 		f32  bool
 	}{
-		{"diagram_deflection.tsv", 607, false}, {"diagram_deflection_f32.tsv", 607, true},
-		{"diagram_loads.tsv", 62, false}, {"diagram_loads_f32.tsv", 62, true},
+		{"diagram_deflection.tsv", 607, false},
+		{"diagram_deflection_f32.tsv", 607, true},
+		{"diagram_loads.tsv", 62, false},
+		{"diagram_loads_f32.tsv", 62, true},
 	} {
 		var counts [3]int
 		if c.f32 {
@@ -311,7 +313,7 @@ func TestSectionForcesMomentDerivativeIsShear(t *testing.T) {
 	check := func(name string, m func(float64) [3]float64, xs ...float64) {
 		for _, x := range xs {
 			v := m(x)[1]
-			if s := (m(x+h)[2] - m(x-h)[2]) / (2 * h); math.Abs(s-v) >= 1e-7*(1+math.Abs(v)) {
+			if s := (m(x + h)[2] - m(x - h)[2]) / (2 * h); math.Abs(s-v) >= 1e-7*(1+math.Abs(v)) {
 				t.Errorf("%s x %v: slope %v shear %v", name, x, s, v)
 			}
 		}
@@ -326,47 +328,47 @@ var rustFunctionFiles = []string{
 
 // goPorts maps each public Rust function of src/ to its Go function.
 var goPorts = map[string]any{
-	"frame_local_stiffness":           LocalStiffness[float64],
-	"frame_global_stiffness":          GlobalStiffness[float64],
-	"truss_global_stiffness":          TrussGlobalStiffness[float64],
-	"frame_local_geometric_stiffness": LocalGeometricStiffness[float64],
+	"frame_local_stiffness":            LocalStiffness[float64],
+	"frame_global_stiffness":           GlobalStiffness[float64],
+	"truss_global_stiffness":           TrussGlobalStiffness[float64],
+	"frame_local_geometric_stiffness":  LocalGeometricStiffness[float64],
 	"frame_global_geometric_stiffness": GlobalGeometricStiffness[float64],
-	"fef_uniform":                     FefUniform[float64],
-	"fef_partial_uniform":             FefPartialUniform[float64],
-	"fef_point":                       FefPoint[float64],
-	"fef_couple":                      FefCouple[float64],
-	"frame_solve":                     Solve[float64],
-	"member_end_forces":               MemberEndForces[float64],
-	"frame_solve_with_axial":          SolveWithAxial[float64],
-	"frame_solve_p_delta":             SolvePDelta[float64],
-	"frame_solve_prescribed":          SolvePrescribed[float64],
-	"ldlt_solve":                      LdltSolve[float64],
-	"check_slices":                    CheckSlices[float64],
-	"work_len":                        WorkLen,
-	"local_load":                      LocalLoad[float64],
-	"projected_load":                  ProjectedLoad[float64],
-	"released_local_stiffness":        ReleasedLocalStiffness[float64],
-	"timoshenko_local_stiffness":      TimoshenkoLocalStiffness[float64],
-	"timoshenko_global_stiffness":     TimoshenkoGlobalStiffness[float64],
-	"released_fixed_end":              ReleasedFixedEnd[float64],
-	"spring_local_stiffness":          SpringLocalStiffness[float64],
-	"spring_fixed_end":                SpringFixedEnd[float64],
-	"fef_thermal":                     FefThermal[float64],
-	"truss_solve":                     TrussSolve[float64],
-	"bar_forces":                      BarForces[float64],
-	"truss_solve_imposed":             TrussSolveImposed[float64],
-	"bar_forces_imposed":              BarForcesImposed[float64],
-	"fef_linear":                      FefLinear[float64],
-	"fef_axial_uniform":               FefAxialUniform[float64],
-	"fef_axial_point":                 FefAxialPoint[float64],
-	"section_forces":                  SectionForces[float64],
-	"section_deflection":              SectionDeflection[float64],
-	"section_forces_point":            SectionForcesPoint[float64],
-	"section_forces_linear":           SectionForcesLinear[float64],
-	"section_forces_couple":           SectionForcesCouple[float64],
-	"section_deflection_point":        SectionDeflectionPoint[float64],
-	"section_deflection_couple":       SectionDeflectionCouple[float64],
-	"section_deflection_linear":       SectionDeflectionLinear[float64],
+	"fef_uniform":                      FefUniform[float64],
+	"fef_partial_uniform":              FefPartialUniform[float64],
+	"fef_point":                        FefPoint[float64],
+	"fef_couple":                       FefCouple[float64],
+	"frame_solve":                      Solve[float64],
+	"member_end_forces":                MemberEndForces[float64],
+	"frame_solve_with_axial":           SolveWithAxial[float64],
+	"frame_solve_p_delta":              SolvePDelta[float64],
+	"frame_solve_prescribed":           SolvePrescribed[float64],
+	"ldlt_solve":                       LdltSolve[float64],
+	"check_slices":                     CheckSlices[float64],
+	"work_len":                         WorkLen,
+	"local_load":                       LocalLoad[float64],
+	"projected_load":                   ProjectedLoad[float64],
+	"released_local_stiffness":         ReleasedLocalStiffness[float64],
+	"timoshenko_local_stiffness":       TimoshenkoLocalStiffness[float64],
+	"timoshenko_global_stiffness":      TimoshenkoGlobalStiffness[float64],
+	"released_fixed_end":               ReleasedFixedEnd[float64],
+	"spring_local_stiffness":           SpringLocalStiffness[float64],
+	"spring_fixed_end":                 SpringFixedEnd[float64],
+	"fef_thermal":                      FefThermal[float64],
+	"truss_solve":                      TrussSolve[float64],
+	"bar_forces":                       BarForces[float64],
+	"truss_solve_imposed":              TrussSolveImposed[float64],
+	"bar_forces_imposed":               BarForcesImposed[float64],
+	"fef_linear":                       FefLinear[float64],
+	"fef_axial_uniform":                FefAxialUniform[float64],
+	"fef_axial_point":                  FefAxialPoint[float64],
+	"section_forces":                   SectionForces[float64],
+	"section_deflection":               SectionDeflection[float64],
+	"section_forces_point":             SectionForcesPoint[float64],
+	"section_forces_linear":            SectionForcesLinear[float64],
+	"section_forces_couple":            SectionForcesCouple[float64],
+	"section_deflection_point":         SectionDeflectionPoint[float64],
+	"section_deflection_couple":        SectionDeflectionCouple[float64],
+	"section_deflection_linear":        SectionDeflectionLinear[float64],
 }
 
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
