@@ -56,7 +56,7 @@ sub ffi {
 sub binding {
     my ( $name, $cname, $names, $length, $single ) = @_;
     return model_binding( $name, $cname, $names, $single ) if $names =~ /\A(?:frame|truss) /msx;
-    return array_binding(@_);
+    return array_binding( $name, $cname, $names, $length, $single );
 }
 
 sub array_binding {
