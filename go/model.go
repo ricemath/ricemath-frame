@@ -2,13 +2,10 @@ package frame
 
 import "strconv"
 
-// Bar is an axial truss member with pinned ends. Start and End are node indices;
-// E has units force/length^2 and Area has units length^2 (axial rigidity E*Area).
-// Truss.Check reports invalid indices, nonpositive values, or coincident ends.
+// Bar joins node indices Start and End with axial rigidity E*Area.
+// Units: E force/length^2, Area length^2. Truss.Check rejects invalid bars.
 type Bar[T Float] struct {
-	// Start and End index distinct nodes.
 	Start, End int
-	// E is the modulus; Area is the cross-section area.
 	E, Area T
 }
 
@@ -17,65 +14,42 @@ type Bar[T Float] struct {
 type Release int
 
 const (
-	// ReleaseNeither retains both end moments.
 	ReleaseNeither Release = iota
-	// ReleaseStart sets the start moment to zero.
 	ReleaseStart
-	// ReleaseEnd sets the end moment to zero.
 	ReleaseEnd
-	// ReleaseBoth sets both end moments to zero.
 	ReleaseBoth
 )
 
 // String returns the dimensionless release name, or Release(n) for unknown n.
 // It returns no error.
 func (r Release) String() string {
-	switch r {
-	case ReleaseNeither:
-		return "Neither"
-	case ReleaseStart:
-		return "Start"
-	case ReleaseEnd:
-		return "End"
-	case ReleaseBoth:
-		return "Both"
-	default:
-		return "Release(" + strconv.Itoa(int(r)) + ")"
+	if r >= ReleaseNeither && r <= ReleaseBoth {
+		return [...]string{"Neither", "Start", "End", "Both"}[r]
 	}
+	return "Release(" + strconv.Itoa(int(r)) + ")"
 }
 
-// Member is an Euler-Bernoulli frame element between Start and End node indices.
-// E has units force/length^2, Area length^2, and Inertia length^4; bending rigidity
-// is E*Inertia. Frame.Check reports invalid indices, values, or coincident ends.
+// Member joins Start and End with axial rigidity E*Area and bending rigidity E*Inertia.
+// Units: E force/length^2, Area length^2, Inertia length^4. Frame.Check rejects invalid members.
 type Member[T Float] struct {
-	// Start and End index distinct nodes.
 	Start, End int
-	// E is the modulus, Area the cross-section area, and Inertia its second moment.
 	E, Area, Inertia T
-	// Release identifies the end moment releases.
 	Release Release
 }
 
-// Support holds restraints in [x,y,rotation] order at Node. Fix imposes zero
-// displacement. Spring relates force or moment to displacement or rotation:
-// units force/length for translations and force*length for rotation.
-// Check rejects invalid indices, negative/nonfinite springs, springs on fixed
-// components, and any rotational restraint for a truss.
+// Support restrains Node in [x,y,rotation] order: Fix imposes zero displacement;
+// Spring multiplies displacement (force/length) or rotation (force*length).
+// Check rejects invalid indices or springs, fixed springs, and truss rotation.
 type Support[T Float] struct {
-	// Node indexes the restrained node.
 	Node int
-	// Fix selects zero displacements in [x,y,rotation] order.
 	Fix [3]bool
-	// Spring holds stiffnesses in [x,y,rotation] order; zero means no spring.
 	Spring [3]T
 }
 
 // NodalLoad holds global [Fx,Fy,Mz] at Node, with force and force*length units.
 // Check rejects invalid indices, nonfinite values, and truss moments.
 type NodalLoad[T Float] struct {
-	// Node indexes the loaded node.
 	Node int
-	// Force holds global [Fx,Fy,Mz].
 	Force [3]T
 }
 
@@ -83,22 +57,16 @@ type NodalLoad[T Float] struct {
 // member, with force and force*length units. Loads on one member add.
 // Frame.Check rejects invalid member indices and nonfinite Fef values.
 type MemberLoad[T Float] struct {
-	// Member indexes the loaded frame element.
 	Member int
-	// Fef holds local [N1,V1,M1,N2,V2,M2] before releases.
 	Fef [6]T
 }
 
 // Truss is a plane axial model. Nodes are [x,y] lengths; global dof=2*node+j.
 // Use one consistent unit set. Check reports InvalidInputError in field order.
 type Truss[T Float] struct {
-	// Nodes holds global [x,y] coordinates.
 	Nodes [][2]T
-	// Bars holds the axial elements.
 	Bars []Bar[T]
-	// Supports holds fixed components and springs; duplicate nodes combine.
 	Supports []Support[T]
-	// Loads holds global nodal forces and moments.
 	Loads []NodalLoad[T]
 }
 
@@ -106,15 +74,10 @@ type Truss[T Float] struct {
 // with components [ux,uy,rz]. Use one consistent unit set.
 // Check reports InvalidInputError in field order.
 type Frame[T Float] struct {
-	// Nodes holds global [x,y] coordinates.
 	Nodes [][2]T
-	// Members holds the bending elements.
 	Members []Member[T]
-	// Supports holds fixed components and springs; duplicate nodes combine.
 	Supports []Support[T]
-	// Loads holds global nodal forces and moments.
 	Loads []NodalLoad[T]
-	// MemberLoads holds local fixed-end vectors; duplicate member loads add.
 	MemberLoads []MemberLoad[T]
 }
 
@@ -128,10 +91,9 @@ func (f Truss[T]) Dofs() int { return 2 * len(f.Nodes) }
 // Dofs returns 3*len(Nodes), a dimensionless count; it returns no error.
 func (f Frame[T]) Dofs() int { return 3 * len(f.Nodes) }
 
-// Check validates nodes, bars, supports, then loads in one consistent unit set.
-// Bar E and Area must be finite and positive. It returns InvalidInputError
-// named nodes, bars, supports, or loads at the first invalid field.
-// It does not detect mechanisms, which require solving the stiffness equations.
+// Check validates nodes, bars, supports, then loads in consistent units.
+// It returns InvalidInputError at the first invalid field; E and Area must be
+// finite and positive. Mechanisms require solving the stiffness equations.
 func (f Truss[T]) Check() error {
 	if err := checkNodes(f.Nodes); err != nil {
 		return err
@@ -153,10 +115,9 @@ func (f Truss[T]) Check() error {
 	return checkLoads(f.Loads, len(f.Nodes), 2)
 }
 
-// Check validates nodes, members, supports, loads, then member loads in one
-// consistent unit set. Member E, Area and Inertia must be finite and positive.
-// It returns InvalidInputError named nodes, members, supports, loads, or
-// member_loads at the first invalid field. It does not detect mechanisms.
+// Check validates nodes, members, supports, loads, then member_loads in consistent units.
+// It returns InvalidInputError at the first invalid field; E, Area and Inertia
+// must be finite and positive. Mechanisms require solving the stiffness equations.
 func (f Frame[T]) Check() error {
 	if err := checkNodes(f.Nodes); err != nil {
 		return err
