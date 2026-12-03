@@ -99,13 +99,7 @@ func (f Truss[T]) Check() error {
 		return err
 	}
 	for _, b := range f.Bars {
-		if err := checkEnds("bars", f.Nodes, b.Start, b.End); err != nil {
-			return err
-		}
-		if err := checkProperties("bars", b.E, b.Area); err != nil {
-			return err
-		}
-		if err := checkLength("bars", f.Nodes, b.Start, b.End); err != nil {
+		if err := checkElement("bars", f.Nodes, b.Start, b.End, b.E, b.Area); err != nil {
 			return err
 		}
 	}
@@ -123,13 +117,7 @@ func (f Frame[T]) Check() error {
 		return err
 	}
 	for _, m := range f.Members {
-		if err := checkEnds("members", f.Nodes, m.Start, m.End); err != nil {
-			return err
-		}
-		if err := checkProperties("members", m.E, m.Area, m.Inertia); err != nil {
-			return err
-		}
-		if err := checkLength("members", f.Nodes, m.Start, m.End); err != nil {
+		if err := checkElement("members", f.Nodes, m.Start, m.End, m.E, m.Area, m.Inertia); err != nil {
 			return err
 		}
 	}
@@ -176,25 +164,17 @@ func checkNodes[T Float](nodes [][2]T) error {
 	return nil
 }
 
-func checkEnds[T Float](name string, nodes [][2]T, start, end int) error {
+func checkElement[T Float](name string, nodes [][2]T, start, end int, properties ...T) error {
 	if start < 0 || end < 0 || start >= len(nodes) || end >= len(nodes) || start == end {
 		return invalid(name, "a node index is out of range, or start equals end")
 	}
-	return nil
-}
-
-func checkLength[T Float](name string, nodes [][2]T, start, end int) error {
-	if nodes[start] == nodes[end] {
-		return invalid(name, "the two end nodes are at one point")
-	}
-	return nil
-}
-
-func checkProperties[T Float](name string, values ...T) error {
-	for _, v := range values {
-		if !isFinite(v) || v <= 0 {
+	for _, v := range properties {
+		if checkPositive(name, v) != nil {
 			return invalid(name, "a value must be finite and greater than 0")
 		}
+	}
+	if nodes[start] == nodes[end] {
+		return invalid(name, "the two end nodes are at one point")
 	}
 	return nil
 }
