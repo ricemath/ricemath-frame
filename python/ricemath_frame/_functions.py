@@ -47,27 +47,35 @@ PARAMETERS: dict[str, tuple[str, ...]] = {
     "spring_fixed_end": ("e", "i", "l", "k1", "k2", "fef"),
 }
 PART2 = {
-    'frame_solve': (('frame', 'work', 'disp', 'react'), 'PWWW', 0),
-    'member_end_forces': (('frame', 'disp', 'out'), 'PRW', 0),
-    'frame_solve_with_axial': (('frame', 'axial', 'work', 'disp', 'react'), 'PRWWW', 0),
-    'frame_solve_p_delta': (('frame', 'max_iter', 'tol', 'axial', 'work', 'disp', 'react'), 'PnfWWWW', 'n'),
-    'frame_solve_prescribed': (('frame', 'prescribed', 'work', 'disp', 'react'), 'PRWWW', 0),
-    'fef_thermal': (('e', 'a', 'i', 'alpha', 'dt', 'dt_grad', 'depth'), 'fffffff', 6),
-    'truss_solve': (('truss', 'work', 'disp', 'react'), 'PWWW', 0),
-    'bar_forces': (('truss', 'disp', 'out'), 'PRW', 0),
-    'truss_solve_imposed': (('truss', 'strain', 'prescribed', 'work', 'disp', 'react'), 'PRRWWW', 0),
-    'bar_forces_imposed': (('truss', 'strain', 'disp', 'out'), 'PRRW', 0),
-    'fef_linear': (('w1', 'w2', 'a', 'b', 'l'), 'fffff', 6),
-    'fef_axial_uniform': (('n', 'l'), 'ff', 6),
-    'fef_axial_point': (('p', 'a', 'l'), 'fff', 6),
-    'section_forces': (('q', 'w', 'n', 'l', 'x'), 'vffff', 3),
-    'section_deflection': (('d', 'e', 'i', 'w', 'l', 'x'), 'vfffff', 2),
-    'section_forces_point': (('q', 'p', 'a', 'l', 'x'), 'vffff', 3),
-    'section_forces_linear': (('q', 'w1', 'w2', 'a', 'b', 'l', 'x'), 'vffffff', 3),
-    'section_forces_couple': (('q', 'm', 'a', 'l', 'x'), 'vffff', 3),
-    'section_deflection_point': (('d', 'e', 'i', 'p', 'a', 'l', 'x'), 'vffffff', 2),
-    'section_deflection_couple': (('d', 'e', 'i', 'm', 'a', 'l', 'x'), 'vffffff', 2),
-    'section_deflection_linear': (('d', 'e', 'i', 'load', 'l', 'x'), 'vffhff', 2),
+    "frame_solve": (("frame", "work", "disp", "react"), "PWWW", 0),
+    "member_end_forces": (("frame", "disp", "out"), "PRW", 0),
+    "frame_solve_with_axial": (("frame", "axial", "work", "disp", "react"), "PRWWW", 0),
+    "frame_solve_p_delta": (
+        ("frame", "max_iter", "tol", "axial", "work", "disp", "react"),
+        "PnfWWWW",
+        "n",
+    ),
+    "frame_solve_prescribed": (("frame", "prescribed", "work", "disp", "react"), "PRWWW", 0),
+    "fef_thermal": (("e", "a", "i", "alpha", "dt", "dt_grad", "depth"), "fffffff", 6),
+    "truss_solve": (("truss", "work", "disp", "react"), "PWWW", 0),
+    "bar_forces": (("truss", "disp", "out"), "PRW", 0),
+    "truss_solve_imposed": (
+        ("truss", "strain", "prescribed", "work", "disp", "react"),
+        "PRRWWW",
+        0,
+    ),
+    "bar_forces_imposed": (("truss", "strain", "disp", "out"), "PRRW", 0),
+    "fef_linear": (("w1", "w2", "a", "b", "l"), "fffff", 6),
+    "fef_axial_uniform": (("n", "l"), "ff", 6),
+    "fef_axial_point": (("p", "a", "l"), "fff", 6),
+    "section_forces": (("q", "w", "n", "l", "x"), "vffff", 3),
+    "section_deflection": (("d", "e", "i", "w", "l", "x"), "vfffff", 2),
+    "section_forces_point": (("q", "p", "a", "l", "x"), "vffff", 3),
+    "section_forces_linear": (("q", "w1", "w2", "a", "b", "l", "x"), "vffffff", 3),
+    "section_forces_couple": (("q", "m", "a", "l", "x"), "vffff", 3),
+    "section_deflection_point": (("d", "e", "i", "p", "a", "l", "x"), "vffffff", 2),
+    "section_deflection_couple": (("d", "e", "i", "m", "a", "l", "x"), "vffffff", 2),
+    "section_deflection_linear": (("d", "e", "i", "load", "l", "x"), "vffhff", 2),
 }
 PARAMETERS.update({name: row[0] for name, row in PART2.items()})
 _KINDS = {name: (kinds, out) for name, kinds, out in PROTOTYPES}
@@ -79,22 +87,26 @@ def _length(value: Sequence[float] | int) -> int:
     return value if isinstance(value, int) else len(value)
 
 
-
 def _structure(label: str, fields: list) -> type:
     return type(label, (ctypes.Structure,), {"_fields_": fields})
 
 
-def _model(value: dict, ctype: type, truss: bool) -> ctypes.Structure:
+def _model(value: dict, ctype: type, *, truss: bool) -> ctypes.Structure:
     """Convert model rows in C field order; ctypes retains every backing array."""
     size = ctypes.c_size_t
     bar = _structure("Bar", [("start", size), ("end", size), ("e", ctype), ("area", ctype)])
     member = _structure("Member", [*bar._fields_, ("inertia", ctype), ("release", ctypes.c_int32)])
-    support = _structure("Support", [("node", size), ("fix", ctypes.c_int32 * 3),
-                                      ("spring", ctype * 3)])
+    support = _structure(
+        "Support", [("node", size), ("fix", ctypes.c_int32 * 3), ("spring", ctype * 3)]
+    )
     load = _structure("NodalLoad", [("node", size), ("force", ctype * 3)])
     member_load = _structure("MemberLoad", [("member", size), ("fef", ctype * 6)])
-    types = {"nodes": ctype * 2, "bars" if truss else "members": bar if truss else member,
-             "supports": support, "loads": load}
+    types = {
+        "nodes": ctype * 2,
+        "bars" if truss else "members": bar if truss else member,
+        "supports": support,
+        "loads": load,
+    }
     if not truss:
         types["member_loads"] = member_load
     fields, arrays = [], []
@@ -104,6 +116,43 @@ def _model(value: dict, ctype: type, truss: bool) -> ctypes.Structure:
         fields.extend([(key, ctypes.POINTER(row_type)), ("n_" + key, size)])
         arrays.extend([array, len(rows)])
     return _structure("Model", fields)(*arrays)
+
+
+def _argument(kind: str, value: object, ctype: type) -> object:
+    if kind == "f":
+        return float(value)
+    if kind == "i":
+        return int(value)
+    if kind in "pvh":
+        length = {"p": 2, "v": 6, "h": 4}[kind]
+        if len(value) != length:
+            message = f"expected {length} values"
+            raise ValueError(message)
+        return (ctype * length)(*value)
+    return _length(value)
+
+
+def _convert(name: str, kinds: str, names: tuple, values: object, ctype: type) -> tuple:
+    converted, keep = [], []
+    writes = []
+    for parameter, kind, value in zip(names, kinds, values, strict=True):
+        if kind == "P":
+            model = _model(value, ctype, truss=names[0] == "truss")
+            converted.append(ctypes.byref(model))
+        elif kind in "MRW":
+            array = (ctype * len(value))(*value)  # type: ignore[arg-type]
+            keep.append(array)
+            length = (
+                len(array) // 6
+                if name == "member_end_forces" and parameter == "out"
+                else len(array)
+            )
+            converted += [array, length]
+            if kind == "W":
+                writes.append((value, array))
+        else:
+            converted.append(_argument(kind, value, ctype))
+    return converted, keep, writes
 
 
 def _make(name: str, suffix: str) -> Callable[..., object]:
@@ -119,32 +168,7 @@ def _make(name: str, suffix: str) -> Callable[..., object]:
     def call(*args: object, **kwargs: object) -> object:
         bound = signature.bind(*args, **kwargs)
         detail = ErrorDetail()
-        converted: list[object] = []
-        keep: list[ctypes.Array] = []
-        writes = []
-        for parameter, kind, value in zip(names, kinds, bound.arguments.values(), strict=True):
-            if kind == "f":
-                converted.append(float(value))  # type: ignore[arg-type]
-            elif kind in "pvh":
-                length = {"p": 2, "v": 6, "h": 4}[kind]
-                if len(value) != length:
-                    message = f"expected {length} values"
-                    raise ValueError(message)
-                converted.append((ctype * length)(*value))  # type: ignore[arg-type]
-            elif kind == "i":
-                converted.append(int(value))  # type: ignore[call-overload]
-            elif kind == "P":
-                model = _model(value, ctype, names[0] == "truss")
-                converted.append(ctypes.byref(model))
-            elif kind in "MRW":
-                array = (ctype * len(value))(*value)  # type: ignore[arg-type]
-                keep.append(array)
-                length = len(array) // 6 if name == "member_end_forces" and parameter == "out" else len(array)
-                converted += [array, length]
-                if kind == "W":
-                    writes.append((value, array))
-            else:
-                converted.append(_length(value))  # type: ignore[arg-type]
+        converted, keep, writes = _convert(name, kinds, names, bound.arguments.values(), ctype)
         if out == "n":
             result = ctypes.c_size_t()
             check(function(*converted, ctypes.byref(result), ctypes.byref(detail)), detail)

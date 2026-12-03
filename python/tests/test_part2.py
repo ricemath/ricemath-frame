@@ -1,8 +1,5 @@
 """Given Rust core records, all part 2 bindings preserve bits and C errors."""
 
-import ctypes
-import struct
-
 import pytest
 import ricemath_frame as frame
 
