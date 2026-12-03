@@ -65,8 +65,7 @@ sub binding {
     } @names;
     @types = ( "$float\[\]", 'size_t', "$float\[\]", 'size_t' ) if $name =~ /\Aldlt_solve/msx;
     my @out_type = $length ? ( $count ? 'size_t*' : "$float\[$length]" ) : ();
-    my $fun      = $api->function( $cname,
-        [ @types, @out_type, 'uint8[208]' ], 'sint32' );
+    my $fun      = $api->function( $cname, [ @types, @out_type, 'uint8[208]' ], 'sint32' );
     return sub {
         my @args = @_;
         croak "wrong argument count for $name\n" if @args != @names;
