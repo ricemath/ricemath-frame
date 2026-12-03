@@ -6,3 +6,4 @@ Confirmed all 41 replay functions already have Python/C bindings; decoding must 
 Added independent replay decoding, all-function mapping, per-call comparison, and strict END/coverage checks; building the native library and result stream for focused tests.
 Confirmed both replay tests fail explicitly with RICEMATH_FRAME_RESULTS unset (0.11 s); configured Python ruff check and format checks pass.
 Full replay ran 8158 rows in 2.40 s and exposed four truss_solve_imposed prescribed-error status mismatches (C 1025 versus native 769); checking provenance of argument positions before proceeding.
+Confirmed the mismatch is outside test scope: C counts strain_len when locating prescribed (fourth C argument), while wasm/src/lib.rs omits slice lengths (third argument). Running the required gate and full Python suite without masking the difference.
