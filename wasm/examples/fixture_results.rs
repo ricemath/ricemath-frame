@@ -113,6 +113,49 @@ fn model(a: &[f64], truss: bool) -> Res<(Vec<f64>, usize)> {
     }
     Ok((out, pos))
 }
+fn imposed_row<T: Float>(
+    w: &mut impl Write,
+    f: usize,
+    id: &str,
+    groups: &[Vec<f64>],
+    error: &str,
+) -> Res<()> {
+    let a = groups.first().ok_or("no arguments")?;
+    let (mut m, _) = model(a, true)?;
+    let nodes = count(at(a, 2)?)?;
+    let dofs = 2 * nodes;
+    let mut expected = error;
+    let mut strain = groups.get(1).ok_or("no strain")?.clone();
+    let mut p = groups.get(2).ok_or("no prescribed")?.clone();
+    let support = 4 + 2 * nodes + 4 * count(at(a, 3)?)?;
+    match error {
+        "strain" => strain.clear(),
+        "prescribed" => *p.first_mut().ok_or("empty prescribed")? = f64::INFINITY,
+        "nonfixed" => {
+            *m.get_mut(support + 1).ok_or("no support")? = 0.0;
+            expected = "prescribed";
+        }
+        "Unstable" => {
+            let ns = count(at(a, 4)?)?;
+            m.drain(support..support + 7 * ns);
+            *m.get_mut(2).ok_or("no support count")? = 0.0;
+            p.fill(0.0);
+        }
+        _ => {}
+    }
+    m.push(f64::from(u32::try_from(strain.len())?));
+    m.extend(strain);
+    let solve_args = [m.clone(), p].concat();
+    if f == 42 && error == "-" {
+        let mut u = Vec::new();
+        call::<T>(41, &solve_args, &mut u).map_err(|e| format!("{id}: {e:?}"))?;
+        m.extend_from_slice(part(&u, 0, dofs)?);
+        emit::<T>(w, 42, id, &m, "-")?;
+    } else {
+        emit::<T>(w, 41, id, &solve_args, expected)?;
+    }
+    Ok(())
+}
 fn rows<T: Float>(w: &mut impl Write, text: &str, source: &str, total: &mut usize) -> Res<()> {
     let lines: Vec<_> = text
         .lines()
@@ -140,7 +183,7 @@ fn rows<T: Float>(w: &mut impl Write, text: &str, source: &str, total: &mut usiz
         let a = groups.first().ok_or("no arguments")?;
         let mut args;
         let mut function = f;
-        let mut expected = error;
+        let expected = error;
         let id = format!("{source}:{}", i + 1);
         if matches!(f, 21..=24 | 33..=35 | 41 | 42) {
             let truss = matches!(f, 21 | 22 | 41 | 42);
@@ -148,33 +191,7 @@ fn rows<T: Float>(w: &mut impl Write, text: &str, source: &str, total: &mut usiz
             let nodes = count(at(a, 2)?)?;
             let dofs = nodes * if truss { 2 } else { 3 };
             if imposed {
-                let mut strain = groups.get(1).ok_or("no strain")?.clone();
-                let mut p = groups.get(2).ok_or("no prescribed")?.clone();
-                let support = 4 + 2 * nodes + 4 * count(at(a, 3)?)?;
-                match error {
-                    "strain" => strain.clear(),
-                    "prescribed" => *p.first_mut().ok_or("empty prescribed")? = f64::INFINITY,
-                    "nonfixed" => {
-                        *m.get_mut(support + 1).ok_or("no support")? = 0.0;
-                        expected = "prescribed";
-                    }
-                    "Unstable" => {
-                        let ns = count(at(a, 4)?)?;
-                        m.drain(support..support + 7 * ns);
-                        *m.get_mut(2).ok_or("no support count")? = 0.0;
-                        p.fill(0.0);
-                    }
-                    _ => {}
-                }
-                m.push(f64::from(u32::try_from(strain.len())?));
-                m.extend(strain);
-                let solve_args = [m.clone(), p].concat();
-                if f == 42 && error == "-" {
-                    let mut u = Vec::new();
-                    call::<T>(41, &solve_args, &mut u).map_err(|e| format!("{id}: {e:?}"))?;
-                    m.extend_from_slice(part(&u, 0, dofs)?);
-                    emit::<T>(w, 42, &id, &m, "-")?;
-                } else { emit::<T>(w, 41, &id, &solve_args, expected)?; }
+                imposed_row::<T>(w, f, &id, &groups, error)?;
                 *total += 1;
                 continue;
             }
@@ -215,6 +232,7 @@ fn rows<T: Float>(w: &mut impl Write, text: &str, source: &str, total: &mut usiz
     }
     Ok(())
 }
+#[rustfmt::skip]
 fn run() -> Res<()> {
     let w = &mut io::BufWriter::new(io::stdout().lock());
     let mut total = 0;
@@ -224,42 +242,15 @@ fn run() -> Res<()> {
             rows::<f32>(w, include_str!($single), $single, &mut total)?;
         };
     }
-    pair!(
-        "../../tests/fixtures/values.tsv",
-        "../../tests/fixtures/values_f32.tsv"
-    );
-    pair!(
-        "../../tests/data/diagram_deflection.tsv",
-        "../../tests/data/diagram_deflection_f32.tsv"
-    );
-    pair!(
-        "../../tests/data/diagram_loads.tsv",
-        "../../tests/data/diagram_loads_f32.tsv"
-    );
-    pair!(
-        "../../tests/data/geometric.tsv",
-        "../../tests/data/geometric_f32.tsv"
-    );
-    pair!(
-        "../../tests/data/p_delta.tsv",
-        "../../tests/data/p_delta_f32.tsv"
-    );
-    pair!(
-        "../../tests/data/frame_prescribed.tsv",
-        "../../tests/data/frame_prescribed_f32.tsv"
-    );
-    pair!(
-        "../../tests/data/timoshenko.tsv",
-        "../../tests/data/timoshenko_f32.tsv"
-    );
-    pair!(
-        "../../tests/data/semi_rigid.tsv",
-        "../../tests/data/semi_rigid_f32.tsv"
-    );
-    pair!(
-        "../../tests/data/truss_imposed.tsv",
-        "../../tests/data/truss_imposed_f32.tsv"
-    );
+    pair!("../../tests/fixtures/values.tsv", "../../tests/fixtures/values_f32.tsv");
+    pair!("../../tests/data/diagram_deflection.tsv", "../../tests/data/diagram_deflection_f32.tsv");
+    pair!("../../tests/data/diagram_loads.tsv", "../../tests/data/diagram_loads_f32.tsv");
+    pair!("../../tests/data/geometric.tsv", "../../tests/data/geometric_f32.tsv");
+    pair!("../../tests/data/p_delta.tsv", "../../tests/data/p_delta_f32.tsv");
+    pair!("../../tests/data/frame_prescribed.tsv", "../../tests/data/frame_prescribed_f32.tsv");
+    pair!("../../tests/data/timoshenko.tsv", "../../tests/data/timoshenko_f32.tsv");
+    pair!("../../tests/data/semi_rigid.tsv", "../../tests/data/semi_rigid_f32.tsv");
+    pair!("../../tests/data/truss_imposed.tsv", "../../tests/data/truss_imposed_f32.tsv");
     for (f, args) in [
         (17, vec![4.0, 2.0, 0.0, 0.0, 3.0, 4.0, 9.0]),
         (18, vec![6.0]),
