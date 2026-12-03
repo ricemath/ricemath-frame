@@ -56,7 +56,7 @@ func direction[T Float](start, end [2]T) (c, s, l T, err error) {
 	}
 	dx, dy := end[0]-start[0], end[1]-start[1]
 	l = hypot(dx, dy)
-	if !(l > 0) {
+	if l <= 0 {
 		return 0, 0, 0, invalid("end", "must differ from start")
 	}
 	return dx / l, dy / l, l, nil

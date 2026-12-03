@@ -97,7 +97,7 @@ func intOf[T Float](v T) int {
 }
 
 // at returns the entry index of a vector result.
-func at[T Float](v [6]T, index T) T { return v[int(index)] }
+func at[T Float](v [6]T, index T) T { return v[intOf(index)] }
 
 // at2 returns the entry index = row*cols + column of a matrix result.
 func at2[T Float, M ~[6][6]T | ~[4][4]T](m M, index T) T {
