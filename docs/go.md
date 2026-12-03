@@ -15,7 +15,7 @@ Use consistent units. An engineer must check the model, loads and results; the p
 | 6 | Truss and frame solvers | Done |
 | 7 | Varying loads and section diagrams | Done |
 | 8 | Document, checked examples and README | Done |
-| 9 | cgo package | Planned |
+| 9 | cgo package | Done |
 
 ## Use
 
@@ -190,3 +190,45 @@ argument: e
 reason: must be finite and greater than 0
 error: invalid input e: must be finite and greater than 0
 ```
+
+## cgo package
+
+Import `github.com/ricemath/ricemath-frame-rust/go/cgo` as `framecgo` to get the
+Rust results through the C library. Build the static library first, then build
+with cgo enabled and a C compiler:
+
+```sh
+cargo build --release -p ricemath-frame-capi
+cd go
+CGO_ENABLED=1 go test -race ./cgo
+```
+
+Small-result functions use the names of package `frame`, with `float64`
+arguments; the `F32` suffix selects `float32`. Models use `frame.Truss` and
+`frame.Frame`; `TrussCheck` and `FrameCheck` run the C checks. `WorkLen` has the
+same integer preconditions as the pure Go function and panics on overflow.
+Errors support `errors.As` with the error types of package `frame`. Each call
+owns its error details and model storage, so independent calls may run concurrently.
+The package comment lists the functions that have no C counterpart and remain
+pure Go only. The current C header declares no callback API.
+
+With `CGO_ENABLED=0`, only the package documentation is built. The static
+library is needed only for cgo builds. The current link flags target host
+systems with `dl`, `pthread` and `m` libraries.
+
+One run of `go test -run '^$' -bench . -benchtime 1x ./cgo/`, CPU model
+Intel Xeon E5-2650 v4 @ 2.20GHz:
+
+| Benchmark | ns/op |
+|---|---:|
+| FrameLocalStiffnessGo | 38797 |
+| FrameLocalStiffnessCgo | 26748 |
+| FefLinearGo | 11702 |
+| FefLinearCgo | 10359 |
+
+One iteration includes cold-call costs; these numbers are an example, not a
+throughput estimate. Choose pure Go by default for simple builds, cross builds
+and standard-library-only use. Choose cgo when the Rust implementation's results are
+required. Agreement tests replay both precision fixtures: equal bits on
+2282/2386 successful f64 rows and 2287/2287 successful f32 rows in this run;
+all results meet their oracle and cross-package tolerance bounds.
