@@ -3,3 +3,4 @@ Write Go fixture replay and behavior tests before implementation, including P-de
 Use the existing Go helpers and no new dependencies; run focused race tests and the project gate.
 Only the two task Go files and this required worker record will be written.
 - 2026-12-03T04:59:30Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-4bb7d82c4ba24e4f9a72be527c5725ea.md, go/frame_fns_test.go.
+Tests now cover fixture replays, portal equilibrium, cantilever, slice errors, settlements, and P-delta properties; the initial run is expected to fail on missing exported functions.
