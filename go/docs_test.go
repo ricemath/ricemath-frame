@@ -105,6 +105,14 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 
 func TestDocsGoNamesEveryFunction(t *testing.T) {
 	doc := readGoDocument(t)
+	for _, section := range []string{"Status", "Use", "API", "Errors", "Results and bits", "Tests", "Example"} {
+		if !strings.Contains(doc, "\n## "+section+"\n") {
+			t.Errorf("missing section %s", section)
+		}
+	}
+	if strings.Contains(doc, "TODO") {
+		t.Error("document contains TODO")
+	}
 	for rust, port := range goPorts {
 		name := runtime.FuncForPC(reflect.ValueOf(port).Pointer()).Name()
 		name, _, _ = strings.Cut(name, "[")
@@ -113,7 +121,7 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 			t.Errorf("missing function mapping %s -> %s", rust, name)
 		}
 	}
-	// Include exported methods and types, which are outside the function map.
+	// Include exported types, which are outside the function map.
 	for _, file := range []string{"model.go", "errors.go", "frame.go", "diagram.go"} {
 		parsed, err := parser.ParseFile(token.NewFileSet(), file, nil, 0)
 		if err != nil {
