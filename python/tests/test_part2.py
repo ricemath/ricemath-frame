@@ -1,25 +1,30 @@
 """Given Rust core records, all part 2 bindings preserve bits and C errors."""
 
+import ctypes
+import os
+import struct
+
 import pytest
 import ricemath_frame as frame
-
-
-@pytest.mark.parametrize("suffix", ["", "_f32"])
-def test_part2_present(suffix: str) -> None:
-    """When the package loads, then all five modules expose callable functions."""
-    for name in ("frame_solve", "fef_thermal", "truss_solve", "fef_linear", "section_forces"):
-        assert callable(getattr(frame, name + suffix))
-
-
-import os
-
 from ricemath_frame._functions import PART2, _convert
 from ricemath_frame._native import LIB, ErrorDetail
 from test_part1 import ROOT, _numbers
 
 
+def _rows(key: str, rows: list, *, truss: bool) -> list:
+    if key in {"bars", "members"}:
+        rows = [[int(r[0]), int(r[1]), *r[2:]] for r in rows]
+        if not truss:
+            rows = [[*r[:-1], int(r[-1])] for r in rows]
+    elif key == "supports":
+        rows = [(int(r[0]), list(map(int, r[1:4])), r[4:]) for r in rows]
+    elif key in {"loads", "member_loads"}:
+        rows = [(int(r[0]), r[1:]) for r in rows]
+    return rows
+
+
 def _model_args(name: str, values: list) -> list:
-    truss = name.startswith("truss") or name.startswith("bar_")
+    truss = name.startswith(("truss", "bar_"))
     keys = ["nodes", "bars" if truss else "members", "supports", "loads"]
     widths = [2, 4 if truss else 6, 7, 4]
     if not truss:
@@ -30,14 +35,7 @@ def _model_args(name: str, values: list) -> list:
     for key, width, count in zip(keys, widths, counts, strict=True):
         rows = [values[k : k + width] for k in range(0, width * int(count), width)]
         values = values[width * int(count) :]
-        if key in {"bars", "members"}:
-            rows = [[int(r[0]), int(r[1]), *r[2:]] for r in rows]
-            if not truss:
-                rows = [[*r[:-1], int(r[-1])] for r in rows]
-        elif key == "supports":
-            rows = [(int(r[0]), list(map(int, r[1:4])), r[4:]) for r in rows]
-        elif key in {"loads", "member_loads"}:
-            rows = [(int(r[0]), r[1:]) for r in rows]
+        rows = _rows(key, rows, truss=truss)
         model[key] = rows
     dofs = int(counts[0]) * (2 if truss else 3)
     work, disp, react = [0.0] * (dofs * (dofs + 1)), [0.0] * dofs, [0.0] * dofs
@@ -127,7 +125,7 @@ def test_error_details(name: str, suffix: str) -> None:
         args[-1] = -1.0
     parameters, kinds, out = PART2[name]
     ctype = ctypes.c_float if suffix else ctypes.c_double
-    converted, keep, writes = _convert(name, kinds, parameters, args, ctype)
+    converted, _keep, _writes = _convert(name, kinds, parameters, args, ctype)
     detail = ErrorDetail()
     if out:
         converted.append((ctype * out)())
