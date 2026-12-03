@@ -7,3 +7,4 @@ First refactor retains fixture replays; formatting still leaves 567 lines, so fu
 Focused race tests passed: 270 frame rows per type and 26 P-Delta rows per type. Continuing reduction; property ports may be omitted as authorized by the packet.
 - 2026-12-03T05:18:36Z launcher: no commit for 60 s; 360 s elapsed. Files changed so far: docs/worker-notes/demand-4bb7d82c4ba24e4f9a72be527c5725ea.md, go/frame_fns.go, go/frame_fns_test.go.
 Shared internal error unwinding keeps the original reduced-system operations and public error types. Replay-only coverage is now 445 lines; reducing the remaining overhead before the gate.
+- 2026-12-03T05:21:07Z launcher: no commit for 60 s; 510 s elapsed. Files changed so far: docs/worker-notes/demand-4bb7d82c4ba24e4f9a72be527c5725ea.md, go/frame_fns.go, go/frame_fns_test.go.
