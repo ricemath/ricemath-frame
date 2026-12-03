@@ -58,7 +58,7 @@ func TestTrussGlobalStiffnessReplayF32(t *testing.T) {
 }
 
 func rel(a, b float64) float64 {
-	return math.Abs(a-b) / math.Max(math.Max(math.Abs(a), math.Abs(b)), math.SmallestNonzeroFloat64)
+	return math.Abs(a-b) / math.Max(math.Max(math.Abs(a), math.Abs(b)), 0x1p-1022)
 }
 
 // Route P: the matrices are symmetric, and a rigid translation gives no end forces.
