@@ -718,79 +718,6 @@ mod models {
             }
         };
     }
-    /// Solves a frame with the P-delta iteration and writes the iteration count.
-    /// # Safety
-    /// As for the other model solves; `iterations` must be non-null, aligned and writable.
-    pub unsafe fn p_delta<T: Float>(
-        model: *const RmFrameFrame<T>,
-        iteration: (usize, T),
-        axial: (*mut T, usize),
-        work: (*mut T, usize),
-        disp: (*mut T, usize),
-        react: (*mut T, usize),
-        iterations: *mut usize,
-        detail: *mut RmFrameErrorDetail,
-    ) -> i32 {
-        let inputs = &[
-            "model",
-            "max_iter",
-            "tol",
-            "axial",
-            "axial_len",
-            "work",
-            "work_len",
-            "disp",
-            "disp_len",
-            "react",
-            "react_len",
-            "iterations",
-        ];
-        let result = std::panic::catch_unwind(core::panic::AssertUnwindSafe(|| {
-            for (name, null) in [
-                ("model", model.is_null()),
-                ("axial", axial.0.is_null()),
-                ("work", work.0.is_null()),
-                ("disp", disp.0.is_null()),
-                ("react", react.0.is_null()),
-                ("iterations", iterations.is_null()),
-            ] {
-                if null {
-                    return Err(null_fault(name, name, inputs));
-                }
-            }
-            // SAFETY: the caller guarantees a readable aligned model; null was rejected.
-            let model = unsafe { &*model };
-            // SAFETY: the caller guarantees readable aligned model arrays.
-            let parts = unsafe { frame_parts(model) }?;
-            let frame = parts.frame();
-            let span = |s: (*mut T, usize)| {
-                // SAFETY: the boundary contract guarantees a separate writable slice; null was rejected.
-                unsafe { core::slice::from_raw_parts_mut(s.0, s.1) }
-            };
-            let (a, w, d, r) = (axial, work, disp, react);
-            let count = ricemath_frame::frame::frame_solve_p_delta(
-                &frame,
-                iteration.0,
-                iteration.1,
-                span(a),
-                span(w),
-                span(d),
-                span(r),
-            )
-            .map_err(|e| fault_of(&e, inputs))?;
-            // SAFETY: iterations is non-null, aligned and writable by the boundary contract.
-            unsafe { iterations.write(count) };
-            Ok(())
-        }))
-        .unwrap_or(Err(Fault {
-            code: RM_FRAME_PANIC,
-            field: "",
-            reason: "the library had an internal error",
-            index: None,
-        }));
-        // SAFETY: detail is null or a separate writable struct by the boundary contract.
-        unsafe { finish(result, detail) }
-    }
     macro_rules! precision {
         ($t:ty, $tc:ident, $fc:ident, $ts:ident, $bf:ident, $fs:ident, $mf:ident, $fa:ident, $fp:ident, $ti:ident, $bi:ident) => {
             model_export!("Checks a C truss model.", $tc, $t, RmFrameTruss, truss_parts, truss, Truss::check, []);
@@ -811,25 +738,52 @@ mod models {
 #[cfg(feature = "std")]
 pub use models::*;
 #[cfg(feature = "std")]
-#[rustfmt::skip]
-/// P-delta frame solve; writes the iteration count to `iterations`. Uses consistent model units.
-/// # Safety
-/// As for the other frame solves; `iterations` is non-null, aligned and writable.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_frame_frame_solve_p_delta(model: *const RmFrameFrame<f64>, max_iter: usize, tol: f64, axial: *mut f64, axial_len: usize, work: *mut f64, work_len: usize, disp: *mut f64, disp_len: usize, react: *mut f64, react_len: usize, iterations: *mut usize, detail: *mut RmFrameErrorDetail) -> i32 {
-    // SAFETY: the caller upholds the contract documented above.
-    unsafe { p_delta(model, (max_iter, tol), (axial, axial_len), (work, work_len), (disp, disp_len), (react, react_len), iterations, detail) }
+macro_rules! p_delta_export {
+    ($name:ident, $t:ty) => {
+        /// P-delta frame solve; writes the iteration count. Uses consistent model units.
+        /// # Safety
+        /// Model and its arrays must be aligned and readable for their counts.
+        /// Slice pointers must be non-null, aligned, writable and disjoint, even if empty.
+        /// Each slice must fit in isize bytes within one allocation. No concurrent access.
+        /// Iterations is non-null, aligned and writable; detail is null or a separate writable struct.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(model: *const RmFrameFrame<$t>, max_iter: usize, tol: $t,
+            axial: *mut $t, axial_len: usize, work: *mut $t, work_len: usize,
+            disp: *mut $t, disp_len: usize, react: *mut $t, react_len: usize,
+            iterations: *mut usize, detail: *mut RmFrameErrorDetail) -> i32 {
+            let inputs = &["model", "max_iter", "tol", "axial", "axial_len", "work", "work_len",
+                "disp", "disp_len", "react", "react_len", "iterations"];
+            let result = std::panic::catch_unwind(core::panic::AssertUnwindSafe(|| {
+                for (name, null) in [("model", model.is_null()), ("axial", axial.is_null()),
+                    ("work", work.is_null()), ("disp", disp.is_null()), ("react", react.is_null()),
+                    ("iterations", iterations.is_null())] {
+                    if null { return Err(null_fault(name, name, inputs)); }
+                }
+                // SAFETY: the caller guarantees a readable aligned model; null was rejected.
+                let model = unsafe { &*model };
+                // SAFETY: the caller guarantees readable aligned model arrays.
+                let parts = unsafe { models::frame_parts(model) }?;
+                let frame = parts.frame();
+                // SAFETY: caller guarantees disjoint writable slices; nulls were rejected.
+                let count = unsafe { ricemath_frame::frame::frame_solve_p_delta(&frame, max_iter, tol,
+                    core::slice::from_raw_parts_mut(axial, axial_len),
+                    core::slice::from_raw_parts_mut(work, work_len),
+                    core::slice::from_raw_parts_mut(disp, disp_len),
+                    core::slice::from_raw_parts_mut(react, react_len)) }.map_err(|e| fault_of(&e, inputs))?;
+                // SAFETY: iterations is non-null, aligned and writable by the boundary contract.
+                unsafe { iterations.write(count) };
+                Ok(())
+            })).unwrap_or(Err(Fault { code: RM_FRAME_PANIC, field: "",
+                reason: "the library had an internal error", index: None }));
+            // SAFETY: detail is null or a separate writable struct by the boundary contract.
+            unsafe { finish(result, detail) }
+        }
+    };
 }
 #[cfg(feature = "std")]
-#[rustfmt::skip]
-/// P-delta frame solve; writes the iteration count to `iterations`. Uses consistent model units.
-/// # Safety
-/// As for the other frame solves; `iterations` is non-null, aligned and writable.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_frame_frame_solve_p_delta_f32(model: *const RmFrameFrame<f32>, max_iter: usize, tol: f32, axial: *mut f32, axial_len: usize, work: *mut f32, work_len: usize, disp: *mut f32, disp_len: usize, react: *mut f32, react_len: usize, iterations: *mut usize, detail: *mut RmFrameErrorDetail) -> i32 {
-    // SAFETY: the caller upholds the contract documented above.
-    unsafe { p_delta(model, (max_iter, tol), (axial, axial_len), (work, work_len), (disp, disp_len), (react, react_len), iterations, detail) }
-}
+p_delta_export!(rm_frame_frame_solve_p_delta, f64);
+#[cfg(feature = "std")]
+p_delta_export!(rm_frame_frame_solve_p_delta_f32, f32);
 
 #[cfg(test)]
 mod tests {
