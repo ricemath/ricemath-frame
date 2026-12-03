@@ -14,3 +14,6 @@ First gate run stopped in Go staticcheck because its default cache is read-only.
 Gate retry has reached Go staticcheck with a writable target cache; all preceding stages passed again. Exact replay and missing-environment verification are complete; waiting on gate termination.
 - 2026-12-03T15:33:04Z launcher: no commit for 60 s; 454 s elapsed. Files changed so far: docs/worker-notes/demand-2bbe75c03d684309bfa6791d58eb5fee.md, python/tests/test_replay.py.
 Writable-cache retry passed Go staticcheck/golangci-lint and race tests; cross builds are now running. The owner decision is needed because the only identified code correction is in protected wasm/src/lib.rs.
+Cross-build gate stage is still running without output; keeping exact replay assertions unchanged. Focused replay duration remains 2.40 s for 8158 rows; full pytest duration was 6.45 s.
+Final: gate retry passed all stages through WebAssembly replay (8158 equal-bit rows), then failed Python replay on the four existing prescribed-status mismatches; pytest reported 151 passed, 1 failed in 4.75 s. Owner authorization to correct wasm/src/lib.rs is required, recorded in NEEDS_OWNER.json; no protected implementation files were changed.
+Launcher commit summary: add Python replay of 8158 native rows; focused pytest 2.40 s, gate pytest 4.75 s; exact status mismatch blocks GATE GREEN.
