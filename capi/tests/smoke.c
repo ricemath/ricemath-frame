@@ -66,7 +66,7 @@ static void JOIN(models, S)(void) { \
     const FN(frame, S) fr = {portal, 4, members, 3, bases, 2, lateral, 1, ml, 1}; \
     CALL(FN(frame_check, S), &fr); CALL(FN(frame_solve, S), &fr, work, 156, disp, 12, react, 12); CALL(FN(member_end_forces, S), &fr, disp, 12, recovered, 3); \
     CALL(FN(frame_solve_with_axial, S), &fr, zeros, 3, work, 156, disp, 12, react, 12); CALL(FN(frame_solve_prescribed, S), &fr, zeros, 12, work, 156, disp, 12, react, 12); \
-    T axial[3] = {0}; size_t iterations = 0; CALL(FN(frame_solve_p_delta, S), &fr, 20, TOL, axial, 3, work, 156, disp, 12, react, 12, &iterations); \
+    T axial[3] = {0}; size_t iterations = 0; CALL(FN(frame_solve_p_delta, S), &fr, 20, (T)TOL, axial, 3, work, 156, disp, 12, react, 12, &iterations); \
     check("p-delta iterations", iterations >= 1 && iterations <= 20); \
     for (size_t i = 0; i < 12; ++i) { check("finite frame displacement", isfinite(disp[i])); check("finite frame reaction", isfinite(react[i])); } \
     for (size_t i = 0; i < 18; ++i) { check("finite member forces", isfinite(recovered[i / 6][i % 6])); } \
@@ -74,7 +74,7 @@ static void JOIN(models, S)(void) { \
 #define DOUBLE(x) x
 #define SINGLE(x) x##F
 PRECISION(, double, DOUBLE, 1e-12, 32, 48, 48, 32, 56, 24, 40, 24)
-PRECISION(_f32, float, SINGLE, 1e-5f, 24, 32, 32, 24, 32, 20, 28, 20)
+PRECISION(_f32, float, SINGLE, 1e-5, 24, 32, 32, 24, 32, 20, 28, 20)
 /* Given caller-owned detail, errors describe the call and success clears it. */
 static void error_details(void) {
     const size_t actual[] = {sizeof(rm_frame_error_detail),
