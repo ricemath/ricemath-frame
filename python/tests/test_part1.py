@@ -46,8 +46,8 @@ def _records() -> list[tuple[str, str, list[object], list[float]]]:
             continue
         values = _numbers(raw)
         if name == "ldlt_solve":
-            n = len(_numbers(want))
-            args = [values[: n * n], values[n * n :]]
+            length = int(values[0])
+            args = [values[1 : 1 + length], values[1 + length :]]
         elif name == "check_slices":
             args = [int(values[1]), *map(int, values)]
         else:
