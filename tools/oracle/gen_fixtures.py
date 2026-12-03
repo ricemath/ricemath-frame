@@ -238,9 +238,9 @@ def x_fef_couple(m: float, a: float, length: float) -> list:
     return [0.0, -m * d[0], -m * d[1], 0.0, -m * d[2], -m * d[3]]
 
 
-def x_thermal(e: float, a: float, i: float, alpha: float, dt: float, grad: float,
-              depth: float) -> list:
-    """-k d_free in numpy."""
+def x_thermal(*args: float) -> list:
+    """-k d_free in numpy; args are e, a, i, alpha, dt, grad, depth."""
+    e, a, i, alpha, dt, grad, depth = args
     k = x_local(e, a, i, 1.0)
     kappa = -alpha * grad / depth
     d = np.array([0, 0, 0, alpha * dt, kappa / 2, kappa])
@@ -338,10 +338,10 @@ def element_rows(fx: Fixture) -> None:
                      lambda e, a, i, x1, y1, x2, y2: fo.frame_global_stiffness_s(
                          e, a, i, (x1, y1), (x2, y2)),
                      lambda f, e, a, i, x1, y1, x2, y2: mi.frame_global(
-                         f, e, a, i, (x1, y1), (x2, y2)),
+                         f, (e, a, i), (x1, y1), (x2, y2)),
                      lambda e, a, i, x1, y1, x2, y2: x_frame_global(e, a, i, (x1, y1), (x2, y2))),
                     plain=lambda f, e, a, i, x1, y1, x2, y2: plain_global(
-                        f, e, a, i, (x1, y1), (x2, y2)))
+                        f, (e, a, i), (x1, y1), (x2, y2)))
     truss_cases = [
         (E, A, (0, 0), (4, 0)), (E, A, (0, 0), (0, -3)), (E, A, (0, 0), (3, 4)),
         (E, A, (-1, 7), (2.5, 0.5)), (E, A, (1e6, 2e6), (1e6 + 3, 2e6 + 4)),
@@ -380,8 +380,9 @@ def x_local_list(e: float, a: float, i: float, length: float) -> list:
     return out.tolist()
 
 
-def plain_global(f: type, e: float, a: float, i: float, start: tuple, end: tuple) -> list:
-    """Return the global stiffness with the plain length sqrt(dx^2 + dy^2)."""
+def plain_global(f: type, props: tuple, start: tuple, end: tuple) -> list:
+    """Return the global stiffness with the plain length sqrt(dx^2 + dy^2); props is (e, a, i)."""
+    e, a, i = props
     length = mi.plain_length(f, start, end)
     dx, dy = f(end[0]) - f(start[0]), f(end[1]) - f(start[1])
     c, s = dx / length, dy / length
@@ -409,12 +410,12 @@ def release_rows(fx: Fixture) -> None:
                                 (1.0, 1.0, 1.0, 1.0), (2e11, 1.0, 1.0, 1e13)):
             vector_case(fx, "released_local_stiffness", [e, a, i, length, float(code)],
                         (fo.released_local_stiffness, fo.released_local_stiffness_s,
-                         lambda f, e, a, i, length, c: mi.released(f, e, a, i, length, int(c)),
+                         lambda f, e, a, i, length, c: mi.released(f, (e, a, i), length, int(c)),
                          x_released))
     for e, a, i, length in ((E, -A, IZ, 4.0), (E, A, IZ, math.nan)):
         vector_case(fx, "released_local_stiffness", [e, a, i, length, 1.0],
                     (fo.released_local_stiffness, fo.released_local_stiffness_s,
-                     lambda f, e, a, i, length, c: mi.released(f, e, a, i, length, int(c)),
+                     lambda f, e, a, i, length, c: mi.released(f, (e, a, i), length, int(c)),
                      x_released))
     fefs = [
         (0, -30.0, -20.0, 0, -30.0, 20.0), (5.0, -12.5, -9.375, -5.0, -7.5, 5.625),
@@ -461,7 +462,7 @@ def fixed_end_rows(fx: Fixture) -> None:
         vector_case(fx, "fef_partial_uniform", [w, a, b, length],
                     (fo.fef_partial_uniform,
                      lambda w, a, b, length: fo.fef_quad_s(w, w, a, b, length),
-                     lambda f, w, a, b, length: mi.fef_linear(f, w, w, a, b, length),
+                     lambda f, w, a, b, length: mi.fef_linear(f, (w, w), (a, b), length),
                      lambda w, a, b, length: x_fef_linear(w, w, a, b, length)))
     for p, a, length in ((-50.0, 2.0, 6.0), (-50.0, 0.0, 6.0), (-50.0, 6.0, 6.0), (20.0, 1.5, 4.0),
                          (1.0, 6.0 * (1 - 2**-12), 6.0), (1.0, 6.0 * 2**-12, 6.0),
@@ -481,7 +482,9 @@ def varying_rows(fx: Fixture) -> None:
                                  (2.0, 2.0, 1.0, 2.0, 4.0), (1.0, 2.0, 2.0, 2.0 + 2**-18, 4.0),
                                  (1.0, 1.0, 0.0, 0.0, 4.0), (math.inf, 1.0, 0.0, 1.0, 4.0)):
         vector_case(fx, "fef_linear", [w1, w2, a, b, length],
-                    (fo.fef_linear, fo.fef_quad_s, mi.fef_linear, x_fef_linear))
+                    (fo.fef_linear, fo.fef_quad_s,
+                     lambda f, w1, w2, a, b, length: mi.fef_linear(f, (w1, w2), (a, b), length),
+                     x_fef_linear))
     for n, length in ((5.0, 4.0), (-2.5, 10.0), (1e-6, 3.0), (1.0, -1.0)):
         vector_case(fx, "fef_axial_uniform", [n, length],
                     (fo.fef_axial_uniform, fo.fef_axial_uniform_s, mi.fef_axial_uniform,
@@ -553,7 +556,7 @@ def sec_s(*a: float) -> list:
 
 def sec_m(f: type, *a: float) -> list:
     """Mirror in the fixture layout."""
-    return mi.section_forces(f, a[:6], *a[6:])
+    return mi.section_forces(f, a[:6], a[6], a[7], a[9])
 
 
 def defl_o(*a: float) -> tuple:
@@ -568,7 +571,7 @@ def defl_s(*a: float) -> list:
 
 def defl_m(f: type, *a: float) -> list:
     """Mirror in the fixture layout."""
-    return mi.section_deflection(f, a[:6], *a[6:])
+    return mi.section_deflection(f, a[:6], a[6:8], a[8], a[9:11])
 
 
 # ---------------------------------------------------------------- structures
@@ -734,7 +737,15 @@ def structure_case(fx: Fixture, dofs: int, name: str, raw: list[float], names: t
             fx.dropped.append(f"{name} (the f32 mirror finds a pivot below the limit)")
             return
         raise
-    xv = x_solve(m)
+    planned = plan_parts(fx, (dofs, name, names), (o, s, mv, x_solve(m)))
+    emit_planned(fx, (name, names, a), planned)
+
+
+def plan_parts(fx: Fixture, ident: tuple, results: tuple) -> list:
+    """Compare the routes of one structure and return the planned rows with their errors."""
+    dofs, name, names = ident
+    o, s, mv, xv = results
+    solve_fn, end_fn = names
     ends_o = [v for q in o["end"] for v in (q if isinstance(q, list) else [q])]
     ends_s = [v for q in s["end"] for v in (q if isinstance(q, list) else [q])]
     if dofs == 2:
@@ -753,6 +764,12 @@ def structure_case(fx: Fixture, dofs: int, name: str, raw: list[float], names: t
         of, sf = [float(v) for v in ov], [float(v) for v in sc]
         errs = [error_units(fx, mvv[i], of[i], sf[i]) for i in range(len(of))]
         planned.append((fn, kind, of, sf, errs, xvv))
+    return planned
+
+
+def emit_planned(fx: Fixture, ident: tuple, planned: list) -> None:
+    """Add the rows of one structure, or record the dropped function in f32."""
+    name, names, a = ident
     for fn in names:
         k = pow2_k(max(e for p in planned if p[0] == fn for e in p[4]))
         if k > K_MAX_F32:
