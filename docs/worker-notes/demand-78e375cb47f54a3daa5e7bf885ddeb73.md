@@ -3,3 +3,5 @@ Read PLAN.md and approved repository sources before implementation.
 Write failing Perl coverage first, capture expected bits from the Rust core, and check the project gate.
 Keep edits within the authorized binding and missing-export exceptions; do not change fixtures.
 - 2026-12-03T15:47:21Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-78e375cb47f54a3daa5e7bf885ddeb73.md.
+
+Base part 3 tests fail on missing exports; all C symbols already exist. Implementing table entries and native model packing next.
