@@ -48,10 +48,12 @@ func (r Release) String() string {
 // E has units force/length^2, Area length^2, and Inertia length^4; bending rigidity
 // is E*Inertia. Frame.Check reports invalid indices, values, or coincident ends.
 type Member[T Float] struct {
+	// Start and End index distinct nodes.
 	Start, End int
 	// E is the modulus, Area the cross-section area, and Inertia its second moment.
 	E, Area, Inertia T
-	Release          Release
+	// Release identifies the end moment releases.
+	Release Release
 }
 
 // Support holds restraints in [x,y,rotation] order at Node. Fix imposes zero
