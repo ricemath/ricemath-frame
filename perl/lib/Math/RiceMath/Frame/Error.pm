@@ -2,6 +2,7 @@ package Math::RiceMath::Frame::Error;
 use 5.020;
 use strict;
 use warnings;
+use Carp qw(croak);
 use overload q{""} => 'message', fallback => 1;
 my @classes = qw(UnknownError InvalidInput Unstable NoValue NullPointer Panic UnknownError);
 
@@ -25,7 +26,7 @@ sub throw {
         $error{$name} = $detail->set & $bit ? $detail->$name : undef;
         $bit *= 2;
     }
-    die bless \%error, $class . '::' . ( $classes[$kind] // 'UnknownError' );
+    croak bless \%error, $class . '::' . ( $classes[$kind] // 'UnknownError' );
 }
 
 sub message {
@@ -35,30 +36,14 @@ sub message {
 for my $name (
     qw(status kind kind_name field reason position expected found index expected_value found_value))
 {
-    no strict 'refs';
+    no strict 'refs'; ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install accessors by field name.
     *{$name} = sub { return $_[0]->{$name}; };
 }
 
-package Math::RiceMath::Frame::Error::InvalidInput;
-our @ISA = qw(Math::RiceMath::Frame::Error);
-
-package Math::RiceMath::Frame::Error::Unstable;
-our @ISA = qw(Math::RiceMath::Frame::Error);
-
-package Math::RiceMath::Frame::Error::NoValue;
-our @ISA = qw(Math::RiceMath::Frame::Error);
-
-package Math::RiceMath::Frame::Error::NullPointer;
-our @ISA = qw(Math::RiceMath::Frame::Error);
-
-package Math::RiceMath::Frame::Error::Panic;
-our @ISA = qw(Math::RiceMath::Frame::Error);
-
-package Math::RiceMath::Frame::Error::UnknownError;
-our @ISA = qw(Math::RiceMath::Frame::Error);
-
-package Math::RiceMath::Frame::Error::LibraryNotFound;
-our @ISA = qw(Math::RiceMath::Frame::Error);
+for my $class (qw(InvalidInput Unstable NoValue NullPointer Panic UnknownError LibraryNotFound)) {
+    no strict 'refs'; ## no critic (TestingAndDebugging::ProhibitNoStrict) -- C kinds determine the exception subclasses.
+    @{__PACKAGE__ . "::${class}::ISA"} = (__PACKAGE__);
+}
 1;
 __END__
 =head1 NAME

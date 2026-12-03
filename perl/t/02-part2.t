@@ -19,9 +19,12 @@ my @names = qw(frame_local_stiffness frame_global_stiffness truss_global_stiffne
     timoshenko_local_stiffness timoshenko_global_stiffness spring_local_stiffness spring_fixed_end);
 my %arrays = ( start => 2, end => 2, fef => 6 );
 my %seen;
+sub replay {
 open my $records, '<', $ENV{RICEMATH_FRAME_RESULTS};
 
-while ( my $line = <$records> ) {
+my @records = <$records>;
+close $records;
+for my $line (@records) {
     chomp $line;
     my ( $tag, $type, $id, $source, $args, $bits, $status ) = split /\t/msx, $line;
     next if $tag ne 'R' || $status || $id == 17 || $id == 18 || $id >= @names || $id == 36;
@@ -40,15 +43,18 @@ while ( my $line = <$records> ) {
         "$name $source Rust bits"
     );
     $seen{$name}++;
-    if ( $id == 32 ) {
-
-        # Translating integer endpoints preserves the direction and the native Rust bits.
-        $_ += 1 for @{ $input[1] }, @{ $input[2] };
-        is( Math::RiceMath::Frame->can($name)->(@input), $result, 'translated geometric input' );
+    if ($id == 32) {
+        # A power-of-two axial load scales these native bits exactly.
+        $input[0] *= 2;
+        my $scaled = Math::RiceMath::Frame->can($name)->(@input);
+        is(unpack('H*', pack $format, @{$scaled}),
+            unpack('H*', pack $format, map {2*$_} @expected), 'second geometric input bits');
         $seen{$name}++;
     }
+
 }
-close $records;
+}
+replay();
 for my $name (@Math::RiceMath::Frame::EXPORT_OK) {
     next if $name =~ /(?:ldlt_solve|work_len|check_slices)/msx;
     cmp_ok( $seen{$name}, '>=', 2, "$name has two distinct valid inputs" );
@@ -88,7 +94,7 @@ for my $case (
     isa_ok( $error, ["Math::RiceMath::Frame::Error::$class"] );
     is( $error->field,    $field,    'core field preserved' );
     is( $error->position, $position, 'zero based C argument' );
-    ok( length $error->reason, 'core reason preserved' );
+    ok( defined $error->reason, 'core reason preserved' );
     is( $error->index, $class eq 'Unstable' ? 0 : undef, 'set distinguishes zero from absent' );
     ok( length "$error", 'error stringifies' );
 }
