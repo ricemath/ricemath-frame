@@ -7,3 +7,5 @@ Keep edits within the authorized binding and missing-export exceptions; do not c
 Base part 3 tests fail on missing exports; all C symbols already exist. Implementing table entries and native model packing next.
 
 Added all table entries and POD; native model records and slice calls now implemented. Preparing focused bit replay.
+
+Focused Perl suite passes 1,988 assertions. Full gate running; checking Perl formatting and complexity in parallel.
