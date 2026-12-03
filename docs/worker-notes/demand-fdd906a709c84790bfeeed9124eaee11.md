@@ -11,3 +11,4 @@ Regression failed as expected with out=[-Inf]; BarForcesImposed now validates be
 Focused race tests pass after the overflow fix; golangci-lint reports zero issues. Gate passed Rust std/no_std tests, docs, microcontroller build and C smoke tests.
 Gate stopped at staticcheck because its default cache is read-only. Rerunning the unchanged gate with tool caches under /tmp.
 Gate rerun reached Go static analysis with writable caches; all preceding checks pass again. Final diff contains only the four assigned Go files and required worker notes.
+Complete: gate exited 0 with final line GATE GREEN; all replay, property, race, lint and cross-build checks pass. No requested Rust property tests omitted.
