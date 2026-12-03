@@ -6,6 +6,7 @@ func frameGet[T Float](v []T, i int) T {
 	}
 	return 0
 }
+
 func frameRestraint[T Float](f *Frame[T], d int) (fixed bool, spring T) {
 	for _, s := range f.Supports {
 		if s.Node == d/3 {
@@ -15,6 +16,7 @@ func frameRestraint[T Float](f *Frame[T], d int) (fixed bool, spring T) {
 	}
 	return fixed, spring
 }
+
 func frameFree[T Float](f *Frame[T], d int) int {
 	if fixed, _ := frameRestraint(f, d); fixed {
 		return -1
@@ -27,10 +29,12 @@ func frameFree[T Float](f *Frame[T], d int) int {
 	}
 	return n
 }
+
 func memberDofs[T Float](m Member[T]) [6]int {
 	a, b := 3*m.Start, 3*m.End
 	return [6]int{a, a + 1, a + 2, b, b + 1, b + 2}
 }
+
 func frameRotate[T Float](v [6]T, c, s T) [6]T {
 	return [6]T{T(c*v[0]) + T(s*v[1]), T(c*v[1]) - T(s*v[0]), v[2], T(c*v[3]) + T(s*v[4]), T(c*v[4]) - T(s*v[3]), v[5]}
 }
@@ -65,6 +69,7 @@ func memberParts[T Float](f *Frame[T], i int, m Member[T]) (frameParts[T], error
 	p.fef, err = ReleasedFixedEnd(l, p.fef, m.Release)
 	return p, err
 }
+
 func frameGlobal[T Float](p frameParts[T]) (kg [6][6]T) {
 	c, s := p.c, p.s
 	t := [6][6]T{{c, s, 0, 0, 0, 0}, {-s, c, 0, 0, 0, 0}, {0, 0, 1, 0, 0, 0}, {0, 0, 0, c, s, 0}, {0, 0, 0, -s, c, 0}, {0, 0, 0, 0, 0, 1}}
@@ -85,6 +90,7 @@ func frameGlobal[T Float](p frameParts[T]) (kg [6][6]T) {
 	}
 	return kg
 }
+
 func frameForces[T Float](p frameParts[T], ds [6]int, u []T) ([6]T, error) {
 	var ue [6]T
 	for i, d := range ds {
@@ -116,6 +122,7 @@ func FrameSolve[T Float](frame *Frame[T], work, disp, react []T) error {
 	_, _, err := frameSolve(frame, nil, nil, work, disp, react)
 	return err
 }
+
 func memberGlobal[T Float](f *Frame[T], i int, m Member[T], axial []T) ([6][6]T, [6]T, error) {
 	p, err := memberParts(f, i, m)
 	if err != nil {
@@ -141,6 +148,7 @@ func memberGlobal[T Float](f *Frame[T], i int, m Member[T], axial []T) ([6][6]T,
 	}
 	return kg, frameRotate(p.fef, p.c, -p.s), nil
 }
+
 func frameAssemble[T Float](f *Frame[T], axial, prescribed, matrix, rhs []T) error {
 	nf := len(rhs)
 	for i, m := range f.Members {
@@ -180,6 +188,7 @@ func frameAssemble[T Float](f *Frame[T], axial, prescribed, matrix, rhs []T) err
 	}
 	return nil
 }
+
 func frameSolve[T Float](f *Frame[T], axial, prescribed, work, disp, react []T) (change, norm T, err error) {
 	nf := 0
 	for d := 0; d < f.Dofs(); d++ {
@@ -222,6 +231,7 @@ func frameSolve[T Float](f *Frame[T], axial, prescribed, work, disp, react []T) 
 	err = frameReactions(f, axial, disp, react)
 	return change, norm, err
 }
+
 func frameReactions[T Float](f *Frame[T], axial, disp, react []T) error {
 	clear(react)
 	for i, m := range f.Members {
@@ -299,6 +309,7 @@ func MemberEndForces[T Float](frame *Frame[T], disp []T, out [][6]T) error {
 	}
 	return nil
 }
+
 func frameAxialCheck[T Float](frame *Frame[T], axial []T) error {
 	if len(axial) != len(frame.Members) {
 		return invalid("axial", "must hold one finite value per member")
@@ -323,6 +334,7 @@ func FrameSolveWithAxial[T Float](frame *Frame[T], axial, work, disp, react []T)
 	_, _, err := frameSolve(frame, axial, nil, work, disp, react)
 	return err
 }
+
 func frameUpdateAxial[T Float](f *Frame[T], disp, axial []T) error {
 	for i, m := range f.Members {
 		p, err := memberParts(f, i, m)

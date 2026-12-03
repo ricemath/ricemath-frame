@@ -24,10 +24,12 @@ func frameModel[T Float](d data[T]) Frame[T] {
 	}
 	return f
 }
+
 func frameBuffers[T Float](f *Frame[T]) (w, u, r []T) {
 	n := f.Dofs()
 	return make([]T, WorkLen(n)), make([]T, n), make([]T, n)
 }
+
 func frameReplay[T Float](t *testing.T) {
 	t.Helper()
 	for _, mode := range []string{"linear", "axial", "prescribed", "iterate"} {
@@ -76,9 +78,11 @@ func TestFrameSolveReplays(t *testing.T) { frameReplay[float64](t); frameReplay[
 func testMember(start, end int, release Release) Member[float64] {
 	return Member[float64]{start, end, 128, 2, 0.5, release}
 }
+
 func testSupport(node int, fix [3]bool) Support[float64] {
 	return Support[float64]{Node: node, Fix: fix}
 }
+
 func frameRun(t *testing.T, f *Frame[float64]) ([]float64, []float64, [][6]float64) {
 	t.Helper()
 	w, u, r := frameBuffers(f)
@@ -91,12 +95,14 @@ func frameRun(t *testing.T, f *Frame[float64]) ([]float64, []float64, [][6]float
 	}
 	return u, r, q
 }
+
 func frameClose(t *testing.T, a, b, tol float64) {
 	t.Helper()
 	if math.Abs(a-b) > tol*math.Max(1, math.Abs(b)) {
 		t.Fatalf("%g versus %g", a, b)
 	}
 }
+
 func cantileverFrame() Frame[float64] {
 	return Frame[float64]{Nodes: [][2]float64{{0, 0}, {4, 0}}, Members: []Member[float64]{testMember(0, 1, ReleaseNeither)}, Supports: []Support[float64]{testSupport(0, [3]bool{true, true, true})}, Loads: []NodalLoad[float64]{{Node: 1, Force: [3]float64{0, -3, 0}}}}
 }
@@ -162,6 +168,7 @@ func TestFrameSolveMechanismAndSliceErrors(t *testing.T) {
 		}
 	}
 }
+
 func vectorNumbers(s string) []float64 {
 	parts := strings.Split(s, ",")
 	v := make([]float64, len(parts))
@@ -170,6 +177,7 @@ func vectorNumbers(s string) []float64 {
 	}
 	return v
 }
+
 func pDeltaReplay[T Float](t *testing.T) {
 	t.Helper()
 	name := "p_delta.tsv"
@@ -232,6 +240,7 @@ func pDeltaReplay[T Float](t *testing.T) {
 	}
 	t.Logf("%s: %d success, %d errors", name, success, failed)
 }
+
 func pDeltaProperties[T Float](t *testing.T, f *Frame[T], axial, w, u, r []T) {
 	t.Helper()
 	solved := append([]T(nil), u...)
@@ -285,6 +294,7 @@ func pDeltaProperties[T Float](t *testing.T, f *Frame[T], axial, w, u, r []T) {
 		}
 	}
 }
+
 func TestFrameSolvePDeltaOracleBoundsAndErrors(t *testing.T) {
 	pDeltaReplay[float64](t)
 	pDeltaReplay[float32](t)
