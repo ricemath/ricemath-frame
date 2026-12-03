@@ -32,6 +32,25 @@ is( Replay::bits( Replay::number('8000000000000000'), 'f64' ),
     '8000000000000000', 'f64 signed zero bits' );
 is( Replay::bits( Replay::number('8000000000000000'), 'f32' ), '80000000', 'f32 signed zero bits' );
 
+# Given C slice lengths, when comparing status, then Rust argument positions are used.
+is( Replay::core_status( 'truss_solve_imposed', 4 * 256 + 1 ),
+    3 * 256 + 1,
+    'prescribed position excludes C strain length'
+);
+is( Replay::core_status( 'truss_solve_imposed', 2 * 256 + 1 ),
+    2 * 256 + 1,
+    'strain position stays unchanged'
+);
+is( Replay::core_status( 'frame_solve_p_delta', 6 * 256 + 1 ),
+    5 * 256 + 1,
+    'P-delta preserves scalar positions before slices'
+);
+is( Replay::core_status( 'truss_solve_imposed', 2 ), 2, 'unpositioned status stays unchanged' );
+is( Replay::core_status( 'ldlt_solve', 4 * 256 + 1 ),
+    4 * 256 + 1,
+    'nonmodel status stays unchanged'
+);
+
 # Given Rust records, when every row calls the public API, then status, bits and field agree.
 my $report = Replay::run( $ENV{RICEMATH_FRAME_RESULTS} );
 note($_) for @{ $report->{messages} };
