@@ -72,21 +72,28 @@ func memberParts[T Float](f *Frame[T], i int, m Member[T]) (frameParts[T], error
 	return p, err
 }
 
+// frameMul accumulates every row in ascending column order, without fused products.
+func frameMul[T Float](k [6][6]T, v [6]T) (out [6]T) {
+	for i, row := range k {
+		for j, x := range row {
+			out[i] += T(x * v[j])
+		}
+	}
+	return out
+}
+
 func frameGlobal[T Float](p frameParts[T]) (kg [6][6]T) {
 	c, s := p.c, p.s
 	t := [6][6]T{{c, s, 0, 0, 0, 0}, {-s, c, 0, 0, 0, 0}, {0, 0, 1, 0, 0, 0}, {0, 0, 0, c, s, 0}, {0, 0, 0, -s, c, 0}, {0, 0, 0, 0, 0, 1}}
-	var kt [6][6]T
-	for i, row := range p.k {
-		for j := range row {
-			for m, x := range row {
-				kt[i][j] += T(x * t[m][j])
-			}
+	for j := range kg {
+		var column [6]T
+		for i := range column {
+			column[i] = t[i][j]
 		}
-	}
-	for i := range kg {
-		for j := range kg[i] {
+		kt := frameMul(p.k, column)
+		for i := range kg {
 			for m := range t {
-				kg[i][j] += T(t[m][i] * kt[m][j])
+				kg[i][j] += T(t[m][i] * kt[m])
 			}
 		}
 	}
@@ -98,31 +105,58 @@ func frameForces[T Float](p frameParts[T], ds [6]int, u []T) ([6]T, error) {
 	for i, d := range ds {
 		ue[i] = frameGet(u, d)
 	}
-	ul := frameRotate(ue, p.c, p.s)
-	q := p.fef
-	for i, row := range p.k {
-		sum := T(0)
-		for j, x := range row {
-			sum += T(x * ul[j])
-		}
-		q[i] = sum + p.fef[i]
+	q := frameMul(p.k, frameRotate(ue, p.c, p.s))
+	for i := range q {
+		q[i] += p.fef[i]
 	}
 	return finish(q)
 }
 
-// FrameSolve solves K*u=P-sum(T^T*fef) and recovers support reactions.
-// Units are consistent: displacement is length/radians, reaction is force/moment.
-// Errors: InvalidInputError for model then work, disp, react; UnstableError for
-// a mechanism (global dof); NoValueError for a nonfinite result.
+// FrameSolve solves K*u=P-T^T*fef. Units: length/radians and force/moment.
+// Errors: InvalidInputError for model then buffers, UnstableError for a global
+// pivot, NoValueError for a nonfinite result.
 func FrameSolve[T Float](frame *Frame[T], work, disp, react []T) error {
-	if err := frame.Check(); err != nil {
+	return frameCheckedSolve(frame, "", nil, work, disp, react)
+}
+
+func frameCheckedSolve[T Float](f *Frame[T], name string, input, work, disp, react []T) error {
+	if err := frameInputs(f, name, input, work, disp, react); err != nil {
 		return err
 	}
-	if err := CheckSlices(frame.Dofs(), work, disp, react); err != nil {
-		return err
+	var axial, prescribed []T
+	if name == "axial" {
+		axial = input
+	} else {
+		prescribed = input
 	}
-	_, _, err := frameSolve(frame, nil, nil, work, disp, react)
+	_, _, err := frameSolve(f, axial, prescribed, work, disp, react)
 	return err
+}
+
+func frameInputs[T Float](f *Frame[T], name string, input, work, disp, react []T) error {
+	if err := f.Check(); err != nil {
+		return err
+	}
+	if name != "" {
+		n := len(f.Members)
+		if name == "prescribed" {
+			n = f.Dofs()
+		}
+		if len(input) != n {
+			return invalid(name, "must hold one finite value per component")
+		}
+		if err := checkFinite(name, input...); err != nil {
+			return err
+		}
+		if name == "prescribed" {
+			for d, v := range input {
+				if fixed, _ := frameRestraint(f, d); v != 0 && !fixed {
+					return invalid(name, "requires fixed components")
+				}
+			}
+		}
+	}
+	return CheckSlices(f.Dofs(), work, disp, react)
 }
 
 func memberGlobal[T Float](f *Frame[T], i int, m Member[T], axial []T) ([6][6]T, [6]T, error) {
@@ -316,29 +350,11 @@ func MemberEndForces[T Float](frame *Frame[T], disp []T, out [][6]T) error {
 	return nil
 }
 
-func frameAxialCheck[T Float](frame *Frame[T], axial []T) error {
-	if len(axial) != len(frame.Members) {
-		return invalid("axial", "must hold one finite value per member")
-	}
-	return checkFinite("axial", axial...)
-}
-
-// FrameSolveWithAxial solves (K+Kg)*u=P-T^T*fef with tension-positive axial forces.
-// Units: axial force, displacement length/radians, reaction force/moment.
-// Errors: InvalidInputError for model, axial, buffers in order; UnstableError
-// for a nonpositive pivot; NoValueError for nonfinite results. Releases affect K only.
+// FrameSolveWithAxial solves (K+Kg)*u=P-T^T*fef, axial tension positive.
+// Units: force, length/radians, force/moment. Errors: InvalidInputError for
+// model, axial, buffers; UnstableError for pivots; NoValueError for overflow.
 func FrameSolveWithAxial[T Float](frame *Frame[T], axial, work, disp, react []T) error {
-	if err := frame.Check(); err != nil {
-		return err
-	}
-	if err := frameAxialCheck(frame, axial); err != nil {
-		return err
-	}
-	if err := CheckSlices(frame.Dofs(), work, disp, react); err != nil {
-		return err
-	}
-	_, _, err := frameSolve(frame, axial, nil, work, disp, react)
-	return err
+	return frameCheckedSolve(frame, "axial", axial, work, disp, react)
 }
 
 func frameUpdateAxial[T Float](f *Frame[T], disp, axial []T) error {
@@ -375,10 +391,7 @@ func FrameSolvePDelta[T Float](frame *Frame[T], maxIter int, tol T, axial, work,
 	if err := checkPositive("tol", tol); err != nil {
 		return 0, err
 	}
-	if err := frameAxialCheck(frame, axial); err != nil {
-		return 0, err
-	}
-	if err := CheckSlices(frame.Dofs(), work, disp, react); err != nil {
+	if err := frameInputs(frame, "axial", axial, work, disp, react); err != nil {
 		return 0, err
 	}
 	clear(axial)
@@ -399,35 +412,8 @@ func FrameSolvePDelta[T Float](frame *Frame[T], maxIter int, tol T, axial, work,
 }
 
 // FrameSolvePrescribed solves Kff*uf=Pf-T^T*fef-Kfc*uc for fixed prescriptions.
-// Units: prescribed and disp in length/radians, react in force/moment.
-// Errors: InvalidInputError for model, prescribed length, finite values, fixed
-// components, then buffers; UnstableError for mechanisms; NoValueError for
-// nonfinite results. Zero prescriptions reproduce FrameSolve bit for bit.
+// Units: length/radians and force/moment. Errors: InvalidInputError for model,
+// prescribed length/finite/fixed checks then buffers; UnstableError; NoValueError.
 func FrameSolvePrescribed[T Float](frame *Frame[T], prescribed, work, disp, react []T) error {
-	if err := frame.Check(); err != nil {
-		return err
-	}
-	if len(prescribed) != frame.Dofs() {
-		return invalid("prescribed", "must hold one value per dof")
-	}
-	if err := checkFinite("prescribed", prescribed...); err != nil {
-		return err
-	}
-	zero := true
-	for d, v := range prescribed {
-		if v != 0 {
-			zero = false
-			if fixed, _ := frameRestraint(frame, d); !fixed {
-				return invalid("prescribed", "requires fixed components")
-			}
-		}
-	}
-	if err := CheckSlices(frame.Dofs(), work, disp, react); err != nil {
-		return err
-	}
-	if zero {
-		return FrameSolve(frame, work, disp, react)
-	}
-	_, _, err := frameSolve(frame, nil, prescribed, work, disp, react)
-	return err
+	return frameCheckedSolve(frame, "prescribed", prescribed, work, disp, react)
 }
