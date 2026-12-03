@@ -739,7 +739,7 @@ mod models {
 pub use models::*;
 #[cfg(feature = "std")]
 macro_rules! p_delta_export {
-    ($name:ident, $t:ty) => {
+    ($name:ident, $t:ty, $($p:ident, $n:ident),+) => {
         /// P-delta frame solve; writes the iteration count. Uses consistent model units.
         /// # Safety
         /// Model and its arrays must be aligned and readable for their counts.
@@ -748,14 +748,11 @@ macro_rules! p_delta_export {
         /// Iterations is non-null, aligned and writable; detail is null or a separate writable struct.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $name(model: *const RmFrameFrame<$t>, max_iter: usize, tol: $t,
-            axial: *mut $t, axial_len: usize, work: *mut $t, work_len: usize,
-            disp: *mut $t, disp_len: usize, react: *mut $t, react_len: usize,
+            $($p: *mut $t, $n: usize,)+
             iterations: *mut usize, detail: *mut RmFrameErrorDetail) -> i32 {
-            let inputs = &["model", "max_iter", "tol", "axial", "axial_len", "work", "work_len",
-                "disp", "disp_len", "react", "react_len", "iterations"];
+            let inputs = &["model", "max_iter", "tol", $(stringify!($p), stringify!($n),)+ "iterations"];
             let result = std::panic::catch_unwind(core::panic::AssertUnwindSafe(|| {
-                for (name, null) in [("model", model.is_null()), ("axial", axial.is_null()),
-                    ("work", work.is_null()), ("disp", disp.is_null()), ("react", react.is_null()),
+                for (name, null) in [("model", model.is_null()), $((stringify!($p), $p.is_null()),)+
                     ("iterations", iterations.is_null())] {
                     if null { return Err(null_fault(name, name, inputs)); }
                 }
@@ -766,10 +763,7 @@ macro_rules! p_delta_export {
                 let frame = parts.frame();
                 // SAFETY: caller guarantees disjoint writable slices; nulls were rejected.
                 let count = unsafe { ricemath_frame::frame::frame_solve_p_delta(&frame, max_iter, tol,
-                    core::slice::from_raw_parts_mut(axial, axial_len),
-                    core::slice::from_raw_parts_mut(work, work_len),
-                    core::slice::from_raw_parts_mut(disp, disp_len),
-                    core::slice::from_raw_parts_mut(react, react_len)) }.map_err(|e| fault_of(&e, inputs))?;
+                    $(core::slice::from_raw_parts_mut($p, $n)),+) }.map_err(|e| fault_of(&e, inputs))?;
                 // SAFETY: iterations is non-null, aligned and writable by the boundary contract.
                 unsafe { iterations.write(count) };
                 Ok(())
@@ -781,9 +775,9 @@ macro_rules! p_delta_export {
     };
 }
 #[cfg(feature = "std")]
-p_delta_export!(rm_frame_frame_solve_p_delta, f64);
+p_delta_export!(rm_frame_frame_solve_p_delta, f64, axial, axial_len, work, work_len, disp, disp_len, react, react_len);
 #[cfg(feature = "std")]
-p_delta_export!(rm_frame_frame_solve_p_delta_f32, f32);
+p_delta_export!(rm_frame_frame_solve_p_delta_f32, f32, axial, axial_len, work, work_len, disp, disp_len, react, react_len);
 
 #[cfg(test)]
 mod tests {
