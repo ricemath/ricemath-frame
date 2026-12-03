@@ -171,8 +171,9 @@ func TestTrussSolveSliceErrorsNameFirstArgument(t *testing.T) {
 }
 
 func numbers[T Float](s string) []T {
-	var out []T
-	for _, f := range strings.Split(s, ",") {
+	fields := strings.Split(s, ",")
+	out := make([]T, 0, len(fields))
+	for _, f := range fields {
 		v, err := strconv.ParseFloat(f, 64)
 		if err != nil {
 			panic(err)

@@ -1,5 +1,7 @@
 package frame
 
+import "errors"
+
 // Plane truss analysis. A node has the degrees of freedom ux, uy at the global index
 // 2*node+j. Lengths, forces and strains are in consistent units; forces are tension positive.
 
@@ -119,7 +121,8 @@ func trussSolveCore[T Float](t *Truss[T], strain, prescribed, work, disp, react 
 	clear(rhs)
 	trussAssemble(t, strain, prescribed, k, rhs)
 	if err := LdltSolve(k, rhs); err != nil {
-		if u, ok := err.(*UnstableError); ok {
+		var u *UnstableError
+		if errors.As(err, &u) {
 			free, dof := 0, n
 			for d := 0; d < n; d++ {
 				if !trussFixed(t, d) {
