@@ -171,7 +171,7 @@ def _arguments(record: Record) -> tuple[Callable, list, list[list]]:
         args, output = _model_arguments(record.name, values)
         return function, args, output
     if layout == "ldlt":
-        length = values[0]
+        length = int(values[0])
         return function, [values[1 : 1 + length], values[1 + length :]], []
     if layout == "slices":
         n, work, disp = values[:3]
