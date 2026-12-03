@@ -23,7 +23,7 @@ open my $records, '<', $ENV{RICEMATH_FRAME_RESULTS};
 while ( my $line = <$records> ) {
     chomp $line;
     my ( $tag, $type, $id, $source, $args, $bits, $status ) = split /\t/msx, $line;
-    next if $tag ne 'R' || $status || $id == 17 || $id == 18 || $id == 36;
+    next if $tag ne 'R' || $status || $id == 17 || $id == 18 || $id >= @names || $id == 36;
     my $name = $names[$id] . ( $type eq 'f32' ? '_f32' : q{} );
     next if !Math::RiceMath::Frame->can($name) || $seen{"$name:$args"}++;
     my @raw = map { unpack 'd>', pack 'H*', $_ } split /,/msx, $args;
@@ -37,6 +37,12 @@ while ( my $line = <$records> ) {
     is( unpack( 'H*', pack $format, @{$result} ),
         unpack( 'H*', pack $format, @expected ), "$name $source Rust bits" );
     $seen{$name}++;
+    if ($id == 32) {
+        # Translating integer endpoints preserves the direction and the native Rust bits.
+        $_ += 1 for @{$input[1]}, @{$input[2]};
+        is( Math::RiceMath::Frame->can($name)->(@input), $result, 'translated geometric input' );
+        $seen{$name}++;
+    }
 }
 close $records;
 for my $name (@Math::RiceMath::Frame::EXPORT_OK) {
