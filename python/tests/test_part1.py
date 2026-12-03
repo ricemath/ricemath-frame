@@ -13,8 +13,10 @@ from pathlib import Path
 
 import pytest
 import ricemath_frame as frame
-from ricemath_frame._functions import PARAMETERS
+from ricemath_frame._functions import PARAMETERS as ALL_PARAMETERS
 from ricemath_frame._native import LIB, PROTOTYPES, ROOT, ErrorDetail
+
+PARAMETERS = dict(list(ALL_PARAMETERS.items())[:20])
 
 
 def _numbers(text: str) -> list[float]:

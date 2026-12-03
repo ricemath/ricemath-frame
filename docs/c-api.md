@@ -135,13 +135,24 @@ and arrays use the selected precision. Every result column assumes status 0.
 | projection | `projected_load` | `qy, start[2], end[2], out[2]` | Local [n, w] from horizontal projection |
 | diagram | `section_forces` | `q[6], w, n, l, x, out[3]` | [N, V, M] at x |
 | diagram | `section_deflection` | `d[6], e, i, w, l, x, out[2]` | Local [u, v] at x |
+| diagram | `section_forces_point` | `q[6], p, a, l, x, out[3]` | [N, V, M] at x, point load |
+| diagram | `section_forces_linear` | `q[6], w1, w2, a, b, l, x, out[3]` | [N, V, M] at x, linear load |
+| diagram | `section_forces_couple` | `q[6], m, a, l, x, out[3]` | [N, V, M] at x, couple |
+| diagram | `section_deflection_point` | `d[6], e, i, p, a, l, x, out[2]` | Local [u, v] at x, point load |
+| diagram | `section_deflection_couple` | `d[6], e, i, m, a, l, x, out[2]` | Local [u, v] at x, couple |
+| diagram | `section_deflection_linear` | `d[6], e, i, load[4], l, x, out[2]` | Local [u, v] at x, linear load [w1, w2, a, b] |
 | linalg | `ldlt_solve` | `a, a_len, b, n` | Factors in a, solution in b; a_len = n² |
 | model | `work_len` | `n, out` | Count through `size_t *out` |
 | model | `truss_check`, `frame_check` | `model` | Valid model |
 | truss | `truss_solve` | `model, work, work_len, disp, disp_len, react, react_len` | Displacements and reactions |
 | truss | `bar_forces` | `model, disp, disp_len, out, out_len` | Axial bar forces |
+| truss | `truss_solve_imposed` | `model, strain, strain_len, prescribed, prescribed_len, work, work_len, disp, disp_len, react, react_len` | Solve with initial strains and prescribed displacements |
+| truss | `bar_forces_imposed` | `model, strain, strain_len, disp, disp_len, out, out_len` | Axial bar forces with initial strains |
 | frame | `frame_solve` | `model, work, work_len, disp, disp_len, react, react_len` | Displacements and reactions |
 | frame | `member_end_forces` | `model, disp, disp_len, out, out_len` | Local end forces |
+| frame | `frame_solve_with_axial` | `model, axial, axial_len, work, work_len, disp, disp_len, react, react_len` | Solve with known member axial forces |
+| frame | `frame_solve_prescribed` | `model, prescribed, prescribed_len, work, work_len, disp, disp_len, react, react_len` | Solve with prescribed displacements |
+| frame | `frame_solve_p_delta` | `model, max_iter, tol, axial, axial_len, work, work_len, disp, disp_len, react, react_len, iterations` | P-delta solve; axial is in and out, iterations is a `size_t *` |
 | element | `frame_local_geometric_stiffness` | `n, l, out[36]` | Local 6×6 geometric stiffness |
 | element | `frame_global_geometric_stiffness` | `n, start[2], end[2], out[36]` | Global 6×6 geometric stiffness |
 | release | `timoshenko_local_stiffness` | `e, g, a, a_shear, i, l, out[36]` | Local 6×6 shear-deformable stiffness |

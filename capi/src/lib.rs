@@ -385,6 +385,32 @@ scalars_v6!("Thermal fixed-end forces, in consistent caller force, length and te
 vector_scalars!("Local section forces [N, V, M] at x, in consistent caller units.", rm_frame_section_forces, rm_frame_section_forces_f32, ricemath_frame::diagram::section_forces, 3, q, w, n, l, x);
 #[rustfmt::skip]
 vector_scalars!("Local section displacements [u, v] at x, in consistent caller units.", rm_frame_section_deflection, rm_frame_section_deflection_f32, ricemath_frame::diagram::section_deflection, 2, d, e, i, w, l, x);
+#[rustfmt::skip]
+vector_scalars!("Local section forces [N, V, M] at x for a point load, in consistent caller units.", rm_frame_section_forces_point, rm_frame_section_forces_point_f32, ricemath_frame::diagram::section_forces_point, 3, q, p, a, l, x);
+#[rustfmt::skip]
+vector_scalars!("Local section forces [N, V, M] at x for a linear load, in consistent caller units.", rm_frame_section_forces_linear, rm_frame_section_forces_linear_f32, ricemath_frame::diagram::section_forces_linear, 3, q, w1, w2, a, b, l, x);
+#[rustfmt::skip]
+vector_scalars!("Local section forces [N, V, M] at x for a couple, in consistent caller units.", rm_frame_section_forces_couple, rm_frame_section_forces_couple_f32, ricemath_frame::diagram::section_forces_couple, 3, q, m, a, l, x);
+#[rustfmt::skip]
+vector_scalars!("Local section displacements [u, v] at x for a point load, in consistent caller units.", rm_frame_section_deflection_point, rm_frame_section_deflection_point_f32, ricemath_frame::diagram::section_deflection_point, 2, d, e, i, p, a, l, x);
+#[rustfmt::skip]
+vector_scalars!("Local section displacements [u, v] at x for a couple, in consistent caller units.", rm_frame_section_deflection_couple, rm_frame_section_deflection_couple_f32, ricemath_frame::diagram::section_deflection_couple, 2, d, e, i, m, a, l, x);
+fn deflection_linear<T: ricemath_frame::Float>(
+    d: [T; 6],
+    e: T,
+    i: T,
+    load: [T; 4],
+    l: T,
+    x: T,
+) -> Result<[T; 2], Error> {
+    let [w1, w2, a, b] = load;
+    let load = ricemath_frame::diagram::LinearLoad { w1, w2, a, b };
+    ricemath_frame::diagram::section_deflection_linear(d, e, i, load, l, x)
+}
+#[rustfmt::skip]
+export!("Local section displacements [u, v] at x for a linear load [w1, w2, a, b], in consistent caller units.", rm_frame_section_deflection_linear, deflection_linear, f64, (d: *const [f64; 6], e: f64, i: f64, load: *const [f64; 4], l: f64, x: f64), [f64; 2], [d, load], [], [d, e, i, load, l, x]);
+#[rustfmt::skip]
+export!("Local section displacements [u, v] at x for a linear load [w1, w2, a, b], in consistent caller units.", rm_frame_section_deflection_linear_f32, deflection_linear, f32, (d: *const [f32; 6], e: f32, i: f32, load: *const [f32; 4], l: f32, x: f32), [f32; 2], [d, load], [], [d, e, i, load, l, x]);
 
 macro_rules! ldlt_export {
     ($name:ident, $t:ty) => {
@@ -530,7 +556,7 @@ mod models {
     fn invalid_model(name: &'static str, reason: &'static str) -> Fault {
         fault_of(&Error::InvalidInput { name, reason }, &["model"])
     }
-    fn null_fault(field: &'static str, argument: &str, inputs: &[&str]) -> Fault {
+    pub(super) fn null_fault(field: &'static str, argument: &str, inputs: &[&str]) -> Fault {
         Fault {
             code: argument_code(RM_FRAME_NULL_POINTER, argument, inputs),
             field,
@@ -693,20 +719,67 @@ mod models {
         };
     }
     macro_rules! precision {
-        ($t:ty, $tc:ident, $fc:ident, $ts:ident, $bf:ident, $fs:ident, $mf:ident) => {
+        ($t:ty, $tc:ident, $fc:ident, $ts:ident, $bf:ident, $fs:ident, $mf:ident, $fa:ident, $fp:ident, $ti:ident, $bi:ident) => {
             model_export!("Checks a C truss model.", $tc, $t, RmFrameTruss, truss_parts, truss, Truss::check, []);
             model_export!("Checks a C frame model.", $fc, $t, RmFrameFrame, frame_parts, frame, Frame::check, []);
             model_export!("Solves truss displacements and support reactions.", $ts, $t, RmFrameTruss, truss_parts, truss, ricemath_frame::truss_solve, [work: *mut $t, work_len: write, disp: *mut $t, disp_len: write, react: *mut $t, react_len: write]);
             model_export!("Recovers axial bar forces, one per bar.", $bf, $t, RmFrameTruss, truss_parts, truss, ricemath_frame::bar_forces, [disp: *const $t, disp_len: read, out: *mut $t, out_len: write]);
             model_export!("Solves frame displacements and support reactions.", $fs, $t, RmFrameFrame, frame_parts, frame, ricemath_frame::frame_solve, [work: *mut $t, work_len: write, disp: *mut $t, disp_len: write, react: *mut $t, react_len: write]);
             model_export!("Recovers local member end forces, one six-vector per member.", $mf, $t, RmFrameFrame, frame_parts, frame, ricemath_frame::member_end_forces, [disp: *const $t, disp_len: read, out: *mut [$t; 6], out_len: write]);
+            model_export!("Solves a frame with known member axial forces.", $fa, $t, RmFrameFrame, frame_parts, frame, ricemath_frame::frame::frame_solve_with_axial, [axial: *const $t, axial_len: read, work: *mut $t, work_len: write, disp: *mut $t, disp_len: write, react: *mut $t, react_len: write]);
+            model_export!("Solves a frame with prescribed support displacements.", $fp, $t, RmFrameFrame, frame_parts, frame, ricemath_frame::frame::frame_solve_prescribed, [prescribed: *const $t, prescribed_len: read, work: *mut $t, work_len: write, disp: *mut $t, disp_len: write, react: *mut $t, react_len: write]);
+            model_export!("Solves a truss with initial bar strains and prescribed displacements.", $ti, $t, RmFrameTruss, truss_parts, truss, ricemath_frame::truss::truss_solve_imposed, [strain: *const $t, strain_len: read, prescribed: *const $t, prescribed_len: read, work: *mut $t, work_len: write, disp: *mut $t, disp_len: write, react: *mut $t, react_len: write]);
+            model_export!("Recovers axial bar forces with initial bar strains.", $bi, $t, RmFrameTruss, truss_parts, truss, ricemath_frame::truss::bar_forces_imposed, [strain: *const $t, strain_len: read, disp: *const $t, disp_len: read, out: *mut $t, out_len: write]);
         };
     }
-    precision! { f64, rm_frame_truss_check, rm_frame_frame_check, rm_frame_truss_solve, rm_frame_bar_forces, rm_frame_frame_solve, rm_frame_member_end_forces }
-    precision! { f32, rm_frame_truss_check_f32, rm_frame_frame_check_f32, rm_frame_truss_solve_f32, rm_frame_bar_forces_f32, rm_frame_frame_solve_f32, rm_frame_member_end_forces_f32 }
+    precision! { f64, rm_frame_truss_check, rm_frame_frame_check, rm_frame_truss_solve, rm_frame_bar_forces, rm_frame_frame_solve, rm_frame_member_end_forces, rm_frame_frame_solve_with_axial, rm_frame_frame_solve_prescribed, rm_frame_truss_solve_imposed, rm_frame_bar_forces_imposed }
+    precision! { f32, rm_frame_truss_check_f32, rm_frame_frame_check_f32, rm_frame_truss_solve_f32, rm_frame_bar_forces_f32, rm_frame_frame_solve_f32, rm_frame_member_end_forces_f32, rm_frame_frame_solve_with_axial_f32, rm_frame_frame_solve_prescribed_f32, rm_frame_truss_solve_imposed_f32, rm_frame_bar_forces_imposed_f32 }
 }
 #[cfg(feature = "std")]
 pub use models::*;
+#[cfg(feature = "std")]
+macro_rules! p_delta_export {
+    ($name:ident, $t:ty, $($p:ident, $n:ident),+) => {
+        /// P-delta frame solve; writes the iteration count. Uses consistent model units.
+        /// # Safety
+        /// Model and its arrays must be aligned and readable for their counts.
+        /// Slice pointers must be non-null, aligned, writable and disjoint, even if empty.
+        /// Each slice must fit in isize bytes within one allocation. No concurrent access.
+        /// Iterations is non-null, aligned and writable; detail is null or a separate writable struct.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(model: *const RmFrameFrame<$t>, max_iter: usize, tol: $t,
+            $($p: *mut $t, $n: usize,)+
+            iterations: *mut usize, detail: *mut RmFrameErrorDetail) -> i32 {
+            let inputs = &["model", "max_iter", "tol", $(stringify!($p), stringify!($n),)+ "iterations"];
+            let result = std::panic::catch_unwind(core::panic::AssertUnwindSafe(|| {
+                for (name, null) in [("model", model.is_null()), $((stringify!($p), $p.is_null()),)+
+                    ("iterations", iterations.is_null())] {
+                    if null { return Err(models::null_fault(name, name, inputs)); }
+                }
+                // SAFETY: the caller guarantees a readable aligned model; null was rejected.
+                let model = unsafe { &*model };
+                // SAFETY: the caller guarantees readable aligned model arrays.
+                let parts = unsafe { models::frame_parts(model) }?;
+                let frame = parts.frame();
+                // SAFETY: caller guarantees disjoint writable slices; nulls were rejected.
+                let count = unsafe { ricemath_frame::frame::frame_solve_p_delta(&frame, max_iter, tol,
+                    $(core::slice::from_raw_parts_mut($p, $n)),+) }.map_err(|e| fault_of(&e, inputs))?;
+                // SAFETY: iterations is non-null, aligned and writable by the boundary contract.
+                unsafe { iterations.write(count) };
+                Ok(())
+            })).unwrap_or(Err(Fault { code: RM_FRAME_PANIC, field: "",
+                reason: "the library had an internal error", index: None }));
+            // SAFETY: detail is null or a separate writable struct by the boundary contract.
+            unsafe { finish(result, detail) }
+        }
+    };
+}
+#[cfg(feature = "std")]
+#[rustfmt::skip]
+p_delta_export!(rm_frame_frame_solve_p_delta, f64, axial, axial_len, work, work_len, disp, disp_len, react, react_len);
+#[cfg(feature = "std")]
+#[rustfmt::skip]
+p_delta_export!(rm_frame_frame_solve_p_delta_f32, f32, axial, axial_len, work, work_len, disp, disp_len, react, react_len);
 
 #[cfg(test)]
 mod tests {
