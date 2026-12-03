@@ -1217,7 +1217,7 @@ mod tests {
         assert_eq!(got::<T>(22, &with(&dv)), bits(Ok::<_, Error>(f.clone())));
         let strain = [1e-5, 0.0, -2e-5];
         let s_ = strain.map(p::<T>);
-        let mut presc = vec![0.0; 6];
+        let mut presc = [0.0; 6];
         presc[3] = 0.001;
         let pres: Vec<T> = presc.iter().map(|v| p::<T>(*v)).collect();
         let (mut w, mut d, mut r) = (vec![p::<T>(0.0); 42], z.clone(), z);
