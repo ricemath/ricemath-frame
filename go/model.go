@@ -6,8 +6,10 @@ import "strconv"
 // E has units force/length^2 and Area has units length^2 (axial rigidity E*Area).
 // Truss.Check reports invalid indices, nonpositive values, or coincident ends.
 type Bar[T Float] struct {
+	// Start and End index distinct nodes.
 	Start, End int
-	E, Area    T
+	// E is the modulus; Area is the cross-section area.
+	E, Area T
 }
 
 // Release identifies zero end moments of a frame member; it is dimensionless.
@@ -46,7 +48,8 @@ func (r Release) String() string {
 // E has units force/length^2, Area length^2, and Inertia length^4; bending rigidity
 // is E*Inertia. Frame.Check reports invalid indices, values, or coincident ends.
 type Member[T Float] struct {
-	Start, End       int
+	Start, End int
+	// E is the modulus, Area the cross-section area, and Inertia its second moment.
 	E, Area, Inertia T
 	Release          Release
 }
@@ -57,15 +60,20 @@ type Member[T Float] struct {
 // Check rejects invalid indices, negative/nonfinite springs, springs on fixed
 // components, and any rotational restraint for a truss.
 type Support[T Float] struct {
-	Node   int
-	Fix    [3]bool
+	// Node indexes the restrained node.
+	Node int
+	// Fix selects zero displacements in [x,y,rotation] order.
+	Fix [3]bool
+	// Spring holds stiffnesses in [x,y,rotation] order; zero means no spring.
 	Spring [3]T
 }
 
 // NodalLoad holds global [Fx,Fy,Mz] at Node, with force and force*length units.
 // Check rejects invalid indices, nonfinite values, and truss moments.
 type NodalLoad[T Float] struct {
-	Node  int
+	// Node indexes the loaded node.
+	Node int
+	// Force holds global [Fx,Fy,Mz].
 	Force [3]T
 }
 
@@ -73,27 +81,38 @@ type NodalLoad[T Float] struct {
 // member, with force and force*length units. Loads on one member add.
 // Frame.Check rejects invalid member indices and nonfinite Fef values.
 type MemberLoad[T Float] struct {
+	// Member indexes the loaded frame element.
 	Member int
-	Fef    [6]T
+	// Fef holds local [N1,V1,M1,N2,V2,M2] before releases.
+	Fef [6]T
 }
 
 // Truss is a plane axial model. Nodes are [x,y] lengths; global dof=2*node+j.
 // Use one consistent unit set. Check reports InvalidInputError in field order.
 type Truss[T Float] struct {
-	Nodes    [][2]T
-	Bars     []Bar[T]
+	// Nodes holds global [x,y] coordinates.
+	Nodes [][2]T
+	// Bars holds the axial elements.
+	Bars []Bar[T]
+	// Supports holds fixed components and springs; duplicate nodes combine.
 	Supports []Support[T]
-	Loads    []NodalLoad[T]
+	// Loads holds global nodal forces and moments.
+	Loads []NodalLoad[T]
 }
 
 // Frame is a plane bending model. Nodes are [x,y] lengths; global dof=3*node+j,
 // with components [ux,uy,rz]. Use one consistent unit set.
 // Check reports InvalidInputError in field order.
 type Frame[T Float] struct {
-	Nodes       [][2]T
-	Members     []Member[T]
-	Supports    []Support[T]
-	Loads       []NodalLoad[T]
+	// Nodes holds global [x,y] coordinates.
+	Nodes [][2]T
+	// Members holds the bending elements.
+	Members []Member[T]
+	// Supports holds fixed components and springs; duplicate nodes combine.
+	Supports []Support[T]
+	// Loads holds global nodal forces and moments.
+	Loads []NodalLoad[T]
+	// MemberLoads holds local fixed-end vectors; duplicate member loads add.
 	MemberLoads []MemberLoad[T]
 }
 
