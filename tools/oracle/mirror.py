@@ -49,8 +49,9 @@ def direction(f: type, start: tuple, end: tuple) -> tuple:
     return dx / length, dy / length, length
 
 
-def frame_global(f: type, e: float, a: float, i: float, start: tuple, end: tuple) -> list:
-    """Return the closed form entries of the element module doc."""
+def frame_global(f: type, props: tuple, start: tuple, end: tuple) -> list:
+    """Return the closed form entries of the element module doc; props is (e, a, i)."""
+    e, a, i = props
     c, s, length = direction(f, start, end)
     p, q, g, h, h2 = parts(f, e, a, i, length)
     cc, ss, cs = c * c, s * s, c * s
@@ -103,8 +104,12 @@ def plain_local(f: type, e: float, a: float, i: float, length: float) -> list:
 RELEASE_INDEX = {0: (), 1: (2,), 2: (5,), 3: (2, 5)}
 
 
-def released(f: type, e: float, a: float, i: float, length: float, code: int) -> list:
-    """Condensation k[i][j] - k[i][r] * (k[r][j] / k[r][r]); row and column r set to 0."""
+def released(f: type, props: tuple, length: float, code: int) -> list:
+    """Condensation k[i][j] - k[i][r] * (k[r][j] / k[r][r]); row and column r set to 0.
+
+    props is (e, a, i).
+    """
+    e, a, i = props
     k = local(f, e, a, i, length)
     for r in RELEASE_INDEX[code]:
         krr = k[r][r]
@@ -144,8 +149,12 @@ def shape(f: type, xi: object, eta: object, el: object) -> tuple:
     )
 
 
-def fef_linear(f: type, w1: float, w2: float, a: float, b: float, length: float) -> list:
-    """Three-point Gauss-Legendre on [a, b] of the load times the factored shape functions."""
+def fef_linear(f: type, w: tuple, span: tuple, length: float) -> list:
+    """Three-point Gauss-Legendre on [a, b] of the load times the factored shape functions.
+
+    w is (w1, w2) and span is (a, b).
+    """
+    (w1, w2), (a, b) = w, span
     el, a, b, w1, w2 = f(length), f(a), f(b), f(w1), f(w2)
     half = (b - a) / f(2)
     mid = a + half
@@ -227,17 +236,19 @@ def projected_load(f: type, qy: float, start: tuple, end: tuple) -> list:
     return [s * w, c * w]
 
 
-def section_forces(f: type, q: tuple, w: float, n: float, length: float, x: float) -> list:
+def section_forces(f: type, q: tuple, w: float, n: float, x: float) -> list:
     """[-(N1 + n x), V1 + w x, x (V1 + w x / 2) - M1]."""
-    _ = length
     n1, v1, m1 = (f(v) for v in q[:3])
     w, n, x = f(w), f(n), f(x)
     return [-(n1 + n * x), v1 + w * x, x * (v1 + w * x / f(2)) - m1]
 
 
-def section_deflection(f: type, d: tuple, e: float, i: float, w: float, length: float,
-                       x: float) -> list:
-    """Linear u, Hermite v (factored shape functions) plus w (x (l - x))^2 / (24 e i)."""
+def section_deflection(f: type, d: tuple, ei: tuple, w: float, lx: tuple) -> list:
+    """Linear u, Hermite v (factored shape functions) plus w (x (l - x))^2 / (24 e i).
+
+    ei is (e, i) and lx is (length, x).
+    """
+    (e, i), (length, x) = ei, lx
     el, x = f(length), f(x)
     dd = [f(v) for v in d]
     xi, eta = x / el, (el - x) / el
@@ -297,13 +308,13 @@ def element(f: type, model: object, idx: int) -> tuple:
         p = f(el[2]) * (f(el[3]) / length)
         return dof, truss_global(f, el[2], el[3], p0, p1), (c, s), p, None
     code = int(el[5])
-    k = released(f, el[2], el[3], el[4], length, code)
+    k = released(f, el[2:5], length, code)
     fef = [f(0)] * 6
     for ml in model.mloads:
         if int(ml[0]) == idx:
             fef = [fef[j] + f(ml[1 + j]) for j in range(6)]
     fef = released_fef(f, length, tuple(fef), code)
-    kg = frame_global(f, el[2], el[3], el[4], p0, p1) if code == 0 else to_global(f, k, c, s)
+    kg = frame_global(f, el[2:5], p0, p1) if code == 0 else to_global(f, k, c, s)
     return dof, kg, (c, s), k, fef
 
 
@@ -330,8 +341,8 @@ def rotate(c: object, s: object, v: list, *, back: bool) -> list:
     return out
 
 
-def solve(f: type, model: object) -> dict:
-    """Return the method of the truss and frame module docs in the type f."""
+def supports_state(f: type, model: object) -> tuple:
+    """Return the fixed flags and the spring sums of the supports."""
     nd = model.dofs
     n = nd * len(model.nodes)
     fixed = [False] * n
@@ -341,11 +352,32 @@ def solve(f: type, model: object) -> dict:
             d = nd * int(sup[0]) + j
             fixed[d] = fixed[d] or bool(sup[1 + j])
             spring[d] = spring[d] + f(sup[1 + nd + j])
-    free = [d for d in range(n) if not fixed[d]]
+    return fixed, spring
+
+
+def element_ends(f: type, nd: int, elem: tuple, u: list) -> tuple:
+    """Return the local end forces and the global end force vector of one element."""
+    dof, _, (c, s), k, fef = elem
+    ue = [u[d] for d in dof]
+    if nd == 2:
+        force = k * (c * (ue[2] - ue[0]) + s * (ue[3] - ue[1]))
+        return force, [-c * force, -s * force, c * force, s * force]
+    ul = rotate(c, s, ue, back=False)
+    q = [sum((k[r][m] * ul[m] for m in range(6)), f(0)) + fef[r] for r in range(6)]
+    return q, rotate(c, s, q, back=True)
+
+
+def load_entries(f: type, model: object) -> list:
+    """Return the (degree of freedom, value) pairs of the nodal loads, in the model order."""
+    nd = model.dofs
+    return [(nd * int(ld[0]) + j, f(ld[1 + j])) for ld in model.loads for j in range(nd)]
+
+
+def assemble(f: type, model: object, free: list, elems: list) -> tuple:
+    """Return the free stiffness matrix kff and the free load vector rhs."""
     where = {d: a for a, d in enumerate(free)}
     kff = [[f(0)] * len(free) for _ in free]
     rhs = [f(0)] * len(free)
-    elems = [element(f, model, idx) for idx in range(len(model.elems))]
     for dof, kg, (c, s), _, fef in elems:
         if fef is not None:
             fg = rotate(c, s, fef, back=True)
@@ -356,13 +388,22 @@ def solve(f: type, model: object) -> dict:
             for b, db in enumerate(dof):
                 if da in where and db in where:
                     kff[where[da]][where[db]] = kff[where[da]][where[db]] + kg[a][b]
-    for ld in model.loads:
-        for j in range(nd):
-            d = nd * int(ld[0]) + j
-            if d in where:
-                rhs[where[d]] = rhs[where[d]] + f(ld[1 + j])
-    for d in free:
-        kff[where[d]][where[d]] = kff[where[d]][where[d]] + spring[d]
+    for d, value in load_entries(f, model):
+        if d in where:
+            rhs[where[d]] = rhs[where[d]] + value
+    return kff, rhs
+
+
+def solve(f: type, model: object) -> dict:
+    """Return the method of the truss and frame module docs in the type f."""
+    nd = model.dofs
+    n = nd * len(model.nodes)
+    fixed, spring = supports_state(f, model)
+    free = [d for d in range(n) if not fixed[d]]
+    elems = [element(f, model, idx) for idx in range(len(model.elems))]
+    kff, rhs = assemble(f, model, free, elems)
+    for a, d in enumerate(free):
+        kff[a][a] = kff[a][a] + spring[d]
     try:
         uf = ldlt_solve(f, kff, rhs) if free else []
     except UnstableMirrorError as err:
@@ -372,25 +413,15 @@ def solve(f: type, model: object) -> dict:
         u[d] = uf[a]
     react = [f(0)] * n
     ends = []
-    for dof, _, (c, s), k, fef in elems:
-        ue = [u[d] for d in dof]
-        if nd == 2:
-            force = k * (c * (ue[2] - ue[0]) + s * (ue[3] - ue[1]))
-            ends.append(force)
-            qg = [-c * force, -s * force, c * force, s * force]
-        else:
-            ul = rotate(c, s, ue, back=False)
-            q = [sum((k[r][m] * ul[m] for m in range(6)), f(0)) + fef[r] for r in range(6)]
-            ends.append(q)
-            qg = rotate(c, s, q, back=True)
-        for a, da in enumerate(dof):
+    for elem in elems:
+        end, qg = element_ends(f, nd, elem, u)
+        ends.append(end)
+        for a, da in enumerate(elem[0]):
             if fixed[da]:
                 react[da] = react[da] + qg[a]
-    for ld in model.loads:
-        for j in range(nd):
-            d = nd * int(ld[0]) + j
-            if fixed[d]:
-                react[d] = react[d] - f(ld[1 + j])
+    for d, value in load_entries(f, model):
+        if fixed[d]:
+            react[d] = react[d] - value
     for d in free:
         react[d] = -(spring[d] * u[d])
     return {"disp": u, "react": react, "end": ends}
