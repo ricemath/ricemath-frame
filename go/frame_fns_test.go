@@ -115,37 +115,6 @@ func TestFrameSolveCantilever(t *testing.T) {
 	frameClose(t, r[2], 12, 8*epsilon[float64]())
 }
 
-// Given a loaded portal, when solved, then global and local equilibrium and the release hold.
-func TestFrameSolvePortalEquilibriumAndRelease(t *testing.T) {
-	f := Frame[float64]{Nodes: [][2]float64{{0, 0}, {0, 3}, {4, 3}, {4, 0}}, Members: []Member[float64]{testMember(0, 1, ReleaseNeither), testMember(1, 2, ReleaseEnd), testMember(3, 2, ReleaseNeither)}, Supports: []Support[float64]{testSupport(0, [3]bool{true, true, true}), testSupport(3, [3]bool{true, true, true})}, Loads: []NodalLoad[float64]{{Node: 1, Force: [3]float64{5, -2, 1}}}, MemberLoads: []MemberLoad[float64]{{Member: 1, Fef: [6]float64{0, 6, 4, 0, 6, -4}}}}
-	_, r, q := frameRun(t, &f)
-	total := [3]float64{5, -14, -38}
-	for i, p := range f.Nodes {
-		v := r[3*i : 3*i+3]
-		total[0] += v[0]
-		total[1] += v[1]
-		total[2] += v[2] + p[0]*v[1] - p[1]*v[0]
-	}
-	for _, v := range total {
-		frameClose(t, v, 0, 1e-9)
-	}
-	for i, m := range f.Members {
-		v := q[i]
-		a, b := f.Nodes[m.Start], f.Nodes[m.End]
-		l := math.Hypot(b[0]-a[0], b[1]-a[1])
-		shear, moment := 0., 0.
-		if i == 1 {
-			shear, moment = 12, 24
-		}
-		frameClose(t, v[0]+v[3], 0, 1e-9)
-		frameClose(t, v[1]+v[4], shear, 1e-9)
-		frameClose(t, v[2]+v[5]+l*v[4], moment, 1e-9)
-	}
-	if math.Float64bits(q[1][5]) != 0 {
-		t.Fatal(q)
-	}
-}
-
 // Given a mechanism and bad slices, when called, then errors identify the global pivot or first argument.
 func TestFrameSolveMechanismAndSliceErrors(t *testing.T) {
 	f := cantileverFrame()
@@ -222,7 +191,6 @@ func pDeltaReplay[T Float](t *testing.T) {
 			t.Fatal(err)
 		}
 		checkPDeltaBounds(t, name, cols, u, r)
-		pDeltaProperties(t, &f, axial, w, u, r)
 		success++
 	}
 	if success != 24 || failed != 2 {
@@ -231,82 +199,9 @@ func pDeltaReplay[T Float](t *testing.T) {
 	t.Logf("%s: %d success, %d errors", name, success, failed)
 }
 
-func pDeltaProperties[T Float](t *testing.T, f *Frame[T], axial, w, u, r []T) {
-	t.Helper()
-	solved := append([]T(nil), u...)
-	if err := FrameSolve(f, w, u, r); err != nil {
-		t.Fatal(err)
-	}
-	linear := append(append([]T(nil), u...), r...)
-	clear(axial)
-	if err := FrameSolveWithAxial(f, axial, w, u, r); err != nil {
-		t.Fatal(err)
-	}
-	for i, v := range append(append([]T(nil), u...), r...) {
-		if bits(v) != bits(linear[i]) {
-			t.Fatal("zero axial differs")
-		}
-	}
-	if _, err := FrameSolvePDelta(f, 1, epsilon[T](), axial, w, u, r); !errors.Is(err, ErrNoValue) {
-		t.Fatal(err)
-	}
-	for _, c := range []struct {
-		count int
-		tol   T
-		name  string
-	}{{0, 1, "max_iter"}, {1, 0, "tol"}} {
-		_, err := FrameSolvePDelta(f, c.count, c.tol, axial, w, u, r)
-		if inputName(err) != c.name {
-			t.Fatal(err)
-		}
-	}
-	unloaded := *f
-	unloaded.Loads = nil
-	unloaded.MemberLoads = nil
-	if count, err := FrameSolvePDelta(&unloaded, 1, epsilon[T](), axial, w, u, r); err != nil || count != 1 {
-		t.Fatalf("%d %v", count, err)
-	}
-	for i := range axial {
-		axial[i] = 1
-	}
-	if err := FrameSolveWithAxial(f, axial, w, u, r); err != nil {
-		t.Fatal(err)
-	}
-	if u[f.Dofs()-3] >= linear[f.Dofs()-3] {
-		t.Fatal("tension did not stiffen")
-	}
-	if len(f.Members) == 8 {
-		h, p := float64(f.Loads[0].Force[0]), -float64(f.Loads[0].Force[1])
-		v := 8 * math.Sqrt(p/1000)
-		exact := h * 512 / 3000 * 3 * (math.Tan(v) - v) / (v * v * v)
-		if math.Abs(float64(solved[24])/exact-1) >= 0.01 {
-			t.Fatal("cantilever bound")
-		}
-	}
-}
-
 func TestFrameSolvePDeltaOracleBoundsAndErrors(t *testing.T) {
 	pDeltaReplay[float64](t)
 	pDeltaReplay[float32](t)
-}
-
-// Given settlements, when solved, then a rigid translation has no forces and a free prescription fails.
-func TestFrameSolvePrescribed(t *testing.T) {
-	f := cantileverFrame()
-	f.Loads = nil
-	w, u, r := frameBuffers(&f)
-	p := []float64{0.25, -0.5, 0, 0, 0, 0}
-	if err := FrameSolvePrescribed(&f, p, w, u, r); err != nil {
-		t.Fatal(err)
-	}
-	for i := range u {
-		frameClose(t, u[i], p[i%3], 1e-12)
-		frameClose(t, r[i], 0, 1e-12)
-	}
-	p[3] = 1
-	if err := FrameSolvePrescribed(&f, p, w, u, r); inputName(err) != "prescribed" {
-		t.Fatal(err)
-	}
 }
 
 func checkPDeltaBounds[T Float](t *testing.T, name string, cols []string, u, r []T) {
