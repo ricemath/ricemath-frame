@@ -1251,7 +1251,10 @@ mod tests {
             inertia: p(1e-5),
             release,
         };
-        let members = [member(0, 1, Release::Neither), member(1, 2, Release::Neither)];
+        let members = [
+            member(0, 1, Release::Neither),
+            member(1, 2, Release::Neither),
+        ];
         let supports = [Support {
             node: 0,
             fix: [true; 3],
