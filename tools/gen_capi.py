@@ -142,7 +142,7 @@ def generate(source: str) -> str:
     for number, line in enumerate(source.splitlines(), 1):
         try:
             fixed = re.fullmatch(r'pub (?:unsafe )?extern "C" fn (\w+)\((.*?)\) -> (.*?) \{', line)
-            entries = (["/* Fixed functions. */", signature(fixed[1], fixed[2], fixed[3], "f64")]
+            entries = (["/* Fixed functions. */", signature(fixed[1], fixed[2], fixed[3], "f32" if "<f32>" in fixed[2] else "f64")]
                        if fixed else [])
             if re.match(r"\w+!\(", line) and not line.startswith("c_model_struct!"):
                 entries += exports(line, templates)
