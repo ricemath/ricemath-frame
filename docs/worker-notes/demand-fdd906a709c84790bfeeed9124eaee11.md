@@ -4,3 +4,4 @@ Replay generated fixtures for both float types and run the declared gate.
 Keep the base branch and leave commits to the launcher.
 The merged head already contains all five ports and most tests; checking Rust parity and running focused race tests.
 Focused race tests pass: 178 f64 rows, 157 f32 rows, and 12 imposed rows per type. Added missing imposed properties and negative-zero equivalence; tightened bound checks.
+Extended focused race tests pass; full gate is running. Ported all requested Rust properties and compacted slice-error cases into a table.

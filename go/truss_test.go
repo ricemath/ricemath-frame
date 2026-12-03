@@ -5,7 +5,6 @@ import (
 	"math"
 	"os"
 	"path/filepath"
-	"strconv"
 	"strings"
 	"testing"
 )
@@ -117,7 +116,7 @@ func TestTrussSolveTriangleEquilibriumAndMethodOfJoints(t *testing.T) {
 	u, r, out := results(t, &tr)
 	for _, s := range [][]float64{u, r, out} {
 		for _, x := range s {
-			isZero(t, x)
+			within64(t, math.Abs(x), 0, 0)
 		}
 	}
 }
@@ -148,37 +147,30 @@ func TestTrussSolveSquareIsUnstableWithGlobalPivot(t *testing.T) {
 
 func TestTrussSolveSliceErrorsNameFirstArgument(t *testing.T) {
 	tr := Truss[float64]{Nodes: triangle}
-	name := func(err error) string {
-		var in *InvalidInputError
-		if errors.As(err, &in) {
-			return in.Name
-		}
-		return "none"
-	}
 	z := func(n int) []float64 { return make([]float64, n) }
-	check := func(err error, want string) {
-		t.Helper()
-		if got := name(err); got != want {
-			t.Errorf("name %s, want %s", got, want)
+	for _, tc := range []struct {
+		err  error
+		name string
+	}{
+		{TrussSolve(&tr, nil, nil, nil), "work"},
+		{TrussSolve(&tr, z(42), nil, nil), "disp"},
+		{TrussSolve(&tr, z(42), z(6), nil), "react"},
+		{BarForces(&tr, nil, nil), "disp"},
+		{BarForces(&tr, z(6), z(1)), "out"},
+		{BarForcesImposed(&tr, z(1), nil, nil), "strain"},
+	} {
+		var in *InvalidInputError
+		if !errors.As(tc.err, &in) || in.Name != tc.name {
+			t.Errorf("want %s: %v", tc.name, tc.err)
 		}
 	}
-	check(TrussSolve(&tr, nil, nil, nil), "work")
-	check(TrussSolve(&tr, z(42), nil, nil), "disp")
-	check(TrussSolve(&tr, z(42), z(6), nil), "react")
-	check(BarForces(&tr, nil, nil), "disp")
-	check(BarForces(&tr, z(6), z(1)), "out")
-	check(BarForcesImposed(&tr, z(1), nil, nil), "strain")
 }
 
 func numbers[T Float](s string) []T {
 	fields := strings.Split(s, ",")
 	out := make([]T, 0, len(fields))
 	for _, f := range fields {
-		v, err := strconv.ParseFloat(f, 64)
-		if err != nil {
-			panic(err)
-		}
-		out = append(out, T(v))
+		out = append(out, T(num(f)))
 	}
 	return out
 }
@@ -188,11 +180,11 @@ func imposedParse[T Float](s string) (data[T], []T, []T) {
 	return truss(numbers[T](g[0])), numbers[T](g[1]), numbers[T](g[2])
 }
 
-func bitsOf[T Float](vs ...[]T) (out []uint64) {
-	for _, v := range vs {
-		for _, x := range v {
-			out = append(out, math.Float64bits(float64(x)))
-		}
+func bitsOf[T Float](vs ...[]T) []uint64 {
+	values := float64s(vs...)
+	out := make([]uint64, len(values))
+	for i, v := range values {
+		out[i] = math.Float64bits(v)
 	}
 	return out
 }
@@ -278,7 +270,7 @@ func float64s[T Float](vs ...[]T) (out []float64) {
 func imposedBounds(t *testing.T, c []string, eps float64, y []float64) {
 	t.Helper()
 	o, scale, x := numbers[float64](c[4]), numbers[float64](c[5]), numbers[float64](c[7])
-	k, _ := strconv.ParseFloat(c[6], 64)
+	k := num(c[6])
 	if len(y) != len(o) {
 		t.Fatalf("case %s: output length %d, want %d", c[1], len(y), len(o))
 	}
@@ -330,14 +322,18 @@ func imposedProperties[T Float](t *testing.T) {
 		Supports: []Support[T]{{Node: 0, Fix: [3]bool{true, true, false}}, {Node: 1, Fix: [3]bool{true, true, false}}},
 	}
 	w, u, r, f := make([]T, 20), make([]T, 4), make([]T, 4), make([]T, 1)
+	solve := func(strain, prescribed []T) {
+		t.Helper()
+		if err := TrussSolveImposed(&tr, strain, prescribed, w, u, r); err != nil {
+			t.Fatal(err)
+		}
+		if err := BarForcesImposed(&tr, strain, u, f); err != nil {
+			t.Fatal(err)
+		}
+	}
 	for _, fixed := range []bool{true, false} {
 		tr.Supports[1].Fix[0] = fixed
-		if err := TrussSolveImposed(&tr, []T{0.125}, make([]T, 4), w, u, r); err != nil {
-			t.Fatal(err)
-		}
-		if err := BarForcesImposed(&tr, []T{0.125}, u, f); err != nil {
-			t.Fatal(err)
-		}
+		solve([]T{0.125}, make([]T, 4))
 		want := T(0)
 		if fixed {
 			want = -2
@@ -349,12 +345,7 @@ func imposedProperties[T Float](t *testing.T) {
 		if fixed {
 			p[2] = p[0]
 		}
-		if err := TrussSolveImposed(&tr, []T{0}, p, w, u, r); err != nil {
-			t.Fatal(err)
-		}
-		if err := BarForcesImposed(&tr, []T{0}, u, f); err != nil {
-			t.Fatal(err)
-		}
+		solve([]T{0}, p)
 		if u[0] != p[0] || u[1] != 0 || u[2] != p[0] || u[3] != 0 || f[0] != 0 {
 			t.Errorf("rigid shift: u=%v f=%v", u, f)
 		}
