@@ -214,8 +214,11 @@ fn rows<T: Float>(w: &mut impl Write, text: &str, source: &str, total: &mut usiz
                 let mut u = Vec::new();
                 match call::<T>(solve, &m, &mut u) {
                     Ok(()) => m.extend_from_slice(part(&u, 0, dofs)?),
-                    Err(_) => {
+                    Err(Fault::Core(_)) => {
                         function = usize::try_from(solve)?;
+                    }
+                    Err(Fault::BadCall(reason)) => {
+                        return Err(format!("{id}: BadCall {reason}").into());
                     }
                 }
             }
