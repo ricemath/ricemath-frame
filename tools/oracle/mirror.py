@@ -49,8 +49,9 @@ def direction(f: type, start: tuple, end: tuple) -> tuple:
     return dx / length, dy / length, length
 
 
-def frame_global(f: type, e: float, a: float, i: float, start: tuple, end: tuple) -> list:
-    """Return the closed form entries of the element module doc."""
+def frame_global(f: type, props: tuple, start: tuple, end: tuple) -> list:
+    """Return the closed form entries of the element module doc; props is (e, a, i)."""
+    e, a, i = props
     c, s, length = direction(f, start, end)
     p, q, g, h, h2 = parts(f, e, a, i, length)
     cc, ss, cs = c * c, s * s, c * s
