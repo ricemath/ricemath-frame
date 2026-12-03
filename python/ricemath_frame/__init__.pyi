@@ -11,7 +11,6 @@ Seq: TypeAlias = Sequence[Real]
 Vec: TypeAlias = Vector
 
 __version__: str
-__all__: list[str]
 
 class Release(enum.IntEnum):
     NEITHER = 0
@@ -101,99 +100,74 @@ def spring_fixed_end_f32(
     e: float, i: float, l: float, k1: float, k2: float, fef: Sequence[float]
 ) -> Vector: ...
 def frame_solve(frame: dict, work: Buf, disp: Buf, react: Buf) -> None: ...
-
-frame_solve_f32 = frame_solve
-
+def frame_solve_f32(frame: dict, work: Buf, disp: Buf, react: Buf) -> None: ...
 def member_end_forces(frame: dict, disp: Seq, out: Buf) -> None: ...
-
-member_end_forces_f32 = member_end_forces
-
+def member_end_forces_f32(frame: dict, disp: Seq, out: Buf) -> None: ...
 def frame_solve_with_axial(frame: dict, axial: Seq, work: Buf, disp: Buf, react: Buf) -> None: ...
-
-frame_solve_with_axial_f32 = frame_solve_with_axial
-
+def frame_solve_with_axial_f32(
+    frame: dict, axial: Seq, work: Buf, disp: Buf, react: Buf
+) -> None: ...
 def frame_solve_p_delta(
     frame: dict, max_iter: int, tol: Real, axial: Buf, work: Buf, disp: Buf, react: Buf
 ) -> int: ...
-
-frame_solve_p_delta_f32 = frame_solve_p_delta
-
+def frame_solve_p_delta_f32(
+    frame: dict, max_iter: int, tol: Real, axial: Buf, work: Buf, disp: Buf, react: Buf
+) -> int: ...
 def frame_solve_prescribed(
     frame: dict, prescribed: Seq, work: Buf, disp: Buf, react: Buf
 ) -> None: ...
-
-frame_solve_prescribed_f32 = frame_solve_prescribed
-
+def frame_solve_prescribed_f32(
+    frame: dict, prescribed: Seq, work: Buf, disp: Buf, react: Buf
+) -> None: ...
 def fef_thermal(
     e: Real, a: Real, i: Real, alpha: Real, dt: Real, dt_grad: Real, depth: Real
 ) -> Vec: ...
-
-fef_thermal_f32 = fef_thermal
-
+def fef_thermal_f32(
+    e: Real, a: Real, i: Real, alpha: Real, dt: Real, dt_grad: Real, depth: Real
+) -> Vec: ...
 def truss_solve(truss: dict, work: Buf, disp: Buf, react: Buf) -> None: ...
-
-truss_solve_f32 = truss_solve
-
+def truss_solve_f32(truss: dict, work: Buf, disp: Buf, react: Buf) -> None: ...
 def bar_forces(truss: dict, disp: Seq, out: Buf) -> None: ...
-
-bar_forces_f32 = bar_forces
-
+def bar_forces_f32(truss: dict, disp: Seq, out: Buf) -> None: ...
 def truss_solve_imposed(
     truss: dict, strain: Seq, prescribed: Seq, work: Buf, disp: Buf, react: Buf
 ) -> None: ...
-
-truss_solve_imposed_f32 = truss_solve_imposed
-
+def truss_solve_imposed_f32(
+    truss: dict, strain: Seq, prescribed: Seq, work: Buf, disp: Buf, react: Buf
+) -> None: ...
 def bar_forces_imposed(truss: dict, strain: Seq, disp: Seq, out: Buf) -> None: ...
-
-bar_forces_imposed_f32 = bar_forces_imposed
-
+def bar_forces_imposed_f32(truss: dict, strain: Seq, disp: Seq, out: Buf) -> None: ...
 def fef_linear(w1: Real, w2: Real, a: Real, b: Real, l: Real) -> Vec: ...
-
-fef_linear_f32 = fef_linear
-
+def fef_linear_f32(w1: Real, w2: Real, a: Real, b: Real, l: Real) -> Vec: ...
 def fef_axial_uniform(n: Real, l: Real) -> Vec: ...
-
-fef_axial_uniform_f32 = fef_axial_uniform
-
+def fef_axial_uniform_f32(n: Real, l: Real) -> Vec: ...
 def fef_axial_point(p: Real, a: Real, l: Real) -> Vec: ...
-
-fef_axial_point_f32 = fef_axial_point
-
+def fef_axial_point_f32(p: Real, a: Real, l: Real) -> Vec: ...
 def section_forces(q: Seq, w: Real, n: Real, l: Real, x: Real) -> Vec: ...
-
-section_forces_f32 = section_forces
-
+def section_forces_f32(q: Seq, w: Real, n: Real, l: Real, x: Real) -> Vec: ...
 def section_deflection(d: Seq, e: Real, i: Real, w: Real, l: Real, x: Real) -> Vec: ...
-
-section_deflection_f32 = section_deflection
-
+def section_deflection_f32(d: Seq, e: Real, i: Real, w: Real, l: Real, x: Real) -> Vec: ...
 def section_forces_point(q: Seq, p: Real, a: Real, l: Real, x: Real) -> Vec: ...
-
-section_forces_point_f32 = section_forces_point
-
+def section_forces_point_f32(q: Seq, p: Real, a: Real, l: Real, x: Real) -> Vec: ...
 def section_forces_linear(
     q: Seq, w1: Real, w2: Real, a: Real, b: Real, l: Real, x: Real
 ) -> Vec: ...
-
-section_forces_linear_f32 = section_forces_linear
-
+def section_forces_linear_f32(
+    q: Seq, w1: Real, w2: Real, a: Real, b: Real, l: Real, x: Real
+) -> Vec: ...
 def section_forces_couple(q: Seq, m: Real, a: Real, l: Real, x: Real) -> Vec: ...
-
-section_forces_couple_f32 = section_forces_couple
-
+def section_forces_couple_f32(q: Seq, m: Real, a: Real, l: Real, x: Real) -> Vec: ...
 def section_deflection_point(
     d: Seq, e: Real, i: Real, p: Real, a: Real, l: Real, x: Real
 ) -> Vec: ...
-
-section_deflection_point_f32 = section_deflection_point
-
+def section_deflection_point_f32(
+    d: Seq, e: Real, i: Real, p: Real, a: Real, l: Real, x: Real
+) -> Vec: ...
 def section_deflection_couple(
     d: Seq, e: Real, i: Real, m: Real, a: Real, l: Real, x: Real
 ) -> Vec: ...
-
-section_deflection_couple_f32 = section_deflection_couple
-
+def section_deflection_couple_f32(
+    d: Seq, e: Real, i: Real, m: Real, a: Real, l: Real, x: Real
+) -> Vec: ...
 def section_deflection_linear(d: Seq, e: Real, i: Real, load: Seq, l: Real, x: Real) -> Vec: ...
-
-section_deflection_linear_f32 = section_deflection_linear
+def section_deflection_linear_f32(d: Seq, e: Real, i: Real, load: Seq, l: Real, x: Real) -> Vec: ...
