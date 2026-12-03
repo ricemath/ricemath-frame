@@ -324,26 +324,44 @@ func TestTrussSolveImposedGeneratedBoundsErrorsAndZeroEquivalence(t *testing.T) 
 }
 
 func imposedProperties[T Float](t *testing.T) {
- t.Helper()
- tr := Truss[T]{Nodes: [][2]T{{0, 0}, {4, 0}}, Bars: []Bar[T]{{0, 1, 8, 2}},
-  Supports: []Support[T]{{Node: 0, Fix: [3]bool{true, true, false}}, {Node: 1, Fix: [3]bool{true, true, false}}}}
- w, u, r, f := make([]T, 20), make([]T, 4), make([]T, 4), make([]T, 1)
- for _, fixed := range []bool{true, false} {
-  tr.Supports[1].Fix[0] = fixed
-  if err := TrussSolveImposed(&tr, []T{0.125}, make([]T, 4), w, u, r); err != nil { t.Fatal(err) }
-  if err := BarForcesImposed(&tr, []T{0.125}, u, f); err != nil { t.Fatal(err) }
-  want := T(0)
-  if fixed { want = -2 }
-  if f[0] != want { t.Errorf("fixed %v: force %v, want %v", fixed, f[0], want) }
-  p := []T{0.0625, 0, 0, 0}
-  if fixed { p[2] = p[0] }
-  if err := TrussSolveImposed(&tr, []T{0}, p, w, u, r); err != nil { t.Fatal(err) }
-  if err := BarForcesImposed(&tr, []T{0}, u, f); err != nil { t.Fatal(err) }
-  if u[0] != p[0] || u[1] != 0 || u[2] != p[0] || u[3] != 0 || f[0] != 0 { t.Errorf("rigid shift: u=%v f=%v", u, f) }
- }
+	t.Helper()
+	tr := Truss[T]{
+		Nodes: [][2]T{{0, 0}, {4, 0}}, Bars: []Bar[T]{{0, 1, 8, 2}},
+		Supports: []Support[T]{{Node: 0, Fix: [3]bool{true, true, false}}, {Node: 1, Fix: [3]bool{true, true, false}}},
+	}
+	w, u, r, f := make([]T, 20), make([]T, 4), make([]T, 4), make([]T, 1)
+	for _, fixed := range []bool{true, false} {
+		tr.Supports[1].Fix[0] = fixed
+		if err := TrussSolveImposed(&tr, []T{0.125}, make([]T, 4), w, u, r); err != nil {
+			t.Fatal(err)
+		}
+		if err := BarForcesImposed(&tr, []T{0.125}, u, f); err != nil {
+			t.Fatal(err)
+		}
+		want := T(0)
+		if fixed {
+			want = -2
+		}
+		if f[0] != want {
+			t.Errorf("fixed %v: force %v, want %v", fixed, f[0], want)
+		}
+		p := []T{0.0625, 0, 0, 0}
+		if fixed {
+			p[2] = p[0]
+		}
+		if err := TrussSolveImposed(&tr, []T{0}, p, w, u, r); err != nil {
+			t.Fatal(err)
+		}
+		if err := BarForcesImposed(&tr, []T{0}, u, f); err != nil {
+			t.Fatal(err)
+		}
+		if u[0] != p[0] || u[1] != 0 || u[2] != p[0] || u[3] != 0 || f[0] != 0 {
+			t.Errorf("rigid shift: u=%v f=%v", u, f)
+		}
+	}
 }
 
 func TestTrussSolveImposedFreeExpansionAndRigidShift(t *testing.T) {
- imposedProperties[float64](t)
- imposedProperties[float32](t)
+	imposedProperties[float64](t)
+	imposedProperties[float32](t)
 }
