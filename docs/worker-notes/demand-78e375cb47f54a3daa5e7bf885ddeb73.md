@@ -23,3 +23,4 @@ Gate rerun passed Rust and C checks and reached Go static analysis with its writ
 Go static analysis passed with zero issues; race-build step failed because the filesystem is full. Checking disposable artifacts from this run before retrying.
 The full device is /tmp, while the checkout has ample capacity. Retry uses TMPDIR and GOCACHE under target/ without deleting shared files.
 Gate retry is running with workspace-backed temporary storage and caches to avoid the full shared /tmp.
+Workspace-backed gate run passed Rust and C checks and is rebuilding the Go tools and tests.
