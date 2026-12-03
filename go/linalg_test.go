@@ -16,9 +16,7 @@ func testLdltSolve[T Float](t *testing.T) {
 	// Given SPD A and b=A*[1,-2,3], solving recovers that vector.
 	a := []T{4, 2, 0, 2, 5, 1, 0, 1, 3}
 	b := []T{0, -5, 7}
-	if err := LdltSolve(a, b); err != nil {
-		t.Fatal(err)
-	}
+	modelError(t, LdltSolve(a, b), "")
 	for i, want := range []T{1, -2, 3} {
 		if abs(b[i]-want) > 64*epsilon[T]() {
 			t.Fatalf("solution %v", b)
@@ -27,9 +25,7 @@ func testLdltSolve[T Float](t *testing.T) {
 	// Given garbage above the diagonal and trailing storage, only lower A is read.
 	a = []T{2, T(math.NaN()), 1, 2, 123}
 	b = []T{3, 3}
-	if err := LdltSolve(a, b); err != nil {
-		t.Fatal(err)
-	}
+	modelError(t, LdltSolve(a, b), "")
 	if abs(b[0]-1) > 8*epsilon[T]() || abs(b[1]-1) > 8*epsilon[T]() || a[4] != 123 {
 		t.Fatalf("a=%v b=%v", a, b)
 	}
@@ -52,8 +48,6 @@ func testLdltSolve[T Float](t *testing.T) {
 			}
 		})
 	}
-	if err := LdltSolve([]T{}, []T{}); err != nil {
-		t.Fatal(err)
-	}
+	modelError(t, LdltSolve([]T{}, []T{}), "")
 	modelError(t, LdltSolve([]T{1, 1, 1}, []T{1, 1}), "a")
 }
