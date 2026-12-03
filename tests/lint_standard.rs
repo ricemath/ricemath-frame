@@ -35,7 +35,11 @@ fn exceptions(source: &str) -> String {
 fn repository_matches_standard_and_gate_runs_all_languages() {
     let output = checker(&[]);
     assert!(output.status.success(), "{output:?}");
-    assert!(String::from_utf8(output.stdout).unwrap().starts_with("lint standard v1: ok, "));
+    assert!(
+        String::from_utf8(output.stdout)
+            .unwrap()
+            .starts_with("lint standard v1: ok, ")
+    );
     let gate = include_str!("../tools/gate.sh");
     for step in [
         "lint standard v1",
@@ -64,9 +68,14 @@ fn counts_lints_and_rejects_missing_reasons_and_conditional_allow() {
         exceptions("#[cfg_attr(test, expect(dead_code, unused_imports, reason = \"test\"))]"),
         "2\n"
     );
-    assert!(exceptions("#[cfg_attr(test, allow(dead_code))]").contains("allow attribute is forbidden"));
+    assert!(
+        exceptions("#[cfg_attr(test, allow(dead_code))]").contains("allow attribute is forbidden")
+    );
     assert!(exceptions("#[expect(dead_code)]").contains("expect attribute needs a reason string"));
-    assert_eq!(exceptions("// #[allow(dead_code)]\nconst S: &str = \"#[allow(dead_code)]\";"), "0\n");
+    assert_eq!(
+        exceptions("// #[allow(dead_code)]\nconst S: &str = \"#[allow(dead_code)]\";"),
+        "0\n"
+    );
 }
 
 // Given descriptive attribute strings, when scanned, then their words are not lint attributes.
@@ -76,7 +85,12 @@ fn ignores_lint_words_inside_attribute_strings() {
         exceptions("#[expect(dead_code, reason = \"replace allow(dead_code)\")]"),
         "1\n"
     );
-    assert_eq!(exceptions("#[doc = \"expect(dead_code) and allow(dead_code)\"]"), "0\n");
-    assert!(exceptions("#[expect(dead_code, /* reason = \"fake\" */)]")
-        .contains("expect attribute needs a reason string"));
+    assert_eq!(
+        exceptions("#[doc = \"expect(dead_code) and allow(dead_code)\"]"),
+        "0\n"
+    );
+    assert!(
+        exceptions("#[expect(dead_code, /* reason = \"fake\" */)]")
+            .contains("expect attribute needs a reason string")
+    );
 }
