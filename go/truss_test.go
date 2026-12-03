@@ -205,15 +205,12 @@ func imposedReplay[T Float](t *testing.T, file string) {
 	}
 	counts := [2]int{}
 	for _, c := range lines {
-		if c[0] != "truss_solve_imposed" {
-			continue
-		}
 		if imposedRow[T](t, c, lines[0][2], &counts) {
 			counts[0]++
 		}
 	}
 	t.Logf("%s: ok rows %d, error rows %d", file, counts[0], counts[1])
-	if counts != [2]int{4, 4} {
+	if counts != [2]int{8, 4} {
 		t.Errorf("%s: counts %v", file, counts)
 	}
 }
@@ -260,7 +257,7 @@ func imposedRow[T Float](t *testing.T, c []string, first string, counts *[2]int)
 	if err := BarForcesImposed(&tr, strain, u, f); err != nil {
 		t.Fatal(err)
 	}
-	imposedBounds(t, c, bitsOf[T]()[:0], float64s(u, r, f))
+	imposedBounds(t, c, float64(epsilon[T]()), float64s(u, r, f))
 	return imposedZero(t, &tr, strain, prescribed, w, u, r, f)
 }
 
@@ -273,22 +270,16 @@ func float64s[T Float](vs ...[]T) (out []float64) {
 	return out
 }
 
-func imposedBounds(t *testing.T, c []string, _ []uint64, y []float64) {
+func imposedBounds(t *testing.T, c []string, eps float64, y []float64) {
 	t.Helper()
 	o, scale, x := numbers[float64](c[4]), numbers[float64](c[5]), numbers[float64](c[7])
 	k, _ := strconv.ParseFloat(c[6], 64)
-	eps := 0x1p-52
-	if len(y) > 0 && fileIs32(c) {
-		eps = 0x1p-23
-	}
 	for i := range y {
 		if math.Abs(y[i]-o[i]) > k*eps*scale[i] || math.Abs(x[i]-o[i]) > 1e-9*scale[i] {
 			t.Errorf("case %s entry %d: %v vs %v", c[1], i, y[i], o[i])
 		}
 	}
 }
-
-func fileIs32(c []string) bool { return strings.Contains(c[2], "f32") }
 
 func imposedZero[T Float](t *testing.T, tr *Truss[T], strain, prescribed, w, u, r, f []T) bool {
 	t.Helper()
