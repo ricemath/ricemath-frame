@@ -1,0 +1,3 @@
+FRAME-WASM-5: docs/wasm.md sections, gate example step (output block still to be pasted from a run)
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
