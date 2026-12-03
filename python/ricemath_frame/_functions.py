@@ -141,13 +141,7 @@ def _argument(kind: str, value: object, ctype: type[Scalar]) -> object:
     return _length(cast("Sequence[float] | int", value))
 
 
-def _convert(
-    name: str,
-    kinds: str,
-    names: tuple,
-    values: Iterable,
-    ctype: type[Scalar],
-) -> tuple:
+def _convert(name: str, kinds: str, names: tuple, values: Iterable, ctype: type[Scalar]) -> tuple:
     converted, keep = [], []
     writes = []
     for parameter, kind, value in zip(names, kinds, values, strict=True):
