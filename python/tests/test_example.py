@@ -20,7 +20,8 @@ def block(document: str, marker: str) -> str:
 def test_example_output_matches_documents() -> None:
     """Given the example, when run, then its output equals both blocks."""
     done = subprocess.run(
-        [sys.executable, str(ROOT / "python/examples/example.py")],
+        [sys.executable, "python/examples/example.py"],
+        cwd=ROOT,
         capture_output=True,
         text=True,
         check=True,
