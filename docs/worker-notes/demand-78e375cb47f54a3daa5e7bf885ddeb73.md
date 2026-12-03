@@ -13,3 +13,4 @@ Focused Perl suite passes 1,988 assertions. Full gate running; checking Perl for
 Perlcritic found two complexity counts; split array/model dispatch and kept part 2 replay on its original name set. Applied perltidy formatting.
 
 Added boundary tests for short work, zero-index instability, empty models, preserved errors and malformed records. Core bit replay remains green.
+- 2026-12-03T15:52:35Z launcher: no commit for 60 s; 404 s elapsed. Files changed so far: docs/worker-notes/demand-78e375cb47f54a3daa5e7bf885ddeb73.md, perl/MANIFEST, perl/lib/Math/RiceMath/Frame.pm, perl/lib/Math/RiceMath/Frame/FFI.pm, perl/t/00-dist.t, perl/t/02-part2.t, perl/t/03-part3.t.
