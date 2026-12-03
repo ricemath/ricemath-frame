@@ -238,9 +238,9 @@ def x_fef_couple(m: float, a: float, length: float) -> list:
     return [0.0, -m * d[0], -m * d[1], 0.0, -m * d[2], -m * d[3]]
 
 
-def x_thermal(e: float, a: float, i: float, alpha: float, dt: float, grad: float,
-              depth: float) -> list:
-    """-k d_free in numpy."""
+def x_thermal(*args: float) -> list:
+    """-k d_free in numpy; args are e, a, i, alpha, dt, grad, depth."""
+    e, a, i, alpha, dt, grad, depth = args
     k = x_local(e, a, i, 1.0)
     kappa = -alpha * grad / depth
     d = np.array([0, 0, 0, alpha * dt, kappa / 2, kappa])
