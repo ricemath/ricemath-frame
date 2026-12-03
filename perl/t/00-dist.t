@@ -8,6 +8,7 @@ use autodie qw(open close);
 use File::Find qw(find);
 use File::Spec;
 use FindBin qw($Bin);
+
 BEGIN {
     if ( !eval { require Test2::V0; 1 } ) {
         print "1..0 # SKIP Test2::V0 is not installed\n";
@@ -24,8 +25,7 @@ chomp @listed;
 close $manifest;
 my @actual;
 find(
-    {
-        no_chdir => 1,
+    {   no_chdir => 1,
         wanted   => sub {
             if ( -f $File::Find::name ) {
                 push @actual, File::Spec->abs2rel( $File::Find::name, $dist );
@@ -46,8 +46,8 @@ open my $cargo, '<', File::Spec->catfile( $dist, '..', 'Cargo.toml' );
 my ($version) = map { /^version\s*=\s*"([^"]+)"/msx ? $1 : () } <$cargo>;
 close $cargo;
 ok( defined $version, 'Cargo.toml declares a version' );
-is( $Math::RiceMath::Frame::VERSION, $version, 'Perl and Cargo versions match' );
-is( \@Math::RiceMath::Frame::EXPORT_OK, [], 'the skeleton exports no functions' );
+is( $Math::RiceMath::Frame::VERSION,    $version, 'Perl and Cargo versions match' );
+is( \@Math::RiceMath::Frame::EXPORT_OK, [],       'the skeleton exports no functions' );
 done_testing;
 
 1;
