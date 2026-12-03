@@ -6,19 +6,10 @@ import (
 	"testing"
 )
 
-func thermalRow[T Float](a []T) (T, error) {
-	v, err := FefThermal(a[1], a[2], a[3], a[4], a[5], a[6], a[7])
-	return at(v, a[0]), err
+func TestFefThermalReplays(t *testing.T) {
+	replayCase(t, "fef_thermal", fefRow(func(a []float64) ([6]float64, error) { return FefThermal(a[1], a[2], a[3], a[4], a[5], a[6], a[7]) }), [3]int{26, 2, 18})
+	replayCase(t, "fef_thermal", fefRow(func(a []float32) ([6]float32, error) { return FefThermal(a[1], a[2], a[3], a[4], a[5], a[6], a[7]) }), [3]int{26, 2, 18})
 }
-
-func TestFefThermalReplayF64(t *testing.T) {
-	replayCase(t, "fef_thermal", thermalRow[float64], [3]int{26, 2, 18})
-}
-
-func TestFefThermalReplayF32(t *testing.T) {
-	replayCase(t, "fef_thermal", thermalRow[float32], [3]int{26, 2, 18})
-}
-
 func TestFefThermalErrorNamesAndOrder(t *testing.T) {
 	_, err := FefThermal(1.0, 1, 1, 1, 1, 1, 0)
 	var in *InvalidInputError

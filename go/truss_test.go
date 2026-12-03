@@ -89,12 +89,8 @@ func imposedReplay[T Float](t *testing.T, file string) {
 			counts[1]++
 			continue
 		}
-		if err != nil {
-			t.Fatal(err)
-		}
-		if err = BarForcesImposed(&tr, strain, u, f); err != nil {
-			t.Fatal(err)
-		}
+		must(0, err)
+		must(0, BarForcesImposed(&tr, strain, u, f))
 		o, scale, x := numbers[float64](c[4]), numbers[float64](c[5]), numbers[float64](c[7])
 		y := append(append(append([]T(nil), u...), r...), f...)
 		if len(y) != len(o) {
@@ -115,23 +111,15 @@ func imposedReplay[T Float](t *testing.T, file string) {
 }
 func imposedZero[T Float](t *testing.T, tr *Truss[T], strain, p, w, u, r, f []T) {
 	t.Helper()
-	if err := TrussSolve(tr, w, u, r); err != nil {
-		t.Fatal(err)
-	}
-	if err := BarForces(tr, u, f); err != nil {
-		t.Fatal(err)
-	}
+	must(0, TrussSolve(tr, w, u, r))
+	must(0, BarForces(tr, u, f))
 	old := append(append(append([]T(nil), u...), r...), f...)
 	clear(strain)
 	for i := range p {
 		p[i] = T(math.Copysign(0, -1))
 	}
-	if err := TrussSolveImposed(tr, strain, p, w, u, r); err != nil {
-		t.Fatal(err)
-	}
-	if err := BarForcesImposed(tr, strain, u, f); err != nil {
-		t.Fatal(err)
-	}
+	must(0, TrussSolveImposed(tr, strain, p, w, u, r))
+	must(0, BarForcesImposed(tr, strain, u, f))
 	got := append(append(append([]T(nil), u...), r...), f...)
 	for i, v := range got {
 		if math.Float64bits(float64(v)) != math.Float64bits(float64(old[i])) {
