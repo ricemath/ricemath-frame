@@ -275,13 +275,21 @@ func TestConcurrentCalls(t *testing.T) {
 		wg.Add(1)
 		go func(i int) {
 			defer wg.Done()
-			for j := 0; j < 32; j++ {
-				e := float64(i + 1)
-				if i%2 == 0 {
-					e = -e
+			for _, err := range []error{TrussCheck(&frame.Truss[float64]{}), TrussCheckF32(&frame.Truss[float32]{}), FrameCheck(&frame.Frame[float64]{}), FrameCheckF32(&frame.Frame[float32]{}), LdltSolve([]float64{1}, []float64{1}), LdltSolveF32([]float32{1}, []float32{1})} {
+				if err != nil {
+					t.Error(err)
 				}
-				x, xe := LocalStiffness(e, 2, 3, 4)
-				y, ye := frame.LocalStiffness(e, 2, 3, 4)
+			}
+			if WorkLen(i) != frame.WorkLen(i) {
+				t.Error("workspace count")
+			}
+			for j := 0; j < 32; j++ {
+				a := [4]float64{float64(i + 1), 2, 3, 4}
+				if i%2 == 0 {
+					a[i/2] = -1
+				}
+				x, xe := LocalStiffness(a[0], a[1], a[2], a[3])
+				y, ye := frame.LocalStiffness(a[0], a[1], a[2], a[3])
 				if x != y || kind(xe) != kind(ye) {
 					t.Errorf("call %d: value or error crossed calls", i)
 				}
