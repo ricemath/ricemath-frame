@@ -65,11 +65,15 @@ func memberParts[T Float](f *Frame[T], i int) (p frameParts[T], err error) {
 	return p, err
 }
 
-func (p frameParts[T]) forces(u []T) ([6]T, error) {
-	var ue [6]T
+func (p frameParts[T]) vector(u []T) (ue [6]T) {
 	for i, d := range p.ds {
 		ue[i] = frameGet(u, d)
 	}
+	return ue
+}
+
+func (p frameParts[T]) forces(u []T) ([6]T, error) {
+	ue := p.vector(u)
 	q := frameMul(p.k, frameRotate(ue, p.c, p.s))
 	for i := range q {
 		q[i] += p.fef[i]
@@ -178,17 +182,16 @@ func frameContribute[T Float](f *Frame[T], axial, prescribed, matrix, rhs, u []T
 			if err != nil {
 				return err
 			}
-			for j, row := range g {
-				sum := T(0)
-				for k, x := range row {
-					if u == nil {
+			if u == nil {
+				for j, row := range g {
+					for k, x := range row {
 						kg[j][k] += x
-					} else {
-						sum += T(x * u[p.ds[k]])
 					}
 				}
-				if u != nil {
-					q[j] += sum
+			} else {
+				gq := frameMul(g, p.vector(u))
+				for j, v := range gq {
+					q[j] += v
 				}
 			}
 		}
@@ -290,13 +293,20 @@ func MemberEndForces[T Float](frame *Frame[T], disp []T, out [][6]T) error {
 	if len(out) != len(frame.Members) {
 		return invalid("out", "must hold one vector per member")
 	}
-	for i := range frame.Members {
-		p, err := memberParts(frame, i)
+	return frameEach(frame, disp, func(i int, q [6]T) error { out[i] = q; return nil })
+}
+
+func frameEach[T Float](f *Frame[T], disp []T, visit func(int, [6]T) error) error {
+	for i := range f.Members {
+		p, err := memberParts(f, i)
 		if err != nil {
 			return err
 		}
-		out[i], err = p.forces(disp)
+		q, err := p.forces(disp)
 		if err != nil {
+			return err
+		}
+		if err = visit(i, q); err != nil {
 			return err
 		}
 	}
@@ -325,19 +335,8 @@ func FrameSolvePDelta[T Float](frame *Frame[T], maxIter int, tol T, axial, work,
 		if err != nil {
 			return 0, err
 		}
-		for i := range axial {
-			p, err := memberParts(frame, i)
-			if err != nil {
-				return 0, err
-			}
-			q, err := p.forces(disp)
-			if err != nil {
-				return 0, err
-			}
-			axial[i] = T(q[3]*T(0.5)) - T(q[0]*T(0.5))
-			if err = values(axial[i : i+1]); err != nil {
-				return 0, err
-			}
+		if err = frameEach(frame, disp, func(i int, q [6]T) error { axial[i] = T(q[3]*T(0.5)) - T(q[0]*T(0.5)); return values(axial[i : i+1]) }); err != nil {
+			return 0, err
 		}
 		if change/tol <= norm {
 			return iteration, nil
