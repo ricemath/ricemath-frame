@@ -149,6 +149,35 @@ for my $case (
     }
 }
 
+# Given boundary buffers and model records, when rejected, then errors precede unsafe access.
+for my $suffix ( q{}, '_f32' ) {
+    my $solve = Math::RiceMath::Frame->can( 'frame_solve' . $suffix );
+    my $m     = { nodes => [ [ 0, 0 ] ] };
+    my $short = dies { $solve->( $m, [], [ (0) x 3 ], [ (0) x 3 ] ) };
+    isa_ok( $short, ['Math::RiceMath::Frame::Error::InvalidInput'] );
+    is( [ $short->field, $short->position, $short->reason ],
+        [ 'work',        1,                'must hold at least n * (n + 1) values' ],
+        'short work detail'
+    );
+    my $unstable = dies { $solve->( $m, [ (0) x 12 ], [ (0) x 3 ], [ (0) x 3 ] ) };
+    isa_ok( $unstable, ['Math::RiceMath::Frame::Error::Unstable'] );
+    is( $unstable->index,           0,      'zero global pivot is present' );
+    is( $unstable->position,        undef,  'unstable has no argument position' );
+    is( $solve->( {}, [], [], [] ), undef,  'empty model and slices succeed' );
+    is( $short->field,              'work', 'another call preserves the prior error' );
+    like(
+        dies { $solve->( { nodes => [ [0] ] }, [], [], [] ) },
+        qr/nodes[ ]records[ ]must[ ]have[ ]2[ ]values/msx,
+        'short record rejected'
+    );
+    my $forces = Math::RiceMath::Frame->can( 'member_end_forces' . $suffix );
+    like(
+        dies { $forces->( {}, [], [0] ) },
+        qr/out[ ]must[ ]hold[ ]complete/msx,
+        'incomplete member vector rejected'
+    );
+}
+
 # Given every export, when POD is read, then each public name is documented.
 open my $pod, '<', 'perl/lib/Math/RiceMath/Frame.pm';
 my $text = do { local $/ = undef; <$pod> };

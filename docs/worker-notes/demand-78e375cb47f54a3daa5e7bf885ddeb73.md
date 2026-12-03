@@ -11,3 +11,5 @@ Added all table entries and POD; native model records and slice calls now implem
 Focused Perl suite passes 1,988 assertions. Full gate running; checking Perl formatting and complexity in parallel.
 
 Perlcritic found two complexity counts; split array/model dispatch and kept part 2 replay on its original name set. Applied perltidy formatting.
+
+Added boundary tests for short work, zero-index instability, empty models, preserved errors and malformed records. Core bit replay remains green.
