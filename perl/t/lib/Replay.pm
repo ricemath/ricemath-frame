@@ -3,57 +3,59 @@ use 5.020;
 use strict;
 use warnings;
 use autodie qw(open close);
-use Carp qw(croak);
+use Carp    qw(croak);
 use Math::RiceMath::Frame;
 
 # ABI order, public names, and integer positions in flat inputs.
 # Model integer positions depend on counts and are decoded separately.
 my @functions = (
-    [ frame_local_stiffness => [] ],
-    [ frame_global_stiffness => [] ],
-    [ truss_global_stiffness => [] ],
+    [ frame_local_stiffness    => [] ],
+    [ frame_global_stiffness   => [] ],
+    [ truss_global_stiffness   => [] ],
     [ released_local_stiffness => [4] ],
-    [ released_fixed_end => [7] ],
-    [ local_load => [] ],
-    [ projected_load => [] ],
-    [ fef_uniform => [] ],
-    [ fef_partial_uniform => [] ],
-    [ fef_point => [] ],
-    [ fef_couple => [] ],
-    [ fef_linear => [] ],
-    [ fef_axial_uniform => [] ],
-    [ fef_axial_point => [] ],
-    [ fef_thermal => [] ],
-    [ section_forces => [] ],
-    [ section_deflection => [] ],
-    [ ldlt_solve => [0] ],
-    [ work_len => [0] ],
-    undef, undef, # Reserved numbers, absent from the public API.
-    [ truss_solve => [] ],
-    [ bar_forces => [] ],
-    [ frame_solve => [] ],
-    [ member_end_forces => [] ],
-    [ section_forces_point => [] ],
-    [ section_forces_linear => [] ],
-    [ section_forces_couple => [] ],
-    [ section_deflection_point => [] ],
-    [ section_deflection_couple => [] ],
-    [ section_deflection_linear => [] ],
-    [ frame_local_geometric_stiffness => [] ],
+    [ released_fixed_end       => [7] ],
+    [ local_load               => [] ],
+    [ projected_load           => [] ],
+    [ fef_uniform              => [] ],
+    [ fef_partial_uniform      => [] ],
+    [ fef_point                => [] ],
+    [ fef_couple               => [] ],
+    [ fef_linear               => [] ],
+    [ fef_axial_uniform        => [] ],
+    [ fef_axial_point          => [] ],
+    [ fef_thermal              => [] ],
+    [ section_forces           => [] ],
+    [ section_deflection       => [] ],
+    [ ldlt_solve               => [0] ],
+    [ work_len                 => [0] ],
+    undef, undef,    # Reserved numbers, absent from the public API.
+    [ truss_solve                      => [] ],
+    [ bar_forces                       => [] ],
+    [ frame_solve                      => [] ],
+    [ member_end_forces                => [] ],
+    [ section_forces_point             => [] ],
+    [ section_forces_linear            => [] ],
+    [ section_forces_couple            => [] ],
+    [ section_deflection_point         => [] ],
+    [ section_deflection_couple        => [] ],
+    [ section_deflection_linear        => [] ],
+    [ frame_local_geometric_stiffness  => [] ],
     [ frame_global_geometric_stiffness => [] ],
-    [ frame_solve_with_axial => [] ],
-    [ frame_solve_p_delta => [] ],
-    [ frame_solve_prescribed => [] ],
-    [ check_slices => [0, 1, 2] ],
-    [ timoshenko_local_stiffness => [] ],
-    [ timoshenko_global_stiffness => [] ],
-    [ spring_local_stiffness => [] ],
-    [ spring_fixed_end => [] ],
-    [ truss_solve_imposed => [] ],
-    [ bar_forces_imposed => [] ],
+    [ frame_solve_with_axial           => [] ],
+    [ frame_solve_p_delta              => [] ],
+    [ frame_solve_prescribed           => [] ],
+    [ check_slices                     => [ 0, 1, 2 ] ],
+    [ timoshenko_local_stiffness       => [] ],
+    [ timoshenko_global_stiffness      => [] ],
+    [ spring_local_stiffness           => [] ],
+    [ spring_fixed_end                 => [] ],
+    [ truss_solve_imposed              => [] ],
+    [ bar_forces_imposed               => [] ],
 );
 
-sub names { return map { $_->[0] } grep { defined } @functions; }
+sub names {
+    return map { $_->[0] } grep {defined} @functions;
+}
 
 sub number {
     my ($hex) = @_;
@@ -84,8 +86,8 @@ sub model {
     my @keys = ( 'nodes', $truss ? 'bars' : 'members', 'supports', 'loads' );
     push @keys, 'member_loads' if !$truss;
     my $counts = take( $raw, scalar @keys );
-    my @width = ( 2, $truss ? 4 : 6, 7, 4, 7 );
-    my @ints = ( [], $truss ? [0, 1] : [0, 1, 5], [0, 1, 2, 3], [0], [0] );
+    my @width  = ( 2, $truss ? 4 : 6, 7, 4, 7 );
+    my @ints   = ( [], $truss ? [ 0, 1 ] : [ 0, 1, 5 ], [ 0, 1, 2, 3 ], [0], [0] );
     my %model;
     for my $j ( 0 .. $#keys ) {
         my @rows;
@@ -102,10 +104,10 @@ sub model {
 sub model_inputs {
     my ( $base, $raw ) = @_;
     my $truss = $base =~ /(?:truss|bar_forces)/msx;
-    my $m = model( $raw, $truss );
-    my $n = @{ $m->{nodes} } * ( $truss ? 2 : 3 );
-    my $ne = @{ $m->{ $truss ? 'bars' : 'members' } };
-    my @args = ($m);
+    my $m     = model( $raw, $truss );
+    my $n     = @{ $m->{nodes} } * ( $truss ? 2 : 3 );
+    my $ne    = @{ $m->{ $truss ? 'bars' : 'members' } };
+    my @args  = ($m);
     if ( $base eq 'frame_solve_p_delta' ) {
         push @args, int( shift @{$raw} ), shift @{$raw}, [ (0) x $ne ];
     }
@@ -151,31 +153,37 @@ sub invoke {
     my $call = Math::RiceMath::Frame->can( $base . ( $type eq 'f32' ? '_f32' : q{} ) );
     croak "missing public function $base" if !$call;
     my $result = $call->(@args);
+
     if ( $base =~ /solve/msx && $base ne 'ldlt_solve' ) {
         my @out = ( @{ $args[-2] }, @{ $args[-1] } );
         push @out, @{ $args[3] }, $result if $base eq 'frame_solve_p_delta';
         return \@out;
     }
-    return $args[-1] if $base =~ /\A(?:bar_forces|member_end_forces)/msx;
+    return $args[-1]    if $base =~ /\A(?:bar_forces|member_end_forces)/msx;
     return $result->{b} if $base eq 'ldlt_solve';
-    return [] if $base eq 'check_slices';
+    return []           if $base eq 'check_slices';
     return ref $result eq 'ARRAY' ? $result : [$result];
 }
 
 sub compare {
     my ($columns) = @_;
     my ( $tag, $type, $fn, $id, $args, $want, $status, $field ) = @{$columns};
-    croak "invalid R record $id" if $tag ne 'R' || @{$columns} != 8
-        || $type !~ /\Af(?:32|64)\z/msx || $fn !~ /\A[0-9]+\z/msx || !$functions[$fn];
+    croak "invalid R record $id"
+        if $tag ne 'R'
+        || @{$columns} != 8
+        || $type !~ /\Af(?:32|64)\z/msx
+        || $fn   !~ /\A[0-9]+\z/msx
+        || !$functions[$fn];
     my ( $got, $code, $input ) = ( '-', 0, '-' );
     my $ok = eval { $got = encode( invoke( $type, $functions[$fn], $args ) ); 1; };
     if ( !$ok ) {
         my $error = $@;
         croak $error if !ref $error || !$error->isa('Math::RiceMath::Frame::Error');
-        $code = $error->status;
+        $code  = $error->status;
         $input = length $error->field ? $error->field : '-';
     }
-    my $message = $code != $status || $got ne $want || $input ne $field
+    my $message
+        = $code != $status || $got ne $want || $input ne $field
         ? "$type $fn $id: status $code/$status, field $input/$field, bits $got/$want"
         : undef;
     return ( "$type:$functions[$fn][0]", $message );
