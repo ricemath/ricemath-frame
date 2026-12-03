@@ -27,7 +27,7 @@ func finish(code C.int32_t, d *C.rm_frame_error_detail) error {
 	case C.RM_FRAME_NO_VALUE:
 		return &frame.NoValueError{Reason: C.GoString(&d.reason[0])}
 	default:
-		return fmt.Errorf("C frame status %s (%d)", C.GoString(C.rm_frame_error_kind_name(code)), int(code))
+		return fmt.Errorf("c frame status %s (%d)", C.GoString(C.rm_frame_error_kind_name(code)), int(code))
 	}
 }
 

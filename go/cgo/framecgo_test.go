@@ -50,15 +50,16 @@ func invoke(fn any, name string, a []float64) (float64, error) {
 	args, pos := make([]reflect.Value, f.Type().NumIn()), 1
 	for i := range args {
 		v := reflect.New(f.Type().In(i)).Elem()
-		if v.Kind() == reflect.Array {
+		switch v.Kind() {
+		case reflect.Array:
 			for j := 0; j < v.Len(); j++ {
 				v.Index(j).SetFloat(a[pos])
 				pos++
 			}
-		} else if v.Kind() == reflect.Int {
+		case reflect.Int:
 			v.SetInt(int64(a[pos]))
 			pos++
-		} else {
+		default:
 			v.SetFloat(a[pos])
 			pos++
 		}
@@ -176,13 +177,18 @@ func modelValue[T frame.Float](fn string, a []float64, f modelFunctions[T]) (flo
 			fr.MemberLoads = append(fr.MemberLoads, v)
 		}
 	}
-	n := dofs * len(nodes)
+	return modelResult(fn, a, f, &tr, &fr, dofs)
+}
+
+func modelResult[T frame.Float](fn string, a []float64, f modelFunctions[T], tr *frame.Truss[T], fr *frame.Frame[T], dofs int) (float64, error) {
+	isTruss := dofs == 2
+	n := dofs * len(tr.Nodes)
 	work, disp, react := make([]T, frame.WorkLen(n)), make([]T, n), make([]T, n)
 	var err error
 	if isTruss {
-		err = f.truss(&tr, work, disp, react)
+		err = f.truss(tr, work, disp, react)
 	} else {
-		err = f.solve(&fr, work, disp, react)
+		err = f.solve(fr, work, disp, react)
 	}
 	if err != nil {
 		return 0, err
@@ -191,11 +197,11 @@ func modelValue[T frame.Float](fn string, a []float64, f modelFunctions[T]) (flo
 	switch fn {
 	case "bar_forces":
 		out := make([]T, len(tr.Bars))
-		err = f.bars(&tr, disp, out)
+		err = f.bars(tr, disp, out)
 		return float64(out[entry]), err
 	case "member_end_forces":
 		out := make([][6]T, len(fr.Members))
-		err = f.ends(&fr, disp, out)
+		err = f.ends(fr, disp, out)
 		return float64(out[entry/6][entry%6]), err
 	}
 	if int(a[0]) == 1 {
