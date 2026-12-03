@@ -1,5 +1,7 @@
 package frame
+
 import "errors"
+
 func trussFixed[T Float](t *Truss[T], d int) bool {
 	for _, s := range t.Supports {
 		if s.Node == d/2 && s.Fix[d%2] {
@@ -156,6 +158,7 @@ func trussRecover[T Float](t *Truss[T], strain, u, r []T) {
 		frameRequire(values([]T{r[d]}))
 	}
 }
+
 // TrussSolve solves K*u=P; disp has length units, react force units (spring: -k*u).
 // Errors: InvalidInputError (model, work, disp, react), UnstableError (global pivot), NoValueError.
 func TrussSolve[T Float](truss *Truss[T], work []T, disp []T, react []T) (err error) {
@@ -165,6 +168,7 @@ func TrussSolve[T Float](truss *Truss[T], work []T, disp []T, react []T) (err er
 	trussSolveCore(truss, nil, nil, work, disp, react)
 	return nil
 }
+
 // BarForces returns e*(area/l)*(c*dx+s*dy), in force units, tension positive.
 // Errors: InvalidInputError (model, disp, out), NoValueError for nonfinite results.
 func BarForces[T Float](truss *Truss[T], disp []T, out []T) (err error) {
@@ -181,6 +185,7 @@ func trussCheckStrain[T Float](t *Truss[T], strain []T) {
 	frameAssert(len(strain) == len(t.Bars), "strain", "must hold one value per bar")
 	frameRequire(checkFinite("strain", strain...))
 }
+
 // TrussSolveImposed solves Kff*uf=Pf-Kfs*us with equivalent EA*strain loads.
 // Strain is dimensionless (elongation positive), prescribed and disp length, react force.
 // Errors: InvalidInputError (model, strain, prescribed, work, disp, react), UnstableError, NoValueError.
@@ -205,6 +210,7 @@ func TrussSolveImposed[T Float](truss *Truss[T], strain []T, prescribed []T, wor
 	trussSolveCore(truss, strain, prescribed, work, disp, react)
 	return nil
 }
+
 // BarForcesImposed returns BarForces minus e*area*strain, in force units.
 // Errors: InvalidInputError (model, strain, disp, out), NoValueError for nonfinite results.
 func BarForcesImposed[T Float](truss *Truss[T], strain []T, disp []T, out []T) (err error) {
