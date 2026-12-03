@@ -563,6 +563,21 @@ mod tests {
             got::<T>(32, &[10.0, 0.0, 0.0, 3.0, 4.0]),
             flat(element::frame_global_geometric_stiffness(p(10.0), s_, t_))
         );
+        assert_eq!(got::<T>(18, &[6.0]), vec![42.0_f64.to_bits()]);
+        let mut x = [p::<T>(4.0)];
+        let mut b = [p::<T>(8.0)];
+        linalg::ldlt_solve(&mut [p::<T>(4.0)], &mut b).unwrap();
+        x[0] = b[0];
+        assert_eq!(got::<T>(17, &[1.0, 4.0, 8.0]), bits(Ok::<_, Error>(x)));
+        assert_eq!(
+            got::<T>(36, &[2.0, 6.0, 2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]),
+            Vec::<u64>::new()
+        );
+    }
+
+    fn load_cases<T: Float>() {
+        let (l, s_, t_) = (4.0, [p::<T>(0.0); 2], [p::<T>(3.0), p::<T>(4.0)]);
+        let l_ = p::<T>(l);
         assert_eq!(
             got::<T>(7, &[5.0, l]),
             bits(fixed_end::fef_uniform(p::<T>(5.0), l_))
