@@ -13,16 +13,15 @@ from ricemath_frame._native import LIB, ErrorDetail
 from test_part1 import ROOT, _numbers
 
 
-def _rows(key: str, rows: list, *, truss: bool) -> list:
-    if key in {"bars", "members"}:
-        rows = [[int(r[0]), int(r[1]), *r[2:]] for r in rows]
-        if not truss:
-            rows = [[*r[:-1], int(r[-1])] for r in rows]
-    elif key == "supports":
-        rows = [(int(r[0]), list(map(int, r[1:4])), r[4:]) for r in rows]
-    elif key in {"loads", "member_loads"}:
-        rows = [(int(r[0]), r[1:]) for r in rows]
-    return rows
+def _row(key: str, row: list) -> list | tuple:
+    if key == "nodes":
+        return row
+    if key == "supports":
+        return int(row[0]), list(map(int, row[1:4])), row[4:]
+    if key in {"loads", "member_loads"}:
+        return int(row[0]), row[1:]
+    tail = row[2:] if key == "bars" else [*row[2:-1], int(row[-1])]
+    return [int(row[0]), int(row[1]), *tail]
 
 
 def _model_args(name: str, values: list) -> list:
@@ -37,8 +36,7 @@ def _model_args(name: str, values: list) -> list:
     for key, width, count in zip(keys, widths, counts, strict=True):
         rows = [values[k : k + width] for k in range(0, width * int(count), width)]
         values = values[width * int(count) :]
-        rows = _rows(key, rows, truss=truss)
-        model[key] = rows
+        model[key] = [_row(key, row) for row in rows]
     dofs = int(counts[0]) * (2 if truss else 3)
     work, disp, react = [0.0] * (dofs * (dofs + 1)), [0.0] * dofs, [0.0] * dofs
     if name in {"bar_forces", "member_end_forces"}:
