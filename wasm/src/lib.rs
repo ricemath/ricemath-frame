@@ -1094,7 +1094,7 @@ mod tests {
         );
         truss::bar_forces(&t, &d, &mut f).unwrap();
         eq::<T>(22, &[&head[..], &dv].concat(), Ok(f.clone()));
-        let (strain, presc) = ([1e-5], [0.0, 0.0, 0.001, 0.0]);
+        let (strain, presc) = ([1e-5], [0.0, 0.0, 0.0, 0.001]);
         let (mut w, mut d, mut r) = (zeros::<T>(model::work_len(4)), zeros::<T>(4), zeros::<T>(4));
         truss::truss_solve_imposed(&t, &strain.map(p), &presc.map(p), &mut w, &mut d, &mut r)
             .unwrap();
@@ -1208,7 +1208,7 @@ mod tests {
             (11, vec![1.0, 1.0, 0.0, 1.0, 0.0], 1281, "l"),
             (14, vec![0.0, 0.004, 1e-5, 1e-5, 1.0, 1.0, 0.3], 257, "e"),
             (15, [&q[..], &[1.0, 1.0, 4.0, 9.0]].concat(), 1281, "x"),
-            (22, vec![0.0; 5], 100, ""),
+            (22, vec![0.0; 5], 513, "disp"),
             (23, vec![1e9, 0.0, 0.0, 0.0, 0.0], 100, ""),
         ] {
             let (got_status, d) = detail_of(no, &args);
