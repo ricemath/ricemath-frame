@@ -19,26 +19,22 @@ func readGoDocument(t *testing.T) string {
 }
 
 func markedExamples(source string) (code []string, output []string, err error) {
-	lines := strings.Split(source, "\n")
-	for i := 0; i < len(lines); i++ {
-		if strings.TrimSpace(lines[i]) != "// docs:start" {
-			continue
-		}
-		var body []string
-		for i++; i < len(lines) && strings.TrimSpace(lines[i]) != "// docs:end"; i++ {
-			body = append(body, strings.TrimPrefix(lines[i], "\t"))
-		}
-		if i == len(lines) {
+	for _, marked := range strings.Split(source, "// docs:start")[1:] {
+		body, rest, ok := strings.Cut(marked, "// docs:end")
+		if !ok {
 			return nil, nil, fmt.Errorf("missing docs:end")
 		}
-		code = append(code, strings.Join(body, "\n"))
-		for i++; i < len(lines) && strings.TrimSpace(lines[i]) != "// Output:"; i++ {
-			if strings.TrimSpace(lines[i]) == "}" {
-				return nil, nil, fmt.Errorf("missing Output after docs:end")
-			}
+		code = append(code, strings.TrimSpace(strings.ReplaceAll(body, "\n\t", "\n")))
+		_, rest, ok = strings.Cut(rest, "// Output:\n")
+		if !ok {
+			return nil, nil, fmt.Errorf("missing Output after docs:end")
 		}
-		for i++; i < len(lines) && strings.HasPrefix(strings.TrimSpace(lines[i]), "//"); i++ {
-			output = append(output, strings.TrimPrefix(strings.TrimSpace(lines[i]), "// "))
+		for _, line := range strings.Split(rest, "\n") {
+			line = strings.TrimSpace(line)
+			if !strings.HasPrefix(line, "//") {
+				break
+			}
+			output = append(output, strings.TrimPrefix(line, "// "))
 		}
 	}
 	if len(code) != 2 {

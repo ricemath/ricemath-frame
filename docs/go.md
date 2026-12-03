@@ -1,12 +1,9 @@
 # Go library
 
-The pure Go package `frame` ports every public function of the Rust crate in this repository. It computes plane frame
-and truss mechanics, with no design checks. Use one consistent set of units. An engineer must check the model, loads and
-every result used for a structure.
+The pure Go package `frame` ports every public Rust function for plane frame and truss mechanics.
+Use consistent units. An engineer must check the model, loads and results; the package makes no design checks.
 
 ## Status
-
-Nothing is published. The pure Go port is complete; a cgo package is planned.
 
 | Part | Scope | Status |
 |---|---|---|
@@ -22,35 +19,21 @@ Nothing is published. The pure Go port is complete; a cgo package is planned.
 
 ## Use
 
-The module path is `github.com/ricemath/ricemath-frame-rust/go`, the package name is `frame`, and Go 1.24 or newer is
-required. It uses only the standard library: there is no third-party Go module, `require` directive or `go.sum`.
-
-Before publication, use a clone and add this line to your application's `go.mod`, with the absolute path of the clone's
-`go/` directory:
+Module `github.com/ricemath/ricemath-frame-rust/go`, package `frame`, requires Go 1.24 or newer and only the standard library.
+It is unpublished. Use a clone and this `replace` line in your application’s `go.mod`, adjusting the absolute path:
 
 ```gomod
 replace github.com/ricemath/ricemath-frame-rust/go => /absolute/path/to/clone/go
 ```
 
-From your application directory, record the local dependency:
-
-```sh
-go get github.com/ricemath/ricemath-frame-rust/go
-```
-
-Import it in Go code:
-
-```go
-import frame "github.com/ricemath/ricemath-frame-rust/go"
-```
+Run `go get github.com/ricemath/ricemath-frame-rust/go` from your application directory after adding the replacement.
+Import as `frame "github.com/ricemath/ricemath-frame-rust/go"`.
 
 ## API
 
-The type set `Float` supports `float32` and `float64`, including defined types with either underlying type. Numeric
-functions are generic; inputs select the precision. For example, use `LocalStiffness[float32]` for single precision.
-Matrices are Go arrays (`[6][6]T` or `[4][4]T`), points are `[2]T`, and vectors are fixed arrays. Solvers write
-caller-provided slices and return an `error`; small-result functions return `(value, error)`. `WorkLen` returns a count
-directly. The Go solvers also allocate internal indexing storage.
+The type set `Float` supports `float32`, `float64` and types with either underlying type.
+Matrices and small vectors are fixed arrays. Solvers write caller-provided slices and return `error`;
+small-result functions return `(value, error)`. `WorkLen` returns a count. Solvers allocate internal indexing storage.
 
 | Rust function | Go function | Purpose |
 |---|---|---|
@@ -96,8 +79,6 @@ directly. The Go solvers also allocate internal indexing storage.
 | `section_deflection_couple` | `SectionDeflectionCouple` | Section deflection with a couple |
 | `section_deflection_linear` | `SectionDeflectionLinear` | Section deflection with a linear load |
 
-The names above are the functions in the public-function coverage map. Model methods and public types have these names:
-
 | Rust type or method | Go name | Meaning |
 |---|---|---|
 | `Float` | `Float` | Supported numeric types |
@@ -110,28 +91,20 @@ The names above are the functions in the public-function coverage map. Model met
 | `Frame` | `Frame` | Nodes, Members, Supports, Loads, MemberLoads |
 | `LinearLoad` | `LinearLoad` | W1, W2 at stations A, B |
 | `Release` | `Release` | End moment release enum |
-| `Release::Neither` | `ReleaseNeither` | Retain both end moments |
-| `Release::Start` | `ReleaseStart` | Release start moment |
-| `Release::End` | `ReleaseEnd` | Release end moment |
-| `Release::Both` | `ReleaseBoth` | Release both moments |
+| `Release::Neither`, `Release::Start`, `Release::End`, `Release::Both` | `ReleaseNeither`, `ReleaseStart`, `ReleaseEnd`, `ReleaseBoth` | Retain or release end moments |
 | `Truss::check`, `Frame::check` | `Truss.Check`, `Frame.Check` | Validate model data |
 | `Truss::dofs`, `Frame::dofs` | `Truss.Dofs`, `Frame.Dofs` | Total degrees of freedom |
 | `Release` debug formatting | `Release.String` | Release name |
 | Crate version | `Version` | Ported crate version |
 | `Error` | `error` | Go error interface; variants below |
 
-Units are neutral: let F mean force, L length and Θ temperature difference. E has units F/L², Area L², Inertia L⁴,
-coordinates and translations L, distributed loads F/L, moments F·L, thermal alpha 1/Θ, and temperature differences Θ.
-Rotations are radians. Translational springs have units F/L; rotational springs have units F·L per radian. Stiffness
-entries map displacement to force or moment. Global X points right, Y up; moments and rotations are counterclockwise
-positive. Local x points from start to end, and local y is x turned by +90 degrees. End displacements are `[u1, v1,
-theta1, u2, v2, theta2]`; end forces on the member are `[N1, V1, M1, N2, V2, M2]`. Bar axial force is positive in
-tension.
+Units are neutral: use consistent force F, length L and temperature Θ. E is F/L², Area L², Inertia L⁴,
+translations L, distributed loads F/L, moments F·L and thermal alpha 1/Θ. Rotations are radians.
+Global X is right, Y up, and rotations counterclockwise. Local x runs start to end; local y turns x by +90 degrees.
 
 ## Errors
 
-Use `errors.Is` for the category, including wrapped errors. Use `errors.As` with a pointer to the error pointer to read
-its fields, as in the example below. The three concrete types implement `Error` and `Is` methods.
+Use `errors.Is` for the category and `errors.As` to read fields through a pointer to the error pointer (example below).
 
 | Rust variant | Go type | Go sentinel | Fields |
 |---|---|---|---|
@@ -147,10 +120,8 @@ unstable: the stiffness matrix is singular at dof {dof}
 no value: {reason}
 ```
 
-Invalid inputs report the first invalid argument in the function's check order; model errors name the slice, such as
-`members`. An unstable error identifies the global degree of freedom of a failed positive pivot. No value means valid
-inputs could not produce a finite result, or a P-Delta iteration did not converge. An input not finite in float32 is
-invalid; a nonfinite float32 result gives no value.
+Invalid input reports the first bad argument; model errors name the slice. Unstable identifies the global pivot dof.
+No value means a nonfinite result or failure to converge. A nonfinite float32 input is invalid; a nonfinite result is no value.
 
 ## Results and bits
 
@@ -166,13 +137,7 @@ The tests replay `tests/fixtures/values.tsv` and `values_f32.tsv`, and the paire
 `tests/data/`: `geometric`, `timoshenko`, `semi_rigid`, `p_delta`, `truss_imposed`, `diagram_loads` and
 `diagram_deflection` (each `.tsv` and `_f32.tsv`). They also check errors and mechanics properties.
 
-Run the project gate from the repository root:
-
-```sh
-nice -n 10 tools/gate.sh
-```
-
-Its Go steps use the following commands (from the repository root unless shown):
+Run `nice -n 10 tools/gate.sh` from the repository root. Its Go steps are:
 
 ```sh
 gofumpt -l go
@@ -190,19 +155,16 @@ done
 CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...
 ```
 
-`golangci-lint` uses `go/.golangci.yml` (found from the module directory). The formatters must print nothing. The gate
-sets `GOTOOLCHAIN=local`, `GOPROXY=off` and `GOWORK=off`, and clears `GOFLAGS`. Missing optional tools print SKIPPED.
-Without a C compiler it runs ordinary tests instead of race tests. The last successful gate line is `GATE GREEN`. The
-cross builds include big-endian linux/s390x; they build packages without executing target binaries.
+`golangci-lint` uses `go/.golangci.yml`. Formatters must print nothing. Missing optional tools print SKIPPED.
+The gate runs offline with `GOTOOLCHAIN=local`, `GOPROXY=off`, `GOWORK=off` and empty `GOFLAGS`; success ends `GATE GREEN`.
+Without a C compiler it runs ordinary tests. Cross builds include big-endian linux/s390x without executing target binaries.
 
 ## Example
 
-These snippets are function bodies from `go/example_test.go`, in package `frame_test`, using the imports `errors`, `fmt`
-and `frame` shown above. `TestDocsGoHoldsTheExample` keeps these marked snippets and their combined output equal to the
-source. `TestDocsGoNamesEveryFunction` checks the API names. All numeric output uses ten significant digits. The
-stiffness example and error example use the first success and first `InvalidInput:e` rows for `frame_local_stiffness` in
-`values.tsv`. The other executable examples cover `LdltSolve`, `LocalLoad` and `Solve`; LDLᵀ has no standalone fixture
-row, so its example uses the existing `TestLdltSolve` matrix.
+These bodies from `go/example_test.go` use `errors`, `fmt` and the `frame` import above; numeric output has ten significant digits.
+The document tests check the marked snippets, output and all 41 function names. Stiffness and errors use the first good
+and `InvalidInput:e` fixture rows. Other examples cover `LocalLoad`, `Solve` and `LdltSolve`; the latter uses
+`TestLdltSolve`’s matrix because LDLᵀ has no standalone fixture row.
 
 ```go
 k, err := frame.LocalStiffness(200000000.0, 0.004, 8e-05, 4.0)
