@@ -198,6 +198,14 @@ func modelPair(f32 bool, fn string, a []float64) (float64, error, float64, error
 	return x, e, y, d
 }
 
+func isModel(fn string) bool {
+	switch fn {
+	case "truss_solve", "bar_forces", "frame_solve", "member_end_forces":
+		return true
+	}
+	return false
+}
+
 func TestAgreement(t *testing.T) {
 	for _, file := range []string{"values.tsv", "values_f32.tsv"} {
 		t.Run(file, func(t *testing.T) {
@@ -220,7 +228,7 @@ func TestAgreement(t *testing.T) {
 			for row, r := range table.Rows {
 				fn := r[0]
 				pair, ok := functions[fn]
-				model := fn == "truss_solve" || fn == "bar_forces" || fn == "frame_solve" || fn == "member_end_forces"
+				model := isModel(fn)
 				if !ok && !model {
 					continue
 				}
@@ -331,21 +339,17 @@ func benchmark(b *testing.B, name string, fn any) {
 	if err != nil || len(args) == 0 {
 		b.Fatal("benchmark row missing", err)
 	}
-	// Decode once; reflection is excluded from the measured call.
+	var run func() error
+	switch f := fn.(type) {
+	case func(float64, float64, float64, float64) ([6][6]float64, error):
+		run = func() error { _, err := f(args[1], args[2], args[3], args[4]); return err }
+	case func(float64, float64, float64, float64, float64) ([6]float64, error):
+		run = func() error { _, err := f(args[1], args[2], args[3], args[4], args[5]); return err }
+	}
 	b.ResetTimer()
-	if name == "frame_local_stiffness" {
-		f := fn.(func(float64, float64, float64, float64) ([6][6]float64, error))
-		for i := 0; i < b.N; i++ {
-			if _, err := f(args[1], args[2], args[3], args[4]); err != nil {
-				b.Fatal(err)
-			}
-		}
-	} else {
-		f := fn.(func(float64, float64, float64, float64, float64) ([6]float64, error))
-		for i := 0; i < b.N; i++ {
-			if _, err := f(args[1], args[2], args[3], args[4], args[5]); err != nil {
-				b.Fatal(err)
-			}
+	for i := 0; i < b.N; i++ {
+		if err := run(); err != nil {
+			b.Fatal(err)
 		}
 	}
 }
