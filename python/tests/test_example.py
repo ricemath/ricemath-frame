@@ -38,5 +38,6 @@ def test_api_table_names_every_export() -> None:
     document = (ROOT / "docs/python.md").read_text()
     table = [line for line in document.splitlines() if line.startswith("|")]
     text = "\n".join(table)
-    missing = [name for name in frame.__all__ if f"`{name}`" not in text]
+    exports: list[str] = list(vars(frame)["__all__"])
+    missing = [name for name in exports if f"`{name}`" not in text]
     assert not missing, missing
