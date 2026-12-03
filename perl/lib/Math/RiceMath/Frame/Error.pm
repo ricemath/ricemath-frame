@@ -36,13 +36,13 @@ sub message {
 for my $name (
     qw(status kind kind_name field reason position expected found index expected_value found_value))
 {
-    no strict 'refs'; ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install accessors by field name.
+    no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install accessors by field name.
     *{$name} = sub { return $_[0]->{$name}; };
 }
 
 for my $class (qw(InvalidInput Unstable NoValue NullPointer Panic UnknownError LibraryNotFound)) {
-    no strict 'refs'; ## no critic (TestingAndDebugging::ProhibitNoStrict) -- C kinds determine the exception subclasses.
-    @{__PACKAGE__ . "::${class}::ISA"} = (__PACKAGE__);
+    no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- C kinds determine the exception subclasses.
+    @{ __PACKAGE__ . "::${class}::ISA" } = (__PACKAGE__);
 }
 1;
 __END__
