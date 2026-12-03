@@ -1021,6 +1021,10 @@ mod tests {
         );
     }
 
+    fn f64s<T: Float>(list: &[T]) -> Vec<f64> {
+        list.iter().map(|v| v.to_f64()).collect()
+    }
+
     fn zeros<T: Float>(n: usize) -> Vec<T> {
         vec![p::<T>(0.0); n]
     }
@@ -1036,10 +1040,6 @@ mod tests {
     fn sup<T: Float>(node: usize, fix: [bool; 3]) -> Support<T> {
         let spring = [p::<T>(0.0); 3];
         Support { node, fix, spring }
-    }
-
-    fn f64s<T: Float>(list: &[T]) -> Vec<f64> {
-        list.iter().map(|v| v.to_f64()).collect()
     }
 
     fn truss_cases<T: Float>() {
