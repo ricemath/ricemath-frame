@@ -5,18 +5,20 @@ use warnings;
 {
 
     package Math::RiceMath::Frame::FFI::Detail;    ## no critic (Modules::ProhibitMultiplePackages) -- The binding owns its internal record.
-    use FFI::Platypus::Record;
-    record_layout_1(
-        sint32        => 'code',
-        uint32        => 'set',
-        uint64        => 'expected',
-        uint64        => 'found',
-        uint64        => 'index',
-        double        => 'expected_value',
-        double        => 'found_value',
-        'string(32)'  => 'field',
-        'string(128)' => 'reason',
-    );
+    my @fields = qw(code set expected found index expected_value found_value field reason);
+
+    sub size { return 208 }
+
+    sub decode {
+        my ( $class, $bytes ) = @_;
+        my %self;
+        @self{@fields} = unpack 'l< L< Q< Q< Q< d< d< Z32 Z128', pack 'C*', @{$bytes};
+        return bless \%self, $class;
+    }
+    for my $name (@fields) {
+        no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Accessors are generated from one list.
+        *{$name} = sub { return $_[0]{$name} };
+    }
 
 }
 use Carp           qw(croak);
@@ -64,7 +66,7 @@ sub binding {
     @types = ( "$float\[\]", 'size_t', "$float\[\]", 'size_t' ) if $name =~ /\Aldlt_solve/msx;
     my @out_type = $length ? ( $count ? 'size_t*' : "$float\[$length]" ) : ();
     my $fun      = $api->function( $cname,
-        [ @types, @out_type, 'record(Math::RiceMath::Frame::FFI::Detail)*' ], 'sint32' );
+        [ @types, @out_type, 'uint8[208]' ], 'sint32' );
     return sub {
         my @args = @_;
         croak "wrong argument count for $name\n" if @args != @names;
