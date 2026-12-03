@@ -775,8 +775,10 @@ macro_rules! p_delta_export {
     };
 }
 #[cfg(feature = "std")]
+#[rustfmt::skip]
 p_delta_export!(rm_frame_frame_solve_p_delta, f64, axial, axial_len, work, work_len, disp, disp_len, react, react_len);
 #[cfg(feature = "std")]
+#[rustfmt::skip]
 p_delta_export!(rm_frame_frame_solve_p_delta_f32, f32, axial, axial_len, work, work_len, disp, disp_len, react, react_len);
 
 #[cfg(test)]
