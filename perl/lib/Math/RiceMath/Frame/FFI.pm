@@ -4,7 +4,8 @@ use strict;
 use warnings;
 {
 
-    package Math::RiceMath::Frame::FFI::Detail;    ## no critic (Modules::ProhibitMultiplePackages) -- The binding owns its internal record.
+    package Math::RiceMath::Frame::FFI::Detail
+        ;  ## no critic (Modules::ProhibitMultiplePackages) -- The binding owns its internal record.
     my @fields = qw(code set expected found index expected_value found_value field reason);
 
     sub size { return 208 }
@@ -16,7 +17,8 @@ use warnings;
         return bless \%self, $class;
     }
     for my $name (@fields) {
-        no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Accessors are generated from one list.
+        no strict 'refs'
+            ; ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Accessors are generated from one list.
         *{$name} = sub { return $_[0]{$name} };
     }
 
@@ -24,7 +26,6 @@ use warnings;
 use Carp           qw(croak);
 use File::Basename qw(dirname);
 use File::Spec;
-use FFI::Platypus 2.00;
 use Math::RiceMath::Frame::Error;
 my $ffi;
 my %arguments;
@@ -36,6 +37,8 @@ sub arguments {
 
 sub ffi {
     return $ffi if $ffi;
+    require FFI::Platypus;
+    FFI::Platypus->VERSION('2.00');
     my $root = File::Spec->rel2abs( dirname(__FILE__) );
     $root = dirname($root) for 1 .. 5;
     my $default = File::Spec->catfile( $root, 'target', 'release',
