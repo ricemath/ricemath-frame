@@ -92,7 +92,7 @@ def _structure(label: str, fields: list) -> type[ctypes.Structure]:
 
 
 def _model(
-    value: dict, ctype: type[ctypes.c_float] | type[ctypes.c_double], *, truss: bool
+    value: dict, ctype: type[ctypes.c_float | ctypes.c_double], *, truss: bool
 ) -> ctypes.Structure:
     """Convert model rows in C field order; ctypes retains every backing array."""
     size = ctypes.c_size_t
@@ -125,9 +125,7 @@ def _model(
     return _structure("Model", fields)(*arrays)
 
 
-def _argument(
-    kind: str, value: object, ctype: type[ctypes.c_float] | type[ctypes.c_double]
-) -> object:
+def _argument(kind: str, value: object, ctype: type[ctypes.c_float | ctypes.c_double]) -> object:
     if kind == "f":
         return float(cast("float", value))
     if kind == "i":
@@ -147,7 +145,7 @@ def _convert(
     kinds: str,
     names: tuple,
     values: Iterable,
-    ctype: type[ctypes.c_float] | type[ctypes.c_double],
+    ctype: type[ctypes.c_float | ctypes.c_double],
 ) -> tuple:
     converted, keep = [], []
     writes = []
