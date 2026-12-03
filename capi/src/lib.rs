@@ -556,7 +556,7 @@ mod models {
     fn invalid_model(name: &'static str, reason: &'static str) -> Fault {
         fault_of(&Error::InvalidInput { name, reason }, &["model"])
     }
-    fn null_fault(field: &'static str, argument: &str, inputs: &[&str]) -> Fault {
+    pub(super) fn null_fault(field: &'static str, argument: &str, inputs: &[&str]) -> Fault {
         Fault {
             code: argument_code(RM_FRAME_NULL_POINTER, argument, inputs),
             field,
@@ -754,7 +754,7 @@ macro_rules! p_delta_export {
             let result = std::panic::catch_unwind(core::panic::AssertUnwindSafe(|| {
                 for (name, null) in [("model", model.is_null()), $((stringify!($p), $p.is_null()),)+
                     ("iterations", iterations.is_null())] {
-                    if null { return Err(null_fault(name, name, inputs)); }
+                    if null { return Err(models::null_fault(name, name, inputs)); }
                 }
                 // SAFETY: the caller guarantees a readable aligned model; null was rejected.
                 let model = unsafe { &*model };
