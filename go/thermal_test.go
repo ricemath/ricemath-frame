@@ -123,10 +123,38 @@ func TestFefThermalErrorNamesAndOrder(t *testing.T) {
 			t.Errorf("%s: got %v", name, err)
 		}
 	}
-	if _, err := FefThermal(math.MaxFloat32, 2, 1, 1, 1, 0, 1); !errors.Is(err, ErrNoValue) && err != nil {
+	if _, err := FefThermal(math.MaxFloat64, 2, 1, 1, 1, 0, 1); !errors.Is(err, ErrNoValue) {
 		t.Errorf("float64 overflow: %v", err)
 	}
 	if _, err := FefThermal(float32(math.MaxFloat32), 2, 1, 1, 1, 0, 1); !errors.Is(err, ErrNoValue) {
 		t.Errorf("float32 overflow: %v", err)
 	}
 }
+
+func TestFefThermalDirectionErrors(t *testing.T) {
+	nan := math.NaN()
+	for _, tc := range []struct {
+		err  error
+		name string
+	}{
+		{errorOf(LocalLoad(1.0, 1, [2]float64{2, 3}, [2]float64{2, 3})), "end"},
+		{errorOf(ProjectedLoad(1.0, [2]float64{2, 3}, [2]float64{2, 3})), "end"},
+		{errorOf(LocalLoad(nan, nan, [2]float64{nan, nan}, [2]float64{nan, nan})), "qx"},
+		{errorOf(LocalLoad(1, nan, [2]float64{nan, nan}, [2]float64{nan, nan})), "qy"},
+		{errorOf(LocalLoad(1.0, 1, [2]float64{nan, nan}, [2]float64{nan, nan})), "start"},
+		{errorOf(LocalLoad(1.0, 1, [2]float64{}, [2]float64{nan, nan})), "end"},
+		{errorOf(ProjectedLoad(nan, [2]float64{nan, nan}, [2]float64{nan, nan})), "qy"},
+		{errorOf(ProjectedLoad(1.0, [2]float64{nan, nan}, [2]float64{nan, nan})), "start"},
+		{errorOf(ProjectedLoad(1.0, [2]float64{}, [2]float64{nan, nan})), "end"},
+	} {
+		var in *InvalidInputError
+		if !errors.As(tc.err, &in) || in.Name != tc.name {
+			t.Errorf("want %s: %v", tc.name, tc.err)
+		}
+	}
+	if _, err := LocalLoad(float32(math.MaxFloat32), float32(math.MaxFloat32), [2]float32{}, [2]float32{1, 1}); !errors.Is(err, ErrNoValue) {
+		t.Errorf("local overflow: %v", err)
+	}
+}
+
+func errorOf[V any](_ V, err error) error { return err }
