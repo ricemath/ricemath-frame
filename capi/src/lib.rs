@@ -824,7 +824,7 @@ pub use models::*;
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_frame_frame_solve_p_delta(model: *const RmFrameFrame<f64>, max_iter: usize, tol: f64, axial: *mut f64, axial_len: usize, work: *mut f64, work_len: usize, disp: *mut f64, disp_len: usize, react: *mut f64, react_len: usize, iterations: *mut usize, detail: *mut RmFrameErrorDetail) -> i32 {
     // SAFETY: the caller upholds the contract documented above.
-    unsafe { p_delta(model, max_iter, tol, (axial, axial_len), (work, work_len), (disp, disp_len), (react, react_len), iterations, detail) }
+    unsafe { p_delta(model, (max_iter, tol), (axial, axial_len), (work, work_len), (disp, disp_len), (react, react_len), iterations, detail) }
 }
 #[cfg(feature = "std")]
 #[rustfmt::skip]
@@ -834,7 +834,7 @@ pub unsafe extern "C" fn rm_frame_frame_solve_p_delta(model: *const RmFrameFrame
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_frame_frame_solve_p_delta_f32(model: *const RmFrameFrame<f32>, max_iter: usize, tol: f32, axial: *mut f32, axial_len: usize, work: *mut f32, work_len: usize, disp: *mut f32, disp_len: usize, react: *mut f32, react_len: usize, iterations: *mut usize, detail: *mut RmFrameErrorDetail) -> i32 {
     // SAFETY: the caller upholds the contract documented above.
-    unsafe { p_delta(model, max_iter, tol, (axial, axial_len), (work, work_len), (disp, disp_len), (react, react_len), iterations, detail) }
+    unsafe { p_delta(model, (max_iter, tol), (axial, axial_len), (work, work_len), (disp, disp_len), (react, react_len), iterations, detail) }
 }
 
 #[cfg(test)]
