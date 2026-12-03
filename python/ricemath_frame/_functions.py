@@ -169,22 +169,18 @@ def _make(name: str, suffix: str) -> Callable[..., object]:
         bound = signature.bind(*args, **kwargs)
         detail = ErrorDetail()
         converted, keep, writes = _convert(name, kinds, names, bound.arguments.values(), ctype)
-        if out == "n":
-            result = ctypes.c_size_t()
-            check(function(*converted, ctypes.byref(result), ctypes.byref(detail)), detail)
-            for value, array in writes:
-                value[:] = array
-            return result.value if name in {"work_len", "frame_solve_p_delta"} else None
-        if isinstance(out, int) and out:
-            result = (ctype * out)()
-            check(function(*converted, result, ctypes.byref(detail)), detail)
-            values = tuple(result)
-            side = {36: 6, 16: 4}.get(out)
-            return tuple(values[k : k + side] for k in range(0, out, side)) if side else values
-        check(function(*converted, ctypes.byref(detail)), detail)
+        result = ctypes.c_size_t() if out == "n" else (ctype * out)() if out else None
+        output = [ctypes.byref(result)] if out == "n" else [result] if out else []
+        check(function(*converted, *output, ctypes.byref(detail)), detail)
         for value, array in writes:
             value[:] = array
-        return tuple(keep[1]) if name == "ldlt_solve" else None
+        if out == "n":
+            return result.value if name in {"work_len", "frame_solve_p_delta"} else None
+        if not out:
+            return tuple(keep[1]) if name == "ldlt_solve" else None
+        values = tuple(result)
+        side = {36: 6, 16: 4}.get(out)
+        return tuple(values[k : k + side] for k in range(0, out, side)) if side else values
 
     call.__name__ = call.__qualname__ = name + suffix
     call.__doc__ = f"Call `rm_frame_{name}{suffix}` and return its result."
