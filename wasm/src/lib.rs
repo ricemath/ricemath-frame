@@ -372,6 +372,10 @@ fn names(list: &str) -> Vec<&str> {
     list.split(' ').collect()
 }
 
+fn cn<V>(result: Result<V, Error>, list: &str) -> Res<V> {
+    core(result, &names(list))
+}
+
 type Io<'a> = (&'a [f64], &'a mut Vec<f64>, &'a str);
 
 fn plain<T: Float, const N: usize, const K: usize>(
@@ -554,31 +558,20 @@ fn truss_call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Res<
         21 => {
             c.done()?;
             solved(t.dofs(), out, |w, d, r| {
-                core(
-                    truss::truss_solve(&t, w, d, r),
-                    &names("model work disp react"),
-                )
+                cn(truss::truss_solve(&t, w, d, r), "model work disp react")
             })
         }
         41 => solved(t.dofs(), out, |w, d, r| {
-            let list = names("model strain prescribed work disp react");
-            core(
-                truss::truss_solve_imposed(&t, &strain, &rest, w, d, r),
-                &list,
-            )
+            let result = truss::truss_solve_imposed(&t, &strain, &rest, w, d, r);
+            cn(result, "model strain prescribed work disp react")
         }),
         _ => {
             let mut f = vec![T::ZERO; bars.len()];
             if function == 42 {
-                core(
-                    truss::bar_forces_imposed(&t, &strain, &rest, &mut f),
-                    &names("model strain disp out"),
-                )?;
+                let result = truss::bar_forces_imposed(&t, &strain, &rest, &mut f);
+                cn(result, "model strain disp out")?;
             } else {
-                core(
-                    truss::bar_forces(&t, &rest, &mut f),
-                    &names("model disp out"),
-                )?;
+                cn(truss::bar_forces(&t, &rest, &mut f), "model disp out")?;
             }
             emit(out, f);
             Ok(())
@@ -627,48 +620,38 @@ fn frame_call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Res<
         23 => {
             c.done()?;
             solved(f.dofs(), out, |w, d, r| {
-                core(
-                    frame::frame_solve(&f, w, d, r),
-                    &names("model work disp react"),
-                )
+                cn(frame::frame_solve(&f, w, d, r), "model work disp react")
             })
         }
         24 => {
             let mut forces = vec![[T::ZERO; 6]; members.len()];
-            core(
+            cn(
                 frame::member_end_forces(&f, &rest, &mut forces),
-                &names("model disp out"),
+                "model disp out",
             )?;
             emit(out, forces.into_iter().flatten());
             Ok(())
         }
         33 => solved(f.dofs(), out, |w, d, r| {
-            core(
-                frame::frame_solve_with_axial(&f, &rest, w, d, r),
-                &names("model axial work disp react"),
-            )
+            let result = frame::frame_solve_with_axial(&f, &rest, w, d, r);
+            cn(result, "model axial work disp react")
         }),
         34 => {
-            let max_iter = counted(c.0.first().copied().unwrap_or(-1.0))?;
+            let max_iter = counted(rest.first().map_or(-1.0, |v| v.to_f64()))?;
             let tol = rest.get(1).copied().filter(|_| rest.len() == 2);
             let tol = tol.ok_or_else(|| bad("wrong argument count"))?;
             let mut axial = vec![T::ZERO; members.len()];
-            let list = names("model max_iter tol axial work disp react");
             let steps = solved(f.dofs(), out, |w, d, r| {
-                core(
-                    frame::frame_solve_p_delta(&f, max_iter, tol, &mut axial, w, d, r),
-                    &list,
-                )
+                let result = frame::frame_solve_p_delta(&f, max_iter, tol, &mut axial, w, d, r);
+                cn(result, "model max_iter tol axial work disp react")
             })?;
             emit(out, axial);
             out.push(u32::try_from(steps).map_or(0.0, f64::from));
             Ok(())
         }
         _ => solved(f.dofs(), out, |w, d, r| {
-            core(
-                frame::frame_solve_prescribed(&f, &rest, w, d, r),
-                &names("model prescribed work disp react"),
-            )
+            let result = frame::frame_solve_prescribed(&f, &rest, w, d, r);
+            cn(result, "model prescribed work disp react")
         }),
     }
 }
