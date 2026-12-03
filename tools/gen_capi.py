@@ -91,17 +91,23 @@ def exports(line: str, templates: dict[str, str]) -> list[str]:
     if args and not re.search(r"detail: \*mut RmFrameErrorDetail,?\s*$", args[1]):
         message = "missing last argument detail"
         raise ValueError(message)
+    if shape == "p_delta_export":
+        name, precision, *slices = values
+        args = f"model: *const RmFrameFrame<{precision}>, max_iter: usize, tol: {precision}"
+        args += "".join(f", {p}: *mut {precision}, {n}: usize"
+                        for p, n in zip(slices[::2], slices[1::2], strict=True))
+        return ["/* Fixed functions. */", signature(name,
+                args + ", iterations: *mut usize, detail: *mut RmFrameErrorDetail", "i32", precision)]
     if shape != "export":
         names = re.findall(r"\$(\w+):\w+", body.split("=>", 1)[0])
         mapping = dict(zip(names, values, strict=False))
         body = re.sub(r"\$\(\$arg: (f64|f32)\),\+", lambda m: ", ".join(
             f"{v}: {m[1]}" for v in values[len(names) - 1:]), body)
         body = re.sub(r"\$(\w+)", lambda m: mapping.get(m[1], m[0]), body)
-        if shape in {"ldlt_export", "p_delta_export"}:
+        if shape == "ldlt_export":
             args = re.search(r"fn (\w+)\((.*?)\) -> i32", body, re.DOTALL)
             assert args is not None
-            return ["/* Linear algebra. */" if shape == "ldlt_export" else "/* Fixed functions. */",
-                    signature(args[1], args[2], "i32", values[1])]
+            return ["/* Linear algebra. */", signature(args[1], args[2], "i32", values[1])]
         calls = re.findall(r"(?:model_)?export!\((.*?)\);", body)
         if not calls:
             message = f"unsupported export shape {shape}"
