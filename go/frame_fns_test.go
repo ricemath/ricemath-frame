@@ -2,7 +2,7 @@ package frame
 
 import (
 	"errors"
- "math"
+	"math"
 	"os"
 	"path/filepath"
 	"strings"
@@ -31,7 +31,7 @@ func frameModel[T Float](d data[T]) (f Frame[T]) {
 func frameReplay[T Float](t *testing.T) {
 	solvers := []func(*Frame[T], []T, []T, []T) error{Solve[T], func(f *Frame[T], w, u, r []T) error { return SolvePrescribed(f, make([]T, f.Dofs()), w, u, r) }}
 	solvers = append(solvers, func(f *Frame[T], w, u, r []T) error { return SolveWithAxial(f, make([]T, len(f.Members)), w, u, r) })
- for mode, solve := range append(solvers, Solve[T]) {
+	for mode, solve := range append(solvers, Solve[T]) {
 		name, counts := "frame_solve", [3]int{156, 6, 150}
 		if mode == 3 {
 			name, counts = "member_end_forces", [3]int{114, 6, 108}
@@ -78,12 +78,15 @@ func pDeltaReplay[T Float](t *testing.T) {
 		} else {
 			err = SolveWithAxial(&f, axial, w, u, r)
 		}
-		if cols[2] != "-" || err != nil {
+		if cols[2] != "-" {
 			if !errorMatches(cols[2], err) {
 				t.Fatal(err)
 			}
 			counts[1]++
 			continue
+		}
+		if err != nil {
+			t.Fatal(err)
 		}
 		oracle, scale, x := must(fixture.Floats(cols[3], ",")), must(fixture.Floats(cols[4], ",")), must(fixture.Floats(cols[6], ","))
 		actual := append(append([]T(nil), u...), r...)
@@ -92,7 +95,7 @@ func pDeltaReplay[T Float](t *testing.T) {
 				t.Fatalf("%s entry %d: %g", name, i, v)
 			}
 		}
-        pDeltaProperties(t, &f, axial, w, u, r)
+		pDeltaProperties(t, &f, axial, w, u, r)
 		counts[0]++
 	}
 	if counts != [2]int{24, 2} {
@@ -104,91 +107,158 @@ func pDeltaReplay[T Float](t *testing.T) {
 func TestSolvePDelta(t *testing.T) { pDeltaReplay[float64](t); pDeltaReplay[float32](t) }
 
 func frameTestModel() Frame[float64] {
- return Frame[float64]{
-  Nodes: [][2]float64{{0,0},{4,0}},
-  Members: []Member[float64]{{Start:0, End:1, E:128, Area:2, Inertia:0.5}},
-  Supports: []Support[float64]{{Node:0, Fix:[3]bool{true,true,true}}},
-  Loads: []NodalLoad[float64]{{Node:1, Force:[3]float64{0,-3,0}}},
- }
+	return Frame[float64]{
+		Nodes:    [][2]float64{{0, 0}, {4, 0}},
+		Members:  []Member[float64]{{Start: 0, End: 1, E: 128, Area: 2, Inertia: 0.5}},
+		Supports: []Support[float64]{{Node: 0, Fix: [3]bool{true, true, true}}},
+		Loads:    []NodalLoad[float64]{{Node: 1, Force: [3]float64{0, -3, 0}}},
+	}
 }
-func frameBuffers[T Float](f *Frame[T]) (w,u,r []T) {
- return make([]T,WorkLen(f.Dofs())), make([]T,f.Dofs()), make([]T,f.Dofs())
+func frameBuffers[T Float](f *Frame[T]) (w, u, r []T) {
+	return make([]T, WorkLen(f.Dofs())), make([]T, f.Dofs()), make([]T, f.Dofs())
 }
-func frameClose(t *testing.T, got,want,tol float64) {
- t.Helper()
- if math.Abs(got-want)>tol*math.Max(1,math.Abs(want)) { t.Fatalf("got %g, want %g",got,want) }
+func frameClose(t *testing.T, got, want, tol float64) {
+	t.Helper()
+	if math.Abs(got-want) > tol*math.Max(1, math.Abs(want)) {
+		t.Fatalf("got %g, want %g", got, want)
+	}
 }
+
 // Given a cantilever, when solved, then displacement and base moment match closed forms.
 func TestFrameSolveCantilever(t *testing.T) {
- f:=frameTestModel(); w,u,r:=frameBuffers(&f)
- if err:=Solve(&f,w,u,r); err!=nil { t.Fatal(err) }
- frameClose(t,u[4],-3*math.Pow(4,3)/(3*128*0.5),8*epsilon[float64]())
- frameClose(t,r[2],12,8*epsilon[float64]())
+	f := frameTestModel()
+	w, u, r := frameBuffers(&f)
+	if err := Solve(&f, w, u, r); err != nil {
+		t.Fatal(err)
+	}
+	frameClose(t, u[4], -3*math.Pow(4, 3)/(3*128*0.5), 8*epsilon[float64]())
+	frameClose(t, r[2], 12, 8*epsilon[float64]())
 }
+
 // Given a loaded portal with a release, when solved, then global and member equilibrium hold.
 func TestFrameSolvePortalEquilibriumAndRelease(t *testing.T) {
- f:=frameTestModel()
- f.Nodes=[][2]float64{{0,0},{0,3},{4,3},{4,0}}
- m:=f.Members[0]; m.End=1
- f.Members=[]Member[float64]{m,m,m}
- f.Members[1].Start=1; f.Members[1].End=2; f.Members[1].Release=ReleaseEnd
- f.Members[2].Start=3; f.Members[2].End=2
- f.Supports=append(f.Supports,Support[float64]{Node:3,Fix:[3]bool{true,true,true}})
- f.Loads=[]NodalLoad[float64]{{Node:1,Force:[3]float64{5,-2,1}}}
- f.MemberLoads=[]MemberLoad[float64]{{Member:1,Fef:[6]float64{0,6,4,0,6,-4}}}
- w,u,r:=frameBuffers(&f); q:=make([][6]float64,len(f.Members))
- if err:=Solve(&f,w,u,r); err!=nil { t.Fatal(err) }
- if err:=MemberEndForces(&f,u,q); err!=nil { t.Fatal(err) }
- total:=[3]float64{5,-14,-38}
- for i,p:=range f.Nodes {
-  total[0]+=r[3*i]; total[1]+=r[3*i+1]; total[2]+=r[3*i+2]+p[0]*r[3*i+1]-p[1]*r[3*i]
- }
- for _,v:=range total { frameClose(t,v,0,1e-9) }
- for i,m:=range f.Members {
-  a,b,v:=f.Nodes[m.Start],f.Nodes[m.End],q[i]
-  l:=math.Hypot(b[0]-a[0],b[1]-a[1]); shear,moment:=0.0,0.0
-  if i==1 { shear,moment=12,24 }
-  frameClose(t,v[0]+v[3],0,1e-9); frameClose(t,v[1]+v[4],shear,1e-9)
-  frameClose(t,v[2]+v[5]+l*v[4],moment,1e-9)
- }
- if math.Float64bits(q[1][5])!=0 { t.Fatal("released moment",q[1][5]) }
+	f := frameTestModel()
+	f.Nodes = [][2]float64{{0, 0}, {0, 3}, {4, 3}, {4, 0}}
+	m := f.Members[0]
+	m.End = 1
+	f.Members = []Member[float64]{m, m, m}
+	f.Members[1].Start = 1
+	f.Members[1].End = 2
+	f.Members[1].Release = ReleaseEnd
+	f.Members[2].Start = 3
+	f.Members[2].End = 2
+	f.Supports = append(f.Supports, Support[float64]{Node: 3, Fix: [3]bool{true, true, true}})
+	f.Loads = []NodalLoad[float64]{{Node: 1, Force: [3]float64{5, -2, 1}}}
+	f.MemberLoads = []MemberLoad[float64]{{Member: 1, Fef: [6]float64{0, 6, 4, 0, 6, -4}}}
+	w, u, r := frameBuffers(&f)
+	q := make([][6]float64, len(f.Members))
+	if err := Solve(&f, w, u, r); err != nil {
+		t.Fatal(err)
+	}
+	if err := MemberEndForces(&f, u, q); err != nil {
+		t.Fatal(err)
+	}
+	total := [3]float64{5, -14, -38}
+	for i, p := range f.Nodes {
+		total[0] += r[3*i]
+		total[1] += r[3*i+1]
+		total[2] += r[3*i+2] + p[0]*r[3*i+1] - p[1]*r[3*i]
+	}
+	for _, v := range total {
+		frameClose(t, v, 0, 1e-9)
+	}
+	for i, m := range f.Members {
+		a, b, v := f.Nodes[m.Start], f.Nodes[m.End], q[i]
+		l := math.Hypot(b[0]-a[0], b[1]-a[1])
+		shear, moment := 0.0, 0.0
+		if i == 1 {
+			shear, moment = 12, 24
+		}
+		frameClose(t, v[0]+v[3], 0, 1e-9)
+		frameClose(t, v[1]+v[4], shear, 1e-9)
+		frameClose(t, v[2]+v[5]+l*v[4], moment, 1e-9)
+	}
+	if math.Float64bits(q[1][5]) != 0 {
+		t.Fatal("released moment", q[1][5])
+	}
 }
 func frameInputError(t *testing.T, err error, name string) {
- t.Helper(); var in *InvalidInputError
- if !errors.As(err,&in)||in.Name!=name { t.Fatalf("want InvalidInput:%s, got %v",name,err) }
+	t.Helper()
+	var in *InvalidInputError
+	if !errors.As(err, &in) || in.Name != name {
+		t.Fatalf("want InvalidInput:%s, got %v", name, err)
+	}
 }
+
 // Given a mechanism or wrong buffers, when called, then errors identify the global pivot or input.
 func TestFrameSolveMechanismAndSliceErrors(t *testing.T) {
- f:=frameTestModel(); f.Members[0].Release=ReleaseBoth
- f.Supports=[]Support[float64]{{Node:0,Fix:[3]bool{true,true,false}},{Node:1,Fix:[3]bool{true,true,false}}}
- f.Loads=nil; w,u,r:=frameBuffers(&f)
- var unstable *UnstableError
- if err:=Solve(&f,w,u,r); !errors.As(err,&unstable)||unstable.Dof!=2 { t.Fatal(err) }
- for _,tc:=range []struct{name string; err error}{
-  {"work",Solve(&f,nil,nil,nil)}, {"disp",Solve(&f,w,nil,nil)}, {"react",Solve(&f,w,u,nil)},
-  {"disp",MemberEndForces(&f,nil,nil)}, {"out",MemberEndForces(&f,u,nil)},
- } { frameInputError(t,tc.err,tc.name) }
+	f := frameTestModel()
+	f.Members[0].Release = ReleaseBoth
+	f.Supports = []Support[float64]{{Node: 0, Fix: [3]bool{true, true, false}}, {Node: 1, Fix: [3]bool{true, true, false}}}
+	f.Loads = nil
+	w, u, r := frameBuffers(&f)
+	var unstable *UnstableError
+	if err := Solve(&f, w, u, r); !errors.As(err, &unstable) || unstable.Dof != 2 {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		name string
+		err  error
+	}{
+		{"work", Solve(&f, nil, nil, nil)}, {"disp", Solve(&f, w, nil, nil)}, {"react", Solve(&f, w, u, nil)},
+		{"disp", MemberEndForces(&f, nil, nil)}, {"out", MemberEndForces(&f, u, nil)},
+	} {
+		frameInputError(t, tc.err, tc.name)
+	}
 }
-func pDeltaProperties[T Float](t *testing.T,f *Frame[T],axial,w,u,r []T) {
- t.Helper(); solved:=append([]T(nil),u...)
- if err:=Solve(f,w,u,r); err!=nil { t.Fatal(err) }
- linear:=append(append([]T(nil),u...),r...); clear(axial)
- if err:=SolveWithAxial(f,axial,w,u,r); err!=nil { t.Fatal(err) }
- for i,v:=range append(append([]T(nil),u...),r...) {
-  if math.Float64bits(float64(v))!=math.Float64bits(float64(linear[i])) { t.Fatal("zero axial changed linear result") }
- }
- if _,err:=SolvePDelta(f,1,epsilon[T](),axial,w,u,r); !errors.Is(err,ErrNoValue) { t.Fatal("one iteration",err) }
- for _,tc:=range []struct{count int; tol T; name string}{{0,1,"max_iter"},{1,0,"tol"}} {
-  _,err:=SolvePDelta(f,tc.count,tc.tol,axial,w,u,r); frameInputError(t,err,tc.name)
- }
- unloaded:=*f; unloaded.Loads=nil; unloaded.MemberLoads=nil
- if n,err:=SolvePDelta(&unloaded,1,epsilon[T](),axial,w,u,r); err!=nil||n!=1 { t.Fatal(n,err) }
- for i:=range axial { axial[i]=1 }
- if err:=SolveWithAxial(f,axial,w,u,r); err!=nil { t.Fatal(err) }
- if u[f.Dofs()-3]>=linear[f.Dofs()-3] { t.Fatal("tension did not stiffen") }
- if len(f.Members)==8 {
-  h,p:=float64(f.Loads[0].Force[0]),-float64(f.Loads[0].Force[1]); v:=8*math.Sqrt(p/1000)
-  exact:=h*512/3000*3*(math.Tan(v)-v)/math.Pow(v,3)
-  if math.Abs(float64(solved[24])/exact-1)>=0.01 { t.Fatal("continuum limit",solved[24],exact) }
- }
+func pDeltaProperties[T Float](t *testing.T, f *Frame[T], axial, w, u, r []T) {
+	t.Helper()
+	solved := append([]T(nil), u...)
+	if err := Solve(f, w, u, r); err != nil {
+		t.Fatal(err)
+	}
+	linear := append(append([]T(nil), u...), r...)
+	clear(axial)
+	if err := SolveWithAxial(f, axial, w, u, r); err != nil {
+		t.Fatal(err)
+	}
+	for i, v := range append(append([]T(nil), u...), r...) {
+		if math.Float64bits(float64(v)) != math.Float64bits(float64(linear[i])) {
+			t.Fatal("zero axial changed linear result")
+		}
+	}
+	if _, err := SolvePDelta(f, 1, epsilon[T](), axial, w, u, r); !errors.Is(err, ErrNoValue) {
+		t.Fatal("one iteration", err)
+	}
+	for _, tc := range []struct {
+		count int
+		tol   T
+		name  string
+	}{{0, 1, "max_iter"}, {1, 0, "tol"}} {
+		_, err := SolvePDelta(f, tc.count, tc.tol, axial, w, u, r)
+		frameInputError(t, err, tc.name)
+	}
+	unloaded := *f
+	unloaded.Loads = nil
+	unloaded.MemberLoads = nil
+	if n, err := SolvePDelta(&unloaded, 1, epsilon[T](), axial, w, u, r); err != nil || n != 1 {
+		t.Fatal(n, err)
+	}
+	for i := range axial {
+		axial[i] = 1
+	}
+	if err := SolveWithAxial(f, axial, w, u, r); err != nil {
+		t.Fatal(err)
+	}
+	if u[f.Dofs()-3] >= linear[f.Dofs()-3] {
+		t.Fatal("tension did not stiffen")
+	}
+	if len(f.Members) == 8 {
+		h, p := float64(f.Loads[0].Force[0]), -float64(f.Loads[0].Force[1])
+		v := 8 * math.Sqrt(p/1000)
+		exact := h * 512 / 3000 * 3 * (math.Tan(v) - v) / math.Pow(v, 3)
+		if math.Abs(float64(solved[24])/exact-1) >= 0.01 {
+			t.Fatal("continuum limit", solved[24], exact)
+		}
+	}
 }

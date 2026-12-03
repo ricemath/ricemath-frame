@@ -104,8 +104,8 @@ func frameAssert(ok bool, name, reason string) {
 	}
 }
 
-// FrameSolve solves K*u=P-T^T*fef in length/radians and force/moment units; errors: InvalidInputError (model, buffers), UnstableError (global pivot), NoValueError (overflow).
-func FrameSolve[T Float](frame *Frame[T], work, disp, react []T) (err error) {
+// Solve solves K*u=P-T^T*fef in length/radians and force/moment units; errors: InvalidInputError (model, buffers), UnstableError (global pivot), NoValueError (overflow).
+func Solve[T Float](frame *Frame[T], work, disp, react []T) (err error) {
 	defer frameRecover(&err)
 	frameRequire(frame.Check())
 	frameRequire(CheckSlices(frame.Dofs(), work, disp, react))
@@ -113,8 +113,8 @@ func FrameSolve[T Float](frame *Frame[T], work, disp, react []T) (err error) {
 	return nil
 }
 
-// FrameSolveWithAxial solves (K+Kg)*u=P-T^T*fef with tension-positive forces; units: force, length/radians, force/moment. Errors: InvalidInputError (model, axial, buffers), UnstableError, NoValueError.
-func FrameSolveWithAxial[T Float](frame *Frame[T], axial, work, disp, react []T) (err error) {
+// SolveWithAxial solves (K+Kg)*u=P-T^T*fef with tension-positive forces; units: force, length/radians, force/moment. Errors: InvalidInputError (model, axial, buffers), UnstableError, NoValueError.
+func SolveWithAxial[T Float](frame *Frame[T], axial, work, disp, react []T) (err error) {
 	defer frameRecover(&err)
 	frameRequire(frame.Check())
 	frameAxialInputs(frame, axial, work, disp, react)
@@ -123,12 +123,13 @@ func FrameSolveWithAxial[T Float](frame *Frame[T], axial, work, disp, react []T)
 }
 
 func frameAxialInputs[T Float](f *Frame[T], axial, work, disp, react []T) {
-	frameAssert(len(axial) == len(f.Members) && checkFinite("axial", axial...) == nil, "axial", "must hold one finite value per member")
+	frameAssert(len(axial) == len(f.Members), "axial", "must hold one finite value per member")
+	frameRequire(checkFinite("axial", axial...))
 	frameRequire(CheckSlices(f.Dofs(), work, disp, react))
 }
 
-// FrameSolvePrescribed solves Kff*uf=Pf-T^T*fef-Kfc*uc in length/radians and force/moment units. Errors: InvalidInputError (model, prescribed length/finite/fixed, buffers), UnstableError, NoValueError.
-func FrameSolvePrescribed[T Float](frame *Frame[T], prescribed, work, disp, react []T) (err error) {
+// SolvePrescribed solves Kff*uf=Pf-T^T*fef-Kfc*uc in length/radians and force/moment units. Errors: InvalidInputError (model, prescribed length/finite/fixed, buffers), UnstableError, NoValueError.
+func SolvePrescribed[T Float](frame *Frame[T], prescribed, work, disp, react []T) (err error) {
 	defer frameRecover(&err)
 	frameRequire(frame.Check())
 	frameAssert(len(prescribed) == frame.Dofs(), "prescribed", "must hold one value per dof")
@@ -264,8 +265,8 @@ func frameEach[T Float](f *Frame[T], disp []T, visit func(int, [6]T)) {
 	}
 }
 
-// FrameSolvePDelta iterates axial=(N2-N1)/2 until max(abs(du))/tol <= max(abs(u)); units: force, length/radians, dimensionless tol. Errors: InvalidInputError (model, max_iter, tol, axial, buffers), UnstableError, NoValueError (overflow/nonconvergence).
-func FrameSolvePDelta[T Float](frame *Frame[T], maxIter int, tol T, axial, work, disp, react []T) (count int, err error) {
+// SolvePDelta iterates axial=(N2-N1)/2 until max(abs(du))/tol <= max(abs(u)); units: force, length/radians, dimensionless tol. Errors: InvalidInputError (model, max_iter, tol, axial, buffers), UnstableError, NoValueError (overflow/nonconvergence).
+func SolvePDelta[T Float](frame *Frame[T], maxIter int, tol T, axial, work, disp, react []T) (count int, err error) {
 	defer frameRecover(&err)
 	frameRequire(frame.Check())
 	frameAssert(maxIter >= 1, "max_iter", "must be at least one")
