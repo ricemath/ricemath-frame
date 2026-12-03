@@ -16,6 +16,7 @@ func trussModel[T Float](d data[T]) Truss[T] {
 	}
 	return tr
 }
+
 func trussReplay[T Float](t *testing.T) {
 	for mode, name := range []string{"truss_solve", "bar_forces"} {
 		counts := [][3]int{{114, 6, 108}, {38, 6, 32}}
@@ -39,7 +40,9 @@ func trussReplay[T Float](t *testing.T) {
 		}, counts[mode])
 	}
 }
+
 func TestTrussSolveBarForcesReplays(t *testing.T) { trussReplay[float64](t); trussReplay[float32](t) }
+
 func numbers[T Float](s string) []T {
 	v := must(fixture.Floats(s, ","))
 	out := make([]T, len(v))
@@ -48,6 +51,7 @@ func numbers[T Float](s string) []T {
 	}
 	return out
 }
+
 func imposedReplay[T Float](t *testing.T, file string) {
 	table := must(fixture.Read("../tests/data/" + file))
 	// These generated files have no column header; fixture.Read consumes the first data row.
@@ -103,6 +107,7 @@ func imposedReplay[T Float](t *testing.T, file string) {
 		t.Fatal(counts)
 	}
 }
+
 func imposedZero[T Float](t *testing.T, tr *Truss[T], strain, p, w, u, r, f []T) {
 	t.Helper()
 	must(0, TrussSolve(tr, w, u, r))
@@ -120,8 +125,8 @@ func imposedZero[T Float](t *testing.T, tr *Truss[T], strain, p, w, u, r, f []T)
 			t.Fatalf("zero equivalence entry %d", i)
 		}
 	}
-
 }
+
 func TestTrussSolveImposedBarForcesImposedGeneratedBoundsErrorsAndZeroEquivalence(t *testing.T) {
 	imposedReplay[float64](t, "truss_imposed.tsv")
 	imposedReplay[float32](t, "truss_imposed_f32.tsv")
