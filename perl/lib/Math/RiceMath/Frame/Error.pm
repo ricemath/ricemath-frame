@@ -52,10 +52,8 @@ Math::RiceMath::Frame::Error - Structured errors from the C interface
 
 =head1 DESCRIPTION
 
-Accessors: status, kind, kind_name, field, reason, position (zero based, or undef).
-Numeric accessors expected, found, index, expected_value and found_value are undef
-unless their detail bit is set. throw selects InvalidInput, Unstable, NoValue,
-NullPointer, Panic or UnknownError. LibraryNotFound reports discovery failure.
-Each exception owns its detail and stringifies to its message.
+Accessors: status, kind, kind_name, field, reason, position (zero based or undef),
+expected, found, index, expected_value, found_value. Unset numbers are undef.
+throw selects the C-kind subclass; errors own their detail and stringify to messages.
 
 =cut
