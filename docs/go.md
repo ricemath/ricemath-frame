@@ -221,14 +221,14 @@ Intel Xeon E5-2650 v4 @ 2.20GHz:
 
 | Benchmark | ns/op |
 |---|---:|
-| FrameLocalStiffnessGo | 11455 |
-| FrameLocalStiffnessCgo | 16295 |
-| FefLinearGo | 2727 |
-| FefLinearCgo | 4701 |
+| FrameLocalStiffnessGo | 38797 |
+| FrameLocalStiffnessCgo | 26748 |
+| FefLinearGo | 11702 |
+| FefLinearCgo | 10359 |
 
 One iteration includes cold-call costs; these numbers are an example, not a
 throughput estimate. Choose pure Go by default for simple builds, cross builds
-and lower call overhead. Choose cgo when the Rust implementation's results are
+and standard-library-only use. Choose cgo when the Rust implementation's results are
 required. Agreement tests replay both precision fixtures: equal bits on
 2282/2386 successful f64 rows and 2287/2287 successful f32 rows in this run;
 all results meet their oracle and cross-package tolerance bounds.
