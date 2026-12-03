@@ -41,7 +41,8 @@ func finish[T Float](f [6]T) ([6]T, error) {
 
 // ReleasedLocalStiffness returns the local stiffness matrix of a frame element whose
 // end moments are released at the start, the end or both (static condensation of the
-// rotation degrees of freedom 2 and 5 of LocalStiffness). Units: one consistent set.
+// rotation degrees of freedom 2 and 5 of LocalStiffness): Kxy - Kxr*Kry/Krr.
+// Units: e in force/area, a in area, i in length^4, l in length.
 // Errors: InvalidInputError for e, a, i, l (in this order) not finite and positive;
 // NoValueError when an entry is not finite.
 func ReleasedLocalStiffness[T Float](e, a, i, l T, release Release) ([6][6]T, error) {
@@ -83,7 +84,9 @@ func TimoshenkoLocalStiffness[T Float](e, g, a, aShear, i, l T) ([6][6]T, error)
 }
 
 // TimoshenkoGlobalStiffness returns the global stiffness matrix of a frame element with
-// shear deformation, from the end points start and end. Units: one consistent set.
+// shear deformation, from the end points start and end: T^T k T, where k is
+// TimoshenkoLocalStiffness and T rotates global displacements into local axes.
+// Units: e and g in force/area, a and aShear in area, i in length^4, points in length.
 // Errors: InvalidInputError for e, g, a, aShear, i (in this order) not finite and positive,
 // a nonfinite start or end, or end equal to start; NoValueError when an entry is not finite.
 func TimoshenkoGlobalStiffness[T Float](e, g, a, aShear, i T, start, end [2]T) ([6][6]T, error) {
@@ -111,7 +114,7 @@ func subtractRatio[T Float](f, ratio [6]T, fr T) [6]T {
 
 // ReleasedFixedEnd returns the fixed-end vector fef of a member of length l after the
 // release of the end moments (condensation of the entries 2 and 5). Units: force and
-// force*length, as fef.
+// force*length, as fef. Each released rotation r gives f[j] - (Kjr/Krr)*f[r].
 // Errors: InvalidInputError for l not finite and positive, then a nonfinite entry of fef
 // (name fef); NoValueError when an entry of the result is not finite.
 func ReleasedFixedEnd[T Float](l T, fef [6]T, release Release) ([6]T, error) {
@@ -153,7 +156,8 @@ func springInverse[T Float](c, k1, k2 T) ([3]T, error) {
 }
 
 // SpringLocalStiffness returns the local stiffness matrix of a frame element with
-// rotational springs k1 at the start and k2 at the end (moment per radian; zero is a
+// rotational springs: K - B*(R+S)^-1*B^T, where B = K[:,[2,5]], R = K[[2,5],[2,5]],
+// and S = diag(k1,k2). Springs k1 at the start and k2 at the end (moment per radian; zero is a
 // release, a very large value is a rigid joint). Units: one consistent set.
 // Errors: InvalidInputError for e, a, i, l (in this order) not finite and positive, then
 // k1 and k2 not finite and nonnegative; NoValueError when an entry is not finite.
@@ -182,7 +186,8 @@ func SpringLocalStiffness[T Float](e, a, i, l, k1, k2 T) ([6][6]T, error) {
 }
 
 // SpringFixedEnd returns the fixed-end vector fef of a member with rotational springs k1
-// and k2 after the springs take their share of the end moments. Units: as fef.
+// and k2: f - B*(R+S)^-1*[f[2],f[5]], using B, R, S from SpringLocalStiffness.
+// Units: force and force*length as fef; k1 and k2 in moment per radian.
 // Errors: InvalidInputError for e, i, l (in this order) not finite and positive, then k1
 // and k2 not finite and nonnegative, then a nonfinite entry of fef (name fef);
 // NoValueError when an entry of the result is not finite.

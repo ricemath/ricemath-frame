@@ -36,7 +36,7 @@ func invalidName(err error) string {
 	return ""
 }
 
-func TestLocalLoadErrorsNameInputsAndOverflowIsNoValue(t *testing.T) {
+func TestLocalLoadErrorsNameInputs(t *testing.T) {
 	nan, inf := math.NaN(), math.Inf(1)
 	o, p := [2]float64{}, [2]float64{3, 4}
 	for _, c := range []struct {
@@ -48,4 +48,48 @@ func TestLocalLoadErrorsNameInputsAndOverflowIsNoValue(t *testing.T) {
 			t.Errorf("LocalLoad %v: %v", c, err)
 		}
 	}
+}
+
+func projectionErrors[T Float](t *testing.T) {
+	nan, inf := T(math.NaN()), T(math.Inf(1))
+	o, p := [2]T{}, [2]T{3, 4}
+	for _, c := range []struct {
+		name       string
+		qx, qy     T
+		start, end [2]T
+	}{
+		{"qx", nan, nan, [2]T{nan, 0}, [2]T{nan, 0}},
+		{"qy", 1, inf, [2]T{nan, 0}, [2]T{nan, 0}},
+		{"start", 1, 1, [2]T{0, nan}, [2]T{nan, 0}},
+		{"end", 1, 1, o, [2]T{inf, 0}}, {"end", 1, 1, p, p},
+	} {
+		_, err := LocalLoad(c.qx, c.qy, c.start, c.end)
+		if invalidName(err) != c.name {
+			t.Errorf("LocalLoad want %s, got %v", c.name, err)
+		}
+		if c.name != "qx" {
+			_, err = ProjectedLoad(c.qy, c.start, c.end)
+			if invalidName(err) != c.name {
+				t.Errorf("ProjectedLoad want %s, got %v", c.name, err)
+			}
+		}
+	}
+	max := math.MaxFloat64
+	if is32[T]() {
+		max = math.MaxFloat32
+	}
+	_, err := LocalLoad(T(max), T(max), o, [2]T{1, 1})
+	var no *NoValueError
+	if !errors.As(err, &no) {
+		t.Errorf("LocalLoad overflow: %v", err)
+	}
+	_, err = ProjectedLoad(T(1), [2]T{-T(max), 0}, [2]T{T(max), 0})
+	if !errors.As(err, &no) {
+		t.Errorf("ProjectedLoad unrepresentable direction: %v", err)
+	}
+}
+
+func TestLocalLoadAndProjectedLoadErrorOrderAndOverflow(t *testing.T) {
+	projectionErrors[float64](t)
+	projectionErrors[float32](t)
 }
