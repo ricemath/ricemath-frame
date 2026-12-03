@@ -179,7 +179,7 @@ sub compare {
     if ( !$ok ) {
         my $error = $@;
         croak $error if !ref $error || !$error->isa('Math::RiceMath::Frame::Error');
-        $code  = $error->status;
+        $code  = core_status( $functions[$fn][0], $error->status );
         $input = length $error->field ? $error->field : '-';
     }
     my $message
@@ -187,6 +187,22 @@ sub compare {
         ? "$type $fn $id: status $code/$status, field $input/$field, bits $got/$want"
         : undef;
     return ( "$type:$functions[$fn][0]", $message );
+}
+
+sub core_status {
+    my ( $base, $code ) = @_;
+    return $code
+        if $code < 256
+        || $base !~ /\A(?:frame_solve|truss_solve|bar_forces|member_end_forces)/msx;
+
+    # C model calls insert a length after each slice; Rust counts each slice once.
+    # P-delta keeps max_iter and tol before the first slice.
+    my $first    = $base eq 'frame_solve_p_delta' ? 3 : 1;
+    my $position = int( $code / 256 ) - 1;
+    return $code                               if $position < $first;
+    croak 'unexpected C length argument error' if ( $position - $first ) % 2;
+    my $core = $first + ( $position - $first ) / 2;
+    return ( $core + 1 ) * 256 + ( $code & 255 );
 }
 
 sub run {
