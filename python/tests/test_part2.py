@@ -4,7 +4,6 @@ import ctypes
 import os
 import re
 import struct
-from collections import Counter
 
 import pytest
 import ricemath_frame as frame
@@ -39,17 +38,16 @@ def _model_args(name: str, values: list) -> list:
         model[key] = [_row(key, row) for row in rows]
     dofs = int(counts[0]) * (2 if truss else 3)
     work, disp, react = [0.0] * (dofs * (dofs + 1)), [0.0] * dofs, [0.0] * dofs
-    if name in {"bar_forces", "member_end_forces"}:
-        return [model, values, [0.0] * int(counts[1]) * (1 if truss else 6)]
-    if name in {"bar_forces_imposed", "truss_solve_imposed"}:
-        count = int(values[0])
-        strain, rest = values[1 : 1 + count], values[1 + count :]
-        if name == "bar_forces_imposed":
-            return [model, strain, rest, [0.0] * int(counts[1])]
-        return [model, strain, rest, work, disp, react]
+    extras = []
+    if name.endswith("imposed"):
+        count = int(values.pop(0))
+        extras, values = [values[:count]], values[count:]
     if name == "frame_solve_p_delta":
-        return [model, int(values[0]), values[1], [0.0] * int(counts[1]), work, disp, react]
-    return [model, *([values] if values else []), work, disp, react]
+        extras, values = [int(values[0]), values[1], [0.0] * int(counts[1])], []
+    if values:
+        extras.append(values)
+    output = [0.0] * int(counts[1]) * (1 if truss else 6)
+    return [model, *extras, *([work, disp, react] if "solve" in name else [output])]
 
 
 def _records() -> list:
@@ -82,27 +80,22 @@ def _records() -> list:
 RECORDS = _records()
 
 
-@pytest.mark.parametrize(("name", "precision", "args", "want"), RECORDS)
-def test_native_bits(name: str, precision: str, args: list, want: list) -> None:
-    """Given two valid inputs, when called, then each precision preserves Rust bits."""
-    result = getattr(frame, name + ("_f32" if precision == "f32" else ""))(*args)
-    parameters, kinds, _ = PART2[name]
-    if "P" in kinds:
-        outputs = dict(zip(parameters, args, strict=True))
-        result_values = outputs["disp"] + outputs["react"] if "work" in outputs else outputs["out"]
-        if name == "frame_solve_p_delta":
-            result_values += outputs["axial"] + [result]
-    else:
-        result_values = result
-    fmt = "<f" if precision == "f32" else "<d"
-    assert [struct.pack(fmt, v) for v in result_values] == [struct.pack(fmt, v) for v in want]
-
-
-def test_coverage() -> None:
-    """Then every new function has two distinct valid inputs in each precision."""
-    assert Counter((n, p) for n, p, _, _ in RECORDS) == {
-        (name, precision): 2 for name in PART2 for precision in ("f64", "f32")
-    }
+@pytest.mark.parametrize("name", PART2)
+@pytest.mark.parametrize("precision", ["f64", "f32"])
+def test_native_bits(name: str, precision: str) -> None:
+    """Given two distinct valid inputs, then both precisions preserve Rust output bits."""
+    records = [(args, want) for n, p, args, want in RECORDS if (n, p) == (name, precision)]
+    assert len(records) == 2
+    for args, want in records:
+        result = getattr(frame, name + ("_f32" if precision == "f32" else ""))(*args)
+        iterations = result
+        outputs = dict(zip(PART2[name][0], args, strict=True))
+        if "P" in PART2[name][1]:
+            result = outputs["disp"] + outputs["react"] if "work" in outputs else outputs["out"]
+            if name == "frame_solve_p_delta":
+                result += outputs["axial"] + [iterations]
+        fmt = "<f" if precision == "f32" else "<d"
+        assert [struct.pack(fmt, v) for v in result] == [struct.pack(fmt, v) for v in want]
 
 
 @pytest.mark.parametrize("suffix", ["", "_f32"])
