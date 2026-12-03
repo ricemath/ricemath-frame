@@ -94,8 +94,6 @@ small-result functions return `(value, error)`. `WorkLen` returns a count. Solve
 | `Release::Neither`, `Release::Start`, `Release::End`, `Release::Both` | `ReleaseNeither`, `ReleaseStart`, `ReleaseEnd`, `ReleaseBoth` | Retain or release end moments |
 | `Truss::check`, `Frame::check` | `Truss.Check`, `Frame.Check` | Validate model data |
 | `Truss::dofs`, `Frame::dofs` | `Truss.Dofs`, `Frame.Dofs` | Total degrees of freedom |
-| `Release` debug formatting | `Release.String` | Release name |
-| Crate version | `Version` | Ported crate version |
 | `Error` | `error` | Go error interface; variants below |
 
 Units are neutral: use consistent force F, length L and temperature Θ. E is F/L², Area L², Inertia L⁴,
