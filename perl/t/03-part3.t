@@ -102,11 +102,11 @@ for my $base ( sort values %functions ) {
 
 # Given invalid arguments in each module, when called, then C detail fields survive.
 for my $case (
-    [ fef_linear => [ 1, 2, 0, 1, 0 ], 'l', 4, 'must be positive' ],
-    [ fef_thermal => [ 0, 1, 1, 1, 1, 1, 1 ], 'e', 0, 'must be positive' ],
-    [ section_forces => [ [ (0) x 6 ], 0, 0, 0, 0 ], 'l', 3, 'must be positive' ],
-    [ frame_solve => [ { nodes => [], members => [] }, [], [], [] ], 'nodes', 0, 'must not be empty' ],
-    [ truss_solve => [ { nodes => [], bars => [] }, [], [], [] ], 'nodes', 0, 'must not be empty' ],
+    [ fef_linear => [ 1, 2, 0, 1, 0 ], 'l', 4, 'must be finite and greater than 0' ],
+    [ fef_thermal => [ 0, 1, 1, 1, 1, 1, 1 ], 'e', 0, 'must be finite and greater than 0' ],
+    [ section_forces => [ [ (0) x 6 ], 0, 0, 0, 0 ], 'l', 3, 'must be finite and greater than 0' ],
+    [ frame_solve => [ { nodes => [ [ 9**9**9, 0 ] ], members => [] }, [], [], [] ], 'nodes', 0, 'every coordinate must be finite' ],
+    [ truss_solve => [ { nodes => [ [ 9**9**9, 0 ] ], bars => [] }, [], [], [] ], 'nodes', 0, 'every coordinate must be finite' ],
 ) {
     my ( $base, $args, $field, $position, $reason ) = @{$case};
     for my $suffix ( q{}, '_f32' ) {

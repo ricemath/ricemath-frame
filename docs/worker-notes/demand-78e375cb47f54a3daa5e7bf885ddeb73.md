@@ -5,3 +5,5 @@ Keep edits within the authorized binding and missing-export exceptions; do not c
 - 2026-12-03T15:47:21Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-78e375cb47f54a3daa5e7bf885ddeb73.md.
 
 Base part 3 tests fail on missing exports; all C symbols already exist. Implementing table entries and native model packing next.
+
+Added all table entries and POD; native model records and slice calls now implemented. Preparing focused bit replay.
