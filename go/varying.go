@@ -32,7 +32,7 @@ func gaussLinear[T Float](w1, w2, a, b, l T) [4]T {
 	ts := [3]T{-r0, 0, r0}
 	var acc [4]T
 	for p, x := range xs {
-		load := T(w1+w2)/2 + T(T(w2-w1)/2)*ts[p]
+		load := T(T(w1+w2)/2) + T(T(T(w2-w1)/2)*ts[p])
 		for k, n := range shapeFactored(x/l, (l-x)/l, l) {
 			acc[k] = acc[k] + T(ws[p]*T(load*n))
 		}
