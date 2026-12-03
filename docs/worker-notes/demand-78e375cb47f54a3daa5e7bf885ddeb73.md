@@ -18,3 +18,5 @@ Perl suite and Perlcritic pass; gate progressed from compilation into passing Ru
 Default-feature Rust tests and validation report comparison passed; gate is running no_std and remaining binding checks.
 no_std tests and doctests passed. Documentation and the remaining language checks are in progress.
 Gate stopped at staticcheck because its default home cache is read-only. Rerunning with XDG_CACHE_HOME under ignored target/; repository settings are unchanged.
+Gate rerun uses a writable process-local cache and is progressing through the required checks.
+Gate rerun passed Rust and C checks and reached Go static analysis with its writable cache.
