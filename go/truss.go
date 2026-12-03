@@ -30,10 +30,8 @@ func trussAxial[T Float](t *Truss[T], b Bar[T], u []T, strain T) ([3]T, error) {
 	if err != nil {
 		return [3]T{}, err
 	}
-	p := T(b.E * T(b.Area/l))
-	dx := T(frameGet(u, 2*b.End) - frameGet(u, 2*b.Start))
-	dy := T(frameGet(u, 2*b.End+1) - frameGet(u, 2*b.Start+1))
-	force := T(p * (T(c*dx) + T(s*dy)))
+	dx, dy := T(frameGet(u, 2*b.End)-frameGet(u, 2*b.Start)), T(frameGet(u, 2*b.End+1)-frameGet(u, 2*b.Start+1))
+	force := T(T(b.E*T(b.Area/l)) * (T(c*dx) + T(s*dy)))
 	if strain != 0 {
 		force = T(force - T(T(b.E*b.Area)*strain))
 	}
@@ -92,8 +90,7 @@ func trussSolveCore[T Float](t *Truss[T], strain, prescribed, work, disp, react 
 	}
 	nf := len(free)
 	k, rhs := work[:nf*nf], work[nf*nf:nf*nf+nf]
-	clear(k)
-	clear(rhs)
+	clear(work[:nf*(nf+1)])
 	trussAssemble(t, strain, prescribed, k, rhs)
 	if err := LdltSolve(k, rhs); err != nil {
 		var u *UnstableError

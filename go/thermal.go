@@ -1,8 +1,7 @@
 package frame
 
 // FefThermal returns [nn,0,-mm,-nn,0,mm], nn=e*a*(alpha*dt), mm=e*i*(alpha*dtGrad/depth).
-// Units: e force/length², a length², i length⁴, depth length, alpha inverse temperature;
-// dt and dtGrad temperature (top minus bottom), output force and moment.
+// Units: e force/length², a length², i length⁴, depth length, alpha inverse temperature, dt/dtGrad temperature (top minus bottom); output force and moment.
 // Errors: InvalidInputError for e,a,i (positive finite), alpha,dt,dt_grad (finite),
 // depth (positive finite), in that order; NoValueError for nonfinite results.
 func FefThermal[T Float](e T, a T, i T, alpha T, dt T, dtGrad T, depth T) (out [6]T, err error) {
