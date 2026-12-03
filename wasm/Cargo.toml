@@ -1,0 +1,18 @@
+[package]
+name = "ricemath-frame-wasm"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT OR Apache-2.0"
+publish = false
+description = "Plain C ABI WebAssembly module for ricemath-frame element mechanics. Not published."
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+ricemath-frame = { path = ".." }
+ricemath-frame-capi = { path = "../capi" }
+
+[lints]
+workspace = true
