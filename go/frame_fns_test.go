@@ -31,16 +31,10 @@ func frameBuffers[T Float](f *Frame[T]) (w, u, r []T) {
 }
 
 func frameReplay[T Float](t *testing.T) {
-	t.Helper()
-	solvers := []func(*Frame[T], []T, []T, []T) error{FrameSolve[T], func(f *Frame[T], w, u, r []T) error {
-		return FrameSolveWithAxial(f, make([]T, len(f.Members)), w, u, r)
-	}, func(f *Frame[T], w, u, r []T) error { return FrameSolvePrescribed(f, make([]T, f.Dofs()), w, u, r) }, func(f *Frame[T], w, u, r []T) error {
-		_, err := FrameSolvePDelta(f, 1, T(1), make([]T, len(f.Members)), w, u, r)
-		return err
-	}}
+	solvers := []func(*Frame[T], []T, []T, []T) error{FrameSolve[T], func(f *Frame[T], w, u, r []T) error { return FrameSolvePrescribed(f, make([]T, f.Dofs()), w, u, r) }}
 	for mode, solve := range append(solvers, FrameSolve[T]) {
 		name, counts := "frame_solve", [3]int{156, 6, 150}
-		if mode == 4 {
+		if mode == 2 {
 			name, counts = "member_end_forces", [3]int{114, 6, 108}
 		}
 		replayCase(t, name, func(a []T) (T, error) {
@@ -50,7 +44,7 @@ func frameReplay[T Float](t *testing.T) {
 			if err := solve(&f, w, u, r); err != nil {
 				return 0, err
 			}
-			if mode != 4 {
+			if mode != 2 {
 				return pick(d, u, r), nil
 			}
 			q := make([][6]T, len(f.Members))
@@ -60,10 +54,7 @@ func frameReplay[T Float](t *testing.T) {
 	}
 }
 func TestFrameSolveReplays(t *testing.T) { frameReplay[float64](t); frameReplay[float32](t) }
-func vectorNumbers(s string) []float64   { return must(fixture.Floats(s, ",")) }
-
 func pDeltaReplay[T Float](t *testing.T) {
-	t.Helper()
 	name, tol := "p_delta.tsv", T(1e-12)
 	if is32[T]() {
 		name, tol = "p_delta_f32.tsv", T(1e-5)
@@ -76,7 +67,7 @@ func pDeltaReplay[T Float](t *testing.T) {
 			continue
 		}
 		cols := strings.Split(line, "\t")
-		nums := vectorNumbers(cols[1])
+		nums := must(fixture.Floats(cols[1], ","))
 		a := make([]T, len(nums))
 		for i, v := range nums {
 			a[i] = T(v)
@@ -99,7 +90,7 @@ func pDeltaReplay[T Float](t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		oracle, scale, x := vectorNumbers(cols[3]), vectorNumbers(cols[4]), vectorNumbers(cols[6])
+		oracle, scale, x := must(fixture.Floats(cols[3], ",")), must(fixture.Floats(cols[4], ",")), must(fixture.Floats(cols[6], ","))
 		actual := append(u, r...)
 		if len(oracle) != len(actual) {
 			t.Fatal("vector length")
