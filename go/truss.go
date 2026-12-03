@@ -207,7 +207,8 @@ func trussCheckStrain[T Float](t *Truss[T], strain []T) {
 }
 
 // TrussSolveImposed solves a truss with initial bar strains (dimensionless, positive is
-// elongation) and prescribed displacements of fixed dofs (length). Units of disp and react
+// elongation) and prescribed displacements of fixed dofs (length): Kff*uf = Pf - Kfs*us,
+// with equivalent initial-strain loads EA*strain along each bar. Units of disp and react
 // as TrussSolve. Errors: InvalidInputError (model names, strain, prescribed, work, disp,
 // react), UnstableError, NoValueError. With all strains and settlements 0 it equals TrussSolve.
 func TrussSolveImposed[T Float](truss *Truss[T], strain []T, prescribed []T, work []T, disp []T, react []T) (err error) {
