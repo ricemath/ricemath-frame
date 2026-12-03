@@ -130,8 +130,7 @@ func ReleasedFixedEnd[T Float](l T, fef [6]T, release Release) ([6]T, error) {
 	if release == ReleaseEnd || release == ReleaseBoth {
 		ratio := [6]T{0, threeHalf, 0.5, 0, -threeHalf, 1}
 		if release == ReleaseBoth {
-			inv := 1 / l
-			ratio = [6]T{0, inv, 0, 0, -inv, 1}
+			ratio = [6]T{0, 1 / l, 0, 0, -1 / l, 1}
 		}
 		f = subtractRatio(f, ratio, f[5])
 		f[5] = 0
