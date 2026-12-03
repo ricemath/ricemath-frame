@@ -4,43 +4,44 @@ use 5.020;
 use strict;
 use warnings;
 
-our $VERSION   = '0.1.0';
+our $VERSION = '0.1.0';
 use Exporter 'import';
 use Math::RiceMath::Frame::FFI;
 our @EXPORT_OK;
 my @functions = (
-    [ 'frame_local_stiffness', 'e a i l', 36 ],
-    [ 'frame_global_stiffness', 'e a i start end', 36 ],
-    [ 'truss_global_stiffness', 'e a start end', 16 ],
-    [ 'frame_local_geometric_stiffness', 'n l', 36 ],
-    [ 'frame_global_geometric_stiffness', 'n start end', 36 ],
-    [ 'fef_uniform', 'w l', 6 ],
-    [ 'fef_partial_uniform', 'w a b l', 6 ],
-    [ 'fef_point', 'p a l', 6 ],
-    [ 'fef_couple', 'm a l', 6 ],
-    [ 'ldlt_solve', 'a b', 0 ],
-    [ 'work_len', 'n', 1 ],
-    [ 'check_slices', 'n work disp react', 1 ],
-    [ 'local_load', 'qx qy start end', 2 ],
-    [ 'projected_load', 'qy start end', 2 ],
-    [ 'released_local_stiffness', 'e a i l release', 36 ],
-    [ 'timoshenko_local_stiffness', 'e g a a_shear i l', 36 ],
-    [ 'timoshenko_global_stiffness', 'e g a a_shear i start end', 36 ],
-    [ 'released_fixed_end', 'l fef release', 6 ],
-    [ 'spring_local_stiffness', 'e a i l k1 k2', 36 ],
-    [ 'spring_fixed_end', 'e i l k1 k2 fef', 6 ],
+    [ 'frame_local_stiffness',            'e a i l',                   36 ],
+    [ 'frame_global_stiffness',           'e a i start end',           36 ],
+    [ 'truss_global_stiffness',           'e a start end',             16 ],
+    [ 'frame_local_geometric_stiffness',  'n l',                       36 ],
+    [ 'frame_global_geometric_stiffness', 'n start end',               36 ],
+    [ 'fef_uniform',                      'w l',                       6 ],
+    [ 'fef_partial_uniform',              'w a b l',                   6 ],
+    [ 'fef_point',                        'p a l',                     6 ],
+    [ 'fef_couple',                       'm a l',                     6 ],
+    [ 'ldlt_solve',                       'a b',                       0 ],
+    [ 'work_len',                         'n',                         1 ],
+    [ 'check_slices',                     'n work disp react',         1 ],
+    [ 'local_load',                       'qx qy start end',           2 ],
+    [ 'projected_load',                   'qy start end',              2 ],
+    [ 'released_local_stiffness',         'e a i l release',           36 ],
+    [ 'timoshenko_local_stiffness',       'e g a a_shear i l',         36 ],
+    [ 'timoshenko_global_stiffness',      'e g a a_shear i start end', 36 ],
+    [ 'released_fixed_end',               'l fef release',             6 ],
+    [ 'spring_local_stiffness',           'e a i l k1 k2',             36 ],
+    [ 'spring_fixed_end',                 'e i l k1 k2 fef',           6 ],
 );
+
 for my $row (@functions) {
-    my ($base, $args, $length) = @{$row};
-    for my $single (0,1) {
-        my $name = $base . ($single ? '_f32' : q{});
-        my $cname = 'rm_frame_' . ($base eq 'work_len' ? $base : $name);
+    my ( $base, $args, $length ) = @{$row};
+    for my $single ( 0, 1 ) {
+        my $name  = $base . ( $single ? '_f32' : q{} );
+        my $cname = 'rm_frame_' . ( $base eq 'work_len' ? $base : $name );
         push @EXPORT_OK, $name;
-        Math::RiceMath::Frame::FFI::arguments($name, $args);
+        Math::RiceMath::Frame::FFI::arguments( $name, $args );
         my $call;
         no strict 'refs';
         *{$name} = sub {
-            $call //= Math::RiceMath::Frame::FFI::binding($name, $cname, $args, $length, $single);
+            $call //= Math::RiceMath::Frame::FFI::binding( $name, $cname, $args, $length, $single );
             return $call->(@_);
         };
     }

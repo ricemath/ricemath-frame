@@ -20,6 +20,7 @@ my @names = qw(frame_local_stiffness frame_global_stiffness truss_global_stiffne
 my %arrays = ( start => 2, end => 2, fef => 6 );
 my %seen;
 open my $records, '<', $ENV{RICEMATH_FRAME_RESULTS};
+
 while ( my $line = <$records> ) {
     chomp $line;
     my ( $tag, $type, $id, $source, $args, $bits, $status ) = split /\t/msx, $line;
@@ -31,15 +32,18 @@ while ( my $line = <$records> ) {
     for my $arg ( @{ Math::RiceMath::Frame::FFI::arguments($name) } ) {
         push @input, $arrays{$arg} ? [ splice @raw, 0, $arrays{$arg} ] : shift @raw;
     }
-    my $result = Math::RiceMath::Frame->can($name)->(@input);
-    my $format = $type eq 'f32' ? 'f*' : 'd*';
+    my $result   = Math::RiceMath::Frame->can($name)->(@input);
+    my $format   = $type eq 'f32' ? 'f*' : 'd*';
     my @expected = map { unpack 'd>', pack 'H*', $_ } split /,/msx, $bits;
     is( unpack( 'H*', pack $format, @{$result} ),
-        unpack( 'H*', pack $format, @expected ), "$name $source Rust bits" );
+        unpack( 'H*', pack $format, @expected ),
+        "$name $source Rust bits"
+    );
     $seen{$name}++;
-    if ($id == 32) {
+    if ( $id == 32 ) {
+
         # Translating integer endpoints preserves the direction and the native Rust bits.
-        $_ += 1 for @{$input[1]}, @{$input[2]};
+        $_ += 1 for @{ $input[1] }, @{ $input[2] };
         is( Math::RiceMath::Frame->can($name)->(@input), $result, 'translated geometric input' );
         $seen{$name}++;
     }
@@ -54,27 +58,35 @@ for my $name (@Math::RiceMath::Frame::EXPORT_OK) {
 for my $suffix ( q{}, '_f32' ) {
     my $solve = Math::RiceMath::Frame->can("ldlt_solve$suffix");
     for my $scale ( 1, 2 ) {
+
         # Exact results from Rust ldlt_solve([4,0,2,3], [4*s,8*s]) and work_len.
-        is( $solve->( [4,0,2,3], [4*$scale,8*$scale] ),
-            { a => [4,2,0.5,2], b => [-0.5*$scale,3*$scale] }, 'LDLT factor and solution' );
-        is( Math::RiceMath::Frame->can("work_len$suffix")->($scale), $scale*($scale+1), 'work count' );
-        is( Math::RiceMath::Frame->can("check_slices$suffix")->(1, [0,0], [0], [0]), 1, 'slice check' );
+        is( $solve->( [ 4, 0, 2, 3 ], [ 4 * $scale, 8 * $scale ] ),
+            { a => [ 4, 2, 0.5, 2 ], b => [ -0.5 * $scale, 3 * $scale ] },
+            'LDLT factor and solution'
+        );
+        is( Math::RiceMath::Frame->can("work_len$suffix")->($scale),
+            $scale * ( $scale + 1 ),
+            'work count'
+        );
+        is( Math::RiceMath::Frame->can("check_slices$suffix")->( 1, [ 0, 0 ], [0], [0] ),
+            1, 'slice check' );
     }
 }
 
 # Given invalid inputs in each module, when called, then the C detail becomes a typed error.
 for my $case (
-    [ frame_local_stiffness => [0,1,1,1], 'InvalidInput', 'e', 0 ],
-    [ fef_uniform => [1,0], 'InvalidInput', 'l', 1 ],
-    [ ldlt_solve => [[0],[1]], 'Unstable', q{}, undef ],
-    [ check_slices => [1,[],[0],[0]], 'InvalidInput', 'work', 1 ],
-    [ local_load => [1,1,[0,0],[0,0]], 'InvalidInput', 'end', 3 ],
-    [ released_local_stiffness => [1,1,1,1,4], 'InvalidInput', 'release', 4 ],
-) {
+    [ frame_local_stiffness    => [ 0, 1, 1, 1 ],               'InvalidInput', 'e',       0 ],
+    [ fef_uniform              => [ 1, 0 ],                     'InvalidInput', 'l',       1 ],
+    [ ldlt_solve               => [ [0], [1] ],                 'Unstable',     q{},       undef ],
+    [ check_slices             => [ 1, [], [0], [0] ],          'InvalidInput', 'work',    1 ],
+    [ local_load               => [ 1, 1, [ 0, 0 ], [ 0, 0 ] ], 'InvalidInput', 'end',     3 ],
+    [ released_local_stiffness => [ 1, 1, 1, 1, 4 ],            'InvalidInput', 'release', 4 ],
+    )
+{
     my ( $name, $args, $class, $field, $position ) = @{$case};
-    my $error = dies { Math::RiceMath::Frame->can($name)->(@{$args}) };
+    my $error = dies { Math::RiceMath::Frame->can($name)->( @{$args} ) };
     isa_ok( $error, ["Math::RiceMath::Frame::Error::$class"] );
-    is( $error->field, $field, 'core field preserved' );
+    is( $error->field,    $field,    'core field preserved' );
     is( $error->position, $position, 'zero based C argument' );
     ok( length $error->reason, 'core reason preserved' );
     is( $error->index, $class eq 'Unstable' ? 0 : undef, 'set distinguishes zero from absent' );
@@ -88,6 +100,6 @@ close $pod;
 for my $name (@Math::RiceMath::Frame::EXPORT_OK) {
     like( $text, qr/\b\Q$name\E\b/msx, "$name documented" );
 }
-is( fef_uniform(0,1), [0,0,0,0,0,0], 'Exporter imports public functions' );
+is( fef_uniform( 0, 1 ), [ 0, 0, 0, 0, 0, 0 ], 'Exporter imports public functions' );
 done_testing;
 1;

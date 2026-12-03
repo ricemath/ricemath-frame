@@ -4,15 +4,21 @@ use strict;
 use warnings;
 use overload q{""} => 'message', fallback => 1;
 my @classes = qw(UnknownError InvalidInput Unstable NoValue NullPointer Panic UnknownError);
+
 sub throw {
     my ( $class, $detail ) = @_;
-    my $code = $detail->code;
-    my $kind = $code & 255;
-    my %error = ( status => $code, kind => $kind,
-        kind_name => Math::RiceMath::Frame::FFI::ffi()->function(
-            'rm_frame_error_kind_name', ['sint32'], 'string' )->call($code),
-        field => $detail->field, reason => $detail->reason,
-        position => $code >= 256 ? int($code / 256) - 1 : undef );
+    my $code  = $detail->code;
+    my $kind  = $code & 255;
+    my %error = (
+        status    => $code,
+        kind      => $kind,
+        kind_name => Math::RiceMath::Frame::FFI::ffi()
+            ->function( 'rm_frame_error_kind_name', ['sint32'], 'string' )
+            ->call($code),
+        field    => $detail->field,
+        reason   => $detail->reason,
+        position => $code >= 256 ? int( $code / 256 ) - 1 : undef
+    );
     $error{$_} =~ s/\x00.*\z//msx for qw(field reason);
     my $bit = 1;
     for my $name (qw(expected found index expected_value found_value)) {
@@ -21,26 +27,36 @@ sub throw {
     }
     die bless \%error, $class . '::' . ( $classes[$kind] // 'UnknownError' );
 }
+
 sub message {
     my ($self) = @_;
     return $self->{message} // "$self->{kind_name}: $self->{field}: $self->{reason}";
 }
-for my $name (qw(status kind kind_name field reason position expected found index expected_value found_value)) {
+for my $name (
+    qw(status kind kind_name field reason position expected found index expected_value found_value))
+{
     no strict 'refs';
     *{$name} = sub { return $_[0]->{$name}; };
 }
+
 package Math::RiceMath::Frame::Error::InvalidInput;
 our @ISA = qw(Math::RiceMath::Frame::Error);
+
 package Math::RiceMath::Frame::Error::Unstable;
 our @ISA = qw(Math::RiceMath::Frame::Error);
+
 package Math::RiceMath::Frame::Error::NoValue;
 our @ISA = qw(Math::RiceMath::Frame::Error);
+
 package Math::RiceMath::Frame::Error::NullPointer;
 our @ISA = qw(Math::RiceMath::Frame::Error);
+
 package Math::RiceMath::Frame::Error::Panic;
 our @ISA = qw(Math::RiceMath::Frame::Error);
+
 package Math::RiceMath::Frame::Error::UnknownError;
 our @ISA = qw(Math::RiceMath::Frame::Error);
+
 package Math::RiceMath::Frame::Error::LibraryNotFound;
 our @ISA = qw(Math::RiceMath::Frame::Error);
 1;
