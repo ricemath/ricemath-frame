@@ -104,8 +104,10 @@ func equilibrium(t *testing.T, tr *Truss[float64]) {
 }
 
 func TestTrussSolveTriangleEquilibriumAndMethodOfJoints(t *testing.T) {
-	tr := Truss[float64]{triangle, []Bar[float64]{tbar(0, 1), tbar(0, 2), tbar(1, 2)},
-		[]Support[float64]{tsup(0, true), tsup(1, false)}, []NodalLoad[float64]{{2, [3]float64{0, -12, 0}}}}
+	bars := []Bar[float64]{tbar(0, 1), tbar(0, 2), tbar(1, 2)}
+	supports := []Support[float64]{tsup(0, true), tsup(1, false)}
+	loads := []NodalLoad[float64]{{2, [3]float64{0, -12, 0}}}
+	tr := Truss[float64]{triangle, bars, supports, loads}
 	equilibrium(t, &tr)
 	_, _, out := results(t, &tr)
 	for i, want := range []float64{4, -2 * math.Sqrt(13), -2 * math.Sqrt(13)} {
@@ -126,15 +128,17 @@ func TestTrussSolvePrattEquilibrium(t *testing.T) {
 	for _, p := range [][2]int{{0, 1}, {1, 2}, {2, 3}, {3, 4}, {0, 5}, {5, 6}, {6, 7}, {7, 4}, {1, 5}, {2, 6}, {3, 7}, {5, 2}, {2, 7}} {
 		bars = append(bars, tbar(p[0], p[1]))
 	}
-	tr := Truss[float64]{nodes, bars, []Support[float64]{tsup(0, true), tsup(4, false)},
-		[]NodalLoad[float64]{{5, [3]float64{3, -7, 0}}, {6, [3]float64{0, -11, 0}}, {7, [3]float64{-2, -5, 0}}}}
+	supports := []Support[float64]{tsup(0, true), tsup(4, false)}
+	loads := []NodalLoad[float64]{{5, [3]float64{3, -7, 0}}, {6, [3]float64{0, -11, 0}}, {7, [3]float64{-2, -5, 0}}}
+	tr := Truss[float64]{nodes, bars, supports, loads}
 	equilibrium(t, &tr)
 }
 
 func TestTrussSolveSquareIsUnstableWithGlobalPivot(t *testing.T) {
 	nodes := [][2]float64{{0, 0}, {4, 0}, {4, 4}, {0, 4}}
-	tr := Truss[float64]{nodes, []Bar[float64]{tbar(0, 1), tbar(1, 2), tbar(2, 3), tbar(3, 0)},
-		[]Support[float64]{tsup(0, true), tsup(1, false)}, nil}
+	bars := []Bar[float64]{tbar(0, 1), tbar(1, 2), tbar(2, 3), tbar(3, 0)}
+	supports := []Support[float64]{tsup(0, true), tsup(1, false)}
+	tr := Truss[float64]{nodes, bars, supports, nil}
 	err := TrussSolve(&tr, make([]float64, 72), make([]float64, 8), make([]float64, 8))
 	var u *UnstableError
 	if !errors.As(err, &u) || u.Dof != 6 {
