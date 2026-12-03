@@ -2,9 +2,6 @@ package frame
 
 import "errors"
 
-// Plane truss analysis. A node has the degrees of freedom ux, uy at the global index
-// 2*node+j. Lengths, forces and strains are in consistent units; forces are tension positive.
-
 func trussFixed[T Float](t *Truss[T], d int) bool {
 	for _, s := range t.Supports {
 		if s.Node == d/2 && s.Fix[d%2] {
@@ -23,7 +20,6 @@ func trussSpring[T Float](t *Truss[T], d int) (sum T) {
 	return sum
 }
 
-// trussFree returns the number of a free dof among the free dofs, or -1 for a fixed dof.
 func trussFree[T Float](t *Truss[T], d int) int {
 	if trussFixed(t, d) {
 		return -1
@@ -45,7 +41,6 @@ func trussAdd[T Float](a []T, i int, v T) {
 
 func trussDofs(b int, e int) [4]int { return [4]int{2 * b, 2*b + 1, 2 * e, 2*e + 1} }
 
-// trussAxial returns c, s and the axial force of bar b, less e*area*strain when strain != 0.
 func trussAxial[T Float](t *Truss[T], b Bar[T], u []T, strain T) (c, s, force T, err error) {
 	c, s, l, err := direction(t.Nodes[b.Start], t.Nodes[b.End])
 	if err != nil {
@@ -61,7 +56,6 @@ func trussAxial[T Float](t *Truss[T], b Bar[T], u []T, strain T) (c, s, force T,
 	return c, s, force, values([]T{c, s, force})
 }
 
-// trussAssemble builds the free stiffness matrix k and the right side rhs.
 func trussAssemble[T Float](t *Truss[T], strain, prescribed, k, rhs []T) {
 	nf := len(rhs)
 	for index, b := range t.Bars {
