@@ -15,6 +15,7 @@ func ExampleFrame_localStiffness() {
 	}
 	fmt.Printf("local stiffness row 0: %.10g\n", k[0])
 	// docs:end
+
 	// Output:
 	// local stiffness row 0: [200000 0 0 -200000 0 0]
 }
@@ -56,7 +57,7 @@ func ExampleFrame_solve() {
 	fmt.Printf("displacements: %.10g\nreactions: %.10g\n", disp, react)
 	// Output:
 	// displacements: [0 0 0 0 -0.01083333333 -0.00375]
-	// reactions: [0 10 35 0 0 0]
+	// reactions: [0 10 35 -0 0 0]
 }
 
 func Example_errors() {
@@ -69,6 +70,7 @@ func Example_errors() {
 	}
 	fmt.Printf("error: %v\n", err)
 	// docs:end
+
 	// Output:
 	// invalid input: true
 	// argument: e

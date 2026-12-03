@@ -189,7 +189,7 @@ Fixture coverage is evidence for those cases, not an error bound for every model
 ## Tests
 
 The tests replay `tests/fixtures/values.tsv` and `values_f32.tsv`, and the paired
-float64/float32 files in `tests/data/`: `geometric`, `timoshenko`, `end_springs`,
+float64/float32 files in `tests/data/`: `geometric`, `timoshenko`, `semi_rigid`,
 `p_delta`, `truss_imposed`, `diagram_loads` and `diagram_deflection` (each `.tsv`
 and `_f32.tsv`). They also check errors and mechanics properties.
 
