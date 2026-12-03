@@ -194,6 +194,25 @@ def _flatten(result: object) -> list:
     return [result]
 
 
+def expected_status(record: Record) -> int:
+    """Translate logical model positions to C positions, counting slice lengths."""
+    positions = {
+        "truss_solve": (1, 2, 4, 6),
+        "frame_solve": (1, 2, 4, 6),
+        "bar_forces": (1, 2, 4),
+        "member_end_forces": (1, 2, 4),
+        "frame_solve_with_axial": (1, 2, 4, 6, 8),
+        "frame_solve_prescribed": (1, 2, 4, 6, 8),
+        "frame_solve_p_delta": (1, 2, 3, 4, 6, 8, 10),
+        "truss_solve_imposed": (1, 2, 4, 6, 8, 10),
+        "bar_forces_imposed": (1, 2, 4, 6),
+    }
+    if record.status & 255 != 1 or record.name not in positions:
+        return record.status
+    logical = (record.status >> 8) - 1
+    return (positions[record.name][logical] << 8) | 1
+
+
 def compare_call(record: Record) -> str | None:
     """Run one public call with fresh buffers and return its difference, if any."""
     function, args, output = _arguments(record)
@@ -206,7 +225,7 @@ def compare_call(record: Record) -> str | None:
         bits = ",".join(struct.pack(">d", value).hex() for value in values) or "-"
     except frame.FrameError as error:
         status, field = error.status, error.name or "-"
-    got, want = (status, field, bits), (record.status, record.field, record.bits)
+    got, want = (status, field, bits), (expected_status(record), record.field, record.bits)
     if got != want:
         return f"{record.precision} {record.name} {record.case}: got {got}, expected {want}"
     return None
