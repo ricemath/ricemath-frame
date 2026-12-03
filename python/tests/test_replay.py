@@ -216,7 +216,7 @@ def expected_status(record: Record) -> int:
 def compare_call(record: Record) -> str | None:
     """Run one public call with fresh buffers and return its difference, if any."""
     function, args, output = _arguments(record)
-    status, field, bits = 0, "-", "-"
+    status, kind, field, bits = 0, 0, "-", "-"
     try:
         result = function(*args)
         values = _flatten(output) if output else _flatten(result)
@@ -224,8 +224,9 @@ def compare_call(record: Record) -> str | None:
             values.append(result)
         bits = ",".join(struct.pack(">d", value).hex() for value in values) or "-"
     except frame.FrameError as error:
-        status, field = error.status, error.name or "-"
-    got, want = (status, field, bits), (expected_status(record), record.field, record.bits)
+        status, kind, field = error.status, error.kind, error.name or "-"
+    got = status, kind, field, bits
+    want = expected_status(record), record.status & 255, record.field, record.bits
     if got != want:
         return f"{record.precision} {record.name} {record.case}: got {got}, expected {want}"
     return None
