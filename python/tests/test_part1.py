@@ -166,7 +166,7 @@ def test_error_details(name: str, args: list, suffix: str) -> None:
         else:
             converted.append(value)
     if out:
-        result = ctypes.c_size_t() if out == "n" else (ctype * out)()
+        result = (ctype * out)() if isinstance(out, int) else ctypes.c_size_t()
         converted.append(ctypes.byref(result) if out == "n" else result)
     detail = ErrorDetail()
     status = getattr(LIB, "rm_frame_" + name + suffix)(*converted, ctypes.byref(detail))
@@ -224,6 +224,6 @@ def test_keyword_calls() -> None:
     """Keyword calls obey the declared signature; short points fail before C reads."""
     assert frame.fef_uniform(w=2, l=3) == frame.fef_uniform(2, 3)
     with pytest.raises(TypeError):
-        frame.fef_uniform(2)
+        getattr(frame, "fef_uniform")(2)
     with pytest.raises(ValueError, match="expected 2 values"):
         frame.projected_load(2, [0], [1, 1])
