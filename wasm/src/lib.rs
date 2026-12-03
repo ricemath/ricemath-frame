@@ -440,14 +440,13 @@ fn diagram_call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Re
     }
 }
 
+const COUNT: Fault = Fault::BadCall("wrong argument count");
+
 struct Cursor<'a>(&'a [f64]);
 
 impl<'a> Cursor<'a> {
     fn take(&mut self, n: usize) -> Res<&'a [f64]> {
-        let (head, tail) = self
-            .0
-            .split_at_checked(n)
-            .ok_or_else(|| bad("wrong argument count"))?;
+        let (head, tail) = self.0.split_at_checked(n).ok_or(COUNT)?;
         self.0 = tail;
         Ok(head)
     }
@@ -455,37 +454,24 @@ impl<'a> Cursor<'a> {
         counted(self.take(1)?.first().copied().unwrap_or(0.0))
     }
     fn rows<const K: usize, V>(&mut self, n: usize, f: impl Fn([f64; K]) -> Res<V>) -> Res<Vec<V>> {
-        let rows = self.take(
-            n.checked_mul(K)
-                .ok_or_else(|| bad("wrong argument count"))?,
-        )?;
+        let rows = self.take(n.checked_mul(K).ok_or(COUNT)?)?;
         rows.chunks_exact(K)
             .filter_map(|r| <[f64; K]>::try_from(r).ok())
             .map(f)
             .collect()
     }
-    fn done(&self) -> Res<()> {
-        self.0
-            .is_empty()
-            .then_some(())
-            .ok_or_else(|| bad("wrong argument count"))
-    }
-    fn prefixed<T: Float>(&mut self) -> Res<Vec<T>> {
-        let n = self.count()?;
-        Ok(values(self.take(n)?))
-    }
 }
 
-/// The node, support and load rows that truss and frame share; `mid` reads the rows between.
-type Shared<T> = (Vec<[T; 2]>, Vec<Support<T>>, Vec<NodalLoad<T>>);
+/// Nodes, middle rows (bars or members), supports and loads, with `n` their four counts.
+type Shared<T, M> = (Vec<[T; 2]>, Vec<M>, Vec<Support<T>>, Vec<NodalLoad<T>>);
 
-fn shared<T: Float>(
+fn shared<T: Float, M, const K: usize>(
     c: &mut Cursor<'_>,
     n: [usize; 4],
-    mid: impl FnOnce(&mut Cursor<'_>) -> Res<()>,
-) -> Res<Shared<T>> {
+    mid: impl Fn([f64; K]) -> Res<M>,
+) -> Res<Shared<T, M>> {
     let nodes = c.rows(n[0], |r: [f64; 2]| Ok(r.map(T::from_f64)))?;
-    mid(c)?;
+    let mid = c.rows(n[1], mid)?;
     let supports = c.rows(n[2], |[node, a, b, r, k0, k1, k2]: [f64; 7]| {
         let spring = [k0, k1, k2].map(T::from_f64);
         Ok(Support {
@@ -500,7 +486,7 @@ fn shared<T: Float>(
             force: [fx, fy, mz].map(T::from_f64),
         })
     })?;
-    Ok((nodes, supports, loads))
+    Ok((nodes, mid, supports, loads))
 }
 
 /// Runs a solver on zeroed work, displacement and reaction lists; the result is the
@@ -519,7 +505,7 @@ fn solved<T: Float, R>(
     let mut work = vec![T::ZERO; model::work_len(dofs)];
     let (mut disp, mut react) = (vec![T::ZERO; dofs], vec![T::ZERO; dofs]);
     let done = run(&mut work, &mut disp, &mut react)?;
-    out.extend(disp.iter().chain(&react).map(|v| v.to_f64()));
+    emit(out, disp.into_iter().chain(react));
     Ok(done)
 }
 
@@ -529,18 +515,14 @@ fn emit<T: Float>(out: &mut Vec<f64>, list: impl IntoIterator<Item = T>) {
 
 fn truss_call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Res<()> {
     let mut c = Cursor(args);
-    let counts = [c.count()?, c.count()?, c.count()?, c.count()?];
-    let mut bars = Vec::new();
-    let (nodes, supports, loads) = shared::<T>(&mut c, counts, |c| {
-        bars = c.rows(counts[1], |[start, end, e, area]: [f64; 4]| {
-            Ok(Bar {
-                start: counted(start)?,
-                end: counted(end)?,
-                e: T::from_f64(e),
-                area: T::from_f64(area),
-            })
-        })?;
-        Ok(())
+    let n = [c.count()?, c.count()?, c.count()?, c.count()?];
+    let (nodes, bars, supports, loads) = shared::<T, _, 4>(&mut c, n, |[s, e, young, area]| {
+        Ok(Bar {
+            start: counted(s)?,
+            end: counted(e)?,
+            e: T::from_f64(young),
+            area: T::from_f64(area),
+        })
     })?;
     let t = Truss {
         nodes: &nodes,
@@ -548,23 +530,22 @@ fn truss_call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Res<
         supports: &supports,
         loads: &loads,
     };
-    let strain = if function == 41 || function == 42 {
-        c.prefixed::<T>()?
+    let len = if function == 41 || function == 42 {
+        c.count()?
     } else {
-        Vec::new()
+        0
     };
+    let strain = values::<T>(c.take(len)?);
     let rest = values::<T>(c.0);
     match function {
-        21 => {
-            c.done()?;
-            solved(t.dofs(), out, |w, d, r| {
-                cn(truss::truss_solve(&t, w, d, r), "model work disp react")
-            })
-        }
+        21 if rest.is_empty() => solved(t.dofs(), out, |w, d, r| {
+            cn(truss::truss_solve(&t, w, d, r), "model work disp react")
+        }),
         41 => solved(t.dofs(), out, |w, d, r| {
             let result = truss::truss_solve_imposed(&t, &strain, &rest, w, d, r);
             cn(result, "model strain prescribed work disp react")
         }),
+        21 => Err(COUNT),
         _ => {
             let mut f = vec![T::ZERO; bars.len()];
             if function == 42 {
@@ -581,27 +562,21 @@ fn truss_call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Res<
 
 fn frame_call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Res<()> {
     let mut c = Cursor(args);
-    let counts = [c.count()?, c.count()?, c.count()?, c.count()?];
+    let n = [c.count()?, c.count()?, c.count()?, c.count()?];
     let ml = c.count()?;
-    let mut members = Vec::new();
-    let (nodes, supports, loads) = shared::<T>(&mut c, counts, |c| {
-        members = c.rows(
-            counts[1],
-            |[start, end, e, area, inertia, code]: [f64; 6]| {
-                let release = release_of(T::from_f64(code), &["frame"])?;
-                let (e, area, inertia) = (T::from_f64(e), T::from_f64(area), T::from_f64(inertia));
-                Ok(Member {
-                    start: counted(start)?,
-                    end: counted(end)?,
-                    e,
-                    area,
-                    inertia,
-                    release,
-                })
-            },
-        )?;
-        Ok(())
-    })?;
+    let (nodes, members, supports, loads) =
+        shared::<T, _, 6>(&mut c, n, |[s, end, young, a, i, code]| {
+            let release = release_of(T::from_f64(code), &["frame"])?;
+            let [e, area, inertia] = [young, a, i].map(T::from_f64);
+            Ok(Member {
+                start: counted(s)?,
+                end: counted(end)?,
+                e,
+                area,
+                inertia,
+                release,
+            })
+        })?;
     let member_loads = c.rows(ml, |[member, f0, f1, f2, f3, f4, f5]: [f64; 7]| {
         Ok(MemberLoad {
             member: counted(member)?,
@@ -617,12 +592,9 @@ fn frame_call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Res<
     };
     let rest = values::<T>(c.0);
     match function {
-        23 => {
-            c.done()?;
-            solved(f.dofs(), out, |w, d, r| {
-                cn(frame::frame_solve(&f, w, d, r), "model work disp react")
-            })
-        }
+        23 if rest.is_empty() => solved(f.dofs(), out, |w, d, r| {
+            cn(frame::frame_solve(&f, w, d, r), "model work disp react")
+        }),
         24 => {
             let mut forces = vec![[T::ZERO; 6]; members.len()];
             cn(
@@ -636,10 +608,9 @@ fn frame_call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Res<
             let result = frame::frame_solve_with_axial(&f, &rest, w, d, r);
             cn(result, "model axial work disp react")
         }),
-        34 => {
+        34 if rest.len() == 2 => {
             let max_iter = counted(rest.first().map_or(-1.0, |v| v.to_f64()))?;
-            let tol = rest.get(1).copied().filter(|_| rest.len() == 2);
-            let tol = tol.ok_or_else(|| bad("wrong argument count"))?;
+            let tol = rest.get(1).copied().unwrap_or(T::ZERO);
             let mut axial = vec![T::ZERO; members.len()];
             let steps = solved(f.dofs(), out, |w, d, r| {
                 let result = frame::frame_solve_p_delta(&f, max_iter, tol, &mut axial, w, d, r);
@@ -649,6 +620,7 @@ fn frame_call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Res<
             out.push(u32::try_from(steps).map_or(0.0, f64::from));
             Ok(())
         }
+        23 | 34 => Err(COUNT),
         _ => solved(f.dofs(), out, |w, d, r| {
             let result = frame::frame_solve_prescribed(&f, &rest, w, d, r);
             cn(result, "model prescribed work disp react")
