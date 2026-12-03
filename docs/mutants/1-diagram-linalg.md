@@ -24,3 +24,14 @@ All regression tests use exact mathematics or input contracts, without new fixtu
 
 The integration regressions are in `tests/mutants_1_diagram_linalg.rs`; the private
 endpoint regression is in the existing test module of `src/model.rs`.
+
+Verification with cargo-mutants 27.1.0 selected exactly the 19 supplied mutations
+at their current locations and ran the library tests plus
+`tests/mutants_1_diagram_linalg.rs` for both build and test selection
+(`--cargo-arg=--lib --cargo-arg=--test=mutants_1_diagram_linalg`).
+Result: 18 caught, 1 missed (the equivalent branch above), no timeouts.
+Two workers respect the repository CPU limit.
+
+The broader six-file scan found 1,118 candidates but was interrupted after its
+scratch filesystem filled; no complete scan of those additional candidates is
+claimed. Focused verification used scratch storage under the ignored `target/`.
