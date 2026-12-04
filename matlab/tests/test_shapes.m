@@ -82,6 +82,10 @@ end
 %!error id=ricemath:frame:invalid_input ricemath.frame.check_slices(2, 0, 2, 2)
 %!test
 %! assert(isempty(ricemath.frame.ldlt_solve([], [])));
+%! assert(isempty(ricemath.frame.frame_solve(zeros(5, 1))));
+%! assert(isempty(ricemath.frame.truss_solve(zeros(4, 1))));
+%! assert(isempty(ricemath.frame.member_end_forces(zeros(5, 1), [])));
+%! assert(isempty(ricemath.frame.bar_forces(zeros(4, 1), [])));
 %! [status, skipped] = system('python3 -I tools/matlab/gen_mex.py --list-skipped');
 %! assert(status, 0);
 %! assert(isempty(skipped));

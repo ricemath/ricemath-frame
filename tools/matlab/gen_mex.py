@@ -153,13 +153,11 @@ def model_decoder(kind: str, suffix: str, scalar: str) -> str:
     """Generate a packed-record reader from the C struct declarations."""
     text = HEADER.read_text()
     groups = ["nodes", "bars" if kind == "truss" else "members", "supports", "loads"]
-    if kind == "frame":
-        groups.append("member_loads")
+    groups += ["member_loads"] if kind == "frame" else []
     types = ["", "bar" if kind == "truss" else "member", "support", "nodal_load", "member_load"]
     lines = [
         f"static rm_frame_{kind}{suffix} model_{kind}{suffix}(const mxArray *arg)", "{",
-        "  size_t pos = 0U;", "  rm_vector(arg);", f"  rm_frame_{kind}{suffix} model = {{0}};",
-    ]
+        "  size_t pos = 0U;", "  rm_vector(arg);", f"  rm_frame_{kind}{suffix} model = {{0}};"]
     lines.extend(f"  model.n_{group} = rm_next_count(arg, &pos);" for group in groups)
     for group, typ in zip(groups, types, strict=False):
         if group == "nodes":
@@ -172,18 +170,15 @@ def model_decoder(kind: str, suffix: str, scalar: str) -> str:
             for ctype, field, width in re.findall(
                 r"(size_t|int32_t|double|float) (\w+)(?:\[(\d+)\])?;", body
             ):
-                fields.extend(
-                    (f".{field}" + (f"[{j}]" if width else ""), ctype)
-                    for j in range(int(width or 1))
-                )
+                fields.extend((f".{field}" + (f"[{j}]" if width else ""), ctype)
+                              for j in range(int(width or 1)))
             declaration, cast = f"{struct} *v_{group}", ""
         lines += [
             f"  if (model.n_{group} > (mxGetNumberOfElements(arg) - pos) / {len(fields)}U) {{",
             '    mexErrMsgIdAndTxt(RM_BAD, "model count exceeds record length");', "  }",
             f"  {declaration} = mxCalloc(model.n_{group} + 1U, sizeof *v_{group});",
             f"  model.{group} = {cast}v_{group};",
-            f"  for (size_t j = 0; j < model.n_{group}; j++) {{",
-        ]
+            f"  for (size_t j = 0; j < model.n_{group}; j++) {{"]
         for field, ctype in fields:
             reader = {"size_t": "rm_next_count", "int32_t": "rm_flag"}.get(ctype, "rm_next")
             value = f"{reader}(arg, &pos)"
@@ -193,8 +188,7 @@ def model_decoder(kind: str, suffix: str, scalar: str) -> str:
     lines += [
         "  if (pos != mxGetNumberOfElements(arg)) {",
         '    mexErrMsgIdAndTxt(RM_BAD, "model record length mismatch");', "  }",
-        "  return model;", "}",
-    ]
+        "  return model;", "}"]
     return "\n".join(lines)
 
 
@@ -219,8 +213,7 @@ def dynamic_inputs(name: str, scalar: str) -> tuple[list[str], list[str]]:
                 f"  const size_t {arg}_len = mxGetNumberOfElements(args[{k}]);",
                 f"  {scalar} *{arg} = mxCalloc({arg}_len + 1U, sizeof *{arg});",
                 (f"  for (size_t j = 0; j < {arg}_len; j++) {{\n"
-                f"    {arg}[j] = {cast}rm_value(args[{k}], j);\n  }}"),
-            ]
+                f"    {arg}[j] = {cast}rm_value(args[{k}], j);\n  }}")]
             call += [arg, f"{arg}_len"]
     return lines, call
 
@@ -253,8 +246,7 @@ def dynamic_adapter(name: str, suffix: str, scalar: str) -> str:
         lines += [
             f"  const rm_frame_{model_kind}{suffix} model = model_{model_kind}{suffix}(args[0]);",
             f"  const size_t n = model.n_nodes * {2 if model_kind == 'truss' else 3}U;",
-            f"  const size_t ne = model.n_{'bars' if model_kind == 'truss' else 'members'};",
-        ]
+            f"  const size_t ne = model.n_{'bars' if model_kind == 'truss' else 'members'};"]
         call.append("&model")
     declarations, call_inputs = dynamic_inputs(name, scalar)
     lines.extend(declarations)
@@ -265,8 +257,7 @@ def dynamic_adapter(name: str, suffix: str, scalar: str) -> str:
         lines += [
             "  size_t work_len = 0U;", "  rm_frame_error_detail length_detail = {0};",
             "  rm_finish(rm_frame_work_len(n, &work_len, &length_detail), &length_detail);",
-            f"  {scalar} *work = mxCalloc(work_len + 1U, sizeof *work);",
-        ]
+            f"  {scalar} *work = mxCalloc(work_len + 1U, sizeof *work);"]
         length = "2U * n" + (" + ne + 1U" if name.endswith("p_delta") else "")
         call += ["work", "work_len", "out", "n", "out + n", "n"]
     elif forces:
@@ -276,8 +267,7 @@ def dynamic_adapter(name: str, suffix: str, scalar: str) -> str:
         length = "1U"
     lines += [
         f"  mxArray *result = rm_result({length}, {'true' if suffix else 'false'});",
-        f"  {scalar} *out = mxGetData(result);", "  rm_frame_error_detail detail = {0};",
-    ]
+        f"  {scalar} *out = mxGetData(result);", "  rm_frame_error_detail detail = {0};"]
     if name in ("check_slices", "work_len"):
         lines.append("  size_t count = 0U;")
         call.append("&count")
@@ -297,8 +287,7 @@ def dynamic_adapter(name: str, suffix: str, scalar: str) -> str:
     if name == "frame_solve_p_delta":
         lines += [
             "  (void)memcpy(out + 2U * n, axial, ne * sizeof *axial);",
-            f"  out[2U * n + ne] = ({scalar})iterations;",
-        ]
+            f"  out[2U * n + ne] = ({scalar})iterations;"]
     lines += dynamic_cleanup(name, model_kind)
     lines += ["  (void)out;", "  (void)detail;", "  return result;", "}"]
     return "\n".join(lines)
@@ -315,17 +304,16 @@ def dynamic_table() -> str:
         parts += [dynamic_adapter(name, suffix, scalar) for name in DYNAMIC]
     parts += [
         "static mxArray *rm_dynamic(const char *name, size_t count, const mxArray *const *args)",
-        "{",
-    ]
+        "{"]
     for name, args in DYNAMIC.items():
         parts += [
             f'  if (strcmp(name, "{name}") == 0) {{',
             (f'    if (count != {len(args)}U) {{\n'
             '      mexErrMsgIdAndTxt(RM_BAD, "wrong argument count");\n    }'),
             f"    return mxIsSingle(args[0]) ? dynamic_{name}_f32(args) : dynamic_{name}(args);",
-            "  }",
-        ]
+            "  }"]
     return "\n".join([*parts, "  return NULL;", "}"]) + "\n"
+
 
 
 def files(bound: list[Binding]) -> dict[str, str]:

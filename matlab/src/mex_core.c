@@ -79,6 +79,7 @@ static size_t rm_scalar_count(const mxArray *arg)
 }
 static mxArray *rm_result(size_t length, bool single)
 {
+  /* C requires a non-null pointer even for an empty result. */
   mxArray *result = mxCreateNumericMatrix((mwSize)(length + 1U), 1,
                                           single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
   mxSetM(result, (mwSize)length);
