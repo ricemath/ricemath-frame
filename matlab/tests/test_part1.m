@@ -9,8 +9,10 @@ end
 %!function check_bits(name, sizes)
 %!  hex = @(w) typecast(uint8(hex2dec(reshape(w, 2, [])'))(end:-1:1)', 'double');
 %!  text = fileread('wasm/src/lib.rs');
-%!  text = text(strfind(text, 'FUNCTION_NAMES'):end);
-%!  names = regexp(text(1:strfind(text, '];')), 'c"([^"]+)"', 'tokens');
+%!  first = strfind(text, 'FUNCTION_NAMES');
+%!  text = text(first(1):end);
+%!  last = strfind(text, '];');
+%!  names = regexp(text(1:last(1)), 'c"([^"]+)"', 'tokens');
 %!  lines = strsplit(fileread(getenv('RICEMATH_FRAME_RESULTS')), "\n");
 %!  for k = 1:numel(lines)
 %!    f = strsplit(lines{k}, "\t");
@@ -47,3 +49,4 @@ end
 %! for k = 1:numel(names)
 %!   assert(exist(['matlab/generated/+ricemath/+frame/' names{k} '.m'], 'file'), 2);
 %! end
+%!error id=ricemath:frame:invalid_input ricemath_frame_mex('call', 'unknown_function')

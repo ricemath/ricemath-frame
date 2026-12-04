@@ -11,3 +11,5 @@ MATLAB mh_style, mh_lint and mh_metric --ci pass; full gate progressed beyond C 
 Verification continues: focused Octave tests, MATLAB C lint and the full repository gate are in progress; no further source changes pending.
 Focused C lint found gateway analyzer, constness and complexity issues; initialized adapter buffers, returned after unknown-name error, and extracted argument checking. Rechecking all C lint tools.
 All source fixes remain in authorized generator and MATLAB files; no fixture or lint-policy edits. Waiting for C lint and compiled Octave verification.
+Verification continues: focused Octave tests, MATLAB C lint and the full repository gate are in progress; no further source changes pending.
+C gateway gcc, clang-tidy and cppcheck checks pass. Initial Octave run passed 5/5 tests; removed ambiguous strfind bounds and added unknown-function error coverage, then rebuilt for retesting.
