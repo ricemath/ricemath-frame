@@ -9,3 +9,4 @@ The no_std compilation is still running without a reported failure; no applicati
 The no_std host and embedded builds, C smoke test (556 checks), and C documentation example passed; the gate has reached Go checks.
 Go checks are progressing; continuing to stream the gate directly, without reading any logfile.
 Gate stopped at staticcheck because its default cache is read-only. Rerunning unchanged gate with XDG_CACHE_HOME inside target to respect the sandbox.
+The gate rerun uses the writable tool cache; existing checks are being repeated unchanged before Excel validation.
