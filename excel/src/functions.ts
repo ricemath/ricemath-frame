@@ -169,20 +169,20 @@ export function check_slices(n: F64, work: Range, disp: Range, react: Range): bo
  * @param qy Global Y load (force/member length), finite.
  * @param start Start [x, y] (length), finite, read row by row.
  * @param end End [x, y] (length), finite and distinct from start, read row by row.
- * @returns One row [wx, wy] (force/member length).
+ * @returns Column [wx, wy] (force/member length).
  */
 export function local_load(qx: F64, qy: F64, start: Range, end: Range): Range {
-  return call(() => [Array.from(engine().f64.localLoad(qx, qy, start.flat(), end.flat()))]);
+  return call(() => column(engine().f64.localLoad(qx, qy, start.flat(), end.flat())));
 }
 /** Project vertical distributed load into local axes.
  * @customfunction PROJECTED_LOAD
  * @param qy Vertical load (force/horizontal length), finite.
  * @param start Start [x, y] (length), finite, read row by row.
  * @param end End [x, y] (length), finite and distinct from start, read row by row.
- * @returns One row [wx, wy] (force/member length).
+ * @returns Column [wx, wy] (force/member length).
  */
 export function projected_load(qy: F64, start: Range, end: Range): Range {
-  return call(() => [Array.from(engine().f64.projectedLoad(qy, start.flat(), end.flat()))]);
+  return call(() => column(engine().f64.projectedLoad(qy, start.flat(), end.flat())));
 }
 /** Local stiffness with end hinges.
  * @customfunction RELEASED_LOCAL_STIFFNESS

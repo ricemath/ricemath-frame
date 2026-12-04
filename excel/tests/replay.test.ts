@@ -22,24 +22,25 @@ function argumentsFor(name: string, a: number[]): Argument[] {
     assert.ok(value !== undefined);
     return value;
   };
-  const point = (at: number): number[][] => [a.slice(at, at + 2)];
+  const layouts: Record<string, number[]> = {
+    frame_global_stiffness: [0, 0, 0, 2, 2],
+    truss_global_stiffness: [0, 0, 2, 2],
+    frame_global_geometric_stiffness: [0, 2, 2],
+    local_load: [0, 0, 2, 2],
+    projected_load: [0, 2, 2],
+    timoshenko_global_stiffness: [0, 0, 0, 0, 0, 2, 2],
+    released_fixed_end: [0, 6, 0],
+    spring_fixed_end: [0, 0, 0, 0, 0, 6],
+  };
+  let pos = 0;
+  const layout = layouts[name];
+  if (layout)
+    return layout.map((width): Argument => {
+      const start = pos;
+      pos += width || 1;
+      return width ? [a.slice(start, pos)] : at(start);
+    });
   switch (name) {
-    case "frame_global_stiffness":
-      return [...a.slice(0, 3), point(3), point(5)];
-    case "truss_global_stiffness":
-      return [...a.slice(0, 2), point(2), point(4)];
-    case "frame_global_geometric_stiffness":
-      return [at(0), point(1), point(3)];
-    case "local_load":
-      return [...a.slice(0, 2), point(2), point(4)];
-    case "projected_load":
-      return [at(0), point(1), point(3)];
-    case "timoshenko_global_stiffness":
-      return [...a.slice(0, 5), point(5), point(7)];
-    case "released_fixed_end":
-      return [at(0), range(a.slice(1, 7)), at(7)];
-    case "spring_fixed_end":
-      return [...a.slice(0, 5), range(a.slice(5))];
     case "ldlt_solve":
       return [range(a.slice(1, 1 + at(0))), range(a.slice(1 + at(0)))];
     case "check_slices":
