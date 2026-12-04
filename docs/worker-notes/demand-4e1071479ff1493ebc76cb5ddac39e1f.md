@@ -4,3 +4,4 @@ Apply only the permitted minimal fixes and verify focused regressions and the fu
 Record progress and validation here; do not change git metadata or publish.
 Reproduced the retained MinGW %zu format failure; prerequisite regression tests pass (55/55). Checking C99 stdio selection before changing the gate flags.
 C99 stdio macro did not fix the compiler diagnostic; reverted that experiment. Changed only the XLL diagnostic to %llu with an explicit unsigned long long conversion; strict MinGW syntax check passes. Full gate running.
+Full gate has passed prerequisite regressions, fixture/spec checks, formatting, clippy, and C/JavaScript/Python/shell lint. Waiting for workspace tests and the binding checks.
