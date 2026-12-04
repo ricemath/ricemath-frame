@@ -4,7 +4,6 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "nod
 import { resolve } from "node:path";
 import { test } from "node:test";
 import { pathToFileURL } from "node:url";
-
 const root = resolve(import.meta.dirname, "../..");
 const read = (path: string): string => readFileSync(path, "utf8");
 function sandbox(): string {
