@@ -2,3 +2,4 @@ Implement the four-function native Excel XLL, own ABI declarations, and registra
 Read repository rules and approved C API sources before writing code; use no network or SDK.
 Write the harness first, then add implementation and all gate steps within the named paths.
 Run focused builds and the project gate; record unavailable toolchains and measured timings.
+- 2026-12-04T13:38:02Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: PROVENANCE.md, docs/worker-notes/demand-fbfa650b56cf461392bcca008ecdaa1f.md, excel-xll/tests/harness.c.
