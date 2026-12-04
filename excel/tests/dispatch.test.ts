@@ -1,31 +1,37 @@
-import { spawnSync } from 'node:child_process';
-import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
-import { test } from 'node:test';
-import { FrameError, load, STATUS } from '../../wasm/js/frame.js';
-import { call, engine, setEngine, setErrorFactory } from '../src/engine.ts';
+import { spawnSync } from "node:child_process";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { test } from "node:test";
+import { FrameError, load, STATUS } from "../../wasm/js/frame.js";
+import { call, engine, setEngine, setErrorFactory } from "../src/engine.ts";
 import {
   frame_local_stiffness,
   frame_global_stiffness,
   truss_global_stiffness,
   frame_local_geometric_stiffness,
-} from '../src/functions.ts';
+} from "../src/functions.ts";
 
-await test('Given no engine, when read, then initialization is required', (): void => {
+await test("Given no engine, when read, then initialization is required", (): void => {
   assert.throws((): unknown => engine(), /engine/i);
 });
 const path = process.env.RICEMATH_FRAME_WASM;
-assert.ok(path, 'RICEMATH_FRAME_WASM must name the wasm target');
+assert.ok(path, "RICEMATH_FRAME_WASM must name the wasm target");
 const module = await load(await readFile(path));
 setEngine(module);
 
-await test('Given wasm, when stiffness functions run, then every result bit matches', (): void => {
+await test("Given wasm, when stiffness functions run, then every result bit matches", (): void => {
   const start = [[1, 2]];
   const end = [[4], [6]];
   const pairs = [
     [frame_local_stiffness(200, 3, 4, 5), module.f64.frameLocalStiffness(200, 3, 4, 5)],
-    [frame_global_stiffness(200, 3, 4, start, end), module.f64.frameGlobalStiffness(200, 3, 4, [1, 2], [4, 6])],
-    [truss_global_stiffness(200, 3, start, end), module.f64.trussGlobalStiffness(200, 3, [1, 2], [4, 6])],
+    [
+      frame_global_stiffness(200, 3, 4, start, end),
+      module.f64.frameGlobalStiffness(200, 3, 4, [1, 2], [4, 6]),
+    ],
+    [
+      truss_global_stiffness(200, 3, start, end),
+      module.f64.trussGlobalStiffness(200, 3, [1, 2], [4, 6]),
+    ],
     [frame_local_geometric_stiffness(-10, 5), module.f64.frameLocalGeometricStiffness(-10, 5)],
   ] as const;
   for (const [actual, expected] of pairs) {
@@ -36,38 +42,70 @@ await test('Given wasm, when stiffness functions run, then every result bit matc
   }
 });
 
-await test('Given invalid input, when dispatched, then NUM names the input', (): void => {
+await test("Given invalid input, when dispatched, then NUM names the input", (): void => {
   assert.throws((): unknown => frame_local_stiffness(0, 3, 4, 5), /#NUM!.*e/);
-  assert.throws((): unknown => truss_global_stiffness(200, 3, [[0, 0]], [[0, 0]]), /#NUM!.*end/);
+  assert.throws(
+    (): unknown => truss_global_stiffness(200, 3, [[0, 0]], [[0, 0]]),
+    /#NUM!.*end/,
+  );
 });
 
-await test('Given FrameError kinds, when caught, then the error factory receives Excel codes', (): void => {
+await test("Given FrameError kinds, when caught, then the factory receives Excel codes", (): void => {
   setErrorFactory((code: string, message: string): Error => new Error(`${code}: ${message}`));
-  for (const [status, code] of [[STATUS.INVALID_INPUT, '#NUM!'], [STATUS.NO_VALUE, '#NUM!'], [STATUS.UNSTABLE, '#VALUE!'], [STATUS.BAD_CALL, '#VALUE!']] as const) {
-    assert.throws((): unknown => call((): never => { throw new FrameError(status + 256, 'kind', 'input', 'reason'); }), new RegExp(`${code.replace(/[!*]/g, '\\$&')}.*input`));
+  for (const [status, code] of [
+    [STATUS.INVALID_INPUT, "#NUM!"],
+    [STATUS.NO_VALUE, "#NUM!"],
+    [STATUS.UNSTABLE, "#VALUE!"],
+    [STATUS.BAD_CALL, "#VALUE!"],
+  ] as const) {
+    assert.throws(
+      (): unknown =>
+        call((): never => {
+          throw new FrameError(status + 256, "kind", "input", "reason");
+        }),
+      new RegExp(`${code.replace(/[!*]/g, "\\$&")}.*input`),
+    );
   }
-  const original = new Error('original');
-  assert.throws((): unknown => call((): never => { throw original; }), (error: unknown): boolean => error === original);
+  const original = new Error("original");
+  assert.throws(
+    (): unknown =>
+      call((): never => {
+        throw original;
+      }),
+    (error: unknown): boolean => error === original,
+  );
   assert.equal(call((): number => 7), 7);
 });
 
-await test('Given missing tools or bad lint exceptions, when Excel gate runs, then it skips or rejects', async (): Promise<void> => {
-  const gate = await readFile(new URL('../../tools/gate.sh', import.meta.url), 'utf8');
+await test("Given missing tools or bad exceptions, when Excel gate runs, then skip or reject", async (): Promise<void> => {
+  const gate = await readFile(new URL("../../tools/gate.sh", import.meta.url), "utf8");
   const block = gate.slice(gate.indexOf('JS_TOOLS="${RICEMATH_JS_TOOLS:'));
   const shell = 'step() { :; }; have() { echo "SKIPPED: $1 is not installed"; return 1; };\n';
-  const before = await readFile(new URL('../src/functions.ts', import.meta.url));
-  const skipped = spawnSync('bash', ['-eu', '-c', shell + block], { encoding: 'utf8' });
+  const file = new URL("../src/functions.ts", import.meta.url);
+  const before = await readFile(file);
+  const skipped = spawnSync("bash", ["-eu", "-c", shell + block], { encoding: "utf8" });
   assert.equal(skipped.status, 0, skipped.stderr);
   assert.match(skipped.stdout, /SKIPPED: tsc/);
   assert.match(skipped.stdout, /SKIPPED: .*eslint/);
   assert.match(skipped.stdout, /GATE GREEN\n$/);
-  assert.deepEqual(await readFile(new URL('../src/functions.ts', import.meta.url)), before);
-  const guard = block.slice(block.indexOf('while IFS='), block.indexOf('if [ -d "$JS_TOOLS/node_modules/typescript-eslint"'));
-  for (const comment of ['// eslint-' + 'disable', '// eslint-' + 'disable-next-line no-console', '// eslint-' + 'disable-next-line -- reason']) {
-    const result = spawnSync('bash', ['-eu', '-c', 'exec 3<&0; find() { echo /dev/fd/3; };\n' + guard], { input: comment + '\n', encoding: 'utf8' });
+  assert.deepEqual(await readFile(file), before);
+  const guard = block.slice(
+    block.indexOf("while IFS="),
+    block.indexOf('if [ -d "$JS_TOOLS/node_modules/typescript-eslint"'),
+  );
+  const scan = "exec 3<&0; find() { echo /dev/fd/3; };\n" + guard;
+  const prefix = "// eslint-";
+  for (const comment of ["disable", "disable-next-line no-console", "disable-next-line -- reason"]) {
+    const result = spawnSync("bash", ["-eu", "-c", scan], {
+      input: prefix + comment + "\n",
+      encoding: "utf8",
+    });
     assert.notEqual(result.status, 0);
     assert.match(result.stdout, /\/dev\/fd\/3:1: lint exception/);
   }
-  const valid = spawnSync('bash', ['-eu', '-c', 'exec 3<&0; find() { echo /dev/fd/3; };\n' + guard], { input: '// eslint-' + 'disable-next-line no-console -- caller requires output\n', encoding: 'utf8' });
+  const valid = spawnSync("bash", ["-eu", "-c", scan], {
+    input: prefix + "disable-next-line no-console -- caller requires output\n",
+    encoding: "utf8",
+  });
   assert.equal(valid.status, 0, valid.stdout);
 });

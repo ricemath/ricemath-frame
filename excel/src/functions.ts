@@ -30,7 +30,9 @@ export function frame_global_stiffness(
   start: number[][],
   end: number[][],
 ): number[][] {
-  return call(() => Array.from(engine().f64.frameGlobalStiffness(e, a, i, start.flat(), end.flat()), (v) => [v]));
+  return call(() =>
+    Array.from(engine().f64.frameGlobalStiffness(e, a, i, start.flat(), end.flat()), (v) => [v]),
+  );
 }
 
 /**
@@ -48,7 +50,9 @@ export function truss_global_stiffness(
   start: number[][],
   end: number[][],
 ): number[][] {
-  return call(() => Array.from(engine().f64.trussGlobalStiffness(e, a, start.flat(), end.flat()), (v) => [v]));
+  return call(() =>
+    Array.from(engine().f64.trussGlobalStiffness(e, a, start.flat(), end.flat()), (v) => [v]),
+  );
 }
 
 /**
