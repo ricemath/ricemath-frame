@@ -13,3 +13,4 @@ The gate rerun uses the writable tool cache; existing checks are being repeated 
 The writable cache resolved staticcheck; Go static analysis reports zero issues and the gate continues through binding tests.
 Go race tests and benchmarks passed; the gate is performing the required cross builds.
 Cross builds and WebAssembly replay passed (8158 rows with equal bits); remaining binding and Excel checks are running.
+COMPLETE: XDG_CACHE_HOME="$PWD/target/tool-cache" nice -n 10 tools/gate.sh exited 0 and ended GATE GREEN. All 58 Excel tests passed (8.56 seconds), and the add-in build passed. The retained implementation needs no source change; only this required work record was added.
