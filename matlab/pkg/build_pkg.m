@@ -6,13 +6,20 @@ function archive = build_pkg(out_dir, mex_file)
     % Errors: invalid paths, failed enumeration, copies or archive creation.
     % Copyright (c) 2026 Kevin J. Rice
     root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+    % Resolve existing ancestors before creating anything, including symlink parents.
+    pending = {};
+    ancestor = make_absolute_filename(out_dir);
+    while ~exist(ancestor, 'dir')
+        [ancestor, leaf, ext] = fileparts(ancestor);
+        pending = [{[leaf ext]} pending];
+    end
+    out_dir = fullfile(canonicalize_file_name(ancestor), pending{:});
+    assert(~strcmp(out_dir, root) && ~strncmp(out_dir, [root filesep], length(root) + 1), ...
+           'output folder must be outside the source tree');
     if ~exist(out_dir, 'dir')
         [ok, message] = mkdir(out_dir);
         assert(ok, message);
     end
-    out_dir = canonicalize_file_name(out_dir);
-    assert(~strcmp(out_dir, root) && ~strncmp(out_dir, [root filesep], length(root) + 1), ...
-           'output folder must be outside the source tree');
     assert(exist(mex_file, 'file') == 3 || exist(mex_file, 'file') == 2, ...
            'MEX file does not exist');
     desc = fileread(fullfile(root, 'matlab', 'pkg', 'DESCRIPTION'));
