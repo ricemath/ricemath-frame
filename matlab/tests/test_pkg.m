@@ -1,38 +1,47 @@
-function test_pkg()
-    % TEST_PKG  Install only into temporary directories and restore package state.
+function test_pkg(folder, root, mex_file)
+    % TEST_PKG  Install into a temporary prefix in a separate Octave process.
+    % Inputs: temporary folder, checkout root and compiled gateway path.
     % Copyright (c) 2026 Kevin J. Rice
+    addpath(fullfile(root, 'matlab', 'pkg'));
+    archive = build_pkg(folder, mex_file);
+    assert(exist(archive, 'file') == 2);
+    pkg('prefix', fullfile(folder, 'installed'), fullfile(folder, 'arch'));
+    pkg('local_list', fullfile(folder, 'packages'));
+    pkg('install', '-local', archive);
+    cleanup = onCleanup(@() uninstall_pkg());
+    pkg('load', 'ricemath-frame');
+    installed = which('ricemath_frame_mex');
+    assert(strncmp(installed, folder, length(folder)));
+    version = regexp(fileread(fullfile(root, 'Cargo.toml')), ...
+                     '^version\s*=\s*"([^"]+)"', 'tokens', 'lineanchors');
+    assert(strcmp(ricemath.frame.version(), version{1}{1}));
+    assert(isequal(ricemath.frame.fef_uniform(2, 3), [0; -3; -1.5; 0; -3; 1.5]));
 end
 
-%!function restore_pkg(folder, old_path, prefix, archprefix, local_list)
-%! path(old_path);
-%! pkg('prefix', prefix, archprefix);
-%! pkg('local_list', local_list);
-%! if exist(folder, 'dir'); rmdir(folder, 's'); end
+function uninstall_pkg()
+    % Unload before uninstalling so that the MEX binary is no longer in use.
+    pkg('unload', 'ricemath-frame');
+    clear ricemath_frame_mex ricemath_frame_call;
+    pkg('uninstall', '-local', 'ricemath-frame');
+end
+
+%!function quoted = quote_shell(value)
+%! quoted = ['''' strrep(value, '''', '''"''"''') ''''];
 %!endfunction
 
 %!test
-%! % Given a MEX binary, building and loading a temporary package uses its installed copy.
-%! old_path = path();
-%! addpath('matlab/pkg');
+%! % Given a MEX binary, temporary install/load must work without checkout binding paths.
 %! folder = tempname();
 %! mkdir(folder);
-%! [prefix, archprefix] = pkg('prefix');
-%! local_list = pkg('local_list');
-%! cleanup = onCleanup(@() restore_pkg(folder, old_path, prefix, archprefix, local_list));
-%! archive = build_pkg(folder, which('ricemath_frame_mex'));
-%! assert(exist(archive, 'file'), 2);
-%! pkg('prefix', fullfile(folder, 'installed'), fullfile(folder, 'arch'));
-%! pkg('local_list', fullfile(folder, 'packages'));
-%! pkg('install', '-local', archive);
-%! rmpath('matlab/src', 'matlab/generated', 'target/matlab');
-%! clear ricemath_frame_mex ricemath_frame_call;
-%! pkg('load', 'ricemath-frame');
-%! installed = which('ricemath_frame_mex');
-%! assert(strncmp(installed, folder, length(folder)));
-%! assert(ricemath.frame.version(), '0.1.0');
-%! assert(ricemath.frame.fef_uniform(2, 3), [0; -3; -1.5; 0; -3; 1.5]);
-%! pkg('unload', 'ricemath-frame');
-%! clear ricemath_frame_mex ricemath_frame_call;
-%! pkg('uninstall', '-local', 'ricemath-frame');
+%! cleanup = onCleanup(@() rmdir(folder, 's'));
+%! root = pwd();
+%! q = @(s) ['''' strrep(s, '''', '''''') ''''];
+%! command = sprintf('addpath(%s); test_pkg(%s, %s, %s);', ...
+%!                   q(fullfile(root, 'matlab', 'tests')), q(folder), q(root), ...
+%!                   q(which('ricemath_frame_mex')));
+%! [status, output] = system(['octave --no-gui --no-window-system --norc --quiet --eval ' ...
+%!                            quote_shell(command) ' 2>&1']);
+%! assert(status == 0, output);
+%! assert(isempty(dir(fullfile(folder, 'oct-*'))));
 %! clear cleanup;
 %! assert(~exist(folder, 'dir'));

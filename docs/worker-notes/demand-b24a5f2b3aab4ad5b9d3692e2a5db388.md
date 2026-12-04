@@ -2,3 +2,4 @@ I will inspect the MATLAB bindings and package conventions, then add the documen
 I will first add tests that expose the missing documentation and package implementation.
 I will keep edits within the task's named paths and this required progress note, and validate with the project gate.
 Added documentation and package tests first; both fail on the missing implementation, as required. Next I will add the example and staging-only builder.
+The first package test exposed that restoring an absent default Octave list tries to create a user configuration file. I moved package operations into a separate Octave process, with only temporary prefix/list paths.
