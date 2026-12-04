@@ -961,12 +961,11 @@ mod tests {
     }
 
     #[test]
-    fn detail_reason_exact_capacity_keeps_final_nul() {
-        // Given 127 or 128 ASCII bytes, when expanded, then reason holds 127 bytes and final nul.
+    fn reason_buffer_exact_capacity_keeps_final_nul() {
+        // Given 127 or 128 ASCII bytes, when copied, then reason holds 127 bytes and final nul.
         let expected = "a".repeat(127);
         for text in [&expected, &(expected.clone() + "b")] {
-            let detail = fault_of(&Error::NoValue { reason: "test" }, &[]);
-            let mut reason = detail.detail().reason;
+            let mut reason = [65; 128];
             copy_text(&mut reason, text);
             assert_text(reason, &expected);
             assert_eq!(reason[127], 0);
