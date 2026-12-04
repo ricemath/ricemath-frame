@@ -8,7 +8,8 @@
 #include <libloaderapi.h>
 #define CAPACITY 16384
 static ExcelCallback12 callback;
-static _Thread_local XLOPER12 result, entries[CAPACITY];
+static _Thread_local XLOPER12 result;
+static _Thread_local XLOPER12 entries[CAPACITY];
 static _Thread_local double buffer[7][CAPACITY], out[CAPACITY];
 static _Thread_local size_t length[7];
 static XLOPER12 *finish(int32_t status, const double *values, size_t count) {
@@ -42,36 +43,56 @@ static int copy_range(const XLOPER12 *value, double *dest, size_t *count) {
     *count = n; return 1;
 }
 static int range(XLOPER12 *input, double *dest, size_t *count) {
-    XLOPER12 converted = {0}, target = {.val.integer = xltypeMulti, .xltype = xltypeInt}; XLOPER12 *args[] = {input, &target};
+    XLOPER12 converted = {0}; XLOPER12 target = {.val.integer = xltypeMulti, .xltype = xltypeInt}; XLOPER12 *args[] = {input, &target};
     if (input == NULL || callback == NULL || callback(xlCoerce, 2, args, &converted) != xlretSuccess) { return 0; }
     int valid = copy_range(&converted, dest, count); XLOPER12 *release[] = {&converted}; (void)callback(xlFree, 1, release, NULL); return valid;
 }
-typedef struct { rm_frame_frame frame; rm_frame_truss truss; size_t dofs, n_members, n_bars; } Model;
+typedef struct { rm_frame_frame frame; rm_frame_truss truss; size_t dofs; size_t n_members; size_t n_bars; } Model;
 static _Thread_local double nodes[CAPACITY][2];
 static _Thread_local rm_frame_member members[CAPACITY];
 static _Thread_local rm_frame_bar bars[CAPACITY];
 static _Thread_local rm_frame_support supports[CAPACITY];
 static _Thread_local rm_frame_nodal_load loads[CAPACITY];
 static _Thread_local rm_frame_member_load member_loads[CAPACITY];
+static int decode_group1(const double *a, size_t count, size_t *position, int truss) {
+    (void)truss;
+    for (size_t j = 0; j < count; ++j) {
+        size_t start = 0; size_t end = 0; if (!index_value(a[*position], &start) || !index_value(a[*position+1], &end)) { return 0; }
+        if (truss != 0) { bars[j] = (rm_frame_bar){start, end, a[*position+2], a[*position+3]}; *position += 4; }
+        else { int32_t release = 0; if (!release_value(a[*position+5], &release)) { return 0; } members[j] = (rm_frame_member){start, end, a[*position+2], a[*position+3], a[*position+4], release}; *position += 6; }
+    }
+    return 1;
+}
+static int decode_group2(const double *a, size_t count, size_t *position, int truss) {
+    (void)truss;
+    for (size_t j = 0; j < count; ++j) {
+        if (!index_value(a[(*position)++], &supports[j].node)) { return 0; }
+        for (size_t k = 0; k < 3; ++k) { double flag = a[(*position)++]; if (flag != 0 && flag != 1) { return 0; } supports[j].fix[k] = (int32_t)flag; }
+        for (size_t k = 0; k < 3; ++k) { supports[j].spring[k] = a[(*position)++]; }
+    }
+    return 1;
+}
+static int decode_group3(const double *a, size_t count, size_t *position, int truss) {
+    (void)truss;
+    for (size_t j = 0; j < count; ++j) { if (!index_value(a[(*position)++], &loads[j].node)) { return 0; } for (size_t k = 0; k < 3; ++k) { loads[j].force[k] = a[(*position)++]; } }
+    return 1;
+}
+static int decode_group4(const double *a, size_t count, size_t *position, int truss) {
+    (void)truss;
+    for (size_t j = 0; j < count; ++j) { if (!index_value(a[(*position)++], &member_loads[j].member)) { return 0; } for (size_t k = 0; k < 6; ++k) { member_loads[j].fef[k] = a[(*position)++]; } }
+    return 1;
+}
 static int decode(const double *a, size_t size, int truss, Model *model) {
-    size_t n[5] = {0}, pos = truss != 0 ? 4 : 5;
+    size_t n[5] = {0}; size_t pos = truss != 0 ? 4 : 5;
     if (size < pos) { return 0; }
     for (size_t j = 0; j < pos; ++j) { if (!index_value(a[j], &n[j]) || n[j] > CAPACITY) { return 0; } }
     size_t required = pos + 2*n[0] + (truss != 0 ? 4 : 6)*n[1] + 7*n[2] + 4*n[3] + 7*n[4];
     if (required != size) { return 0; }
     for (size_t j = 0; j < n[0]; ++j) { nodes[j][0] = a[pos++]; nodes[j][1] = a[pos++]; }
-    for (size_t j = 0; j < n[1]; ++j) {
-        size_t start = 0, end = 0; if (!index_value(a[pos], &start) || !index_value(a[pos+1], &end)) { return 0; }
-        if (truss != 0) { bars[j] = (rm_frame_bar){start, end, a[pos+2], a[pos+3]}; pos += 4; }
-        else { int32_t release = 0; if (!release_value(a[pos+5], &release)) { return 0; } members[j] = (rm_frame_member){start, end, a[pos+2], a[pos+3], a[pos+4], release}; pos += 6; }
-    }
-    for (size_t j = 0; j < n[2]; ++j) {
-        if (!index_value(a[pos++], &supports[j].node)) { return 0; }
-        for (size_t k = 0; k < 3; ++k) { double flag = a[pos++]; if (flag != 0 && flag != 1) { return 0; } supports[j].fix[k] = (int32_t)flag; }
-        for (size_t k = 0; k < 3; ++k) { supports[j].spring[k] = a[pos++]; }
-    }
-    for (size_t j = 0; j < n[3]; ++j) { if (!index_value(a[pos++], &loads[j].node)) { return 0; } for (size_t k = 0; k < 3; ++k) { loads[j].force[k] = a[pos++]; } }
-    for (size_t j = 0; j < n[4]; ++j) { if (!index_value(a[pos++], &member_loads[j].member)) { return 0; } for (size_t k = 0; k < 6; ++k) { member_loads[j].fef[k] = a[pos++]; } }
+    if (!decode_group1(a,n[1],&pos,truss)) { return 0; }
+    if (!decode_group2(a,n[2],&pos,truss)) { return 0; }
+    if (!decode_group3(a,n[3],&pos,truss)) { return 0; }
+    if (!decode_group4(a,n[4],&pos,truss)) { return 0; }
     model->n_members = n[1]; model->n_bars = n[1]; model->dofs = n[0] * (truss != 0 ? 2 : 3);
     model->frame = (rm_frame_frame){(const double (*)[2])nodes,n[0],members,n[1],supports,n[2],loads,n[3],member_loads,n[4]};
     model->truss = (rm_frame_truss){(const double (*)[2])nodes,n[0],bars,n[1],supports,n[2],loads,n[3]}; return 1;
@@ -157,9 +178,14 @@ __declspec(dllexport) int WINAPI xlAutoOpen(void) {
     XLOPER12 module = {0};
     if (callback(xlGetName, 0, NULL, &module) != xlretSuccess) { return 0; }
     int ok = 1;
-#define UDF(name, id, shape, help) if (!register_one(&module, "xll_" #name, shape##_type, "FRAME." #id, shape##_names, help)) { ok = 0; }
+    static const struct { const char *procedure; const char *type; const char *name; const char *arguments; const char *help; } registrations[] = {
+#define UDF(name, id, shape, help) {"xll_" #name, shape##_type, "FRAME." #id, shape##_names, help},
 #include "udf_list.h"
 #undef UDF
+    };
+    for (size_t j = 0; j < sizeof(registrations)/sizeof(registrations[0]); ++j) {
+        if (!register_one(&module,registrations[j].procedure,registrations[j].type,registrations[j].name,registrations[j].arguments,registrations[j].help)) { ok = 0; }
+    }
     XLOPER12 *release[] = {&module}; (void)callback(xlFree, 1, release, NULL);
     return ok;
 }
