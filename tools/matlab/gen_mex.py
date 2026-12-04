@@ -202,7 +202,8 @@ def model_decoder(kind: str, suffix: str, scalar: str) -> str:
             )
             if ctype == "int32_t":
                 value = "rm_flag(arg, &pos)"
-            lines.append(f"    v_{group}[j]{field} = ({ctype}){value};")
+            cast_value = f"(float){value}" if ctype == "float" else value
+            lines.append(f"    v_{group}[j]{field} = {cast_value};")
         lines.append("  }")
     lines += [
         "  if (pos != mxGetNumberOfElements(arg)) {",
@@ -217,6 +218,7 @@ def model_decoder(kind: str, suffix: str, scalar: str) -> str:
 def dynamic_inputs(name: str, scalar: str) -> tuple[list[str], list[str]]:
     """Copy input vectors and translate scalar counts."""
     lines, call = [], []
+    cast = "(float)" if scalar == "float" else ""
     for k, arg in enumerate(DYNAMIC[name]):
         if arg == "model":
             continue
@@ -226,15 +228,15 @@ def dynamic_inputs(name: str, scalar: str) -> tuple[list[str], list[str]]:
             lines.append(f"  const size_t {arg} = rm_scalar_count(args[{k}]);")
             call.append(f"(int32_t){arg}" if arg == "code" else arg)
         elif arg == "tol":
-            lines.append(f"  const {scalar} tol = ({scalar})rm_scalar(args[{k}]);")
+            lines.append(f"  const {scalar} tol = {cast}rm_scalar(args[{k}]);")
             call.append(arg)
         else:
             lines += [
                 f"  rm_vector(args[{k}]);",
                 f"  const size_t {arg}_len = mxGetNumberOfElements(args[{k}]);",
                 f"  {scalar} *{arg} = mxCalloc({arg}_len + 1U, sizeof *{arg});",
-                f"  for (size_t j = 0; j < {arg}_len; j++) {{\n"
-                f"    {arg}[j] = ({scalar})rm_value(args[{k}], j);\n  }}",
+                (f"  for (size_t j = 0; j < {arg}_len; j++) {{\n"
+                f"    {arg}[j] = {cast}rm_value(args[{k}], j);\n  }}"),
             ]
             call += [arg, f"{arg}_len"]
     return lines, call
@@ -334,8 +336,8 @@ def dynamic_table() -> str:
     for name, args in DYNAMIC.items():
         parts += [
             f'  if (strcmp(name, "{name}") == 0) {{',
-            f'    if (count != {len(args)}U) {{\n'
-            '      mexErrMsgIdAndTxt(RM_BAD, "wrong argument count");\n    }',
+            (f'    if (count != {len(args)}U) {{\n'
+            '      mexErrMsgIdAndTxt(RM_BAD, "wrong argument count");\n    }'),
             f"    return mxIsSingle(args[0]) ? dynamic_{name}_f32(args) : dynamic_{name}(args);",
             "  }",
         ]
