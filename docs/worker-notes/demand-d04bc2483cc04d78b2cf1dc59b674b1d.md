@@ -5,3 +5,4 @@ Run focused lint and generator checks, then the declared full gate; record resul
 Reproduced 33 Ruff diagnostics and generated-table drift; added annotations/docstrings and restored scalar adapter generation to match the existing generated C.
 Generator check, Ruff check/format and repository lint checks pass. First full gate hit recursive tempfile copying; retry with TMPDIR=/tmp passed lint self-tests but GCC then failed because /tmp had no space. Retrying focused checks after storage recovers.
 Generator Ruff and lint baseline checks pass; full gate encountered recursive temporary-copy failure because temporary files were created inside the checkout. Retry with TMPDIR=/tmp.
+Retry gate with target/tmp for all temporary files; the shared /tmp tmpfs prevented subprocess creation and compilation.
