@@ -11,3 +11,5 @@ Mutation confirmation has reproduced the documented point-load endpoint survivor
 - 2026-12-04T14:39:34Z launcher: no commit for 60 s; 311 s elapsed. Files changed so far: docs/mutants/2-diagram-release.md, docs/worker-notes/demand-b4d85ea6affb4e44be7ad29f763280a3.md.
 Both point and couple start-endpoint equivalents are confirmed by the current mutation run. The no_std gate run is passing its test suites; no unexpected failure or production defect has surfaced.
 Standard and no_std Rust suites, documentation, embedded no_std builds, generated C header, and C smoke tests all pass. The gate has reached Go checks; mutation confirmation continues with only documented survivors.
+The Go gate stage is still running without a reported failure. Preserved existing test behavior and production code while waiting for definitive gate and mutation results.
+The plain gate failed only because staticcheck cannot write its default cache on this read-only filesystem. Restarted the unchanged gate with XDG_CACHE_HOME under target/cache, matching the existing documented invocation. All five expected equivalent mutants have now survived; no unexpected survivor appeared.
