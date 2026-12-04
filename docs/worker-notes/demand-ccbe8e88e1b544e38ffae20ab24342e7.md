@@ -7,3 +7,5 @@ Existing 10 focused tests pass; Prettier flags two files. New tests expose accep
 All 12 focused tests now pass, including both new XML failures; the full gate is running. Compacting the script without suppressions to retain the row limit after formatting.
 The five implementation/test files total 395 formatted lines; metadata check still reports the expected 41 functions and manifest validation passes. Gate has passed clippy and lint and is running repository tests.
 Formatting, strict ESLint and all focused tests pass; the main gate has passed workspace tests and documentation tests and is checking no_std and bindings.
+The gate has passed no_std, Rust documentation and C smoke checks; Go binding checks are in progress. No further source changes are needed at this stage.
+The gate stopped because Staticcheck tried to write a read-only home cache. Rerunning the unchanged gate with XDG, Go and lint caches under target/.
