@@ -479,19 +479,16 @@ export function truss_solve_imposed(
   disp: R,
   react: R,
 ): R {
-  return call(() =>
-    solved(
-      engine().f64.trussSolveImposed(
-        truss.flat(),
-        strain.flat().length,
-        strain.flat(),
-        prescribed.flat(),
-      ),
-      work,
-      disp,
-      react,
-    ),
-  );
+  return call(() => {
+    const result = engine().f64.trussSolveImposed(
+      truss.flat(),
+      strain.flat().length,
+      strain.flat(),
+      prescribed.flat(),
+    );
+    check_slices(result.disp.length, work, disp, react);
+    return [[...result.disp, ...result.react]];
+  });
 }
 /** Recover tension-positive axial bar forces. @customfunction BAR_FORCES
  * @param truss Counts [nodes,bars,supports,loads], then rows [x,y], [start,end,e,area], [node,fixX,fixY,fixR,kX,kY,kR], [node,fx,fy,mz] (fixR, kR and mz must be zero); finite coordinates (length), positive e (force/length²), area (length²), nonnegative springs (force/length), finite forces, valid indices, flags 0 or 1.
