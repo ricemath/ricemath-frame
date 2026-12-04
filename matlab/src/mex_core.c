@@ -1,6 +1,5 @@
 /* MEX gateway over the ricemath-frame C library: one translation unit.
- * Commands: 'version', 'functions', 'call' (name, then the arguments of the function).
- * All arguments of a call have one class, double or single; single calls the _f32 export. */
+ * Commands: 'version', 'functions', 'call' (name, arguments); single input calls _f32. */
 #include "mex.h"
 #include "ricemath_frame.h"
 #include "ricemath_frame_mex_table.h"
@@ -22,8 +21,6 @@ static size_t rm_plan(const rm_mex_entry *entry, const mxArray *const *args, siz
                       mwSize *dims, size_t *nd)
 {
   size_t total = 1U;
-  bool have = false;
-  *nd = 0U;
   for (size_t k = 0; k < entry->n_args; k++) {
     const size_t size = entry->sizes[k];
     const size_t n = (size_t)mxGetNumberOfElements(args[k]);
@@ -39,7 +36,7 @@ static size_t rm_plan(const rm_mex_entry *entry, const mxArray *const *args, siz
     if (counts[k] == 1U) {
       continue;
     }
-    if (!have) {
+    if (*nd == 0U) {
       const size_t skip = (size > 1U) ? 1U : 0U;
       *nd = (size_t)mxGetNumberOfDimensions(args[k]) - skip;
       if (*nd > (RM_MAX_DIMS - 1U)) {
@@ -47,7 +44,6 @@ static size_t rm_plan(const rm_mex_entry *entry, const mxArray *const *args, siz
       }
       (void)memcpy(&dims[1], &mxGetDimensions(args[k])[skip], *nd * sizeof(mwSize));
       total = counts[k];
-      have = true;
     } else if (counts[k] != total) {
       mexErrMsgIdAndTxt(RM_BAD, "argument sizes do not broadcast");
     }
