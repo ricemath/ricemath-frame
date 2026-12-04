@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  mkdtempSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -40,7 +46,11 @@ const tools = [
   "eslint",
   "prettier",
 ];
-const targets = ["thumbv7em-none-eabihf", "wasm32-unknown-unknown", "x86_64-pc-windows-gnu"];
+const targets = [
+  "thumbv7em-none-eabihf",
+  "wasm32-unknown-unknown",
+  "x86_64-pc-windows-gnu",
+];
 
 function sandbox(run) {
   const directory = mkdtempSync(join(tmpdir(), "frame-gate-"));
@@ -67,7 +77,8 @@ function probe({
     mkdirSync(join(directory, "tools"));
     writeFileSync(join(directory, "tools/gate.sh"), gate);
     for (const name of ["@types/node", "typescript-eslint"]) {
-      if (name !== packageName) mkdirSync(join(prefix, "node_modules", name), { recursive: true });
+      if (name !== packageName)
+        mkdirSync(join(prefix, "node_modules", name), { recursive: true });
     }
     const scripts = {
       dirname: 'printf "%s\\n" "${1%/*}"',
@@ -75,7 +86,9 @@ function probe({
         ? "exit 9"
         : `printf '%s\\n' ${targets.filter((t) => t !== missingTarget).join(" ")}`,
       cargo: 'echo "unexpected cargo invocation" >&2; exit 73',
-      perl: module?.startsWith("Perl") ? `[[ "$1" != "-M${module.slice(5)}" ]]` : "exit 0",
+      perl: module?.startsWith("Perl")
+        ? `[[ "$1" != "-M${module.slice(5)}" ]]`
+        : "exit 0",
       python3: module === "Python pytest" ? "exit 1" : "exit 0",
     };
     if (component || versionsAvailable) {
@@ -83,9 +96,13 @@ function probe({
     }
     for (const name of [...tools, "dirname"]) {
       if (name !== missingTool) {
-        writeFileSync(join(bin, name), `#!/bin/bash\n${scripts[name] ?? "exit 0"}\n`, {
-          mode: 0o755,
-        });
+        writeFileSync(
+          join(bin, name),
+          `#!/bin/bash\n${scripts[name] ?? "exit 0"}\n`,
+          {
+            mode: 0o755,
+          },
+        );
       }
     }
     return spawnSync("/bin/bash", ["tools/gate.sh"], {
@@ -110,7 +127,10 @@ function rejected(result, message) {
 // Given one missing tool, when the gate starts, then it fails before cargo.
 for (const missingTool of tools) {
   test(`requires tool ${missingTool}`, () => {
-    rejected(probe({ missingTool }), `required tool ${missingTool} is not installed`);
+    rejected(
+      probe({ missingTool }),
+      `required tool ${missingTool} is not installed`,
+    );
   });
 }
 
@@ -127,7 +147,11 @@ test("reports rustup failure", () => {
   rejected(probe({ rustupFails: true }), "cannot list installed Rust targets");
 });
 
-for (const module of ["Perl FFI::Platypus", "Perl Test2::V0", "Python pytest"]) {
+for (const module of [
+  "Perl FFI::Platypus",
+  "Perl Test2::V0",
+  "Python pytest",
+]) {
   test(`requires ${module}`, () => {
     rejected(
       probe({ module }),
@@ -140,12 +164,18 @@ for (const [component, name] of [
   ["clippy", "clippy"],
 ]) {
   test(`requires ${name} component`, () => {
-    rejected(probe({ component }), `required Rust component ${name} is missing`);
+    rejected(
+      probe({ component }),
+      `required Rust component ${name} is missing`,
+    );
   });
 }
 for (const packageName of ["@types/node", "typescript-eslint"]) {
   test(`requires JavaScript package ${packageName}`, () => {
-    rejected(probe({ packageName }), `required JavaScript package ${packageName} is missing`);
+    rejected(
+      probe({ packageName }),
+      `required JavaScript package ${packageName} is missing`,
+    );
   });
 }
 
@@ -154,7 +184,10 @@ test("all prerequisites allow the gate to reach cargo checks", () => {
   assert.equal(result.error, undefined);
   assert.equal(result.status, 73, result.stdout + result.stderr);
   assert.match(result.stderr, /unexpected cargo invocation/);
-  assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN|gate: ERROR:/);
+  assert.doesNotMatch(
+    result.stdout + result.stderr,
+    /SKIPPED|GATE GREEN|gate: ERROR:/,
+  );
 });
 
 const workflowStep = 'step "workflow actions are pinned by full commit hash"';
@@ -195,7 +228,11 @@ for (const [label, contents, status] of [
   ["missing tag", `    - uses: actions/checkout@${"a".repeat(40)}\n`, 1],
   ["invalid hex", `    - uses: actions/checkout@${"g".repeat(40)} # v4\n`, 1],
   ["missing owner", `    - uses: checkout@${"a".repeat(40)} # v4\n`, 1],
-  ["no final newline", `    - uses: actions/checkout@${"a".repeat(40)} # v4`, 0],
+  [
+    "no final newline",
+    `    - uses: actions/checkout@${"a".repeat(40)} # v4`,
+    0,
+  ],
   [
     "unpinned after pinned",
     `    - uses: actions/checkout@${"a".repeat(40)} # v4\n    - uses: owner/repo@v1\n`,
@@ -211,12 +248,20 @@ for (const [label, contents, status] of [
 }
 
 test("only repository-file guards can skip checks", () => {
-  for (const line of gate.split("\n").filter((line) => line.includes("SKIPPED:"))) {
+  for (const line of gate
+    .split("\n")
+    .filter((line) => line.includes("SKIPPED:"))) {
     assert.match(
       line,
       /SKIPPED: (no C files|no JavaScript files|excel\/(manifest\.xml|tools\/addin\.mjs) is not present)/,
     );
   }
-  assert.doesNotMatch(gate, /\bhave(?:_go|_xll)?\(\)|if .*command -v|if .*rustup target/);
-  assert.match(gate, /node --test \.github\/workflows\/gate-prerequisites\.mjs/);
+  assert.doesNotMatch(
+    gate,
+    /\bhave(?:_go|_xll)?\(\)|if .*command -v|if .*rustup target/,
+  );
+  assert.match(
+    gate,
+    /node --test \.github\/workflows\/gate-prerequisites\.mjs/,
+  );
 });
