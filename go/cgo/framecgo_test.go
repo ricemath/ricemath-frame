@@ -192,7 +192,7 @@ func modelResult[T frame.Float](fn string, a []float64, f modelFunctions[T], tr 
 	return float64(disp[entry]), nil
 }
 
-func modelPair(f32 bool, fn string, a []float64) (x float64, xErr error, y float64, yErr error) {
+func modelPair(f32 bool, fn string, a []float64) (cValue float64, cErr error, goValue float64, goErr error) {
 	if f32 {
 		x, e := modelValue(fn, a, modelFunctions[float32]{TrussSolveF32, BarForcesF32, SolveF32, MemberEndForcesF32})
 		y, d := modelValue(fn, a, modelFunctions[float32]{frame.TrussSolve[float32], frame.BarForces[float32], frame.Solve[float32], frame.MemberEndForces[float32]})
