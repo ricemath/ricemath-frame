@@ -8,8 +8,7 @@ function out = released_local_stiffness(e, a, i, l, release)
   %   l: member length, length; one value per element.
   %   release: release code, integer 0 to 3; one value per element.
   % Output: out has 36 values per element, then the input shape.
-  % Errors: ricemath:frame:<kind name> (invalid_input, unstable, no_value, null_pointer,
-  % panic, unknown_error), with the error detail text.
+  % Errors: ricemath:frame:<kind name> (for example invalid_input), with the detail text.
   % Copyright (c) 2026 Kevin J. Rice
   out = ricemath_frame_call('released_local_stiffness', e, a, i, l, release);
 end

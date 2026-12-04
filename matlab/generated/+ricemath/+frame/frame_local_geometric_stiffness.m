@@ -5,8 +5,7 @@ function out = frame_local_geometric_stiffness(n, l)
   %   n: value in consistent caller units; one value per element.
   %   l: member length, length; one value per element.
   % Output: out has 36 values per element, then the input shape.
-  % Errors: ricemath:frame:<kind name> (invalid_input, unstable, no_value, null_pointer,
-  % panic, unknown_error), with the error detail text.
+  % Errors: ricemath:frame:<kind name> (for example invalid_input), with the detail text.
   % Copyright (c) 2026 Kevin J. Rice
   out = ricemath_frame_call('frame_local_geometric_stiffness', n, l);
 end
