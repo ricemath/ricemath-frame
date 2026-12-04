@@ -66,15 +66,15 @@ end
 %!   assert(size(got), [numel(want), 1]);
 %!   assert(typecast(double(got(:)), 'uint64'), typecast(double(want(:)), 'uint64'));
 %!   bad = args;
-   bad{1} = [];
-   if j == 2; bad{1} = 1; end
-   try
-     ricemath.frame.(names{j})(bad{:});
-     error('missing length error');
-   catch err
-     assert(err.identifier, 'ricemath:frame:invalid_input');
-   end
-   seen(precision, j) = true;
+%!   bad{1} = [];
+%!   if j == 2; bad{1} = 1; end
+%!   try
+%!     ricemath.frame.(names{j})(bad{:});
+%!     error('missing length error');
+%!   catch err
+%!     assert(err.identifier, 'ricemath:frame:invalid_input');
+%!   end
+%!   seen(precision, j) = true;
 %! end
 %! assert(all(seen(:)));
 %!error id=ricemath:frame:invalid_input ricemath.frame.ldlt_solve([], 1)
