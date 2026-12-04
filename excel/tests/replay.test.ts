@@ -13,10 +13,15 @@ assert.ok(wasm, "RICEMATH_FRAME_WASM must name the wasm target");
 const module = await load(await readFile(wasm));
 setEngine(module);
 type Argument = number | number[][];
-type Bound = (...args: Argument[]) => number | string | boolean | number[][];
+type Bound = (...args: Argument[]) => number | boolean | number[][];
 const bound = functions as unknown as Record<string, Bound>;
 const range = (a: number[]): number[][] => a.map((v): number[] => [v]);
 function argumentsFor(name: string, a: number[]): Argument[] {
+  const at = (i: number): number => {
+    const value = a[i];
+    assert.notEqual(value, undefined);
+    return value as number;
+  };
   const point = (at: number): number[][] => [a.slice(at, at + 2)];
   switch (name) {
     case "frame_global_stiffness":
@@ -24,34 +29,34 @@ function argumentsFor(name: string, a: number[]): Argument[] {
     case "truss_global_stiffness":
       return [...a.slice(0, 2), point(2), point(4)];
     case "frame_global_geometric_stiffness":
-      return [a[0]!, point(1), point(3)];
+      return [at(0), point(1), point(3)];
     case "local_load":
       return [...a.slice(0, 2), point(2), point(4)];
     case "projected_load":
-      return [a[0]!, point(1), point(3)];
+      return [at(0), point(1), point(3)];
     case "timoshenko_global_stiffness":
       return [...a.slice(0, 5), point(5), point(7)];
     case "released_fixed_end":
-      return [a[0]!, range(a.slice(1, 7)), a[7]!];
+      return [at(0), range(a.slice(1, 7)), at(7)];
     case "spring_fixed_end":
       return [...a.slice(0, 5), range(a.slice(5))];
     case "ldlt_solve":
-      return [range(a.slice(1, 1 + a[0]!)), range(a.slice(1 + a[0]!))];
+      return [range(a.slice(1, 1 + at(0))), range(a.slice(1 + at(0)))];
     case "check_slices":
       return [
-        a[0]!,
-        range(a.slice(3, 3 + a[1]!)),
-        range(a.slice(3 + a[1]!, 3 + a[1]! + a[2]!)),
-        range(a.slice(3 + a[1]! + a[2]!)),
+        at(0),
+        range(a.slice(3, 3 + at(1))),
+        range(a.slice(3 + at(1), 3 + at(1) + at(2))),
+        range(a.slice(3 + at(1) + at(2))),
       ];
     case "frame_solve":
     case "frame_solve_with_axial":
     case "member_end_forces": {
-      const end = 5 + 2 * a[0]! + 6 * a[1]! + 7 * a[2]! + 4 * a[3]! + 7 * a[4]!;
-      const n = 3 * a[0]!;
+      const end = 5 + 2 * at(0) + 6 * at(1) + 7 * at(2) + 4 * at(3) + 7 * at(4);
+      const n = 3 * at(0);
       const model = range(a.slice(0, end));
       if (name === "member_end_forces")
-        return [model, range(a.slice(end)), range(Array<number>(6 * a[1]!).fill(0))];
+        return [model, range(a.slice(end)), range(Array<number>(6 * at(1)).fill(0))];
       const buffers = [
         range(Array<number>(n * (n + 1)).fill(0)),
         range(Array<number>(n).fill(0)),
@@ -71,7 +76,8 @@ await test("Given native records, when bound functions run, then bits and Excel 
   const counts = new Map<string, number>();
   let replayed = 0;
   for (const row of await records(results)) {
-    const name = module.functionNames[row.fn]!;
+    const name = module.functionNames[row.fn];
+    assert.ok(name);
     const fn = bound[name];
     if (!fn) {
       counts.set(name, (counts.get(name) ?? 0) + 1);
@@ -89,13 +95,11 @@ await test("Given native records, when bound functions run, then bits and Excel 
     } else {
       const value = fn(...args);
       const actual =
-        typeof value === "string"
-          ? [BigInt(value)]
-          : typeof value === "number"
-            ? [bits(value)]
-            : typeof value === "boolean"
-              ? []
-              : value.flat().map(bits);
+        typeof value === "number"
+          ? [bits(value)]
+          : typeof value === "boolean"
+            ? []
+            : value.flat().map(bits);
       const expected = row.out.map(bits);
       assert.deepEqual(actual, expected, `${name}: ${row.id}`);
     }
@@ -104,6 +108,6 @@ await test("Given native records, when bound functions run, then bits and Excel 
   assert.ok(replayed > 0);
   assert.ok((await fixtureRows()).length > 0);
   console.log(
-    `Excel replayed ${replayed} f64 R lines; unbound: ${JSON.stringify(Object.fromEntries(counts))}`,
+    `Excel replayed ${String(replayed)} f64 R lines; unbound: ${JSON.stringify(Object.fromEntries(counts))}`,
   );
 });

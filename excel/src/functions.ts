@@ -67,6 +67,7 @@ export function frame_local_geometric_stiffness(n: number, l: number): number[][
   return call(() => Array.from(engine().f64.frameLocalGeometricStiffness(n, l), (v) => [v]));
 }
 
+type Range = number[][];
 function integer(value: number, name: string, max = Number.MAX_SAFE_INTEGER): number {
   if (!Number.isSafeInteger(value) || value < 0 || value > max)
     throw new FrameError(
@@ -77,41 +78,31 @@ function integer(value: number, name: string, max = Number.MAX_SAFE_INTEGER): nu
     );
   return value;
 }
-function column(values: Float64Array): number[][] {
+function column(values: Float64Array): Range {
   return Array.from(values, (v): number[] => [v]);
 }
-
-/**
- * Global geometric stiffness.
+/** Global geometric stiffness.
  * @customfunction FRAME_GLOBAL_GEOMETRIC_STIFFNESS
  * @param n Axial force (force), finite, positive in tension.
  * @param start Start [x, y] (length), finite, read row by row.
  * @param end End [x, y] (length), finite and distinct from start, read row by row.
  * @returns Entries as a column (force/length, force, force times length), consistent units.
  */
-export function frame_global_geometric_stiffness(
-  n: number,
-  start: number[][],
-  end: number[][],
-): number[][] {
+export function frame_global_geometric_stiffness(n: number, start: Range, end: Range): Range {
   return call(() =>
     column(engine().f64.frameGlobalGeometricStiffness(n, start.flat(), end.flat())),
   );
 }
-
-/**
- * Uniform transverse fixed-end forces.
+/** Uniform transverse fixed-end forces.
  * @customfunction FEF_UNIFORM
  * @param w Local transverse load (force/length), finite.
  * @param l Length (length units), finite and positive.
  * @returns Local forces as a column (force, force times length), [N1,V1,M1,N2,V2,M2].
  */
-export function fef_uniform(w: number, l: number): number[][] {
+export function fef_uniform(w: number, l: number): Range {
   return call(() => column(engine().f64.fefUniform(w, l)));
 }
-
-/**
- * Partial uniform transverse fixed-end forces.
+/** Partial uniform transverse fixed-end forces.
  * @customfunction FEF_PARTIAL_UNIFORM
  * @param w Local transverse load (force/length), finite.
  * @param a Start distance (length), finite in [0,l].
@@ -119,57 +110,47 @@ export function fef_uniform(w: number, l: number): number[][] {
  * @param l Length (length units), finite and positive.
  * @returns Local forces as a column (force, force times length), [N1,V1,M1,N2,V2,M2].
  */
-export function fef_partial_uniform(w: number, a: number, b: number, l: number): number[][] {
+export function fef_partial_uniform(w: number, a: number, b: number, l: number): Range {
   return call(() => column(engine().f64.fefPartialUniform(w, a, b, l)));
 }
-
-/**
- * Transverse point fixed-end forces.
+/** Transverse point fixed-end forces.
  * @customfunction FEF_POINT
  * @param p Local transverse force (force), finite.
  * @param a Distance (length), finite in [0,l].
  * @param l Length (length units), finite and positive.
  * @returns Local forces as a column (force, force times length), [N1,V1,M1,N2,V2,M2].
  */
-export function fef_point(p: number, a: number, l: number): number[][] {
+export function fef_point(p: number, a: number, l: number): Range {
   return call(() => column(engine().f64.fefPoint(p, a, l)));
 }
-
-/**
- * Counterclockwise couple fixed-end forces.
+/** Counterclockwise couple fixed-end forces.
  * @customfunction FEF_COUPLE
  * @param m Couple (force times length), finite.
  * @param a Distance (length), finite in [0,l].
  * @param l Length (length units), finite and positive.
  * @returns Local forces as a column (force, force times length), [N1,V1,M1,N2,V2,M2].
  */
-export function fef_couple(m: number, a: number, l: number): number[][] {
+export function fef_couple(m: number, a: number, l: number): Range {
   return call(() => column(engine().f64.fefCouple(m, a, l)));
 }
-
-/**
- * Solve a symmetric positive definite system.
+/** Solve a symmetric positive definite system.
  * @customfunction LDLT_SOLVE
  * @param a Row-major matrix range, at least n² values; lower triangle read; units consistent with Ax=b.
  * @param b Right-hand side range, n values; units consistent with Ax=b.
  * @returns Solution x as a column, units consistent with Ax=b.
  */
-export function ldlt_solve(a: number[][], b: number[][]): number[][] {
+export function ldlt_solve(a: Range, b: Range): Range {
   return call(() => column(engine().f64.ldltSolve(a.flat().length, a.flat(), b.flat())));
 }
-
-/**
- * Workspace length for n degrees of freedom.
+/** Workspace length for n degrees of freedom.
  * @customfunction WORK_LEN
  * @param n Unitless count, integer from 0 to 65535; result must fit 32 bits.
  * @returns Workspace value count (unitless integer).
  */
 export function work_len(n: number): number {
-  return call(() => engine().f64.workLen(integer(n, "n", 65535))[0]!);
+  return call(() => engine().f64.workLen(integer(n, "n", 65535))[0] ?? 0);
 }
-
-/**
- * Check solver buffer lengths.
+/** Check solver buffer lengths.
  * @customfunction CHECK_SLICES
  * @param n Unitless degree-of-freedom count, safe nonnegative integer.
  * @param work Workspace range, at least n(n+1) values; consistent units.
@@ -177,12 +158,7 @@ export function work_len(n: number): number {
  * @param react Reaction range, n values (force, force times length).
  * @returns TRUE when buffer lengths match (unitless).
  */
-export function check_slices(
-  n: number,
-  work: number[][],
-  disp: number[][],
-  react: number[][],
-): boolean {
+export function check_slices(n: number, work: Range, disp: Range, react: Range): boolean {
   return call(
     () => (
       engine().f64.checkSlices(
@@ -197,9 +173,7 @@ export function check_slices(
     ),
   );
 }
-
-/**
- * Rotate global distributed load into local axes.
+/** Rotate global distributed load into local axes.
  * @customfunction LOCAL_LOAD
  * @param qx Global X load (force/member length), finite.
  * @param qy Global Y load (force/member length), finite.
@@ -207,24 +181,20 @@ export function check_slices(
  * @param end End [x, y] (length), finite and distinct from start, read row by row.
  * @returns One row [wx, wy] (force/member length).
  */
-export function local_load(qx: number, qy: number, start: number[][], end: number[][]): number[][] {
+export function local_load(qx: number, qy: number, start: Range, end: Range): Range {
   return call(() => [Array.from(engine().f64.localLoad(qx, qy, start.flat(), end.flat()))]);
 }
-
-/**
- * Project vertical distributed load into local axes.
+/** Project vertical distributed load into local axes.
  * @customfunction PROJECTED_LOAD
  * @param qy Vertical load (force/horizontal length), finite.
  * @param start Start [x, y] (length), finite, read row by row.
  * @param end End [x, y] (length), finite and distinct from start, read row by row.
  * @returns One row [wx, wy] (force/member length).
  */
-export function projected_load(qy: number, start: number[][], end: number[][]): number[][] {
+export function projected_load(qy: number, start: Range, end: Range): Range {
   return call(() => [Array.from(engine().f64.projectedLoad(qy, start.flat(), end.flat()))]);
 }
-
-/**
- * Local stiffness with end hinges.
+/** Local stiffness with end hinges.
  * @customfunction RELEASED_LOCAL_STIFFNESS
  * @param e Elastic modulus (force/length²), finite and positive.
  * @param a Area (length²), finite and positive.
@@ -239,14 +209,12 @@ export function released_local_stiffness(
   i: number,
   l: number,
   release: number,
-): number[][] {
+): Range {
   return call(() =>
     column(engine().f64.releasedLocalStiffness(e, a, i, l, integer(release, "release", 3))),
   );
 }
-
-/**
- * Local stiffness including shear deformation.
+/** Local stiffness including shear deformation.
  * @customfunction TIMOSHENKO_LOCAL_STIFFNESS
  * @param e Elastic modulus (force/length²), finite and positive.
  * @param g Shear modulus (force/length²), finite and positive.
@@ -263,12 +231,10 @@ export function timoshenko_local_stiffness(
   a_shear: number,
   i: number,
   l: number,
-): number[][] {
+): Range {
   return call(() => column(engine().f64.timoshenkoLocalStiffness(e, g, a, a_shear, i, l)));
 }
-
-/**
- * Global stiffness including shear deformation.
+/** Global stiffness including shear deformation.
  * @customfunction TIMOSHENKO_GLOBAL_STIFFNESS
  * @param e Elastic modulus (force/length²), finite and positive.
  * @param g Shear modulus (force/length²), finite and positive.
@@ -285,30 +251,26 @@ export function timoshenko_global_stiffness(
   a: number,
   a_shear: number,
   i: number,
-  start: number[][],
-  end: number[][],
-): number[][] {
+  start: Range,
+  end: Range,
+): Range {
   return call(() =>
     column(engine().f64.timoshenkoGlobalStiffness(e, g, a, a_shear, i, start.flat(), end.flat())),
   );
 }
-
-/**
- * Condense fixed-end forces for hinges.
+/** Condense fixed-end forces for hinges.
  * @customfunction RELEASED_FIXED_END
  * @param l Length (length units), finite and positive.
  * @param fef Six finite local entries [N1,V1,M1,N2,V2,M2] (force, force times length).
  * @param release Unitless enum: 0 Neither, 1 Start, 2 End, 3 Both.
  * @returns Local forces as a column (force, force times length), [N1,V1,M1,N2,V2,M2].
  */
-export function released_fixed_end(l: number, fef: number[][], release: number): number[][] {
+export function released_fixed_end(l: number, fef: Range, release: number): Range {
   return call(() =>
     column(engine().f64.releasedFixedEnd(l, fef.flat(), integer(release, "release", 3))),
   );
 }
-
-/**
- * Local stiffness with rotational springs.
+/** Local stiffness with rotational springs.
  * @customfunction SPRING_LOCAL_STIFFNESS
  * @param e Elastic modulus (force/length²), finite and positive.
  * @param a Area (length²), finite and positive.
@@ -325,12 +287,10 @@ export function spring_local_stiffness(
   l: number,
   k1: number,
   k2: number,
-): number[][] {
+): Range {
   return call(() => column(engine().f64.springLocalStiffness(e, a, i, l, k1, k2)));
 }
-
-/**
- * Condense fixed-end forces for rotational springs.
+/** Condense fixed-end forces for rotational springs.
  * @customfunction SPRING_FIXED_END
  * @param e Elastic modulus (force/length²), finite and positive.
  * @param i Second moment of area (length⁴), finite and positive.
@@ -346,13 +306,11 @@ export function spring_fixed_end(
   l: number,
   k1: number,
   k2: number,
-  fef: number[][],
-): number[][] {
+  fef: Range,
+): Range {
   return call(() => column(engine().f64.springFixedEnd(e, i, l, k1, k2, fef.flat())));
 }
-
-/**
- * Solve frame displacements and reactions.
+/** Solve frame displacements and reactions.
  * @customfunction FRAME_SOLVE
  * @param frame Count-led frame range: five counts; node, member, support, load, member-load rows; consistent units.
  * @param work Workspace range, at least n(n+1) values; consistent units.
@@ -360,32 +318,21 @@ export function spring_fixed_end(
  * @param react Reaction range, n values (force, force times length).
  * @returns One row: disp (length, radians), then react (force, force times length).
  */
-export function frame_solve(
-  frame: number[][],
-  work: number[][],
-  disp: number[][],
-  react: number[][],
-): number[][] {
+export function frame_solve(frame: Range, work: Range, disp: Range, react: Range): Range {
   return call(() => {
     const result = engine().f64.frameSolve(frame.flat());
     check_slices(result.disp.length, work, disp, react);
     return [[...result.disp, ...result.react]];
   });
 }
-
-/**
- * Recover local member end forces.
+/** Recover local member end forces.
  * @customfunction MEMBER_END_FORCES
  * @param frame Count-led frame range: five counts; node, member, support, load, member-load rows; consistent units.
  * @param disp Displacement range, n values (length, radians).
  * @param out Output range, six values per member (force, force times length).
  * @returns Local forces as a column (force, force times length), [N1,V1,M1,N2,V2,M2].
  */
-export function member_end_forces(
-  frame: number[][],
-  disp: number[][],
-  out: number[][],
-): number[][] {
+export function member_end_forces(frame: Range, disp: Range, out: Range): Range {
   return call(() => {
     const result = engine().f64.memberEndForces(frame.flat(), disp.flat());
     if (out.flat().length !== result.length)
@@ -398,9 +345,7 @@ export function member_end_forces(
     return column(result);
   });
 }
-
-/**
- * Solve a frame with prescribed geometric stiffness.
+/** Solve a frame with prescribed geometric stiffness.
  * @customfunction FRAME_SOLVE_WITH_AXIAL
  * @param frame Count-led frame range: five counts; node, member, support, load, member-load rows; consistent units.
  * @param axial One finite tension-positive axial force per member (force).
@@ -410,12 +355,12 @@ export function member_end_forces(
  * @returns One row: disp (length, radians), then react (force, force times length).
  */
 export function frame_solve_with_axial(
-  frame: number[][],
-  axial: number[][],
-  work: number[][],
-  disp: number[][],
-  react: number[][],
-): number[][] {
+  frame: Range,
+  axial: Range,
+  work: Range,
+  disp: Range,
+  react: Range,
+): Range {
   return call(() => {
     const result = engine().f64.frameSolveWithAxial(frame.flat(), axial.flat());
     check_slices(result.disp.length, work, disp, react);

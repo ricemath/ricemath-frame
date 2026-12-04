@@ -1,3 +1,4 @@
+import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 const view = new DataView(new ArrayBuffer(8));
 export function bits(value: number): bigint {
@@ -19,18 +20,16 @@ export async function records(
     .filter((line): boolean => line.startsWith("R\tf64\t"))
     .map((line) => {
       const c = line.split("\t");
-      assertFields(c);
+      const [, , fn, id, args, out, status] = c;
+      assert.ok(id && args && out && status && c.length === 8);
       return {
-        fn: Number(c[2]),
-        id: c[3]!,
-        args: numbers(c[4]!),
-        out: numbers(c[5]!),
-        status: Number(c[6]),
+        fn: Number(fn),
+        id: id,
+        args: numbers(args),
+        out: numbers(out),
+        status: Number(status),
       };
     });
-}
-function assertFields(c: string[]): void {
-  if (c.length !== 8) throw new Error("Malformed native result record");
 }
 export async function fixtureRows(): Promise<string[][]> {
   const names = [
