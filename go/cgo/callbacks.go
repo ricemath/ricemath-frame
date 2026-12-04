@@ -39,6 +39,8 @@ MODEL(float,_f32)
 import "C"
 
 import (
+	"reflect"
+
 	frame "github.com/ricemath/ricemath-frame-rust/go"
 )
 
@@ -105,7 +107,7 @@ func modelCall[T frame.Float](tr *frame.Truss[T], fr *frame.Frame[T], op int, wo
 	}
 	var detail C.rm_frame_error_detail
 	var code C.int32_t
-	if unsafe.Sizeof(*new(T)) == 4 {
+	if reflect.TypeFor[T]().Size() == 4 {
 		code = C.model_f32(C.int(op), (*C.size_t)(pointer(ids)), (*C.float)(pointer(values)), (*C.int32_t)(pointer(flags)), C.size_t(len(nodes)), C.size_t(ne), C.size_t(len(supports)), C.size_t(len(loads)), C.size_t(nm), (*C.float)(pointer(work)), C.size_t(len(work)), (*C.float)(pointer(disp)), C.size_t(len(disp)), (*C.float)(pointer(react)), C.size_t(len(react)), out.f32, C.size_t(count), &detail)
 	} else {
 		code = C.model(C.int(op), (*C.size_t)(pointer(ids)), (*C.double)(pointer(values)), (*C.int32_t)(pointer(flags)), C.size_t(len(nodes)), C.size_t(ne), C.size_t(len(supports)), C.size_t(len(loads)), C.size_t(nm), (*C.double)(pointer(work)), C.size_t(len(work)), (*C.double)(pointer(disp)), C.size_t(len(disp)), (*C.double)(pointer(react)), C.size_t(len(react)), out.f64, C.size_t(count), &detail)
