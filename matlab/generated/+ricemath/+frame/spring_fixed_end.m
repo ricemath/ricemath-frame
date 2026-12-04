@@ -9,8 +9,7 @@ function out = spring_fixed_end(e, i, l, k1, k2, fef)
   %   k2: value in consistent caller units; one value per element.
   %   fef: value in consistent caller units; 6 value per element.
   % Output: out has 6 values per element, then the input shape.
-  % Errors: ricemath:frame:<kind name> (invalid_input, unstable, no_value, null_pointer,
-  % panic, unknown_error), with the error detail text.
+  % Errors: ricemath:frame:<kind name> (for example invalid_input), with the detail text.
   % Copyright (c) 2026 Kevin J. Rice
   out = ricemath_frame_call('spring_fixed_end', e, i, l, k1, k2, fef);
 end

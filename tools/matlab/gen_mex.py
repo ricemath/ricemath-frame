@@ -88,13 +88,12 @@ def table(bound):
     for name, args, out_len in bound:
         sizes = ", ".join(f"{s}U" for _, s, _ in args)
         mask = sum(1 << k for k, (_, _, kind) in enumerate(args) if kind == "i")
-        row = f'  {{"{name}", call_{name}, call_{name}_f32, {len(args)}U, {out_len}U, {{{sizes}}}, {mask}U}},'
-        parts.append(row)
+        parts.append(f'  {{"{name}", call_{name}, call_{name}_f32, {len(args)}U, {out_len}U, {{{sizes}}}, {mask}U}},')
     return "\n".join([*parts, "};", "#endif"]) + "\n"
 
 
 def wrapper(name, args, out_len):
-    names = [str(RENAME.get(a, a)) for a, _, _ in args]
+    names = [RENAME.get(a, a) for a, _, _ in args]
     joined = ", ".join(names)
     lines = [
         f"function out = {name}({joined})",
@@ -107,8 +106,7 @@ def wrapper(name, args, out_len):
         lines.append(f"  %   {shown}: {what}; {size if kind == 'a' else 'one'} value per element.")
     lines += [
         f"  % Output: out has {out_len} values per element, then the input shape.",
-        "  % Errors: ricemath:frame:<kind name> (invalid_input, unstable, no_value, null_pointer,",
-        "  % panic, unknown_error), with the error detail text.",
+        "  % Errors: ricemath:frame:<kind name> (for example invalid_input), with the detail text.",
         f"  % {COPYRIGHT}",
         f"  out = ricemath_frame_call('{name}', {joined});",
         "end",
@@ -118,9 +116,9 @@ def wrapper(name, args, out_len):
 
 def files(bound):
     version = (
-        "function out = version()\n  % VERSION  Version text of the C library.\n"
-        "  %   out = ricemath.frame.version()\n  % Output: character row vector, the crate version.\n"
-        f"  % Errors: none.\n  % {COPYRIGHT}\n  out = ricemath_frame_mex('version');\nend\n"
+        "function out = version()\n  % VERSION  Version text of the C library.\n  %   out = ricemath.frame.version()\n"
+        f"  % Output: character row vector, the crate version. Errors: none.\n  % {COPYRIGHT}\n"
+        "  out = ricemath_frame_mex('version');\nend\n"
     )
     out = {"ricemath_frame_mex_table.h": table(bound), "miss_hit.cfg": "enable: false\n"}
     out["+ricemath/+frame/version.m"] = version
