@@ -1,5 +1,5 @@
 function out = section_deflection_couple(d, e, i, m, a, l, x)
-  % SECTION_DEFLECTION_COUPLE  Row-major C export rm_frame_section_deflection_couple for MATLAB and Octave.
+  % SECTION_DEFLECTION_COUPLE  Call the C export rm_frame_section_deflection_couple.
   %   out = ricemath.frame.section_deflection_couple(d, e, i, m, a, l, x)
   %
   % Inputs: real arrays; scalars broadcast; a single input calls the _f32 export.

@@ -1,5 +1,5 @@
 function out = fef_thermal(e, a, i, alpha, dt, dt_grad, depth)
-  % FEF_THERMAL  Row-major C export rm_frame_fef_thermal for MATLAB and Octave.
+  % FEF_THERMAL  Call the C export rm_frame_fef_thermal.
   %   out = ricemath.frame.fef_thermal(e, a, i, alpha, dt, dt_grad, depth)
   %
   % Inputs: real arrays; scalars broadcast; a single input calls the _f32 export.

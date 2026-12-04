@@ -1,5 +1,5 @@
 function out = timoshenko_local_stiffness(e, g, a, a_shear, i, l)
-  % TIMOSHENKO_LOCAL_STIFFNESS  Row-major C export rm_frame_timoshenko_local_stiffness for MATLAB and Octave.
+  % TIMOSHENKO_LOCAL_STIFFNESS  Call the C export rm_frame_timoshenko_local_stiffness.
   %   out = ricemath.frame.timoshenko_local_stiffness(e, g, a, a_shear, i, l)
   %
   % Inputs: real arrays; scalars broadcast; a single input calls the _f32 export.

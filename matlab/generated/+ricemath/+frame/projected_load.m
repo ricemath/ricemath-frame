@@ -1,5 +1,5 @@
 function out = projected_load(qy, start_point, end_point)
-  % PROJECTED_LOAD  Row-major C export rm_frame_projected_load for MATLAB and Octave.
+  % PROJECTED_LOAD  Call the C export rm_frame_projected_load.
   %   out = ricemath.frame.projected_load(qy, start_point, end_point)
   %
   % Inputs: real arrays; scalars broadcast; a single input calls the _f32 export.

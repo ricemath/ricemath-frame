@@ -1,5 +1,5 @@
 function out = truss_global_stiffness(e, a, start_point, end_point)
-  % TRUSS_GLOBAL_STIFFNESS  Row-major C export rm_frame_truss_global_stiffness for MATLAB and Octave.
+  % TRUSS_GLOBAL_STIFFNESS  Call the C export rm_frame_truss_global_stiffness.
   %   out = ricemath.frame.truss_global_stiffness(e, a, start_point, end_point)
   %
   % Inputs: real arrays; scalars broadcast; a single input calls the _f32 export.

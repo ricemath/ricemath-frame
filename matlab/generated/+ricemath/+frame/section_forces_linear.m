@@ -1,5 +1,5 @@
 function out = section_forces_linear(q, w1, w2, a, b, l, x)
-  % SECTION_FORCES_LINEAR  Row-major C export rm_frame_section_forces_linear for MATLAB and Octave.
+  % SECTION_FORCES_LINEAR  Call the C export rm_frame_section_forces_linear.
   %   out = ricemath.frame.section_forces_linear(q, w1, w2, a, b, l, x)
   %
   % Inputs: real arrays; scalars broadcast; a single input calls the _f32 export.

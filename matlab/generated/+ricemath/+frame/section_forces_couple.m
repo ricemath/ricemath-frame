@@ -1,5 +1,5 @@
 function out = section_forces_couple(q, m, a, l, x)
-  % SECTION_FORCES_COUPLE  Row-major C export rm_frame_section_forces_couple for MATLAB and Octave.
+  % SECTION_FORCES_COUPLE  Call the C export rm_frame_section_forces_couple.
   %   out = ricemath.frame.section_forces_couple(q, m, a, l, x)
   %
   % Inputs: real arrays; scalars broadcast; a single input calls the _f32 export.

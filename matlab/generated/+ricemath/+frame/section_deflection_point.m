@@ -1,5 +1,5 @@
 function out = section_deflection_point(d, e, i, p, a, l, x)
-  % SECTION_DEFLECTION_POINT  Row-major C export rm_frame_section_deflection_point for MATLAB and Octave.
+  % SECTION_DEFLECTION_POINT  Call the C export rm_frame_section_deflection_point.
   %   out = ricemath.frame.section_deflection_point(d, e, i, p, a, l, x)
   %
   % Inputs: real arrays; scalars broadcast; a single input calls the _f32 export.

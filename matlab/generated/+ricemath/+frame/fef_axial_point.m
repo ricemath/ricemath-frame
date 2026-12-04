@@ -1,5 +1,5 @@
 function out = fef_axial_point(p, a, l)
-  % FEF_AXIAL_POINT  Row-major C export rm_frame_fef_axial_point for MATLAB and Octave.
+  % FEF_AXIAL_POINT  Call the C export rm_frame_fef_axial_point.
   %   out = ricemath.frame.fef_axial_point(p, a, l)
   %
   % Inputs: real arrays; scalars broadcast; a single input calls the _f32 export.

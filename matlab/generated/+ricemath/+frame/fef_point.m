@@ -1,5 +1,5 @@
 function out = fef_point(p, a, l)
-  % FEF_POINT  Row-major C export rm_frame_fef_point for MATLAB and Octave.
+  % FEF_POINT  Call the C export rm_frame_fef_point.
   %   out = ricemath.frame.fef_point(p, a, l)
   %
   % Inputs: real arrays; scalars broadcast; a single input calls the _f32 export.

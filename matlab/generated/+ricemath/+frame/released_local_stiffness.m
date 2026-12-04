@@ -1,5 +1,5 @@
 function out = released_local_stiffness(e, a, i, l, release)
-  % RELEASED_LOCAL_STIFFNESS  Row-major C export rm_frame_released_local_stiffness for MATLAB and Octave.
+  % RELEASED_LOCAL_STIFFNESS  Call the C export rm_frame_released_local_stiffness.
   %   out = ricemath.frame.released_local_stiffness(e, a, i, l, release)
   %
   % Inputs: real arrays; scalars broadcast; a single input calls the _f32 export.

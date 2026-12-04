@@ -1,5 +1,5 @@
 function out = fef_uniform(w, l)
-  % FEF_UNIFORM  Row-major C export rm_frame_fef_uniform for MATLAB and Octave.
+  % FEF_UNIFORM  Call the C export rm_frame_fef_uniform.
   %   out = ricemath.frame.fef_uniform(w, l)
   %
   % Inputs: real arrays; scalars broadcast; a single input calls the _f32 export.

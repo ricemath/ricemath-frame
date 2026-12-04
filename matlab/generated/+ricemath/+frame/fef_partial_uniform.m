@@ -1,5 +1,5 @@
 function out = fef_partial_uniform(w, a, b, l)
-  % FEF_PARTIAL_UNIFORM  Row-major C export rm_frame_fef_partial_uniform for MATLAB and Octave.
+  % FEF_PARTIAL_UNIFORM  Call the C export rm_frame_fef_partial_uniform.
   %   out = ricemath.frame.fef_partial_uniform(w, a, b, l)
   %
   % Inputs: real arrays; scalars broadcast; a single input calls the _f32 export.

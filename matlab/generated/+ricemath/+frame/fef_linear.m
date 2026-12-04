@@ -1,5 +1,5 @@
 function out = fef_linear(w1, w2, a, b, l)
-  % FEF_LINEAR  Row-major C export rm_frame_fef_linear for MATLAB and Octave.
+  % FEF_LINEAR  Call the C export rm_frame_fef_linear.
   %   out = ricemath.frame.fef_linear(w1, w2, a, b, l)
   %
   % Inputs: real arrays; scalars broadcast; a single input calls the _f32 export.

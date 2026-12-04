@@ -1,5 +1,5 @@
 function out = fef_couple(m, a, l)
-  % FEF_COUPLE  Row-major C export rm_frame_fef_couple for MATLAB and Octave.
+  % FEF_COUPLE  Call the C export rm_frame_fef_couple.
   %   out = ricemath.frame.fef_couple(m, a, l)
   %
   % Inputs: real arrays; scalars broadcast; a single input calls the _f32 export.

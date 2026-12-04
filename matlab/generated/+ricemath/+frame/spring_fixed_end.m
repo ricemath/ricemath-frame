@@ -1,5 +1,5 @@
 function out = spring_fixed_end(e, i, l, k1, k2, fef)
-  % SPRING_FIXED_END  Row-major C export rm_frame_spring_fixed_end for MATLAB and Octave.
+  % SPRING_FIXED_END  Call the C export rm_frame_spring_fixed_end.
   %   out = ricemath.frame.spring_fixed_end(e, i, l, k1, k2, fef)
   %
   % Inputs: real arrays; scalars broadcast; a single input calls the _f32 export.

@@ -1,5 +1,5 @@
 function out = section_deflection_linear(d, e, i, load, l, x)
-  % SECTION_DEFLECTION_LINEAR  Row-major C export rm_frame_section_deflection_linear for MATLAB and Octave.
+  % SECTION_DEFLECTION_LINEAR  Call the C export rm_frame_section_deflection_linear.
   %   out = ricemath.frame.section_deflection_linear(d, e, i, load, l, x)
   %
   % Inputs: real arrays; scalars broadcast; a single input calls the _f32 export.
