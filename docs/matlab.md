@@ -2,14 +2,13 @@
 
 ## Status
 
-`ricemath.frame` is not published. One MEX gateway binds the C library.
-It returns displacements, reactions and member forces, with no design checks.
-Use consistent units; see [the C API](c-api.md) for signs and input rules.
+`ricemath.frame` is not published. One MEX gateway binds the C library. It returns displacements, reactions and
+member forces, with no design checks. Use consistent units; see [the C API](c-api.md) for signs and input rules.
 
 ## Build with Octave
 
-Use Octave 8 or later, `mkoctfile`, a C compiler, Rust and Python 3 (for enumerating the
-package index). From the repository root, these are the Linux build commands used by the gate:
+Use Octave 8 or later, `mkoctfile`, a C compiler, Rust and Python 3 (for enumerating the package index). From the
+repository root, these are the Linux build commands used by the gate:
 
 ```sh
 nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-frame-capi
@@ -30,16 +29,15 @@ pkg('install', '-local', archive);
 pkg('load', 'ricemath-frame');
 ```
 
-`build_pkg` returns `ricemath-frame-<version>.tar.gz` under `out_dir`, outside the checkout,
-and cleans up staging on return or failure. The archive contains source helpers, generated
-`+ricemath`, the supplied MEX binary, DESCRIPTION, INDEX (from `gen_mex.py --list`) and both licences.
-Rebuild for each host ABI and platform. Remove the installation with
-`pkg('uninstall', '-local', 'ricemath-frame')`.
+`build_pkg` returns `ricemath-frame-<version>.tar.gz` under `out_dir`, outside the checkout, and cleans up staging
+on return or failure. The archive contains source helpers, generated `+ricemath`, the supplied MEX binary,
+DESCRIPTION, INDEX (from `gen_mex.py --list`) and both licences. Rebuild for each host ABI and platform. Remove the
+installation with `pkg('uninstall', '-local', 'ricemath-frame')`.
 
 ## Build with MATLAB
 
-Build the C static library as above, using a Rust target compatible with MATLAB's compiler.
-On Linux, the MATLAB command is:
+Build the C static library as above, using a Rust target compatible with MATLAB's compiler. On Linux, the MATLAB
+command is:
 
 ```matlab
 mex('-R2018a', '-Icapi/include', '-Imatlab/src', '-Imatlab/generated', ...
@@ -47,24 +45,21 @@ mex('-R2018a', '-Icapi/include', '-Imatlab/src', '-Imatlab/generated', ...
     '-ldl', '-lpthread', '-lm', '-outdir', 'target/matlab', '-output', 'ricemath_frame_mex');
 ```
 
-Add the absolute source paths as above; adapt libraries for the host compiler.
-MATLAB is not run by the gate (no licence); `checkcode` is an owner step (D54).
-The package builder and `%!test` runner require Octave.
+Add the absolute source paths as above; adapt libraries for the host compiler. MATLAB is not run by the gate (no
+licence); `checkcode` is an owner step (D54). The package builder and `%!test` runner require Octave.
 
 ## API
 
-Use `out = ricemath.frame.function(arguments)` or `[out, err] = ...` with real numeric arrays.
-All-double arguments select f64; any single argument converts all to single and selects `_f32`.
-`version` and `error_kind` have no `_f32` export; `work_len` counts. MATLAB names have no `_f32` suffix.
-Fixed-size vectors are columns: points `2×1`, end vectors `6×1`, linear loads `[w1; w2; a; b]`.
-Element, load and section calls batch over trailing dimensions, broadcasting scalars;
-outputs have shape `result_length × 1 × batch_dimensions`. Stiffness matrices are columns
-in C row order: use `reshape(out, 6, 6).'` or `reshape(out, 4, 4).'` for matrices.
-Dynamic model and slice calls accept vectors; `ldlt_solve` takes a flat row-order matrix
-and returns only the solution, leaving inputs unchanged.
+Use `out = ricemath.frame.function(arguments)` or `[out, err] = ...` with real numeric arrays. All-double arguments
+select f64; any single argument converts all to single and selects `_f32`. `version` and `error_kind` have no
+`_f32` export; `work_len` counts. MATLAB names have no `_f32` suffix. Fixed-size vectors are columns: points `2×1`,
+end vectors `6×1`, linear loads `[w1; w2; a; b]`. Element, load and section calls batch over trailing dimensions,
+broadcasting scalars; outputs have shape `result_length × 1 × batch_dimensions`. Stiffness matrices are columns in
+C row order: use `reshape(out, 6, 6).'` or `reshape(out, 4, 4).'` for matrices. Dynamic model and slice calls
+accept vectors; `ldlt_solve` takes a flat row-order matrix and returns only the solution, leaving inputs unchanged.
 
-A flat model starts with `[n_nodes; n_elements; n_supports; n_loads]` (plus `n_member_loads`
-for frames), then node, element, support, nodal-load and member-load records in this C order:
+A flat model starts with `[n_nodes; n_elements; n_supports; n_loads]` (plus `n_member_loads` for frames), then
+node, element, support, nodal-load and member-load records in this C order:
 
 | Record | Values per record |
 |---|---|
@@ -75,12 +70,11 @@ for frames), then node, element, support, nodal-load and member-load records in 
 | nodal load | `node, fx, fy, moment` |
 | member load | `member, N1, V1, M1, N2, V2, M2` |
 
-Indices are zero-based; releases are 0 (neither), 1 (start), 2 (end), 3 (both).
-Trusses require zero rotational flags, springs and moments. Flatten records with
-`reshape(records.', [], 1)`; the gateway allocates work buffers.
-Solvers return `[disp; react]`, each with two entries per truss node or three per frame node;
-P-delta adds `[axial; iterations]`. Force recovery returns one value per bar or six per member.
-The table lists entries of `out`; no success result is a struct.
+Indices are zero-based; releases are 0 (neither), 1 (start), 2 (end), 3 (both). Trusses require zero rotational
+flags, springs and moments. Flatten records with `reshape(records.', [], 1)`; the gateway allocates work buffers.
+Solvers return `[disp; react]`, each with two entries per truss node or three per frame node; P-delta adds `[axial;
+iterations]`. Force recovery returns one value per bar or six per member. The table lists entries of `out`; no
+success result is a struct.
 
 Mechanics exports also have `_f32`; `version`, `error_kind` and `work_len` have only the listed export.
 
@@ -132,45 +126,42 @@ Mechanics exports also have `_f32`; `version`, `error_kind` and `work_len` have 
 | `rm_frame_version` | `ricemath.frame.version()` | version text |
 | `rm_frame_work_len` | `ricemath.frame.work_len(n)` | count `n*(n+1)` |
 
-Fallible one-output calls throw `ricemath:frame:<kind_name>` with Rust error text.
-Two-output calls return `out = []` and an error struct on C failure, or `err = []` on success.
-Shape, type and gateway validation errors throw in either form. Identifiers use `invalid_input`,
-`unstable`, `no_value`, `null_pointer`, `panic` or `unknown_error`. The error struct contains
-`status`, `kind_name`, `argument` (zero-based C position, or -1), `field`, `reason`, `message`,
-and mask-selected details: `expected`, `found`, `index` (uint64), `expected_value`, `found_value`
+Fallible one-output calls throw `ricemath:frame:<kind_name>` with Rust error text. Two-output calls return `out =
+[]` and an error struct on C failure, or `err = []` on success. Shape, type and gateway validation errors throw in
+either form. Identifiers use `invalid_input`, `unstable`, `no_value`, `null_pointer`, `panic` or `unknown_error`.
+The error struct contains `status`, `kind_name`, `argument` (zero-based C position, or -1), `field`, `reason`,
+`message`, and mask-selected details: `expected`, `found`, `index` (uint64), `expected_value`, `found_value`
 (double). C `rm_frame_error_kind_name` supplies `kind_name` without a separate MATLAB wrapper.
 
 ## Bits
 
-The C library and Rust core perform all mechanics calculations. `matlab/tests/test_replay.m`
-compares every fixture record, result bits, status and detail fields in both precisions
-with generated Rust records from `RICEMATH_FRAME_RESULTS`.
+The C library and Rust core perform all mechanics calculations. `matlab/tests/test_replay.m` compares every fixture
+record, result bits, status and detail fields in both precisions with generated Rust records from
+`RICEMATH_FRAME_RESULTS`.
 
 ## Lint and tests
 
-Run `tools/gate.sh` from the repository root. Its MATLAB steps check generated files with
-`python3 -I tools/matlab/gen_mex.py --check`, run `mh_style matlab`, `mh_lint matlab` and
-`mh_metric --ci matlab`, lint the C gateway with GCC and available clang-tidy/cppcheck,
-build the MEX gateway and replay fixtures. An Octave run discovers every `test_*.m` file:
+Run `tools/gate.sh` from the repository root. Its MATLAB steps check generated files with `python3 -I
+tools/matlab/gen_mex.py --check`, run `mh_style matlab`, `mh_lint matlab` and `mh_metric --ci matlab`, lint the C
+gateway with GCC and available clang-tidy/cppcheck, build the MEX gateway and replay fixtures. An Octave run
+discovers every `test_*.m` file:
 
 ```sh
 nice -n 10 cargo run --offline --locked -j 2 --quiet -p ricemath-frame-wasm --example fixture_results > target/matlab/fixture_results.tsv
 RICEMATH_FRAME_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 ```
 
-The documentation test checks the example source, output and every `--list` name;
-an altered output line must fail with its line number. The package test builds, installs,
-loads, calls and uninstalls in a separate process with a temporary prefix and package list.
-`onCleanup` removes temporary folders. These tests run in under one minute.
+The documentation test checks the example source, output and every `--list` name; an altered output line must fail
+with its line number. The package test builds, installs, loads, calls and uninstalls in a separate process with a
+temporary prefix and package list. `onCleanup` removes temporary folders. These tests run in under one minute.
 
-Lint exceptions, when justified, use `%| pragma Justify(mh_metric, "<metric>", "<reason>");`
-or `% mh:ignore_style -- <reason>`. Gateway exceptions use `// NOLINT(<check>): <reason>`
-or `// cppcheck-suppress <id> ; <reason>`.
+Lint exceptions, when justified, use `%| pragma Justify(mh_metric, "<metric>", "<reason>");` or `% mh:ignore_style
+-- <reason>`. Gateway exceptions use `// NOLINT(<check>): <reason>` or `// cppcheck-suppress <id> ; <reason>`.
 
 ## Example
 
-The script [example.m](../matlab/examples/example.m) uses test numbers, four typical calls
-from different modules and a two-output error. `%.12g` fixes the numeric print format.
+The script [example.m](../matlab/examples/example.m) uses test numbers, four typical calls from different modules
+and a two-output error. `%.12g` fixes the numeric print format.
 
 ```matlab
 % EXAMPLE  Plane mechanics with test numbers in a consistent set of units.
