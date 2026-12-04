@@ -1,13 +1,12 @@
 function out = section_forces_couple(q, m, a, l, x)
   % SECTION_FORCES_COUPLE  Call the C export rm_frame_section_forces_couple.
   %   out = ricemath.frame.section_forces_couple(q, m, a, l, x)
-  %
   % Inputs: real arrays; scalars broadcast; a single input calls the _f32 export.
-  %   q: value in consistent caller units; 6 values per element.
-  %   m: value in consistent caller units; scalar per element.
-  %   a: value in consistent caller units; scalar per element.
-  %   l: member length, length; scalar per element.
-  %   x: value in consistent caller units; scalar per element.
+  %   q: value in consistent caller units; 6 value per element.
+  %   m: value in consistent caller units; one value per element.
+  %   a: value in consistent caller units; one value per element.
+  %   l: member length, length; one value per element.
+  %   x: value in consistent caller units; one value per element.
   % Output: out has 3 values per element, then the input shape.
   % Errors: ricemath:frame:<kind name> (invalid_input, unstable, no_value, null_pointer,
   % panic, unknown_error), with the error detail text.

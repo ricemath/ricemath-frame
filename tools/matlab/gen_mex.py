@@ -66,9 +66,8 @@ def adapters(name, args, out_len):
         flat.append({"i": f"(int32_t)in[{pos}]", "s": f"in[{pos}]"}.get(kind, f"in + {pos}"))
         calls32.append(flat[-1] if kind == "i" else f"a{k}")
         if kind != "i":
-            decl32.append(f"  const float a{k}{'' if kind == 's' else f'[{size}]'} = {items};")
+            decl32.append(f"  const float a{k} = {items};" if kind == "s" else f"  const float a{k}[{size}] = {{{items}}};")
         pos += size
-    decl32 = [x.replace("= (", "= {(", 1).replace(";", "};") if "[" in x else x for x in decl32]
     c64, c32 = ", ".join([*flat, "out", "detail"]), ", ".join([*calls32, "o", "detail"])
     loop = f"  for (size_t j = 0; (rc == 0) && (j < {out_len}U); j++) {{\n    out[j] = (double)o[j];\n  }}"
     return "\n".join(
