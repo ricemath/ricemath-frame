@@ -9,3 +9,4 @@ The five implementation/test files total 395 formatted lines; metadata check sti
 Formatting, strict ESLint and all focused tests pass; the main gate has passed workspace tests and documentation tests and is checking no_std and bindings.
 The gate has passed no_std, Rust documentation and C smoke checks; Go binding checks are in progress. No further source changes are needed at this stage.
 The gate stopped because Staticcheck tried to write a read-only home cache. Rerunning the unchanged gate with XDG, Go and lint caches under target/.
+The cache-adjusted gate has repeated the Rust and C checks successfully and is rebuilding Go caches; focused Excel validation remains green.
