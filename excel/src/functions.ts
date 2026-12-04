@@ -448,12 +448,24 @@ export function section_deflection_linear(d: R, e: N, i: N, load: R, l: N, x: N)
  * @param disp Displacement range, n values (length, radians for frames).
  * @param react Reaction range, n values (force, force times length for frames).
  * @returns One row: disp (length, radians for frames), react (force, force times length for frames), axial (force), iterations (unitless integer). */
-export function frame_solve_p_delta(frame: R, max_iter: N, tol: N, axial: R, work: R, disp: R, react: R): R {
+export function frame_solve_p_delta(
+  frame: R,
+  max_iter: N,
+  tol: N,
+  axial: R,
+  work: R,
+  disp: R,
+  react: R,
+): R {
   return call(() => {
     const values = axial.flat();
     if (values.length !== frame.flat()[1] || values.some((v) => !Number.isFinite(v)))
       throw new FrameError(1, "invalid_input", "axial", "one finite value per member required");
-    const result = engine().f64.frameSolvePDelta(frame.flat(), integer(max_iter, "max_iter", 0xffffffff), tol);
+    const result = engine().f64.frameSolvePDelta(
+      frame.flat(),
+      integer(max_iter, "max_iter", 0xffffffff),
+      tol,
+    );
     check_slices(result.disp.length, work, disp, react);
     return [[...result.disp, ...result.react, ...result.axial, result.iterations]];
   });
@@ -496,9 +508,21 @@ export function truss_solve(truss: R, work: R, disp: R, react: R): R {
  * @param disp Displacement range, n values (length, radians for frames).
  * @param react Reaction range, n values (force, force times length for frames).
  * @returns One row: disp (length, radians for frames), react (force, force times length for frames). */
-export function truss_solve_imposed(truss: R, strain: R, prescribed: R, work: R, disp: R, react: R): R {
+export function truss_solve_imposed(
+  truss: R,
+  strain: R,
+  prescribed: R,
+  work: R,
+  disp: R,
+  react: R,
+): R {
   return call(() => {
-    const result = engine().f64.trussSolveImposed(truss.flat(), strain.flat().length, strain.flat(), prescribed.flat());
+    const result = engine().f64.trussSolveImposed(
+      truss.flat(),
+      strain.flat().length,
+      strain.flat(),
+      prescribed.flat(),
+    );
     check_slices(result.disp.length, work, disp, react);
     return [[...result.disp, ...result.react]];
   });
@@ -526,7 +550,12 @@ export function bar_forces(truss: R, disp: R, out: R): R {
  * @returns Bar forces as a column (force). */
 export function bar_forces_imposed(truss: R, strain: R, disp: R, out: R): R {
   return call(() => {
-    const result = engine().f64.barForcesImposed(truss.flat(), strain.flat().length, strain.flat(), disp.flat());
+    const result = engine().f64.barForcesImposed(
+      truss.flat(),
+      strain.flat().length,
+      strain.flat(),
+      disp.flat(),
+    );
     if (out.flat().length !== result.length)
       throw new FrameError(1, "invalid_input", "out", "one value per bar required");
     return column(result);
