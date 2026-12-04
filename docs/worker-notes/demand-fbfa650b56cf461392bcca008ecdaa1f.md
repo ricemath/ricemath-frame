@@ -9,3 +9,4 @@ Strict checks found indirect includes, comma declarations, pointer-copy diagnost
 Both C translation units pass MinGW with every required warning and -fanalyzer; cppcheck is clean. Clang include-cleaner requires direct Windows subheaders, now added; registration checks also verify procedure and help text.
 The gate passed Rust/std/no_std and C tests, then staticcheck could not write its external cache in this sandbox. Rerunning with XDG_CACHE_HOME inside target/cache, without changing existing gate steps.
 Added one helper per UDF shape and direct Windows API includes for strict include-cleaner. Fresh/kept Wine timings cannot be measured without the Windows Rust target; no target installation or network access attempted.
+Final focused checks pass: MinGW -Werror/-fanalyzer, clang-tidy with all required checks, and cppcheck. The complete gate rerun is still running with its cache in the workspace.
