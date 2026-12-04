@@ -1,4 +1,4 @@
-function out = frame_solve_with_axial(model, axial)
+function [out, err] = frame_solve_with_axial(model, axial)
   % FRAME_SOLVE_WITH_AXIAL  Call rm_frame_frame_solve_with_axial; indices start at zero.
   % Inputs: real vectors; any single input selects the _f32 export.
   % Model: counts [nodes elements supports loads (member_loads for frames)],
@@ -8,5 +8,9 @@ function out = frame_solve_with_axial(model, axial)
   % Other outputs: solution b, forces, checked n, work length, or zero for checks.
   % Errors: ricemath:frame:<C error kind>, with detail field and reason.
   % Copyright (c) 2026 Kevin J. Rice
-  out = ricemath_frame_call('frame_solve_with_axial', model, axial);
+  if nargout < 2
+    out = ricemath_frame_call('frame_solve_with_axial', model, axial);
+  else
+    [out, err] = ricemath_frame_call('frame_solve_with_axial', model, axial);
+  end
 end

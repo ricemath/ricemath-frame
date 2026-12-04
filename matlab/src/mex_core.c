@@ -10,13 +10,28 @@
 #include <string.h>
 #define RM_MAX_DIMS 16U
 #define RM_BAD "ricemath:frame:invalid_input"
-static void rm_finish(int32_t code, const rm_frame_error_detail *detail)
+static void rm_finish(int32_t code, const rm_frame_error_detail *detail, mxArray **err)
 {
-  if (code != 0) {
-    char id[96];
-    const char *kind = rm_frame_error_kind_name(code);
-    (void)snprintf(id, sizeof id, "ricemath:frame:%s", kind);
-    mexErrMsgIdAndTxt(id, "%s: field '%s': %s", kind, detail->field, detail->reason);
+  if (code == 0) { return; }
+  const char *names[] = {"status", "kind_name", "argument", "field", "reason"};
+  *err = mxCreateStructMatrix(1, 1, 5, names);
+  mxSetField(*err, 0, "status", mxCreateDoubleScalar((double)code));
+  mxSetField(*err, 0, "kind_name", mxCreateString(rm_frame_error_kind_name(code)));
+  mxSetField(*err, 0, "argument", mxCreateDoubleScalar((double)((uint32_t)code >> 8) - 1.0));
+  mxSetField(*err, 0, "field", mxCreateString(detail->field));
+  mxSetField(*err, 0, "reason", mxCreateString(detail->reason));
+  const char *numeric[] = {"expected", "found", "index", "expected_value", "found_value"};
+  const uint64_t integers[] = {detail->expected, detail->found, detail->index};
+  const double values[] = {detail->expected_value, detail->found_value};
+  for (size_t k = 0; k < 5U; k++) {
+    if ((detail->set & (1U << k)) != 0U) {
+      mxArray *value = mxCreateNumericMatrix(1, 1, k < 3U ? mxUINT64_CLASS : mxDOUBLE_CLASS,
+                                             mxREAL);
+      if (k < 3U) { *(uint64_t *)mxGetData(value) = integers[k]; }
+      else { *(double *)mxGetData(value) = values[k - 3U]; }
+      (void)mxAddField(*err, numeric[k]);
+      mxSetField(*err, 0, numeric[k], value);
+    }
   }
 }
 static void rm_vector(const mxArray *arg)
@@ -124,8 +139,8 @@ static size_t rm_plan(const rm_mex_entry *entry, const mxArray *const *args, siz
   }
   return total;
 }
-static void rm_element(const rm_mex_entry *entry, const mxArray *const *args, const size_t *counts,
-                       size_t element, const mxArray *result)
+static bool rm_element(const rm_mex_entry *entry, const mxArray *const *args, const size_t *counts,
+                       size_t element, const mxArray *result, mxArray **err)
 {
   double in[32] = {0};
   double out[36] = {0};
@@ -148,10 +163,8 @@ static void rm_element(const rm_mex_entry *entry, const mxArray *const *args, co
   (void)memset(&detail, 0, sizeof detail);
   const int32_t code = (single ? entry->f32 : entry->f64)(in, out, &detail);
   if (code != 0) {
-    char id[96];
-    const char *kind = rm_frame_error_kind_name(code);
-    (void)snprintf(id, sizeof id, "ricemath:frame:%s", kind);
-    mexErrMsgIdAndTxt(id, "%s: field '%s': %s", kind, detail.field, detail.reason);
+    rm_finish(code, &detail, err);
+    return false;
   }
   for (size_t j = 0; j < entry->out_len; j++) {
     const size_t at = (element * entry->out_len) + j;
@@ -161,8 +174,9 @@ static void rm_element(const rm_mex_entry *entry, const mxArray *const *args, co
       ((double *)mxGetData(result))[at] = out[j];
     }
   }
+  return true;
 }
-static mxArray *rm_call(int nrhs, const mxArray *const *prhs)
+static mxArray *rm_call(int nrhs, const mxArray *const *prhs, mxArray **err)
 {
   char name[64];
   size_t counts[RM_MEX_MAX_ARGS];
@@ -171,7 +185,7 @@ static mxArray *rm_call(int nrhs, const mxArray *const *prhs)
   if ((nrhs < 2) || (mxGetString(prhs[1], name, sizeof name) != 0)) {
     mexErrMsgIdAndTxt(RM_BAD, "call needs a function name");
   }
-  mxArray *dynamic = rm_dynamic(name, (size_t)nrhs - 2U, &prhs[2]);
+  mxArray *dynamic = rm_dynamic(name, (size_t)nrhs - 2U, &prhs[2], err);
   if (dynamic != NULL) {
     return dynamic;
   }
@@ -193,14 +207,14 @@ static mxArray *rm_call(int nrhs, const mxArray *const *prhs)
   const mxClassID cls = mxIsSingle(args[0]) ? mxSINGLE_CLASS : mxDOUBLE_CLASS;
   mxArray *result = mxCreateNumericArray((mwSize)((nd > 0U) ? (nd + 1U) : 2U), dims, cls, mxREAL);
   for (size_t element = 0; element < total; element++) {
-    rm_element(entry, args, counts, element, result);
+    if (!rm_element(entry, args, counts, element, result, err)) { break; }
   }
   return result;
 }
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
   char command[16];
-  if ((nlhs > 1) || (nrhs < 1) || (mxGetString(prhs[0], command, sizeof command) != 0)) {
+  if ((nlhs > 2) || (nrhs < 1) || (mxGetString(prhs[0], command, sizeof command) != 0)) {
     mexErrMsgIdAndTxt(RM_BAD, "usage: ricemath_frame_mex(command, ...)");
   }
   if (strcmp(command, "version") == 0) {
@@ -214,7 +228,14 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
       mxSetCell(plhs[0], (mwIndex)(RM_MEX_COUNT + k), mxCreateString(RM_DYNAMIC_NAMES[k]));
     }
   } else if (strcmp(command, "call") == 0) {
-    plhs[0] = rm_call(nrhs, prhs);
+    mxArray *err = NULL;
+    plhs[0] = rm_call(nrhs, prhs, &err);
+    if (err != NULL) {
+      mxDestroyArray(plhs[0]);
+      plhs[0] = mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    if (nlhs > 1) { plhs[1] = err != NULL ? err : mxCreateDoubleMatrix(0, 0, mxREAL); }
+    else if (err != NULL) { mxDestroyArray(err); }
   } else {
     mexErrMsgIdAndTxt(RM_BAD, "unknown command '%s'", command);
   }

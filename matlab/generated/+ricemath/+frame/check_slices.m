@@ -1,4 +1,4 @@
-function out = check_slices(n, work, disp, react)
+function [out, err] = check_slices(n, work, disp, react)
   % CHECK_SLICES  Call rm_frame_check_slices; indices start at zero.
   % Inputs: real vectors; any single input selects the _f32 export.
   % Model: counts [nodes elements supports loads (member_loads for frames)],
@@ -8,5 +8,9 @@ function out = check_slices(n, work, disp, react)
   % Other outputs: solution b, forces, checked n, work length, or zero for checks.
   % Errors: ricemath:frame:<C error kind>, with detail field and reason.
   % Copyright (c) 2026 Kevin J. Rice
-  out = ricemath_frame_call('check_slices', n, work, disp, react);
+  if nargout < 2
+    out = ricemath_frame_call('check_slices', n, work, disp, react);
+  else
+    [out, err] = ricemath_frame_call('check_slices', n, work, disp, react);
+  end
 end
