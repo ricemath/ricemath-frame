@@ -10,3 +10,5 @@ Full gate reached Go static analysis but staticcheck cache was read-only outside
 Gate rerun uses a writable local tool cache; monitoring the existing checks before the XLL stages.
 Writable-cache rerun passed Go static analysis with zero issues; continuing race tests, cross builds, and binding validation.
 Go race tests and benchmarks passed; monitoring cross-platform builds and the binding stages.
+All 46 Excel Node tests passed, including dispatch gate-input regression; XLL windows-gnu static library built successfully, now validating cross build and harness.
+XLL cross build and both C analyzers passed. Wine cannot write /run/user/1000/wine in sandbox; setting XDG_RUNTIME_DIR to target/xll/runtime for harness and final gate.
