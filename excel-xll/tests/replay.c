@@ -186,7 +186,8 @@ static unsigned replay(HMODULE dll, const char *path) {
         ++total; if (ended != 0) { ++differences; }
         differences += replay_record(dll,line,&count,&skipped,&differences,seen);
     }
-    if (ferror(file) != 0 || fclose(file) != 0 || ended != 1 || total != end_count) { ++differences; }
+    int read_error = ferror(file); int close_error = fclose(file);
+    if (read_error != 0 || close_error != 0 || ended != 1 || total != end_count) { ++differences; }
     for (size_t fid = 0; fid < 43; ++fid) { if (fid != 19 && fid != 20 && seen[fid] == 0) { (void)fprintf(stderr,"Missing C export coverage: rm_frame_%s\n",function_names[fid]); ++differences; } }
     (void)printf("XLL replay: %u f64 rows, %u skipped, %u differences\n",count,skipped,differences); return differences;
 }
