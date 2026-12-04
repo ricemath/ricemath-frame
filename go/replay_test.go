@@ -333,7 +333,9 @@ func replay[T Float](t tester, function string, f func([]T) (T, error)) report {
 	var rep report
 	var failures []string
 	last := stepMap{}
-	for _, r := range rows[T]() {
+	table := rows[T]()
+	for i := range table {
+		r := &table[i]
 		if r.function != function {
 			continue
 		}
@@ -373,7 +375,7 @@ type step struct{ y, bound float64 }
 type stepMap map[string]step
 
 // checkRow checks the routes O, X and P of one value row and returns the failures.
-func checkRow(rep *report, last stepMap, where string, r row, y, eps, tiny float64) []string {
+func checkRow(rep *report, last stepMap, where string, r *row, y, eps, tiny float64) []string {
 	var out []string
 	unit := eps*r.scale + tiny
 	bound := r.k * unit

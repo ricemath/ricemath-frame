@@ -18,7 +18,7 @@ func TestFefLinearAxialReplaysF64(t *testing.T) { varyingReplay[float64](t) }
 func TestFefLinearAxialReplaysF32(t *testing.T) { varyingReplay[float32](t) }
 
 // withinUlps reports |diff| <= n ulps at the magnitude of scale (exactly 0 when scale is 0).
-func withinUlps(diff, scale float64, n float64) bool {
+func withinUlps(diff, scale, n float64) bool {
 	mag := math.Abs(scale)
 	if mag == 0 {
 		return diff == 0
