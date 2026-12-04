@@ -1,9 +1,9 @@
 function test_part1()
-  % TEST_PART1  Octave tests of the MEX gateway and wrappers; run by run_tests.
-  %   run_tests()
-  % Expected bits come from one native Rust fixture_results run (RICEMATH_FRAME_RESULTS),
-  % never typed by hand. Run from the repository root.
-  % Copyright (c) 2026 Kevin J. Rice
+    % TEST_PART1  Octave tests of the MEX gateway and wrappers; run by run_tests.
+    %   run_tests()
+    % Expected bits come from one native Rust fixture_results run (RICEMATH_FRAME_RESULTS),
+    % never typed by hand. Run from the repository root.
+    % Copyright (c) 2026 Kevin J. Rice
 end
 
 %!function check_bits(name, sizes)
