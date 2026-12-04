@@ -40,14 +40,5 @@ cell("=FRAME.FEF_THERMAL(200,3,4,0.01,2,0,2)", (): number[][] =>
 cell("=FRAME.SECTION_FORCES({0,-20,-13,0,-20,13},10,0,4,2)", (): number[][] =>
   section_forces([[0, -20, -13, 0, -20, 13]], 10, 0, 4, 2),
 );
-cell("=FRAME.LDLT_SOLVE({4,1;1,3},{1;2})", (): number[][] =>
-  ldlt_solve(
-    [
-      [4, 1],
-      [1, 3],
-    ],
-    [[1], [2]],
-  ),
-);
 cell("=FRAME.FEF_UNIFORM(10,-4)", (): number[][] => fef_uniform(10, -4));
 cell("=FRAME.LDLT_SOLVE({0},{1})", (): number[][] => ldlt_solve([[0]], [[1]]));
