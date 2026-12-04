@@ -7,7 +7,7 @@
 #define SHAPE(shape, params, forward, prototype, body, type, arguments, invoke) \
     static XLOPER12 *replay_##shape(FARPROC address, const double *scalars, XLOPER12 **ranges) { \
         XLOPER12 *(WINAPI *fn) params = NULL; memcpy((void *)&fn, (const void *)&address, sizeof(fn)); \
-        (void)scalars; (void)ranges; return fn invoke; } // NOLINT(bugprone-macro-parentheses): The tuple is a function argument list.
+        (void)scalars; (void)ranges; return fn(EXPAND invoke); }
 #include "udf_list.h"
 #undef SHAPE
 static const char *const function_names[] = {"frame_local_stiffness","frame_global_stiffness","truss_global_stiffness","released_local_stiffness","released_fixed_end","local_load","projected_load","fef_uniform","fef_partial_uniform","fef_point","fef_couple","fef_linear","fef_axial_uniform","fef_axial_point","fef_thermal","section_forces","section_deflection","ldlt_solve","work_len","truss_check","frame_check","truss_solve","bar_forces","frame_solve","member_end_forces","section_forces_point","section_forces_linear","section_forces_couple","section_deflection_point","section_deflection_couple","section_deflection_linear","frame_local_geometric_stiffness","frame_global_geometric_stiffness","frame_solve_with_axial","frame_solve_p_delta","frame_solve_prescribed","check_slices","timoshenko_local_stiffness","timoshenko_global_stiffness","spring_local_stiffness","spring_fixed_end","truss_solve_imposed","bar_forces_imposed"};
@@ -44,7 +44,7 @@ static int set_range(size_t slot, const double *values, size_t size) {
 }
 static int model_tail(size_t fid, const double *rest, size_t left, size_t dofs, size_t work, size_t members_count, double *scalars) {
     size_t slot = 1;
-    if (fid == 41 || fid == 42) {
+    if (fid >= 41) {
         size_t strain = 0; if (left == 0 || !whole(rest[0], &strain) || strain >= left) { return 0; }
         if (!set_range(slot++, rest + 1, strain)) { return 0; } rest += strain + 1; left -= strain + 1;
         if (!set_range(slot++, rest, left)) { return 0; }

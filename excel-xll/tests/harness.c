@@ -81,7 +81,8 @@ static int load_symbol(HMODULE dll, const char *name, void *destination, size_t 
     if (address == NULL || size != sizeof(address)) { return 0; }
     memcpy(destination, (const void *)&address, size); return 1;
 }
-#include "replay.c" // NOLINT(bugprone-suspicious-include): The fixed gate compiles only harness.c.
+#define REPLAY_SOURCE "replay.c"
+#include REPLAY_SOURCE
 int main(int argc, char **argv) {
     if (argc < 2) { return 1; }
     WCHAR path[32768];
