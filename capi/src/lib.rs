@@ -931,6 +931,47 @@ mod tests {
         assert_text(bytes, &"a".repeat(126));
     }
 
+    #[test]
+    fn copied_text_reserves_nul_at_each_utf8_boundary() {
+        // Given dirty buffers, when text is copied, then only whole UTF-8 characters precede nul.
+        fn check<const N: usize>(text: &str, expected: &str) {
+            let mut target = [65; N];
+            copy_text(&mut target, text);
+            assert_text(target, expected);
+            if let Some(last) = target.last() {
+                assert_eq!(*last, 0);
+            }
+        }
+
+        check::<0>("aé中🦀z", "");
+        check::<1>("aé中🦀z", "");
+        check::<2>("aé中🦀z", "a");
+        check::<3>("aé中🦀z", "a");
+        check::<4>("aé中🦀z", "aé");
+        check::<5>("aé中🦀z", "aé");
+        check::<6>("aé中🦀z", "aé");
+        check::<7>("aé中🦀z", "aé中");
+        check::<8>("aé中🦀z", "aé中");
+        check::<9>("aé中🦀z", "aé中");
+        check::<10>("aé中🦀z", "aé中");
+        check::<11>("aé中🦀z", "aé中🦀");
+        check::<12>("aé中🦀z", "aé中🦀z");
+        check::<16>("aé中🦀z", "aé中🦀z");
+        check::<4>("", "");
+    }
+
+    #[test]
+    fn reason_buffer_exact_capacity_keeps_final_nul() {
+        // Given 127 or 128 ASCII bytes, when copied, then reason holds 127 bytes and final nul.
+        let expected = "a".repeat(127);
+        for text in [&expected, &(expected.clone() + "b")] {
+            let mut reason = [65; 128];
+            copy_text(&mut reason, text);
+            assert_text(reason, &expected);
+            assert_eq!(reason[127], 0);
+        }
+    }
+
     macro_rules! check {
         ($call:expr => $out:ident == $expected:expr; $map:expr) => {
             // SAFETY: test arrays are live and aligned, with no concurrent access.
