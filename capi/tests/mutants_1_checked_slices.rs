@@ -15,7 +15,7 @@ type Call = unsafe extern "C" fn(
 fn run(call: Call, n: usize, work: usize, disp: usize, react: usize) -> (i32, usize) {
     let mut out = usize::MAX;
     // SAFETY: `out` is a valid writable usize and the detail pointer is null, which is allowed.
-    let code = unsafe { call(n, work, disp, react, &mut out, core::ptr::null_mut()) };
+    let code = unsafe { call(n, work, disp, react, &raw mut out, core::ptr::null_mut()) };
     (code, out)
 }
 
