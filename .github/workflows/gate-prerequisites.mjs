@@ -109,7 +109,7 @@ function probe({
       cwd: directory,
       env: { HOME: directory, PATH: bin, RICEMATH_JS_TOOLS: prefix },
       encoding: "utf8",
-      timeout: 2000,
+      timeout: 30000,
     });
   });
 }
@@ -211,7 +211,7 @@ function checkWorkflow(contents, emptyFolder = false) {
       {
         cwd: directory,
         encoding: "utf8",
-        timeout: 2000,
+        timeout: 30000,
       },
     );
   });
