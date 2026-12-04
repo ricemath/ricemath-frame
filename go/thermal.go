@@ -5,7 +5,7 @@ package frame
 // Errors: InvalidInputError for e,a,i (positive finite), alpha,dt,dt_grad (finite),
 // depth (positive finite), in that order; NoValueError for nonfinite results.
 func FefThermal[T Float](e T, a T, i T, alpha T, dt T, dtGrad T, depth T) (out [6]T, err error) {
-	defer frameRecover(&err)
+	defer frameRecover(func(value error) { err = value })
 	frameRequire(checkPositive("e", e))
 	frameRequire(checkPositive("a", a))
 	frameRequire(checkPositive("i", i))

@@ -10,11 +10,11 @@ func frameRequire(err error) {
 	}
 }
 func frameMust[V any](v V, err error) V { frameRequire(err); return v }
-func frameRecover(err *error) {
+func frameRecover(setError func(error)) {
 	switch value := recover().(type) {
 	case nil:
 	case frameFailure:
-		*err = value.err
+		setError(value.err)
 	default:
 		panic(value)
 	}
@@ -106,7 +106,7 @@ func frameAssert(ok bool, name, reason string) {
 
 // Solve solves K*u=P-T^T*fef in length/radians and force/moment units; errors: InvalidInputError (model, buffers), UnstableError (global pivot), NoValueError (overflow).
 func Solve[T Float](frame *Frame[T], work, disp, react []T) (err error) {
-	defer frameRecover(&err)
+	defer frameRecover(func(value error) { err = value })
 	frameRequire(frame.Check())
 	frameRequire(CheckSlices(frame.Dofs(), work, disp, react))
 	frameSolve(frame, nil, nil, work, disp, react)
@@ -115,7 +115,7 @@ func Solve[T Float](frame *Frame[T], work, disp, react []T) (err error) {
 
 // SolveWithAxial solves (K+Kg)*u=P-T^T*fef with tension-positive forces; units: force, length/radians, force/moment. Errors: InvalidInputError (model, axial, buffers), UnstableError, NoValueError.
 func SolveWithAxial[T Float](frame *Frame[T], axial, work, disp, react []T) (err error) {
-	defer frameRecover(&err)
+	defer frameRecover(func(value error) { err = value })
 	frameRequire(frame.Check())
 	frameAxialInputs(frame, axial, work, disp, react)
 	frameSolve(frame, axial, nil, work, disp, react)
@@ -130,7 +130,7 @@ func frameAxialInputs[T Float](f *Frame[T], axial, work, disp, react []T) {
 
 // SolvePrescribed solves Kff*uf=Pf-T^T*fef-Kfc*uc in length/radians and force/moment units. Errors: InvalidInputError (model, prescribed length/finite/fixed, buffers), UnstableError, NoValueError.
 func SolvePrescribed[T Float](frame *Frame[T], prescribed, work, disp, react []T) (err error) {
-	defer frameRecover(&err)
+	defer frameRecover(func(value error) { err = value })
 	frameRequire(frame.Check())
 	frameAssert(len(prescribed) == frame.Dofs(), "prescribed", "must hold one value per dof")
 	frameRequire(checkFinite("prescribed", prescribed...))
@@ -256,7 +256,7 @@ func frameSolve[T Float](f *Frame[T], axial, prescribed, work, disp, react []T) 
 
 // MemberEndForces recovers q=k*T*u+fef, [N1,V1,M1,N2,V2,M2], in force/moment units; errors: InvalidInputError (model, disp length, out length), NoValueError (nonfinite results).
 func MemberEndForces[T Float](frame *Frame[T], disp []T, out [][6]T) (err error) {
-	defer frameRecover(&err)
+	defer frameRecover(func(value error) { err = value })
 	frameRequire(frame.Check())
 	frameAssert(len(disp) == frame.Dofs(), "disp", "must hold one value per degree of freedom")
 	frameAssert(len(out) == len(frame.Members), "out", "must hold one vector per member")
@@ -272,7 +272,7 @@ func frameEach[T Float](f *Frame[T], disp []T, visit func(int, [6]T)) {
 
 // SolvePDelta iterates axial=(N2-N1)/2 until max(abs(du))/tol <= max(abs(u)); units: force, length/radians, dimensionless tol. Errors: InvalidInputError (model, max_iter, tol, axial, buffers), UnstableError, NoValueError (overflow/nonconvergence).
 func SolvePDelta[T Float](frame *Frame[T], maxIter int, tol T, axial, work, disp, react []T) (count int, err error) {
-	defer frameRecover(&err)
+	defer frameRecover(func(value error) { err = value })
 	frameRequire(frame.Check())
 	frameAssert(maxIter >= 1, "max_iter", "must be at least one")
 	frameRequire(checkPositive("tol", tol))

@@ -151,3 +151,34 @@ func TestFixtureNumbers(t *testing.T) {
 		}
 	}
 }
+
+func TestFrameRecover(t *testing.T) {
+	// Given deferred recovery, when a frame operation panics or returns,
+	// then only a frameFailure reaches the error setter.
+	for _, tc := range []struct {
+		name  string
+		value any
+	}{{"success", nil}, {"frame failure", frameFailure{ErrNoValue}}, {"unexpected panic", "unexpected"}} {
+		t.Run(tc.name, func(t *testing.T) {
+			var got error
+			calls := 0
+			var repanic any
+			func() {
+				defer func() { repanic = recover() }()
+				func() {
+					defer frameRecover(func(err error) { got = err; calls++ })
+					if tc.value != nil {
+						panic(tc.value)
+					}
+				}()
+			}()
+			if _, failed := tc.value.(frameFailure); failed {
+				if calls != 1 || got != ErrNoValue || repanic != nil {
+					t.Fatalf("failure: calls=%d error=%v panic=%v", calls, got, repanic)
+				}
+			} else if calls != 0 || got != nil || repanic != tc.value {
+				t.Fatalf("completion: calls=%d error=%v panic=%v", calls, got, repanic)
+			}
+		})
+	}
+}
