@@ -32,3 +32,11 @@ zero-byte and one-byte buffers, all cuts through two-, three- and four-byte
 characters, exact capacity, extra capacity, empty input, and cleared trailing
 bytes. `tests::reason_buffer_exact_capacity_keeps_final_nul` checks 127-byte
 and 128-byte ASCII inputs in the 128-byte reason buffer, including its final nul.
+
+## Verification
+
+With cargo-mutants 27.1.0, the full `capi/src/lib.rs` run reports 60 mutants:
+45 caught, 14 unviable, no missed mutants, and the one `copy_text` timeout
+listed above. Both `checked_slices` constant-return replacements are caught.
+The mutation command exits 3 because of the documented timeout; it does not
+indicate a failing test on the unmodified code.
