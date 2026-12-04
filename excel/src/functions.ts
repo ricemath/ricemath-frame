@@ -259,7 +259,7 @@ export function spring_fixed_end(e: N, i: N, l: N, k1: N, k2: N, fef: R): R {
 }
 /** Solve frame displacements and reactions.
  * @customfunction FRAME_SOLVE
- * @param frame Count-led frame range: five counts; node, member, support, load, member-load rows; consistent units.
+ * @param frame Frame range: counts [nodes,members,supports,loads,member_loads], then rows [x,y], [start,end,e,area,inertia,release], [node,fixX,fixY,fixR,kX,kY,kR], [node,fx,fy,mz], [member,N1,V1,M1,N2,V2,M2]; finite consistent units, indices in range, flags 0/1, release 0..3.
  * @param work Workspace range, at least n(n+1) values; consistent units.
  * @param disp Displacement range, n values (length, radians).
  * @param react Reaction range, n values (force, force times length).
@@ -273,7 +273,7 @@ export function frame_solve(frame: R, work: R, disp: R, react: R): R {
 }
 /** Recover local member end forces.
  * @customfunction MEMBER_END_FORCES
- * @param frame Count-led frame range: five counts; node, member, support, load, member-load rows; consistent units.
+ * @param frame Frame range: counts [nodes,members,supports,loads,member_loads], then rows [x,y], [start,end,e,area,inertia,release], [node,fixX,fixY,fixR,kX,kY,kR], [node,fx,fy,mz], [member,N1,V1,M1,N2,V2,M2]; finite consistent units, indices in range, flags 0/1, release 0..3.
  * @param disp Displacement range, n values (length, radians).
  * @param out Output range, six values per member (force, force times length).
  * @returns Local forces as a column (force, force times length), [N1,V1,M1,N2,V2,M2]. */
@@ -287,7 +287,7 @@ export function member_end_forces(frame: R, disp: R, out: R): R {
 }
 /** Solve a frame with prescribed geometric stiffness.
  * @customfunction FRAME_SOLVE_WITH_AXIAL
- * @param frame Count-led frame range: five counts; node, member, support, load, member-load rows; consistent units.
+ * @param frame Frame range: counts [nodes,members,supports,loads,member_loads], then rows [x,y], [start,end,e,area,inertia,release], [node,fixX,fixY,fixR,kX,kY,kR], [node,fx,fy,mz], [member,N1,V1,M1,N2,V2,M2]; finite consistent units, indices in range, flags 0/1, release 0..3.
  * @param axial One finite tension-positive axial force per member (force).
  * @param work Workspace range, at least n(n+1) values; consistent units.
  * @param disp Displacement range, n values (length, radians).

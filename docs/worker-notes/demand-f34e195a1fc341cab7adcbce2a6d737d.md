@@ -10,3 +10,4 @@ The gate has passed its initial lint checks and is building/running the reposito
 Added integer-boundary and buffer-length checks to the Node tests. Fixture reader now also opens all nine f32 source files while replay remains f64-only; no fixture or generator changed.
 All seven focused Node tests pass, including 3045 equal-bit f64 records and boundary errors. TypeScript and strict ESLint pass. Continuing the full gate while keeping the implementation within the line budget.
 Verified the correct task base is 20e3097; prior dependency commits are already in it. Only the three named Excel paths and this required worker note differ from that base.
+The gate reached Go checks. Applied the explicitly permitted formatting-only fix to excel/tests/dispatch.test.ts after Prettier identified its existing wrapped assignment. Replay count remains 3045 f64 lines.

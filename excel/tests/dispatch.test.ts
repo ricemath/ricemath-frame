@@ -73,7 +73,10 @@ await test("Given FrameError kinds, when caught, then Excel codes are passed", (
       }),
     (error: unknown): boolean => error === original,
   );
-  assert.equal(call((): number => 7), 7);
+  assert.equal(
+    call((): number => 7),
+    7,
+  );
 });
 
 await test("Given bad gate inputs, when checked, then skip or reject", async (): Promise<void> => {
