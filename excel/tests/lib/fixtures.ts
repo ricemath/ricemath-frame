@@ -15,40 +15,29 @@ export function numbers(field: string): number[] {
 export async function records(
   path: string,
   precision = "f64",
-): Promise<{ fn: number; id: string; args: number[]; out: number[]; status: number }[]> {
+): Promise<(readonly [number, string, number[], number[], number])[]> {
   return (await readFile(path, "utf8"))
     .split("\n")
     .filter((line): boolean => line.startsWith(`R\t${precision}\t`))
     .map((line) => {
-      const c = line.split("\t");
-      const [, , fn, id, args, out, status] = c;
-      assert.ok(id && args && out && status && c.length === 8);
-      return {
-        fn: Number(fn),
-        id: id,
-        args: numbers(args),
-        out: numbers(out),
-        status: Number(status),
-      };
+      const [, , fn, id, args, out, status] = line.split("\t");
+      assert.ok(id && args && out && status);
+      return [Number(fn), id, numbers(args), numbers(out), Number(status)] as const;
     });
 }
 export async function fixtureRows(results: string): Promise<string[][]> {
   const sources = new Set(
-    (await records(results, "f32")).map((row): string => row.id.split(":")[0] ?? ""),
+    (await records(results, "f32")).map(([, id]): string => id.split(":")[0] ?? ""),
   );
   sources.delete("probe");
   const rows: string[][] = [];
   for (const source of sources) {
     for (const path of [source, source.replace("_f32.tsv", ".tsv")]) {
-      const text = await readFile(
-        new URL(`../../../wasm/examples/${path}`, import.meta.url),
-        "utf8",
-      );
+      const base = new URL("../../../wasm/examples/", import.meta.url);
+      const text = await readFile(new URL(path, base), "utf8");
       const values = text
         .split("\n")
-        .filter(
-          (line): boolean => !!line && !line.startsWith("#") && !line.startsWith("function\t"),
-        );
+        .filter((line): boolean => !!line && line[0] !== "#" && !line.startsWith("function\t"));
       assert.ok(values.length);
       if (!path.includes("_f32")) rows.push(...values.map((line): string[] => line.split("\t")));
     }

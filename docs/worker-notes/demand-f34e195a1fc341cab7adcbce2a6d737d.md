@@ -9,3 +9,4 @@ Replay and strict lint now pass; full gate is still running. Tightening the fixt
 The gate has passed its initial lint checks and is building/running the repository suites. Final review corrected projection results to columns, as required for array results, and retained field order for solve records.
 Added integer-boundary and buffer-length checks to the Node tests. Fixture reader now also opens all nine f32 source files while replay remains f64-only; no fixture or generator changed.
 All seven focused Node tests pass, including 3045 equal-bit f64 records and boundary errors. TypeScript and strict ESLint pass. Continuing the full gate while keeping the implementation within the line budget.
+Verified the correct task base is 20e3097; prior dependency commits are already in it. Only the three named Excel paths and this required worker note differ from that base.
