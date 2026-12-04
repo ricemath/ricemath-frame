@@ -5,3 +5,4 @@ Run focused builds and the project gate; record unavailable toolchains and measu
 - 2026-12-04T13:38:02Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: PROVENANCE.md, docs/worker-notes/demand-fbfa650b56cf461392bcca008ecdaa1f.md, excel-xll/tests/harness.c.
 Harness-first compilation failed on the missing ABI header as expected; own declarations and four X-macro UDFs now written. Windows Rust target is absent; next compile and lint the C sources independently.
 All five new XLL files and gate steps are written. MinGW compilation exposed an aggregate initializer warning, now fixed; running strict static checks and the complete project gate.
+Strict checks found indirect includes, comma declarations, pointer-copy diagnostics and cppcheck data-flow false positives. Reworked these without weakening lint settings; the project gate is still running.
