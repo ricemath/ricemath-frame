@@ -1100,6 +1100,7 @@ mod tests {
         ] {
             let (status, detail) = detail_of(function, &args);
             assert_eq!((status, detail.code), (expected, expected));
+            assert_eq!(run::<f32>(function), expected);
         }
     }
 
