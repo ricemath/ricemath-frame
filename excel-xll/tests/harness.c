@@ -73,6 +73,7 @@ static int load_symbol(HMODULE dll, const char *name, void *destination, size_t 
     if (address == NULL || size != sizeof(address)) { return 0; }
     memcpy(destination, (const void *)&address, size); return 1;
 }
+#include "replay.c"
 int main(int argc, char **argv) {
     if (argc < 2) { return 1; }
     WCHAR path[32768];
@@ -92,6 +93,7 @@ int main(int argc, char **argv) {
     LOAD(truss, "xll_truss_global_stiffness"); LOAD(geometric, "xll_frame_local_geometric_stiffness");
 #undef LOAD
     check(open() == 1);
+    check(argc >= 3 && replay(dll, argv[2]) == 0);
     for (size_t i = 0; i < 4; ++i) { check(registered[i] == 1); }
     double out[36]; double start[2] = {0, 0}; double end[2] = {3, 4};
     XLOPER12 cells[4] = {{.val.num = 0, .xltype = xltypeNum}, {.val.num = 0, .xltype = xltypeNum}, {.val.num = 3, .xltype = xltypeNum}, {.val.num = 4, .xltype = xltypeNum}};
