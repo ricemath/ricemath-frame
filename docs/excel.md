@@ -99,7 +99,7 @@ a mechanism when its positive-pivot test fails.
 | --- | --- | --- |
 | Invalid input (`InvalidInput`) | `#NUM!` | Input field and reason, such as `l: must be finite and greater than 0`. |
 | Non-finite result (`NoValue`) | `#NUM!` | Core field and reason. |
-| Mechanism or failed positive pivot (`Unstable`) | `#VALUE!` | Core field and reason. |
+| Mechanism or failed positive pivot (`Unstable`) | `#VALUE!` | Field and reason may be empty; the current singular-system example has no additional detail. |
 | Wrapper bad call or another `FrameError` kind | `#VALUE!` | Input field and reason. |
 
 The runtime uses `CustomFunctions.Error`; hover over the cell's error indicator to see the
@@ -196,7 +196,8 @@ RICEMATH_FRAME_WASM="$PWD/target/wasm/ricemath_frame_wasm.wasm" node --experimen
 Node 22's `--experimental-strip-types` option. These formulas use Excel's English argument
 and array separators. Each result shows 12 significant digits; semicolons separate spill
 rows and commas separate columns. This is a text rendering of spilled cells, not an Excel
-array literal. The two error examples show the error cell followed by its hover message.
+array literal. The `#NUM!` example includes its hover message; the singular-system example shows
+`#VALUE!` without extra detail.
 All material and section values here are test numbers.
 
 <!-- expected output of excel/examples/example.ts -->
@@ -208,7 +209,7 @@ Formula | Result (rows separated by ;, columns by ,)
 =FRAME.SECTION_FORCES({0,-20,-13,0,-20,13},10,0,4,2) | 0.00000000000, 0.00000000000, -7.00000000000
 =FRAME.LDLT_SOLVE({4,1;1,3},{1;2}) | 0.0909090909091; 0.636363636364
 =FRAME.FEF_UNIFORM(10,-4) | #NUM!: l: must be finite and greater than 0
-=FRAME.LDLT_SOLVE({0},{1}) | #VALUE!: : 
+=FRAME.LDLT_SOLVE({0},{1}) | #VALUE!
 ```
 
 ```ts
@@ -238,7 +239,7 @@ function cell(formula: string, calculate: () => number[][]): void {
       .join("; ");
   } catch (error: unknown) {
     if (!(error instanceof Error) || !/^#(?:NUM|VALUE)!:/.test(error.message)) throw error;
-    result = error.message;
+    result = error.message.startsWith("#VALUE!") ? "#VALUE!" : error.message;
   }
   process.stdout.write(`${formula} | ${result}\n`);
 }
