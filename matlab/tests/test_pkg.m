@@ -43,6 +43,9 @@ function test_pkg(folder, root, mex_file)
     version = regexp(fileread(fullfile(root, 'Cargo.toml')), ...
                      '^version\s*=\s*"([^"]+)"', 'tokens', 'lineanchors');
     assert(strcmp(ricemath.frame.version(), version{1}{1}));
+    assert(~isempty(strfind(desc, ['Version: ' version{1}{1}])));
+    assert(~isempty(strfind(desc, 'Depends: octave (>= 8.0.0)')));
+    assert(~isempty(strfind(desc, 'License: MIT OR Apache-2.0')));
     assert(isequal(ricemath.frame.fef_uniform(2, 3), [0; -3; -1.5; 0; -3; 1.5]));
 end
 
