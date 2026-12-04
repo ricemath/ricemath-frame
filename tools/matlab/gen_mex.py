@@ -31,6 +31,20 @@ ENTRY = (
 )
 
 
+DYNAMIC = {
+    "error_kind": ["code"], "work_len": ["n"],
+    "check_slices": ["n", "work", "disp", "react"], "ldlt_solve": ["a", "b"],
+    "truss_check": ["model"], "frame_check": ["model"],
+    "truss_solve": ["model"], "frame_solve": ["model"],
+    "bar_forces": ["model", "disp"], "member_end_forces": ["model", "disp"],
+    "frame_solve_with_axial": ["model", "axial"],
+    "frame_solve_prescribed": ["model", "prescribed"],
+    "frame_solve_p_delta": ["model", "max_iter", "tol", "axial"],
+    "truss_solve_imposed": ["model", "strain", "prescribed"],
+    "bar_forces_imposed": ["model", "strain", "disp"],
+}
+
+
 Argument = tuple[str, int, str]
 Binding = tuple[str, list[Argument], int]
 
@@ -58,7 +72,7 @@ def parse(text: str) -> tuple[list[Binding], list[str]]:
                 break
         if out_len > 0 and name + "_f32" in protos and args:
             bound.append((name, args, out_len))
-        else:
+        elif name not in DYNAMIC:
             skipped.append(name)
     return bound, skipped
 
@@ -135,6 +149,174 @@ def wrapper(name: str, args: list[Argument], out_len: int) -> str:
     return "\n".join(lines) + "\n"
 
 
+def model_decoder(kind: str, suffix: str, scalar: str) -> str:
+    """Generate a packed-record reader from the C struct declarations."""
+    text = HEADER.read_text()
+    groups = ["nodes", "bars" if kind == "truss" else "members", "supports", "loads"]
+    groups += ["member_loads"] if kind == "frame" else []
+    types = ["", "bar" if kind == "truss" else "member", "support", "nodal_load", "member_load"]
+    lines = [
+        f"static rm_frame_{kind}{suffix} model_{kind}{suffix}(const mxArray *arg)", "{",
+        "  size_t pos = 0U;", "  rm_vector(arg);", f"  rm_frame_{kind}{suffix} model = {{0}};"]
+    lines.extend(f"  model.n_{group} = rm_next_count(arg, &pos);" for group in groups)
+    for group, typ in zip(groups, types, strict=False):
+        if group == "nodes":
+            fields = [("[0]", scalar), ("[1]", scalar)]
+            declaration, cast = f"{scalar} (*v_{group})[2]", f"(const {scalar} (*)[2])"
+        else:
+            struct = f"rm_frame_{typ}{suffix}"
+            match = re.search(r"typedef struct \{ ([^{}]+) \} " + struct + r";", text)
+            if match is None:
+                message = f"missing C struct declaration: {struct}"
+                raise ValueError(message)
+            fields = []
+            for ctype, field, width in re.findall(
+                r"(size_t|int32_t|double|float) (\w+)(?:\[(\d+)\])?;", match[1]
+            ):
+                fields.extend((f".{field}" + (f"[{j}]" if width else ""), ctype)
+                              for j in range(int(width or 1)))
+            declaration, cast = f"{struct} *v_{group}", ""
+        lines += [
+            f"  if (model.n_{group} > (mxGetNumberOfElements(arg) - pos) / {len(fields)}U) {{",
+            '    mexErrMsgIdAndTxt(RM_BAD, "model count exceeds record length");', "  }",
+            f"  {declaration} = mxCalloc(model.n_{group} + 1U, sizeof *v_{group});",
+            f"  model.{group} = {cast}v_{group};",
+            f"  for (size_t j = 0; j < model.n_{group}; j++) {{"]
+        for field, ctype in fields:
+            reader = {"size_t": "rm_next_count", "int32_t": "rm_flag"}.get(ctype, "rm_next")
+            value = f"{reader}(arg, &pos)"
+            cast_value = f"(float){value}" if ctype == "float" else value
+            lines.append(f"    v_{group}[j]{field} = {cast_value};")
+        lines.append("  }")
+    lines += [
+        "  if (pos != mxGetNumberOfElements(arg)) {",
+        '    mexErrMsgIdAndTxt(RM_BAD, "model record length mismatch");', "  }",
+        "  return model;", "}"]
+    return "\n".join(lines)
+
+
+def dynamic_inputs(name: str, scalar: str) -> tuple[list[str], list[str]]:
+    """Copy input vectors and translate scalar counts."""
+    lines, call = [], []
+    cast = "(float)" if scalar == "float" else ""
+    for k, arg in enumerate(DYNAMIC[name]):
+        if arg == "model":
+            continue
+        if arg in ("code", "n", "max_iter", "work", "disp", "react") and not (
+            "forces" in name and arg == "disp"
+        ):
+            lines.append(f"  const size_t {arg} = rm_scalar_count(args[{k}]);")
+            call.append(f"(int32_t){arg}" if arg == "code" else arg)
+        elif arg == "tol":
+            lines.append(f"  const {scalar} tol = {cast}rm_scalar(args[{k}]);")
+            call.append(arg)
+        else:
+            lines += [
+                f"  rm_vector(args[{k}]);",
+                f"  const size_t {arg}_len = mxGetNumberOfElements(args[{k}]);",
+                f"  {scalar} *{arg} = mxCalloc({arg}_len + 1U, sizeof *{arg});",
+                (f"  for (size_t j = 0; j < {arg}_len; j++) {{\n"
+                f"    {arg}[j] = {cast}rm_value(args[{k}], j);\n  }}")]
+            call += [arg, f"{arg}_len"]
+    return lines, call
+
+
+def dynamic_cleanup(name: str, model_kind: str) -> list[str]:
+    """Release temporary numeric arrays and packed model records."""
+    lines = []
+    if "solve" in name and name != "ldlt_solve":
+        lines.append("  mxFree(work);")
+    vectors = [a for a in DYNAMIC[name] if a in ("a", "b", "axial", "strain", "prescribed")
+               or ("forces" in name and a == "disp")]
+    lines.extend(f"  mxFree({arg});" for arg in vectors)
+    if "model" in DYNAMIC[name]:
+        groups = ["nodes", "bars" if model_kind == "truss" else "members", "supports", "loads"]
+        groups += ["member_loads"] if model_kind == "frame" else []
+        lines.extend(f"  mxFree((void *)(uintptr_t)model.{group});" for group in groups)
+        lines += ["  (void)n;", "  (void)ne;"]
+    return lines
+
+
+def dynamic_adapter(name: str, suffix: str, scalar: str) -> str:
+    """Generate allocation, C call and column output for one variable-size export."""
+    lines = [f"static mxArray *dynamic_{name}{suffix}(const mxArray *const *args)", "{"]
+    call = []
+    model_kind = "truss" if name.startswith(("truss", "bar_")) else "frame"
+    solve = "solve" in name and name != "ldlt_solve"
+    forces = "forces" in name
+    if "model" in DYNAMIC[name]:
+        lines += [
+            f"  const rm_frame_{model_kind}{suffix} model = model_{model_kind}{suffix}(args[0]);",
+            f"  const size_t n = model.n_nodes * {2 if model_kind == 'truss' else 3}U;",
+            f"  const size_t ne = model.n_{'bars' if model_kind == 'truss' else 'members'};"]
+        call.append("&model")
+    declarations, call_inputs = dynamic_inputs(name, scalar)
+    lines.extend(declarations)
+    call.extend(call_inputs)
+    if name == "ldlt_solve":
+        length = "b_len"
+    elif solve:
+        lines += [
+            "  size_t work_len = 0U;", "  rm_frame_error_detail length_detail = {0};",
+            "  rm_finish(rm_frame_work_len(n, &work_len, &length_detail), &length_detail);",
+            f"  {scalar} *work = mxCalloc(work_len + 1U, sizeof *work);"]
+        length = "2U * n" + (" + ne + 1U" if name.endswith("p_delta") else "")
+        call += ["work", "work_len", "out", "n", "out + n", "n"]
+    elif forces:
+        length = "ne * " + ("6U" if name == "member_end_forces" else "1U")
+        call += [f"({scalar} (*)[6])out" if name == "member_end_forces" else "out", "ne"]
+    else:
+        length = "1U"
+    lines += [
+        f"  mxArray *result = rm_result({length}, {'true' if suffix else 'false'});",
+        f"  {scalar} *out = mxGetData(result);", "  rm_frame_error_detail detail = {0};"]
+    if name in ("check_slices", "work_len"):
+        lines.append("  size_t count = 0U;")
+        call.append("&count")
+    if name == "frame_solve_p_delta":
+        lines.append("  size_t iterations = 0U;")
+        call.append("&iterations")
+    export = name + (suffix if name not in ("error_kind", "work_len") else "")
+    if name == "error_kind":
+        lines.append(f"  out[0] = ({scalar})rm_frame_error_kind({', '.join(call)});")
+    else:
+        call.append("&detail")
+        lines.append(f"  rm_finish(rm_frame_{export}({', '.join(call)}), &detail);")
+    lines += (["  for (size_t j = 0; j < b_len; j++) { out[j] = b[j]; }"]
+              if name == "ldlt_solve" else [])
+    if name in ("check_slices", "work_len"):
+        lines.append(f"  out[0] = ({scalar})count;")
+    if name == "frame_solve_p_delta":
+        lines += [
+            "  (void)memcpy(out + 2U * n, axial, ne * sizeof *axial);",
+            f"  out[2U * n + ne] = ({scalar})iterations;"]
+    lines += dynamic_cleanup(name, model_kind)
+    lines += ["  (void)out;", "  (void)detail;", "  return result;", "}"]
+    return "\n".join(lines)
+
+
+def dynamic_table() -> str:
+    """Render both precisions and the variable-size dispatcher."""
+    parts = ["/* Generated by tools/matlab/gen_mex.py; do not edit. */",
+             f"#define RM_DYNAMIC_COUNT {len(DYNAMIC)}U",
+             "static const char *const RM_DYNAMIC_NAMES[] = {" +
+             ", ".join(f'"{name}"' for name in DYNAMIC) + "};"]
+    for suffix, scalar in (("", "double"), ("_f32", "float")):
+        parts += [model_decoder(kind, suffix, scalar) for kind in ("frame", "truss")]
+        parts += [dynamic_adapter(name, suffix, scalar) for name in DYNAMIC]
+    parts += [
+        "static mxArray *rm_dynamic(const char *name, size_t count, const mxArray *const *args)",
+        "{"]
+    for name, args in DYNAMIC.items():
+        parts += [
+            f'  if (strcmp(name, "{name}") == 0) {{',
+            (f'    if (count != {len(args)}U) {{\n'
+            '      mexErrMsgIdAndTxt(RM_BAD, "wrong argument count");\n    }'),
+            f"    return mxIsSingle(args[0]) ? dynamic_{name}_f32(args) : dynamic_{name}(args);",
+            "  }"]
+    return "\n".join([*parts, "  return NULL;", "}"]) + "\n"
+
+
 def files(bound: list[Binding]) -> dict[str, str]:
     """Return all generated relative paths and their contents."""
     version = (
@@ -146,6 +328,22 @@ def files(bound: list[Binding]) -> dict[str, str]:
     out = {"ricemath_frame_mex_table.h": table(bound), "miss_hit.cfg": "enable: false\n"}
     out["+ricemath/+frame/version.m"] = version
     out.update({f"+ricemath/+frame/{b[0]}.m": wrapper(*b) for b in bound})
+    out["ricemath_frame_mex_dynamic.h"] = dynamic_table()
+    for name, args in DYNAMIC.items():
+        joined = ", ".join(args)
+        out[f"+ricemath/+frame/{name}.m"] = (
+            f"function out = {name}({joined})\n"
+            f"  % {name.upper()}  Call rm_frame_{name}; indices start at zero.\n"
+            "  % Inputs: real vectors; any single input selects the _f32 export.\n"
+            "  % Model: counts [nodes elements supports loads (member_loads for frames)],\n"
+            "  % then records in C field order: nodes 2, bars 4/members 6, supports 7,\n"
+            "  % loads 4, member_loads 7 values. All records are flattened in row order.\n"
+            "  % Output: column [disp; react] for solves; P-delta adds axial; iterations.\n"
+            "  % Other outputs: solution b, forces, checked n, work length, or zero for checks.\n"
+            "  % Errors: ricemath:frame:<C error kind>, with detail field and reason.\n"
+            f"  % {COPYRIGHT}\n"
+            f"  out = ricemath_frame_call('{name}', {joined});\nend\n"
+        )
     return out
 
 
@@ -172,7 +370,8 @@ def main(argv: list[str]) -> int:
     mode = argv[1] if len(argv) > 1 else ""
     bound, skipped = parse(HEADER.read_text())
     if mode in ("--list", "--list-skipped"):
-        print("\n".join(skipped if mode == "--list-skipped" else [b[0] for b in bound]))
+        names = skipped if mode == "--list-skipped" else [b[0] for b in bound] + list(DYNAMIC)
+        sys.stdout.write("".join(name + "\n" for name in names))
         return 0
     if mode == "--check":
         return check(bound)
