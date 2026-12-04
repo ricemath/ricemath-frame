@@ -34,12 +34,12 @@ end
 %! % Given one changed output line, the same check must fail and identify that line.
 %! marker = '<!-- expected output of matlab/examples/example.m -->';
 %! at = strfind(doc, marker);
-%! broken = [doc(1:at - 1) strrep(doc(at:end), '```text', sprintf('```text\nchanged'))];
+%! broken = [doc(1:at - 1) strrep(doc(at:end), 'axial stiffness 100', 'axial stiffness 101')];
 %! caught = false;
 %! try
 %!   check_document(broken, script, output);
 %! catch err
 %!   caught = true;
-%!   assert(~isempty(strfind(err.message, 'line')));
+%!   assert(~isempty(strfind(err.message, 'output line 1 differs')));
 %! end
 %! assert(caught);
