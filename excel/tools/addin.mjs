@@ -67,6 +67,7 @@ function xmlElements(xml) {
     if (!start) fail("Malformed XML tag");
     if (!stack.length) roots++;
     const attrs = Object.fromEntries([...start[2].matchAll(/([\w:.-]+)\s*=\s*"([^"<>]*)"/g)].map((m) => [m[1], m[2]]));
+    if (Object.keys(attrs).length !== [...start[2].matchAll(/([\w:.-]+)\s*=/g)].length || Object.values(attrs).some((v) => /&(?!amp;|lt;|gt;|quot;|apos;|#\d+;|#x[\da-fA-F]+;)/.test(v))) fail("Malformed XML attributes");
     elements.push({ name: start[1], attrs });
     if (!start[3]) stack.push(start[1]);
   }
@@ -86,7 +87,7 @@ function checkManifest() {
   const strings = elements.filter((e) => e.name === "bt:String");
   const namespace = xml.match(/<Namespace\s+resid="([^"]+)"\s*\/>/)?.[1];
   if (!strings.some((e) => e.attrs.id === namespace && e.attrs.DefaultValue === "FRAME")) fail("Manifest namespace must be FRAME");
-  const urls = elements.flatMap((e) => [e.attrs.DefaultValue, e.attrs.DefaultValue === undefined ? e.attrs.Url : undefined]).filter((s) => s?.startsWith("https:"));
+  const urls = elements.filter((e) => e.name === "bt:Url" || (e.name === "SourceLocation" && e.attrs.DefaultValue)).map((e) => e.attrs.DefaultValue);
   for (const url of urls) {
     const u = new URL(url), source = resources.get(u.pathname);
     if (u.origin !== "https://localhost:3000" || !source || !existsSync(resolve(root, source))) fail(`Missing manifest resource: ${url}`);
