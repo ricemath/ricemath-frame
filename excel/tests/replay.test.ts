@@ -65,34 +65,34 @@ function argumentsFor(name: string, a: number[]): Argument[] {
 }
 
 await test("Given native records, when bound functions run, then bits and Excel errors match", async (): Promise<void> => {
-  assert.equal(typeof bound.fef_uniform, "function", "part 2 functions must exist");
+  assert.equal(Object.keys(functions).length, 23, "all part 2 functions must exist");
   const counts = new Map<string, number>();
   let replayed = 0;
   const rows = await records(results);
-  for (const row of rows) {
-    const name = module.functionNames[row.fn];
+  for (const [f, id, a, out, status] of rows) {
+    const name = module.functionNames[f];
     assert.ok(name);
     const fn = bound[name];
     if (!fn) {
       counts.set(name, (counts.get(name) ?? 0) + 1);
       continue;
     }
-    const args = argumentsFor(name, row.args);
-    if (row.status) {
-      const kind = row.status % 256;
+    const args = argumentsFor(name, a);
+    if (status) {
+      const kind = status % 256;
       const code = kind === 1 || kind === 3 ? "#NUM!" : "#VALUE!";
       assert.throws(
         (): unknown => fn(...args),
         (error: unknown): boolean => error instanceof Error && error.message.startsWith(code),
-        row.id,
+        id,
       );
     } else {
       const value = fn(...args);
       const values =
         typeof value === "number" ? [value] : typeof value === "boolean" ? [] : value.flat();
       const actual = values.map(bits);
-      const expected = row.out.map(bits);
-      assert.deepEqual(actual, expected, `${name}: ${row.id}`);
+      const expected = out.map(bits);
+      assert.deepEqual(actual, expected, `${name}: ${id}`);
     }
     replayed++;
   }
