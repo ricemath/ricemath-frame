@@ -18,7 +18,7 @@ func readGoDocument(t *testing.T) string {
 	return string(data)
 }
 
-func markedExamples(source string) (code []string, output []string, err error) {
+func markedExamples(source string) (code, output []string, err error) {
 	for _, marked := range strings.Split(source, "// docs:start")[1:] {
 		body, rest, ok := strings.Cut(marked, "// docs:end")
 		if !ok {
@@ -82,8 +82,8 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 		t.Fatal(err)
 	}
 	source := string(data)
-	if err := compareGoExample(doc, source); err != nil {
-		t.Fatal(err)
+	if compareErr := compareGoExample(doc, source); compareErr != nil {
+		t.Fatal(compareErr)
 	}
 	// Given a changed output line, comparison must identify that line.
 	_, output, err := markedExamples(source)
