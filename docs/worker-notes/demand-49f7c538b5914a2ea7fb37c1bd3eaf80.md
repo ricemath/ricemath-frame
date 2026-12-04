@@ -8,3 +8,4 @@ Full executable gate is running after the focused regression; waiting for existi
 Gate passed workspace tests and validation report comparison; monitoring no_std and remaining binding checks.
 Full gate reached Go static analysis but staticcheck cache was read-only outside checkout. Rerunning with XDG_CACHE_HOME under target/gate-cache; no existing gate step changed.
 Gate rerun uses a writable local tool cache; monitoring the existing checks before the XLL stages.
+Writable-cache rerun passed Go static analysis with zero issues; continuing race tests, cross builds, and binding validation.
