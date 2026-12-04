@@ -60,7 +60,7 @@ static int point(XLOPER12 *input, double out[2]) {
 static int register_one(XLOPER12 *module, const char *procedure, const char *type, const char *name, const char *arguments, const char *help) {
     const char *texts[] = {procedure, type, name, arguments, "", "ricemath frame", "", "", help};
     XCHAR strings[9][256] = {{0}};
-    XLOPER12 values[9] = {{0}}, *args[10] = {module}, answer = {0};
+    XLOPER12 values[9] = {0}, *args[10] = {module}, answer = {0};
     for (size_t i = 0; i < 9; ++i) {
         size_t length = strlen(texts[i]);
         if (length > 255) { return 0; }
