@@ -140,7 +140,7 @@ func trussRecover[T Float](t *Truss[T], strain, u, r []T) {
 // TrussSolve solves K*u=P; disp has length units, react force units (spring: -k*u).
 // Errors: InvalidInputError (model, work, disp, react), UnstableError (global pivot), NoValueError.
 func TrussSolve[T Float](truss *Truss[T], work, disp, react []T) (err error) {
-	defer frameRecover(&err)
+	defer frameRecover(func(value error) { err = value })
 	frameRequire(truss.Check())
 	frameRequire(CheckSlices(truss.Dofs(), work, disp, react))
 	trussSolveCore(truss, nil, nil, work, disp, react)
@@ -150,7 +150,7 @@ func TrussSolve[T Float](truss *Truss[T], work, disp, react []T) (err error) {
 // BarForces returns e*(area/l)*(c*dx+s*dy), in force units, tension positive.
 // Errors: InvalidInputError (model, disp, out), NoValueError for nonfinite results.
 func BarForces[T Float](truss *Truss[T], disp, out []T) (err error) {
-	defer frameRecover(&err)
+	defer frameRecover(func(value error) { err = value })
 	frameRequire(truss.Check())
 	frameAssert(len(disp) == truss.Dofs(), "disp", "must hold one value per degree of freedom")
 	frameAssert(len(out) == len(truss.Bars), "out", "must hold one value per bar")
@@ -169,7 +169,7 @@ func trussCheckStrain[T Float](t *Truss[T], strain []T) {
 // Strain is dimensionless (elongation positive), prescribed and disp length, react force.
 // Errors: InvalidInputError (model, strain, prescribed, work, disp, react), UnstableError, NoValueError.
 func TrussSolveImposed[T Float](truss *Truss[T], strain, prescribed, work, disp, react []T) (err error) {
-	defer frameRecover(&err)
+	defer frameRecover(func(value error) { err = value })
 	frameRequire(truss.Check())
 	trussCheckStrain(truss, strain)
 	frameAssert(len(prescribed) == truss.Dofs(), "prescribed", "must hold one value per dof")
@@ -193,7 +193,7 @@ func TrussSolveImposed[T Float](truss *Truss[T], strain, prescribed, work, disp,
 // BarForcesImposed returns BarForces minus e*area*strain, in force units.
 // Errors: InvalidInputError (model, strain, disp, out), NoValueError for nonfinite results.
 func BarForcesImposed[T Float](truss *Truss[T], strain, disp, out []T) (err error) {
-	defer frameRecover(&err)
+	defer frameRecover(func(value error) { err = value })
 	frameRequire(truss.Check())
 	trussCheckStrain(truss, strain)
 	frameRequire(BarForces(truss, disp, out))
