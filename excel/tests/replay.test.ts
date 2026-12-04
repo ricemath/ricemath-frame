@@ -28,6 +28,14 @@ function argumentsFor(name: string, a: number[]): Argument[] {
     timoshenko_global_stiffness: [0, 0, 0, 0, 0, 2, 2],
     released_fixed_end: [0, 6, 0],
     spring_fixed_end: [0, 0, 0, 0, 0, 6],
+    section_forces: [6, 0, 0, 0, 0],
+    section_deflection: [6, 0, 0, 0, 0, 0],
+    section_forces_point: [6, 0, 0, 0, 0],
+    section_forces_linear: [6, 0, 0, 0, 0, 0, 0],
+    section_forces_couple: [6, 0, 0, 0, 0],
+    section_deflection_point: [6, 0, 0, 0, 0, 0, 0],
+    section_deflection_couple: [6, 0, 0, 0, 0, 0, 0],
+    section_deflection_linear: [6, 0, 0, 4, 0, 0],
   };
   let pos = 0;
   const layout = layouts[name];
@@ -47,6 +55,29 @@ function argumentsFor(name: string, a: number[]): Argument[] {
         range(a.slice(3 + at(1), 3 + at(1) + at(2))),
         range(a.slice(3 + at(1) + at(2))),
       ];
+    case "truss_solve":
+    case "bar_forces":
+    case "truss_solve_imposed":
+    case "bar_forces_imposed": {
+      const end = 4 + 2 * at(0) + 4 * at(1) + 7 * at(2) + 4 * at(3);
+      const model = range(a.slice(0, end)),
+        n = 2 * at(0);
+      const imposed = name.endsWith("imposed");
+      const pos = imposed ? end + 1 + at(end) : end;
+      const strain = imposed ? [range(a.slice(end + 1, pos))] : [];
+      if (name.startsWith("bar_forces"))
+        return [model, ...strain, range(a.slice(pos)), zeros(at(1))];
+      return [
+        model,
+        ...strain,
+        ...strain.map((): number[][] => range(a.slice(pos))),
+        zeros(n * (n + 1)),
+        zeros(n),
+        zeros(n),
+      ];
+    }
+    case "frame_solve_p_delta":
+    case "frame_solve_prescribed":
     case "frame_solve":
     case "frame_solve_with_axial":
     case "member_end_forces": {
@@ -55,6 +86,9 @@ function argumentsFor(name: string, a: number[]): Argument[] {
       const model = range(a.slice(0, end));
       if (name === "member_end_forces") return [model, range(a.slice(end)), zeros(6 * at(1))];
       const buffers = [zeros(n * (n + 1)), zeros(n), zeros(n)];
+      if (name === "frame_solve_p_delta")
+        return [model, at(end), at(end + 1), zeros(at(1)), ...buffers];
+      if (name === "frame_solve_prescribed") return [model, range(a.slice(end)), ...buffers];
       return name === "frame_solve"
         ? [model, ...buffers]
         : [model, range(a.slice(end)), ...buffers];
@@ -65,7 +99,7 @@ function argumentsFor(name: string, a: number[]): Argument[] {
 }
 
 await test("Given native records, when bound functions run, then bits and Excel errors match", async (): Promise<void> => {
-  assert.equal(Object.keys(functions).length, 23, "all part 2 functions must exist");
+  requireCoverage(bound);
   const counts = new Map<string, number>();
   let replayed = 0;
   const rows = await records(results);
@@ -73,10 +107,8 @@ await test("Given native records, when bound functions run, then bits and Excel 
     const name = module.functionNames[f];
     assert.ok(name);
     const fn = bound[name];
-    if (!fn) {
-      counts.set(name, (counts.get(name) ?? 0) + 1);
-      continue;
-    }
+    assert.ok(fn, `missing custom function ${name}`);
+    counts.set(name, (counts.get(name) ?? 0) + 1);
     const args = argumentsFor(name, a);
     if (status) {
       const kind = status % 256;
@@ -96,10 +128,12 @@ await test("Given native records, when bound functions run, then bits and Excel 
     }
     replayed++;
   }
-  assert.ok(replayed > 0);
+  for (const name of Object.keys(bound))
+    assert.ok(counts.get(name), `no R lines replayed for ${name}`);
+  assert.equal(replayed, rows.length);
   assert.equal((await fixtureRows(results)).length, rows.length - 3);
   console.log(
-    `Excel replayed ${String(replayed)} f64 R lines; unbound: ${JSON.stringify(Object.fromEntries(counts))}`,
+    `Excel replayed ${String(replayed)} f64 R lines across ${String(counts.size)} custom functions`,
   );
 });
 
@@ -114,4 +148,31 @@ await test("Given integer and buffer edge cases, when called, then Excel errors 
   assert.equal(functions.check_slices(0, [], [], []), true);
   assert.throws((): unknown => functions.check_slices(1, [], [[0]], [[0]]), /#NUM!.*work/);
   assert.deepEqual(functions.local_load(2, 3, [[0], [0]], [[1, 0]]), [[2], [3]]);
+});
+
+function requireCoverage(candidate: Record<string, Bound>): void {
+  for (const member of Object.keys(module.f64).filter((name): boolean => name !== "call")) {
+    const name = member.replace(/[A-Z]/g, (c): string => `_${c.toLowerCase()}`);
+    assert.equal(
+      typeof candidate[name],
+      "function",
+      `missing custom function for ${member} (${name})`,
+    );
+  }
+}
+await test("Given a missing binding, when coverage runs, then it names the wrapper member", (): void => {
+  const candidate = { ...bound, fef_thermal: undefined } as unknown as Record<string, Bound>;
+  assert.throws((): void => {
+    requireCoverage(candidate);
+  }, /fefThermal/);
+});
+await test("Given wrapper members, when help is read, then each has one custom function ID", async (): Promise<void> => {
+  const source = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");
+  for (const name of Object.keys(bound)) {
+    assert.equal(
+      source.match(new RegExp(`@customfunction ${name.toUpperCase()}\\b`, "g"))?.length,
+      1,
+      name,
+    );
+  }
 });
