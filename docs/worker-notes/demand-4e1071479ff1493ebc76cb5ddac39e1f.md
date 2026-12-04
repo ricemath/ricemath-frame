@@ -39,3 +39,4 @@ Excel passed all 63 tests, strict lint, formatting, manifest validation and add-
 XLL strict cross compile, clang-tidy and cppcheck passed. Wine was blocked by the read-only /run/user runtime directory; checking with XDG_RUNTIME_DIR in target/runtime before a final full rerun.
 - 2026-12-04T21:14:49Z launcher: no commit for 60 s; 1721 s elapsed. Files changed so far: docs/worker-notes/demand-4e1071479ff1493ebc76cb5ddac39e1f.md, excel-xll/tests/docs.c, excel/tests/dispatch.test.ts.
 - 2026-12-04T21:15:49Z launcher: no commit for 60 s; 1781 s elapsed. Files changed so far: docs/worker-notes/demand-4e1071479ff1493ebc76cb5ddac39e1f.md, excel-xll/tests/docs.c, excel/tests/dispatch.test.ts.
+- 2026-12-04T21:16:49Z launcher: no commit for 60 s; 1842 s elapsed. Files changed so far: docs/worker-notes/demand-4e1071479ff1493ebc76cb5ddac39e1f.md, excel-xll/tests/docs.c, excel/tests/dispatch.test.ts.
