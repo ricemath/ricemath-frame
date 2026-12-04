@@ -297,7 +297,7 @@ fi
 step "Excel: eslint (typescript-eslint strict) and prettier --check"
 while IFS= read -r f; do
   awk '
-    /eslint-disable/ && !/^[[:space:]]*\/\/ eslint-disable-next-line [@a-zA-Z0-9_/-]+(, *[@a-zA-Z0-9_/-]+)* -- [^[:space:]].*$/ {
+    /eslint-disable/ && !/^[[:space:]]*\/\/ eslint-disable-next-line [@a-zA-Z0-9_][@a-zA-Z0-9_/-]*(, *[@a-zA-Z0-9_][@a-zA-Z0-9_/-]*)* -- [^[:space:]].*$/ {
       printf "%s:%d: lint exception needs named rules and -- reason\n", FILENAME, FNR
       bad = 1
     }
