@@ -4,3 +4,4 @@ I will keep edits within the task's named paths and this required progress note,
 Added documentation and package tests first; both fail on the missing implementation, as required. Next I will add the example and staging-only builder.
 The first package test exposed that restoring an absent default Octave list tries to create a user configuration file. I moved package operations into a separate Octave process, with only temporary prefix/list paths.
 The example now uses two-row point arrays as the gateway requires. New files pass miss_hit; the package lifecycle runs in a clean subprocess to avoid changing user package state.
+Both new focused tests pass: the example matches the document, a changed output line is detected, and the archive installs/loads/calls/uninstalls from an isolated temporary prefix. Running the full gate next.
