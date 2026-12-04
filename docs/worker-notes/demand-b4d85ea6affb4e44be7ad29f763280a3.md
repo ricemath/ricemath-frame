@@ -19,3 +19,5 @@ The restarted gate has reached staticcheck with a writable target-local cache. A
 Staticcheck and golangci-lint now pass with zero issues. Go race tests and benchmarks pass; cross-platform Go builds are running before the remaining language-binding checks.
 Go cross-platform builds continue without errors; awaiting the gate's remaining bindings and final status. Mutation confirmation is complete and the equivalent-mutant inventory is unchanged.
 Go cross builds pass; WebAssembly replay matches 8158 fixture rows bit-for-bit and all 155 Python binding tests pass. The gate has reached Perl, MATLAB, and Excel checks.
+All 2203 Perl tests and MATLAB lint checks pass. Octave tests are running, followed by the final Excel gate stage.
+Completed: XDG_CACHE_HOME="$PWD/target/cache" nice -n 10 tools/gate.sh exits 0 and ends GATE GREEN; all 46 Excel Node tests pass, so the retained Node failure does not reproduce. Recorded current gate and 30-case mutation confirmation evidence in the report; no production code changed.

@@ -51,3 +51,12 @@ The project gate exits zero and ends with `GATE GREEN` when run as
 `XDG_CACHE_HOME="$PWD/target/cache" nice -n 10 tools/gate.sh`; the cache override
 avoids a read-only default staticcheck cache. Both standard and no_std Rust tests
 pass, and production source outside the appended test module is unchanged.
+
+## Retained review verification
+
+The confirmation gate invocation above exits 0 and ends with `GATE GREEN`,
+including all 46 Excel Node tests. The retained Node failure does not reproduce.
+Without the cache override, staticcheck stops because its default cache is on a
+read-only filesystem; the override changes only the command environment.
+The five integration regressions and private signed-zero test pass in 0.00 seconds
+in the focused run. No production change was needed for this verification.
