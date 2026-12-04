@@ -173,7 +173,7 @@ func TestFrameRecover(t *testing.T) {
 				}()
 			}()
 			if _, failed := tc.value.(frameFailure); failed {
-				if calls != 1 || got != ErrNoValue || repanic != nil {
+				if calls != 1 || !errors.Is(got, ErrNoValue) || repanic != nil {
 					t.Fatalf("failure: calls=%d error=%v panic=%v", calls, got, repanic)
 				}
 			} else if calls != 0 || got != nil || repanic != tc.value {
