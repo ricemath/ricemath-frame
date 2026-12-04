@@ -113,3 +113,16 @@ await test("Given native records, when bound functions run, then bits and Excel 
     `Excel replayed ${String(replayed)} f64 R lines; unbound: ${JSON.stringify(Object.fromEntries(counts))}`,
   );
 });
+
+await test("Given integer and buffer edge cases, when called, then Excel errors or TRUE result", (): void => {
+  for (const n of [-1, 0.5, Infinity, NaN, 65536])
+    assert.throws((): unknown => functions.work_len(n), /#NUM!.*n/);
+  for (const r of [-1, 0.5, Infinity, NaN, 4])
+    assert.throws(
+      (): unknown => functions.released_local_stiffness(1, 1, 1, 1, r),
+      /#NUM!.*release/,
+    );
+  assert.equal(functions.check_slices(0, [], [], []), true);
+  assert.throws((): unknown => functions.check_slices(1, [], [[0]], [[0]]), /#NUM!.*work/);
+  assert.deepEqual(functions.local_load(2, 3, [[0], [0]], [[1, 0]]), [[2], [3]]);
+});
