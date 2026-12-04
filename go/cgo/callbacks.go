@@ -39,13 +39,22 @@ MODEL(float,_f32)
 import "C"
 
 import (
-	"unsafe"
-
 	frame "github.com/ricemath/ricemath-frame-rust/go"
 )
 
+// modelOutput keeps both scalar views of the caller's output buffer at the C boundary.
+type modelOutput struct {
+	f64 *C.double
+	f32 *C.float
+}
+
+func modelOut[T any](out []T) modelOutput {
+	p := pointer(out)
+	return modelOutput{f64: (*C.double)(p), f32: (*C.float)(p)}
+}
+
 // modelCall packs scalar arrays, then C creates and frees the model in one call.
-func modelCall[T frame.Float](tr *frame.Truss[T], fr *frame.Frame[T], op int, work, disp, react []T, out unsafe.Pointer, count int) error {
+func modelCall[T frame.Float](tr *frame.Truss[T], fr *frame.Frame[T], op int, work, disp, react []T, out modelOutput, count int) error {
 	var nodes [][2]T
 	var supports []frame.Support[T]
 	var loads []frame.NodalLoad[T]
@@ -97,69 +106,69 @@ func modelCall[T frame.Float](tr *frame.Truss[T], fr *frame.Frame[T], op int, wo
 	var detail C.rm_frame_error_detail
 	var code C.int32_t
 	if unsafe.Sizeof(*new(T)) == 4 {
-		code = C.model_f32(C.int(op), (*C.size_t)(pointer(ids)), (*C.float)(pointer(values)), (*C.int32_t)(pointer(flags)), C.size_t(len(nodes)), C.size_t(ne), C.size_t(len(supports)), C.size_t(len(loads)), C.size_t(nm), (*C.float)(pointer(work)), C.size_t(len(work)), (*C.float)(pointer(disp)), C.size_t(len(disp)), (*C.float)(pointer(react)), C.size_t(len(react)), (*C.float)(out), C.size_t(count), &detail)
+		code = C.model_f32(C.int(op), (*C.size_t)(pointer(ids)), (*C.float)(pointer(values)), (*C.int32_t)(pointer(flags)), C.size_t(len(nodes)), C.size_t(ne), C.size_t(len(supports)), C.size_t(len(loads)), C.size_t(nm), (*C.float)(pointer(work)), C.size_t(len(work)), (*C.float)(pointer(disp)), C.size_t(len(disp)), (*C.float)(pointer(react)), C.size_t(len(react)), out.f32, C.size_t(count), &detail)
 	} else {
-		code = C.model(C.int(op), (*C.size_t)(pointer(ids)), (*C.double)(pointer(values)), (*C.int32_t)(pointer(flags)), C.size_t(len(nodes)), C.size_t(ne), C.size_t(len(supports)), C.size_t(len(loads)), C.size_t(nm), (*C.double)(pointer(work)), C.size_t(len(work)), (*C.double)(pointer(disp)), C.size_t(len(disp)), (*C.double)(pointer(react)), C.size_t(len(react)), (*C.double)(out), C.size_t(count), &detail)
+		code = C.model(C.int(op), (*C.size_t)(pointer(ids)), (*C.double)(pointer(values)), (*C.int32_t)(pointer(flags)), C.size_t(len(nodes)), C.size_t(ne), C.size_t(len(supports)), C.size_t(len(loads)), C.size_t(nm), (*C.double)(pointer(work)), C.size_t(len(work)), (*C.double)(pointer(disp)), C.size_t(len(disp)), (*C.double)(pointer(react)), C.size_t(len(react)), out.f64, C.size_t(count), &detail)
 	}
 	return finish(code, &detail)
 }
 
 // TrussCheck calls the C API; units and errors match package frame.
 func TrussCheck(f *frame.Truss[float64]) error {
-	return modelCall[float64](f, nil, 0, nil, nil, nil, pointer([]float64{}), 0)
+	return modelCall[float64](f, nil, 0, nil, nil, nil, modelOut([]float64{}), 0)
 }
 
 // TrussSolve calls the C API; units and errors match package frame.
 func TrussSolve(f *frame.Truss[float64], work, disp, react []float64) error {
-	return modelCall[float64](f, nil, 1, work, disp, react, pointer([]float64{}), 0)
+	return modelCall[float64](f, nil, 1, work, disp, react, modelOut([]float64{}), 0)
 }
 
 // BarForces calls the C API; units and errors match package frame.
 func BarForces(f *frame.Truss[float64], disp, out []float64) error {
-	return modelCall[float64](f, nil, 2, nil, disp, nil, pointer(out), len(out))
+	return modelCall[float64](f, nil, 2, nil, disp, nil, modelOut(out), len(out))
 }
 
 // FrameCheck calls the C API; units and errors match package frame.
 func FrameCheck(f *frame.Frame[float64]) error {
-	return modelCall[float64](nil, f, 3, nil, nil, nil, pointer([]float64{}), 0)
+	return modelCall[float64](nil, f, 3, nil, nil, nil, modelOut([]float64{}), 0)
 }
 
 // Solve calls the C API; units and errors match package frame.
 func Solve(f *frame.Frame[float64], work, disp, react []float64) error {
-	return modelCall[float64](nil, f, 4, work, disp, react, pointer([]float64{}), 0)
+	return modelCall[float64](nil, f, 4, work, disp, react, modelOut([]float64{}), 0)
 }
 
 // MemberEndForces calls the C API; units and errors match package frame.
 func MemberEndForces(f *frame.Frame[float64], disp []float64, out [][6]float64) error {
-	return modelCall[float64](nil, f, 5, nil, disp, nil, pointer(out), len(out))
+	return modelCall[float64](nil, f, 5, nil, disp, nil, modelOut(out), len(out))
 }
 
 // TrussCheckF32 calls the C API; units and errors match package frame.
 func TrussCheckF32(f *frame.Truss[float32]) error {
-	return modelCall[float32](f, nil, 0, nil, nil, nil, pointer([]float32{}), 0)
+	return modelCall[float32](f, nil, 0, nil, nil, nil, modelOut([]float32{}), 0)
 }
 
 // TrussSolveF32 calls the C API; units and errors match package frame.
 func TrussSolveF32(f *frame.Truss[float32], work, disp, react []float32) error {
-	return modelCall[float32](f, nil, 1, work, disp, react, pointer([]float32{}), 0)
+	return modelCall[float32](f, nil, 1, work, disp, react, modelOut([]float32{}), 0)
 }
 
 // BarForcesF32 calls the C API; units and errors match package frame.
 func BarForcesF32(f *frame.Truss[float32], disp, out []float32) error {
-	return modelCall[float32](f, nil, 2, nil, disp, nil, pointer(out), len(out))
+	return modelCall[float32](f, nil, 2, nil, disp, nil, modelOut(out), len(out))
 }
 
 // FrameCheckF32 calls the C API; units and errors match package frame.
 func FrameCheckF32(f *frame.Frame[float32]) error {
-	return modelCall[float32](nil, f, 3, nil, nil, nil, pointer([]float32{}), 0)
+	return modelCall[float32](nil, f, 3, nil, nil, nil, modelOut([]float32{}), 0)
 }
 
 // SolveF32 calls the C API; units and errors match package frame.
 func SolveF32(f *frame.Frame[float32], work, disp, react []float32) error {
-	return modelCall[float32](nil, f, 4, work, disp, react, pointer([]float32{}), 0)
+	return modelCall[float32](nil, f, 4, work, disp, react, modelOut([]float32{}), 0)
 }
 
 // MemberEndForcesF32 calls the C API; units and errors match package frame.
 func MemberEndForcesF32(f *frame.Frame[float32], disp []float32, out [][6]float32) error {
-	return modelCall[float32](nil, f, 5, nil, disp, nil, pointer(out), len(out))
+	return modelCall[float32](nil, f, 5, nil, disp, nil, modelOut(out), len(out))
 }
