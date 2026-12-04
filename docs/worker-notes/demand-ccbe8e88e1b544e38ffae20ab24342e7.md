@@ -14,3 +14,4 @@ The cache-adjusted gate has repeated the Rust and C checks successfully and is r
 The full gate is still active without a reported failure; checking process progress while it completes the binding toolchain checks.
 The gate session remains active; the process view is isolated and cannot show its child processes. Continuing to await the gate result without altering checks.
 The rerun progressed through Go and has reached Perl syntax and binding checks; no new gate failure has appeared.
+Finished: all 12 focused add-in tests pass, diff whitespace checks pass, build artifacts contain 41 metadata functions, and the cache-adjusted gate exited 0 with GATE GREEN. The unavailable wasm target caused the expected replay/module-copy skips; no publish or git write was performed.
