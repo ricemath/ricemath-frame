@@ -1,4 +1,4 @@
-function out = fef_point(p, a, l)
+function [out, err] = fef_point(p, a, l)
   % FEF_POINT  Call the C export rm_frame_fef_point.
   %   out = ricemath.frame.fef_point(p, a, l)
   % Inputs: real arrays; scalars broadcast; a single input calls the _f32 export.
@@ -8,5 +8,9 @@ function out = fef_point(p, a, l)
   % Output: out has 6 values per element, then the input shape.
   % Errors: ricemath:frame:<kind name> (for example invalid_input), with the detail text.
   % Copyright (c) 2026 Kevin J. Rice
-  out = ricemath_frame_call('fef_point', p, a, l);
+  if nargout < 2
+    out = ricemath_frame_call('fef_point', p, a, l);
+  else
+    [out, err] = ricemath_frame_call('fef_point', p, a, l);
+  end
 end

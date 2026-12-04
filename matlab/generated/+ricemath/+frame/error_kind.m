@@ -1,4 +1,4 @@
-function out = error_kind(code)
+function [out, err] = error_kind(code)
   % ERROR_KIND  Call rm_frame_error_kind; indices start at zero.
   % Inputs: real vectors; any single input selects the _f32 export.
   % Model: counts [nodes elements supports loads (member_loads for frames)],
@@ -8,5 +8,9 @@ function out = error_kind(code)
   % Other outputs: solution b, forces, checked n, work length, or zero for checks.
   % Errors: ricemath:frame:<C error kind>, with detail field and reason.
   % Copyright (c) 2026 Kevin J. Rice
-  out = ricemath_frame_call('error_kind', code);
+  if nargout < 2
+    out = ricemath_frame_call('error_kind', code);
+  else
+    [out, err] = ricemath_frame_call('error_kind', code);
+  end
 end

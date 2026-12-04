@@ -1,4 +1,4 @@
-function out = section_deflection(d, e, i, w, l, x)
+function [out, err] = section_deflection(d, e, i, w, l, x)
   % SECTION_DEFLECTION  Call the C export rm_frame_section_deflection.
   %   out = ricemath.frame.section_deflection(d, e, i, w, l, x)
   % Inputs: real arrays; scalars broadcast; a single input calls the _f32 export.
@@ -11,5 +11,9 @@ function out = section_deflection(d, e, i, w, l, x)
   % Output: out has 2 values per element, then the input shape.
   % Errors: ricemath:frame:<kind name> (for example invalid_input), with the detail text.
   % Copyright (c) 2026 Kevin J. Rice
-  out = ricemath_frame_call('section_deflection', d, e, i, w, l, x);
+  if nargout < 2
+    out = ricemath_frame_call('section_deflection', d, e, i, w, l, x);
+  else
+    [out, err] = ricemath_frame_call('section_deflection', d, e, i, w, l, x);
+  end
 end

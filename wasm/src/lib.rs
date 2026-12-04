@@ -519,19 +519,19 @@ fn truss_call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Res<
     let strain = values::<T>(c.take(len)?);
     let rest = values::<T>(c.0);
     match function {
-        21 if rest.is_empty() => solved(t.dofs(), out, |w, d, r| cn(truss::truss_solve(&t, w, d, r), "model work disp react")),
+        21 if rest.is_empty() => solved(t.dofs(), out, |w, d, r| cn(truss::truss_solve(&t, w, d, r), "model work work_len disp disp_len react react_len")),
         41 => solved(t.dofs(), out, |w, d, r| {
             let result = truss::truss_solve_imposed(&t, &strain, &rest, w, d, r);
-            cn(result, "model strain prescribed work disp react")
+            cn(result, "model strain strain_len prescribed prescribed_len work work_len disp disp_len react react_len")
         }),
         21 => Err(COUNT),
         _ => {
             let mut f = vec![T::ZERO; bars.len()];
             if function == 42 {
                 let result = truss::bar_forces_imposed(&t, &strain, &rest, &mut f);
-                cn(result, "model strain disp out")?;
+                cn(result, "model strain strain_len disp disp_len out out_len")?;
             } else {
-                cn(truss::bar_forces(&t, &rest, &mut f), "model disp out")?;
+                cn(truss::bar_forces(&t, &rest, &mut f), "model disp disp_len out out_len")?;
             }
             emit(out, f);
             Ok(())
@@ -555,16 +555,16 @@ fn frame_call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Res<
     let f = Frame { nodes: &nodes, members: &members, supports: &supports, loads: &loads, member_loads: &member_loads };
     let rest = values::<T>(c.0);
     match function {
-        23 if rest.is_empty() => solved(f.dofs(), out, |w, d, r| cn(frame::frame_solve(&f, w, d, r), "model work disp react")),
+        23 if rest.is_empty() => solved(f.dofs(), out, |w, d, r| cn(frame::frame_solve(&f, w, d, r), "model work work_len disp disp_len react react_len")),
         24 => {
             let mut forces = vec![[T::ZERO; 6]; members.len()];
-            cn(frame::member_end_forces(&f, &rest, &mut forces), "model disp out")?;
+            cn(frame::member_end_forces(&f, &rest, &mut forces), "model disp disp_len out out_len")?;
             emit(out, forces.into_iter().flatten());
             Ok(())
         }
         33 => solved(f.dofs(), out, |w, d, r| {
             let result = frame::frame_solve_with_axial(&f, &rest, w, d, r);
-            cn(result, "model axial work disp react")
+            cn(result, "model axial axial_len work work_len disp disp_len react react_len")
         }),
         34 if rest.len() == 2 => {
             let max_iter = counted(rest.first().map_or(-1.0, |v| v.to_f64()))?;
@@ -572,7 +572,7 @@ fn frame_call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Res<
             let mut axial = vec![T::ZERO; members.len()];
             let steps = solved(f.dofs(), out, |w, d, r| {
                 let result = frame::frame_solve_p_delta(&f, max_iter, tol, &mut axial, w, d, r);
-                cn(result, "model max_iter tol axial work disp react")
+                cn(result, "model max_iter tol axial axial_len work work_len disp disp_len react react_len")
             })?;
             emit(out, axial);
             out.push(u32::try_from(steps).map_or(0.0, f64::from));
@@ -581,7 +581,7 @@ fn frame_call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Res<
         23 | 34 => Err(COUNT),
         _ => solved(f.dofs(), out, |w, d, r| {
             let result = frame::frame_solve_prescribed(&f, &rest, w, d, r);
-            cn(result, "model prescribed work disp react")
+            cn(result, "model prescribed prescribed_len work work_len disp disp_len react react_len")
         }),
     }
 }
@@ -1089,6 +1089,19 @@ mod tests {
         assert_eq!((status & 255, field(&d)), (1, b"end".to_vec()));
         let (status, d) = detail_of(3, &[2e8, 0.004, 1e-5, 4.0, 9.0]);
         assert_eq!((status, field(&d)), (1281, b"release".to_vec()));
+    }
+
+    #[test]
+    fn slice_errors_keep_c_argument_positions() {
+        // Given two slices, the C ABI counts each pointer and its length separately.
+        for (function, args, expected) in [
+            (41, vec![0.0, 0.0, 0.0, 0.0, 0.0, 1.0], 1025),
+            (42, vec![0.0, 0.0, 0.0, 0.0, 0.0, 1.0], 1025),
+        ] {
+            let (status, detail) = detail_of(function, &args);
+            assert_eq!((status, detail.code), (expected, expected));
+            assert_eq!(run::<f32>(function), expected);
+        }
     }
 
     #[test]

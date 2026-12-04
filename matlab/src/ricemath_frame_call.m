@@ -1,10 +1,10 @@
-function out = ricemath_frame_call(name, varargin)
-    % RICEMATH_FRAME_CALL  Check the arguments and call the MEX gateway for a C export.
+function [out, err] = ricemath_frame_call(name, varargin)
+    % RICEMATH_FRAME_CALL  Convert arguments and report a C error in either output form.
     %   out = ricemath_frame_call(name, arg1, arg2, ...)
-    % Inputs: name of the function; real numeric arrays, all converted to double,
-    % or all to single when one argument is single (the _f32 export then runs).
-    % Output: values of the export, in the class of the inputs.
-    % Errors: ricemath:frame:invalid_input for an argument that is not a real numeric array.
+    %   [out, err] = ricemath_frame_call(name, arg1, arg2, ...)
+    % Inputs: real numeric arrays; any single argument selects the _f32 export.
+    % Output: export values; on C failure out is [] and err contains the set details.
+    % Errors: the one-output form throws ricemath:frame:<kind name> with Rust Display text.
     % Copyright (c) 2026 Kevin J. Rice
     cls = 'double';
     for k = 1:numel(varargin)
@@ -17,5 +17,22 @@ function out = ricemath_frame_call(name, varargin)
         end
     end
     args = cellfun(str2func(cls), varargin, 'UniformOutput', false);
-    out = ricemath_frame_mex('call', name, args{:});
+    [out, err] = ricemath_frame_mex('call', name, args{:});
+    if isempty(err)
+        return
+    end
+    switch err.kind_name
+        case 'invalid_input'
+            message = sprintf('invalid input %s: %s', err.field, err.reason);
+        case 'unstable'
+            message = sprintf('unstable: the stiffness matrix is singular at dof %u', err.index);
+        case 'no_value'
+            message = ['no value: ' err.reason];
+        otherwise
+            message = [err.kind_name ': ' err.reason];
+    end
+    err.message = message;
+    if nargout < 2
+        error(['ricemath:frame:' err.kind_name], '%s', message);
+    end
 end

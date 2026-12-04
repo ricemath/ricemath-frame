@@ -1,4 +1,4 @@
-function out = bar_forces(model, disp)
+function [out, err] = bar_forces(model, disp)
   % BAR_FORCES  Call rm_frame_bar_forces; indices start at zero.
   % Inputs: real vectors; any single input selects the _f32 export.
   % Model: counts [nodes elements supports loads (member_loads for frames)],
@@ -8,5 +8,9 @@ function out = bar_forces(model, disp)
   % Other outputs: solution b, forces, checked n, work length, or zero for checks.
   % Errors: ricemath:frame:<C error kind>, with detail field and reason.
   % Copyright (c) 2026 Kevin J. Rice
-  out = ricemath_frame_call('bar_forces', model, disp);
+  if nargout < 2
+    out = ricemath_frame_call('bar_forces', model, disp);
+  else
+    [out, err] = ricemath_frame_call('bar_forces', model, disp);
+  end
 end
