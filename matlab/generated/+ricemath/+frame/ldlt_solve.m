@@ -1,4 +1,4 @@
-function out = ldlt_solve(a, b)
+function [out, err] = ldlt_solve(a, b)
   % LDLT_SOLVE  Call rm_frame_ldlt_solve; indices start at zero.
   % Inputs: real vectors; any single input selects the _f32 export.
   % Model: counts [nodes elements supports loads (member_loads for frames)],
@@ -8,5 +8,9 @@ function out = ldlt_solve(a, b)
   % Other outputs: solution b, forces, checked n, work length, or zero for checks.
   % Errors: ricemath:frame:<C error kind>, with detail field and reason.
   % Copyright (c) 2026 Kevin J. Rice
-  out = ricemath_frame_call('ldlt_solve', a, b);
+  if nargout < 2
+    out = ricemath_frame_call('ldlt_solve', a, b);
+  else
+    [out, err] = ricemath_frame_call('ldlt_solve', a, b);
+  end
 end

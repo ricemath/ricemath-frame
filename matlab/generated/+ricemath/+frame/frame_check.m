@@ -1,4 +1,4 @@
-function out = frame_check(model)
+function [out, err] = frame_check(model)
   % FRAME_CHECK  Call rm_frame_frame_check; indices start at zero.
   % Inputs: real vectors; any single input selects the _f32 export.
   % Model: counts [nodes elements supports loads (member_loads for frames)],
@@ -8,5 +8,9 @@ function out = frame_check(model)
   % Other outputs: solution b, forces, checked n, work length, or zero for checks.
   % Errors: ricemath:frame:<C error kind>, with detail field and reason.
   % Copyright (c) 2026 Kevin J. Rice
-  out = ricemath_frame_call('frame_check', model);
+  if nargout < 2
+    out = ricemath_frame_call('frame_check', model);
+  else
+    [out, err] = ricemath_frame_call('frame_check', model);
+  end
 end
