@@ -18,3 +18,4 @@ The current 30-case mutation confirmation completed in seven minutes: 25 caught 
 The restarted gate has reached staticcheck with a writable target-local cache. All retained mutation regressions remain unchanged and pass; no unrelated source or fixture change has been made.
 Staticcheck and golangci-lint now pass with zero issues. Go race tests and benchmarks pass; cross-platform Go builds are running before the remaining language-binding checks.
 Go cross-platform builds continue without errors; awaiting the gate's remaining bindings and final status. Mutation confirmation is complete and the equivalent-mutant inventory is unchanged.
+Go cross builds pass; WebAssembly replay matches 8158 fixture rows bit-for-bit and all 155 Python binding tests pass. The gate has reached Perl, MATLAB, and Excel checks.
