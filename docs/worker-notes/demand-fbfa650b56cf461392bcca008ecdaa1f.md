@@ -11,3 +11,4 @@ The gate passed Rust/std/no_std and C tests, then staticcheck could not write it
 Added one helper per UDF shape and direct Windows API includes for strict include-cleaner. Fresh/kept Wine timings cannot be measured without the Windows Rust target; no target installation or network access attempted.
 Final focused checks pass: MinGW -Werror/-fanalyzer, clang-tidy with all required checks, and cppcheck. The complete gate rerun is still running with its cache in the workspace.
 All requested static checks are clean with no lint exceptions. Waiting for the full gate; Windows link/Wine execution remains unavailable because x86_64-pc-windows-gnu is not installed.
+The isolated XLL gate suffix verifies all four SKIPPED messages and ends GATE GREEN on this host. No named C signature changes were needed; full gate remains in progress.
