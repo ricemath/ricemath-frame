@@ -7,3 +7,4 @@ Confirmed the new error test fails on the original wrappers (too many outputs). 
 Focused error tests pass. First replay exposed a size-table parser bug; corrected the numeric parsing and started the full gate while checking replay and MATLAB metrics.
 Replay contains 8158 R records. MATLAB style and metrics pass; the complete corrected replay is running and the gate is checking all bindings.
 The gate first stopped on Python formatting in the expanded wrapper generator; fixed all four lint findings. Replay remains in progress; investigating runtime before accepting the one-minute requirement.
+Corrected replay completed: 8158 R lines, four mismatches, 57.882 seconds while the gate ran concurrently. All mismatches are prescribed-input errors: native Rust emits 769 but C returns 1025 because strain_len occupies an argument position. Both status-mapping sources are protected; preparing an owner scope question rather than masking the discrepancy.
