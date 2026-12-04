@@ -7,3 +7,5 @@ No source change yet: isolated metadata, manifest, build, and runtime checks all
 Workspace Rust tests and doc tests passed, and the validation report matches; the gate is now checking no_std builds.
 The no_std compilation is still running without a reported failure; no application source has been changed speculatively.
 The no_std host and embedded builds, C smoke test (556 checks), and C documentation example passed; the gate has reached Go checks.
+Go checks are progressing; continuing to stream the gate directly, without reading any logfile.
+Gate stopped at staticcheck because its default cache is read-only. Rerunning unchanged gate with XDG_CACHE_HOME inside target to respect the sandbox.
