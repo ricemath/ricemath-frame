@@ -305,8 +305,7 @@ function solved(result: SolveResult, work: R, disp: R, react: R): R {
   check_slices(result.disp.length, work, disp, react);
   return [[...result.disp, ...result.react]];
 }
-/** Thermal fixed-end forces.
- * @customfunction FEF_THERMAL
+/** Thermal fixed-end forces. @customfunction FEF_THERMAL
  * @param e Elastic modulus (force/length²), finite and positive.
  * @param a Area (length²), finite and positive.
  * @param i Second moment of area (length⁴), finite and positive.
@@ -318,8 +317,7 @@ function solved(result: SolveResult, work: R, disp: R, react: R): R {
 export function fef_thermal(e: N, a: N, i: N, alpha: N, dt: N, dt_grad: N, depth: N): R {
   return call(() => column(engine().f64.fefThermal(e, a, i, alpha, dt, dt_grad, depth)));
 }
-/** Partial linearly varying transverse fixed-end forces.
- * @customfunction FEF_LINEAR
+/** Partial linearly varying transverse fixed-end forces. @customfunction FEF_LINEAR
  * @param w1 Load at a (force/length), finite.
  * @param w2 Load at b (force/length), finite.
  * @param a Load start (length), finite and nonnegative, a < b.
@@ -329,16 +327,14 @@ export function fef_thermal(e: N, a: N, i: N, alpha: N, dt: N, dt_grad: N, depth
 export function fef_linear(w1: N, w2: N, a: N, b: N, l: N): R {
   return call(() => column(engine().f64.fefLinear(w1, w2, a, b, l)));
 }
-/** Uniform axial fixed-end forces.
- * @customfunction FEF_AXIAL_UNIFORM
+/** Uniform axial fixed-end forces. @customfunction FEF_AXIAL_UNIFORM
  * @param n Axial distributed load (force/length), finite.
  * @param l Member length (length), finite and positive.
  * @returns Local end forces as a column [N1,V1,M1,N2,V2,M2] (force, force times length). */
 export function fef_axial_uniform(n: N, l: N): R {
   return call(() => column(engine().f64.fefAxialUniform(n, l)));
 }
-/** Axial point fixed-end forces.
- * @customfunction FEF_AXIAL_POINT
+/** Axial point fixed-end forces. @customfunction FEF_AXIAL_POINT
  * @param p Point force (force), finite.
  * @param a Distance from start (length), finite in [0,l].
  * @param l Member length (length), finite and positive.
@@ -346,8 +342,7 @@ export function fef_axial_uniform(n: N, l: N): R {
 export function fef_axial_point(p: N, a: N, l: N): R {
   return call(() => column(engine().f64.fefAxialPoint(p, a, l)));
 }
-/** Local section forces under uniform loads.
- * @customfunction SECTION_FORCES
+/** Local section forces under uniform loads. @customfunction SECTION_FORCES
  * @param q Six finite local end forces [N1,V1,M1,N2,V2,M2] (force, force times length).
  * @param w Transverse load (force/length), finite.
  * @param n Axial distributed load (force/length), finite.
@@ -357,8 +352,7 @@ export function fef_axial_point(p: N, a: N, l: N): R {
 export function section_forces(q: R, w: N, n: N, l: N, x: N): R {
   return call(() => [[...engine().f64.sectionForces(q.flat(), w, n, l, x)]]);
 }
-/** Local section displacements under uniform load.
- * @customfunction SECTION_DEFLECTION
+/** Local section displacements under uniform load. @customfunction SECTION_DEFLECTION
  * @param d Six finite local end displacements [u1,v1,theta1,u2,v2,theta2] (length, radians).
  * @param e Elastic modulus (force/length²), finite and positive.
  * @param i Second moment of area (length⁴), finite and positive.
@@ -369,8 +363,7 @@ export function section_forces(q: R, w: N, n: N, l: N, x: N): R {
 export function section_deflection(d: R, e: N, i: N, w: N, l: N, x: N): R {
   return call(() => [[...engine().f64.sectionDeflection(d.flat(), e, i, w, l, x)]]);
 }
-/** Local section forces under a transverse point load; left value at a.
- * @customfunction SECTION_FORCES_POINT
+/** Local section forces under a transverse point load; left value at a. @customfunction SECTION_FORCES_POINT
  * @param q Six finite local end forces [N1,V1,M1,N2,V2,M2] (force, force times length).
  * @param p Point force (force), finite.
  * @param a Distance from start (length), finite in [0,l].
@@ -380,8 +373,7 @@ export function section_deflection(d: R, e: N, i: N, w: N, l: N, x: N): R {
 export function section_forces_point(q: R, p: N, a: N, l: N, x: N): R {
   return call(() => [[...engine().f64.sectionForcesPoint(q.flat(), p, a, l, x)]]);
 }
-/** Local section forces under a partial linear load.
- * @customfunction SECTION_FORCES_LINEAR
+/** Local section forces under a partial linear load. @customfunction SECTION_FORCES_LINEAR
  * @param q Six finite local end forces [N1,V1,M1,N2,V2,M2] (force, force times length).
  * @param w1 Load at a (force/length), finite.
  * @param w2 Load at b (force/length), finite.
@@ -393,8 +385,7 @@ export function section_forces_point(q: R, p: N, a: N, l: N, x: N): R {
 export function section_forces_linear(q: R, w1: N, w2: N, a: N, b: N, l: N, x: N): R {
   return call(() => [[...engine().f64.sectionForcesLinear(q.flat(), w1, w2, a, b, l, x)]]);
 }
-/** Local section forces under a couple; left value at a.
- * @customfunction SECTION_FORCES_COUPLE
+/** Local section forces under a couple; left value at a. @customfunction SECTION_FORCES_COUPLE
  * @param q Six finite local end forces [N1,V1,M1,N2,V2,M2] (force, force times length).
  * @param m Counterclockwise couple (force times length), finite.
  * @param a Distance from start (length), finite in [0,l].
@@ -404,8 +395,7 @@ export function section_forces_linear(q: R, w1: N, w2: N, a: N, b: N, l: N, x: N
 export function section_forces_couple(q: R, m: N, a: N, l: N, x: N): R {
   return call(() => [[...engine().f64.sectionForcesCouple(q.flat(), m, a, l, x)]]);
 }
-/** Local section displacements under a transverse point load.
- * @customfunction SECTION_DEFLECTION_POINT
+/** Local section displacements under a transverse point load. @customfunction SECTION_DEFLECTION_POINT
  * @param d Six finite local end displacements [u1,v1,theta1,u2,v2,theta2] (length, radians).
  * @param e Elastic modulus (force/length²), finite and positive.
  * @param i Second moment of area (length⁴), finite and positive.
@@ -417,8 +407,7 @@ export function section_forces_couple(q: R, m: N, a: N, l: N, x: N): R {
 export function section_deflection_point(d: R, e: N, i: N, p: N, a: N, l: N, x: N): R {
   return call(() => [[...engine().f64.sectionDeflectionPoint(d.flat(), e, i, p, a, l, x)]]);
 }
-/** Local section displacements under a couple.
- * @customfunction SECTION_DEFLECTION_COUPLE
+/** Local section displacements under a couple. @customfunction SECTION_DEFLECTION_COUPLE
  * @param d Six finite local end displacements [u1,v1,theta1,u2,v2,theta2] (length, radians).
  * @param e Elastic modulus (force/length²), finite and positive.
  * @param i Second moment of area (length⁴), finite and positive.
@@ -430,8 +419,7 @@ export function section_deflection_point(d: R, e: N, i: N, p: N, a: N, l: N, x: 
 export function section_deflection_couple(d: R, e: N, i: N, m: N, a: N, l: N, x: N): R {
   return call(() => [[...engine().f64.sectionDeflectionCouple(d.flat(), e, i, m, a, l, x)]]);
 }
-/** Local section displacements under a partial linear load.
- * @customfunction SECTION_DEFLECTION_LINEAR
+/** Local section displacements under a partial linear load. @customfunction SECTION_DEFLECTION_LINEAR
  * @param d Six finite local end displacements [u1,v1,theta1,u2,v2,theta2] (length, radians).
  * @param e Elastic modulus (force/length²), finite and positive.
  * @param i Second moment of area (length⁴), finite and positive.
@@ -442,8 +430,7 @@ export function section_deflection_couple(d: R, e: N, i: N, m: N, a: N, l: N, x:
 export function section_deflection_linear(d: R, e: N, i: N, load: R, l: N, x: N): R {
   return call(() => [[...engine().f64.sectionDeflectionLinear(d.flat(), e, i, load.flat(), l, x)]]);
 }
-/** Solve frame displacements and reactions.
- * @customfunction FRAME_SOLVE_P_DELTA
+/** Solve frame displacements and reactions. @customfunction FRAME_SOLVE_P_DELTA
  * @param frame Count-led frame range as FRAME_SOLVE; finite consistent units, valid indices and flags.
  * @param max_iter Solve limit (unitless), integer from 1 to 4294967295.
  * @param tol Relative displacement tolerance (unitless), finite and positive.
@@ -474,8 +461,7 @@ export function frame_solve_p_delta(
     return [[...result.disp, ...result.react, ...result.axial, result.iterations]];
   });
 }
-/** Solve frame displacements and reactions.
- * @customfunction FRAME_SOLVE_PRESCRIBED
+/** Solve frame displacements and reactions. @customfunction FRAME_SOLVE_PRESCRIBED
  * @param frame Count-led frame range as FRAME_SOLVE; finite consistent units, valid indices and flags.
  * @param prescribed Finite displacement per dof (length, radians for frames), nonzero only at fixed components.
  * @param work Workspace range, at least n(n+1) values; consistent units.
@@ -487,8 +473,7 @@ export function frame_solve_prescribed(frame: R, prescribed: R, work: R, disp: R
     solved(engine().f64.frameSolvePrescribed(frame.flat(), prescribed.flat()), work, disp, react),
   );
 }
-/** Solve truss displacements and reactions.
- * @customfunction TRUSS_SOLVE
+/** Solve truss displacements and reactions. @customfunction TRUSS_SOLVE
  * @param truss Counts [nodes,bars,supports,loads], then rows [x,y], [start,end,e,area], [node,fixX,fixY,fixR,kX,kY,kR], [node,fx,fy,mz] (fixR, kR and mz must be zero); finite coordinates (length), positive e (force/length²), area (length²), nonnegative springs (force/length), finite forces, valid indices, flags 0 or 1.
  * @param work Workspace range, at least n(n+1) values; consistent units.
  * @param disp Displacement range, n values (length, radians for frames).
@@ -497,8 +482,7 @@ export function frame_solve_prescribed(frame: R, prescribed: R, work: R, disp: R
 export function truss_solve(truss: R, work: R, disp: R, react: R): R {
   return call(() => solved(engine().f64.trussSolve(truss.flat()), work, disp, react));
 }
-/** Solve truss displacements and reactions.
- * @customfunction TRUSS_SOLVE_IMPOSED
+/** Solve truss displacements and reactions. @customfunction TRUSS_SOLVE_IMPOSED
  * @param truss Counts [nodes,bars,supports,loads], then rows [x,y], [start,end,e,area], [node,fixX,fixY,fixR,kX,kY,kR], [node,fx,fy,mz] (fixR, kR and mz must be zero); finite coordinates (length), positive e (force/length²), area (length²), nonnegative springs (force/length), finite forces, valid indices, flags 0 or 1.
  * @param strain One finite initial strain per bar (unitless), elongation positive.
  * @param prescribed Finite displacement per dof (length, radians for frames), nonzero only at fixed components.
@@ -528,8 +512,7 @@ export function truss_solve_imposed(
     ),
   );
 }
-/** Recover tension-positive axial bar forces.
- * @customfunction BAR_FORCES
+/** Recover tension-positive axial bar forces. @customfunction BAR_FORCES
  * @param truss Counts [nodes,bars,supports,loads], then rows [x,y], [start,end,e,area], [node,fixX,fixY,fixR,kX,kY,kR], [node,fx,fy,mz] (fixR, kR and mz must be zero); finite coordinates (length), positive e (force/length²), area (length²), nonnegative springs (force/length), finite forces, valid indices, flags 0 or 1.
  * @param disp Displacement range, n values (length, radians for frames).
  * @param out Output range, one force per bar (force).
@@ -542,8 +525,7 @@ export function bar_forces(truss: R, disp: R, out: R): R {
     return column(result);
   });
 }
-/** Recover tension-positive axial bar forces.
- * @customfunction BAR_FORCES_IMPOSED
+/** Recover tension-positive axial bar forces. @customfunction BAR_FORCES_IMPOSED
  * @param truss Counts [nodes,bars,supports,loads], then rows [x,y], [start,end,e,area], [node,fixX,fixY,fixR,kX,kY,kR], [node,fx,fy,mz] (fixR, kR and mz must be zero); finite coordinates (length), positive e (force/length²), area (length²), nonnegative springs (force/length), finite forces, valid indices, flags 0 or 1.
  * @param strain One finite initial strain per bar (unitless), elongation positive.
  * @param disp Displacement range, n values (length, radians for frames).
