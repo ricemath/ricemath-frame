@@ -11,3 +11,4 @@ The gate has passed no_std, Rust documentation and C smoke checks; Go binding ch
 The gate stopped because Staticcheck tried to write a read-only home cache. Rerunning the unchanged gate with XDG, Go and lint caches under target/.
 The cache-adjusted gate has repeated the Rust and C checks successfully and is rebuilding Go caches; focused Excel validation remains green.
 - 2026-12-04T13:38:30Z launcher: no commit for 60 s; 424 s elapsed. Files changed so far: PROVENANCE.md, docs/worker-notes/demand-ccbe8e88e1b544e38ffae20ab24342e7.md, excel/tests/addin.test.ts, excel/tools/addin.mjs.
+The full gate is still active without a reported failure; checking process progress while it completes the binding toolchain checks.
