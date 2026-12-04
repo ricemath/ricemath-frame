@@ -3,3 +3,4 @@ Read the plan and existing binding contracts, then write error tests before impl
 Preserve the one-output form and compare replay results with Rust bits and error details.
 Run focused Octave checks and tools/gate.sh; record replay counts and timing here.
 Wrote the error tests first; implementing caller-owned MEX error structs and regenerating two-output wrappers within the owner-expanded scope.
+Confirmed the new error test fails on the original wrappers (too many outputs). Added C detail structs, helper messages, and generated two-output wrappers; now building the replay decoder.
