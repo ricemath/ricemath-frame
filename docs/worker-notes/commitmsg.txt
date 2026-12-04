@@ -1,0 +1,7 @@
+FRAME-MATLAB-1: fix lint findings and cut size of the MATLAB gateway files
+
+Use re.MULTILINE, parenthesise string concatenation, give wrapper names a str type,
+and shorten gen_mex.py, mex_core.c, the call wrapper and the tests. Generated wrappers
+regenerated; gen_mex.py --check passes.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
