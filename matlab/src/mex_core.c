@@ -202,9 +202,12 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
   if (strcmp(command, "version") == 0) {
     plhs[0] = mxCreateString(rm_frame_version());
   } else if (strcmp(command, "functions") == 0) {
-    plhs[0] = mxCreateCellMatrix((mwSize)RM_MEX_COUNT, 1);
+    plhs[0] = mxCreateCellMatrix((mwSize)(RM_MEX_COUNT + RM_DYNAMIC_COUNT), 1);
     for (size_t k = 0; k < RM_MEX_COUNT; k++) {
       mxSetCell(plhs[0], (mwIndex)k, mxCreateString(RM_MEX_TABLE[k].name));
+    }
+    for (size_t k = 0; k < RM_DYNAMIC_COUNT; k++) {
+      mxSetCell(plhs[0], (mwIndex)(RM_MEX_COUNT + k), mxCreateString(RM_DYNAMIC_NAMES[k]));
     }
   } else if (strcmp(command, "call") == 0) {
     plhs[0] = rm_call(nrhs, prhs);
