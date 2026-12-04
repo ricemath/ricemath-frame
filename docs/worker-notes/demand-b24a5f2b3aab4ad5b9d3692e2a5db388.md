@@ -15,3 +15,4 @@ Staticcheck and golangci-lint now pass with the temporary cache (0 issues). The 
 The gate passed Go race tests and benchmarks and is cross-compiling the Go port. No task code changes are needed; awaiting MATLAB and remaining language checks.
 The full gate passed MATLAB generated-file checks, miss_hit, gateway C lint, and both new tests (test_docs/test_pkg), alongside existing error and part1 tests. The remaining fixture replay and Excel checks are running.
 MATLAB fixture replay passed all 8,158 records with zero differences in 24.879 seconds; all MATLAB test files passed. Excel Node tests passed 63/63; final build/XLL steps remain.
+The gate reached XLL cross build and failed on existing excel-xll/tests/docs.c:60 (%zu rejected by MinGW). This protected file is outside scope; checking whether the compiler environment can enable its C99 printf support without repository edits.
