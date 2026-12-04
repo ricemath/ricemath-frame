@@ -76,6 +76,15 @@ end
 %!   assert(err.status, 257);
 %!   assert(err.argument, 0);
 %!   assert(err.field, 'a');
-%!   assert(err.reason, 'length must be n*n');
-%!   assert(err.message, 'invalid input a: length must be n*n');
+%!   assert(err.reason, 'must hold at least n * n values');
+%!   assert(err.message, 'invalid input a: must hold at least n * n values');
+%!   caught = false;
+%!   try
+%!     r = ricemath.frame.ldlt_solve(cast([], cls{1}), cast(1, cls{1}));
+%!   catch thrown
+%!     caught = true;
+%!     assert(thrown.identifier, 'ricemath:frame:invalid_input');
+%!     assert(thrown.message, err.message);
+%!   end
+%!   assert(caught);
 %! end
