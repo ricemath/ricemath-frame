@@ -1,7 +1,4 @@
-"""Write the MEX gateway table and the ricemath.frame wrappers from the C header.
-
-Usage: python3 -I tools/matlab/gen_mex.py [--check | --list | --list-skipped]
-"""
+"""Write the MEX table and wrappers: gen_mex.py [--check | --list | --list-skipped]."""
 
 import difflib
 import re
@@ -145,18 +142,16 @@ def check(bound):
 def main(argv):
     mode = argv[1] if len(argv) > 1 else ""
     bound, skipped = parse(HEADER.read_text())
-    if mode == "--list":
-        print("\n".join(b[0] for b in bound))
-    elif mode == "--list-skipped":
-        print("\n".join(skipped))
-    elif mode == "--check":
+    if mode in ("--list", "--list-skipped"):
+        print("\n".join(skipped if mode == "--list-skipped" else [b[0] for b in bound]))
+        return 0
+    if mode == "--check":
         return check(bound)
-    elif mode == "":
-        for rel, text in files(bound).items():
-            (OUT / rel).parent.mkdir(parents=True, exist_ok=True)
-            (OUT / rel).write_text(text)
-    else:
+    if mode:
         return 2
+    for rel, text in files(bound).items():
+        (OUT / rel).parent.mkdir(parents=True, exist_ok=True)
+        (OUT / rel).write_text(text)
     return 0
 
 
