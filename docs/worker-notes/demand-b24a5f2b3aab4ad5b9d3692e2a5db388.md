@@ -6,3 +6,4 @@ The first package test exposed that restoring an absent default Octave list trie
 The example now uses two-row point arrays as the gateway requires. New files pass miss_hit; the package lifecycle runs in a clean subprocess to avoid changing user package state.
 Both new focused tests pass: the example matches the document, a changed output line is detected, and the archive installs/loads/calls/uninstalls from an isolated temporary prefix. Running the full gate next.
 Strengthened package coverage: both licence copies, author/maintainer metadata, generated INDEX coverage, staging cleanup, and rejection of a checkout output path before directory creation all pass. Full gate is progressing through Rust and cross-language checks.
+Compared README with the original checkout: exactly one MATLAB/Octave bullet was added. The full gate has passed Rust default/no_std tests, rustdoc, and C smoke checks; no protected source or fixture paths were edited.
