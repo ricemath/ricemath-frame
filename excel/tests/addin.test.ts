@@ -59,3 +59,42 @@ for (const [before, after] of [['DefaultValue="FRAME"', 'DefaultValue="WRONG"'],
     assert.notEqual(run(dir, "check-manifest").status, 0);
   });
 }
+await test("Given a build, when Office starts, then engine and all associations load with Excel errors", (): void => {
+  const dir = sandbox();
+  cpSync(resolve(root, "wasm/js"), resolve(dir, "wasm/js"), { recursive: true });
+  const out = resolve(dir, "dist");
+  const result = run(dir, "build", out);
+  assert.equal(result.status, 0, String(result.stderr));
+  for (const file of ["excel/src/register.js", "excel/src/engine.js", "excel/src/functions.js", "wasm/js/frame.js", "excel/src/functions.html", "excel/generated/functions.json", "excel/manifest.xml"]) {
+    assert.ok(read(resolve(out, file)).length, file);
+  }
+  writeFileSync(resolve(out, "wasm/js/frame.js"), `
+    export const STATUS = { INVALID_INPUT: 1, NO_VALUE: 3 };
+    export class FrameError extends Error { constructor() { super(); this.status = 1; } }
+    export async function load(bytes) {
+      if (bytes.byteLength !== 3) throw Error('wrong module');
+      return { f64: { workLen: () => [7] } };
+    }
+  `);
+  const check = spawnSync(process.execPath, ["--input-type=module", "-e", `
+    import assert from 'node:assert/strict';
+    let ready; const registered = new Map();
+    globalThis.Office = { onReady: (fn) => { ready = fn; } };
+    globalThis.CustomFunctions = {
+      associate: (id, fn) => registered.set(id, fn),
+      Error: class extends Error {},
+      ErrorCode: { invalidNumber: 'NUM', notAvailable: 'NA', invalidValue: 'VALUE' }
+    };
+    globalThis.fetch = async (url) => {
+      assert.equal(url.pathname.endsWith('/excel/src/ricemath_frame_wasm.wasm'), true);
+      return { ok: true, arrayBuffer: async () => new ArrayBuffer(3) };
+    };
+    await import(${JSON.stringify(new URL(`file://${out}/excel/src/register.js`).href)});
+    assert.equal(registered.size, 0); await ready();
+    assert.equal(registered.size, 41); assert.equal(registered.get('WORK_LEN')(1), 7);
+    const { call } = await import(${JSON.stringify(new URL(`file://${out}/excel/src/engine.js`).href)});
+    const { FrameError } = await import(${JSON.stringify(new URL(`file://${out}/wasm/js/frame.js`).href)});
+    assert.throws(() => call(() => { throw new FrameError(); }), CustomFunctions.Error);
+  `], { encoding: "utf8" });
+  assert.equal(check.status, 0, check.stderr);
+});
