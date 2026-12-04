@@ -2,3 +2,4 @@ I will inspect the retained Excel implementation and reproduce the failing gate 
 I will preserve the packet criteria and change only the authorized implementation/test paths.
 I will run focused Node tests, then tools/gate.sh, and record the outcome.
 The retained 12 add-in tests pass alone (11.2 seconds); running the full gate to reproduce its build-dependent failure.
+The full gate is progressing through its existing checks; inspecting concurrent Node test interactions while it runs.
