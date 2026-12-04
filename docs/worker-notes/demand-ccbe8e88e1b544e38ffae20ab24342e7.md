@@ -1,0 +1,4 @@
+Implement the Excel metadata generator, manifest, shared runtime registration, and build command within the named paths.
+Read the plan, provenance, existing Excel functions and wrapper before making implementation choices.
+Write Node tests first, exercise failure cases, then run the declared project gate.
+Use existing repository and interoperability knowledge only; no network or copied documentation text.
