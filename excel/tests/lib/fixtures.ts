@@ -31,32 +31,20 @@ export async function records(
       };
     });
 }
-export async function fixtureRows(): Promise<string[][]> {
-  const names = [
-    "fixtures/values",
-    ...[
-      "diagram_deflection",
-      "diagram_loads",
-      "geometric",
-      "p_delta",
-      "frame_prescribed",
-      "timoshenko",
-      "semi_rigid",
-      "truss_imposed",
-    ].map((name): string => `data/${name}`),
-  ];
+export async function fixtureRows(results: string): Promise<string[][]> {
+  const sources = new Set(
+    (await records(results)).map((row): string => row.id.split(":")[0] ?? ""),
+  );
+  sources.delete("probe");
   const files = await Promise.all(
-    names
-      .flatMap((name): string[] => [name, `${name}_f32`])
-      .map(async (name): Promise<string[][]> =>
-        (await readFile(new URL(`../../../tests/${name}.tsv`, import.meta.url), "utf8"))
-          .split("\n")
-          .filter(
-            (line): boolean =>
-              line.length > 0 && !line.startsWith("#") && !line.startsWith("function\t"),
-          )
-          .map((line): string[] => line.split("\t")),
-      ),
+    Array.from(sources, async (source): Promise<string[][]> =>
+      (await readFile(new URL(`../../../wasm/examples/${source}`, import.meta.url), "utf8"))
+        .split("\n")
+        .filter(
+          (line): boolean => !!line && !line.startsWith("#") && !line.startsWith("function\t"),
+        )
+        .map((line): string[] => line.split("\t")),
+    ),
   );
   return files.flat();
 }

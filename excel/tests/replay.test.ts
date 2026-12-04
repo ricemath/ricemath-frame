@@ -19,8 +19,8 @@ const range = (a: number[]): number[][] => a.map((v): number[] => [v]);
 function argumentsFor(name: string, a: number[]): Argument[] {
   const at = (i: number): number => {
     const value = a[i];
-    assert.notEqual(value, undefined);
-    return value as number;
+    assert.ok(value !== undefined);
+    return value;
   };
   const point = (at: number): number[][] => [a.slice(at, at + 2)];
   switch (name) {
@@ -75,7 +75,8 @@ await test("Given native records, when bound functions run, then bits and Excel 
   assert.equal(typeof bound.fef_uniform, "function", "part 2 functions must exist");
   const counts = new Map<string, number>();
   let replayed = 0;
-  for (const row of await records(results)) {
+  const rows = await records(results);
+  for (const row of rows) {
     const name = module.functionNames[row.fn];
     assert.ok(name);
     const fn = bound[name];
@@ -106,7 +107,7 @@ await test("Given native records, when bound functions run, then bits and Excel 
     replayed++;
   }
   assert.ok(replayed > 0);
-  assert.ok((await fixtureRows()).length > 0);
+  assert.equal((await fixtureRows(results)).length, rows.length - 3);
   console.log(
     `Excel replayed ${String(replayed)} f64 R lines; unbound: ${JSON.stringify(Object.fromEntries(counts))}`,
   );
