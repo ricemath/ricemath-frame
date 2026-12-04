@@ -14,3 +14,4 @@ Staticcheck and golangci-lint now pass with the temporary cache (0 issues). The 
 - 2026-12-04T18:11:46Z launcher: no commit for 60 s; 458 s elapsed. Files changed so far: README.md, docs/matlab.md, docs/worker-notes/demand-b24a5f2b3aab4ad5b9d3692e2a5db388.md, matlab/examples/example.m, matlab/pkg/DESCRIPTION, matlab/pkg/build_pkg.m, matlab/tests/test_docs.m, matlab/tests/test_pkg.m.
 The gate passed Go race tests and benchmarks and is cross-compiling the Go port. No task code changes are needed; awaiting MATLAB and remaining language checks.
 The full gate passed MATLAB generated-file checks, miss_hit, gateway C lint, and both new tests (test_docs/test_pkg), alongside existing error and part1 tests. The remaining fixture replay and Excel checks are running.
+MATLAB fixture replay passed all 8,158 records with zero differences in 24.879 seconds; all MATLAB test files passed. Excel Node tests passed 63/63; final build/XLL steps remain.
