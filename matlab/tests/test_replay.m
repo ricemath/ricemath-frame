@@ -14,7 +14,7 @@ function test_replay()
         pattern = ['\{"' names{j}{1} '"[^\n]+\{([^}]+)\}'];
         match = regexp(table, pattern, 'tokens');
         if ~isempty(match)
-            sizes{j} = sscanf(strrep(match{1}{1}, 'U,', ' '), '%dU')';
+            sizes{j} = sscanf(regexprep(match{1}{1}, '[U,]', ' '), '%d')';
         end
     end
     seen = false(2, numel(names));

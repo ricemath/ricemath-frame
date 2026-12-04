@@ -4,3 +4,4 @@ Preserve the one-output form and compare replay results with Rust bits and error
 Run focused Octave checks and tools/gate.sh; record replay counts and timing here.
 Wrote the error tests first; implementing caller-owned MEX error structs and regenerating two-output wrappers within the owner-expanded scope.
 Confirmed the new error test fails on the original wrappers (too many outputs). Added C detail structs, helper messages, and generated two-output wrappers; now building the replay decoder.
+Focused error tests pass. First replay exposed a size-table parser bug; corrected the numeric parsing and started the full gate while checking replay and MATLAB metrics.
