@@ -9,3 +9,4 @@ Strengthened package coverage: both licence copies, author/maintainer metadata, 
 Compared README with the original checkout: exactly one MATLAB/Octave bullet was added. The full gate has passed Rust default/no_std tests, rustdoc, and C smoke checks; no protected source or fixture paths were edited.
 Measured the two new Octave tests together at 1.559 seconds. Package metadata matches Cargo and licence files; documentation mutation reports output line 1. Waiting for the remaining gate steps.
 The gate stopped at staticcheck because its default cache is outside writable roots. Rerunning unchanged gate with XDG_CACHE_HOME in /tmp to satisfy the sandbox.
+The cache-only environment override has restarted the full gate. All task changes remain within the seven named files plus the mandatory worker note; MATLAB/package files total 202 lines.
