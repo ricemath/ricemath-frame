@@ -41,6 +41,37 @@ static int docs_example(HMODULE dll, char lines[4][256]) {
     }
     return 1;
 }
+static void docs_names(const char *line, unsigned *found) {
+    for (size_t j = 0; j < sizeof(names) / sizeof(names[0]); ++j) {
+        char prefix[128];
+        (void)snprintf(prefix, sizeof(prefix), "| `%s` |", names[j]);
+        if (strncmp(line, prefix, strlen(prefix)) == 0) { ++found[j]; }
+    }
+}
+static int docs_block(FILE *file, char expected[4][256], size_t *line_number) {
+    char line[8192];
+    for (size_t j = 0; j < 6; ++j) {
+        const char *wanted = "```text";
+        if (j > 0 && j < 5) { wanted = expected[j - 1]; }
+        if (j == 5) { wanted = "```"; }
+        ++*line_number;
+        if (!docs_line(file, line, sizeof(line))) { (void)strcpy(line, "<end of file>"); }
+        if (strcmp(line, wanted) != 0) {
+            (void)fprintf(stderr, "XLL docs: first differing line %zu: %s\nexpected: %s\n",
+                          *line_number, line, wanted); return 0;
+        }
+    }
+    return 1;
+}
+static int docs_registered(const unsigned *found) {
+    int valid = 1;
+    for (size_t j = 0; j < sizeof(names) / sizeof(names[0]); ++j) {
+        if (registered[j] != 1 || found[j] != 1) {
+            (void)fprintf(stderr, "XLL docs: %s needs exactly one function table row\n", names[j]); valid = 0;
+        }
+    }
+    return valid;
+}
 static int docs_check(HMODULE dll) {
     char expected[4][256];
     if (!docs_example(dll, expected)) {
@@ -50,43 +81,19 @@ static int docs_check(HMODULE dll) {
     if (file == NULL) { (void)fprintf(stderr, "XLL docs: cannot open docs/excel-xll.md\n"); return 0; }
     unsigned found[sizeof(names) / sizeof(names[0])] = {0};
     char line[8192];
-    size_t line_number = 0; size_t example_line = 0;
-    int marker = 0; int block = 0; int closed = 0; int valid = 1;
+    size_t line_number = 0; unsigned blocks = 0; int valid = 1;
     while (docs_line(file, line, sizeof(line))) {
         ++line_number;
-        for (size_t j = 0; j < sizeof(names) / sizeof(names[0]); ++j) {
-            char prefix[128];
-            (void)snprintf(prefix, sizeof(prefix), "| `%s` |", names[j]);
-            if (strncmp(line, prefix, strlen(prefix)) == 0) { ++found[j]; }
-        }
-        if (block != 0) {
-            if (strcmp(line, "```") == 0) { closed = 1; block = 0; continue; }
-            if (example_line >= 4 || strcmp(line, expected[example_line]) != 0) {
-                (void)fprintf(stderr, "XLL docs: first differing line %zu: %s\nexpected: %s\n",
-                              line_number, line, example_line < 4 ? expected[example_line] : "```");
-                valid = 0; break;
-            }
-            ++example_line;
-        } else if (marker != 0) {
-            if (strcmp(line, "```text") != 0) {
-                (void)fprintf(stderr, "XLL docs: expected text fence at line %zu: %s\n", line_number, line);
-                valid = 0; break;
-            }
-            marker = 0; block = 1;
-        } else if (strcmp(line, "<!-- expected output of the XLL harness example -->") == 0) {
-            if (closed != 0) { valid = 0; break; }
-            marker = 1;
+        docs_names(line, found);
+        if (strcmp(line, "<!-- expected output of the XLL harness example -->") == 0) {
+            ++blocks;
+            if (!docs_block(file, expected, &line_number)) { valid = 0; break; }
         }
     }
     if (ferror(file) != 0) { valid = 0; }
     if (fclose(file) != 0) { valid = 0; }
-    if (closed == 0 || example_line != 4) {
-        (void)fprintf(stderr, "XLL docs: missing or incomplete example block (%zu lines)\n", example_line); valid = 0;
+    if (blocks != 1) {
+        (void)fprintf(stderr, "XLL docs: expected one example block, found %u\n", blocks); valid = 0;
     }
-    for (size_t j = 0; j < sizeof(names) / sizeof(names[0]); ++j) {
-        if (registered[j] != 1 || found[j] != 1) {
-            (void)fprintf(stderr, "XLL docs: %s needs exactly one function table row\n", names[j]); valid = 0;
-        }
-    }
-    return valid;
+    return docs_registered(found) && valid;
 }
