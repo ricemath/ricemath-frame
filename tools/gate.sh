@@ -256,12 +256,8 @@ step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
 
 step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
-if grep -rnE 'mh:ignore_style' matlab --include='*.m' | grep -vE 'mh:ignore_style +-- +[^ ]'; then
-  echo "mh:ignore_style needs ' -- <reason>'"; exit 1
-fi
-if grep -rnE 'pragma Justify' matlab --include='*.m' | grep -vE 'pragma Justify\(mh_[a-z]+, "[^"]+", "[^"]+"\)'; then
-  echo "pragma Justify needs a metric and a reason"; exit 1
-fi
+if grep -rnE 'mh:ignore_style' matlab --include='*.m' | grep -vE 'mh:ignore_style +-- +[^ ]'; then exit 1; fi
+if grep -rnE 'pragma Justify' matlab --include='*.m' | grep -vE 'Justify\(mh_[a-z]+, "[^"]+", "[^"]+"\)'; then exit 1; fi
 if have mh_style; then mh_style matlab; fi
 if have mh_lint; then mh_lint matlab; fi
 if have mh_metric; then mh_metric --ci matlab; fi

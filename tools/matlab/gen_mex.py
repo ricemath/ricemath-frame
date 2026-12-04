@@ -15,14 +15,8 @@ COPYRIGHT = next(x for x in (ROOT / "LICENSE-MIT").read_text().splitlines() if x
 PROTO = re.compile(r"^int32_t rm_frame_(\w+)\((.*)\);$", re.MULTILINE)
 ARRAY = re.compile(r"^(const )?(?:double|float) (\w+)(?:\[(\d+)\])?$")
 RENAME = {"start": "start_point", "end": "end_point"}
-UNITS = {
-    "e": "Young's modulus, force/length^2",
-    "i": "second moment of area, length^4",
-    "l": "member length, length",
-    "release": "release code, integer 0 to 3 (neither, start, end, both)",
-    "start": "start node [x, y], length",
-    "end": "end node [x, y], length",
-}
+UNITS = {"e": "Young's modulus, force/length^2", "i": "second moment of area, length^4", "l": "member length, length"}
+UNITS |= {"release": "release code, integer 0 to 3", "start": "start node [x, y], length", "end": "end node [x, y], length"}
 SIG = "(const double *in, double *out, rm_frame_error_detail *detail)"
 ENTRY = (
     "typedef struct {\n  const char *name;\n  rm_mex_fn f64;\n  rm_mex_fn f32;\n  size_t n_args;\n"
