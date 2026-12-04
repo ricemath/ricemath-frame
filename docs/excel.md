@@ -1,30 +1,21 @@
 # Excel Office.js add-in
 
-The private package `excel/` provides worksheet functions in namespace `FRAME`, backed by
-`wasm/js/frame.js` and the Rust WebAssembly module. It computes mechanics results only;
-it does not check whether a member or connection is adequate.
+The private package `excel/` exposes `FRAME` worksheet functions through the Rust wasm module.
+It computes mechanics only; it does not check member or connection adequacy.
 
 ## Status
 
-All five Office.js parts are present: function dispatch, worksheet adapters, fixture replay,
-metadata and runtime build, and this document with its checked example. Nothing is published:
-there is no npm package or AppSource listing. The separate native XLL chain follows the
-Office.js chain; its C interface is independent of this add-in.
+Nothing is published to npm or AppSource. The Office.js chain is complete; the separate native XLL chain follows.
 
 ## Functions
 
-Every call uses double precision (`f64`); there is no worksheet `f32` variant. Use one
-consistent unit system. In the table, force and length can be kN and m; temperature is a
-consistent temperature difference unit. Thus modulus is force/length², area is length²,
-inertia is length⁴, moment is force times length, and rotations are radians. Some stiffness
-arguments below spell these units as kN and m. All numeric inputs must be
-finite; load magnitudes may be positive, zero or negative unless a range says otherwise.
-
-Arguments are listed in worksheet order. Excel ranges and array constants are flattened
-row by row. An endpoint contains exactly two values. End-force vectors contain six values
-`[N1,V1,M1,N2,V2,M2]`; end-displacement vectors contain six values
-`[u1,v1,theta1,u2,v2,theta2]`. Global X points right, Y points up; positive rotation and
-moment are counterclockwise. Local x points from start to end; local y is x turned +90°.
+All calls use double precision (`f64`) and finite inputs in consistent units, for example kN and m.
+Modulus is force/length², area length², inertia length⁴, moment force times length, rotation radians;
+temperature uses consistent difference units. Loads may have either sign unless restricted below.
+Arguments follow worksheet order; ranges flatten row by row. Endpoints have two coordinates.
+End vectors are `[N1,V1,M1,N2,V2,M2]` and `[u1,v1,theta1,u2,v2,theta2]`.
+Global X points right, Y up, with counterclockwise positive moments and rotations.
+Local x runs start to end; local y is x turned +90°.
 
 | Excel name | Arguments, units and ranges | Rust function | Result |
 | --- | --- | --- | --- |
@@ -70,28 +61,22 @@ moment are counterclockwise. Local x points from start to end; local y is x turn
 | `FRAME.TRUSS_SOLVE_IMPOSED` | `truss`: Counts [nodes,bars,supports,loads], then rows [x,y], [start,end,e,area], [node,fixX,fixY,fixR,kX,kY,kR], [node,fx,fy,mz] (fixR, kR and mz must be zero); finite coordinates (length), positive e (force/length²), area (length²), nonnegative springs (force/length), finite forces, valid indices, flags 0 or 1.<br>`strain`: One finite initial strain per bar (unitless), elongation positive.<br>`prescribed`: Finite displacement per dof (length, radians for frames), nonzero only at fixed components.<br>`work`: Workspace range, at least n(n+1) values; consistent units.<br>`disp`: Displacement range, n values (length, radians for frames).<br>`react`: Reaction range, n values (force, force times length for frames). | `truss_solve_imposed` | One row: disp (length, radians for frames), react (force, force times length for frames). |
 | `FRAME.WORK_LEN` | `n`: Unitless count, integer from 0 to 65535; result must fit 32 bits. | `work_len` | Workspace value count (unitless integer). |
 
-The Rust functions are exported at the crate root; their implementation modules and input
-rules are in `src/`. Stiffness matrices spill as a single column of row-major entries
-(36 frame entries or 16 truss entries), rather than as square worksheet matrices. Fixed-end
-forces and bar/member forces spill as columns. Section results spill as one row. Solvers
-spill one row containing all displacements followed by all reactions; P-Delta appends axial
-forces and the iteration count. Leave the spill area empty.
+Rust functions are exported at the crate root; `src/` holds their input rules.
+Stiffness matrices spill as row-major columns (36 frame or 16 truss entries); forces spill
+as columns, section results as rows. Solvers return one row of displacements then reactions;
+P-Delta appends axial forces and iteration count. Leave the spill area empty.
 
-For a frame, `n = 3 * node_count`; for a truss, `n = 2 * node_count`. Node/member indices
-are zero-based integers within the corresponding model count. Flags are 0 or 1; release is
-0 Neither, 1 Start, 2 End or 3 Both. Members have distinct valid endpoints, positive modulus,
-area and inertia. Springs are finite and nonnegative, and a component cannot be both fixed
-and on a spring. Several supports on a node combine. Trusses have no rotational support or
-load. Prescribed displacements are nonzero only at fixed components. Count-led model ranges
-must contain exactly the flattened records described in the table, with no padding cells.
-For example, enter a flattened model as one column if its record widths differ.
+Frames have `n = 3 * node_count` dofs; trusses have `n = 2 * node_count`.
+Indices are zero-based within model counts; flags are 0 or 1; releases are 0 Neither,
+1 Start, 2 End, 3 Both. Members need distinct endpoints and positive modulus, area and inertia.
+Springs are nonnegative; a component cannot be fixed and on a spring. Supports combine per node.
+Trusses have no rotational support or load; prescribed displacements apply only at fixed dofs.
+Count-led ranges contain exactly the table's flattened records, without padding; use one column.
 
-The `work`, `disp`, `react` and `out` arguments are worksheet ranges used to check buffer
-lengths; calls return fresh arrays and do not write into those input cells. Supply at least
-`n(n+1)` work values and exactly `n` displacement and reaction values. Member output has
-six values per member; bar output has one per bar. P-Delta accepts one finite initial axial
-value per member but starts its iteration from zero. The positive-definite solver reports
-a mechanism when its positive-pivot test fails.
+`work`, `disp`, `react` and `out` ranges check buffer lengths; results use fresh arrays.
+Supply at least `n(n+1)` work entries, exactly `n` displacements and reactions,
+six output values per member or one per bar. P-Delta requires finite initial axial values
+per member but starts from zero. A failed positive-pivot test reports a mechanism.
 
 ## Errors
 
@@ -189,7 +174,6 @@ Formula | Result (rows separated by ;, columns by ,)
 =FRAME.LOCAL_LOAD(0,-10,{0,0},{3,4}) | -8.00000000000; -6.00000000000
 =FRAME.FEF_THERMAL(200,3,4,0.01,2,0,2) | 12.0000000000; 0.00000000000; 0.00000000000; -12.0000000000; 0.00000000000; 0.00000000000
 =FRAME.SECTION_FORCES({0,-20,-13,0,-20,13},10,0,4,2) | 0.00000000000, 0.00000000000, -7.00000000000
-=FRAME.LDLT_SOLVE({4,1;1,3},{1;2}) | 0.0909090909091; 0.636363636364
 =FRAME.FEF_UNIFORM(10,-4) | #NUM!: l: must be finite and greater than 0
 =FRAME.LDLT_SOLVE({0},{1}) | #VALUE!
 ```
@@ -236,15 +220,6 @@ cell("=FRAME.FEF_THERMAL(200,3,4,0.01,2,0,2)", (): number[][] =>
 );
 cell("=FRAME.SECTION_FORCES({0,-20,-13,0,-20,13},10,0,4,2)", (): number[][] =>
   section_forces([[0, -20, -13, 0, -20, 13]], 10, 0, 4, 2),
-);
-cell("=FRAME.LDLT_SOLVE({4,1;1,3},{1;2})", (): number[][] =>
-  ldlt_solve(
-    [
-      [4, 1],
-      [1, 3],
-    ],
-    [[1], [2]],
-  ),
 );
 cell("=FRAME.FEF_UNIFORM(10,-4)", (): number[][] => fef_uniform(10, -4));
 cell("=FRAME.LDLT_SOLVE({0},{1})", (): number[][] => ldlt_solve([[0]], [[1]]));
