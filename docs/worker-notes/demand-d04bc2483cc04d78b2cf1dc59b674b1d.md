@@ -8,3 +8,6 @@ Generator Ruff and lint baseline checks pass; full gate encountered recursive te
 Retry gate with target/tmp for all temporary files; the shared /tmp tmpfs prevented subprocess creation and compilation.
 Direct MATLAB style test exposed existing two-space indentation and an overlong call; corrected the three handwritten function files and split conversion from dispatch.
 MATLAB mh_style, mh_lint and mh_metric --ci pass; full gate progressed beyond C lint into cargo tests. Focused MEX build and Octave tests are running.
+Verification continues: focused Octave tests, MATLAB C lint and the full repository gate are in progress; no further source changes pending.
+Focused C lint found gateway analyzer, constness and complexity issues; initialized adapter buffers, returned after unknown-name error, and extracted argument checking. Rechecking all C lint tools.
+All source fixes remain in authorized generator and MATLAB files; no fixture or lint-policy edits. Waiting for C lint and compiled Octave verification.
