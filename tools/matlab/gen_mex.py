@@ -162,11 +162,8 @@ def model_decoder(kind: str, suffix: str, scalar: str) -> str:
         groups.append("member_loads")
     types = ["", "bar" if kind == "truss" else "member", "support", "nodal_load", "member_load"]
     lines = [
-        f"static rm_frame_{kind}{suffix} model_{kind}{suffix}(const mxArray *arg)",
-        "{",
-        "  size_t pos = 0U;",
-        "  rm_vector(arg);",
-        f"  rm_frame_{kind}{suffix} model = {{0}};",
+        f"static rm_frame_{kind}{suffix} model_{kind}{suffix}(const mxArray *arg)", "{",
+        "  size_t pos = 0U;", "  rm_vector(arg);", f"  rm_frame_{kind}{suffix} model = {{0}};",
     ]
     lines.extend(f"  model.n_{group} = rm_next_count(arg, &pos);" for group in groups)
     for group, typ in zip(groups, types, strict=False):
@@ -188,8 +185,7 @@ def model_decoder(kind: str, suffix: str, scalar: str) -> str:
             declaration, cast = f"{struct} *v_{group}", ""
         lines += [
             f"  if (model.n_{group} > (mxGetNumberOfElements(arg) - pos) / {len(fields)}U) {{",
-            '    mexErrMsgIdAndTxt(RM_BAD, "model count exceeds record length");',
-            "  }",
+            '    mexErrMsgIdAndTxt(RM_BAD, "model count exceeds record length");', "  }",
             f"  {declaration} = mxCalloc(model.n_{group} + 1U, sizeof *v_{group});",
             f"  model.{group} = {cast}v_{group};",
             f"  for (size_t j = 0; j < model.n_{group}; j++) {{",
@@ -207,10 +203,8 @@ def model_decoder(kind: str, suffix: str, scalar: str) -> str:
         lines.append("  }")
     lines += [
         "  if (pos != mxGetNumberOfElements(arg)) {",
-        '    mexErrMsgIdAndTxt(RM_BAD, "model record length mismatch");',
-        "  }",
-        "  return model;",
-        "}",
+        '    mexErrMsgIdAndTxt(RM_BAD, "model record length mismatch");', "  }",
+        "  return model;", "}",
     ]
     return "\n".join(lines)
 
@@ -280,8 +274,7 @@ def dynamic_adapter(name: str, suffix: str, scalar: str) -> str:
         length = "b_len"
     elif solve:
         lines += [
-            "  size_t work_len = 0U;",
-            "  rm_frame_error_detail length_detail = {0};",
+            "  size_t work_len = 0U;", "  rm_frame_error_detail length_detail = {0};",
             "  rm_finish(rm_frame_work_len(n, &work_len, &length_detail), &length_detail);",
             f"  {scalar} *work = mxCalloc(work_len + 1U, sizeof *work);",
         ]
@@ -294,8 +287,7 @@ def dynamic_adapter(name: str, suffix: str, scalar: str) -> str:
         length = "1U"
     lines += [
         f"  mxArray *result = rm_result({length}, {'true' if suffix else 'false'});",
-        f"  {scalar} *out = mxGetData(result);",
-        "  rm_frame_error_detail detail = {0};",
+        f"  {scalar} *out = mxGetData(result);", "  rm_frame_error_detail detail = {0};",
     ]
     if name in ("check_slices", "work_len"):
         lines.append("  size_t count = 0U;")
@@ -344,6 +336,7 @@ def dynamic_table() -> str:
             "  }",
         ]
     return "\n".join([*parts, "  return NULL;", "}"]) + "\n"
+
 
 
 def files(bound: list[Binding]) -> dict[str, str]:
