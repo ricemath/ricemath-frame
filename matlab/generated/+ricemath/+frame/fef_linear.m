@@ -1,0 +1,14 @@
+function out = fef_linear(w1, w2, a, b, l)
+  % FEF_LINEAR  Call the C export rm_frame_fef_linear.
+  %   out = ricemath.frame.fef_linear(w1, w2, a, b, l)
+  % Inputs: real arrays; scalars broadcast; a single input calls the _f32 export.
+  %   w1: value in consistent caller units; one value per element.
+  %   w2: value in consistent caller units; one value per element.
+  %   a: value in consistent caller units; one value per element.
+  %   b: value in consistent caller units; one value per element.
+  %   l: member length, length; one value per element.
+  % Output: out has 6 values per element, then the input shape.
+  % Errors: ricemath:frame:<kind name> (for example invalid_input), with the detail text.
+  % Copyright (c) 2026 Kevin J. Rice
+  out = ricemath_frame_call('fef_linear', w1, w2, a, b, l);
+end
