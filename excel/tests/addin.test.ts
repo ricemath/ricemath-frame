@@ -51,7 +51,7 @@ for (const [before, after] of [["The local stiffness of a plane frame element.",
 await test("Given the manifest, when validated, then namespace and resources pass", (): void => {
   assert.equal(run(root, "check-manifest").status, 0);
 });
-for (const [before, after] of [[">FRAME<", ">WRONG<"], ["/excel/src/functions.html", "/missing.html"], ["</Hosts>", "</Wrong>"], ["0.1.0.0", "9.0.0.0"]]) {
+for (const [before, after] of [['DefaultValue="FRAME"', 'DefaultValue="WRONG"'], ["/excel/src/functions.html", "/missing.html"], ["</Hosts>", "</Wrong>"], ["0.1.0.0", "9.0.0.0"]]) {
   await test(`Given invalid manifest ${after}, when checked, then rejected`, (): void => {
     const dir = sandbox();
     const path = resolve(dir, "excel/manifest.xml");

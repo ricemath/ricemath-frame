@@ -1,6 +1,70 @@
 {
   "functions": [
     {
+      "id": "BAR_FORCES",
+      "name": "BAR_FORCES",
+      "description": "Recover tension-positive axial bar forces.",
+      "parameters": [
+        {
+          "name": "truss",
+          "description": "Counts [nodes,bars,supports,loads], then rows [x,y], [start,end,e,area], [node,fixX,fixY,fixR,kX,kY,kR], [node,fx,fy,mz] (fixR, kR and mz must be zero); finite coordinates (length), positive e (force/length²), area (length²), nonnegative springs (force/length), finite forces, valid indices, flags 0 or 1.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "disp",
+          "description": "Displacement range, n values (length, radians for frames).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "out",
+          "description": "Output range, one force per bar (force).",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BAR_FORCES_IMPOSED",
+      "name": "BAR_FORCES_IMPOSED",
+      "description": "Recover tension-positive axial bar forces.",
+      "parameters": [
+        {
+          "name": "truss",
+          "description": "Counts [nodes,bars,supports,loads], then rows [x,y], [start,end,e,area], [node,fixX,fixY,fixR,kX,kY,kR], [node,fx,fy,mz] (fixR, kR and mz must be zero); finite coordinates (length), positive e (force/length²), area (length²), nonnegative springs (force/length), finite forces, valid indices, flags 0 or 1.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "strain",
+          "description": "One finite initial strain per bar (unitless), elongation positive.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "disp",
+          "description": "Displacement range, n values (length, radians for frames).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "out",
+          "description": "Output range, one force per bar (force).",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "CHECK_SLICES",
       "name": "CHECK_SLICES",
       "description": "Check solver buffer lengths.",
@@ -36,6 +100,58 @@
       }
     },
     {
+      "id": "FEF_AXIAL_POINT",
+      "name": "FEF_AXIAL_POINT",
+      "description": "Axial point fixed-end forces.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Point force (force), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Distance from start (length), finite in [0,l].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Member length (length), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FEF_AXIAL_UNIFORM",
+      "name": "FEF_AXIAL_UNIFORM",
+      "description": "Uniform axial fixed-end forces.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Axial distributed load (force/length), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Member length (length), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "FEF_COUPLE",
       "name": "FEF_COUPLE",
       "description": "Counterclockwise couple fixed-end forces.",
@@ -55,6 +171,47 @@
         {
           "name": "l",
           "description": "Length (length units), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FEF_LINEAR",
+      "name": "FEF_LINEAR",
+      "description": "Partial linearly varying transverse fixed-end forces.",
+      "parameters": [
+        {
+          "name": "w1",
+          "description": "Load at a (force/length), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "w2",
+          "description": "Load at b (force/length), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Load start (length), finite and nonnegative, a < b.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Load end (length), finite with a < b <= l.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Member length (length), finite and positive.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -119,6 +276,59 @@
         {
           "name": "l",
           "description": "Length (length units), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FEF_THERMAL",
+      "name": "FEF_THERMAL",
+      "description": "Thermal fixed-end forces.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Elastic modulus (force/length²), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Area (length²), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "i",
+          "description": "Second moment of area (length⁴), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha",
+          "description": "Thermal expansion coefficient (inverse temperature), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dt",
+          "description": "Uniform temperature change (temperature), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dt_grad",
+          "description": "Top minus bottom temperature change (temperature), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "depth",
+          "description": "Section depth (length), finite and positive.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -305,6 +515,100 @@
         {
           "name": "react",
           "description": "Reaction range, n values (force, force times length).",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FRAME_SOLVE_P_DELTA",
+      "name": "FRAME_SOLVE_P_DELTA",
+      "description": "Solve frame displacements and reactions.",
+      "parameters": [
+        {
+          "name": "frame",
+          "description": "Count-led frame range as FRAME_SOLVE; finite consistent units, valid indices and flags.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "max_iter",
+          "description": "Solve limit (unitless), integer from 1 to 4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tol",
+          "description": "Relative displacement tolerance (unitless), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "axial",
+          "description": "One finite initial value per member (force); iteration starts from zero.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "work",
+          "description": "Workspace range, at least n(n+1) values; consistent units.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "disp",
+          "description": "Displacement range, n values (length, radians for frames).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "react",
+          "description": "Reaction range, n values (force, force times length for frames).",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FRAME_SOLVE_PRESCRIBED",
+      "name": "FRAME_SOLVE_PRESCRIBED",
+      "description": "Solve frame displacements and reactions.",
+      "parameters": [
+        {
+          "name": "frame",
+          "description": "Count-led frame range as FRAME_SOLVE; finite consistent units, valid indices and flags.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "prescribed",
+          "description": "Finite displacement per dof (length, radians for frames), nonzero only at fixed components.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "work",
+          "description": "Workspace range, at least n(n+1) values; consistent units.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "disp",
+          "description": "Displacement range, n values (length, radians for frames).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "react",
+          "description": "Reaction range, n values (force, force times length for frames).",
           "type": "number",
           "dimensionality": "matrix"
         }
@@ -542,6 +846,382 @@
       }
     },
     {
+      "id": "SECTION_DEFLECTION",
+      "name": "SECTION_DEFLECTION",
+      "description": "Local section displacements under uniform load.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Six finite local end displacements [u1,v1,theta1,u2,v2,theta2] (length, radians).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e",
+          "description": "Elastic modulus (force/length²), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "i",
+          "description": "Second moment of area (length⁴), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "w",
+          "description": "Transverse load (force/length), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Member length (length), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Station from start (length), finite in [0,l].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SECTION_DEFLECTION_COUPLE",
+      "name": "SECTION_DEFLECTION_COUPLE",
+      "description": "Local section displacements under a couple.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Six finite local end displacements [u1,v1,theta1,u2,v2,theta2] (length, radians).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e",
+          "description": "Elastic modulus (force/length²), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "i",
+          "description": "Second moment of area (length⁴), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Counterclockwise couple (force times length), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Distance from start (length), finite in [0,l].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Member length (length), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Station from start (length), finite in [0,l].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SECTION_DEFLECTION_LINEAR",
+      "name": "SECTION_DEFLECTION_LINEAR",
+      "description": "Local section displacements under a partial linear load.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Six finite local end displacements [u1,v1,theta1,u2,v2,theta2] (length, radians).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e",
+          "description": "Elastic modulus (force/length²), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "i",
+          "description": "Second moment of area (length⁴), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "load",
+          "description": "Range [w1,w2,a,b]: finite loads (force/length), distances (length), 0 <= a < b <= l.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "l",
+          "description": "Member length (length), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Station from start (length), finite in [0,l].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SECTION_DEFLECTION_POINT",
+      "name": "SECTION_DEFLECTION_POINT",
+      "description": "Local section displacements under a transverse point load.",
+      "parameters": [
+        {
+          "name": "d",
+          "description": "Six finite local end displacements [u1,v1,theta1,u2,v2,theta2] (length, radians).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e",
+          "description": "Elastic modulus (force/length²), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "i",
+          "description": "Second moment of area (length⁴), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Point force (force), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Distance from start (length), finite in [0,l].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Member length (length), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Station from start (length), finite in [0,l].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SECTION_FORCES",
+      "name": "SECTION_FORCES",
+      "description": "Local section forces under uniform loads.",
+      "parameters": [
+        {
+          "name": "q",
+          "description": "Six finite local end forces [N1,V1,M1,N2,V2,M2] (force, force times length).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "w",
+          "description": "Transverse load (force/length), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Axial distributed load (force/length), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Member length (length), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Station from start (length), finite in [0,l].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SECTION_FORCES_COUPLE",
+      "name": "SECTION_FORCES_COUPLE",
+      "description": "Local section forces under a couple; left value at a.",
+      "parameters": [
+        {
+          "name": "q",
+          "description": "Six finite local end forces [N1,V1,M1,N2,V2,M2] (force, force times length).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "m",
+          "description": "Counterclockwise couple (force times length), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Distance from start (length), finite in [0,l].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Member length (length), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Station from start (length), finite in [0,l].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SECTION_FORCES_LINEAR",
+      "name": "SECTION_FORCES_LINEAR",
+      "description": "Local section forces under a partial linear load.",
+      "parameters": [
+        {
+          "name": "q",
+          "description": "Six finite local end forces [N1,V1,M1,N2,V2,M2] (force, force times length).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "w1",
+          "description": "Load at a (force/length), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "w2",
+          "description": "Load at b (force/length), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Distance from start (length), finite in [0,l].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Load end (length), finite with a < b <= l.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Member length (length), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Station from start (length), finite in [0,l].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SECTION_FORCES_POINT",
+      "name": "SECTION_FORCES_POINT",
+      "description": "Local section forces under a transverse point load; left value at a.",
+      "parameters": [
+        {
+          "name": "q",
+          "description": "Six finite local end forces [N1,V1,M1,N2,V2,M2] (force, force times length).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p",
+          "description": "Point force (force), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Distance from start (length), finite in [0,l].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Member length (length), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Station from start (length), finite in [0,l].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "SPRING_FIXED_END",
       "name": "SPRING_FIXED_END",
       "description": "Condense fixed-end forces for rotational springs.",
@@ -761,6 +1441,88 @@
         {
           "name": "end",
           "description": "End coordinates [x, y] (m), finite and distinct from start, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TRUSS_SOLVE",
+      "name": "TRUSS_SOLVE",
+      "description": "Solve truss displacements and reactions.",
+      "parameters": [
+        {
+          "name": "truss",
+          "description": "Counts [nodes,bars,supports,loads], then rows [x,y], [start,end,e,area], [node,fixX,fixY,fixR,kX,kY,kR], [node,fx,fy,mz] (fixR, kR and mz must be zero); finite coordinates (length), positive e (force/length²), area (length²), nonnegative springs (force/length), finite forces, valid indices, flags 0 or 1.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "work",
+          "description": "Workspace range, at least n(n+1) values; consistent units.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "disp",
+          "description": "Displacement range, n values (length, radians for frames).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "react",
+          "description": "Reaction range, n values (force, force times length for frames).",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TRUSS_SOLVE_IMPOSED",
+      "name": "TRUSS_SOLVE_IMPOSED",
+      "description": "Solve truss displacements and reactions.",
+      "parameters": [
+        {
+          "name": "truss",
+          "description": "Counts [nodes,bars,supports,loads], then rows [x,y], [start,end,e,area], [node,fixX,fixY,fixR,kX,kY,kR], [node,fx,fy,mz] (fixR, kR and mz must be zero); finite coordinates (length), positive e (force/length²), area (length²), nonnegative springs (force/length), finite forces, valid indices, flags 0 or 1.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "strain",
+          "description": "One finite initial strain per bar (unitless), elongation positive.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "prescribed",
+          "description": "Finite displacement per dof (length, radians for frames), nonzero only at fixed components.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "work",
+          "description": "Workspace range, at least n(n+1) values; consistent units.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "disp",
+          "description": "Displacement range, n values (length, radians for frames).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "react",
+          "description": "Reaction range, n values (force, force times length for frames).",
           "type": "number",
           "dimensionality": "matrix"
         }

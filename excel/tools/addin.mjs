@@ -18,7 +18,7 @@ function metadata() {
     const source = read(`excel/src/${file}`);
     for (const match of source.matchAll(/\/\*\*([\s\S]*?)\*\/\s*export function (\w+)\s*\(([^)]*)\)\s*:\s*([\w\[\]]+)/g)) {
       const [, block, symbol, args, result] = match;
-      const lines = block.split("\n").map((line) => line.replace(/^\s*\*?\s?/, "").trim());
+      const lines = block.replace(/\s+(@(?:customfunction|param|returns?)\b)/g, "\n$1").split("\n").map((line) => line.replace(/^\s*\*?\s?/, "").trim());
       const tag = lines.find((line) => line.startsWith("@customfunction "));
       if (!tag) continue;
       const id = tag.split(/\s+/)[1];
