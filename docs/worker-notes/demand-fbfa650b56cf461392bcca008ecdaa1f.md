@@ -7,3 +7,4 @@ Harness-first compilation failed on the missing ABI header as expected; own decl
 All five new XLL files and gate steps are written. MinGW compilation exposed an aggregate initializer warning, now fixed; running strict static checks and the complete project gate.
 Strict checks found indirect includes, comma declarations, pointer-copy diagnostics and cppcheck data-flow false positives. Reworked these without weakening lint settings; the project gate is still running.
 Both C translation units pass MinGW with every required warning and -fanalyzer; cppcheck is clean. Clang include-cleaner requires direct Windows subheaders, now added; registration checks also verify procedure and help text.
+The gate passed Rust/std/no_std and C tests, then staticcheck could not write its external cache in this sandbox. Rerunning with XDG_CACHE_HOME inside target/cache, without changing existing gate steps.
