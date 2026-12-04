@@ -4,14 +4,11 @@
 #include "mex.h"
 #include "ricemath_frame.h"
 #include "ricemath_frame_mex_table.h"
-
 #include <stdbool.h>
 #include <stdio.h>
 #include <string.h>
-
 #define RM_MAX_DIMS 16U
 #define RM_BAD "ricemath:frame:invalid_input"
-
 static const rm_mex_entry *rm_find(const char *name)
 {
   const rm_mex_entry *found = NULL;
@@ -20,7 +17,6 @@ static const rm_mex_entry *rm_find(const char *name)
   }
   return found;
 }
-
 /* Checks classes and sizes; fills counts and dims[1..]; returns the element count. */
 static size_t rm_plan(const rm_mex_entry *entry, const mxArray *const *args, size_t *counts,
                       mwSize *dims, size_t *nd)
@@ -58,7 +54,6 @@ static size_t rm_plan(const rm_mex_entry *entry, const mxArray *const *args, siz
   }
   return total;
 }
-
 static void rm_element(const rm_mex_entry *entry, const mxArray *const *args, const size_t *counts,
                        size_t element, mxArray *result)
 {
@@ -71,9 +66,8 @@ static void rm_element(const rm_mex_entry *entry, const mxArray *const *args, co
     const size_t size = entry->sizes[k];
     const size_t base = (counts[k] == 1U) ? 0U : (element * size);
     for (size_t j = 0; j < size; j++) {
-      const float *fd = (const float *)mxGetData(args[k]);
-      const double *dd = (const double *)mxGetData(args[k]);
-      const double value = single ? (double)fd[base + j] : dd[base + j];
+      const double value = single ? (double)((const float *)mxGetData(args[k]))[base + j]
+                                  : ((const double *)mxGetData(args[k]))[base + j];
       if ((((entry->integral >> k) & 1U) != 0U) && (value != (double)(int32_t)value)) {
         mexErrMsgIdAndTxt(RM_BAD, "argument %u must be an integer", (unsigned)(k + 1U));
       }
@@ -91,16 +85,13 @@ static void rm_element(const rm_mex_entry *entry, const mxArray *const *args, co
   }
   for (size_t j = 0; j < entry->out_len; j++) {
     const size_t at = (element * entry->out_len) + j;
-    float *fd = (float *)mxGetData(result);
-    double *dd = (double *)mxGetData(result);
     if (single) {
-      fd[at] = (float)out[j];
+      ((float *)mxGetData(result))[at] = (float)out[j];
     } else {
-      dd[at] = out[j];
+      ((double *)mxGetData(result))[at] = out[j];
     }
   }
 }
-
 static mxArray *rm_call(int nrhs, const mxArray *const *prhs)
 {
   char name[64];
@@ -128,7 +119,6 @@ static mxArray *rm_call(int nrhs, const mxArray *const *prhs)
   }
   return result;
 }
-
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
   char command[16];
