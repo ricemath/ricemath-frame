@@ -33,3 +33,4 @@ Octave fixture replay passed all 8158 rows with zero differences. Excel metadata
 Excel gate regression probe failed because awk cannot reopen the socket provided as /dev/fd/3. Converted its one-line stdin to a Bash here-string before the unchanged lint-exception assertions. Rechecking the focused Node test.
 Focused dispatch test passes all five scenarios, including missing-tool failures, file integrity and lint-exception validation. Required RICEMATH_FRAME_WASM for its first invocation; reran successfully with it. Full gate restarted with writable caches.
 Final full rerun passed Rust, C, Go and WebAssembly again. Waiting for Python, Perl, MATLAB, Excel and XLL; no additional source changes made.
+Final rerun: Python 155/155, Perl 2195 tests and Octave 8158 fixture comparisons passed. Gate has reached Excel TypeScript checks.
