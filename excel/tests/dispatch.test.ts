@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -48,4 +49,25 @@ await test('Given FrameError kinds, when caught, then the error factory receives
   const original = new Error('original');
   assert.throws((): unknown => call((): never => { throw original; }), (error: unknown): boolean => error === original);
   assert.equal(call((): number => 7), 7);
+});
+
+await test('Given missing tools or bad lint exceptions, when Excel gate runs, then it skips or rejects', async (): Promise<void> => {
+  const gate = await readFile(new URL('../../tools/gate.sh', import.meta.url), 'utf8');
+  const block = gate.slice(gate.indexOf('JS_TOOLS="${RICEMATH_JS_TOOLS:'));
+  const shell = 'step() { :; }; have() { echo "SKIPPED: $1 is not installed"; return 1; };\n';
+  const before = await readFile(new URL('../src/functions.ts', import.meta.url));
+  const skipped = spawnSync('bash', ['-eu', '-c', shell + block], { encoding: 'utf8' });
+  assert.equal(skipped.status, 0, skipped.stderr);
+  assert.match(skipped.stdout, /SKIPPED: tsc/);
+  assert.match(skipped.stdout, /SKIPPED: .*eslint/);
+  assert.match(skipped.stdout, /GATE GREEN\n$/);
+  assert.deepEqual(await readFile(new URL('../src/functions.ts', import.meta.url)), before);
+  const guard = block.slice(block.indexOf('while IFS='), block.indexOf('if [ -d "$JS_TOOLS/node_modules/typescript-eslint"'));
+  for (const comment of ['// eslint-' + 'disable', '// eslint-' + 'disable-next-line no-console', '// eslint-' + 'disable-next-line -- reason']) {
+    const result = spawnSync('bash', ['-eu', '-c', 'find() { echo /dev/stdin; };\n' + guard], { input: comment + '\n', encoding: 'utf8' });
+    assert.notEqual(result.status, 0);
+    assert.match(result.stdout, /\/dev\/stdin:1: lint exception/);
+  }
+  const valid = spawnSync('bash', ['-eu', '-c', 'find() { echo /dev/stdin; };\n' + guard], { input: '// eslint-' + 'disable-next-line no-console -- caller requires output\n', encoding: 'utf8' });
+  assert.equal(valid.status, 0, valid.stdout);
 });
