@@ -14,10 +14,11 @@ export function numbers(field: string): number[] {
 }
 export async function records(
   path: string,
+  precision = "f64",
 ): Promise<{ fn: number; id: string; args: number[]; out: number[]; status: number }[]> {
   return (await readFile(path, "utf8"))
     .split("\n")
-    .filter((line): boolean => line.startsWith("R\tf64\t"))
+    .filter((line): boolean => line.startsWith(`R\t${precision}\t`))
     .map((line) => {
       const c = line.split("\t");
       const [, , fn, id, args, out, status] = c;
@@ -33,18 +34,27 @@ export async function records(
 }
 export async function fixtureRows(results: string): Promise<string[][]> {
   const sources = new Set(
-    (await records(results)).map((row): string => row.id.split(":")[0] ?? ""),
+    (await records(results, "f32")).map((row): string => row.id.split(":")[0] ?? ""),
   );
   sources.delete("probe");
   const files = await Promise.all(
-    Array.from(sources, async (source): Promise<string[][]> =>
-      (await readFile(new URL(`../../../wasm/examples/${source}`, import.meta.url), "utf8"))
+    Array.from(sources, async (source): Promise<string[][]> => {
+      assert.ok(
+        (await readFile(new URL(`../../../wasm/examples/${source}`, import.meta.url), "utf8"))
+          .length,
+      );
+      return (
+        await readFile(
+          new URL(`../../../wasm/examples/${source.replace("_f32.tsv", ".tsv")}`, import.meta.url),
+          "utf8",
+        )
+      )
         .split("\n")
         .filter(
           (line): boolean => !!line && !line.startsWith("#") && !line.startsWith("function\t"),
         )
-        .map((line): string[] => line.split("\t")),
-    ),
+        .map((line): string[] => line.split("\t"));
+    }),
   );
   return files.flat();
 }
