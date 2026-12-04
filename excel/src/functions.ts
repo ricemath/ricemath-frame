@@ -1,4 +1,4 @@
-import { FrameError, STATUS } from "../../wasm/js/frame.js";
+import { FrameError } from "../../wasm/js/frame.js";
 import { call, engine } from "./engine.ts";
 
 /**
@@ -68,14 +68,10 @@ export function frame_local_geometric_stiffness(n: number, l: number): number[][
 }
 
 type Range = number[][];
-function integer(value: number, name: string, max = Number.MAX_SAFE_INTEGER): number {
+type F64 = number;
+function integer(value: F64, name: string, max = Number.MAX_SAFE_INTEGER): number {
   if (!Number.isSafeInteger(value) || value < 0 || value > max)
-    throw new FrameError(
-      STATUS.INVALID_INPUT,
-      "invalid_input",
-      name,
-      "must be an integer in range",
-    );
+    throw new FrameError(1, "invalid_input", name, "integer out of range");
   return value;
 }
 function column(values: Float64Array): Range {
@@ -88,7 +84,7 @@ function column(values: Float64Array): Range {
  * @param end End [x, y] (length), finite and distinct from start, read row by row.
  * @returns Entries as a column (force/length, force, force times length), consistent units.
  */
-export function frame_global_geometric_stiffness(n: number, start: Range, end: Range): Range {
+export function frame_global_geometric_stiffness(n: F64, start: Range, end: Range): Range {
   return call(() =>
     column(engine().f64.frameGlobalGeometricStiffness(n, start.flat(), end.flat())),
   );
@@ -99,7 +95,7 @@ export function frame_global_geometric_stiffness(n: number, start: Range, end: R
  * @param l Length (length units), finite and positive.
  * @returns Local forces as a column (force, force times length), [N1,V1,M1,N2,V2,M2].
  */
-export function fef_uniform(w: number, l: number): Range {
+export function fef_uniform(w: F64, l: F64): Range {
   return call(() => column(engine().f64.fefUniform(w, l)));
 }
 /** Partial uniform transverse fixed-end forces.
@@ -110,7 +106,7 @@ export function fef_uniform(w: number, l: number): Range {
  * @param l Length (length units), finite and positive.
  * @returns Local forces as a column (force, force times length), [N1,V1,M1,N2,V2,M2].
  */
-export function fef_partial_uniform(w: number, a: number, b: number, l: number): Range {
+export function fef_partial_uniform(w: F64, a: F64, b: F64, l: F64): Range {
   return call(() => column(engine().f64.fefPartialUniform(w, a, b, l)));
 }
 /** Transverse point fixed-end forces.
@@ -120,7 +116,7 @@ export function fef_partial_uniform(w: number, a: number, b: number, l: number):
  * @param l Length (length units), finite and positive.
  * @returns Local forces as a column (force, force times length), [N1,V1,M1,N2,V2,M2].
  */
-export function fef_point(p: number, a: number, l: number): Range {
+export function fef_point(p: F64, a: F64, l: F64): Range {
   return call(() => column(engine().f64.fefPoint(p, a, l)));
 }
 /** Counterclockwise couple fixed-end forces.
@@ -130,7 +126,7 @@ export function fef_point(p: number, a: number, l: number): Range {
  * @param l Length (length units), finite and positive.
  * @returns Local forces as a column (force, force times length), [N1,V1,M1,N2,V2,M2].
  */
-export function fef_couple(m: number, a: number, l: number): Range {
+export function fef_couple(m: F64, a: F64, l: F64): Range {
   return call(() => column(engine().f64.fefCouple(m, a, l)));
 }
 /** Solve a symmetric positive definite system.
@@ -147,7 +143,7 @@ export function ldlt_solve(a: Range, b: Range): Range {
  * @param n Unitless count, integer from 0 to 65535; result must fit 32 bits.
  * @returns Workspace value count (unitless integer).
  */
-export function work_len(n: number): number {
+export function work_len(n: F64): number {
   return call(() => engine().f64.workLen(integer(n, "n", 65535))[0] ?? 0);
 }
 /** Check solver buffer lengths.
@@ -158,20 +154,14 @@ export function work_len(n: number): number {
  * @param react Reaction range, n values (force, force times length).
  * @returns TRUE when buffer lengths match (unitless).
  */
-export function check_slices(n: number, work: Range, disp: Range, react: Range): boolean {
-  return call(
-    () => (
-      engine().f64.checkSlices(
-        integer(n, "n"),
-        work.flat().length,
-        disp.flat().length,
-        work.flat(),
-        disp.flat(),
-        react.flat(),
-      ),
-      true
-    ),
-  );
+export function check_slices(n: F64, work: Range, disp: Range, react: Range): boolean {
+  return call(() => {
+    const w = work.flat(),
+      d = disp.flat(),
+      r = react.flat();
+    engine().f64.checkSlices(integer(n, "n"), w.length, d.length, w, d, r);
+    return true;
+  });
 }
 /** Rotate global distributed load into local axes.
  * @customfunction LOCAL_LOAD
@@ -181,7 +171,7 @@ export function check_slices(n: number, work: Range, disp: Range, react: Range):
  * @param end End [x, y] (length), finite and distinct from start, read row by row.
  * @returns One row [wx, wy] (force/member length).
  */
-export function local_load(qx: number, qy: number, start: Range, end: Range): Range {
+export function local_load(qx: F64, qy: F64, start: Range, end: Range): Range {
   return call(() => [Array.from(engine().f64.localLoad(qx, qy, start.flat(), end.flat()))]);
 }
 /** Project vertical distributed load into local axes.
@@ -191,7 +181,7 @@ export function local_load(qx: number, qy: number, start: Range, end: Range): Ra
  * @param end End [x, y] (length), finite and distinct from start, read row by row.
  * @returns One row [wx, wy] (force/member length).
  */
-export function projected_load(qy: number, start: Range, end: Range): Range {
+export function projected_load(qy: F64, start: Range, end: Range): Range {
   return call(() => [Array.from(engine().f64.projectedLoad(qy, start.flat(), end.flat()))]);
 }
 /** Local stiffness with end hinges.
@@ -203,13 +193,7 @@ export function projected_load(qy: number, start: Range, end: Range): Range {
  * @param release Unitless enum: 0 Neither, 1 Start, 2 End, 3 Both.
  * @returns Entries as a column (force/length, force, force times length), consistent units.
  */
-export function released_local_stiffness(
-  e: number,
-  a: number,
-  i: number,
-  l: number,
-  release: number,
-): Range {
+export function released_local_stiffness(e: F64, a: F64, i: F64, l: F64, release: F64): Range {
   return call(() =>
     column(engine().f64.releasedLocalStiffness(e, a, i, l, integer(release, "release", 3))),
   );
@@ -225,12 +209,12 @@ export function released_local_stiffness(
  * @returns Entries as a column (force/length, force, force times length), consistent units.
  */
 export function timoshenko_local_stiffness(
-  e: number,
-  g: number,
-  a: number,
-  a_shear: number,
-  i: number,
-  l: number,
+  e: F64,
+  g: F64,
+  a: F64,
+  a_shear: F64,
+  i: F64,
+  l: F64,
 ): Range {
   return call(() => column(engine().f64.timoshenkoLocalStiffness(e, g, a, a_shear, i, l)));
 }
@@ -246,11 +230,11 @@ export function timoshenko_local_stiffness(
  * @returns Entries as a column (force/length, force, force times length), consistent units.
  */
 export function timoshenko_global_stiffness(
-  e: number,
-  g: number,
-  a: number,
-  a_shear: number,
-  i: number,
+  e: F64,
+  g: F64,
+  a: F64,
+  a_shear: F64,
+  i: F64,
   start: Range,
   end: Range,
 ): Range {
@@ -265,7 +249,7 @@ export function timoshenko_global_stiffness(
  * @param release Unitless enum: 0 Neither, 1 Start, 2 End, 3 Both.
  * @returns Local forces as a column (force, force times length), [N1,V1,M1,N2,V2,M2].
  */
-export function released_fixed_end(l: number, fef: Range, release: number): Range {
+export function released_fixed_end(l: F64, fef: Range, release: F64): Range {
   return call(() =>
     column(engine().f64.releasedFixedEnd(l, fef.flat(), integer(release, "release", 3))),
   );
@@ -280,14 +264,7 @@ export function released_fixed_end(l: number, fef: Range, release: number): Rang
  * @param k2 End rotational stiffness (force times length), finite and nonnegative.
  * @returns Entries as a column (force/length, force, force times length), consistent units.
  */
-export function spring_local_stiffness(
-  e: number,
-  a: number,
-  i: number,
-  l: number,
-  k1: number,
-  k2: number,
-): Range {
+export function spring_local_stiffness(e: F64, a: F64, i: F64, l: F64, k1: F64, k2: F64): Range {
   return call(() => column(engine().f64.springLocalStiffness(e, a, i, l, k1, k2)));
 }
 /** Condense fixed-end forces for rotational springs.
@@ -300,14 +277,7 @@ export function spring_local_stiffness(
  * @param fef Six finite local entries [N1,V1,M1,N2,V2,M2] (force, force times length).
  * @returns Local forces as a column (force, force times length), [N1,V1,M1,N2,V2,M2].
  */
-export function spring_fixed_end(
-  e: number,
-  i: number,
-  l: number,
-  k1: number,
-  k2: number,
-  fef: Range,
-): Range {
+export function spring_fixed_end(e: F64, i: F64, l: F64, k1: F64, k2: F64, fef: Range): Range {
   return call(() => column(engine().f64.springFixedEnd(e, i, l, k1, k2, fef.flat())));
 }
 /** Solve frame displacements and reactions.
@@ -336,12 +306,7 @@ export function member_end_forces(frame: Range, disp: Range, out: Range): Range 
   return call(() => {
     const result = engine().f64.memberEndForces(frame.flat(), disp.flat());
     if (out.flat().length !== result.length)
-      throw new FrameError(
-        STATUS.INVALID_INPUT,
-        "invalid_input",
-        "out",
-        "must hold six values per member",
-      );
+      throw new FrameError(1, "invalid_input", "out", "six values per member required");
     return column(result);
   });
 }
