@@ -67,7 +67,11 @@ func invoke(fn any, name string, a []float64) (float64, error) {
 	}
 	out := f.Call(args)
 	if !out[1].IsNil() {
-		return 0, out[1].Interface().(error)
+		err, ok := out[1].Interface().(error)
+		if !ok {
+			panic("fixture function returned a non-error value")
+		}
+		return 0, err
 	}
 	value, entry := out[0], int(a[0])
 	if value.Index(0).Kind() == reflect.Array {

@@ -18,7 +18,7 @@ func readGoDocument(t *testing.T) string {
 	return string(data)
 }
 
-func markedExamples(source string) (code []string, output []string, err error) {
+func markedExamples(source string) (code, output []string, err error) {
 	for _, marked := range strings.Split(source, "// docs:start")[1:] {
 		body, rest, ok := strings.Cut(marked, "// docs:end")
 		if !ok {
