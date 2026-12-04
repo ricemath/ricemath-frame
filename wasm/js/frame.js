@@ -33,6 +33,12 @@ export class FrameError extends Error {
 
 // Result shapes: 'list' is one list; 'solve' is disp and react; 'pdelta' adds axial and iterations.
 // Each row: member, function name, argument names, result shape.
+/** @typedef {number | Iterable<number>} Input */
+/** @typedef {'list' | 'solve' | 'pdelta'} ResultShape */
+/** @typedef {Float64Array | import('./frame.js').SolveResult | import('./frame.js').PDeltaResult} Result */
+/** @typedef {(name: string, args: Input[]) => Float64Array} Call */
+/** @typedef {((...args: Input[]) => Result) & {argNames: readonly string[]}} Wrapper */
+/** @type {Array<[string, string, string[], ResultShape]>} */
 const MEMBERS = [
   ['frameLocalStiffness', 'frame_local_stiffness', ['e', 'a', 'i', 'l'], 'list'],
   ['frameGlobalStiffness', 'frame_global_stiffness', ['e', 'a', 'i', 'startX', 'startY', 'endX', 'endY'], 'list'],
@@ -78,8 +84,10 @@ const MEMBERS = [
 ];
 
 /** The record of a count-led model starts with the node count; a node has 2 (truss) or 3 (frame) dofs. */
+/** @type {Record<string, number>} */
 const DOFS = { truss_solve: 2, truss_solve_imposed: 2 };
 
+/** @param {Input[]} args */
 function flatten(args) {
   const out = [];
   for (const v of args) {
@@ -89,6 +97,12 @@ function flatten(args) {
   return out;
 }
 
+/**
+ * @param {ResultShape} kind
+ * @param {string} name
+ * @param {Float64Array} list
+ * @param {Input[]} args
+ */
 function shape(kind, name, list, args) {
   if (kind === 'list') return list;
   const dofs = (DOFS[name] ?? 3) * flatten(args)[0];
@@ -100,12 +114,30 @@ function shape(kind, name, list, args) {
 }
 
 /**
+ * Exports of the module's numeric call and error-detail ABI.
+ * @typedef {WebAssembly.Exports & {
+ *   memory: WebAssembly.Memory,
+ *   rm_frame_wasm_function_count: () => number,
+ *   rm_frame_wasm_function_name: (index: number) => number,
+ *   rm_frame_wasm_error_ptr: () => number,
+ *   rm_frame_wasm_status_name: (status: number) => number,
+ *   rm_frame_wasm_args: (length: number) => number,
+ *   rm_frame_wasm_call: (index: number) => number,
+ *   rm_frame_wasm_call_f32: (index: number) => number,
+ *   rm_frame_wasm_result_len: () => number,
+ *   rm_frame_wasm_result_ptr: () => number,
+ *   rm_frame_wasm_version: () => number
+ * }} FrameExports
+ */
+
+/**
  * Loads the module.
  * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} source
  */
 export async function load(source) {
-  const module = source instanceof WebAssembly.Module ? source : await WebAssembly.compile(source);
-  const { exports } = await WebAssembly.instantiate(module, {});
+  const module = source instanceof WebAssembly.Module ? source : await WebAssembly.compile(/** @type {BufferSource} */ (source));
+  const { exports } = /** @type {{exports: FrameExports}} */ (await WebAssembly.instantiate(module, {}));
+  /** @param {number} ptr */
   const text = (ptr) => {
     const bytes = new Uint8Array(exports.memory.buffer, ptr);
     return new TextDecoder().decode(bytes.subarray(0, bytes.indexOf(0)));
@@ -113,15 +145,19 @@ export async function load(source) {
   const functionNames = Object.freeze(
     Array.from({ length: exports.rm_frame_wasm_function_count() }, (_, k) => text(exports.rm_frame_wasm_function_name(k))),
   );
+  /** @param {number} status */
   const detail = (status) => {
     const view = new DataView(exports.memory.buffer, exports.rm_frame_wasm_error_ptr(), 208);
+    /** @param {number} at @param {number} len */
     const cstr = (at, len) => {
       const raw = new Uint8Array(exports.memory.buffer, view.byteOffset + at, len);
       return new TextDecoder().decode(raw.subarray(0, raw.indexOf(0) < 0 ? len : raw.indexOf(0)));
     };
     return new FrameError(status, text(exports.rm_frame_wasm_status_name(status)), cstr(48, 32), cstr(80, 128));
   };
+  /** @param {'rm_frame_wasm_call' | 'rm_frame_wasm_call_f32'} entry */
   const precision = (entry) => {
+    /** @type {Call} */
     const call = (name, args) => {
       const number = functionNames.indexOf(name);
       if (number < 0) {
@@ -138,8 +174,10 @@ export async function load(source) {
       const len = exports.rm_frame_wasm_result_len();
       return new Float64Array(exports.memory.buffer, exports.rm_frame_wasm_result_ptr(), len).slice();
     };
+    /** @type {{call: Call} & Record<string, Wrapper | Call>} */
     const api = { call };
     for (const [member, name, argNames, kind] of MEMBERS) {
+      /** @param {...Input} args */
       const fn = (...args) => shape(kind, name, call(name, args), args);
       fn.argNames = Object.freeze([...argNames]);
       api[member] = fn;
