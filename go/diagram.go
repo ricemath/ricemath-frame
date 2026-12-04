@@ -44,7 +44,7 @@ func checkLength[T Float](l, floor T, name string) error {
 // Units: forces and w, n consistent (force, force/length); l and x length.
 // Errors: InvalidInputError for q, w, n (finite), l (finite, > 0), x (finite, 0 <= x <= l),
 // in that order; NoValueError when a result is not finite.
-func SectionForces[T Float](q [6]T, w T, n T, l T, x T) ([3]T, error) {
+func SectionForces[T Float](q [6]T, w, n, l, x T) ([3]T, error) {
 	if err := firstError(checkFinite("q", q[:]...), checkFinite("w", w), checkFinite("n", n),
 		checkPositive("l", l), checkStation(x, l)); err != nil {
 		return [3]T{}, err
@@ -75,7 +75,7 @@ func finite2[T Float](out [2]T) ([2]T, error) {
 // Units: e force/length^2, i length^4, w force/length, l and x length.
 // Errors: InvalidInputError for d (finite), e, i (finite, > 0), w (finite), l (finite, > 0),
 // x (finite, 0 <= x <= l), in that order; NoValueError when a result is not finite.
-func SectionDeflection[T Float](d [6]T, e T, i T, w T, l T, x T) ([2]T, error) {
+func SectionDeflection[T Float](d [6]T, e, i, w, l, x T) ([2]T, error) {
 	if err := firstError(checkFinite("d", d[:]...), checkPositive("e", e), checkPositive("i", i),
 		checkFinite("w", w), checkPositive("l", l), checkStation(x, l)); err != nil {
 		return [2]T{}, err
@@ -98,7 +98,7 @@ func SectionDeflection[T Float](d [6]T, e T, i T, w T, l T, x T) ([2]T, error) {
 // Units: as SectionForces, p force.
 // Errors: InvalidInputError for q, p (finite), a (finite, >= 0), l (finite, > 0, >= a),
 // x (finite, 0 <= x <= l), in that order; NoValueError when a result is not finite.
-func SectionForcesPoint[T Float](q [6]T, p T, a T, l T, x T) ([3]T, error) {
+func SectionForcesPoint[T Float](q [6]T, p, a, l, x T) ([3]T, error) {
 	if err := firstError(checkFinite("q", q[:]...), checkFinite("p", p), checkAbove("a", a, 0, false),
 		checkLength(l, a, "a"), checkStation(x, l)); err != nil {
 		return [3]T{}, err
@@ -117,7 +117,7 @@ func SectionForcesPoint[T Float](q [6]T, p T, a T, l T, x T) ([3]T, error) {
 // Errors: InvalidInputError for q, w1, w2 (finite), a (finite, >= 0), b (finite, > a),
 // l (finite, > 0, >= b), x (finite, 0 <= x <= l), in that order; NoValueError when a result
 // is not finite.
-func SectionForcesLinear[T Float](q [6]T, w1 T, w2 T, a T, b T, l T, x T) ([3]T, error) {
+func SectionForcesLinear[T Float](q [6]T, w1, w2, a, b, l, x T) ([3]T, error) {
 	if err := firstError(checkFinite("q", q[:]...), checkFinite("w1", w1), checkFinite("w2", w2),
 		checkAbove("a", a, 0, false), checkAbove("b", b, a, true), checkLength(l, b, "b"),
 		checkStation(x, l)); err != nil {
@@ -154,7 +154,7 @@ func past[T Float](x, a T) T {
 // Units: as SectionForces, m force*length.
 // Errors: InvalidInputError for q, m (finite), l (finite, > 0), a (finite, 0 <= a <= l),
 // x (finite, 0 <= x <= l), in that order; NoValueError when a result is not finite.
-func SectionForcesCouple[T Float](q [6]T, m T, a T, l T, x T) ([3]T, error) {
+func SectionForcesCouple[T Float](q [6]T, m, a, l, x T) ([3]T, error) {
 	if err := firstError(checkFinite("q", q[:]...), checkFinite("m", m), checkPositive("l", l)); err != nil {
 		return [3]T{}, err
 	}
@@ -194,7 +194,7 @@ func checkDeflectionInputs[T Float](d [6]T, e, i T) error {
 // Units: as SectionDeflection, p force.
 // Errors: InvalidInputError for d, e, i, then the arguments of FefPoint (p, l, a), then x;
 // NoValueError when a result is not finite.
-func SectionDeflectionPoint[T Float](d [6]T, e T, i T, p T, a T, l T, x T) ([2]T, error) {
+func SectionDeflectionPoint[T Float](d [6]T, e, i, p, a, l, x T) ([2]T, error) {
 	if err := checkDeflectionInputs(d, e, i); err != nil {
 		return [2]T{}, err
 	}
@@ -214,7 +214,7 @@ func SectionDeflectionPoint[T Float](d [6]T, e T, i T, p T, a T, l T, x T) ([2]T
 // Units: as SectionDeflection, m force*length.
 // Errors: InvalidInputError for d, e, i, then the arguments of FefCouple (m, l, a), then x;
 // NoValueError when a result is not finite.
-func SectionDeflectionCouple[T Float](d [6]T, e T, i T, m T, a T, l T, x T) ([2]T, error) {
+func SectionDeflectionCouple[T Float](d [6]T, e, i, m, a, l, x T) ([2]T, error) {
 	if err := checkDeflectionInputs(d, e, i); err != nil {
 		return [2]T{}, err
 	}
@@ -237,7 +237,7 @@ type LinearLoad[T Float] struct{ W1, W2, A, B T }
 // Units: as SectionDeflection, load intensities force/length.
 // Errors: InvalidInputError for d, e, i, then the arguments of FefLinear (w1, w2, l, a, b),
 // then x; NoValueError when a result is not finite.
-func SectionDeflectionLinear[T Float](d [6]T, e T, i T, load LinearLoad[T], l T, x T) ([2]T, error) {
+func SectionDeflectionLinear[T Float](d [6]T, e, i T, load LinearLoad[T], l, x T) ([2]T, error) {
 	if err := checkDeflectionInputs(d, e, i); err != nil {
 		return [2]T{}, err
 	}
