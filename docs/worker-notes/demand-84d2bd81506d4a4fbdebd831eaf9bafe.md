@@ -4,3 +4,4 @@ I will run focused Node tests, then tools/gate.sh, and record the outcome.
 The retained 12 add-in tests pass alone (11.2 seconds); running the full gate to reproduce its build-dependent failure.
 The full gate is progressing through its existing checks; inspecting concurrent Node test interactions while it runs.
 No source change yet: isolated metadata, manifest, build, and runtime checks all pass. The gate is compiling the Rust workspace before reaching the combined Excel suite.
+Workspace Rust tests and doc tests passed, and the validation report matches; the gate is now checking no_std builds.
