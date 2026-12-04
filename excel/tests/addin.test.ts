@@ -3,6 +3,7 @@ import { spawnSync } from "node:child_process";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { test } from "node:test";
+import { pathToFileURL } from "node:url";
 
 const root = resolve(import.meta.dirname, "../..");
 const read = (path: string): string => readFileSync(path, "utf8");
@@ -40,7 +41,7 @@ await test("Given changed param text, when checked, then the function and first 
   assert.match(String(result.stderr), /FRAME_LOCAL_STIFFNESS.*line \d+/);
   assert.equal(read(generated), before);
 });
-for (const [before, after] of [["The local stiffness of a plane frame element.", ""], ["@param e Elastic modulus (kN/m²), finite and positive.", "@param e"]]) {
+for (const [before, after] of [["The local stiffness of a plane frame element.", ""], ["@param e Elastic modulus (kN/m²), finite and positive.", "@param e"]] as const) {
   await test(`Given missing documentation ${before}, when generated, then the function is named`, (): void => {
     const dir = sandbox();
     const path = resolve(dir, "excel/src/functions.ts");
@@ -51,7 +52,7 @@ for (const [before, after] of [["The local stiffness of a plane frame element.",
 await test("Given the manifest, when validated, then namespace and resources pass", (): void => {
   assert.equal(run(root, "check-manifest").status, 0);
 });
-for (const [before, after] of [['DefaultValue="FRAME"', 'DefaultValue="WRONG"'], ["/excel/src/functions.html", "/missing.html"], ["</Hosts>", "</Wrong>"], ["0.1.0.0", "9.0.0.0"]]) {
+for (const [before, after] of [['DefaultValue="FRAME"', 'DefaultValue="WRONG"'], ["/excel/src/functions.html", "/missing.html"], ["</Hosts>", "</Wrong>"], ["0.1.0.0", "9.0.0.0"]] as const) {
   await test(`Given invalid manifest ${after}, when checked, then rejected`, (): void => {
     const dir = sandbox();
     const path = resolve(dir, "excel/manifest.xml");
@@ -82,19 +83,21 @@ await test("Given a build, when Office starts, then engine and all associations 
     globalThis.Office = { onReady: (fn) => { ready = fn; } };
     globalThis.CustomFunctions = {
       associate: (id, fn) => registered.set(id, fn),
-      Error: class extends Error {},
+      Error: class extends Error { constructor(code, message) { super(code + ": " + message); } },
       ErrorCode: { invalidNumber: 'NUM', notAvailable: 'NA', invalidValue: 'VALUE' }
     };
     globalThis.fetch = async (url) => {
       assert.equal(url.pathname.endsWith('/excel/src/ricemath_frame_wasm.wasm'), true);
       return { ok: true, arrayBuffer: async () => new ArrayBuffer(3) };
     };
-    await import(${JSON.stringify(new URL(`file://${out}/excel/src/register.js`).href)});
+    await import(${JSON.stringify(pathToFileURL(resolve(out, "excel/src/register.js")).href)});
     assert.equal(registered.size, 0); await ready();
     assert.equal(registered.size, 41); assert.equal(registered.get('WORK_LEN')(1), 7);
-    const { call } = await import(${JSON.stringify(new URL(`file://${out}/excel/src/engine.js`).href)});
-    const { FrameError } = await import(${JSON.stringify(new URL(`file://${out}/wasm/js/frame.js`).href)});
-    assert.throws(() => call(() => { throw new FrameError(); }), CustomFunctions.Error);
+    const { call } = await import(${JSON.stringify(pathToFileURL(resolve(out, "excel/src/engine.js")).href)});
+    const { FrameError } = await import(${JSON.stringify(pathToFileURL(resolve(out, "wasm/js/frame.js")).href)});
+    for (const [status, code] of [[1, 'NUM'], [3, 'NUM'], [4, 'VALUE']]) {
+      assert.throws(() => call(() => { const error = new FrameError(); error.status = status; throw error; }), new RegExp(code));
+    }
   `], { encoding: "utf8" });
   assert.equal(check.status, 0, check.stderr);
 });
