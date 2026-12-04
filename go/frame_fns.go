@@ -11,13 +11,15 @@ func frameRequire(err error) {
 }
 func frameMust[V any](v V, err error) V { frameRequire(err); return v }
 func frameRecover(err *error) {
-	switch value := recover().(type) {
-	case nil:
-	case frameFailure:
-		*err = value.err
-	default:
+	value := recover()
+	if value == nil {
+		return
+	}
+	failure, ok := value.(frameFailure)
+	if !ok {
 		panic(value)
 	}
+	*err = failure.err
 }
 
 func frameGet[T Float](v []T, i int) T {
