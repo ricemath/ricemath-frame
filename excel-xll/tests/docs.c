@@ -48,7 +48,7 @@ static void docs_names(const char *line, unsigned *found) {
         if (strncmp(line, prefix, strlen(prefix)) == 0) { ++found[j]; }
     }
 }
-static int docs_block(FILE *file, char expected[4][256], size_t *line_number) {
+static int docs_block(FILE *file, const char *const expected[4], size_t *line_number) {
     char line[8192];
     for (size_t j = 0; j < 6; ++j) {
         const char *wanted = "```text";
@@ -77,6 +77,7 @@ static int docs_check(HMODULE dll) {
     if (!docs_example(dll, expected)) {
         (void)fprintf(stderr, "XLL docs: example UDF failed\n"); return 0;
     }
+    const char *const expected_lines[] = {expected[0], expected[1], expected[2], expected[3]};
     FILE *file = fopen("docs/excel-xll.md", "r");
     if (file == NULL) { (void)fprintf(stderr, "XLL docs: cannot open docs/excel-xll.md\n"); return 0; }
     unsigned found[sizeof(names) / sizeof(names[0])] = {0};
@@ -87,7 +88,7 @@ static int docs_check(HMODULE dll) {
         docs_names(line, found);
         if (strcmp(line, "<!-- expected output of the XLL harness example -->") == 0) {
             ++blocks;
-            if (!docs_block(file, expected, &line_number)) { valid = 0; break; }
+            if (!docs_block(file, expected_lines, &line_number)) { valid = 0; break; }
         }
     }
     if (ferror(file) != 0) { valid = 0; }
