@@ -5,9 +5,10 @@ end
 
 %!test
 %! % Given each fixture error kind, both forms expose the same detail and message.
-%! calls = {@() ricemath.frame.fef_uniform(1, 0), ...
-%!          @() ricemath.frame.ldlt_solve(0, 1), ...
-%!          @() ricemath.frame.fef_uniform(realmax, 2)};
+%! for cls = {'double', 'single'}
+%! calls = {@() ricemath.frame.fef_uniform(cast(1, cls{1}), cast(0, cls{1})), ...
+%!          @() ricemath.frame.ldlt_solve(cast(0, cls{1}), cast(1, cls{1})), ...
+%!          @() ricemath.frame.fef_uniform(realmax(cls{1}), cast(2, cls{1}))};
 %! codes = [513 2 3];
 %! kinds = {'invalid_input', 'unstable', 'no_value'};
 %! fields = {'l', '', ''};
@@ -36,6 +37,7 @@ end
 %!     assert(thrown.message, messages{k});
 %!   end
 %!   assert(caught);
+%! end
 %! end
 %!test
 %! [r, err] = ricemath.frame.fef_uniform(single(1), single(2));
