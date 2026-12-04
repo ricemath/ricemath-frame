@@ -7,3 +7,4 @@ Generator check, Ruff check/format and repository lint checks pass. First full g
 Generator Ruff and lint baseline checks pass; full gate encountered recursive temporary-copy failure because temporary files were created inside the checkout. Retry with TMPDIR=/tmp.
 Retry gate with target/tmp for all temporary files; the shared /tmp tmpfs prevented subprocess creation and compilation.
 Direct MATLAB style test exposed existing two-space indentation and an overlong call; corrected the three handwritten function files and split conversion from dispatch.
+MATLAB mh_style, mh_lint and mh_metric --ci pass; full gate progressed beyond C lint into cargo tests. Focused MEX build and Octave tests are running.
