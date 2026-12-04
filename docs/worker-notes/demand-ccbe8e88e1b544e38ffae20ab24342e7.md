@@ -3,3 +3,4 @@ Read the plan, provenance, existing Excel functions and wrapper before making im
 Write Node tests first, exercise failure cases, then run the declared project gate.
 Use existing repository and interoperability knowledge only; no network or copied documentation text.
 The carried implementation is present; checking its existing tests and lint before adding regression cases and the authorized provenance row.
+Existing 10 focused tests pass; Prettier flags two files. New tests expose acceptance of invalid XML names and comment syntax; correcting the reader next.
