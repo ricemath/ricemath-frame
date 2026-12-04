@@ -5,7 +5,7 @@
 #define EXPAND(...) __VA_ARGS__
 #define SHAPE(shape, params, forward, prototype, body, type, arguments, invoke) \
     static XLOPER12 *replay_##shape(FARPROC address, const double *scalars, XLOPER12 **ranges) { \
-        XLOPER12 *(WINAPI *fn) params = NULL; memcpy(&fn, &address, sizeof(fn)); \
+        XLOPER12 *(WINAPI *fn) params = NULL; memcpy((void *)&fn, (const void *)&address, sizeof(fn)); \
         (void)scalars; (void)ranges; return fn invoke; }
 #include "udf_list.h"
 #undef SHAPE
