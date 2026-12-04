@@ -48,10 +48,10 @@ func checkMatrix6[T Float](k [6][6]T) error {
 
 // direction checks the end points and returns c, s and l of the element from start to end.
 func direction[T Float](start, end [2]T) (c, s, l T, err error) {
-	if err = checkFinite("start", start[:]...); err != nil {
+	if err := checkFinite("start", start[:]...); err != nil {
 		return 0, 0, 0, err
 	}
-	if err = checkFinite("end", end[:]...); err != nil {
+	if err := checkFinite("end", end[:]...); err != nil {
 		return 0, 0, 0, err
 	}
 	dx, dy := end[0]-start[0], end[1]-start[1]
@@ -191,8 +191,8 @@ func GlobalGeometricStiffness[T Float](n T, start, end [2]T) ([6][6]T, error) {
 	if err != nil {
 		return zero, err
 	}
-	if err := values([]T{c, s, l}); err != nil {
-		return zero, err
+	if valueErr := values([]T{c, s, l}); valueErr != nil {
+		return zero, valueErr
 	}
 	local, err := LocalGeometricStiffness(n, l)
 	if err != nil {
