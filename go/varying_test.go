@@ -83,9 +83,9 @@ func TestFefAxialLoadsAreInEquilibrium(t *testing.T) {
 func TestFefLinearTrianglePlusMirrorIsUniform(t *testing.T) {
 	for _, c := range [][2]float64{{6, 4}, {-3.5, 8}, {1, 1}, {math.Pow(2, -18), 2}} {
 		w, l := c[0], c[1]
-		rise, _ := FefLinear[float64](0, w, 0, l, l)
-		fall, _ := FefLinear[float64](w, 0, 0, l, l)
-		both, _ := FefLinear[float64](w, w, 0, l, l)
+		rise := must6(FefLinear[float64](0, w, 0, l, l))
+		fall := must6(FefLinear[float64](w, 0, 0, l, l))
+		both := must6(FefLinear[float64](w, w, 0, l, l))
 		for i := range both {
 			sum := rise[i] + fall[i]
 			if !withinUlps(sum-both[i], math.Max(math.Abs(sum), math.Abs(both[i])), 8) {
@@ -97,7 +97,7 @@ func TestFefLinearTrianglePlusMirrorIsUniform(t *testing.T) {
 
 func TestFefAxialPointAtTheStartAndUnusedComponents(t *testing.T) {
 	p := 12.5
-	f, _ := FefAxialPoint[float64](p, 0, 4)
+	f := must6(FefAxialPoint[float64](p, 0, 4))
 	if f[0] != -p || f[3] != 0 || f[1] != 0 || f[2] != 0 || f[4] != 0 || f[5] != 0 {
 		t.Errorf("start: %v", f)
 	}
