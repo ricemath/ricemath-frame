@@ -63,6 +63,19 @@ fn partial_linear_load_deflects_after_its_end() {
 }
 
 #[test]
+fn start_displacement_skips_unneeded_overflowing_slope() {
+    // Given a finite load on a subnormal interval, the unloaded end still has zero displacement.
+    let load = LinearLoad {
+        w1: -1.0_f64,
+        w2: 1.0,
+        a: 0.0,
+        b: f64::MIN_POSITIVE / 16.0,
+    };
+    let got = section_deflection_linear([0.0; 6], 1.0, 1.0, load, 4.0, 0.0).unwrap();
+    assert_eq!(got.map(f64::to_bits), [0.0_f64.to_bits(); 2]);
+}
+
+#[test]
 fn loaded_end_displacements_preserve_bits() {
     // Given prescribed end displacements, evaluating either end returns those values exactly.
     let d = [2.0_f64, 0.25, -0.3, 3.0, -0.125, 0.7];

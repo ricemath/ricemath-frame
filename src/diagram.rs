@@ -341,6 +341,15 @@ pub fn section_forces_couple<T: Float>(q: [T; 6], m: T, a: T, l: T, x: T) -> Res
     values(v)
 }
 
+#[cfg(test)]
+mod mutants_2_tests {
+    #[test]
+    fn past_at_signed_zero_returns_positive_zero() {
+        // Given equal zero stations, the positive part has a canonical positive zero.
+        assert_eq!(super::past(-0.0_f64, 0.0).to_bits(), 0.0_f64.to_bits());
+    }
+}
+
 /// The local displacements `[u, v]` under a transverse point load `p` at `a`.
 ///
 /// # Usage
