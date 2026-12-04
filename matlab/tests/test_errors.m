@@ -1,0 +1,46 @@
+function test_errors()
+    % TEST_ERRORS  Both output forms preserve C status and Rust error text.
+    % Copyright (c) 2026 Kevin J. Rice
+end
+
+%!test
+%! % Given each fixture error kind, both forms expose the same detail and message.
+%! calls = {@() ricemath.frame.fef_uniform(1, 0), ...
+%!          @() ricemath.frame.ldlt_solve(0, 1), ...
+%!          @() ricemath.frame.fef_uniform(realmax, 2)};
+%! codes = [513 2 3];
+%! kinds = {'invalid_input', 'unstable', 'no_value'};
+%! fields = {'l', '', ''};
+%! messages = {'invalid input l: must be finite and greater than 0', ...
+%!             'unstable: the stiffness matrix is singular at dof 0', ...
+%!             'no value: a result is not a finite value of the type'};
+%! for k = 1:numel(calls)
+%!   [r, err] = calls{k}();
+%!   assert(isempty(r));
+%!   assert(err.status, codes(k));
+%!   assert(err.kind_name, kinds{k});
+%!   assert(err.field, fields{k});
+%!   assert(err.message, messages{k});
+%!   assert(err.argument, floor(codes(k) / 256) - 1);
+%!   assert(isfield(err, 'index'), k == 2);
+%!   if k == 2; assert(err.index, uint64(0)); end
+%!   for absent = {'expected', 'found', 'expected_value', 'found_value'}
+%!     assert(~isfield(err, absent{1}));
+%!   end
+%!   caught = false;
+%!   try
+%!     r = calls{k}();
+%!   catch thrown
+%!     caught = true;
+%!     assert(thrown.identifier, ['ricemath:frame:' kinds{k}]);
+%!     assert(thrown.message, messages{k});
+%!   end
+%!   assert(caught);
+%! end
+%!test
+%! [r, err] = ricemath.frame.fef_uniform(single(1), single(2));
+%! assert(class(r), 'single');
+%! assert(isempty(err));
+%! [r, err] = ricemath.frame.fef_uniform([1 2], [2 0]);
+%! assert(isempty(r));
+%! assert(err.status, 513);
