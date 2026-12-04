@@ -4,3 +4,4 @@ I will fix the supported cause, run focused checks, and run the full project gat
 The retained implementation includes all five XLL files and the four gate steps; reproducing the full gate to identify the reported Node failure.
 Found existing dispatch.test.ts executes the gate tail with have() stubbed; have_xll bypassed it and attempted a real build with J unset. Changed only the XLL helper to use have().
 Focused regression confirms original helper exits 1 with J unbound; corrected helper exits 0 with four XLL SKIPPED lines and final GATE GREEN. Shell syntax check passes.
+Full executable gate is running after the focused regression; waiting for existing language checks and XLL build/harness results.
