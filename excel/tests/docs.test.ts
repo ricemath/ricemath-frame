@@ -25,7 +25,11 @@ function compareOutput(text: string, actual: string): void {
   const lines = expected.content.split("\n");
   const output = actual.split("\n");
   for (let i = 0; i < Math.max(lines.length, output.length); i++) {
-    assert.equal(output[i], lines[i], `docs/excel.md: output differs at line ${String(expected.line + i)}`);
+    assert.equal(
+      output[i],
+      lines[i],
+      `docs/excel.md: output differs at line ${String(expected.line + i)}`,
+    );
   }
 }
 
@@ -49,10 +53,11 @@ await test("Given changed output lines, when compared, then the document line is
     const changed = [...lines];
     changed[index] = "changed cell";
     const text = document.replace(expected.content, changed.join("\n") + "\n");
-    assert.throws(
-      (): void => compareOutput(text, expected.content),
-      { message: new RegExp(`docs/excel.md: output differs at line ${String(expected.line + index)}\\b`) },
-    );
+    assert.throws((): void => compareOutput(text, expected.content), {
+      message: new RegExp(
+        `docs/excel.md: output differs at line ${String(expected.line + index)}\\b`,
+      ),
+    });
   }
   for (const actual of [lines.slice(0, -1).join("\n") + "\n", expected.content + "extra cell\n"]) {
     assert.throws((): void => compareOutput(document, actual), /output differs at line \d+/);
@@ -67,7 +72,9 @@ await test("Given the source block, when compared, then it equals the example so
 });
 
 await test("Given functions.json, when the document is read, then every ID has a table row", (): void => {
-  const metadata = JSON.parse(readFileSync(resolve(root, "excel/generated/functions.json"), "utf8")) as {
+  const metadata = JSON.parse(
+    readFileSync(resolve(root, "excel/generated/functions.json"), "utf8"),
+  ) as {
     functions: { id: string; parameters: { name: string }[] }[];
   };
   const rows = document.split("\n").filter((line: string): boolean => line.startsWith("| `FRAME."));
@@ -76,12 +83,21 @@ await test("Given functions.json, when the document is read, then every ID has a
     const row = rows.find((line: string): boolean => line.startsWith(`| \`FRAME.${fn.id}\` |`));
     assert.ok(row, `missing Excel function ${fn.id}`);
     assert.ok(row.includes(`\`${fn.id.toLowerCase()}\``), `missing Rust function for ${fn.id}`);
-    for (const param of fn.parameters) assert.ok(row.includes(`\`${param.name}\``), `${fn.id}: ${param.name}`);
+    for (const param of fn.parameters)
+      assert.ok(row.includes(`\`${param.name}\``), `${fn.id}: ${param.name}`);
   }
 });
 
 await test("Given the document, when read, then sections and owner sideload steps are present", (): void => {
-  for (const section of ["Status", "Functions", "Errors", "How it works", "Build and sideload", "Lint and tests", "Example"]) {
+  for (const section of [
+    "Status",
+    "Functions",
+    "Errors",
+    "How it works",
+    "Build and sideload",
+    "Lint and tests",
+    "Example",
+  ]) {
     assert.ok(document.includes(`\n## ${section}\n`), `missing section ${section}`);
   }
   assert.doesNotMatch(document, /\bTODO\b/);
