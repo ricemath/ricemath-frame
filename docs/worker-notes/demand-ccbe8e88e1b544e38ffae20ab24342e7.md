@@ -4,3 +4,4 @@ Write Node tests first, exercise failure cases, then run the declared project ga
 Use existing repository and interoperability knowledge only; no network or copied documentation text.
 The carried implementation is present; checking its existing tests and lint before adding regression cases and the authorized provenance row.
 Existing 10 focused tests pass; Prettier flags two files. New tests expose acceptance of invalid XML names and comment syntax; correcting the reader next.
+All 12 focused tests now pass, including both new XML failures; the full gate is running. Compacting the script without suppressions to retain the row limit after formatting.
