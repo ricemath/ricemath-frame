@@ -439,11 +439,8 @@ export function frame_solve_p_delta(
     const values = axial.flat();
     if (values.length !== frame.flat()[1] || values.some((v) => !Number.isFinite(v)))
       throw new FrameError(1, "invalid_input", "axial", "one finite value per member required");
-    const result = engine().f64.frameSolvePDelta(
-      frame.flat(),
-      integer(max_iter, "max_iter", 0xffffffff),
-      tol,
-    );
+    const limit = integer(max_iter, "max_iter", 0xffffffff);
+    const result = engine().f64.frameSolvePDelta(frame.flat(), limit, tol);
     check_slices(result.disp.length, work, disp, react);
     return [[...result.disp, ...result.react, ...result.axial, result.iterations]];
   });
