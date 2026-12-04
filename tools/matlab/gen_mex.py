@@ -143,8 +143,8 @@ def wrapper(name: str, args: list[Argument], out_len: int) -> str:
         f"  % Output: out has {out_len} values per element, then the input shape.",
         "  % Errors: ricemath:frame:<kind name> (for example invalid_input), with the detail text.",
         f"  % {COPYRIGHT}",
-        f"  if nargout < 2\n    out = ricemath_frame_call('{name}', {joined});\n"
-        f"  else\n    [out, err] = ricemath_frame_call('{name}', {joined});\n  end",
+        (f"  if nargout < 2\n    out = ricemath_frame_call('{name}', {joined});\n"
+        f"  else\n    [out, err] = ricemath_frame_call('{name}', {joined});\n  end"),
         "end",
     ]
     return "\n".join(lines) + "\n"
@@ -240,7 +240,8 @@ def dynamic_cleanup(name: str, model_kind: str) -> list[str]:
 
 def dynamic_adapter(name: str, suffix: str, scalar: str) -> str:
     """Generate allocation, C call and column output for one variable-size export."""
-    lines = [f"static mxArray *dynamic_{name}{suffix}(const mxArray *const *args, mxArray **err)", "{"]
+    lines = [
+        f"static mxArray *dynamic_{name}{suffix}(const mxArray *const *args, mxArray **err)", "{"]
     call = []
     model_kind = "truss" if name.startswith(("truss", "bar_")) else "frame"
     solve = "solve" in name and name != "ldlt_solve"
@@ -307,14 +308,16 @@ def dynamic_table() -> str:
         parts += [model_decoder(kind, suffix, scalar) for kind in ("frame", "truss")]
         parts += [dynamic_adapter(name, suffix, scalar) for name in DYNAMIC]
     parts += [
-        "static mxArray *rm_dynamic(const char *name, size_t count, const mxArray *const *args, mxArray **err)",
+        ("static mxArray *rm_dynamic(const char *name, size_t count, "
+         "const mxArray *const *args, mxArray **err)"),
         "{"]
     for name, args in DYNAMIC.items():
         parts += [
             f'  if (strcmp(name, "{name}") == 0) {{',
             (f'    if (count != {len(args)}U) {{\n'
             '      mexErrMsgIdAndTxt(RM_BAD, "wrong argument count");\n    }'),
-            f"    return mxIsSingle(args[0]) ? dynamic_{name}_f32(args, err) : dynamic_{name}(args, err);",
+            (f"    return mxIsSingle(args[0]) ? dynamic_{name}_f32(args, err) : "
+             f"dynamic_{name}(args, err);"),
             "  }"]
     return "\n".join([*parts, "  return NULL;", "}"]) + "\n"
 

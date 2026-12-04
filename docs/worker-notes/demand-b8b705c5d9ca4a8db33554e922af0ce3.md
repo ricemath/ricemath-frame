@@ -5,3 +5,5 @@ Run focused Octave checks and tools/gate.sh; record replay counts and timing her
 Wrote the error tests first; implementing caller-owned MEX error structs and regenerating two-output wrappers within the owner-expanded scope.
 Confirmed the new error test fails on the original wrappers (too many outputs). Added C detail structs, helper messages, and generated two-output wrappers; now building the replay decoder.
 Focused error tests pass. First replay exposed a size-table parser bug; corrected the numeric parsing and started the full gate while checking replay and MATLAB metrics.
+Replay contains 8158 R records. MATLAB style and metrics pass; the complete corrected replay is running and the gate is checking all bindings.
+The gate first stopped on Python formatting in the expanded wrapper generator; fixed all four lint findings. Replay remains in progress; investigating runtime before accepting the one-minute requirement.
