@@ -3,6 +3,9 @@
 #include "ricemath_frame.h"
 #include <stdio.h>
 #include <string.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <windows.h>
 static unsigned registered[4], failures, frees, coercions;
 static const char *const names[] = {
 #define UDF(name, id, shape, help) "FRAME." #id,
@@ -43,10 +46,18 @@ static void compare(const XLOPER12 *actual, const double *expected, size_t size)
     if (actual->val.array.rows != 1 || actual->val.array.columns != (int)size) { return; }
     for (size_t i = 0; i < size; ++i) {
         check(actual->val.array.lparray[i].xltype == xltypeNum);
-        check(memcmp(&actual->val.array.lparray[i].val.num, &expected[i], sizeof(double)) == 0);
+        uint64_t actual_bits = 0; uint64_t expected_bits = 0;
+        _Static_assert(sizeof(double) == sizeof(uint64_t), "double bits");
+        memcpy(&actual_bits, &actual->val.array.lparray[i].val.num, sizeof(actual_bits));
+        memcpy(&expected_bits, &expected[i], sizeof(expected_bits)); check(actual_bits == expected_bits);
     }
 }
 static void numeric_error(const XLOPER12 *result) { check(result->xltype == xltypeErr && result->val.err == xlerrNum); }
+static int load_symbol(HMODULE dll, const char *name, void *destination, size_t size) {
+    FARPROC address = GetProcAddress(dll, name);
+    if (address == NULL || size != sizeof(address)) { return 0; }
+    memcpy(destination, (const void *)&address, size); return 1;
+}
 int main(int argc, char **argv) {
     if (argc < 2) { return 1; }
     WCHAR path[32768];
@@ -58,16 +69,16 @@ int main(int argc, char **argv) {
     typedef XLOPER12 *(WINAPI *Frame)(double, double, double, XLOPER12 *, XLOPER12 *);
     typedef XLOPER12 *(WINAPI *Truss)(double, double, XLOPER12 *, XLOPER12 *);
     typedef XLOPER12 *(WINAPI *Geometric)(double, double);
-    Lifecycle open = NULL, close = NULL;
+    Lifecycle open = NULL; Lifecycle close = NULL;
     Local local = NULL; Frame frame = NULL; Truss truss = NULL; Geometric geometric = NULL;
-#define LOAD(variable, symbol) do { FARPROC address = GetProcAddress(dll, symbol); _Static_assert(sizeof(variable) == sizeof(address), "function pointer size"); memcpy(&(variable), &address, sizeof(variable)); if ((variable) == NULL) { return 1; } } while (0)
+#define LOAD(variable, symbol) if (!load_symbol(dll, symbol, (void *)&(variable), sizeof(variable))) { return 1; }
     LOAD(open, "xlAutoOpen"); LOAD(close, "xlAutoClose");
     LOAD(local, "xll_frame_local_stiffness"); LOAD(frame, "xll_frame_global_stiffness");
     LOAD(truss, "xll_truss_global_stiffness"); LOAD(geometric, "xll_frame_local_geometric_stiffness");
 #undef LOAD
     check(open() == 1);
     for (size_t i = 0; i < 4; ++i) { check(registered[i] == 1); }
-    double out[36], start[2] = {0, 0}, end[2] = {3, 4};
+    double out[36]; double start[2] = {0, 0}; double end[2] = {3, 4};
     XLOPER12 cells[4] = {{.val.num = 0, .xltype = xltypeNum}, {.val.num = 0, .xltype = xltypeNum}, {.val.num = 3, .xltype = xltypeNum}, {.val.num = 4, .xltype = xltypeNum}};
     XLOPER12 a = {.val.array = {cells, 1, 2}, .xltype = xltypeMulti};
     XLOPER12 b = {.val.array = {cells + 2, 2, 1}, .xltype = xltypeMulti};
@@ -76,7 +87,8 @@ int main(int argc, char **argv) {
     check(rm_frame_truss_global_stiffness(20, 2, start, end, out, NULL) == 0); compare(truss(20, 2, &a, &b), out, 16); numeric_error(truss(-1, 2, &a, &b));
     check(rm_frame_frame_local_geometric_stiffness(2, 5, out, NULL) == 0); compare(geometric(2, 5), out, 36); numeric_error(geometric(2, 0));
     a.val.array.columns = 0; numeric_error(truss(20, 2, &a, &b));
-    a.val.array.columns = 2; cells[0].xltype = xltypeStr; numeric_error(truss(20, 2, &a, &b));
+    XLOPER12 bad_cells[2] = {{.xltype = xltypeStr}, {.xltype = xltypeNum}};
+    XLOPER12 bad = {.val.array = {bad_cells, 1, 2}, .xltype = xltypeMulti}; numeric_error(truss(20, 2, &bad, &b));
     check(coercions > 0 && frees == coercions + 1); check(close() == 1);
     check(FreeLibrary(dll) != 0);
     (void)printf("XLL: four registrations and UDF checks, %u failures\n", failures);
