@@ -1,0 +1,226 @@
+# Excel Office.js add-in
+
+The private package `excel/` exposes `FRAME` worksheet functions through the Rust wasm module.
+It computes mechanics only; it does not check member or connection adequacy.
+
+## Status
+
+Nothing is published to npm or AppSource. The Office.js chain is complete; the separate native XLL chain follows.
+
+## Functions
+
+All calls use double precision (`f64`) and finite inputs in consistent units, for example kN and m.
+Modulus is force/length², area length², inertia length⁴, moment force times length, rotation radians;
+temperature uses consistent difference units. Loads may have either sign unless restricted below.
+Arguments follow worksheet order; ranges flatten row by row. Endpoints have two coordinates.
+End vectors are `[N1,V1,M1,N2,V2,M2]` and `[u1,v1,theta1,u2,v2,theta2]`.
+Global X points right, Y up, with counterclockwise positive moments and rotations.
+Local x runs start to end; local y is x turned +90°.
+
+| Excel name | Arguments, units and ranges | Rust function | Result |
+| --- | --- | --- | --- |
+| `FRAME.BAR_FORCES` | `truss`: Counts [nodes,bars,supports,loads], then rows [x,y], [start,end,e,area], [node,fixX,fixY,fixR,kX,kY,kR], [node,fx,fy,mz] (fixR, kR and mz must be zero); finite coordinates (length), positive e (force/length²), area (length²), nonnegative springs (force/length), finite forces, valid indices, flags 0 or 1.<br>`disp`: Displacement range, n values (length, radians for frames).<br>`out`: Output range, one force per bar (force). | `bar_forces` | Bar forces as a column (force). |
+| `FRAME.BAR_FORCES_IMPOSED` | `truss`: Counts [nodes,bars,supports,loads], then rows [x,y], [start,end,e,area], [node,fixX,fixY,fixR,kX,kY,kR], [node,fx,fy,mz] (fixR, kR and mz must be zero); finite coordinates (length), positive e (force/length²), area (length²), nonnegative springs (force/length), finite forces, valid indices, flags 0 or 1.<br>`strain`: One finite initial strain per bar (unitless), elongation positive.<br>`disp`: Displacement range, n values (length, radians for frames).<br>`out`: Output range, one force per bar (force). | `bar_forces_imposed` | Bar forces as a column (force). |
+| `FRAME.CHECK_SLICES` | `n`: Unitless degree-of-freedom count, safe nonnegative integer.<br>`work`: Workspace range, at least n(n+1) values; consistent units.<br>`disp`: Displacement range, n values (length, radians).<br>`react`: Reaction range, n values (force, force times length). | `check_slices` | TRUE when buffer lengths match (unitless). |
+| `FRAME.FEF_AXIAL_POINT` | `p`: Point force (force), finite.<br>`a`: Distance from start (length), finite in [0,l].<br>`l`: Member length (length), finite and positive. | `fef_axial_point` | Local end forces as a column [N1,V1,M1,N2,V2,M2] (force, force times length). |
+| `FRAME.FEF_AXIAL_UNIFORM` | `n`: Axial distributed load (force/length), finite.<br>`l`: Member length (length), finite and positive. | `fef_axial_uniform` | Local end forces as a column [N1,V1,M1,N2,V2,M2] (force, force times length). |
+| `FRAME.FEF_COUPLE` | `m`: Couple (force times length), finite.<br>`a`: Distance (length), finite in [0,l].<br>`l`: Length (length units), finite and positive. | `fef_couple` | Local forces as a column (force, force times length), [N1,V1,M1,N2,V2,M2]. |
+| `FRAME.FEF_LINEAR` | `w1`: Load at a (force/length), finite.<br>`w2`: Load at b (force/length), finite.<br>`a`: Load start (length), finite and nonnegative, a < b.<br>`b`: Load end (length), finite with a < b <= l.<br>`l`: Member length (length), finite and positive. | `fef_linear` | Local end forces as a column [N1,V1,M1,N2,V2,M2] (force, force times length). |
+| `FRAME.FEF_PARTIAL_UNIFORM` | `w`: Local transverse load (force/length), finite.<br>`a`: Start distance (length), finite in [0,l].<br>`b`: End distance (length), finite in (a,l].<br>`l`: Length (length units), finite and positive. | `fef_partial_uniform` | Local forces as a column (force, force times length), [N1,V1,M1,N2,V2,M2]. |
+| `FRAME.FEF_POINT` | `p`: Local transverse force (force), finite.<br>`a`: Distance (length), finite in [0,l].<br>`l`: Length (length units), finite and positive. | `fef_point` | Local forces as a column (force, force times length), [N1,V1,M1,N2,V2,M2]. |
+| `FRAME.FEF_THERMAL` | `e`: Elastic modulus (force/length²), finite and positive.<br>`a`: Area (length²), finite and positive.<br>`i`: Second moment of area (length⁴), finite and positive.<br>`alpha`: Thermal expansion coefficient (inverse temperature), finite.<br>`dt`: Uniform temperature change (temperature), finite.<br>`dt_grad`: Top minus bottom temperature change (temperature), finite.<br>`depth`: Section depth (length), finite and positive. | `fef_thermal` | Local end forces as a column [N1,V1,M1,N2,V2,M2] (force, force times length). |
+| `FRAME.FEF_UNIFORM` | `w`: Local transverse load (force/length), finite.<br>`l`: Length (length units), finite and positive. | `fef_uniform` | Local forces as a column (force, force times length), [N1,V1,M1,N2,V2,M2]. |
+| `FRAME.FRAME_GLOBAL_GEOMETRIC_STIFFNESS` | `n`: Axial force (force), finite, positive in tension.<br>`start`: Start [x, y] (length), finite, read row by row.<br>`end`: End [x, y] (length), finite and distinct from start, read row by row. | `frame_global_geometric_stiffness` | Entries as a column (force/length, force, force times length), consistent units. |
+| `FRAME.FRAME_GLOBAL_STIFFNESS` | `e`: Elastic modulus (kN/m²), finite and positive.<br>`a`: Area (m²), finite and positive.<br>`i`: Second moment of area (m⁴), finite and positive.<br>`start`: Start coordinates [x, y] (m), finite, read row by row.<br>`end`: End coordinates [x, y] (m), finite and distinct from start, read row by row. | `frame_global_stiffness` | Row-major stiffness entries as a column (kN/m, kN, kN m), consistent units. |
+| `FRAME.FRAME_LOCAL_GEOMETRIC_STIFFNESS` | `n`: Axial force (force units), finite, positive in tension.<br>`l`: Length (length units), finite and positive. | `frame_local_geometric_stiffness` | Row-major stiffness entries as a column (force/length, force, force times length). |
+| `FRAME.FRAME_LOCAL_STIFFNESS` | `e`: Elastic modulus (kN/m²), finite and positive.<br>`a`: Area (m²), finite and positive.<br>`i`: Second moment of area (m⁴), finite and positive.<br>`l`: Length (m), finite and positive. | `frame_local_stiffness` | Row-major stiffness entries as a column (kN/m, kN, kN m), consistent units. |
+| `FRAME.FRAME_SOLVE` | `frame`: Frame range: counts [nodes,members,supports,loads,member_loads], then rows [x,y], [start,end,e,area,inertia,release], [node,fixX,fixY,fixR,kX,kY,kR], [node,fx,fy,mz], [member,N1,V1,M1,N2,V2,M2]; finite consistent units, indices in range, flags 0/1, release 0..3.<br>`work`: Workspace range, at least n(n+1) values; consistent units.<br>`disp`: Displacement range, n values (length, radians).<br>`react`: Reaction range, n values (force, force times length). | `frame_solve` | One row: disp (length, radians), then react (force, force times length). |
+| `FRAME.FRAME_SOLVE_P_DELTA` | `frame`: Count-led frame range as FRAME_SOLVE; finite consistent units, valid indices and flags.<br>`max_iter`: Solve limit (unitless), integer from 1 to 4294967295.<br>`tol`: Relative displacement tolerance (unitless), finite and positive.<br>`axial`: One finite initial value per member (force); iteration starts from zero.<br>`work`: Workspace range, at least n(n+1) values; consistent units.<br>`disp`: Displacement range, n values (length, radians for frames).<br>`react`: Reaction range, n values (force, force times length for frames). | `frame_solve_p_delta` | One row: disp (length, radians for frames), react (force, force times length for frames), axial (force), iterations (unitless integer). |
+| `FRAME.FRAME_SOLVE_PRESCRIBED` | `frame`: Count-led frame range as FRAME_SOLVE; finite consistent units, valid indices and flags.<br>`prescribed`: Finite displacement per dof (length, radians for frames), nonzero only at fixed components.<br>`work`: Workspace range, at least n(n+1) values; consistent units.<br>`disp`: Displacement range, n values (length, radians for frames).<br>`react`: Reaction range, n values (force, force times length for frames). | `frame_solve_prescribed` | One row: disp (length, radians for frames), react (force, force times length for frames). |
+| `FRAME.FRAME_SOLVE_WITH_AXIAL` | `frame`: Frame range: counts [nodes,members,supports,loads,member_loads], then rows [x,y], [start,end,e,area,inertia,release], [node,fixX,fixY,fixR,kX,kY,kR], [node,fx,fy,mz], [member,N1,V1,M1,N2,V2,M2]; finite consistent units, indices in range, flags 0/1, release 0..3.<br>`axial`: One finite tension-positive axial force per member (force).<br>`work`: Workspace range, at least n(n+1) values; consistent units.<br>`disp`: Displacement range, n values (length, radians).<br>`react`: Reaction range, n values (force, force times length). | `frame_solve_with_axial` | One row: disp (length, radians), then react (force, force times length). |
+| `FRAME.LDLT_SOLVE` | `a`: Row-major matrix range, at least n² values; lower triangle read; units consistent with Ax=b.<br>`b`: Right-hand side range, n values; units consistent with Ax=b. | `ldlt_solve` | Solution x as a column, units consistent with Ax=b. |
+| `FRAME.LOCAL_LOAD` | `qx`: Global X load (force/member length), finite.<br>`qy`: Global Y load (force/member length), finite.<br>`start`: Start [x, y] (length), finite, read row by row.<br>`end`: End [x, y] (length), finite and distinct from start, read row by row. | `local_load` | Column [wx, wy] (force/member length). |
+| `FRAME.MEMBER_END_FORCES` | `frame`: Frame range: counts [nodes,members,supports,loads,member_loads], then rows [x,y], [start,end,e,area,inertia,release], [node,fixX,fixY,fixR,kX,kY,kR], [node,fx,fy,mz], [member,N1,V1,M1,N2,V2,M2]; finite consistent units, indices in range, flags 0/1, release 0..3.<br>`disp`: Displacement range, n values (length, radians).<br>`out`: Output range, six values per member (force, force times length). | `member_end_forces` | Local forces as a column (force, force times length), [N1,V1,M1,N2,V2,M2]. |
+| `FRAME.PROJECTED_LOAD` | `qy`: Vertical load (force/horizontal length), finite.<br>`start`: Start [x, y] (length), finite, read row by row.<br>`end`: End [x, y] (length), finite and distinct from start, read row by row. | `projected_load` | Column [wx, wy] (force/member length). |
+| `FRAME.RELEASED_FIXED_END` | `l`: Length (length units), finite and positive.<br>`fef`: Six finite local entries [N1,V1,M1,N2,V2,M2] (force, force times length).<br>`release`: Unitless enum: 0 Neither, 1 Start, 2 End, 3 Both. | `released_fixed_end` | Local forces as a column (force, force times length), [N1,V1,M1,N2,V2,M2]. |
+| `FRAME.RELEASED_LOCAL_STIFFNESS` | `e`: Elastic modulus (force/length²), finite and positive.<br>`a`: Area (length²), finite and positive.<br>`i`: Second moment of area (length⁴), finite and positive.<br>`l`: Length (length units), finite and positive.<br>`release`: Unitless enum: 0 Neither, 1 Start, 2 End, 3 Both. | `released_local_stiffness` | Entries as a column (force/length, force, force times length), consistent units. |
+| `FRAME.SECTION_DEFLECTION` | `d`: Six finite local end displacements [u1,v1,theta1,u2,v2,theta2] (length, radians).<br>`e`: Elastic modulus (force/length²), finite and positive.<br>`i`: Second moment of area (length⁴), finite and positive.<br>`w`: Transverse load (force/length), finite.<br>`l`: Member length (length), finite and positive.<br>`x`: Station from start (length), finite in [0,l]. | `section_deflection` | One row [u,v] in local axes (length). |
+| `FRAME.SECTION_DEFLECTION_COUPLE` | `d`: Six finite local end displacements [u1,v1,theta1,u2,v2,theta2] (length, radians).<br>`e`: Elastic modulus (force/length²), finite and positive.<br>`i`: Second moment of area (length⁴), finite and positive.<br>`m`: Counterclockwise couple (force times length), finite.<br>`a`: Distance from start (length), finite in [0,l].<br>`l`: Member length (length), finite and positive.<br>`x`: Station from start (length), finite in [0,l]. | `section_deflection_couple` | One row [u,v] in local axes (length). |
+| `FRAME.SECTION_DEFLECTION_LINEAR` | `d`: Six finite local end displacements [u1,v1,theta1,u2,v2,theta2] (length, radians).<br>`e`: Elastic modulus (force/length²), finite and positive.<br>`i`: Second moment of area (length⁴), finite and positive.<br>`load`: Range [w1,w2,a,b]: finite loads (force/length), distances (length), 0 <= a < b <= l.<br>`l`: Member length (length), finite and positive.<br>`x`: Station from start (length), finite in [0,l]. | `section_deflection_linear` | One row [u,v] in local axes (length). |
+| `FRAME.SECTION_DEFLECTION_POINT` | `d`: Six finite local end displacements [u1,v1,theta1,u2,v2,theta2] (length, radians).<br>`e`: Elastic modulus (force/length²), finite and positive.<br>`i`: Second moment of area (length⁴), finite and positive.<br>`p`: Point force (force), finite.<br>`a`: Distance from start (length), finite in [0,l].<br>`l`: Member length (length), finite and positive.<br>`x`: Station from start (length), finite in [0,l]. | `section_deflection_point` | One row [u,v] in local axes (length). |
+| `FRAME.SECTION_FORCES` | `q`: Six finite local end forces [N1,V1,M1,N2,V2,M2] (force, force times length).<br>`w`: Transverse load (force/length), finite.<br>`n`: Axial distributed load (force/length), finite.<br>`l`: Member length (length), finite and positive.<br>`x`: Station from start (length), finite in [0,l]. | `section_forces` | One row [N,V,M] (force, force, force times length), N positive in tension. |
+| `FRAME.SECTION_FORCES_COUPLE` | `q`: Six finite local end forces [N1,V1,M1,N2,V2,M2] (force, force times length).<br>`m`: Counterclockwise couple (force times length), finite.<br>`a`: Distance from start (length), finite in [0,l].<br>`l`: Member length (length), finite and positive.<br>`x`: Station from start (length), finite in [0,l]. | `section_forces_couple` | One row [N,V,M] (force, force, force times length), N positive in tension. |
+| `FRAME.SECTION_FORCES_LINEAR` | `q`: Six finite local end forces [N1,V1,M1,N2,V2,M2] (force, force times length).<br>`w1`: Load at a (force/length), finite.<br>`w2`: Load at b (force/length), finite.<br>`a`: Distance from start (length), finite in [0,l].<br>`b`: Load end (length), finite with a < b <= l.<br>`l`: Member length (length), finite and positive.<br>`x`: Station from start (length), finite in [0,l]. | `section_forces_linear` | One row [N,V,M] (force, force, force times length), N positive in tension. |
+| `FRAME.SECTION_FORCES_POINT` | `q`: Six finite local end forces [N1,V1,M1,N2,V2,M2] (force, force times length).<br>`p`: Point force (force), finite.<br>`a`: Distance from start (length), finite in [0,l].<br>`l`: Member length (length), finite and positive.<br>`x`: Station from start (length), finite in [0,l]. | `section_forces_point` | One row [N,V,M] (force, force, force times length), N positive in tension. |
+| `FRAME.SPRING_FIXED_END` | `e`: Elastic modulus (force/length²), finite and positive.<br>`i`: Second moment of area (length⁴), finite and positive.<br>`l`: Length (length units), finite and positive.<br>`k1`: Start rotational stiffness (force times length), finite and nonnegative.<br>`k2`: End rotational stiffness (force times length), finite and nonnegative.<br>`fef`: Six finite local entries [N1,V1,M1,N2,V2,M2] (force, force times length). | `spring_fixed_end` | Local forces as a column (force, force times length), [N1,V1,M1,N2,V2,M2]. |
+| `FRAME.SPRING_LOCAL_STIFFNESS` | `e`: Elastic modulus (force/length²), finite and positive.<br>`a`: Area (length²), finite and positive.<br>`i`: Second moment of area (length⁴), finite and positive.<br>`l`: Length (length units), finite and positive.<br>`k1`: Start rotational stiffness (force times length), finite and nonnegative.<br>`k2`: End rotational stiffness (force times length), finite and nonnegative. | `spring_local_stiffness` | Entries as a column (force/length, force, force times length), consistent units. |
+| `FRAME.TIMOSHENKO_GLOBAL_STIFFNESS` | `e`: Elastic modulus (force/length²), finite and positive.<br>`g`: Shear modulus (force/length²), finite and positive.<br>`a`: Area (length²), finite and positive.<br>`a_shear`: Shear area (length²), finite and positive.<br>`i`: Second moment of area (length⁴), finite and positive.<br>`start`: Start [x, y] (length), finite, read row by row.<br>`end`: End [x, y] (length), finite and distinct from start, read row by row. | `timoshenko_global_stiffness` | Entries as a column (force/length, force, force times length), consistent units. |
+| `FRAME.TIMOSHENKO_LOCAL_STIFFNESS` | `e`: Elastic modulus (force/length²), finite and positive.<br>`g`: Shear modulus (force/length²), finite and positive.<br>`a`: Area (length²), finite and positive.<br>`a_shear`: Shear area (length²), finite and positive.<br>`i`: Second moment of area (length⁴), finite and positive.<br>`l`: Length (length units), finite and positive. | `timoshenko_local_stiffness` | Entries as a column (force/length, force, force times length), consistent units. |
+| `FRAME.TRUSS_GLOBAL_STIFFNESS` | `e`: Elastic modulus (kN/m²), finite and positive.<br>`a`: Area (m²), finite and positive.<br>`start`: Start coordinates [x, y] (m), finite, read row by row.<br>`end`: End coordinates [x, y] (m), finite and distinct from start, read row by row. | `truss_global_stiffness` | Row-major stiffness entries as a column (kN/m), consistent units. |
+| `FRAME.TRUSS_SOLVE` | `truss`: Counts [nodes,bars,supports,loads], then rows [x,y], [start,end,e,area], [node,fixX,fixY,fixR,kX,kY,kR], [node,fx,fy,mz] (fixR, kR and mz must be zero); finite coordinates (length), positive e (force/length²), area (length²), nonnegative springs (force/length), finite forces, valid indices, flags 0 or 1.<br>`work`: Workspace range, at least n(n+1) values; consistent units.<br>`disp`: Displacement range, n values (length, radians for frames).<br>`react`: Reaction range, n values (force, force times length for frames). | `truss_solve` | One row: disp (length, radians for frames), react (force, force times length for frames). |
+| `FRAME.TRUSS_SOLVE_IMPOSED` | `truss`: Counts [nodes,bars,supports,loads], then rows [x,y], [start,end,e,area], [node,fixX,fixY,fixR,kX,kY,kR], [node,fx,fy,mz] (fixR, kR and mz must be zero); finite coordinates (length), positive e (force/length²), area (length²), nonnegative springs (force/length), finite forces, valid indices, flags 0 or 1.<br>`strain`: One finite initial strain per bar (unitless), elongation positive.<br>`prescribed`: Finite displacement per dof (length, radians for frames), nonzero only at fixed components.<br>`work`: Workspace range, at least n(n+1) values; consistent units.<br>`disp`: Displacement range, n values (length, radians for frames).<br>`react`: Reaction range, n values (force, force times length for frames). | `truss_solve_imposed` | One row: disp (length, radians for frames), react (force, force times length for frames). |
+| `FRAME.WORK_LEN` | `n`: Unitless count, integer from 0 to 65535; result must fit 32 bits. | `work_len` | Workspace value count (unitless integer). |
+
+Rust functions are exported at the crate root; `src/` holds their input rules.
+Stiffness matrices spill as row-major columns (36 frame or 16 truss entries); forces spill
+as columns, section results as rows. Solvers return one row of displacements then reactions;
+P-Delta appends axial forces and iteration count. Leave the spill area empty.
+
+Frames have `n = 3 * node_count` dofs; trusses have `n = 2 * node_count`.
+Indices are zero-based within model counts; flags are 0 or 1; releases are 0 Neither,
+1 Start, 2 End, 3 Both. Members need distinct endpoints and positive modulus, area and inertia.
+Springs are nonnegative; a component cannot be fixed and on a spring. Supports combine per node.
+Trusses have no rotational support or load; prescribed displacements apply only at fixed dofs.
+Count-led ranges contain exactly the table's flattened records, without padding; use one column.
+
+`work`, `disp`, `react` and `out` ranges check buffer lengths; results use fresh arrays.
+Supply at least `n(n+1)` work entries, exactly `n` displacements and reactions,
+six output values per member or one per bar. P-Delta requires finite initial axial values
+per member but starts from zero. A failed positive-pivot test reports a mechanism.
+
+## Errors
+
+| Condition | Cell | Hover message |
+| --- | --- | --- |
+| Invalid input (`InvalidInput`) | `#NUM!` | Input field and reason, such as `l: must be finite and greater than 0`. |
+| Non-finite result (`NoValue`) | `#NUM!` | Core field and reason. |
+| Mechanism or failed positive pivot (`Unstable`) | `#VALUE!` | Field and reason may be empty; the singular-system example has no additional detail. |
+| Wrapper bad call or another `FrameError` kind | `#VALUE!` | Input field and reason. |
+
+The runtime uses `CustomFunctions.Error`; hover over the error indicator to see
+`${input}: ${reason}` from the wrapper. No current kind maps to the adapter's `#N/A`.
+Unexpected JavaScript exceptions propagate. Excel can also report host errors such as blocked spills.
+
+## How it works
+
+The shared runtime page `excel/src/functions.html` loads Office.js and compiled `register.js`.
+After `Office.onReady`, registration loads local wasm bytes, sets the engine and error factory,
+and associates every uppercase ID. JSDoc in `excel/src/functions.ts` generates
+`excel/generated/functions.json`; the manifest sets namespace `FRAME` and resource URLs.
+
+Adapters reshape ranges for the `f64` wrapper; Rust performs calculations through the C library
+and WebAssembly module. The wrapper computes no mechanics formulas. See [wasm.md](wasm.md)
+for the ABI and independent Rust validation. Node replay checks agreement with native bits.
+
+## Build and sideload
+
+Owner steps (not run by the gate): use an Excel host supporting CustomFunctionsRuntime 1.1
+and SharedRuntime 1.1, install the Rust `wasm32-unknown-unknown` target and host tools below,
+then build from the repository root:
+
+```sh
+cargo build --offline --locked -j 2 --release -p ricemath-frame-wasm --target wasm32-unknown-unknown
+mkdir -p target/wasm
+cp target/wasm32-unknown-unknown/release/ricemath_frame_wasm.wasm target/wasm/
+node excel/tools/addin.mjs build target/excel/dist
+```
+
+Serve `target/excel/dist` over HTTPS on `localhost:3000` with a locally trusted certificate,
+preserving its layout. Manifest URLs such as `https://localhost:3000/excel/src/functions.html`
+and `https://localhost:3000/excel/generated/functions.json` are placeholders for owner sideloading.
+The build copies the manifest, page, metadata, compiled adapters, wrapper and wasm;
+it starts no server. Check wasm exists: a missing module copy is reported as skipped.
+
+Use Insert > Add-ins > Upload My Add-in and select `target/excel/dist/excel/manifest.xml`
+on a host offering that action. Enter `=FRAME.FEF_UNIFORM(10,4)` with six rows free.
+The owner checks HTTPS, certificate trust and Excel separately. The online command
+`office-addin-manifest validate target/excel/dist/excel/manifest.xml` is an owner check,
+requiring validation tooling and network; it is not a gate step.
+
+## Lint and tests
+
+Install host tools outside the repository:
+
+```sh
+npm install --prefix ~/.local/share/ricemath-js-tools typescript eslint typescript-eslint prettier @types/node
+```
+
+Add that prefix's `node_modules/.bin` to `PATH` for standalone commands. The gate adds it;
+`RICEMATH_JS_TOOLS` selects another prefix. The private package has no runtime dependency.
+Run `nice -n 10 tools/gate.sh` from the repository root. Its Excel steps:
+
+1. Compare metadata with JSDoc: `node excel/tools/addin.mjs functions-json --check`.
+2. Run strict TypeScript checks, including test types when `@types/node` is available.
+3. Check lint exception syntax, typescript-eslint on `excel/src` and `excel/tests`, and Prettier on `excel/`.
+4. Check manifest XML, namespace, version and resource paths locally.
+5. Run every `excel/tests/*.test.ts` under Node over the built wasm module.
+6. Build the add-in into `target/excel/dist`.
+
+Tests use `node:test`, without Excel: dispatch, errors, native bits, fixture replay, metadata,
+manifest failures, registration, build artifacts, and the example's output and source.
+Preceding wasm steps build the module and native replay records. Missing optional tools or
+the wasm target print `SKIPPED:`. The gate never installs packages and ends with `GATE GREEN`.
+TypeScript must be erasable and Prettier clean. Lint exceptions use only
+`// eslint-disable-next-line <rule> -- <reason>` with a named rule and explanation.
+
+Run the documentation tests after building wasm:
+
+```sh
+RICEMATH_FRAME_WASM="$PWD/target/wasm/ricemath_frame_wasm.wasm" node --experimental-strip-types --test excel/tests/docs.test.ts
+```
+
+## Example
+
+`excel/examples/example.ts` takes the wasm path as its first argument; run with Node 22's
+`--experimental-strip-types`. Formulas use English Excel separators. Results have 12 significant
+digits; semicolons separate spill rows and commas separate columns. This text renders spilled
+cells. `#NUM!` includes its hover message; `#VALUE!` has no extra detail. Material and section
+values are test numbers.
+
+<!-- expected output of excel/examples/example.ts -->
+```text
+Formula | Result (rows separated by ;, columns by ,)
+=FRAME.FEF_UNIFORM(10,4) | 0.00000000000; -20.0000000000; -13.3333333333; 0.00000000000; -20.0000000000; 13.3333333333
+=FRAME.LOCAL_LOAD(0,-10,{0,0},{3,4}) | -8.00000000000; -6.00000000000
+=FRAME.FEF_THERMAL(200,3,4,0.01,2,0,2) | 12.0000000000; 0.00000000000; 0.00000000000; -12.0000000000; 0.00000000000; 0.00000000000
+=FRAME.SECTION_FORCES({0,-20,-13,0,-20,13},10,0,4,2) | 0.00000000000, 0.00000000000, -7.00000000000
+=FRAME.FEF_UNIFORM(10,-4) | #NUM!: l: must be finite and greater than 0
+=FRAME.LDLT_SOLVE({0},{1}) | #VALUE!
+```
+
+```ts
+import { readFile } from "node:fs/promises";
+import { load } from "../../wasm/js/frame.js";
+import { setEngine } from "../src/engine.ts";
+import {
+  fef_uniform,
+  local_load,
+  fef_thermal,
+  section_forces,
+  ldlt_solve,
+} from "../src/functions.ts";
+
+const path = process.argv[2];
+if (!path)
+  throw new Error("Usage: node --experimental-strip-types excel/examples/example.ts <module.wasm>");
+setEngine(await load(await readFile(path)));
+
+function cell(formula: string, calculate: () => number[][]): void {
+  let result: string;
+  try {
+    result = calculate()
+      .map((row: number[]): string =>
+        row.map((value: number): string => value.toPrecision(12)).join(", "),
+      )
+      .join("; ");
+  } catch (error: unknown) {
+    if (!(error instanceof Error) || !/^#(?:NUM|VALUE)!:/.test(error.message)) throw error;
+    result = error.message.startsWith("#VALUE!") ? "#VALUE!" : error.message;
+  }
+  process.stdout.write(`${formula} | ${result}\n`);
+}
+
+process.stdout.write("Formula | Result (rows separated by ;, columns by ,)\n");
+cell("=FRAME.FEF_UNIFORM(10,4)", (): number[][] => fef_uniform(10, 4));
+cell("=FRAME.LOCAL_LOAD(0,-10,{0,0},{3,4})", (): number[][] =>
+  local_load(0, -10, [[0, 0]], [[3, 4]]),
+);
+cell("=FRAME.FEF_THERMAL(200,3,4,0.01,2,0,2)", (): number[][] =>
+  fef_thermal(200, 3, 4, 0.01, 2, 0, 2),
+);
+cell("=FRAME.SECTION_FORCES({0,-20,-13,0,-20,13},10,0,4,2)", (): number[][] =>
+  section_forces([[0, -20, -13, 0, -20, 13]], 10, 0, 4, 2),
+);
+cell("=FRAME.FEF_UNIFORM(10,-4)", (): number[][] => fef_uniform(10, -4));
+cell("=FRAME.LDLT_SOLVE({0},{1})", (): number[][] => ldlt_solve([[0]], [[1]]));
+```
