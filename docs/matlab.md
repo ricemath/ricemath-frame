@@ -2,10 +2,9 @@
 
 ## Status
 
-`ricemath.frame` is not published. There is no File Exchange upload or public Octave
-package. One MEX gateway binds the C library; the wrappers contain no mechanics formulas.
-Results are displacements, reactions and member forces, with no design checks. Use a
-consistent set of units. See [the C API](c-api.md) for signs and input rules.
+`ricemath.frame` is not published. One MEX gateway binds the C library.
+It returns displacements, reactions and member forces, with no design checks.
+Use consistent units; see [the C API](c-api.md) for signs and input rules.
 
 ## Build with Octave
 
@@ -18,8 +17,7 @@ mkdir -p target/matlab
 CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_frame_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_frame_mex.mex
 ```
 
-In Octave, from the same directory, add absolute paths (running a script can change the
-working directory), then run the example or build a local package:
+In Octave, from the repository root, add absolute paths and run the example or build a package:
 
 ```matlab
 root = pwd();
@@ -32,12 +30,11 @@ pkg('install', '-local', archive);
 pkg('load', 'ricemath-frame');
 ```
 
-`build_pkg` stages under `out_dir`, removes staging on return or failure, and returns
-`ricemath-frame-<version>.tar.gz`. Choose an output directory outside the checkout.
-The archive contains the source helpers, generated `+ricemath` namespace, supplied MEX binary,
-DESCRIPTION, an INDEX enumerated by `tools/matlab/gen_mex.py --list`, and both licence files.
-It is specific to the host ABI and platform of the supplied MEX binary; build again on another
-platform. `pkg('uninstall', '-local', 'ricemath-frame')` removes the local installation.
+`build_pkg` returns `ricemath-frame-<version>.tar.gz` under `out_dir`, outside the checkout,
+and cleans up staging on return or failure. The archive contains source helpers, generated
+`+ricemath`, the supplied MEX binary, DESCRIPTION, INDEX (from `gen_mex.py --list`) and both licences.
+Rebuild for each host ABI and platform. Remove the installation with
+`pkg('uninstall', '-local', 'ricemath-frame')`.
 
 ## Build with MATLAB
 
@@ -50,10 +47,9 @@ mex('-R2018a', '-Icapi/include', '-Imatlab/src', '-Imatlab/generated', ...
     '-ldl', '-lpthread', '-lm', '-outdir', 'target/matlab', '-output', 'ricemath_frame_mex');
 ```
 
-Add `matlab/src`, `matlab/generated` and `target/matlab` with absolute paths as above.
-Adapt system libraries and the static library filename for the host compiler. The gate does
-not run MATLAB: no MATLAB licence is available. MATLAB `checkcode` is an owner step (D54).
-The Octave package builder and `%!test` runner require Octave; MATLAB uses the source paths.
+Add the absolute source paths as above; adapt libraries for the host compiler.
+MATLAB is not run by the gate (no licence); `checkcode` is an owner step (D54).
+The package builder and `%!test` runner require Octave.
 
 ## API
 
@@ -70,9 +66,8 @@ as 36- or 16-entry columns in C row order; use `reshape(out, 6, 6).'` or
 `reshape(out, 4, 4).'` to obtain a matrix. Dynamic model and slice calls accept vectors.
 `ldlt_solve` takes a row-order flat matrix and returns only the solution, leaving inputs unchanged.
 
-A model is a flat numeric vector: counts `[n_nodes; n_elements; n_supports; n_loads]`,
-plus `n_member_loads` for frames, then all node records, element records, support records,
-load records and (frames only) member-load records. Records follow C field order:
+A flat model starts with `[n_nodes; n_elements; n_supports; n_loads]` (plus `n_member_loads`
+for frames), then node, element, support, nodal-load and member-load records in this C order:
 
 | Record | Values per record |
 |---|---|
@@ -83,16 +78,14 @@ load records and (frames only) member-load records. Records follow C field order
 | nodal load | `node, fx, fy, moment` |
 | member load | `member, N1, V1, M1, N2, V2, M2` |
 
-Indices start at zero; release codes are 0 (neither), 1 (start), 2 (end), 3 (both).
-Trusses require zero rotational flags, springs and moments. Flatten records in row order,
-for example `reshape(records.', [], 1)`. Work buffers are allocated by the gateway.
-Let `n` be two degrees of freedom per truss node or three per frame node and `m` the member count.
-Solvers return `[disp; react]` (each length `n`); P-delta adds `[axial; iterations]`.
-Force recovery returns one value per bar or six consecutive local values per frame member.
-No success result is a struct; the table lists the entries of `out`.
+Indices are zero-based; releases are 0 (neither), 1 (start), 2 (end), 3 (both).
+Trusses require zero rotational flags, springs and moments. Flatten records with
+`reshape(records.', [], 1)`; the gateway allocates work buffers.
+Solvers return `[disp; react]`, each with two entries per truss node or three per frame node;
+P-delta adds `[axial; iterations]`. Force recovery returns one value per bar or six per member.
+The table lists entries of `out`; no success result is a struct.
 
-In the table, `rm_frame_` is the C prefix. Each mechanics export also has `_f32`;
-`version`, `error_kind` and `work_len` have only the listed C export.
+Mechanics exports also have `_f32`; `version`, `error_kind` and `work_len` have only the listed export.
 
 | C export | MATLAB call (arguments in order) | Result entries or fields |
 |---|---|---|
@@ -154,11 +147,9 @@ The C `rm_frame_error_kind_name` supplies `kind_name`; it has no separate MATLAB
 
 ## Bits
 
-All mechanics calculations happen in the C library and Rust core. Numeric conversions at
-the boundary select the precision; the wrappers add no numerical formulas. The replay
-in `matlab/tests/test_replay.m` compares every native fixture record, result bits, status
-codes and detail fields in both precisions with the Rust core. It reads generated native
-records from `RICEMATH_FRAME_RESULTS`; fixture values are never copied into these tests.
+The C library and Rust core perform all mechanics calculations. `matlab/tests/test_replay.m`
+compares every fixture record, result bits, status and detail fields in both precisions
+with generated Rust records from `RICEMATH_FRAME_RESULTS`.
 
 ## Lint and tests
 
