@@ -19,3 +19,4 @@ Full gate has passed prerequisite regressions, fixture/spec checks, formatting, 
 First full gate passed Rust and C checks, then staticcheck failed because its default cache is read-only in this sandbox. Rerunning with XDG_CACHE_HOME in target/cache; no repository setting changed.
 Rerun continues with writable tool caches. Strict MinGW harness compilation and all 55 prerequisite tests remain green; no warning suppression or optional-tool behavior was added.
 Rerun passed Rust tests (including no_std), docs, and C smoke/examples and reached Go static analysis with the writable cache.
+Go staticcheck and golangci-lint pass (0 issues). Gate is running Go race tests and benchmarks before cross builds and the remaining bindings.
