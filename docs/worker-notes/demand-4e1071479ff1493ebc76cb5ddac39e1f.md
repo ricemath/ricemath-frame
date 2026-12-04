@@ -38,3 +38,4 @@ Final rerun: Python 155/155, Perl 2195 tests and Octave 8158 fixture comparisons
 Excel passed all 63 tests, strict lint, formatting, manifest validation and add-in build. XLL Windows static library built; cross build with all warnings enabled is running.
 XLL strict cross compile, clang-tidy and cppcheck passed. Wine was blocked by the read-only /run/user runtime directory; checking with XDG_RUNTIME_DIR in target/runtime before a final full rerun.
 - 2026-12-04T21:14:49Z launcher: no commit for 60 s; 1721 s elapsed. Files changed so far: docs/worker-notes/demand-4e1071479ff1493ebc76cb5ddac39e1f.md, excel-xll/tests/docs.c, excel/tests/dispatch.test.ts.
+- 2026-12-04T21:15:49Z launcher: no commit for 60 s; 1781 s elapsed. Files changed so far: docs/worker-notes/demand-4e1071479ff1493ebc76cb5ddac39e1f.md, excel-xll/tests/docs.c, excel/tests/dispatch.test.ts.
