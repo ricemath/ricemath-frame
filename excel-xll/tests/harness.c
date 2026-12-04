@@ -81,6 +81,7 @@ static int load_symbol(HMODULE dll, const char *name, void *destination, size_t 
     memcpy(destination, (const void *)&address, size); return 1;
 }
 #include "replay.c" // NOLINT(bugprone-suspicious-include): replay shares the harness callback and checks in one translation unit.
+#include "docs.c" // NOLINT(bugprone-suspicious-include): document checks share the loaded UDF dispatch and registrations.
 int main(int argc, char **argv) {
     if (argc < 2) { return 1; }
     WCHAR path[32768];
@@ -102,6 +103,7 @@ int main(int argc, char **argv) {
     check(open() == 1);
     check(argc >= 3 && replay(dll, argv[2]) == 0);
     for (size_t i = 0; i < sizeof(names) / sizeof(names[0]); ++i) { check(registered[i] == 1); }
+    check(docs_check(dll));
     double out[36]; double start[2] = {0, 0}; double end[2] = {3, 4};
     XLOPER12 cells[4] = {{.val.num = 0, .xltype = xltypeNum}, {.val.num = 0, .xltype = xltypeNum}, {.val.num = 3, .xltype = xltypeNum}, {.val.num = 4, .xltype = xltypeNum}};
     XLOPER12 a = {.val.array = {cells, 1, 2}, .xltype = xltypeMulti};
