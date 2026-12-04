@@ -6,3 +6,4 @@ Read the repository rules and existing regression coverage; started the unchange
 All five focused integration tests and the private signed-zero unit test pass in 0.00 seconds. Confirmed cargo-mutants 27.1.0 is available and started a scan of exactly the 30 supplied mutations with two CPU-limited workers.
 The unchanged gate has passed fixture/spec checks, formatting, linting, and the C build; workspace tests are still compiling. Mutation selection contains exactly 30 cases; no production edits are needed so far.
 Removed stale mutation-label bookkeeping from the report; locations now match the current source directly. The gate workspace Rust tests pass so far, and the first confirmed survivor is the documented equivalent endpoint comparison.
+Workspace Rust tests and all doctests passed; the gate is compiling its no_std test run. Compared source with the declared base: the only src change is the appended cfg(test) signed-zero module, and git diff --check passes.
