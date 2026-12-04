@@ -17,3 +17,4 @@ Final generator and MATLAB lint checks rerun after test cleanup; full gate is ru
 Verification continues: focused Octave tests, MATLAB C lint and the full repository gate are in progress; no further source changes pending.
 - 2026-12-04T04:27:42Z launcher: no commit for 61 s; 466 s elapsed. Files changed so far: docs/worker-notes/demand-d04bc2483cc04d78b2cf1dc59b674b1d.md, matlab/src/mex_core.c, matlab/src/ricemath_frame_call.m, matlab/tests/run_tests.m, matlab/tests/test_part1.m, tools/matlab/gen_mex.py.
 Gate passed Rust/no_std/docs and C library checks, then failed on a broken host Go installation missing standard-library packages. Inspecting available Go toolchains; no project Go changes authorized or needed.
+Ran the complete MATLAB gate section with target/tmp because /tmp is full. Full gate remains blocked by the host Go installation missing standard-library packages; no Go source changes made.
