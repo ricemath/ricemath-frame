@@ -1,5 +1,5 @@
 function out = released_fixed_end(l, fef, release)
-  % RELEASED_FIXED_END  Row-major C export rm_frame_released_fixed_end for MATLAB and Octave.
+  % RELEASED_FIXED_END  Call the C export rm_frame_released_fixed_end.
   %   out = ricemath.frame.released_fixed_end(l, fef, release)
   %
   % Inputs: real arrays; scalars broadcast; a single input calls the _f32 export.

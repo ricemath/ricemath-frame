@@ -1,5 +1,5 @@
 function out = timoshenko_global_stiffness(e, g, a, a_shear, i, start_point, end_point)
-  % TIMOSHENKO_GLOBAL_STIFFNESS  Row-major C export rm_frame_timoshenko_global_stiffness for MATLAB and Octave.
+  % TIMOSHENKO_GLOBAL_STIFFNESS  Call the C export rm_frame_timoshenko_global_stiffness.
   %   out = ricemath.frame.timoshenko_global_stiffness(e, g, a, a_shear, i, start_point, end_point)
   %
   % Inputs: real arrays; scalars broadcast; a single input calls the _f32 export.

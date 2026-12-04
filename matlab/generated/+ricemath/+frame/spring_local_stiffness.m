@@ -1,5 +1,5 @@
 function out = spring_local_stiffness(e, a, i, l, k1, k2)
-  % SPRING_LOCAL_STIFFNESS  Row-major C export rm_frame_spring_local_stiffness for MATLAB and Octave.
+  % SPRING_LOCAL_STIFFNESS  Call the C export rm_frame_spring_local_stiffness.
   %   out = ricemath.frame.spring_local_stiffness(e, a, i, l, k1, k2)
   %
   % Inputs: real arrays; scalars broadcast; a single input calls the _f32 export.

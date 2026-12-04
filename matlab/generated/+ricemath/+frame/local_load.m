@@ -1,5 +1,5 @@
 function out = local_load(qx, qy, start_point, end_point)
-  % LOCAL_LOAD  Row-major C export rm_frame_local_load for MATLAB and Octave.
+  % LOCAL_LOAD  Call the C export rm_frame_local_load.
   %   out = ricemath.frame.local_load(qx, qy, start_point, end_point)
   %
   % Inputs: real arrays; scalars broadcast; a single input calls the _f32 export.

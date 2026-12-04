@@ -1,5 +1,5 @@
 function out = fef_axial_uniform(n, l)
-  % FEF_AXIAL_UNIFORM  Row-major C export rm_frame_fef_axial_uniform for MATLAB and Octave.
+  % FEF_AXIAL_UNIFORM  Call the C export rm_frame_fef_axial_uniform.
   %   out = ricemath.frame.fef_axial_uniform(n, l)
   %
   % Inputs: real arrays; scalars broadcast; a single input calls the _f32 export.

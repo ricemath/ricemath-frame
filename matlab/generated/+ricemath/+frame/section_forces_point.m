@@ -1,5 +1,5 @@
 function out = section_forces_point(q, p, a, l, x)
-  % SECTION_FORCES_POINT  Row-major C export rm_frame_section_forces_point for MATLAB and Octave.
+  % SECTION_FORCES_POINT  Call the C export rm_frame_section_forces_point.
   %   out = ricemath.frame.section_forces_point(q, p, a, l, x)
   %
   % Inputs: real arrays; scalars broadcast; a single input calls the _f32 export.

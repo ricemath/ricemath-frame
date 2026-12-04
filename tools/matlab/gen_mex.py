@@ -125,7 +125,7 @@ def wrapper(name, args, out_len):
     names = [RENAME.get(a, a) for a, _, _ in args]
     lines = [
         f"function out = {name}({', '.join(names)})",
-        f"  % {name.upper()}  Row-major C export rm_frame_{name} for MATLAB and Octave.",
+        f"  % {name.upper()}  Call the C export rm_frame_{name}.",
         f"  %   out = ricemath.frame.{name}({', '.join(names)})",
         "  %",
         "  % Inputs: real arrays; scalars broadcast; a single input calls the _f32 export.",

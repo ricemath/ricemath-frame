@@ -1,5 +1,5 @@
 function out = frame_global_geometric_stiffness(n, start_point, end_point)
-  % FRAME_GLOBAL_GEOMETRIC_STIFFNESS  Row-major C export rm_frame_frame_global_geometric_stiffness for MATLAB and Octave.
+  % FRAME_GLOBAL_GEOMETRIC_STIFFNESS  Call the C export rm_frame_frame_global_geometric_stiffness.
   %   out = ricemath.frame.frame_global_geometric_stiffness(n, start_point, end_point)
   %
   % Inputs: real arrays; scalars broadcast; a single input calls the _f32 export.
