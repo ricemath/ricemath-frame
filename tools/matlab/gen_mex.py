@@ -33,12 +33,10 @@ ENTRY = (
 
 DYNAMIC = {
     "error_kind": ["code"], "work_len": ["n"],
-    "check_slices": ["n", "work", "disp", "react"],
-    "ldlt_solve": ["a", "b"],
+    "check_slices": ["n", "work", "disp", "react"], "ldlt_solve": ["a", "b"],
     "truss_check": ["model"], "frame_check": ["model"],
     "truss_solve": ["model"], "frame_solve": ["model"],
-    "bar_forces": ["model", "disp"],
-    "member_end_forces": ["model", "disp"],
+    "bar_forces": ["model", "disp"], "member_end_forces": ["model", "disp"],
     "frame_solve_with_axial": ["model", "axial"],
     "frame_solve_prescribed": ["model", "prescribed"],
     "frame_solve_p_delta": ["model", "max_iter", "tol", "axial"],
@@ -166,8 +164,7 @@ def model_decoder(kind: str, suffix: str, scalar: str) -> str:
     for group, typ in zip(groups, types, strict=False):
         if group == "nodes":
             fields = [("[0]", scalar), ("[1]", scalar)]
-            declaration = f"{scalar} (*v_{group})[2]"
-            cast = f"(const {scalar} (*)[2])"
+            declaration, cast = f"{scalar} (*v_{group})[2]", f"(const {scalar} (*)[2])"
         else:
             struct = f"rm_frame_{typ}{suffix}"
             body = re.search(r"typedef struct \{ ([^{}]+) \} " + struct + r";", text)[1]
@@ -260,8 +257,8 @@ def dynamic_adapter(name: str, suffix: str, scalar: str) -> str:
         ]
         call.append("&model")
     declarations, call_inputs = dynamic_inputs(name, scalar)
-    lines += declarations
-    call += call_inputs
+    lines.extend(declarations)
+    call.extend(call_inputs)
     if name == "ldlt_solve":
         length = "b_len"
     elif solve:
@@ -329,7 +326,6 @@ def dynamic_table() -> str:
             "  }",
         ]
     return "\n".join([*parts, "  return NULL;", "}"]) + "\n"
-
 
 
 def files(bound: list[Binding]) -> dict[str, str]:
