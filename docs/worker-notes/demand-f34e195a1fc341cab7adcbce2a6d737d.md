@@ -13,3 +13,4 @@ Verified the correct task base is 20e3097; prior dependency commits are already 
 The gate reached Go checks. Applied the explicitly permitted formatting-only fix to excel/tests/dispatch.test.ts after Prettier identified its existing wrapped assignment. Replay count remains 3045 f64 lines.
 Reviewed wrapper signatures and help text; documented complete frame row fields. The assigned Excel implementation, replay and formatting fix fit the 400-line change budget; worker notes are required separately by the launcher.
 Full gate stopped at Go staticcheck because its default cache is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME in /tmp; no project configuration change is needed.
+Final Excel checks pass: TypeScript tests compile, ESLint is silent, and all Excel files are Prettier clean. Assigned Excel changes add exactly 400 lines, including the permitted formatting fix; the unchanged gate is rerunning with a writable cache.
