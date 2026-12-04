@@ -312,8 +312,7 @@ function solved(result: SolveResult, work: R, disp: R, react: R): R {
  * @param alpha Thermal expansion coefficient (inverse temperature), finite.
  * @param dt Uniform temperature change (temperature), finite.
  * @param dt_grad Top minus bottom temperature change (temperature), finite.
- * @param depth Section depth (length), finite and positive.
- * @returns Local end forces as a column [N1,V1,M1,N2,V2,M2] (force, force times length). */
+ * @param depth Section depth (length), finite and positive. @returns Local end forces as a column [N1,V1,M1,N2,V2,M2] (force, force times length). */
 export function fef_thermal(e: N, a: N, i: N, alpha: N, dt: N, dt_grad: N, depth: N): R {
   return call(() => column(engine().f64.fefThermal(e, a, i, alpha, dt, dt_grad, depth)));
 }
@@ -322,23 +321,20 @@ export function fef_thermal(e: N, a: N, i: N, alpha: N, dt: N, dt_grad: N, depth
  * @param w2 Load at b (force/length), finite.
  * @param a Load start (length), finite and nonnegative, a < b.
  * @param b Load end (length), finite with a < b <= l.
- * @param l Member length (length), finite and positive.
- * @returns Local end forces as a column [N1,V1,M1,N2,V2,M2] (force, force times length). */
+ * @param l Member length (length), finite and positive. @returns Local end forces as a column [N1,V1,M1,N2,V2,M2] (force, force times length). */
 export function fef_linear(w1: N, w2: N, a: N, b: N, l: N): R {
   return call(() => column(engine().f64.fefLinear(w1, w2, a, b, l)));
 }
 /** Uniform axial fixed-end forces. @customfunction FEF_AXIAL_UNIFORM
  * @param n Axial distributed load (force/length), finite.
- * @param l Member length (length), finite and positive.
- * @returns Local end forces as a column [N1,V1,M1,N2,V2,M2] (force, force times length). */
+ * @param l Member length (length), finite and positive. @returns Local end forces as a column [N1,V1,M1,N2,V2,M2] (force, force times length). */
 export function fef_axial_uniform(n: N, l: N): R {
   return call(() => column(engine().f64.fefAxialUniform(n, l)));
 }
 /** Axial point fixed-end forces. @customfunction FEF_AXIAL_POINT
  * @param p Point force (force), finite.
  * @param a Distance from start (length), finite in [0,l].
- * @param l Member length (length), finite and positive.
- * @returns Local end forces as a column [N1,V1,M1,N2,V2,M2] (force, force times length). */
+ * @param l Member length (length), finite and positive. @returns Local end forces as a column [N1,V1,M1,N2,V2,M2] (force, force times length). */
 export function fef_axial_point(p: N, a: N, l: N): R {
   return call(() => column(engine().f64.fefAxialPoint(p, a, l)));
 }
@@ -347,8 +343,7 @@ export function fef_axial_point(p: N, a: N, l: N): R {
  * @param w Transverse load (force/length), finite.
  * @param n Axial distributed load (force/length), finite.
  * @param l Member length (length), finite and positive.
- * @param x Station from start (length), finite in [0,l].
- * @returns One row [N,V,M] (force, force, force times length), N positive in tension. */
+ * @param x Station from start (length), finite in [0,l]. @returns One row [N,V,M] (force, force, force times length), N positive in tension. */
 export function section_forces(q: R, w: N, n: N, l: N, x: N): R {
   return call(() => [[...engine().f64.sectionForces(q.flat(), w, n, l, x)]]);
 }
@@ -358,8 +353,7 @@ export function section_forces(q: R, w: N, n: N, l: N, x: N): R {
  * @param i Second moment of area (length⁴), finite and positive.
  * @param w Transverse load (force/length), finite.
  * @param l Member length (length), finite and positive.
- * @param x Station from start (length), finite in [0,l].
- * @returns One row [u,v] in local axes (length). */
+ * @param x Station from start (length), finite in [0,l]. @returns One row [u,v] in local axes (length). */
 export function section_deflection(d: R, e: N, i: N, w: N, l: N, x: N): R {
   return call(() => [[...engine().f64.sectionDeflection(d.flat(), e, i, w, l, x)]]);
 }
@@ -368,8 +362,7 @@ export function section_deflection(d: R, e: N, i: N, w: N, l: N, x: N): R {
  * @param p Point force (force), finite.
  * @param a Distance from start (length), finite in [0,l].
  * @param l Member length (length), finite and positive.
- * @param x Station from start (length), finite in [0,l].
- * @returns One row [N,V,M] (force, force, force times length), N positive in tension. */
+ * @param x Station from start (length), finite in [0,l]. @returns One row [N,V,M] (force, force, force times length), N positive in tension. */
 export function section_forces_point(q: R, p: N, a: N, l: N, x: N): R {
   return call(() => [[...engine().f64.sectionForcesPoint(q.flat(), p, a, l, x)]]);
 }
@@ -380,8 +373,7 @@ export function section_forces_point(q: R, p: N, a: N, l: N, x: N): R {
  * @param a Distance from start (length), finite in [0,l].
  * @param b Load end (length), finite with a < b <= l.
  * @param l Member length (length), finite and positive.
- * @param x Station from start (length), finite in [0,l].
- * @returns One row [N,V,M] (force, force, force times length), N positive in tension. */
+ * @param x Station from start (length), finite in [0,l]. @returns One row [N,V,M] (force, force, force times length), N positive in tension. */
 export function section_forces_linear(q: R, w1: N, w2: N, a: N, b: N, l: N, x: N): R {
   return call(() => [[...engine().f64.sectionForcesLinear(q.flat(), w1, w2, a, b, l, x)]]);
 }
@@ -390,8 +382,7 @@ export function section_forces_linear(q: R, w1: N, w2: N, a: N, b: N, l: N, x: N
  * @param m Counterclockwise couple (force times length), finite.
  * @param a Distance from start (length), finite in [0,l].
  * @param l Member length (length), finite and positive.
- * @param x Station from start (length), finite in [0,l].
- * @returns One row [N,V,M] (force, force, force times length), N positive in tension. */
+ * @param x Station from start (length), finite in [0,l]. @returns One row [N,V,M] (force, force, force times length), N positive in tension. */
 export function section_forces_couple(q: R, m: N, a: N, l: N, x: N): R {
   return call(() => [[...engine().f64.sectionForcesCouple(q.flat(), m, a, l, x)]]);
 }
@@ -402,8 +393,7 @@ export function section_forces_couple(q: R, m: N, a: N, l: N, x: N): R {
  * @param p Point force (force), finite.
  * @param a Distance from start (length), finite in [0,l].
  * @param l Member length (length), finite and positive.
- * @param x Station from start (length), finite in [0,l].
- * @returns One row [u,v] in local axes (length). */
+ * @param x Station from start (length), finite in [0,l]. @returns One row [u,v] in local axes (length). */
 export function section_deflection_point(d: R, e: N, i: N, p: N, a: N, l: N, x: N): R {
   return call(() => [[...engine().f64.sectionDeflectionPoint(d.flat(), e, i, p, a, l, x)]]);
 }
@@ -414,8 +404,7 @@ export function section_deflection_point(d: R, e: N, i: N, p: N, a: N, l: N, x: 
  * @param m Counterclockwise couple (force times length), finite.
  * @param a Distance from start (length), finite in [0,l].
  * @param l Member length (length), finite and positive.
- * @param x Station from start (length), finite in [0,l].
- * @returns One row [u,v] in local axes (length). */
+ * @param x Station from start (length), finite in [0,l]. @returns One row [u,v] in local axes (length). */
 export function section_deflection_couple(d: R, e: N, i: N, m: N, a: N, l: N, x: N): R {
   return call(() => [[...engine().f64.sectionDeflectionCouple(d.flat(), e, i, m, a, l, x)]]);
 }
@@ -425,8 +414,7 @@ export function section_deflection_couple(d: R, e: N, i: N, m: N, a: N, l: N, x:
  * @param i Second moment of area (length⁴), finite and positive.
  * @param load Range [w1,w2,a,b]: finite loads (force/length), distances (length), 0 <= a < b <= l.
  * @param l Member length (length), finite and positive.
- * @param x Station from start (length), finite in [0,l].
- * @returns One row [u,v] in local axes (length). */
+ * @param x Station from start (length), finite in [0,l]. @returns One row [u,v] in local axes (length). */
 export function section_deflection_linear(d: R, e: N, i: N, load: R, l: N, x: N): R {
   return call(() => [[...engine().f64.sectionDeflectionLinear(d.flat(), e, i, load.flat(), l, x)]]);
 }
@@ -437,8 +425,7 @@ export function section_deflection_linear(d: R, e: N, i: N, load: R, l: N, x: N)
  * @param axial One finite initial value per member (force); iteration starts from zero.
  * @param work Workspace range, at least n(n+1) values; consistent units.
  * @param disp Displacement range, n values (length, radians for frames).
- * @param react Reaction range, n values (force, force times length for frames).
- * @returns One row: disp (length, radians for frames), react (force, force times length for frames), axial (force), iterations (unitless integer). */
+ * @param react Reaction range, n values (force, force times length for frames). @returns One row: disp (length, radians for frames), react (force, force times length for frames), axial (force), iterations (unitless integer). */
 export function frame_solve_p_delta(
   frame: R,
   max_iter: N,
@@ -466,8 +453,7 @@ export function frame_solve_p_delta(
  * @param prescribed Finite displacement per dof (length, radians for frames), nonzero only at fixed components.
  * @param work Workspace range, at least n(n+1) values; consistent units.
  * @param disp Displacement range, n values (length, radians for frames).
- * @param react Reaction range, n values (force, force times length for frames).
- * @returns One row: disp (length, radians for frames), react (force, force times length for frames). */
+ * @param react Reaction range, n values (force, force times length for frames). @returns One row: disp (length, radians for frames), react (force, force times length for frames). */
 export function frame_solve_prescribed(frame: R, prescribed: R, work: R, disp: R, react: R): R {
   return call(() =>
     solved(engine().f64.frameSolvePrescribed(frame.flat(), prescribed.flat()), work, disp, react),
@@ -477,8 +463,7 @@ export function frame_solve_prescribed(frame: R, prescribed: R, work: R, disp: R
  * @param truss Counts [nodes,bars,supports,loads], then rows [x,y], [start,end,e,area], [node,fixX,fixY,fixR,kX,kY,kR], [node,fx,fy,mz] (fixR, kR and mz must be zero); finite coordinates (length), positive e (force/length²), area (length²), nonnegative springs (force/length), finite forces, valid indices, flags 0 or 1.
  * @param work Workspace range, at least n(n+1) values; consistent units.
  * @param disp Displacement range, n values (length, radians for frames).
- * @param react Reaction range, n values (force, force times length for frames).
- * @returns One row: disp (length, radians for frames), react (force, force times length for frames). */
+ * @param react Reaction range, n values (force, force times length for frames). @returns One row: disp (length, radians for frames), react (force, force times length for frames). */
 export function truss_solve(truss: R, work: R, disp: R, react: R): R {
   return call(() => solved(engine().f64.trussSolve(truss.flat()), work, disp, react));
 }
@@ -488,8 +473,7 @@ export function truss_solve(truss: R, work: R, disp: R, react: R): R {
  * @param prescribed Finite displacement per dof (length, radians for frames), nonzero only at fixed components.
  * @param work Workspace range, at least n(n+1) values; consistent units.
  * @param disp Displacement range, n values (length, radians for frames).
- * @param react Reaction range, n values (force, force times length for frames).
- * @returns One row: disp (length, radians for frames), react (force, force times length for frames). */
+ * @param react Reaction range, n values (force, force times length for frames). @returns One row: disp (length, radians for frames), react (force, force times length for frames). */
 export function truss_solve_imposed(
   truss: R,
   strain: R,
@@ -515,8 +499,7 @@ export function truss_solve_imposed(
 /** Recover tension-positive axial bar forces. @customfunction BAR_FORCES
  * @param truss Counts [nodes,bars,supports,loads], then rows [x,y], [start,end,e,area], [node,fixX,fixY,fixR,kX,kY,kR], [node,fx,fy,mz] (fixR, kR and mz must be zero); finite coordinates (length), positive e (force/length²), area (length²), nonnegative springs (force/length), finite forces, valid indices, flags 0 or 1.
  * @param disp Displacement range, n values (length, radians for frames).
- * @param out Output range, one force per bar (force).
- * @returns Bar forces as a column (force). */
+ * @param out Output range, one force per bar (force). @returns Bar forces as a column (force). */
 export function bar_forces(truss: R, disp: R, out: R): R {
   return call(() => {
     const result = engine().f64.barForces(truss.flat(), disp.flat());
@@ -529,8 +512,7 @@ export function bar_forces(truss: R, disp: R, out: R): R {
  * @param truss Counts [nodes,bars,supports,loads], then rows [x,y], [start,end,e,area], [node,fixX,fixY,fixR,kX,kY,kR], [node,fx,fy,mz] (fixR, kR and mz must be zero); finite coordinates (length), positive e (force/length²), area (length²), nonnegative springs (force/length), finite forces, valid indices, flags 0 or 1.
  * @param strain One finite initial strain per bar (unitless), elongation positive.
  * @param disp Displacement range, n values (length, radians for frames).
- * @param out Output range, one force per bar (force).
- * @returns Bar forces as a column (force). */
+ * @param out Output range, one force per bar (force). @returns Bar forces as a column (force). */
 export function bar_forces_imposed(truss: R, strain: R, disp: R, out: R): R {
   return call(() => {
     const result = engine().f64.barForcesImposed(
