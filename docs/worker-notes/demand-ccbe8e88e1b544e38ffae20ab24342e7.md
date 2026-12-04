@@ -5,3 +5,4 @@ Use existing repository and interoperability knowledge only; no network or copie
 The carried implementation is present; checking its existing tests and lint before adding regression cases and the authorized provenance row.
 Existing 10 focused tests pass; Prettier flags two files. New tests expose acceptance of invalid XML names and comment syntax; correcting the reader next.
 All 12 focused tests now pass, including both new XML failures; the full gate is running. Compacting the script without suppressions to retain the row limit after formatting.
+The five implementation/test files total 395 formatted lines; metadata check still reports the expected 41 functions and manifest validation passes. Gate has passed clippy and lint and is running repository tests.
