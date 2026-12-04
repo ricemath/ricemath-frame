@@ -1,6 +1,8 @@
 import { spawnSync } from "node:child_process";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
+import type { Dirent } from "node:fs";
+import { resolve } from "node:path";
 import { test } from "node:test";
 import { FrameError, load, STATUS } from "../../wasm/js/frame.js";
 import { call, engine, setEngine, setErrorFactory } from "../src/engine.ts";
@@ -78,14 +80,27 @@ await test("Given bad gate inputs, when checked, then skip or reject", async ():
   const gate = await readFile(new URL("../../tools/gate.sh", import.meta.url), "utf8");
   const block = gate.slice(gate.indexOf('JS_TOOLS="${RICEMATH_JS_TOOLS:'));
   const shell = 'step() { :; }; have() { echo "SKIPPED: $1 is not installed"; return 1; };\n';
-  const file = new URL("../src/functions.ts", import.meta.url);
-  const before = await readFile(file);
+  const snapshot = async (): Promise<string[]> => {
+    const entries = await readdir(new URL("../", import.meta.url), {
+      recursive: true,
+      withFileTypes: true,
+    });
+    return Promise.all(
+      entries
+        .filter((entry: Dirent): boolean => entry.isFile())
+        .map(async (entry: Dirent): Promise<string> => {
+          const name = resolve(entry.parentPath, entry.name);
+          return `${name}:${(await readFile(name)).toString("base64")}`;
+        }),
+    );
+  };
+  const before = await snapshot();
   const skipped = spawnSync("bash", ["-eu", "-c", shell + block], { encoding: "utf8" });
   assert.equal(skipped.status, 0, skipped.stderr);
   assert.match(skipped.stdout, /SKIPPED: tsc/);
   assert.match(skipped.stdout, /SKIPPED: .*eslint/);
   assert.match(skipped.stdout, /GATE GREEN\n$/);
-  assert.deepEqual(await readFile(file), before);
+  assert.deepEqual(await snapshot(), before);
   const guard = block.slice(
     block.indexOf("while IFS="),
     block.indexOf('if [ -d "$JS_TOOLS/node_modules/typescript-eslint"'),
