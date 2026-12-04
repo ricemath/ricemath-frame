@@ -17,7 +17,7 @@ static void rm_finish(int32_t code, const rm_frame_error_detail *detail, mxArray
   *err = mxCreateStructMatrix(1, 1, 5, names);
   mxSetField(*err, 0, "status", mxCreateDoubleScalar((double)code));
   mxSetField(*err, 0, "kind_name", mxCreateString(rm_frame_error_kind_name(code)));
-  mxSetField(*err, 0, "argument", mxCreateDoubleScalar((double)(code / 256) - 1.0));
+  mxSetField(*err, 0, "argument", mxCreateDoubleScalar((double)((uint32_t)code >> 8) - 1.0));
   mxSetField(*err, 0, "field", mxCreateString(detail->field));
   mxSetField(*err, 0, "reason", mxCreateString(detail->reason));
   const char *numeric[] = {"expected", "found", "index", "expected_value", "found_value"};
