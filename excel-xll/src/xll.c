@@ -25,11 +25,11 @@ static XLOPER12 *number_result(int32_t status, double value) {
     if (status == 0) { result.xltype = xltypeNum; result.val.num = value; } return &result;
 }
 static int index_value(double value, size_t *dest) {
-    if (!isfinite(value) || value < 0 || value >= 0x1p64 || trunc(value) != value) { return 0; }
+    if (!(value > -HUGE_VAL && value < HUGE_VAL) || value < 0 || value >= 0x1p64 || trunc(value) != value) { return 0; }
     *dest = (size_t)value; return 1;
 }
 static int release_value(double value, int32_t *dest) {
-    if (!isfinite(value) || value < 0 || value > 3 || trunc(value) != value) { return 0; }
+    if (!(value > -HUGE_VAL && value < HUGE_VAL) || value < 0 || value > 3 || trunc(value) != value) { return 0; }
     *dest = (int32_t)value; return 1;
 }
 static int copy_range(const XLOPER12 *value, double *dest, size_t *count) {
@@ -137,10 +137,10 @@ static int register_one(XLOPER12 *module, const char *procedure, const char *typ
     XCHAR strings[9][256] = {{0}};
     XLOPER12 values[9] = {0}; XLOPER12 *args[10] = {module}; XLOPER12 answer = {0};
     for (size_t i = 0; i < 9; ++i) {
-        size_t length = strlen(texts[i]);
-        if (length > 255) { return 0; }
-        strings[i][0] = (XCHAR)length;
-        for (size_t j = 0; j < length; ++j) { strings[i][j + 1] = (unsigned char)texts[i][j]; }
+        size_t text_length = strlen(texts[i]);
+        if (text_length > 255) { return 0; }
+        strings[i][0] = (XCHAR)text_length;
+        for (size_t j = 0; j < text_length; ++j) { strings[i][j + 1] = (unsigned char)texts[i][j]; }
         values[i].xltype = xltypeStr; values[i].val.str = strings[i]; args[i + 1] = &values[i];
     }
     XLOPER12 macro_type = {.val.num = 1, .xltype = xltypeNum}; args[5] = &macro_type;
