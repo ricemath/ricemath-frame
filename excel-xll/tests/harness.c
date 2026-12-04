@@ -1,0 +1,82 @@
+/* Given the registered add-in, exercise its public Windows boundary. */
+#include "xll_abi.h"
+#include "ricemath_frame.h"
+#include <stdio.h>
+#include <string.h>
+static unsigned registered[4], failures, frees, coercions;
+static const char *const names[] = {
+#define UDF(name, id, shape, help) "FRAME." #id,
+#include "udf_list.h"
+#undef UDF
+};
+static const char *const types[] = {"QBBBB$", "QBBBQQ$", "QBBQQ$", "QBB$"};
+static void check(int ok) { if (ok == 0) { ++failures; } }
+static int equal(const XLOPER12 *value, const char *text) {
+    size_t length = strlen(text);
+    if (value->xltype != xltypeStr || value->val.str == NULL || value->val.str[0] != length) { return 0; }
+    for (size_t i = 0; i < length; ++i) { if (value->val.str[i + 1] != (unsigned char)text[i]) { return 0; } }
+    return 1;
+}
+__declspec(dllexport) int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *result);
+__declspec(dllexport) int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *result) {
+    static XCHAR filename[] = {4, 't', 'e', 's', 't'};
+    if (function == xlGetName && count == 0) { result->xltype = xltypeStr; result->val.str = filename; }
+    else if (function == xlFree && count == 1) { ++frees; }
+    else if (function == xlCoerce && count == 2) { ++coercions; *result = *args[0]; }
+    else if (function == xlfRegister && count == 11) {
+        unsigned matches = 0;
+        for (size_t i = 0; i < 4; ++i) {
+            if (equal(args[3], names[i]) != 0) {
+                ++registered[i]; ++matches;
+                check(equal(args[2], types[i])); check(equal(args[6], "ricemath frame"));
+                check(args[10]->xltype == xltypeStr && args[10]->val.str[0] > 0);
+            }
+        }
+        check(matches == 1); result->xltype = xltypeNum; result->val.num = 1;
+    } else { ++failures; return 1; }
+    return xlretSuccess;
+}
+static void compare(const XLOPER12 *actual, const double *expected, size_t size) {
+    check(actual != NULL);
+    if (actual == NULL || actual->xltype != xltypeMulti) { check(0); return; }
+    check(actual->val.array.rows == 1 && actual->val.array.columns == (int)size);
+    if (actual->val.array.rows != 1 || actual->val.array.columns != (int)size) { return; }
+    for (size_t i = 0; i < size; ++i) {
+        check(actual->val.array.lparray[i].xltype == xltypeNum);
+        check(memcmp(&actual->val.array.lparray[i].val.num, &expected[i], sizeof(double)) == 0);
+    }
+}
+static void numeric_error(const XLOPER12 *result) { check(result->xltype == xltypeErr && result->val.err == xlerrNum); }
+int main(int argc, char **argv) {
+    if (argc < 2) { return 1; }
+    HMODULE dll = LoadLibraryA(argv[1]);
+    if (dll == NULL) { (void)fprintf(stderr, "XLL load failed: %lu\n", GetLastError()); return 1; }
+    typedef int (WINAPI *Lifecycle)(void);
+    typedef XLOPER12 *(WINAPI *Local)(double, double, double, double);
+    typedef XLOPER12 *(WINAPI *Frame)(double, double, double, XLOPER12 *, XLOPER12 *);
+    typedef XLOPER12 *(WINAPI *Truss)(double, double, XLOPER12 *, XLOPER12 *);
+    typedef XLOPER12 *(WINAPI *Geometric)(double, double);
+    Lifecycle open = NULL, close = NULL;
+    Local local = NULL; Frame frame = NULL; Truss truss = NULL; Geometric geometric = NULL;
+#define LOAD(variable, symbol) do { FARPROC address = GetProcAddress(dll, symbol); _Static_assert(sizeof(variable) == sizeof(address), "function pointer size"); memcpy(&(variable), &address, sizeof(variable)); if ((variable) == NULL) { return 1; } } while (0)
+    LOAD(open, "xlAutoOpen"); LOAD(close, "xlAutoClose");
+    LOAD(local, "xll_frame_local_stiffness"); LOAD(frame, "xll_frame_global_stiffness");
+    LOAD(truss, "xll_truss_global_stiffness"); LOAD(geometric, "xll_frame_local_geometric_stiffness");
+#undef LOAD
+    check(open() == 1);
+    for (size_t i = 0; i < 4; ++i) { check(registered[i] == 1); }
+    double out[36], start[2] = {0, 0}, end[2] = {3, 4};
+    XLOPER12 cells[4] = {{.val.num = 0, .xltype = xltypeNum}, {.val.num = 0, .xltype = xltypeNum}, {.val.num = 3, .xltype = xltypeNum}, {.val.num = 4, .xltype = xltypeNum}};
+    XLOPER12 a = {.val.array = {cells, 1, 2}, .xltype = xltypeMulti};
+    XLOPER12 b = {.val.array = {cells + 2, 2, 1}, .xltype = xltypeMulti};
+    check(rm_frame_frame_local_stiffness(20, 2, 3, 5, out, NULL) == 0); compare(local(20, 2, 3, 5), out, 36); numeric_error(local(-1, 2, 3, 5));
+    check(rm_frame_frame_global_stiffness(20, 2, 3, start, end, out, NULL) == 0); compare(frame(20, 2, 3, &a, &b), out, 36); numeric_error(frame(-1, 2, 3, &a, &b));
+    check(rm_frame_truss_global_stiffness(20, 2, start, end, out, NULL) == 0); compare(truss(20, 2, &a, &b), out, 16); numeric_error(truss(-1, 2, &a, &b));
+    check(rm_frame_frame_local_geometric_stiffness(2, 5, out, NULL) == 0); compare(geometric(2, 5), out, 36); numeric_error(geometric(2, 0));
+    a.val.array.columns = 0; numeric_error(truss(20, 2, &a, &b));
+    a.val.array.columns = 2; cells[0].xltype = xltypeStr; numeric_error(truss(20, 2, &a, &b));
+    check(coercions > 0 && frees == coercions + 1); check(close() == 1);
+    check(FreeLibrary(dll) != 0);
+    (void)printf("XLL: four registrations and UDF checks, %u failures\n", failures);
+    return failures == 0 ? 0 : 1;
+}
