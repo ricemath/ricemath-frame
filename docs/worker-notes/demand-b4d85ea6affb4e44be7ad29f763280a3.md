@@ -17,3 +17,4 @@ The cache-adjusted gate is rerunning unchanged checks. The targeted mutation sca
 The current 30-case mutation confirmation completed in seven minutes: 25 caught and five missed, exactly the documented equivalents. Updated the report with that result; the cache-adjusted gate remains in progress.
 The restarted gate has reached staticcheck with a writable target-local cache. All retained mutation regressions remain unchanged and pass; no unrelated source or fixture change has been made.
 Staticcheck and golangci-lint now pass with zero issues. Go race tests and benchmarks pass; cross-platform Go builds are running before the remaining language-binding checks.
+Go cross-platform builds continue without errors; awaiting the gate's remaining bindings and final status. Mutation confirmation is complete and the equivalent-mutant inventory is unchanged.
