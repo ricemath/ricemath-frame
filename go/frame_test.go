@@ -68,7 +68,7 @@ func TestFixtureTables(t *testing.T) {
 		rows int
 	}{{"values.tsv", 2449}, {"values_f32.tsv", 2353}} {
 		t.Run(tc.name, func(t *testing.T) {
-			table, err := fixture.Read(filepath.Join("../tests/fixtures", tc.name))
+			table, err := fixture.Read(filepath.Join("..", "tests", "fixtures", tc.name))
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -149,5 +149,36 @@ func TestFixtureNumbers(t *testing.T) {
 		if (err != nil) != tc.bad || (!tc.bad && !reflect.DeepEqual(got, tc.want)) {
 			t.Fatalf("Floats(%q): %v, %v", tc.field, got, err)
 		}
+	}
+}
+
+func TestFrameRecover(t *testing.T) {
+	// Given deferred recovery, when a frame operation panics or returns,
+	// then only a frameFailure reaches the error setter.
+	for _, tc := range []struct {
+		name  string
+		value any
+	}{{"success", nil}, {"frame failure", frameFailure{ErrNoValue}}, {"unexpected panic", "unexpected"}} {
+		t.Run(tc.name, func(t *testing.T) {
+			var got error
+			calls := 0
+			var repanic any
+			func() {
+				defer func() { repanic = recover() }()
+				func() {
+					defer frameRecover(func(err error) { got = err; calls++ })
+					if tc.value != nil {
+						panic(tc.value)
+					}
+				}()
+			}()
+			if _, failed := tc.value.(frameFailure); failed {
+				if calls != 1 || !errors.Is(got, ErrNoValue) || repanic != nil {
+					t.Fatalf("failure: calls=%d error=%v panic=%v", calls, got, repanic)
+				}
+			} else if calls != 0 || got != nil || repanic != tc.value {
+				t.Fatalf("completion: calls=%d error=%v panic=%v", calls, got, repanic)
+			}
+		})
 	}
 }
