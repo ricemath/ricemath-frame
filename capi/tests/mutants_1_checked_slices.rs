@@ -186,3 +186,36 @@ fn every_kind_has_exact_mask_and_exported_name() {
         }
     }
 }
+
+#[test]
+fn maximum_slice_counts_match_core_without_allocating_buffers() {
+    // Given size_t::MAX counts and a bounded n, when checked, then both exports match the core.
+    let calls: [Call; 2] = [rm_frame_check_slices, rm_frame_check_slices_f32];
+    for call in calls {
+        for (work, disp, react, code) in [
+            (usize::MAX, 2, 2, 0),
+            (usize::MAX, usize::MAX, 2, 769),
+            (usize::MAX, 2, usize::MAX, 1025),
+            (0, usize::MAX, usize::MAX, 513),
+        ] {
+            // Zero-sized vectors model the lengths without allocating caller-sized buffers.
+            let expected = check_slices(2, &vec![(); work], &vec![(); disp], &vec![(); react]);
+            let mut out = usize::MAX;
+            let mut detail = dirty_detail();
+            // SAFETY: output and detail are separate aligned writable objects.
+            let actual = unsafe { call(2, work, disp, react, &raw mut out, &raw mut detail) };
+            assert_eq!(actual, code);
+            match expected {
+                Ok(()) => {
+                    assert_eq!(out, 2);
+                    assert_detail(detail, 0, "", "");
+                }
+                Err(ricemath_frame::Error::InvalidInput { name, reason }) => {
+                    assert_eq!(out, usize::MAX);
+                    assert_detail(detail, code, name, reason);
+                }
+                Err(error) => panic!("unexpected core error: {error:?}"),
+            }
+        }
+    }
+}
