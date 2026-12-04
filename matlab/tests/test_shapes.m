@@ -75,6 +75,17 @@ end
 %!   catch err
 %!     assert(err.identifier, 'ricemath:frame:invalid_input');
 %!   end
+%!   % Given a valid model, a slice of the wrong length must also be rejected.
+%!   if numel(args) > 1 && j ~= 2
+%!     bad = args;
+%!     bad{end} = [bad{end}(:); cast(0, class(args{1}))];
+%!     try
+%!       ricemath.frame.(names{j})(bad{:});
+%!       error('missing slice length error');
+%!     catch err
+%!       assert(err.identifier, 'ricemath:frame:invalid_input');
+%!     end
+%!   end
 %!   seen(precision, j) = true;
 %! end
 %! assert(all(seen(:)));
