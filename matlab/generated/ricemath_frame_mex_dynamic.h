@@ -194,7 +194,7 @@ static mxArray *dynamic_ldlt_solve(const mxArray *const *args)
   double *out = mxGetData(result);
   rm_frame_error_detail detail = {0};
   rm_finish(rm_frame_ldlt_solve(a, a_len, b, b_len, &detail), &detail);
-  (void)memcpy(out, b, b_len * sizeof *b);
+  for (size_t j = 0; j < b_len; j++) { out[j] = b[j]; }
   mxFree(a);
   mxFree(b);
   (void)out;
@@ -707,7 +707,7 @@ static mxArray *dynamic_ldlt_solve_f32(const mxArray *const *args)
   float *out = mxGetData(result);
   rm_frame_error_detail detail = {0};
   rm_finish(rm_frame_ldlt_solve_f32(a, a_len, b, b_len, &detail), &detail);
-  (void)memcpy(out, b, b_len * sizeof *b);
+  for (size_t j = 0; j < b_len; j++) { out[j] = b[j]; }
   mxFree(a);
   mxFree(b);
   (void)out;

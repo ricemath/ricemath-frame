@@ -59,6 +59,7 @@ end
 %!     args = cellfun(@single, args, 'UniformOutput', false);
 %!   end
 %!   got = ricemath.frame.(names{j})(args{:});
+%!   assert(class(got), class(args{1}));
 %!   want = unhex(f{6});
 %!   if strcmp(names{j}, 'check_slices')
 %!     want = args{1};

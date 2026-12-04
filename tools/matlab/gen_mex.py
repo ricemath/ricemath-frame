@@ -32,14 +32,11 @@ ENTRY = (
 
 
 DYNAMIC = {
-    "error_kind": ["code"],
-    "work_len": ["n"],
+    "error_kind": ["code"], "work_len": ["n"],
     "check_slices": ["n", "work", "disp", "react"],
     "ldlt_solve": ["a", "b"],
-    "truss_check": ["model"],
-    "frame_check": ["model"],
-    "truss_solve": ["model"],
-    "frame_solve": ["model"],
+    "truss_check": ["model"], "frame_check": ["model"],
+    "truss_solve": ["model"], "frame_solve": ["model"],
     "bar_forces": ["model", "disp"],
     "member_end_forces": ["model", "disp"],
     "frame_solve_with_axial": ["model", "axial"],
@@ -191,13 +188,8 @@ def model_decoder(kind: str, suffix: str, scalar: str) -> str:
             f"  for (size_t j = 0; j < model.n_{group}; j++) {{",
         ]
         for field, ctype in fields:
-            value = (
-                "rm_next_count(arg, &pos)"
-                if ctype in ("size_t", "int32_t")
-                else "rm_next(arg, &pos)"
-            )
-            if ctype == "int32_t":
-                value = "rm_flag(arg, &pos)"
+            reader = {"size_t": "rm_next_count", "int32_t": "rm_flag"}.get(ctype, "rm_next")
+            value = f"{reader}(arg, &pos)"
             cast_value = f"(float){value}" if ctype == "float" else value
             lines.append(f"    v_{group}[j]{field} = {cast_value};")
         lines.append("  }")
@@ -301,7 +293,7 @@ def dynamic_adapter(name: str, suffix: str, scalar: str) -> str:
     else:
         call.append("&detail")
         lines.append(f"  rm_finish(rm_frame_{export}({', '.join(call)}), &detail);")
-    lines += ["  (void)memcpy(out, b, b_len * sizeof *b);"] if name == "ldlt_solve" else []
+    lines += ["  for (size_t j = 0; j < b_len; j++) { out[j] = b[j]; }"] if name == "ldlt_solve" else []
     if name in ("check_slices", "work_len"):
         lines.append(f"  out[0] = ({scalar})count;")
     if name == "frame_solve_p_delta":
