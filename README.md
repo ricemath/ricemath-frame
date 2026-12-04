@@ -142,6 +142,7 @@ See [docs/wasm.md](docs/wasm.md) for the build and the calls.
 
 - [Excel add-in](docs/excel.md)
 - [Excel XLL](docs/excel-xll.md)
+- MATLAB/Octave functions: [docs/matlab.md](docs/matlab.md).
 ## Python
 
 The unpublished package `python/ricemath_frame` binds the C library with `ctypes` (standard library only). It has no wheel and no upload; every number comes from the C library.
