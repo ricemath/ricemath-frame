@@ -11,3 +11,4 @@ Measured the two new Octave tests together at 1.559 seconds. Package metadata ma
 The gate stopped at staticcheck because its default cache is outside writable roots. Rerunning unchanged gate with XDG_CACHE_HOME in /tmp to satisfy the sandbox.
 The cache-only environment override has restarted the full gate. All task changes remain within the seven named files plus the mandatory worker note; MATLAB/package files total 202 lines.
 Staticcheck and golangci-lint now pass with the temporary cache (0 issues). The full gate is running Go race tests before the later binding checks; implementation and focused validation are complete.
+- 2026-12-04T18:11:46Z launcher: no commit for 60 s; 458 s elapsed. Files changed so far: README.md, docs/matlab.md, docs/worker-notes/demand-b24a5f2b3aab4ad5b9d3692e2a5db388.md, matlab/examples/example.m, matlab/pkg/DESCRIPTION, matlab/pkg/build_pkg.m, matlab/tests/test_docs.m, matlab/tests/test_pkg.m.
