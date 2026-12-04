@@ -35,9 +35,7 @@ export async function fixtureRows(results: string): Promise<string[][]> {
     for (const path of [source, source.replace("_f32.tsv", ".tsv")]) {
       const base = new URL("../../../wasm/examples/", import.meta.url);
       const text = await readFile(new URL(path, base), "utf8");
-      const values = text
-        .split("\n")
-        .filter((line): boolean => !!line && line[0] !== "#" && !line.startsWith("function\t"));
+      const values = text.split("\n").filter((line): boolean => !/^(?:#|function\t|$)/.test(line));
       assert.ok(values.length);
       if (!path.includes("_f32")) rows.push(...values.map((line): string[] => line.split("\t")));
     }
