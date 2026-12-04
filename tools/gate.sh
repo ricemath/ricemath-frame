@@ -333,8 +333,8 @@ fi
 XLL_CC=x86_64-w64-mingw32-gcc
 XLL_TARGET=x86_64-pc-windows-gnu
 have_xll() {
-  if ! command -v "$XLL_CC" >/dev/null 2>&1; then
-    echo "SKIPPED: $XLL_CC is not installed; XLL"; return 1
+  if ! have "$XLL_CC"; then
+    return 1
   elif ! rustup target list --installed 2>/dev/null | grep -qx "$XLL_TARGET"; then
     echo "SKIPPED: rust target $XLL_TARGET is not installed; XLL"; return 1
   fi

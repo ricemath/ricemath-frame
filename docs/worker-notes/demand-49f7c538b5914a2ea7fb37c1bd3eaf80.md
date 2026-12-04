@@ -2,3 +2,4 @@ I will inspect the retained XLL implementation and reproduce the reported gate f
 I will preserve the work packet scope and existing acceptance criteria.
 I will fix the supported cause, run focused checks, and run the full project gate.
 The retained implementation includes all five XLL files and the four gate steps; reproducing the full gate to identify the reported Node failure.
+Found existing dispatch.test.ts executes the gate tail with have() stubbed; have_xll bypassed it and attempted a real build with J unset. Changed only the XLL helper to use have().
