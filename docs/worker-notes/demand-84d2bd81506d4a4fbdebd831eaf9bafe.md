@@ -11,3 +11,4 @@ Go checks are progressing; continuing to stream the gate directly, without readi
 Gate stopped at staticcheck because its default cache is read-only. Rerunning unchanged gate with XDG_CACHE_HOME inside target to respect the sandbox.
 The gate rerun uses the writable tool cache; existing checks are being repeated unchanged before Excel validation.
 The writable cache resolved staticcheck; Go static analysis reports zero issues and the gate continues through binding tests.
+Go race tests and benchmarks passed; the gate is performing the required cross builds.
