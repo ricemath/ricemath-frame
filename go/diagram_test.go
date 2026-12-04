@@ -69,7 +69,7 @@ func dataReplay[T Float](t *testing.T, file string) [3]int {
 	var failures []string
 	for i, f := range table.Rows {
 		counts[0]++
-		args, _ := fixture.Floats(f[1], ",")
+		args := must(fixture.Floats(f[1], ","))
 		a := make([]T, len(args))
 		for k, v := range args {
 			a[k] = fromF64[T](v)
@@ -141,13 +141,13 @@ func bitsWithin(got, want float64, bound uint64) bool {
 
 func TestSectionForcesStartUnusedEndAndMidpointShear(t *testing.T) {
 	q := [6]float64{3, -7, 11, 13, 17, 19}
-	start, _ := SectionForces(q, -2, 4, 6, 0)
+	start := must(SectionForces(q, -2, 4, 6, 0))
 	if start != [3]float64{-3, -7, -11} {
 		t.Errorf("start: %v", start)
 	}
 	other := [6]float64{3, -7, 11, -99, -99, -99}
-	a, _ := SectionForces(q, -2, 4, 6, 2.5)
-	b, _ := SectionForces(other, -2, 4, 6, 2.5)
+	a := must(SectionForces(q, -2, 4, 6, 2.5))
+	b := must(SectionForces(other, -2, 4, 6, 2.5))
 	if a != b {
 		t.Errorf("end forces changed the result: %v %v", a, b)
 	}
@@ -155,9 +155,9 @@ func TestSectionForcesStartUnusedEndAndMidpointShear(t *testing.T) {
 	step := l / 1024
 	q = [6]float64{2, 19, -3, 0, 0, 0}
 	for _, x := range []float64{l / 8, l / 3, 3 * l / 4} {
-		left, _ := SectionForces(q, -2.7, 1.5, l, x)
-		right, _ := SectionForces(q, -2.7, 1.5, l, x+step)
-		mid, _ := SectionForces(q, -2.7, 1.5, l, x+step/2)
+		left := must(SectionForces(q, -2.7, 1.5, l, x))
+		right := must(SectionForces(q, -2.7, 1.5, l, x+step))
+		mid := must(SectionForces(q, -2.7, 1.5, l, x+step/2))
 		if d := (right[2] - left[2]) / step; math.Abs(d-mid[1]) > 1e-9*math.Abs(mid[1]) {
 			t.Errorf("x %v: dM/dx %v, V %v", x, d, mid[1])
 		}
@@ -166,7 +166,7 @@ func TestSectionForcesStartUnusedEndAndMidpointShear(t *testing.T) {
 
 func TestSectionMidpointMomentAndDeflectionEnds(t *testing.T) {
 	w, l := -3.7, 5.3
-	m, _ := SectionForces([6]float64{0, -w * l / 2, 0, 0, 0, 0}, w, 0, l, l/2)
+	m := must(SectionForces([6]float64{0, -w * l / 2, 0, 0, 0, 0}, w, 0, l, l/2))
 	if !bitsWithin(m[2], -w*l*l/8, 8) {
 		t.Errorf("midpoint moment %v", m[2])
 	}
@@ -176,12 +176,12 @@ func TestSectionMidpointMomentAndDeflectionEnds(t *testing.T) {
 		x    float64
 		want [2]float64
 	}{{0, [2]float64{d[0], d[1]}}, {l, [2]float64{d[3], d[4]}}} {
-		got, _ := SectionDeflection(d, e, i, ww, l, c.x)
+		got := must(SectionDeflection(d, e, i, ww, l, c.x))
 		if !bitsWithin(got[0], c.want[0], 4) || !bitsWithin(got[1], c.want[1], 4) {
 			t.Errorf("x %v: %v want %v", c.x, got, c.want)
 		}
 	}
-	mid, _ := SectionDeflection([6]float64{}, e, i, ww, l, l/2)
+	mid := must(SectionDeflection([6]float64{}, e, i, ww, l, l/2))
 	if !bitsWithin(mid[1], ww*math.Pow(l, 4)/(384*e*i), 8) {
 		t.Errorf("fixed beam midpoint %v", mid[1])
 	}
@@ -237,25 +237,25 @@ func TestSectionDeflectionFixedEndsMidpointAndUniformEquivalence(t *testing.T) {
 	load := LinearLoad[float64]{W1: -2, W2: 5, A: 0.5, B: 3}
 	for _, x := range []float64{0, 4} {
 		for _, a := range []float64{0, 1, 2, 4} {
-			p, _ := SectionDeflectionPoint(d, 8, 2, 3, a, 4, x)
-			c, _ := SectionDeflectionCouple(d, 8, 2, 3, a, 4, x)
+			p := must(SectionDeflectionPoint(d, 8, 2, 3, a, 4, x))
+			c := must(SectionDeflectionCouple(d, 8, 2, 3, a, 4, x))
 			if p != [2]float64{} || c != [2]float64{} {
 				t.Errorf("a %v x %v: %v %v", a, x, p, c)
 			}
 		}
-		if v, _ := SectionDeflectionLinear(d, 8, 2, load, 4, x); v != [2]float64{} {
+		if v := must(SectionDeflectionLinear(d, 8, 2, load, 4, x)); v != [2]float64{} {
 			t.Errorf("linear x %v: %v", x, v)
 		}
 	}
-	v, _ := SectionDeflectionPoint(d, 8, 2, 3, 2, 4, 2)
+	v := must(SectionDeflectionPoint(d, 8, 2, 3, 2, 4, 2))
 	if math.Abs(v[1]-3*64.0/(192*16)) > 1e-15 {
 		t.Errorf("midpoint %v", v[1])
 	}
 	d = [6]float64{1, 0.2, -0.1, 2, -0.3, 0.15}
 	uniform := LinearLoad[float64]{W1: 3, W2: 3, A: 0, B: 4}
 	for _, x := range []float64{0, 0.4, 1, 2, 3.6, 4} {
-		got, _ := SectionDeflectionLinear(d, 8, 2, uniform, 4, x)
-		want, _ := SectionDeflection(d, 8, 2, 3, 4, x)
+		got := must(SectionDeflectionLinear(d, 8, 2, uniform, 4, x))
+		want := must(SectionDeflection(d, 8, 2, 3, 4, x))
 		if math.Abs(got[1]-want[1]) > 1e-13 {
 			t.Errorf("x %v: %v vs %v", x, got[1], want[1])
 		}
@@ -265,13 +265,13 @@ func TestSectionDeflectionFixedEndsMidpointAndUniformEquivalence(t *testing.T) {
 var sectionQ = [6]float64{2, 4, 3, 1, -2, 0.5}
 
 func TestSectionForcesCoupleJumpAndMomentDerivative(t *testing.T) {
-	at, _ := SectionForcesCouple(sectionQ, 3, 2, 4, 2)
+	at := must(SectionForcesCouple(sectionQ, 3, 2, 4, 2))
 	h := 1e-6
-	after, _ := SectionForcesCouple(sectionQ, 3, 2, 4, 2+h)
+	after := must(SectionForcesCouple(sectionQ, 3, 2, 4, 2+h))
 	if math.Abs(after[2]-at[2]+3-4*h) > 1e-14 {
 		t.Errorf("jump %v %v", at, after)
 	}
-	m := func(s float64) float64 { v, _ := SectionForcesCouple(sectionQ, 3, 2, 4, s); return v[2] }
+	m := func(s float64) float64 { v := must(SectionForcesCouple(sectionQ, 3, 2, 4, s)); return v[2] }
 	for _, x := range []float64{1, 3} {
 		if math.Abs((m(x+h)-m(x-h))/(2*h)-sectionQ[1]) > 1e-8 {
 			t.Errorf("x %v", x)
@@ -283,8 +283,8 @@ func TestSectionForcesLinearAndPointProperties(t *testing.T) {
 	q := sectionQ
 	for _, w := range []float64{-3, 0, 1.5, 7} {
 		for _, x := range []float64{0, 0.25, 1, 2.5, 4} {
-			got, _ := SectionForcesLinear(q, w, w, 0, 4, 4, x)
-			want, _ := SectionForces(q, w, 0, 4, x)
+			got := must(SectionForcesLinear(q, w, w, 0, 4, 4, x))
+			want := must(SectionForces(q, w, 0, 4, x))
 			scale := 2 + 16 + 3 + math.Abs(w)*16
 			for e := range got {
 				if math.Abs(got[e]-want[e]) > 8*0x1p-52*scale {
@@ -295,15 +295,15 @@ func TestSectionForcesLinearAndPointProperties(t *testing.T) {
 	}
 	for _, a := range []float64{0, 0.3, 2, 4} {
 		for _, x := range []float64{0, 0.3, 1, 3, 4} {
-			got, _ := SectionForcesPoint(q, 0, a, 4, x)
-			want, _ := SectionForces(q, 0, 0, 4, x)
+			got := must(SectionForcesPoint(q, 0, a, 4, x))
+			want := must(SectionForces(q, 0, 0, 4, x))
 			if got != want {
 				t.Errorf("a %v x %v: %v %v", a, x, got, want)
 			}
 		}
 	}
-	at, _ := SectionForcesPoint(q, 3, 2, 4, 2)
-	after, _ := SectionForcesPoint(q, 3, 2, 4, 2+0x1p-20)
+	at := must(SectionForcesPoint(q, 3, 2, 4, 2))
+	after := must(SectionForcesPoint(q, 3, 2, 4, 2+0x1p-20))
 	if at[1] != q[1] || math.Abs(after[1]-(q[1]+3)) > 1e-12 {
 		t.Errorf("station at the load: %v %v", at, after)
 	}
@@ -319,8 +319,8 @@ func TestSectionForcesMomentDerivativeIsShear(t *testing.T) {
 			}
 		}
 	}
-	check("linear", func(s float64) [3]float64 { v, _ := SectionForcesLinear(sectionQ, -2, 5, 0.5, 3, 4, s); return v }, 1, 2, 3.5)
-	check("point", func(s float64) [3]float64 { v, _ := SectionForcesPoint(sectionQ, 3, 2, 4, s); return v }, 1, 3)
+	check("linear", func(s float64) [3]float64 { v := must(SectionForcesLinear(sectionQ, -2, 5, 0.5, 3, 4, s)); return v }, 1, 2, 3.5)
+	check("point", func(s float64) [3]float64 { v := must(SectionForcesPoint(sectionQ, 3, 2, 4, s)); return v }, 1, 3)
 }
 
 var rustFunctionFiles = []string{

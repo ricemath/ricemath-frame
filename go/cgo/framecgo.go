@@ -81,22 +81,22 @@ func releaseCode(r frame.Release) C.int32_t {
 }
 
 // LocalStiffness calls the C API; units and errors match package frame.
-func LocalStiffness(e float64, a float64, i float64, l float64) ([6][6]float64, error) {
+func LocalStiffness(e, a, i, l float64) ([6][6]float64, error) {
 	return fixed[float64, [6][6]float64](0, []float64{e, a, i, l}, frame.ReleaseNeither)
 }
 
 // GlobalStiffness calls the C API; units and errors match package frame.
-func GlobalStiffness(e float64, a float64, i float64, start [2]float64, end [2]float64) ([6][6]float64, error) {
+func GlobalStiffness(e, a, i float64, start, end [2]float64) ([6][6]float64, error) {
 	return fixed[float64, [6][6]float64](1, []float64{e, a, i, start[0], start[1], end[0], end[1]}, frame.ReleaseNeither)
 }
 
 // TrussGlobalStiffness calls the C API; units and errors match package frame.
-func TrussGlobalStiffness(e float64, a float64, start [2]float64, end [2]float64) ([4][4]float64, error) {
+func TrussGlobalStiffness(e, a float64, start, end [2]float64) ([4][4]float64, error) {
 	return fixed[float64, [4][4]float64](2, []float64{e, a, start[0], start[1], end[0], end[1]}, frame.ReleaseNeither)
 }
 
 // ReleasedLocalStiffness calls the C API; units and errors match package frame.
-func ReleasedLocalStiffness(e float64, a float64, i float64, l float64, release frame.Release) ([6][6]float64, error) {
+func ReleasedLocalStiffness(e, a, i, l float64, release frame.Release) ([6][6]float64, error) {
 	return fixed[float64, [6][6]float64](3, []float64{e, a, i, l}, release)
 }
 
@@ -106,62 +106,62 @@ func ReleasedFixedEnd(l float64, fef [6]float64, release frame.Release) ([6]floa
 }
 
 // LocalLoad calls the C API; units and errors match package frame.
-func LocalLoad(qx float64, qy float64, start [2]float64, end [2]float64) ([2]float64, error) {
+func LocalLoad(qx, qy float64, start, end [2]float64) ([2]float64, error) {
 	return fixed[float64, [2]float64](5, []float64{qx, qy, start[0], start[1], end[0], end[1]}, frame.ReleaseNeither)
 }
 
 // ProjectedLoad calls the C API; units and errors match package frame.
-func ProjectedLoad(qy float64, start [2]float64, end [2]float64) ([2]float64, error) {
+func ProjectedLoad(qy float64, start, end [2]float64) ([2]float64, error) {
 	return fixed[float64, [2]float64](6, []float64{qy, start[0], start[1], end[0], end[1]}, frame.ReleaseNeither)
 }
 
 // FefUniform calls the C API; units and errors match package frame.
-func FefUniform(w float64, l float64) ([6]float64, error) {
+func FefUniform(w, l float64) ([6]float64, error) {
 	return fixed[float64, [6]float64](7, []float64{w, l}, frame.ReleaseNeither)
 }
 
 // FefPartialUniform calls the C API; units and errors match package frame.
-func FefPartialUniform(w float64, a float64, b float64, l float64) ([6]float64, error) {
+func FefPartialUniform(w, a, b, l float64) ([6]float64, error) {
 	return fixed[float64, [6]float64](8, []float64{w, a, b, l}, frame.ReleaseNeither)
 }
 
 // FefPoint calls the C API; units and errors match package frame.
-func FefPoint(p float64, a float64, l float64) ([6]float64, error) {
+func FefPoint(p, a, l float64) ([6]float64, error) {
 	return fixed[float64, [6]float64](9, []float64{p, a, l}, frame.ReleaseNeither)
 }
 
 // FefCouple calls the C API; units and errors match package frame.
-func FefCouple(m float64, a float64, l float64) ([6]float64, error) {
+func FefCouple(m, a, l float64) ([6]float64, error) {
 	return fixed[float64, [6]float64](10, []float64{m, a, l}, frame.ReleaseNeither)
 }
 
 // FefLinear calls the C API; units and errors match package frame.
-func FefLinear(w1 float64, w2 float64, a float64, b float64, l float64) ([6]float64, error) {
+func FefLinear(w1, w2, a, b, l float64) ([6]float64, error) {
 	return fixed[float64, [6]float64](11, []float64{w1, w2, a, b, l}, frame.ReleaseNeither)
 }
 
 // FefAxialUniform calls the C API; units and errors match package frame.
-func FefAxialUniform(n float64, l float64) ([6]float64, error) {
+func FefAxialUniform(n, l float64) ([6]float64, error) {
 	return fixed[float64, [6]float64](12, []float64{n, l}, frame.ReleaseNeither)
 }
 
 // FefAxialPoint calls the C API; units and errors match package frame.
-func FefAxialPoint(p float64, a float64, l float64) ([6]float64, error) {
+func FefAxialPoint(p, a, l float64) ([6]float64, error) {
 	return fixed[float64, [6]float64](13, []float64{p, a, l}, frame.ReleaseNeither)
 }
 
 // FefThermal calls the C API; units and errors match package frame.
-func FefThermal(e float64, a float64, i float64, alpha float64, dt float64, dtGrad float64, depth float64) ([6]float64, error) {
+func FefThermal(e, a, i, alpha, dt, dtGrad, depth float64) ([6]float64, error) {
 	return fixed[float64, [6]float64](14, []float64{e, a, i, alpha, dt, dtGrad, depth}, frame.ReleaseNeither)
 }
 
 // SectionForces calls the C API; units and errors match package frame.
-func SectionForces(q [6]float64, w float64, n float64, l float64, x float64) ([3]float64, error) {
+func SectionForces(q [6]float64, w, n, l, x float64) ([3]float64, error) {
 	return fixed[float64, [3]float64](15, []float64{q[0], q[1], q[2], q[3], q[4], q[5], w, n, l, x}, frame.ReleaseNeither)
 }
 
 // SectionDeflection calls the C API; units and errors match package frame.
-func SectionDeflection(d [6]float64, e float64, i float64, w float64, l float64, x float64) ([2]float64, error) {
+func SectionDeflection(d [6]float64, e, i, w, l, x float64) ([2]float64, error) {
 	return fixed[float64, [2]float64](16, []float64{d[0], d[1], d[2], d[3], d[4], d[5], e, i, w, l, x}, frame.ReleaseNeither)
 }
 
@@ -172,22 +172,22 @@ func LdltSolve(a, b []float64) error {
 }
 
 // LocalStiffnessF32 calls the C API; units and errors match package frame.
-func LocalStiffnessF32(e float32, a float32, i float32, l float32) ([6][6]float32, error) {
+func LocalStiffnessF32(e, a, i, l float32) ([6][6]float32, error) {
 	return fixed[float32, [6][6]float32](0, []float32{e, a, i, l}, frame.ReleaseNeither)
 }
 
 // GlobalStiffnessF32 calls the C API; units and errors match package frame.
-func GlobalStiffnessF32(e float32, a float32, i float32, start [2]float32, end [2]float32) ([6][6]float32, error) {
+func GlobalStiffnessF32(e, a, i float32, start, end [2]float32) ([6][6]float32, error) {
 	return fixed[float32, [6][6]float32](1, []float32{e, a, i, start[0], start[1], end[0], end[1]}, frame.ReleaseNeither)
 }
 
 // TrussGlobalStiffnessF32 calls the C API; units and errors match package frame.
-func TrussGlobalStiffnessF32(e float32, a float32, start [2]float32, end [2]float32) ([4][4]float32, error) {
+func TrussGlobalStiffnessF32(e, a float32, start, end [2]float32) ([4][4]float32, error) {
 	return fixed[float32, [4][4]float32](2, []float32{e, a, start[0], start[1], end[0], end[1]}, frame.ReleaseNeither)
 }
 
 // ReleasedLocalStiffnessF32 calls the C API; units and errors match package frame.
-func ReleasedLocalStiffnessF32(e float32, a float32, i float32, l float32, release frame.Release) ([6][6]float32, error) {
+func ReleasedLocalStiffnessF32(e, a, i, l float32, release frame.Release) ([6][6]float32, error) {
 	return fixed[float32, [6][6]float32](3, []float32{e, a, i, l}, release)
 }
 
@@ -197,62 +197,62 @@ func ReleasedFixedEndF32(l float32, fef [6]float32, release frame.Release) ([6]f
 }
 
 // LocalLoadF32 calls the C API; units and errors match package frame.
-func LocalLoadF32(qx float32, qy float32, start [2]float32, end [2]float32) ([2]float32, error) {
+func LocalLoadF32(qx, qy float32, start, end [2]float32) ([2]float32, error) {
 	return fixed[float32, [2]float32](5, []float32{qx, qy, start[0], start[1], end[0], end[1]}, frame.ReleaseNeither)
 }
 
 // ProjectedLoadF32 calls the C API; units and errors match package frame.
-func ProjectedLoadF32(qy float32, start [2]float32, end [2]float32) ([2]float32, error) {
+func ProjectedLoadF32(qy float32, start, end [2]float32) ([2]float32, error) {
 	return fixed[float32, [2]float32](6, []float32{qy, start[0], start[1], end[0], end[1]}, frame.ReleaseNeither)
 }
 
 // FefUniformF32 calls the C API; units and errors match package frame.
-func FefUniformF32(w float32, l float32) ([6]float32, error) {
+func FefUniformF32(w, l float32) ([6]float32, error) {
 	return fixed[float32, [6]float32](7, []float32{w, l}, frame.ReleaseNeither)
 }
 
 // FefPartialUniformF32 calls the C API; units and errors match package frame.
-func FefPartialUniformF32(w float32, a float32, b float32, l float32) ([6]float32, error) {
+func FefPartialUniformF32(w, a, b, l float32) ([6]float32, error) {
 	return fixed[float32, [6]float32](8, []float32{w, a, b, l}, frame.ReleaseNeither)
 }
 
 // FefPointF32 calls the C API; units and errors match package frame.
-func FefPointF32(p float32, a float32, l float32) ([6]float32, error) {
+func FefPointF32(p, a, l float32) ([6]float32, error) {
 	return fixed[float32, [6]float32](9, []float32{p, a, l}, frame.ReleaseNeither)
 }
 
 // FefCoupleF32 calls the C API; units and errors match package frame.
-func FefCoupleF32(m float32, a float32, l float32) ([6]float32, error) {
+func FefCoupleF32(m, a, l float32) ([6]float32, error) {
 	return fixed[float32, [6]float32](10, []float32{m, a, l}, frame.ReleaseNeither)
 }
 
 // FefLinearF32 calls the C API; units and errors match package frame.
-func FefLinearF32(w1 float32, w2 float32, a float32, b float32, l float32) ([6]float32, error) {
+func FefLinearF32(w1, w2, a, b, l float32) ([6]float32, error) {
 	return fixed[float32, [6]float32](11, []float32{w1, w2, a, b, l}, frame.ReleaseNeither)
 }
 
 // FefAxialUniformF32 calls the C API; units and errors match package frame.
-func FefAxialUniformF32(n float32, l float32) ([6]float32, error) {
+func FefAxialUniformF32(n, l float32) ([6]float32, error) {
 	return fixed[float32, [6]float32](12, []float32{n, l}, frame.ReleaseNeither)
 }
 
 // FefAxialPointF32 calls the C API; units and errors match package frame.
-func FefAxialPointF32(p float32, a float32, l float32) ([6]float32, error) {
+func FefAxialPointF32(p, a, l float32) ([6]float32, error) {
 	return fixed[float32, [6]float32](13, []float32{p, a, l}, frame.ReleaseNeither)
 }
 
 // FefThermalF32 calls the C API; units and errors match package frame.
-func FefThermalF32(e float32, a float32, i float32, alpha float32, dt float32, dtGrad float32, depth float32) ([6]float32, error) {
+func FefThermalF32(e, a, i, alpha, dt, dtGrad, depth float32) ([6]float32, error) {
 	return fixed[float32, [6]float32](14, []float32{e, a, i, alpha, dt, dtGrad, depth}, frame.ReleaseNeither)
 }
 
 // SectionForcesF32 calls the C API; units and errors match package frame.
-func SectionForcesF32(q [6]float32, w float32, n float32, l float32, x float32) ([3]float32, error) {
+func SectionForcesF32(q [6]float32, w, n, l, x float32) ([3]float32, error) {
 	return fixed[float32, [3]float32](15, []float32{q[0], q[1], q[2], q[3], q[4], q[5], w, n, l, x}, frame.ReleaseNeither)
 }
 
 // SectionDeflectionF32 calls the C API; units and errors match package frame.
-func SectionDeflectionF32(d [6]float32, e float32, i float32, w float32, l float32, x float32) ([2]float32, error) {
+func SectionDeflectionF32(d [6]float32, e, i, w, l, x float32) ([2]float32, error) {
 	return fixed[float32, [2]float32](16, []float32{d[0], d[1], d[2], d[3], d[4], d[5], e, i, w, l, x}, frame.ReleaseNeither)
 }
 
