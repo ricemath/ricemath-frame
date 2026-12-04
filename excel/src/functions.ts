@@ -1,4 +1,4 @@
-import { FrameError } from "../../wasm/js/frame.js";
+import { FrameError, type SolveResult } from "../../wasm/js/frame.js";
 import { call, engine } from "./engine.ts";
 
 /**
@@ -301,6 +301,10 @@ export function frame_solve_with_axial(frame: R, axial: R, work: R, disp: R, rea
   });
 }
 
+function solved(result: SolveResult, work: R, disp: R, react: R): R {
+  check_slices(result.disp.length, work, disp, react);
+  return [[...result.disp, ...result.react]];
+}
 /** Thermal fixed-end forces.
  * @customfunction FEF_THERMAL
  * @param e Elastic modulus (force/length²), finite and positive.
@@ -479,11 +483,9 @@ export function frame_solve_p_delta(
  * @param react Reaction range, n values (force, force times length for frames).
  * @returns One row: disp (length, radians for frames), react (force, force times length for frames). */
 export function frame_solve_prescribed(frame: R, prescribed: R, work: R, disp: R, react: R): R {
-  return call(() => {
-    const result = engine().f64.frameSolvePrescribed(frame.flat(), prescribed.flat());
-    check_slices(result.disp.length, work, disp, react);
-    return [[...result.disp, ...result.react]];
-  });
+  return call(() =>
+    solved(engine().f64.frameSolvePrescribed(frame.flat(), prescribed.flat()), work, disp, react),
+  );
 }
 /** Solve truss displacements and reactions.
  * @customfunction TRUSS_SOLVE
@@ -493,11 +495,7 @@ export function frame_solve_prescribed(frame: R, prescribed: R, work: R, disp: R
  * @param react Reaction range, n values (force, force times length for frames).
  * @returns One row: disp (length, radians for frames), react (force, force times length for frames). */
 export function truss_solve(truss: R, work: R, disp: R, react: R): R {
-  return call(() => {
-    const result = engine().f64.trussSolve(truss.flat());
-    check_slices(result.disp.length, work, disp, react);
-    return [[...result.disp, ...result.react]];
-  });
+  return call(() => solved(engine().f64.trussSolve(truss.flat()), work, disp, react));
 }
 /** Solve truss displacements and reactions.
  * @customfunction TRUSS_SOLVE_IMPOSED
@@ -516,16 +514,19 @@ export function truss_solve_imposed(
   disp: R,
   react: R,
 ): R {
-  return call(() => {
-    const result = engine().f64.trussSolveImposed(
-      truss.flat(),
-      strain.flat().length,
-      strain.flat(),
-      prescribed.flat(),
-    );
-    check_slices(result.disp.length, work, disp, react);
-    return [[...result.disp, ...result.react]];
-  });
+  return call(() =>
+    solved(
+      engine().f64.trussSolveImposed(
+        truss.flat(),
+        strain.flat().length,
+        strain.flat(),
+        prescribed.flat(),
+      ),
+      work,
+      disp,
+      react,
+    ),
+  );
 }
 /** Recover tension-positive axial bar forces.
  * @customfunction BAR_FORCES
