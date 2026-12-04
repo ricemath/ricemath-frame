@@ -11,3 +11,5 @@ Added integer-boundary and buffer-length checks to the Node tests. Fixture reade
 All seven focused Node tests pass, including 3045 equal-bit f64 records and boundary errors. TypeScript and strict ESLint pass. Continuing the full gate while keeping the implementation within the line budget.
 Verified the correct task base is 20e3097; prior dependency commits are already in it. Only the three named Excel paths and this required worker note differ from that base.
 The gate reached Go checks. Applied the explicitly permitted formatting-only fix to excel/tests/dispatch.test.ts after Prettier identified its existing wrapped assignment. Replay count remains 3045 f64 lines.
+Reviewed wrapper signatures and help text; documented complete frame row fields. The assigned Excel implementation, replay and formatting fix fit the 400-line change budget; worker notes are required separately by the launcher.
+Full gate stopped at Go staticcheck because its default cache is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME in /tmp; no project configuration change is needed.
