@@ -265,3 +265,201 @@ test("only repository-file guards can skip checks", () => {
     /node --test \.github\/workflows\/gate-prerequisites\.mjs/,
   );
 });
+
+const releaseMarker = 'step "release files: CITATION.cff and .zenodo.json"';
+const zenodoText = `{
+  "title": "ricemath-frame",
+  "upload_type": "software",
+  "creators": [
+    {
+      "name": "Rice, Kevin J.",
+      "orcid": ""
+    }
+  ],
+  "license": "MIT OR Apache-2.0",
+  "doi": "",
+  "publication_date": ""
+}
+`;
+
+function runReleaseStep(directory) {
+  const start = gate.indexOf(releaseMarker);
+  assert.notEqual(start, -1, "gate must check release files");
+  const end = gate.indexOf('\nstep "', start + releaseMarker.length);
+  return spawnSync(
+    "/bin/bash",
+    ["-c", `set -euo pipefail\nstep() { :; }\n${gate.slice(start, end)}`],
+    { cwd: directory, encoding: "utf8", timeout: 30000 },
+  );
+}
+
+function withReleaseCopies(mutate) {
+  return sandbox((directory) => {
+    for (const name of ["CITATION.cff", ".zenodo.json"])
+      writeFileSync(join(directory, name), readFileSync(join(root, name)));
+    mutate(directory);
+    return runReleaseStep(directory);
+  });
+}
+
+function editZenodo(directory, edit) {
+  const zenodo = JSON.parse(readFileSync(join(directory, ".zenodo.json"), "utf8"));
+  edit(zenodo);
+  writeFileSync(join(directory, ".zenodo.json"), JSON.stringify(zenodo));
+}
+
+function appendCitation(directory, line) {
+  const text = readFileSync(join(directory, "CITATION.cff"), "utf8").replace(/\s*$/, "");
+  writeFileSync(join(directory, "CITATION.cff"), `${text}\n${line}\n`);
+}
+
+// Given the release files, when the gate step runs, then the real files pass.
+test("release files: real CITATION.cff and .zenodo.json pass", () => {
+  assert.equal(readFileSync(join(root, ".zenodo.json"), "utf8"), zenodoText);
+  const citation = readFileSync(join(root, "CITATION.cff"), "utf8");
+  assert.match(citation, /^cff-version: 1\.2\.0$/m);
+  assert.match(citation, /^title: "ricemath-frame"$/m);
+  assert.match(citation, /^license: "MIT OR Apache-2\.0"$/m);
+  assert.doesNotMatch(citation, /^\s*(?:orcid|doi|date-released)\s*:/m);
+  const result = runReleaseStep(root);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+
+// Given a copy with a filled doi, when the step runs, then that file fails.
+test("release files: filled doi in .zenodo.json fails", () => {
+  const result = withReleaseCopies((directory) =>
+    editZenodo(directory, (zenodo) => {
+      zenodo.doi = "filled";
+    }),
+  );
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.match(result.stderr, /release files: \.zenodo\.json doi must be empty/);
+});
+
+test("release files: filled doi in CITATION.cff fails", () => {
+  const result = withReleaseCopies((directory) =>
+    appendCitation(directory, 'doi: "filled"'),
+  );
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.match(result.stderr, /release files: CITATION\.cff doi must be absent or empty/);
+});
+
+for (const [label, mutate, status, pattern] of [
+  ["empty doi passes", (directory) => appendCitation(directory, 'doi: ""'), 0, null],
+  [
+    "filled publication_date fails",
+    (directory) => editZenodo(directory, (zenodo) => {
+      zenodo.publication_date = "filled";
+    }),
+    1,
+    /publication_date must be empty/,
+  ],
+  [
+    "filled creator orcid fails",
+    (directory) => editZenodo(directory, (zenodo) => {
+      zenodo.creators[0].orcid = "filled";
+    }),
+    1,
+    /orcid must be empty/,
+  ],
+  [
+    "filled date-released fails",
+    (directory) => appendCitation(directory, 'date-released: "filled"'),
+    1,
+    /date-released must be absent or empty/,
+  ],
+  ["invalid json fails", (directory) => writeFileSync(join(directory, ".zenodo.json"), "{"), 1, /is not JSON/],
+  ["missing .zenodo.json fails", null, 1, /is missing/],
+  [
+    "different title fails",
+    (directory) => editZenodo(directory, (zenodo) => {
+      zenodo.title = "other";
+    }),
+    1,
+    /title must equal/,
+  ],
+]) {
+  test(`release files: ${label}`, () => {
+    const result =
+      mutate === null
+        ? sandbox((directory) => {
+            writeFileSync(join(directory, "CITATION.cff"), readFileSync(join(root, "CITATION.cff")));
+            return runReleaseStep(directory);
+          })
+        : withReleaseCopies(mutate);
+    assert.equal(result.status, status, result.stdout + result.stderr);
+    if (pattern) assert.match(result.stderr, pattern);
+  });
+}
+
+// Given ci.yml, when read, then it runs the setup, the tests and the gate.
+test("ci.yml runs the gate and pins every action", () => {
+  const ci = readFileSync(join(root, ".github/workflows/ci.yml"), "utf8");
+  for (const pattern of [
+    /^name: gate$/m,
+    /^on: \[push, pull_request\]$/m,
+    /^permissions:\n {2}contents: read$/m,
+    /^ {2}gate:$/m,
+    /^ {4}runs-on: ubuntu-24\.04$/m,
+    /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt/,
+    /rustup default 1\.100\.1/,
+    /bash \.github\/workflows\/gate-setup\.sh/,
+    /node --test \.github\/workflows\/gate-prerequisites\.mjs/,
+    /nice -n 10 tools\/gate\.sh/,
+  ])
+    assert.match(ci, pattern);
+  assert.doesNotMatch(ci, /dtolnay\/rust-toolchain/);
+  const jobs = ci.split(/^jobs:\n/m)[1].split("\n").filter((line) => /^ {2}\w+:$/.test(line));
+  assert.deepEqual(jobs, ["  gate:"]);
+  const uses = ci.split("\n").filter((line) => /^\s*(-\s*)?uses:/.test(line));
+  assert.equal(uses.length, 3);
+  for (const line of uses)
+    assert.match(line, /uses:\s+\S+\/\S+@[0-9a-f]{40}\s+#\s+\S/);
+  const result = checkWorkflow(ci);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+
+// Given gate-setup.sh, when read, then it installs the prerequisite tools.
+test("gate-setup.sh names the prerequisite installs", () => {
+  const setup = readFileSync(join(root, ".github/workflows/gate-setup.sh"), "utf8");
+  const apt = setup.split("sudo apt-get install -y")[1].split("\n\n")[0].replace(/\\/g, "").split(/\s+/).filter(Boolean);
+  assert.deepEqual(apt, [
+    "build-essential",
+    "clang-tidy",
+    "cppcheck",
+    "gcc-mingw-w64-x86-64",
+    "libffi-platypus-perl",
+    "liboctave-dev",
+    "libperl-critic-perl",
+    "libtest2-suite-perl",
+    "octave",
+    "perl",
+    "perltidy",
+    "python3-pip",
+    "wine",
+    "wine64",
+  ]);
+  for (const text of [
+    "rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu",
+    "sudo npm install --global typescript@5.9.3",
+    "ruff==0.17.6",
+    "pytest==9.2.0",
+    "miss_hit==0.9.44",
+    "eslint@9.39.5",
+    "prettier@3.10.1",
+    "typescript-eslint@8.74.0",
+    "@types/node@22.20.7",
+    ".local/share/ricemath-js-tools",
+    "mvdan.cc/gofumpt@v0.8.0",
+    "golang.org/x/tools/cmd/goimports@v0.31.0",
+    "honnef.co/go/tools/cmd/staticcheck@v0.8.2",
+    "github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0",
+    "cargo fetch --locked",
+    "cargo fetch --locked --manifest-path capi/Cargo.toml",
+  ])
+    assert.ok(setup.includes(text), text);
+  const parsed = spawnSync("bash", ["-n", join(root, ".github/workflows/gate-setup.sh")], {
+    encoding: "utf8",
+  });
+  assert.equal(parsed.status, 0, parsed.stderr);
+});
