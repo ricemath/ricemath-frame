@@ -60,12 +60,21 @@ function argumentsFor(name: string, a: number[]): Argument[] {
     case "truss_solve_imposed":
     case "bar_forces_imposed": {
       const end = 4 + 2 * at(0) + 4 * at(1) + 5 * at(2) + 3 * at(3);
-      const model = range(a.slice(0, end)), n = 2 * at(0);
+      const model = range(a.slice(0, end)),
+        n = 2 * at(0);
       const imposed = name.endsWith("imposed");
       const pos = imposed ? end + 1 + at(end) : end;
       const strain = imposed ? [range(a.slice(end + 1, pos))] : [];
-      if (name.startsWith("bar_forces")) return [model, ...strain, range(a.slice(pos)), zeros(at(1))];
-      return [model, ...strain, ...(imposed ? [range(a.slice(pos))] : []), zeros(n * (n + 1)), zeros(n), zeros(n)];
+      if (name.startsWith("bar_forces"))
+        return [model, ...strain, range(a.slice(pos)), zeros(at(1))];
+      return [
+        model,
+        ...strain,
+        ...(imposed ? [range(a.slice(pos))] : []),
+        zeros(n * (n + 1)),
+        zeros(n),
+        zeros(n),
+      ];
     }
     case "frame_solve_p_delta":
     case "frame_solve_prescribed":
@@ -77,7 +86,8 @@ function argumentsFor(name: string, a: number[]): Argument[] {
       const model = range(a.slice(0, end));
       if (name === "member_end_forces") return [model, range(a.slice(end)), zeros(6 * at(1))];
       const buffers = [zeros(n * (n + 1)), zeros(n), zeros(n)];
-      if (name === "frame_solve_p_delta") return [model, at(end), at(end + 1), zeros(at(1)), ...buffers];
+      if (name === "frame_solve_p_delta")
+        return [model, at(end), at(end + 1), zeros(at(1)), ...buffers];
       if (name === "frame_solve_prescribed") return [model, range(a.slice(end)), ...buffers];
       return name === "frame_solve"
         ? [model, ...buffers]
@@ -118,7 +128,8 @@ await test("Given native records, when bound functions run, then bits and Excel 
     }
     replayed++;
   }
-  for (const name of module.functionNames.filter(Boolean)) assert.ok(counts.get(name), `no R lines replayed for ${name}`);
+  for (const name of module.functionNames.filter(Boolean))
+    assert.ok(counts.get(name), `no R lines replayed for ${name}`);
   assert.equal(replayed, rows.length);
   assert.equal((await fixtureRows(results)).length, rows.length - 3);
   console.log(
@@ -142,7 +153,11 @@ await test("Given integer and buffer edge cases, when called, then Excel errors 
 function requireCoverage(candidate: Record<string, Bound>): void {
   for (const member of Object.keys(module.f64).filter((name): boolean => name !== "call")) {
     const name = member.replace(/[A-Z]/g, (c): string => `_${c.toLowerCase()}`);
-    assert.equal(typeof candidate[name], "function", `missing custom function for ${member} (${name})`);
+    assert.equal(
+      typeof candidate[name],
+      "function",
+      `missing custom function for ${member} (${name})`,
+    );
   }
 }
 await test("Given a missing binding, when coverage runs, then it names the wrapper member", (): void => {
@@ -155,6 +170,10 @@ await test("Given a missing binding, when coverage runs, then it names the wrapp
 await test("Given wrapper members, when help is read, then each has one custom function ID", async (): Promise<void> => {
   const source = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");
   for (const name of module.functionNames.filter(Boolean)) {
-    assert.equal(source.match(new RegExp(`@customfunction ${name.toUpperCase()}\\b`, "g"))?.length, 1, name);
+    assert.equal(
+      source.match(new RegExp(`@customfunction ${name.toUpperCase()}\\b`, "g"))?.length,
+      1,
+      name,
+    );
   }
 });
