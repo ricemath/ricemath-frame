@@ -66,8 +66,7 @@ function values = unhex(text)
         return
     end
     assert(~isempty(regexp(text, '^[0-9a-f]{16}(,[0-9a-f]{16})*$', 'once')));
-    bytes = uint8(hex2dec(reshape(text(text ~= ','), 2, [])'));
-    values = typecast(reshape(flipud(reshape(bytes, 8, [])), [], 1), 'double')(:);
+    values = hex2num(reshape(text(text ~= ','), 16, [])')(:);
 end
 
 function args = replay_args(name, a, sizes)
