@@ -109,7 +109,7 @@ await test("Given bad gate inputs, when checked, then reject", async (): Promise
   assert.deepEqual(await snapshot(), before);
   const block = gate.slice(gate.indexOf('step "Excel: eslint'));
   const guard = block.slice(block.indexOf("while IFS="), block.indexOf("eslint --config"));
-  const scan = "exec 3<&0; find() { echo /dev/fd/3; };\n" + guard;
+  const scan = 'IFS= read -r comment; exec 3<<<"$comment"; find() { echo /dev/fd/3; };\n' + guard;
   const prefix = "// eslint-";
   for (const comment of [
     "disable",
