@@ -27,7 +27,7 @@ function argumentsFor(name: string, a: number[]): Argument[] {
     case "timoshenko_global_stiffness": return [...a.slice(0, 5), point(5), point(7)];
     case "released_fixed_end": return [a[0]!, range(a.slice(1, 7)), a[7]!];
     case "spring_fixed_end": return [...a.slice(0, 5), range(a.slice(5))];
-    case "ldlt_solve": return [range(a.slice(1, 1 + a[0]! * a[0]!)), range(a.slice(1 + a[0]! * a[0]!))];
+    case "ldlt_solve": return [range(a.slice(1, 1 + a[0]!)), range(a.slice(1 + a[0]!))];
     case "check_slices": return [a[0]!, range(a.slice(3, 3 + a[1]!)), range(a.slice(3 + a[1]!, 3 + a[1]! + a[2]!)), range(a.slice(3 + a[1]! + a[2]!))];
     case "frame_solve":
     case "frame_solve_with_axial":
@@ -59,7 +59,7 @@ await test("Given native records, when bound functions run, then bits and Excel 
     } else {
       const value = fn(...args);
       const actual = typeof value === "string" ? [BigInt(value)] : typeof value === "number" ? [bits(value)] : typeof value === "boolean" ? [] : value.flat().map(bits);
-      const expected = name === "work_len" ? row.out.map(bits) : row.out.map(bits);
+      const expected = row.out.map(bits);
       assert.deepEqual(actual, expected, `${name}: ${row.id}`);
     }
     replayed++;
