@@ -32,3 +32,4 @@ Python: 155 tests passed. Perl: 2195 tests passed plus syntax, documentation, cr
 Octave fixture replay passed all 8158 rows with zero differences. Excel metadata and strict TypeScript checks passed; continuing through Excel and XLL.
 Excel gate regression probe failed because awk cannot reopen the socket provided as /dev/fd/3. Converted its one-line stdin to a Bash here-string before the unchanged lint-exception assertions. Rechecking the focused Node test.
 Focused dispatch test passes all five scenarios, including missing-tool failures, file integrity and lint-exception validation. Required RICEMATH_FRAME_WASM for its first invocation; reran successfully with it. Full gate restarted with writable caches.
+Final full rerun passed Rust, C, Go and WebAssembly again. Waiting for Python, Perl, MATLAB, Excel and XLL; no additional source changes made.
