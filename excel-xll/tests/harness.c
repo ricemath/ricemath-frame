@@ -49,7 +49,9 @@ static void compare(const XLOPER12 *actual, const double *expected, size_t size)
 static void numeric_error(const XLOPER12 *result) { check(result->xltype == xltypeErr && result->val.err == xlerrNum); }
 int main(int argc, char **argv) {
     if (argc < 2) { return 1; }
-    HMODULE dll = LoadLibraryA(argv[1]);
+    WCHAR path[32768];
+    if (MultiByteToWideChar(CP_ACP, 0, argv[1], -1, path, 32768) == 0) { return 1; }
+    HMODULE dll = LoadLibraryW(path);
     if (dll == NULL) { (void)fprintf(stderr, "XLL load failed: %lu\n", GetLastError()); return 1; }
     typedef int (WINAPI *Lifecycle)(void);
     typedef XLOPER12 *(WINAPI *Local)(double, double, double, double);
