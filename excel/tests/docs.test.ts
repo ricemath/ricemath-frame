@@ -53,14 +53,21 @@ await test("Given changed output lines, when compared, then the document line is
     const changed = [...lines];
     changed[index] = "changed cell";
     const text = document.replace(expected.content, changed.join("\n") + "\n");
-    assert.throws((): void => compareOutput(text, expected.content), {
-      message: new RegExp(
-        `docs/excel.md: output differs at line ${String(expected.line + index)}\\b`,
-      ),
-    });
+    assert.throws(
+      (): void => {
+        compareOutput(text, expected.content);
+      },
+      {
+        message: new RegExp(
+          `docs/excel.md: output differs at line ${String(expected.line + index)}\\b`,
+        ),
+      },
+    );
   }
   for (const actual of [lines.slice(0, -1).join("\n") + "\n", expected.content + "extra cell\n"]) {
-    assert.throws((): void => compareOutput(document, actual), /output differs at line \d+/);
+    assert.throws((): void => {
+      compareOutput(document, actual);
+    }, /output differs at line \d+/);
   }
 });
 

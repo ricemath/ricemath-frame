@@ -16,8 +16,8 @@ Office.js chain; its C interface is independent of this add-in.
 Every call uses double precision (`f64`); there is no worksheet `f32` variant. Use one
 consistent unit system. In the table, force and length can be kN and m; temperature is a
 consistent temperature difference unit. Thus modulus is force/length², area is length²,
-inertia is length⁴, moment is force times length, and rotations are radians. The first
-three stiffness entries below spell these units as kN and m. All numeric inputs must be
+inertia is length⁴, moment is force times length, and rotations are radians. Some stiffness
+arguments below spell these units as kN and m. All numeric inputs must be
 finite; load magnitudes may be positive, zero or negative unless a range says otherwise.
 
 Arguments are listed in worksheet order. Excel ranges and array constants are flattened
@@ -200,3 +200,69 @@ array literal. The two error examples show the error cell followed by its hover 
 All material and section values here are test numbers.
 
 <!-- expected output of excel/examples/example.ts -->
+```text
+Formula | Result (rows separated by ;, columns by ,)
+=FRAME.FEF_UNIFORM(10,4) | 0.00000000000; -20.0000000000; -13.3333333333; 0.00000000000; -20.0000000000; 13.3333333333
+=FRAME.LOCAL_LOAD(0,-10,{0,0},{3,4}) | -8.00000000000; -6.00000000000
+=FRAME.FEF_THERMAL(200,3,4,0.01,2,0,2) | 12.0000000000; 0.00000000000; 0.00000000000; -12.0000000000; 0.00000000000; 0.00000000000
+=FRAME.SECTION_FORCES({0,-20,-13,0,-20,13},10,0,4,2) | 0.00000000000, 0.00000000000, -7.00000000000
+=FRAME.LDLT_SOLVE({4,1;1,3},{1;2}) | 0.0909090909091; 0.636363636364
+=FRAME.FEF_UNIFORM(10,-4) | #NUM!: l: must be finite and greater than 0
+=FRAME.LDLT_SOLVE({0},{1}) | #VALUE!: : 
+```
+
+```ts
+import { readFile } from "node:fs/promises";
+import { load } from "../../wasm/js/frame.js";
+import { setEngine } from "../src/engine.ts";
+import {
+  fef_uniform,
+  local_load,
+  fef_thermal,
+  section_forces,
+  ldlt_solve,
+} from "../src/functions.ts";
+
+const path = process.argv[2];
+if (!path)
+  throw new Error("Usage: node --experimental-strip-types excel/examples/example.ts <module.wasm>");
+setEngine(await load(await readFile(path)));
+
+function cell(formula: string, calculate: () => number[][]): void {
+  let result: string;
+  try {
+    result = calculate()
+      .map((row: number[]): string =>
+        row.map((value: number): string => value.toPrecision(12)).join(", "),
+      )
+      .join("; ");
+  } catch (error: unknown) {
+    if (!(error instanceof Error) || !/^#(?:NUM|VALUE)!:/.test(error.message)) throw error;
+    result = error.message;
+  }
+  process.stdout.write(`${formula} | ${result}\n`);
+}
+
+process.stdout.write("Formula | Result (rows separated by ;, columns by ,)\n");
+cell("=FRAME.FEF_UNIFORM(10,4)", (): number[][] => fef_uniform(10, 4));
+cell("=FRAME.LOCAL_LOAD(0,-10,{0,0},{3,4})", (): number[][] =>
+  local_load(0, -10, [[0, 0]], [[3, 4]]),
+);
+cell("=FRAME.FEF_THERMAL(200,3,4,0.01,2,0,2)", (): number[][] =>
+  fef_thermal(200, 3, 4, 0.01, 2, 0, 2),
+);
+cell("=FRAME.SECTION_FORCES({0,-20,-13,0,-20,13},10,0,4,2)", (): number[][] =>
+  section_forces([[0, -20, -13, 0, -20, 13]], 10, 0, 4, 2),
+);
+cell("=FRAME.LDLT_SOLVE({4,1;1,3},{1;2})", (): number[][] =>
+  ldlt_solve(
+    [
+      [4, 1],
+      [1, 3],
+    ],
+    [[1], [2]],
+  ),
+);
+cell("=FRAME.FEF_UNIFORM(10,-4)", (): number[][] => fef_uniform(10, -4));
+cell("=FRAME.LDLT_SOLVE({0},{1})", (): number[][] => ldlt_solve([[0]], [[1]]));
+```
