@@ -3,7 +3,8 @@
 #include <string.h>
 #include <stddef.h>
 #include <stdint.h>
-#include <windows.h>
+#include <minwindef.h>
+#include <libloaderapi.h>
 static ExcelCallback12 callback;
 static _Thread_local XLOPER12 result;
 static _Thread_local XLOPER12 entries[36];
