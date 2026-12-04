@@ -72,8 +72,8 @@ node, element, support, nodal-load and member-load records in this C order:
 
 Indices are zero-based; releases are 0 (neither), 1 (start), 2 (end), 3 (both). Trusses require zero rotational
 flags, springs and moments. Flatten records with `reshape(records.', [], 1)`; the gateway allocates work buffers.
-Solvers return `[disp; react]`, each with two entries per truss node or three per frame node; P-delta adds `[axial;
-iterations]`. Force recovery returns one value per bar or six per member. The table lists entries of `out`; no
+Solvers return `[disp; react]`, each with two entries per truss node or three per frame node;
+P-delta adds `[axial; iterations]`. Force recovery returns one value per bar or six per member. The table lists entries of `out`; no
 success result is a struct.
 
 Mechanics exports also have `_f32`; `version`, `error_kind` and `work_len` have only the listed export.
@@ -126,8 +126,8 @@ Mechanics exports also have `_f32`; `version`, `error_kind` and `work_len` have 
 | `rm_frame_version` | `ricemath.frame.version()` | version text |
 | `rm_frame_work_len` | `ricemath.frame.work_len(n)` | count `n*(n+1)` |
 
-Fallible one-output calls throw `ricemath:frame:<kind_name>` with Rust error text. Two-output calls return `out =
-[]` and an error struct on C failure, or `err = []` on success. Shape, type and gateway validation errors throw in
+Fallible one-output calls throw `ricemath:frame:<kind_name>` with Rust error text. Two-output calls
+return `out = []` and an error struct on C failure, or `err = []` on success. Shape, type and gateway validation errors throw in
 either form. Identifiers use `invalid_input`, `unstable`, `no_value`, `null_pointer`, `panic` or `unknown_error`.
 The error struct contains `status`, `kind_name`, `argument` (zero-based C position, or -1), `field`, `reason`,
 `message`, and mask-selected details: `expected`, `found`, `index` (uint64), `expected_value`, `found_value`
@@ -141,8 +141,8 @@ record, result bits, status and detail fields in both precisions with generated 
 
 ## Lint and tests
 
-Run `tools/gate.sh` from the repository root. Its MATLAB steps check generated files with `python3 -I
-tools/matlab/gen_mex.py --check`, run `mh_style matlab`, `mh_lint matlab` and `mh_metric --ci matlab`, lint the C
+Run `tools/gate.sh` from the repository root. Its MATLAB steps check generated files with
+`python3 -I tools/matlab/gen_mex.py --check`, run `mh_style matlab`, `mh_lint matlab` and `mh_metric --ci matlab`, lint the C
 gateway with GCC and available clang-tidy/cppcheck, build the MEX gateway and replay fixtures. An Octave run
 discovers every `test_*.m` file:
 
@@ -155,8 +155,9 @@ The documentation test checks the example source, output and every `--list` name
 with its line number. The package test builds, installs, loads, calls and uninstalls in a separate process with a
 temporary prefix and package list. `onCleanup` removes temporary folders. These tests run in under one minute.
 
-Lint exceptions, when justified, use `%| pragma Justify(mh_metric, "<metric>", "<reason>");` or `% mh:ignore_style
--- <reason>`. Gateway exceptions use `// NOLINT(<check>): <reason>` or `// cppcheck-suppress <id> ; <reason>`.
+Lint exceptions use `%| pragma Justify(mh_metric, "<metric>", "<reason>");`
+or `% mh:ignore_style -- <reason>`. Gateway exceptions use `// NOLINT(<check>): <reason>`
+or `// cppcheck-suppress <id> ; <reason>`.
 
 ## Example
 
