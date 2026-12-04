@@ -89,3 +89,17 @@ end
 %! [status, skipped] = system('python3 -I tools/matlab/gen_mex.py --list-skipped');
 %! assert(status, 0);
 %! assert(isempty(skipped));
+
+%!test
+%! % Given a matrix in place of a slice, reject it before calling C.
+%! for single_input = [false true]
+%!   a = eye(2);
+%!   b = [1; 2];
+%!   if single_input; a = single(a); b = single(b); end
+%!   try
+%!     ricemath.frame.ldlt_solve(a, b);
+%!     error('missing vector error');
+%!   catch err
+%!     assert(err.identifier, 'ricemath:frame:invalid_input');
+%!   end
+%! end
