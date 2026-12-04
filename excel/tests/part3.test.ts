@@ -20,22 +20,69 @@ for (const k of [1, -2]) {
     [k, 2, 3],
     [4, 5, 6],
   ];
-  const frame = [
-    [2, 1, 1, 1, 0],
-    [0, 0],
-    [4, 0],
-    [0, 1, 200, 3, 4, 0],
-    [0, 1, 1, 1, 0, 0, 0],
-    [1, 0, k, 0],
-  ];
-  const truss = [
-    [2, 1, 2, 1],
-    [0, 0],
-    [4, 0],
-    [0, 1, 200, 3],
-    [0, 1, 1, 0, 0, 0, 0],
-    [1, 0, 1, 0, 0, 0, 0],
-    [1, k, 0, 0],
+  const frame = range([
+    2,
+    1,
+    1,
+    1,
+    0,
+    0,
+    0,
+    4,
+    0,
+    0,
+    1,
+    200,
+    3,
+    4,
+    0,
+    0,
+    1,
+    1,
+    1,
+    0,
+    0,
+    0,
+    1,
+    0,
+    k,
+    0,
+  ]);
+  const truss = range([
+    2,
+    1,
+    2,
+    1,
+    0,
+    0,
+    4,
+    0,
+    0,
+    1,
+    200,
+    3,
+    0,
+    1,
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    k,
+    0,
+    0,
+  ]);
+  const linear = [
+    [k, -k],
+    [0, 4],
   ];
   const cases: [string, A[]][] = [
     ["fef_thermal", [200, 3, 4, 0.01, k, -k, 2]],
@@ -49,20 +96,7 @@ for (const k of [1, -2]) {
     ["section_forces_couple", [q, k, 2, 4, 2]],
     ["section_deflection_point", [q, 200, 4, k, 0, 4, 0]],
     ["section_deflection_couple", [q, 200, 4, k, 4, 4, 4]],
-    [
-      "section_deflection_linear",
-      [
-        q,
-        200,
-        4,
-        [
-          [k, -k],
-          [0, 4],
-        ],
-        4,
-        2,
-      ],
-    ],
+    ["section_deflection_linear", [q, 200, 4, linear, 4, 2]],
     ["frame_solve_p_delta", [frame, 50, 1e-8, zero(1), zero(42), zero(6), zero(6)]],
     ["frame_solve_prescribed", [frame, [[k / 100, 0, 0, 0, 0, 0]], zero(42), zero(6), zero(6)]],
     ["truss_solve", [truss, zero(20), zero(4), zero(4)]],
@@ -84,12 +118,9 @@ for (const k of [1, -2]) {
       const raw = inputs.flatMap((a): number[] => (typeof a === "number" ? [a] : a.flat()));
       if (name.endsWith("imposed")) raw.splice(truss.flat().length, 0, 1);
       const result = wrapper(raw);
-      const expected =
-        result instanceof Float64Array
-          ? [...result]
-          : Object.values(result as Record<string, number | Float64Array>).flatMap((v): number[] =>
-              typeof v === "number" ? [v] : [...v],
-            );
+      const expected = Object.values(result as Record<string, number | Float64Array>).flatMap(
+        (v): number[] => (typeof v === "number" ? [v] : [...v]),
+      );
       const actual = fn(...args);
       assert.equal(
         actual[0]?.length,
