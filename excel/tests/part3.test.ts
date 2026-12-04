@@ -5,16 +5,13 @@ import { load } from "../../wasm/js/frame.js";
 import { setEngine } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
 import { bits } from "./lib/fixtures.ts";
-
 const path = process.env.RICEMATH_FRAME_WASM;
 assert.ok(path);
 const module = await load(await readFile(path));
 setEngine(module);
 type A = number | number[][];
 const bound = functions as unknown as Record<string, (...args: A[]) => number[][]>;
-const range = (a: number[]): number[][] => [a];
 const zero = (n: number): number[][] => [Array<number>(n).fill(0)];
-
 for (const k of [1, -2]) {
   const q = [
     [k, 2, 3],
@@ -79,20 +76,17 @@ for (const k of [1, -2]) {
         (v): number[] => (typeof v === "number" ? [v] : [...v]),
       );
       const actual = fn(...args);
-      assert.equal(
-        actual[0]?.length,
-        result instanceof Float64Array && !name.startsWith("section_") ? 1 : expected.length,
-      );
+      const column = result instanceof Float64Array && !name.startsWith("section_");
+      assert.equal(actual[0]?.length, column ? 1 : expected.length);
       assert.deepEqual(actual.flat().map(bits), expected.map(bits));
     });
   }
 }
-
 await test("Given invalid module inputs, when called, then Excel NUM names the input", (): void => {
   const cases: [string, A[], RegExp][] = [
-    ["frame_solve_p_delta", [range([0, 0, 0, 0, 0]), 0.5, 1e-8, [], [], [], []], /#NUM!.*max_iter/],
+    ["frame_solve_p_delta", [[[0, 0, 0, 0, 0]], 0.5, 1e-8, [], [], [], []], /#NUM!.*max_iter/],
     ["fef_thermal", [0, 1, 1, 0, 0, 0, 1], /#NUM!.*e/],
-    ["truss_solve", [range([0, 0, 0, 0]), [], [[0]], []], /#NUM!.*disp/],
+    ["truss_solve", [[[0, 0, 0, 0]], [], [[0]], []], /#NUM!.*disp/],
     ["fef_linear", [1, 2, 2, 1, 4], /#NUM!.*b/],
     ["section_forces", [zero(6), 0, 0, 4, 5], /#NUM!.*x/],
   ];
