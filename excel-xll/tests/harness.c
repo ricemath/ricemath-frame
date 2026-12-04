@@ -9,6 +9,7 @@
 #include <winnt.h>
 #include <libloaderapi.h>
 #include <winnls.h>
+#include <stringapiset.h>
 #include <errhandlingapi.h>
 static unsigned registered[4], failures, frees, coercions;
 static const char *const names[] = {
