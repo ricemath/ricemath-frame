@@ -11,7 +11,7 @@
 #include <winnls.h>
 #include <stringapiset.h>
 #include <errhandlingapi.h>
-static unsigned registered[4], failures, frees, coercions;
+static unsigned registered[41], failures, frees, coercions;
 static const char *const names[] = {
 #define UDF(name, id, shape, help) "FRAME." #id,
 #include "udf_list.h"
@@ -27,7 +27,14 @@ static const char *const helps[] = {
 #include "udf_list.h"
 #undef UDF
 };
-static const char *const types[] = {"QBBBB$", "QBBBQQ$", "QBBQQ$", "QBB$"};
+#define SHAPE(shape, params, forward, prototype, body, type, arguments, replay) static const char shape##_type[] = type;
+#include "udf_list.h"
+#undef SHAPE
+static const char *const types[] = {
+#define UDF(name, id, shape, help) shape##_type,
+#include "udf_list.h"
+#undef UDF
+};
 static void check(int ok) { if (ok == 0) { ++failures; } }
 static int equal(const XLOPER12 *value, const char *text) {
     size_t length = strlen(text);
@@ -43,7 +50,7 @@ __declspec(dllexport) int WINAPI MdCallBack12(int function, int count, XLOPER12 
     else if (function == xlCoerce && count == 2) { ++coercions; *result = *args[0]; }
     else if (function == xlfRegister && count == 10) {
         unsigned matches = 0;
-        for (size_t i = 0; i < 4; ++i) {
+        for (size_t i = 0; i < sizeof(names) / sizeof(names[0]); ++i) {
             if (equal(args[3], names[i]) != 0) {
                 ++registered[i]; ++matches;
                 check(equal(args[1], procedures[i])); check(equal(args[2], types[i])); check(equal(args[6], "ricemath frame"));
@@ -94,7 +101,7 @@ int main(int argc, char **argv) {
 #undef LOAD
     check(open() == 1);
     check(argc >= 3 && replay(dll, argv[2]) == 0);
-    for (size_t i = 0; i < 4; ++i) { check(registered[i] == 1); }
+    for (size_t i = 0; i < sizeof(names) / sizeof(names[0]); ++i) { check(registered[i] == 1); }
     double out[36]; double start[2] = {0, 0}; double end[2] = {3, 4};
     XLOPER12 cells[4] = {{.val.num = 0, .xltype = xltypeNum}, {.val.num = 0, .xltype = xltypeNum}, {.val.num = 3, .xltype = xltypeNum}, {.val.num = 4, .xltype = xltypeNum}};
     XLOPER12 a = {.val.array = {cells, 1, 2}, .xltype = xltypeMulti};
@@ -108,6 +115,6 @@ int main(int argc, char **argv) {
     XLOPER12 bad = {.val.array = {bad_cells, 1, 2}, .xltype = xltypeMulti}; numeric_error(truss(20, 2, &bad, &b));
     check(coercions > 0 && frees == coercions + 1); check(close() == 1);
     check(FreeLibrary(dll) != 0);
-    (void)printf("XLL: four registrations and UDF checks, %u failures\n", failures);
+    (void)printf("XLL: 41 registrations and UDF checks, %u failures\n", failures);
     return failures == 0 ? 0 : 1;
 }
