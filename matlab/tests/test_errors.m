@@ -44,3 +44,24 @@ end
 %! [r, err] = ricemath.frame.fef_uniform([1 2], [2 0]);
 %! assert(isempty(r));
 %! assert(err.status, 513);
+
+%!test
+%! % Given a later failed pivot, both forms retain its integer index and Display text.
+%! for cls = {'double', 'single'}
+%!   [r, err] = ricemath.frame.ldlt_solve(cast([1 0 0 0], cls{1}), cast([1 1], cls{1}));
+%!   assert(isempty(r));
+%!   assert(err.status, 2);
+%!   assert(err.index, uint64(1));
+%!   assert(err.message, 'unstable: the stiffness matrix is singular at dof 1');
+%!   caught = false;
+%!   try
+%!     r = ricemath.frame.ldlt_solve(cast([1 0 0 0], cls{1}), cast([1 1], cls{1}));
+%!   catch thrown
+%!     caught = true;
+%!     assert(thrown.identifier, 'ricemath:frame:unstable');
+%!     assert(thrown.message, err.message);
+%!   end
+%!   assert(caught);
+%!   [r, err] = ricemath.frame.fef_uniform(cast(1, cls{1}), cast(2, cls{1}));
+%!   assert(~isempty(r) && isempty(err));
+%! end
