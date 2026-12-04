@@ -422,14 +422,24 @@ test("ci.yml runs the gate and pins every action", () => {
 // Given gate-setup.sh, when read, then it installs the prerequisite tools.
 test("gate-setup.sh names the prerequisite installs", () => {
   const setup = readFileSync(join(root, ".github/workflows/gate-setup.sh"), "utf8");
-  for (const text of [
-    "sudo apt-get install -y",
-    "build-essential clang-tidy cppcheck gcc-mingw-w64-x86-64",
-    "libffi-platypus-perl liboctave-dev libperl-critic-perl libtest2-suite-perl",
+  const apt = setup.split("sudo apt-get install -y")[1].split("\n\n")[0].replace(/\\/g, "").split(/\s+/).filter(Boolean);
+  assert.deepEqual(apt, [
+    "build-essential",
+    "clang-tidy",
+    "cppcheck",
+    "gcc-mingw-w64-x86-64",
+    "libffi-platypus-perl",
+    "liboctave-dev",
+    "libperl-critic-perl",
+    "libtest2-suite-perl",
     "octave",
+    "perl",
     "perltidy",
+    "python3-pip",
     "wine",
     "wine64",
+  ]);
+  for (const text of [
     "rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu",
     "sudo npm install --global typescript@5.9.3",
     "ruff==0.17.6",
