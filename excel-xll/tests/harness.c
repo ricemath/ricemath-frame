@@ -5,10 +5,24 @@
 #include <string.h>
 #include <stddef.h>
 #include <stdint.h>
-#include <windows.h>
+#include <minwindef.h>
+#include <winnt.h>
+#include <libloaderapi.h>
+#include <winnls.h>
+#include <errhandlingapi.h>
 static unsigned registered[4], failures, frees, coercions;
 static const char *const names[] = {
 #define UDF(name, id, shape, help) "FRAME." #id,
+#include "udf_list.h"
+#undef UDF
+};
+static const char *const procedures[] = {
+#define UDF(name, id, shape, help) "xll_" #name,
+#include "udf_list.h"
+#undef UDF
+};
+static const char *const helps[] = {
+#define UDF(name, id, shape, help) help,
 #include "udf_list.h"
 #undef UDF
 };
@@ -31,8 +45,8 @@ __declspec(dllexport) int WINAPI MdCallBack12(int function, int count, XLOPER12 
         for (size_t i = 0; i < 4; ++i) {
             if (equal(args[3], names[i]) != 0) {
                 ++registered[i]; ++matches;
-                check(equal(args[2], types[i])); check(equal(args[6], "ricemath frame"));
-                check(args[9]->xltype == xltypeStr && args[9]->val.str[0] > 0);
+                check(equal(args[1], procedures[i])); check(equal(args[2], types[i])); check(equal(args[6], "ricemath frame"));
+                check(equal(args[9], helps[i]));
             }
         }
         check(matches == 1); result->xltype = xltypeNum; result->val.num = 1;
