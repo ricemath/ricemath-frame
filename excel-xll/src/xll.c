@@ -2,7 +2,6 @@
 #include "ricemath_frame.h"
 #include <string.h>
 #include <stddef.h>
-#include <corecrt.h>
 #include <stdint.h>
 #include <math.h>
 #include <minwindef.h>
