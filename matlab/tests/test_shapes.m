@@ -37,6 +37,14 @@ end
 %!    end
 %!  end
 %!endfunction
+%!function invalid_length(name, args)
+%!  try
+%!    ricemath.frame.(name)(args{:});
+%!    error('missing length error');
+%!  catch err
+%!    assert(err.identifier, 'ricemath:frame:invalid_input');
+%!  end
+%!endfunction
 %!test
 %! names = {'ldlt_solve', 'check_slices', 'frame_solve', 'member_end_forces', ...
 %!          'frame_solve_with_axial', 'frame_solve_p_delta', 'frame_solve_prescribed', ...
@@ -69,22 +77,12 @@ end
 %!   bad = args;
 %!   bad{1} = [];
 %!   if j == 2; bad{1} = 1; end
-%!   try
-%!     ricemath.frame.(names{j})(bad{:});
-%!     error('missing length error');
-%!   catch err
-%!     assert(err.identifier, 'ricemath:frame:invalid_input');
-%!   end
+%!   invalid_length(names{j}, bad);
 %!   % Given a valid model, a slice of the wrong length must also be rejected.
 %!   if numel(args) > 1 && j ~= 2
 %!     bad = args;
 %!     bad{end} = [bad{end}(:); cast(0, class(args{1}))];
-%!     try
-%!       ricemath.frame.(names{j})(bad{:});
-%!       error('missing slice length error');
-%!     catch err
-%!       assert(err.identifier, 'ricemath:frame:invalid_input');
-%!     end
+%!     invalid_length(names{j}, bad);
 %!   end
 %!   seen(precision, j) = true;
 %! end
@@ -101,16 +99,5 @@ end
 %! assert(status, 0);
 %! assert(isempty(skipped));
 
-%!test
-%! % Given a matrix in place of a slice, reject it before calling C.
-%! for single_input = [false true]
-%!   a = eye(2);
-%!   b = [1; 2];
-%!   if single_input; a = single(a); b = single(b); end
-%!   try
-%!     ricemath.frame.ldlt_solve(a, b);
-%!     error('missing vector error');
-%!   catch err
-%!     assert(err.identifier, 'ricemath:frame:invalid_input');
-%!   end
-%! end
+%!error id=ricemath:frame:invalid_input ricemath.frame.ldlt_solve(eye(2), [1; 2])
+%!error id=ricemath:frame:invalid_input ricemath.frame.ldlt_solve(single(eye(2)), single([1; 2]))
