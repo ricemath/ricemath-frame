@@ -47,7 +47,7 @@ await test("Given invalid input, when dispatched, then NUM names the input", ():
   assert.throws((): unknown => truss_global_stiffness(200, 3, [[0, 0]], [[0, 0]]), /#NUM!.*end/);
 });
 
-await test("Given FrameError kinds, when caught, then the factory receives Excel codes", (): void => {
+await test("Given FrameError kinds, when caught, then Excel codes are passed", (): void => {
   setErrorFactory((code: string, message: string): Error => new Error(`${code}: ${message}`));
   for (const [status, code] of [
     [STATUS.INVALID_INPUT, "#NUM!"],
@@ -74,7 +74,7 @@ await test("Given FrameError kinds, when caught, then the factory receives Excel
   assert.equal(call((): number => 7), 7);
 });
 
-await test("Given absent tools or bad comments, then skip or reject", async (): Promise<void> => {
+await test("Given bad gate inputs, when checked, then skip or reject", async (): Promise<void> => {
   const gate = await readFile(new URL("../../tools/gate.sh", import.meta.url), "utf8");
   const block = gate.slice(gate.indexOf('JS_TOOLS="${RICEMATH_JS_TOOLS:'));
   const shell = 'step() { :; }; have() { echo "SKIPPED: $1 is not installed"; return 1; };\n';
@@ -92,7 +92,11 @@ await test("Given absent tools or bad comments, then skip or reject", async (): 
   );
   const scan = "exec 3<&0; find() { echo /dev/fd/3; };\n" + guard;
   const prefix = "// eslint-";
-  for (const comment of ["disable", "disable-next-line no-console", "disable-next-line -- reason"]) {
+  for (const comment of [
+    "disable",
+    "disable-next-line no-console",
+    "disable-next-line -- reason",
+  ]) {
     const result = spawnSync("bash", ["-eu", "-c", scan], {
       input: prefix + comment + "\n",
       encoding: "utf8",
