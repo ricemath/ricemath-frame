@@ -1,0 +1,15 @@
+function out = truss_global_stiffness(e, a, start_point, end_point)
+  % TRUSS_GLOBAL_STIFFNESS  Row-major C export rm_frame_truss_global_stiffness for MATLAB and Octave.
+  %   out = ricemath.frame.truss_global_stiffness(e, a, start_point, end_point)
+  %
+  % Inputs: real arrays; scalars broadcast; a single input calls the _f32 export.
+  %   e: Young's modulus, force/length^2; scalar per element.
+  %   a: value in consistent caller units; scalar per element.
+  %   start_point: start node [x, y], length; 2 values per element.
+  %   end_point: end node [x, y], length; 2 values per element.
+  % Output: out has 16 values per element, then the input shape.
+  % Errors: ricemath:frame:<kind name> (invalid_input, unstable, no_value, null_pointer,
+  % panic, unknown_error), with the error detail text.
+  % Copyright (c) 2026 Kevin J. Rice
+  out = ricemath_frame_call('truss_global_stiffness', e, a, start_point, end_point);
+end
