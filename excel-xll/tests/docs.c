@@ -57,8 +57,8 @@ static int docs_block(FILE *file, const char *const expected[4], size_t *line_nu
         ++*line_number;
         if (!docs_line(file, line, sizeof(line))) { (void)strcpy(line, "<end of file>"); }
         if (strcmp(line, wanted) != 0) {
-            (void)fprintf(stderr, "XLL docs: first differing line %zu: %s\nexpected: %s\n",
-                          *line_number, line, wanted); return 0;
+            (void)fprintf(stderr, "XLL docs: first differing line %llu: %s\nexpected: %s\n",
+                          (unsigned long long)*line_number, line, wanted); return 0;
         }
     }
     return 1;
