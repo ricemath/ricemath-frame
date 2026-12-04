@@ -99,35 +99,29 @@ a mechanism when its positive-pivot test fails.
 | --- | --- | --- |
 | Invalid input (`InvalidInput`) | `#NUM!` | Input field and reason, such as `l: must be finite and greater than 0`. |
 | Non-finite result (`NoValue`) | `#NUM!` | Core field and reason. |
-| Mechanism or failed positive pivot (`Unstable`) | `#VALUE!` | Field and reason may be empty; the current singular-system example has no additional detail. |
+| Mechanism or failed positive pivot (`Unstable`) | `#VALUE!` | Field and reason may be empty; the singular-system example has no additional detail. |
 | Wrapper bad call or another `FrameError` kind | `#VALUE!` | Input field and reason. |
 
-The runtime uses `CustomFunctions.Error`; hover over the cell's error indicator to see the
-message. The message is `${input}: ${reason}` from the wrapper's error detail. The runtime
-also has a `#N/A` error-code adapter, but no current `FrameError` kind maps to it. Unexpected
-JavaScript exceptions propagate rather than being converted by the mechanics adapter.
-Excel itself can report host errors such as a blocked spill range.
+The runtime uses `CustomFunctions.Error`; hover over the error indicator to see
+`${input}: ${reason}` from the wrapper. No current kind maps to the adapter's `#N/A`.
+Unexpected JavaScript exceptions propagate. Excel can also report host errors such as blocked spills.
 
 ## How it works
 
-`excel/src/functions.html` is the shared runtime page. It loads Office.js and the compiled
-`register.js`. After `Office.onReady`, registration fetches the local wasm bytes, calls
-`load`, sets the engine and the Excel error factory, then associates every uppercase ID
-with its TypeScript adapter. `excel/generated/functions.json` is generated from the JSDoc
-in `excel/src/functions.ts`; the manifest supplies namespace `FRAME` and the runtime,
-script and metadata URLs.
+The shared runtime page `excel/src/functions.html` loads Office.js and compiled `register.js`.
+After `Office.onReady`, registration loads local wasm bytes, sets the engine and error factory,
+and associates every uppercase ID. JSDoc in `excel/src/functions.ts` generates
+`excel/generated/functions.json`; the manifest sets namespace `FRAME` and resource URLs.
 
-The TypeScript adapters reshape ranges and use the `f64` wrapper. The WebAssembly module
-calls the Rust core through the C library; it contains the Rust calculations. The JavaScript
-wrapper computes no mechanics formulas. See [the wasm document](wasm.md) for its ABI,
-precision rules and independent Rust validation routes. The Node replay checks agreement
-with native Rust bits; it is not an independent numerical oracle.
+Adapters reshape ranges for the `f64` wrapper; Rust performs calculations through the C library
+and WebAssembly module. The wrapper computes no mechanics formulas. See [wasm.md](wasm.md)
+for the ABI and independent Rust validation. Node replay checks agreement with native bits.
 
 ## Build and sideload
 
 Owner steps (not run by the gate): use an Excel host supporting CustomFunctionsRuntime 1.1
-and SharedRuntime 1.1, install the Rust `wasm32-unknown-unknown` target and the host JavaScript
-tools below, then build from the repository root:
+and SharedRuntime 1.1, install the Rust `wasm32-unknown-unknown` target and host tools below,
+then build from the repository root:
 
 ```sh
 cargo build --offline --locked -j 2 --release -p ricemath-frame-wasm --target wasm32-unknown-unknown
@@ -137,54 +131,44 @@ node excel/tools/addin.mjs build target/excel/dist
 ```
 
 Serve `target/excel/dist` over HTTPS on `localhost:3000` with a locally trusted certificate,
-keeping its directory layout. The page is
-`https://localhost:3000/excel/src/functions.html`; the metadata is
-`https://localhost:3000/excel/generated/functions.json`. The manifest URLs are placeholders
-for owner sideloading, not deployed endpoints. The build copies the manifest, page,
-metadata, compiled adapters, JavaScript wrapper and wasm module; it does not start a server.
-If the wasm file is missing it reports a skipped module copy, so check the module exists
-before sideloading.
+preserving its layout. Manifest URLs such as `https://localhost:3000/excel/src/functions.html`
+and `https://localhost:3000/excel/generated/functions.json` are placeholders for owner sideloading.
+The build copies the manifest, page, metadata, compiled adapters, wrapper and wasm;
+it starts no server. Check wasm exists: a missing module copy is reported as skipped.
 
-In Excel, use Insert > Add-ins > Upload My Add-in and select
-`target/excel/dist/excel/manifest.xml` on a host that offers that upload action. After the
-runtime loads, enter `=FRAME.FEF_UNIFORM(10,4)` and leave six rows free for its result.
-The owner checks HTTPS, certificate trust and the actual Excel host separately. The online
-`office-addin-manifest validate target/excel/dist/excel/manifest.xml` command is also an
-owner check, requiring the owner's validation tooling and network; it is not a gate step.
+Use Insert > Add-ins > Upload My Add-in and select `target/excel/dist/excel/manifest.xml`
+on a host offering that action. Enter `=FRAME.FEF_UNIFORM(10,4)` with six rows free.
+The owner checks HTTPS, certificate trust and Excel separately. The online command
+`office-addin-manifest validate target/excel/dist/excel/manifest.xml` is an owner check,
+requiring validation tooling and network; it is not a gate step.
 
 ## Lint and tests
 
-The owner can install host tools outside the repository with this prefix:
+Install host tools outside the repository:
 
 ```sh
 npm install --prefix ~/.local/share/ricemath-js-tools typescript eslint typescript-eslint prettier @types/node
 ```
 
-Put that prefix's `node_modules/.bin` on `PATH` for standalone commands. The gate adds it
-automatically; `RICEMATH_JS_TOOLS` can select a different host prefix. The private package
-has no runtime dependency. The gate never runs `npm install`.
+Add that prefix's `node_modules/.bin` to `PATH` for standalone commands. The gate adds it;
+`RICEMATH_JS_TOOLS` selects another prefix. The private package has no runtime dependency.
+Run `nice -n 10 tools/gate.sh` from the repository root. Its Excel steps:
 
-Run `nice -n 10 tools/gate.sh` from the repository root. The Excel steps are:
-
-1. Compare `functions.json` with JSDoc (`node excel/tools/addin.mjs functions-json --check`).
+1. Compare metadata with JSDoc: `node excel/tools/addin.mjs functions-json --check`.
 2. Run strict TypeScript checks, including test types when `@types/node` is available.
-3. Check the named-rule lint exception syntax, run typescript-eslint strict checks on
-   `excel/src` and `excel/tests`, and check all of `excel/` with Prettier.
+3. Check lint exception syntax, typescript-eslint on `excel/src` and `excel/tests`, and Prettier on `excel/`.
 4. Check manifest XML, namespace, version and resource paths locally.
-5. Run every `excel/tests/*.test.ts` with Node's test runner over the built wasm module.
+5. Run every `excel/tests/*.test.ts` under Node over the built wasm module.
 6. Build the add-in into `target/excel/dist`.
 
-Tests use `node:test`, with no Excel host. They check dispatch and error mapping, native
-result bits and fixture replay, generated metadata and manifest failures, runtime
-registration, build artifacts, and the output and source below. Missing optional tools or
-the wasm target produce `SKIPPED:` messages. The preceding wasm gate steps build the module
-and native replay records. A complete gate ends with `GATE GREEN`.
+Tests use `node:test`, without Excel: dispatch, errors, native bits, fixture replay, metadata,
+manifest failures, registration, build artifacts, and the example's output and source.
+Preceding wasm steps build the module and native replay records. Missing optional tools or
+the wasm target print `SKIPPED:`. The gate never installs packages and ends with `GATE GREEN`.
+TypeScript must be erasable and Prettier clean. Lint exceptions use only
+`// eslint-disable-next-line <rule> -- <reason>` with a named rule and explanation.
 
-The only permitted lint exception form is
-`// eslint-disable-next-line <rule> -- <reason>` (name the rule and explain the reason).
-New TypeScript must be erasable and Prettier clean; no runtime package is needed for it.
-
-To run just the documentation tests after building wasm:
+Run the documentation tests after building wasm:
 
 ```sh
 RICEMATH_FRAME_WASM="$PWD/target/wasm/ricemath_frame_wasm.wasm" node --experimental-strip-types --test excel/tests/docs.test.ts
@@ -192,13 +176,11 @@ RICEMATH_FRAME_WASM="$PWD/target/wasm/ricemath_frame_wasm.wasm" node --experimen
 
 ## Example
 
-`excel/examples/example.ts` takes the wasm module path as its first argument. Run it with
-Node 22's `--experimental-strip-types` option. These formulas use Excel's English argument
-and array separators. Each result shows 12 significant digits; semicolons separate spill
-rows and commas separate columns. This is a text rendering of spilled cells, not an Excel
-array literal. The `#NUM!` example includes its hover message; the singular-system example shows
-`#VALUE!` without extra detail.
-All material and section values here are test numbers.
+`excel/examples/example.ts` takes the wasm path as its first argument; run with Node 22's
+`--experimental-strip-types`. Formulas use English Excel separators. Results have 12 significant
+digits; semicolons separate spill rows and commas separate columns. This text renders spilled
+cells. `#NUM!` includes its hover message; `#VALUE!` has no extra detail. Material and section
+values are test numbers.
 
 <!-- expected output of excel/examples/example.ts -->
 ```text
