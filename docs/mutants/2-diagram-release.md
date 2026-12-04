@@ -42,7 +42,8 @@ The initial unfiltered command finds 798 candidates. It was interrupted because
 its measured build/test cost exceeds this session's budget. A filtered run with
 cargo-mutants 27.1.0 selects exactly the 30 supplied mutations, using two workers
 to obey the repository CPU limit: **25 caught, five missed, zero timeouts, zero
-unviable**, in five minutes. Its five survivors are exactly the table above.
+unviable**. A confirmation run on the retained implementation again reports
+**25 caught and five missed**, in seven minutes. Its five survivors are exactly the table above.
 An unfiltered post-change scan remains required
 to establish whether there are additional survivors outside the supplied list.
 
