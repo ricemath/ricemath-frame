@@ -165,7 +165,11 @@ def model_decoder(kind: str, suffix: str, scalar: str) -> str:
             declaration, cast = f"{scalar} (*v_{group})[2]", f"(const {scalar} (*)[2])"
         else:
             struct = f"rm_frame_{typ}{suffix}"
-            body = re.search(r"typedef struct \{ ([^{}]+) \} " + struct + r";", text)[1]
+            match = re.search(r"typedef struct \{ ([^{}]+) \} " + struct + r";", text)
+            if match is None:
+                message = f"missing C struct declaration: {struct}"
+                raise ValueError(message)
+            body = match[1]
             fields = []
             for ctype, field, width in re.findall(
                 r"(size_t|int32_t|double|float) (\w+)(?:\[(\d+)\])?;", body
@@ -299,7 +303,7 @@ def dynamic_table() -> str:
              f"#define RM_DYNAMIC_COUNT {len(DYNAMIC)}U",
              "static const char *const RM_DYNAMIC_NAMES[] = {" +
              ", ".join(f'"{name}"' for name in DYNAMIC) + "};"]
-    for suffix, scalar in [("", "double"), ("_f32", "float")]:
+    for suffix, scalar in (("", "double"), ("_f32", "float")):
         parts += [model_decoder(kind, suffix, scalar) for kind in ("frame", "truss")]
         parts += [dynamic_adapter(name, suffix, scalar) for name in DYNAMIC]
     parts += [
