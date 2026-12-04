@@ -8,6 +8,17 @@
 #include <string.h>
 #define RM_MAX_DIMS 16U
 #define RM_BAD "ricemath:frame:invalid_input"
+static void rm_check(const mxArray *arg, bool single, size_t size, size_t n)
+{
+  const bool same = single ? mxIsSingle(arg) : mxIsDouble(arg);
+  if (!same || mxIsComplex(arg)) {
+    mexErrMsgIdAndTxt(RM_BAD, "arguments must be real and all double or all single");
+  }
+  if ((size > 1U) && (((n % size) != 0U) || ((size_t)mxGetDimensions(arg)[0] != size))) {
+    mexErrMsgIdAndTxt(RM_BAD, "an array argument needs %u values in its first dimension",
+                      (unsigned)size);
+  }
+}
 /* Checks classes and sizes; fills counts and dims[1..]; returns the element count. */
 static size_t rm_plan(const rm_mex_entry *entry, const mxArray *const *args, size_t *counts,
                       mwSize *dims, size_t *nd)
@@ -15,15 +26,8 @@ static size_t rm_plan(const rm_mex_entry *entry, const mxArray *const *args, siz
   size_t total = 1U;
   for (size_t k = 0; k < entry->n_args; k++) {
     const size_t size = entry->sizes[k];
-    const size_t n = (size_t)mxGetNumberOfElements(args[k]);
-    const bool same = mxIsSingle(args[0]) ? mxIsSingle(args[k]) : mxIsDouble(args[k]);
-    if (!same || mxIsComplex(args[k])) {
-      mexErrMsgIdAndTxt(RM_BAD, "arguments must be real and all double or all single");
-    }
-    if ((size > 1U) && (((n % size) != 0U) || ((size_t)mxGetDimensions(args[k])[0] != size))) {
-      mexErrMsgIdAndTxt(RM_BAD, "an array argument needs %u values in its first dimension",
-                        (unsigned)size);
-    }
+    const size_t n = mxGetNumberOfElements(args[k]);
+    rm_check(args[k], mxIsSingle(args[0]), size, n);
     counts[k] = n / size;
     if (counts[k] == 1U) {
       continue;
@@ -43,10 +47,10 @@ static size_t rm_plan(const rm_mex_entry *entry, const mxArray *const *args, siz
   return total;
 }
 static void rm_element(const rm_mex_entry *entry, const mxArray *const *args, const size_t *counts,
-                       size_t element, mxArray *result)
+                       size_t element, const mxArray *result)
 {
-  double in[32];
-  double out[36];
+  double in[32] = {0};
+  double out[36] = {0};
   rm_frame_error_detail detail;
   const bool single = mxIsSingle(result);
   size_t pos = 0U;
@@ -95,6 +99,7 @@ static mxArray *rm_call(int nrhs, const mxArray *const *prhs)
   }
   if (entry == NULL) {
     mexErrMsgIdAndTxt(RM_BAD, "unknown function '%s'", name);
+    return NULL;
   }
   if ((size_t)nrhs != (entry->n_args + 2U)) {
     mexErrMsgIdAndTxt(RM_BAD, "%s needs %u arguments", name, (unsigned)entry->n_args);
