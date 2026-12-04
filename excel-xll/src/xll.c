@@ -2,6 +2,7 @@
 #include "ricemath_frame.h"
 #include <string.h>
 #include <stddef.h>
+#include <corecrt.h>
 #include <stdint.h>
 #include <math.h>
 #include <minwindef.h>
@@ -99,14 +100,14 @@ static int decode(const double *a, size_t size, int truss, Model *model) {
 }
 #define EXPAND(...) __VA_ARGS__
 #define SHAPE(shape, params, forward, prototype, body, type, names, replay) \
-    static const char shape##_type[] = type, shape##_names[] = names; \
-    static XLOPER12 *shape(int32_t (*fn) prototype, EXPAND params) { EXPAND body }
+    static const char shape##_type[] = (type); static const char shape##_names[] = (names); \
+    static XLOPER12 *shape(int32_t (*fn) prototype, EXPAND params) { EXPAND body } // NOLINT(bugprone-macro-parentheses): Parameters and bodies are declaration tokens.
 #include "udf_list.h"
 #undef SHAPE
 #define UDF(name, id, shape, help) __declspec(dllexport) XLOPER12 *WINAPI xll_##name params_invalid;
 #undef UDF
 #define SHAPE(shape, params, forward, prototype, body, type, names, replay) \
-    typedef XLOPER12 *(WINAPI *shape##_pointer) params;
+    typedef XLOPER12 *(WINAPI *shape##_pointer) params; // NOLINT(bugprone-macro-parentheses): The tuple is a parameter declaration.
 #include "udf_list.h"
 #undef SHAPE
 #define EXPORT_S0(name) __declspec(dllexport) XLOPER12 *WINAPI xll_##name(double e, double a, double i, double l); __declspec(dllexport) XLOPER12 *WINAPI xll_##name(double e, double a, double i, double l) { return S0(rm_frame_##name, e, a, i, l); }
