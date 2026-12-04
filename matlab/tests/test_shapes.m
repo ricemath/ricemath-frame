@@ -16,7 +16,7 @@ end
 %!  if strcmp(name, 'ldlt_solve')
 %!    args = {a(2:1+a(1)), a(2+a(1):end)};
 %!  elseif strcmp(name, 'check_slices')
-%!    args = num2cell(a);
+%!    args = {a(1), a(2), a(3), numel(a)-3-a(2)-a(3)};
 %!  else
 %!    truss = strncmp(name, 'truss', 5) || strncmp(name, 'bar_', 4);
 %!    widths = [2 6 7 4 7];
@@ -31,7 +31,7 @@ end
 %!    if strcmp(name, 'truss_solve_imposed') || strcmp(name, 'bar_forces_imposed')
 %!      args = {args{1}, tail(2:1+tail(1)), tail(2+tail(1):end)};
 %!    elseif strcmp(name, 'frame_solve_p_delta')
-%!      args = {args{1}, tail(1), tail(2), tail(3:end)};
+%!      args = {args{1}, tail(1), tail(2), zeros(a(2), 1)};
 %!    elseif ~isempty(tail)
 %!      args{2} = tail;
 %!    end

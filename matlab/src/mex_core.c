@@ -4,14 +4,88 @@
 #include "ricemath_frame.h"
 #include "ricemath_frame_mex_table.h"
 #include <stdbool.h>
+#include <math.h>
+#include <limits.h>
 #include <stdio.h>
 #include <string.h>
 #define RM_MAX_DIMS 16U
 #define RM_BAD "ricemath:frame:invalid_input"
+static void rm_finish(int32_t code, const rm_frame_error_detail *detail)
+{
+  if (code != 0) {
+    char id[96];
+    const char *kind = rm_frame_error_kind_name(code);
+    (void)snprintf(id, sizeof id, "ricemath:frame:%s", kind);
+    mexErrMsgIdAndTxt(id, "%s: field '%s': %s", kind, detail->field, detail->reason);
+  }
+}
+static void rm_vector(const mxArray *arg)
+{
+  if ((!mxIsSingle(arg) && !mxIsDouble(arg)) || mxIsComplex(arg) || mxIsSparse(arg) ||
+      (mxGetNumberOfDimensions(arg) > 2U) ||
+      ((mxGetM(arg) > 1U) && (mxGetN(arg) > 1U))) {
+    mexErrMsgIdAndTxt(RM_BAD, "slice arguments must be real dense vectors");
+  }
+}
+static double rm_value(const mxArray *arg, size_t pos)
+{
+  return mxIsSingle(arg) ? (double)((const float *)mxGetData(arg))[pos]
+                        : ((const double *)mxGetData(arg))[pos];
+}
+static double rm_next(const mxArray *arg, size_t *pos)
+{
+  if (*pos >= mxGetNumberOfElements(arg)) {
+    mexErrMsgIdAndTxt(RM_BAD, "short model record");
+  }
+  const double value = rm_value(arg, *pos);
+  (*pos)++;
+  return value;
+}
+static size_t rm_count(double value)
+{
+  if (!isfinite(value) || (value < 0.0) || (value >= (double)SIZE_MAX) ||
+      (value > 9007199254740991.0)) {
+    mexErrMsgIdAndTxt(RM_BAD, "count or index is outside the integer range");
+  }
+  const size_t count = (size_t)value;
+  if ((double)count != value) {
+    mexErrMsgIdAndTxt(RM_BAD, "count or index must be an integer");
+  }
+  return count;
+}
+static size_t rm_next_count(const mxArray *arg, size_t *pos)
+{
+  return rm_count(rm_next(arg, pos));
+}
+static int32_t rm_flag(const mxArray *arg, size_t *pos)
+{
+  const size_t value = rm_next_count(arg, pos);
+  if (value > (size_t)INT32_MAX) {
+    mexErrMsgIdAndTxt(RM_BAD, "flag is outside the integer range");
+  }
+  return (int32_t)value;
+}
+static double rm_scalar(const mxArray *arg)
+{
+  rm_vector(arg);
+  if (mxGetNumberOfElements(arg) != 1U) {
+    mexErrMsgIdAndTxt(RM_BAD, "expected one scalar");
+  }
+  return rm_value(arg, 0U);
+}
+static size_t rm_scalar_count(const mxArray *arg)
+{
+  return rm_count(rm_scalar(arg));
+}
+static mxArray *rm_result(size_t length, bool single)
+{
+  return mxCreateNumericMatrix((mwSize)length, 1, single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
+}
+#include "ricemath_frame_mex_dynamic.h"
 static void rm_check(const mxArray *arg, bool single, size_t size, size_t n)
 {
   const bool same = single ? mxIsSingle(arg) : mxIsDouble(arg);
-  if (!same || mxIsComplex(arg)) {
+  if (!same || mxIsComplex(arg) || mxIsSparse(arg)) {
     mexErrMsgIdAndTxt(RM_BAD, "arguments must be real and all double or all single");
   }
   if ((size > 1U) && (((n % size) != 0U) || ((size_t)mxGetDimensions(arg)[0] != size))) {
@@ -92,6 +166,10 @@ static mxArray *rm_call(int nrhs, const mxArray *const *prhs)
   size_t nd = 0U;
   if ((nrhs < 2) || (mxGetString(prhs[1], name, sizeof name) != 0)) {
     mexErrMsgIdAndTxt(RM_BAD, "call needs a function name");
+  }
+  mxArray *dynamic = rm_dynamic(name, (size_t)nrhs - 2U, &prhs[2]);
+  if (dynamic != NULL) {
+    return dynamic;
   }
   const rm_mex_entry *entry = NULL;
   for (size_t k = 0; k < RM_MEX_COUNT; k++) {

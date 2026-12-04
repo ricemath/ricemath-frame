@@ -174,7 +174,9 @@ def model_decoder(kind: str, suffix: str, scalar: str) -> str:
                 fields.extend((f".{field}" + (f"[{j}]" if width else ""), ctype)
                               for j in range(int(width or 1)))
             declaration, cast = f"{struct} *v_{group}", ""
-        lines += [f"  {declaration} = mxCalloc(model.n_{group} + 1U, sizeof *v_{group});",
+        lines += [f"  if (model.n_{group} > (mxGetNumberOfElements(arg) - pos) / {len(fields)}U) {{",
+                  '    mexErrMsgIdAndTxt(RM_BAD, "model count exceeds record length");', "  }",
+                  f"  {declaration} = mxCalloc(model.n_{group} + 1U, sizeof *v_{group});",
                   f"  model.{group} = {cast}v_{group};",
                   f"  for (size_t j = 0; j < model.n_{group}; j++) {{"]
         for field, ctype in fields:
