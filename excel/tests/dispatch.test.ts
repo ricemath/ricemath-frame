@@ -44,10 +44,7 @@ await test("Given wasm, when stiffness functions run, then every result bit matc
 
 await test("Given invalid input, when dispatched, then NUM names the input", (): void => {
   assert.throws((): unknown => frame_local_stiffness(0, 3, 4, 5), /#NUM!.*e/);
-  assert.throws(
-    (): unknown => truss_global_stiffness(200, 3, [[0, 0]], [[0, 0]]),
-    /#NUM!.*end/,
-  );
+  assert.throws((): unknown => truss_global_stiffness(200, 3, [[0, 0]], [[0, 0]]), /#NUM!.*end/);
 });
 
 await test("Given FrameError kinds, when caught, then the factory receives Excel codes", (): void => {
@@ -77,7 +74,7 @@ await test("Given FrameError kinds, when caught, then the factory receives Excel
   assert.equal(call((): number => 7), 7);
 });
 
-await test("Given missing tools or bad exceptions, when Excel gate runs, then skip or reject", async (): Promise<void> => {
+await test("Given absent tools or bad comments, then skip or reject", async (): Promise<void> => {
   const gate = await readFile(new URL("../../tools/gate.sh", import.meta.url), "utf8");
   const block = gate.slice(gate.indexOf('JS_TOOLS="${RICEMATH_JS_TOOLS:'));
   const shell = 'step() { :; }; have() { echo "SKIPPED: $1 is not installed"; return 1; };\n';
