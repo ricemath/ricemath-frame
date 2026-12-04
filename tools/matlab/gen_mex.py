@@ -233,7 +233,8 @@ def dynamic_inputs(name: str, scalar: str) -> tuple[list[str], list[str]]:
                 f"  rm_vector(args[{k}]);",
                 f"  const size_t {arg}_len = mxGetNumberOfElements(args[{k}]);",
                 f"  {scalar} *{arg} = mxCalloc({arg}_len + 1U, sizeof *{arg});",
-                f"  for (size_t j = 0; j < {arg}_len; j++) {{ {arg}[j] = ({scalar})rm_value(args[{k}], j); }}",
+                f"  for (size_t j = 0; j < {arg}_len; j++) {{\n"
+                f"    {arg}[j] = ({scalar})rm_value(args[{k}], j);\n  }}",
             ]
             call += [arg, f"{arg}_len"]
     return lines, call
@@ -244,19 +245,13 @@ def dynamic_cleanup(name: str, model_kind: str) -> list[str]:
     lines = []
     if "solve" in name and name != "ldlt_solve":
         lines.append("  mxFree(work);")
-    for arg in DYNAMIC[name]:
-        if arg in ("a", "b", "axial", "strain", "prescribed") or (
-            "forces" in name and arg == "disp"
-        ):
-            lines.append(f"  mxFree({arg});")
+    vectors = [a for a in DYNAMIC[name] if a in ("a", "b", "axial", "strain", "prescribed")
+               or ("forces" in name and a == "disp")]
+    lines.extend(f"  mxFree({arg});" for arg in vectors)
     if "model" in DYNAMIC[name]:
-        for group in [
-            "nodes",
-            "bars" if model_kind == "truss" else "members",
-            "supports",
-            "loads",
-        ] + (["member_loads"] if model_kind == "frame" else []):
-            lines.append(f"  mxFree((void *)(uintptr_t)model.{group});")
+        groups = ["nodes", "bars" if model_kind == "truss" else "members", "supports", "loads"]
+        groups += ["member_loads"] if model_kind == "frame" else []
+        lines.extend(f"  mxFree((void *)(uintptr_t)model.{group});" for group in groups)
         lines += ["  (void)n;", "  (void)ne;"]
     return lines
 
@@ -313,8 +308,7 @@ def dynamic_adapter(name: str, suffix: str, scalar: str) -> str:
     else:
         call.append("&detail")
         lines.append(f"  rm_finish(rm_frame_{export}({', '.join(call)}), &detail);")
-    if output == "b":
-        lines.append("  (void)memcpy(out, b, b_len * sizeof *b);")
+    lines += ["  (void)memcpy(out, b, b_len * sizeof *b);"] if output == "b" else []
     if name in ("check_slices", "work_len"):
         lines.append(f"  out[0] = ({scalar})count;")
     if name == "frame_solve_p_delta":
@@ -340,7 +334,8 @@ def dynamic_table() -> str:
     for name, args in DYNAMIC.items():
         parts += [
             f'  if (strcmp(name, "{name}") == 0) {{',
-            f'    if (count != {len(args)}U) {{ mexErrMsgIdAndTxt(RM_BAD, "wrong argument count"); }}',
+            f'    if (count != {len(args)}U) {{\n'
+            '      mexErrMsgIdAndTxt(RM_BAD, "wrong argument count");\n    }',
             f"    return mxIsSingle(args[0]) ? dynamic_{name}_f32(args) : dynamic_{name}(args);",
             "  }",
         ]
