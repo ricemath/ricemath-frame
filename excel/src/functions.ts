@@ -487,7 +487,7 @@ export function frame_solve_prescribed(frame: R, prescribed: R, work: R, disp: R
 }
 /** Solve truss displacements and reactions.
  * @customfunction TRUSS_SOLVE
- * @param truss Counts [nodes,bars,supports,loads], then rows [x,y], [start,end,e,area], [node,fixX,fixY,kX,kY], [node,fx,fy]; finite coordinates (length), positive e (force/length²), area (length²), nonnegative springs (force/length), finite forces, valid indices, flags 0 or 1.
+ * @param truss Counts [nodes,bars,supports,loads], then rows [x,y], [start,end,e,area], [node,fixX,fixY,fixR,kX,kY,kR], [node,fx,fy,mz] (fixR, kR and mz must be zero); finite coordinates (length), positive e (force/length²), area (length²), nonnegative springs (force/length), finite forces, valid indices, flags 0 or 1.
  * @param work Workspace range, at least n(n+1) values; consistent units.
  * @param disp Displacement range, n values (length, radians for frames).
  * @param react Reaction range, n values (force, force times length for frames).
@@ -501,7 +501,7 @@ export function truss_solve(truss: R, work: R, disp: R, react: R): R {
 }
 /** Solve truss displacements and reactions.
  * @customfunction TRUSS_SOLVE_IMPOSED
- * @param truss Counts [nodes,bars,supports,loads], then rows [x,y], [start,end,e,area], [node,fixX,fixY,kX,kY], [node,fx,fy]; finite coordinates (length), positive e (force/length²), area (length²), nonnegative springs (force/length), finite forces, valid indices, flags 0 or 1.
+ * @param truss Counts [nodes,bars,supports,loads], then rows [x,y], [start,end,e,area], [node,fixX,fixY,fixR,kX,kY,kR], [node,fx,fy,mz] (fixR, kR and mz must be zero); finite coordinates (length), positive e (force/length²), area (length²), nonnegative springs (force/length), finite forces, valid indices, flags 0 or 1.
  * @param strain One finite initial strain per bar (unitless), elongation positive.
  * @param prescribed Finite displacement per dof (length, radians for frames), nonzero only at fixed components.
  * @param work Workspace range, at least n(n+1) values; consistent units.
@@ -529,7 +529,7 @@ export function truss_solve_imposed(
 }
 /** Recover tension-positive axial bar forces.
  * @customfunction BAR_FORCES
- * @param truss Counts [nodes,bars,supports,loads], then rows [x,y], [start,end,e,area], [node,fixX,fixY,kX,kY], [node,fx,fy]; finite coordinates (length), positive e (force/length²), area (length²), nonnegative springs (force/length), finite forces, valid indices, flags 0 or 1.
+ * @param truss Counts [nodes,bars,supports,loads], then rows [x,y], [start,end,e,area], [node,fixX,fixY,fixR,kX,kY,kR], [node,fx,fy,mz] (fixR, kR and mz must be zero); finite coordinates (length), positive e (force/length²), area (length²), nonnegative springs (force/length), finite forces, valid indices, flags 0 or 1.
  * @param disp Displacement range, n values (length, radians for frames).
  * @param out Output range, one force per bar (force).
  * @returns Bar forces as a column (force). */
@@ -543,7 +543,7 @@ export function bar_forces(truss: R, disp: R, out: R): R {
 }
 /** Recover tension-positive axial bar forces.
  * @customfunction BAR_FORCES_IMPOSED
- * @param truss Counts [nodes,bars,supports,loads], then rows [x,y], [start,end,e,area], [node,fixX,fixY,kX,kY], [node,fx,fy]; finite coordinates (length), positive e (force/length²), area (length²), nonnegative springs (force/length), finite forces, valid indices, flags 0 or 1.
+ * @param truss Counts [nodes,bars,supports,loads], then rows [x,y], [start,end,e,area], [node,fixX,fixY,fixR,kX,kY,kR], [node,fx,fy,mz] (fixR, kR and mz must be zero); finite coordinates (length), positive e (force/length²), area (length²), nonnegative springs (force/length), finite forces, valid indices, flags 0 or 1.
  * @param strain One finite initial strain per bar (unitless), elongation positive.
  * @param disp Displacement range, n values (length, radians for frames).
  * @param out Output range, one force per bar (force).
