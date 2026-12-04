@@ -67,3 +67,15 @@ end
 %!   [r, err] = ricemath.frame.fef_uniform(cast(1, cls{1}), cast(2, cls{1}));
 %!   assert(~isempty(r) && isempty(err));
 %! end
+
+%!test
+%! % Given unequal slice lengths, both forms preserve the C argument position and field.
+%! for cls = {'double', 'single'}
+%!   [r, err] = ricemath.frame.ldlt_solve(cast([], cls{1}), cast(1, cls{1}));
+%!   assert(isempty(r));
+%!   assert(err.status, 257);
+%!   assert(err.argument, 0);
+%!   assert(err.field, 'a');
+%!   assert(err.reason, 'length must be n*n');
+%!   assert(err.message, 'invalid input a: length must be n*n');
+%! end
