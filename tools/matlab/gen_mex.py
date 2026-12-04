@@ -55,23 +55,14 @@ def adapters(name, args, out_len):
     for k, (_, size, kind) in enumerate(args):
         items = ", ".join(f"(float)in[{pos + j}]" for j in range(size))
         flat.append({"i": f"(int32_t)in[{pos}]", "s": f"in[{pos}]"}.get(kind, f"in + {pos}"))
-        calls32.append(flat[-1] if kind == "i" else f"a{k}")
-        if kind != "i":
-            decl32.append(f"  const float a{k} = {items};" if kind == "s" else f"  const float a{k}[{size}] = {{{items}}};")
+        calls32.append(flat[-1] if kind == "i" else f"a{k}" + "[0]" * (kind == "s"))
+        decl32 += [f"  const float a{k}[{size}] = {{{items}}};"] * (kind != "i")
         pos += size
     c64, c32 = ", ".join([*flat, "out", "detail"]), ", ".join([*calls32, "o", "detail"])
     loop = f"  for (size_t j = 0; (rc == 0) && (j < {out_len}U); j++) {{\n    out[j] = (double)o[j];\n  }}"
-    return "\n".join(
-        [
-            f"static int32_t call_{name}{SIG}\n{{\n  return rm_frame_{name}({c64});\n}}",
-            f"static int32_t call_{name}_f32{SIG}\n{{",
-            *decl32,
-            f"  float o[{out_len}] = {{0}};",
-            f"  const int32_t rc = rm_frame_{name}_f32({c32});",
-            loop,
-            "  return rc;\n}",
-        ]
-    )
+    head = f"static int32_t call_{name}{SIG}\n{{\n  return rm_frame_{name}({c64});\n}}\nstatic int32_t call_{name}_f32{SIG}\n{{"
+    tail = f"  float o[{out_len}] = {{0}};\n  const int32_t rc = rm_frame_{name}_f32({c32});\n{loop}\n  return rc;\n}}"
+    return "\n".join([head, *decl32, tail])
 
 
 def table(bound):

@@ -8,14 +8,6 @@
 #include <string.h>
 #define RM_MAX_DIMS 16U
 #define RM_BAD "ricemath:frame:invalid_input"
-static const rm_mex_entry *rm_find(const char *name)
-{
-  const rm_mex_entry *found = NULL;
-  for (size_t k = 0; (k < RM_MEX_COUNT) && (found == NULL); k++) {
-    found = (strcmp(RM_MEX_TABLE[k].name, name) == 0) ? &RM_MEX_TABLE[k] : NULL;
-  }
-  return found;
-}
 /* Checks classes and sizes; fills counts and dims[1..]; returns the element count. */
 static size_t rm_plan(const rm_mex_entry *entry, const mxArray *const *args, size_t *counts,
                       mwSize *dims, size_t *nd)
@@ -97,7 +89,10 @@ static mxArray *rm_call(int nrhs, const mxArray *const *prhs)
   if ((nrhs < 2) || (mxGetString(prhs[1], name, sizeof name) != 0)) {
     mexErrMsgIdAndTxt(RM_BAD, "call needs a function name");
   }
-  const rm_mex_entry *entry = rm_find(name);
+  const rm_mex_entry *entry = NULL;
+  for (size_t k = 0; k < RM_MEX_COUNT; k++) {
+    entry = (strcmp(RM_MEX_TABLE[k].name, name) == 0) ? &RM_MEX_TABLE[k] : entry;
+  }
   if (entry == NULL) {
     mexErrMsgIdAndTxt(RM_BAD, "unknown function '%s'", name);
   }
