@@ -1,4 +1,4 @@
-function out = released_fixed_end(l, fef, release)
+function [out, err] = released_fixed_end(l, fef, release)
   % RELEASED_FIXED_END  Call the C export rm_frame_released_fixed_end.
   %   out = ricemath.frame.released_fixed_end(l, fef, release)
   % Inputs: real arrays; scalars broadcast; a single input calls the _f32 export.
@@ -8,5 +8,9 @@ function out = released_fixed_end(l, fef, release)
   % Output: out has 6 values per element, then the input shape.
   % Errors: ricemath:frame:<kind name> (for example invalid_input), with the detail text.
   % Copyright (c) 2026 Kevin J. Rice
-  out = ricemath_frame_call('released_fixed_end', l, fef, release);
+  if nargout < 2
+    out = ricemath_frame_call('released_fixed_end', l, fef, release);
+  else
+    [out, err] = ricemath_frame_call('released_fixed_end', l, fef, release);
+  end
 end

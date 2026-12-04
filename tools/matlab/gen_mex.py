@@ -131,7 +131,7 @@ def wrapper(name: str, args: list[Argument], out_len: int) -> str:
     names = [RENAME.get(a, a) for a, _, _ in args]
     joined = ", ".join(names)
     lines = [
-        f"function out = {name}({joined})",
+        f"function [out, err] = {name}({joined})",
         f"  % {name.upper()}  Call the C export rm_frame_{name}.",
         f"  %   out = ricemath.frame.{name}({joined})",
         "  % Inputs: real arrays; scalars broadcast; a single input calls the _f32 export.",
@@ -143,7 +143,8 @@ def wrapper(name: str, args: list[Argument], out_len: int) -> str:
         f"  % Output: out has {out_len} values per element, then the input shape.",
         "  % Errors: ricemath:frame:<kind name> (for example invalid_input), with the detail text.",
         f"  % {COPYRIGHT}",
-        f"  out = ricemath_frame_call('{name}', {joined});",
+        f"  if nargout < 2\n    out = ricemath_frame_call('{name}', {joined});\n"
+        f"  else\n    [out, err] = ricemath_frame_call('{name}', {joined});\n  end",
         "end",
     ]
     return "\n".join(lines) + "\n"
@@ -239,7 +240,7 @@ def dynamic_cleanup(name: str, model_kind: str) -> list[str]:
 
 def dynamic_adapter(name: str, suffix: str, scalar: str) -> str:
     """Generate allocation, C call and column output for one variable-size export."""
-    lines = [f"static mxArray *dynamic_{name}{suffix}(const mxArray *const *args)", "{"]
+    lines = [f"static mxArray *dynamic_{name}{suffix}(const mxArray *const *args, mxArray **err)", "{"]
     call = []
     model_kind = "truss" if name.startswith(("truss", "bar_")) else "frame"
     solve = "solve" in name and name != "ldlt_solve"
@@ -258,7 +259,7 @@ def dynamic_adapter(name: str, suffix: str, scalar: str) -> str:
     elif solve:
         lines += [
             "  size_t work_len = 0U;", "  rm_frame_error_detail length_detail = {0};",
-            "  rm_finish(rm_frame_work_len(n, &work_len, &length_detail), &length_detail);",
+            "  rm_finish(rm_frame_work_len(n, &work_len, &length_detail), &length_detail, err);",
             f"  {scalar} *work = mxCalloc(work_len + 1U, sizeof *work);"]
         length = "2U * n" + (" + ne + 1U" if name.endswith("p_delta") else "")
         call += ["work", "work_len", "out", "n", "out + n", "n"]
@@ -281,7 +282,7 @@ def dynamic_adapter(name: str, suffix: str, scalar: str) -> str:
         lines.append(f"  out[0] = ({scalar})rm_frame_error_kind({', '.join(call)});")
     else:
         call.append("&detail")
-        lines.append(f"  rm_finish(rm_frame_{export}({', '.join(call)}), &detail);")
+        lines.append(f"  rm_finish(rm_frame_{export}({', '.join(call)}), &detail, err);")
     lines += (["  for (size_t j = 0; j < b_len; j++) { out[j] = b[j]; }"]
               if name == "ldlt_solve" else [])
     if name in ("check_slices", "work_len"):
@@ -291,6 +292,7 @@ def dynamic_adapter(name: str, suffix: str, scalar: str) -> str:
             "  (void)memcpy(out + 2U * n, axial, ne * sizeof *axial);",
             f"  out[2U * n + ne] = ({scalar})iterations;"]
     lines += dynamic_cleanup(name, model_kind)
+    lines.append("  (void)err;")
     lines += ["  (void)out;", "  (void)detail;", "  return result;", "}"]
     return "\n".join(lines)
 
@@ -305,14 +307,14 @@ def dynamic_table() -> str:
         parts += [model_decoder(kind, suffix, scalar) for kind in ("frame", "truss")]
         parts += [dynamic_adapter(name, suffix, scalar) for name in DYNAMIC]
     parts += [
-        "static mxArray *rm_dynamic(const char *name, size_t count, const mxArray *const *args)",
+        "static mxArray *rm_dynamic(const char *name, size_t count, const mxArray *const *args, mxArray **err)",
         "{"]
     for name, args in DYNAMIC.items():
         parts += [
             f'  if (strcmp(name, "{name}") == 0) {{',
             (f'    if (count != {len(args)}U) {{\n'
             '      mexErrMsgIdAndTxt(RM_BAD, "wrong argument count");\n    }'),
-            f"    return mxIsSingle(args[0]) ? dynamic_{name}_f32(args) : dynamic_{name}(args);",
+            f"    return mxIsSingle(args[0]) ? dynamic_{name}_f32(args, err) : dynamic_{name}(args, err);",
             "  }"]
     return "\n".join([*parts, "  return NULL;", "}"]) + "\n"
 
@@ -332,7 +334,7 @@ def files(bound: list[Binding]) -> dict[str, str]:
     for name, args in DYNAMIC.items():
         joined = ", ".join(args)
         out[f"+ricemath/+frame/{name}.m"] = (
-            f"function out = {name}({joined})\n"
+            f"function [out, err] = {name}({joined})\n"
             f"  % {name.upper()}  Call rm_frame_{name}; indices start at zero.\n"
             "  % Inputs: real vectors; any single input selects the _f32 export.\n"
             "  % Model: counts [nodes elements supports loads (member_loads for frames)],\n"
@@ -342,7 +344,8 @@ def files(bound: list[Binding]) -> dict[str, str]:
             "  % Other outputs: solution b, forces, checked n, work length, or zero for checks.\n"
             "  % Errors: ricemath:frame:<C error kind>, with detail field and reason.\n"
             f"  % {COPYRIGHT}\n"
-            f"  out = ricemath_frame_call('{name}', {joined});\nend\n"
+            f"  if nargout < 2\n    out = ricemath_frame_call('{name}', {joined});\n"
+            f"  else\n    [out, err] = ricemath_frame_call('{name}', {joined});\n  end\nend\n"
         )
     return out
 

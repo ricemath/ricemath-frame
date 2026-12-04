@@ -1,4 +1,4 @@
-function out = member_end_forces(model, disp)
+function [out, err] = member_end_forces(model, disp)
   % MEMBER_END_FORCES  Call rm_frame_member_end_forces; indices start at zero.
   % Inputs: real vectors; any single input selects the _f32 export.
   % Model: counts [nodes elements supports loads (member_loads for frames)],
@@ -8,5 +8,9 @@ function out = member_end_forces(model, disp)
   % Other outputs: solution b, forces, checked n, work length, or zero for checks.
   % Errors: ricemath:frame:<C error kind>, with detail field and reason.
   % Copyright (c) 2026 Kevin J. Rice
-  out = ricemath_frame_call('member_end_forces', model, disp);
+  if nargout < 2
+    out = ricemath_frame_call('member_end_forces', model, disp);
+  else
+    [out, err] = ricemath_frame_call('member_end_forces', model, disp);
+  end
 end

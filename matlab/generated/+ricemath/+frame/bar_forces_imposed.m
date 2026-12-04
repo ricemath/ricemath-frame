@@ -1,4 +1,4 @@
-function out = bar_forces_imposed(model, strain, disp)
+function [out, err] = bar_forces_imposed(model, strain, disp)
   % BAR_FORCES_IMPOSED  Call rm_frame_bar_forces_imposed; indices start at zero.
   % Inputs: real vectors; any single input selects the _f32 export.
   % Model: counts [nodes elements supports loads (member_loads for frames)],
@@ -8,5 +8,9 @@ function out = bar_forces_imposed(model, strain, disp)
   % Other outputs: solution b, forces, checked n, work length, or zero for checks.
   % Errors: ricemath:frame:<C error kind>, with detail field and reason.
   % Copyright (c) 2026 Kevin J. Rice
-  out = ricemath_frame_call('bar_forces_imposed', model, strain, disp);
+  if nargout < 2
+    out = ricemath_frame_call('bar_forces_imposed', model, strain, disp);
+  else
+    [out, err] = ricemath_frame_call('bar_forces_imposed', model, strain, disp);
+  end
 end

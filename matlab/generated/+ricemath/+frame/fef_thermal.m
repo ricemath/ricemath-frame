@@ -1,4 +1,4 @@
-function out = fef_thermal(e, a, i, alpha, dt, dt_grad, depth)
+function [out, err] = fef_thermal(e, a, i, alpha, dt, dt_grad, depth)
   % FEF_THERMAL  Call the C export rm_frame_fef_thermal.
   %   out = ricemath.frame.fef_thermal(e, a, i, alpha, dt, dt_grad, depth)
   % Inputs: real arrays; scalars broadcast; a single input calls the _f32 export.
@@ -12,5 +12,9 @@ function out = fef_thermal(e, a, i, alpha, dt, dt_grad, depth)
   % Output: out has 6 values per element, then the input shape.
   % Errors: ricemath:frame:<kind name> (for example invalid_input), with the detail text.
   % Copyright (c) 2026 Kevin J. Rice
-  out = ricemath_frame_call('fef_thermal', e, a, i, alpha, dt, dt_grad, depth);
+  if nargout < 2
+    out = ricemath_frame_call('fef_thermal', e, a, i, alpha, dt, dt_grad, depth);
+  else
+    [out, err] = ricemath_frame_call('fef_thermal', e, a, i, alpha, dt, dt_grad, depth);
+  end
 end

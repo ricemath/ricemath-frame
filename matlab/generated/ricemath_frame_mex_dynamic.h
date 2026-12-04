@@ -136,31 +136,33 @@ static rm_frame_truss model_truss(const mxArray *arg)
   }
   return model;
 }
-static mxArray *dynamic_error_kind(const mxArray *const *args)
+static mxArray *dynamic_error_kind(const mxArray *const *args, mxArray **err)
 {
   const size_t code = rm_scalar_count(args[0]);
   mxArray *result = rm_result(1U, false);
   double *out = mxGetData(result);
   rm_frame_error_detail detail = {0};
   out[0] = (double)rm_frame_error_kind((int32_t)code);
+  (void)err;
   (void)out;
   (void)detail;
   return result;
 }
-static mxArray *dynamic_work_len(const mxArray *const *args)
+static mxArray *dynamic_work_len(const mxArray *const *args, mxArray **err)
 {
   const size_t n = rm_scalar_count(args[0]);
   mxArray *result = rm_result(1U, false);
   double *out = mxGetData(result);
   rm_frame_error_detail detail = {0};
   size_t count = 0U;
-  rm_finish(rm_frame_work_len(n, &count, &detail), &detail);
+  rm_finish(rm_frame_work_len(n, &count, &detail), &detail, err);
   out[0] = (double)count;
+  (void)err;
   (void)out;
   (void)detail;
   return result;
 }
-static mxArray *dynamic_check_slices(const mxArray *const *args)
+static mxArray *dynamic_check_slices(const mxArray *const *args, mxArray **err)
 {
   const size_t n = rm_scalar_count(args[0]);
   const size_t work = rm_scalar_count(args[1]);
@@ -170,13 +172,14 @@ static mxArray *dynamic_check_slices(const mxArray *const *args)
   double *out = mxGetData(result);
   rm_frame_error_detail detail = {0};
   size_t count = 0U;
-  rm_finish(rm_frame_check_slices(n, work, disp, react, &count, &detail), &detail);
+  rm_finish(rm_frame_check_slices(n, work, disp, react, &count, &detail), &detail, err);
   out[0] = (double)count;
+  (void)err;
   (void)out;
   (void)detail;
   return result;
 }
-static mxArray *dynamic_ldlt_solve(const mxArray *const *args)
+static mxArray *dynamic_ldlt_solve(const mxArray *const *args, mxArray **err)
 {
   rm_vector(args[0]);
   const size_t a_len = mxGetNumberOfElements(args[0]);
@@ -193,15 +196,16 @@ static mxArray *dynamic_ldlt_solve(const mxArray *const *args)
   mxArray *result = rm_result(b_len, false);
   double *out = mxGetData(result);
   rm_frame_error_detail detail = {0};
-  rm_finish(rm_frame_ldlt_solve(a, a_len, b, b_len, &detail), &detail);
+  rm_finish(rm_frame_ldlt_solve(a, a_len, b, b_len, &detail), &detail, err);
   for (size_t j = 0; j < b_len; j++) { out[j] = b[j]; }
   mxFree(a);
   mxFree(b);
+  (void)err;
   (void)out;
   (void)detail;
   return result;
 }
-static mxArray *dynamic_truss_check(const mxArray *const *args)
+static mxArray *dynamic_truss_check(const mxArray *const *args, mxArray **err)
 {
   const rm_frame_truss model = model_truss(args[0]);
   const size_t n = model.n_nodes * 2U;
@@ -209,18 +213,19 @@ static mxArray *dynamic_truss_check(const mxArray *const *args)
   mxArray *result = rm_result(1U, false);
   double *out = mxGetData(result);
   rm_frame_error_detail detail = {0};
-  rm_finish(rm_frame_truss_check(&model, &detail), &detail);
+  rm_finish(rm_frame_truss_check(&model, &detail), &detail, err);
   mxFree((void *)(uintptr_t)model.nodes);
   mxFree((void *)(uintptr_t)model.bars);
   mxFree((void *)(uintptr_t)model.supports);
   mxFree((void *)(uintptr_t)model.loads);
   (void)n;
   (void)ne;
+  (void)err;
   (void)out;
   (void)detail;
   return result;
 }
-static mxArray *dynamic_frame_check(const mxArray *const *args)
+static mxArray *dynamic_frame_check(const mxArray *const *args, mxArray **err)
 {
   const rm_frame_frame model = model_frame(args[0]);
   const size_t n = model.n_nodes * 3U;
@@ -228,7 +233,7 @@ static mxArray *dynamic_frame_check(const mxArray *const *args)
   mxArray *result = rm_result(1U, false);
   double *out = mxGetData(result);
   rm_frame_error_detail detail = {0};
-  rm_finish(rm_frame_frame_check(&model, &detail), &detail);
+  rm_finish(rm_frame_frame_check(&model, &detail), &detail, err);
   mxFree((void *)(uintptr_t)model.nodes);
   mxFree((void *)(uintptr_t)model.members);
   mxFree((void *)(uintptr_t)model.supports);
@@ -236,23 +241,24 @@ static mxArray *dynamic_frame_check(const mxArray *const *args)
   mxFree((void *)(uintptr_t)model.member_loads);
   (void)n;
   (void)ne;
+  (void)err;
   (void)out;
   (void)detail;
   return result;
 }
-static mxArray *dynamic_truss_solve(const mxArray *const *args)
+static mxArray *dynamic_truss_solve(const mxArray *const *args, mxArray **err)
 {
   const rm_frame_truss model = model_truss(args[0]);
   const size_t n = model.n_nodes * 2U;
   const size_t ne = model.n_bars;
   size_t work_len = 0U;
   rm_frame_error_detail length_detail = {0};
-  rm_finish(rm_frame_work_len(n, &work_len, &length_detail), &length_detail);
+  rm_finish(rm_frame_work_len(n, &work_len, &length_detail), &length_detail, err);
   double *work = mxCalloc(work_len + 1U, sizeof *work);
   mxArray *result = rm_result(2U * n, false);
   double *out = mxGetData(result);
   rm_frame_error_detail detail = {0};
-  rm_finish(rm_frame_truss_solve(&model, work, work_len, out, n, out + n, n, &detail), &detail);
+  rm_finish(rm_frame_truss_solve(&model, work, work_len, out, n, out + n, n, &detail), &detail, err);
   mxFree(work);
   mxFree((void *)(uintptr_t)model.nodes);
   mxFree((void *)(uintptr_t)model.bars);
@@ -260,23 +266,24 @@ static mxArray *dynamic_truss_solve(const mxArray *const *args)
   mxFree((void *)(uintptr_t)model.loads);
   (void)n;
   (void)ne;
+  (void)err;
   (void)out;
   (void)detail;
   return result;
 }
-static mxArray *dynamic_frame_solve(const mxArray *const *args)
+static mxArray *dynamic_frame_solve(const mxArray *const *args, mxArray **err)
 {
   const rm_frame_frame model = model_frame(args[0]);
   const size_t n = model.n_nodes * 3U;
   const size_t ne = model.n_members;
   size_t work_len = 0U;
   rm_frame_error_detail length_detail = {0};
-  rm_finish(rm_frame_work_len(n, &work_len, &length_detail), &length_detail);
+  rm_finish(rm_frame_work_len(n, &work_len, &length_detail), &length_detail, err);
   double *work = mxCalloc(work_len + 1U, sizeof *work);
   mxArray *result = rm_result(2U * n, false);
   double *out = mxGetData(result);
   rm_frame_error_detail detail = {0};
-  rm_finish(rm_frame_frame_solve(&model, work, work_len, out, n, out + n, n, &detail), &detail);
+  rm_finish(rm_frame_frame_solve(&model, work, work_len, out, n, out + n, n, &detail), &detail, err);
   mxFree(work);
   mxFree((void *)(uintptr_t)model.nodes);
   mxFree((void *)(uintptr_t)model.members);
@@ -285,11 +292,12 @@ static mxArray *dynamic_frame_solve(const mxArray *const *args)
   mxFree((void *)(uintptr_t)model.member_loads);
   (void)n;
   (void)ne;
+  (void)err;
   (void)out;
   (void)detail;
   return result;
 }
-static mxArray *dynamic_bar_forces(const mxArray *const *args)
+static mxArray *dynamic_bar_forces(const mxArray *const *args, mxArray **err)
 {
   const rm_frame_truss model = model_truss(args[0]);
   const size_t n = model.n_nodes * 2U;
@@ -303,7 +311,7 @@ static mxArray *dynamic_bar_forces(const mxArray *const *args)
   mxArray *result = rm_result(ne * 1U, false);
   double *out = mxGetData(result);
   rm_frame_error_detail detail = {0};
-  rm_finish(rm_frame_bar_forces(&model, disp, disp_len, out, ne, &detail), &detail);
+  rm_finish(rm_frame_bar_forces(&model, disp, disp_len, out, ne, &detail), &detail, err);
   mxFree(disp);
   mxFree((void *)(uintptr_t)model.nodes);
   mxFree((void *)(uintptr_t)model.bars);
@@ -311,11 +319,12 @@ static mxArray *dynamic_bar_forces(const mxArray *const *args)
   mxFree((void *)(uintptr_t)model.loads);
   (void)n;
   (void)ne;
+  (void)err;
   (void)out;
   (void)detail;
   return result;
 }
-static mxArray *dynamic_member_end_forces(const mxArray *const *args)
+static mxArray *dynamic_member_end_forces(const mxArray *const *args, mxArray **err)
 {
   const rm_frame_frame model = model_frame(args[0]);
   const size_t n = model.n_nodes * 3U;
@@ -329,7 +338,7 @@ static mxArray *dynamic_member_end_forces(const mxArray *const *args)
   mxArray *result = rm_result(ne * 6U, false);
   double *out = mxGetData(result);
   rm_frame_error_detail detail = {0};
-  rm_finish(rm_frame_member_end_forces(&model, disp, disp_len, (double (*)[6])out, ne, &detail), &detail);
+  rm_finish(rm_frame_member_end_forces(&model, disp, disp_len, (double (*)[6])out, ne, &detail), &detail, err);
   mxFree(disp);
   mxFree((void *)(uintptr_t)model.nodes);
   mxFree((void *)(uintptr_t)model.members);
@@ -338,11 +347,12 @@ static mxArray *dynamic_member_end_forces(const mxArray *const *args)
   mxFree((void *)(uintptr_t)model.member_loads);
   (void)n;
   (void)ne;
+  (void)err;
   (void)out;
   (void)detail;
   return result;
 }
-static mxArray *dynamic_frame_solve_with_axial(const mxArray *const *args)
+static mxArray *dynamic_frame_solve_with_axial(const mxArray *const *args, mxArray **err)
 {
   const rm_frame_frame model = model_frame(args[0]);
   const size_t n = model.n_nodes * 3U;
@@ -355,12 +365,12 @@ static mxArray *dynamic_frame_solve_with_axial(const mxArray *const *args)
   }
   size_t work_len = 0U;
   rm_frame_error_detail length_detail = {0};
-  rm_finish(rm_frame_work_len(n, &work_len, &length_detail), &length_detail);
+  rm_finish(rm_frame_work_len(n, &work_len, &length_detail), &length_detail, err);
   double *work = mxCalloc(work_len + 1U, sizeof *work);
   mxArray *result = rm_result(2U * n, false);
   double *out = mxGetData(result);
   rm_frame_error_detail detail = {0};
-  rm_finish(rm_frame_frame_solve_with_axial(&model, axial, axial_len, work, work_len, out, n, out + n, n, &detail), &detail);
+  rm_finish(rm_frame_frame_solve_with_axial(&model, axial, axial_len, work, work_len, out, n, out + n, n, &detail), &detail, err);
   mxFree(work);
   mxFree(axial);
   mxFree((void *)(uintptr_t)model.nodes);
@@ -370,11 +380,12 @@ static mxArray *dynamic_frame_solve_with_axial(const mxArray *const *args)
   mxFree((void *)(uintptr_t)model.member_loads);
   (void)n;
   (void)ne;
+  (void)err;
   (void)out;
   (void)detail;
   return result;
 }
-static mxArray *dynamic_frame_solve_prescribed(const mxArray *const *args)
+static mxArray *dynamic_frame_solve_prescribed(const mxArray *const *args, mxArray **err)
 {
   const rm_frame_frame model = model_frame(args[0]);
   const size_t n = model.n_nodes * 3U;
@@ -387,12 +398,12 @@ static mxArray *dynamic_frame_solve_prescribed(const mxArray *const *args)
   }
   size_t work_len = 0U;
   rm_frame_error_detail length_detail = {0};
-  rm_finish(rm_frame_work_len(n, &work_len, &length_detail), &length_detail);
+  rm_finish(rm_frame_work_len(n, &work_len, &length_detail), &length_detail, err);
   double *work = mxCalloc(work_len + 1U, sizeof *work);
   mxArray *result = rm_result(2U * n, false);
   double *out = mxGetData(result);
   rm_frame_error_detail detail = {0};
-  rm_finish(rm_frame_frame_solve_prescribed(&model, prescribed, prescribed_len, work, work_len, out, n, out + n, n, &detail), &detail);
+  rm_finish(rm_frame_frame_solve_prescribed(&model, prescribed, prescribed_len, work, work_len, out, n, out + n, n, &detail), &detail, err);
   mxFree(work);
   mxFree(prescribed);
   mxFree((void *)(uintptr_t)model.nodes);
@@ -402,11 +413,12 @@ static mxArray *dynamic_frame_solve_prescribed(const mxArray *const *args)
   mxFree((void *)(uintptr_t)model.member_loads);
   (void)n;
   (void)ne;
+  (void)err;
   (void)out;
   (void)detail;
   return result;
 }
-static mxArray *dynamic_frame_solve_p_delta(const mxArray *const *args)
+static mxArray *dynamic_frame_solve_p_delta(const mxArray *const *args, mxArray **err)
 {
   const rm_frame_frame model = model_frame(args[0]);
   const size_t n = model.n_nodes * 3U;
@@ -421,13 +433,13 @@ static mxArray *dynamic_frame_solve_p_delta(const mxArray *const *args)
   }
   size_t work_len = 0U;
   rm_frame_error_detail length_detail = {0};
-  rm_finish(rm_frame_work_len(n, &work_len, &length_detail), &length_detail);
+  rm_finish(rm_frame_work_len(n, &work_len, &length_detail), &length_detail, err);
   double *work = mxCalloc(work_len + 1U, sizeof *work);
   mxArray *result = rm_result(2U * n + ne + 1U, false);
   double *out = mxGetData(result);
   rm_frame_error_detail detail = {0};
   size_t iterations = 0U;
-  rm_finish(rm_frame_frame_solve_p_delta(&model, max_iter, tol, axial, axial_len, work, work_len, out, n, out + n, n, &iterations, &detail), &detail);
+  rm_finish(rm_frame_frame_solve_p_delta(&model, max_iter, tol, axial, axial_len, work, work_len, out, n, out + n, n, &iterations, &detail), &detail, err);
   (void)memcpy(out + 2U * n, axial, ne * sizeof *axial);
   out[2U * n + ne] = (double)iterations;
   mxFree(work);
@@ -439,11 +451,12 @@ static mxArray *dynamic_frame_solve_p_delta(const mxArray *const *args)
   mxFree((void *)(uintptr_t)model.member_loads);
   (void)n;
   (void)ne;
+  (void)err;
   (void)out;
   (void)detail;
   return result;
 }
-static mxArray *dynamic_truss_solve_imposed(const mxArray *const *args)
+static mxArray *dynamic_truss_solve_imposed(const mxArray *const *args, mxArray **err)
 {
   const rm_frame_truss model = model_truss(args[0]);
   const size_t n = model.n_nodes * 2U;
@@ -462,12 +475,12 @@ static mxArray *dynamic_truss_solve_imposed(const mxArray *const *args)
   }
   size_t work_len = 0U;
   rm_frame_error_detail length_detail = {0};
-  rm_finish(rm_frame_work_len(n, &work_len, &length_detail), &length_detail);
+  rm_finish(rm_frame_work_len(n, &work_len, &length_detail), &length_detail, err);
   double *work = mxCalloc(work_len + 1U, sizeof *work);
   mxArray *result = rm_result(2U * n, false);
   double *out = mxGetData(result);
   rm_frame_error_detail detail = {0};
-  rm_finish(rm_frame_truss_solve_imposed(&model, strain, strain_len, prescribed, prescribed_len, work, work_len, out, n, out + n, n, &detail), &detail);
+  rm_finish(rm_frame_truss_solve_imposed(&model, strain, strain_len, prescribed, prescribed_len, work, work_len, out, n, out + n, n, &detail), &detail, err);
   mxFree(work);
   mxFree(strain);
   mxFree(prescribed);
@@ -477,11 +490,12 @@ static mxArray *dynamic_truss_solve_imposed(const mxArray *const *args)
   mxFree((void *)(uintptr_t)model.loads);
   (void)n;
   (void)ne;
+  (void)err;
   (void)out;
   (void)detail;
   return result;
 }
-static mxArray *dynamic_bar_forces_imposed(const mxArray *const *args)
+static mxArray *dynamic_bar_forces_imposed(const mxArray *const *args, mxArray **err)
 {
   const rm_frame_truss model = model_truss(args[0]);
   const size_t n = model.n_nodes * 2U;
@@ -501,7 +515,7 @@ static mxArray *dynamic_bar_forces_imposed(const mxArray *const *args)
   mxArray *result = rm_result(ne * 1U, false);
   double *out = mxGetData(result);
   rm_frame_error_detail detail = {0};
-  rm_finish(rm_frame_bar_forces_imposed(&model, strain, strain_len, disp, disp_len, out, ne, &detail), &detail);
+  rm_finish(rm_frame_bar_forces_imposed(&model, strain, strain_len, disp, disp_len, out, ne, &detail), &detail, err);
   mxFree(strain);
   mxFree(disp);
   mxFree((void *)(uintptr_t)model.nodes);
@@ -510,6 +524,7 @@ static mxArray *dynamic_bar_forces_imposed(const mxArray *const *args)
   mxFree((void *)(uintptr_t)model.loads);
   (void)n;
   (void)ne;
+  (void)err;
   (void)out;
   (void)detail;
   return result;
@@ -649,31 +664,33 @@ static rm_frame_truss_f32 model_truss_f32(const mxArray *arg)
   }
   return model;
 }
-static mxArray *dynamic_error_kind_f32(const mxArray *const *args)
+static mxArray *dynamic_error_kind_f32(const mxArray *const *args, mxArray **err)
 {
   const size_t code = rm_scalar_count(args[0]);
   mxArray *result = rm_result(1U, true);
   float *out = mxGetData(result);
   rm_frame_error_detail detail = {0};
   out[0] = (float)rm_frame_error_kind((int32_t)code);
+  (void)err;
   (void)out;
   (void)detail;
   return result;
 }
-static mxArray *dynamic_work_len_f32(const mxArray *const *args)
+static mxArray *dynamic_work_len_f32(const mxArray *const *args, mxArray **err)
 {
   const size_t n = rm_scalar_count(args[0]);
   mxArray *result = rm_result(1U, true);
   float *out = mxGetData(result);
   rm_frame_error_detail detail = {0};
   size_t count = 0U;
-  rm_finish(rm_frame_work_len(n, &count, &detail), &detail);
+  rm_finish(rm_frame_work_len(n, &count, &detail), &detail, err);
   out[0] = (float)count;
+  (void)err;
   (void)out;
   (void)detail;
   return result;
 }
-static mxArray *dynamic_check_slices_f32(const mxArray *const *args)
+static mxArray *dynamic_check_slices_f32(const mxArray *const *args, mxArray **err)
 {
   const size_t n = rm_scalar_count(args[0]);
   const size_t work = rm_scalar_count(args[1]);
@@ -683,13 +700,14 @@ static mxArray *dynamic_check_slices_f32(const mxArray *const *args)
   float *out = mxGetData(result);
   rm_frame_error_detail detail = {0};
   size_t count = 0U;
-  rm_finish(rm_frame_check_slices_f32(n, work, disp, react, &count, &detail), &detail);
+  rm_finish(rm_frame_check_slices_f32(n, work, disp, react, &count, &detail), &detail, err);
   out[0] = (float)count;
+  (void)err;
   (void)out;
   (void)detail;
   return result;
 }
-static mxArray *dynamic_ldlt_solve_f32(const mxArray *const *args)
+static mxArray *dynamic_ldlt_solve_f32(const mxArray *const *args, mxArray **err)
 {
   rm_vector(args[0]);
   const size_t a_len = mxGetNumberOfElements(args[0]);
@@ -706,15 +724,16 @@ static mxArray *dynamic_ldlt_solve_f32(const mxArray *const *args)
   mxArray *result = rm_result(b_len, true);
   float *out = mxGetData(result);
   rm_frame_error_detail detail = {0};
-  rm_finish(rm_frame_ldlt_solve_f32(a, a_len, b, b_len, &detail), &detail);
+  rm_finish(rm_frame_ldlt_solve_f32(a, a_len, b, b_len, &detail), &detail, err);
   for (size_t j = 0; j < b_len; j++) { out[j] = b[j]; }
   mxFree(a);
   mxFree(b);
+  (void)err;
   (void)out;
   (void)detail;
   return result;
 }
-static mxArray *dynamic_truss_check_f32(const mxArray *const *args)
+static mxArray *dynamic_truss_check_f32(const mxArray *const *args, mxArray **err)
 {
   const rm_frame_truss_f32 model = model_truss_f32(args[0]);
   const size_t n = model.n_nodes * 2U;
@@ -722,18 +741,19 @@ static mxArray *dynamic_truss_check_f32(const mxArray *const *args)
   mxArray *result = rm_result(1U, true);
   float *out = mxGetData(result);
   rm_frame_error_detail detail = {0};
-  rm_finish(rm_frame_truss_check_f32(&model, &detail), &detail);
+  rm_finish(rm_frame_truss_check_f32(&model, &detail), &detail, err);
   mxFree((void *)(uintptr_t)model.nodes);
   mxFree((void *)(uintptr_t)model.bars);
   mxFree((void *)(uintptr_t)model.supports);
   mxFree((void *)(uintptr_t)model.loads);
   (void)n;
   (void)ne;
+  (void)err;
   (void)out;
   (void)detail;
   return result;
 }
-static mxArray *dynamic_frame_check_f32(const mxArray *const *args)
+static mxArray *dynamic_frame_check_f32(const mxArray *const *args, mxArray **err)
 {
   const rm_frame_frame_f32 model = model_frame_f32(args[0]);
   const size_t n = model.n_nodes * 3U;
@@ -741,7 +761,7 @@ static mxArray *dynamic_frame_check_f32(const mxArray *const *args)
   mxArray *result = rm_result(1U, true);
   float *out = mxGetData(result);
   rm_frame_error_detail detail = {0};
-  rm_finish(rm_frame_frame_check_f32(&model, &detail), &detail);
+  rm_finish(rm_frame_frame_check_f32(&model, &detail), &detail, err);
   mxFree((void *)(uintptr_t)model.nodes);
   mxFree((void *)(uintptr_t)model.members);
   mxFree((void *)(uintptr_t)model.supports);
@@ -749,23 +769,24 @@ static mxArray *dynamic_frame_check_f32(const mxArray *const *args)
   mxFree((void *)(uintptr_t)model.member_loads);
   (void)n;
   (void)ne;
+  (void)err;
   (void)out;
   (void)detail;
   return result;
 }
-static mxArray *dynamic_truss_solve_f32(const mxArray *const *args)
+static mxArray *dynamic_truss_solve_f32(const mxArray *const *args, mxArray **err)
 {
   const rm_frame_truss_f32 model = model_truss_f32(args[0]);
   const size_t n = model.n_nodes * 2U;
   const size_t ne = model.n_bars;
   size_t work_len = 0U;
   rm_frame_error_detail length_detail = {0};
-  rm_finish(rm_frame_work_len(n, &work_len, &length_detail), &length_detail);
+  rm_finish(rm_frame_work_len(n, &work_len, &length_detail), &length_detail, err);
   float *work = mxCalloc(work_len + 1U, sizeof *work);
   mxArray *result = rm_result(2U * n, true);
   float *out = mxGetData(result);
   rm_frame_error_detail detail = {0};
-  rm_finish(rm_frame_truss_solve_f32(&model, work, work_len, out, n, out + n, n, &detail), &detail);
+  rm_finish(rm_frame_truss_solve_f32(&model, work, work_len, out, n, out + n, n, &detail), &detail, err);
   mxFree(work);
   mxFree((void *)(uintptr_t)model.nodes);
   mxFree((void *)(uintptr_t)model.bars);
@@ -773,23 +794,24 @@ static mxArray *dynamic_truss_solve_f32(const mxArray *const *args)
   mxFree((void *)(uintptr_t)model.loads);
   (void)n;
   (void)ne;
+  (void)err;
   (void)out;
   (void)detail;
   return result;
 }
-static mxArray *dynamic_frame_solve_f32(const mxArray *const *args)
+static mxArray *dynamic_frame_solve_f32(const mxArray *const *args, mxArray **err)
 {
   const rm_frame_frame_f32 model = model_frame_f32(args[0]);
   const size_t n = model.n_nodes * 3U;
   const size_t ne = model.n_members;
   size_t work_len = 0U;
   rm_frame_error_detail length_detail = {0};
-  rm_finish(rm_frame_work_len(n, &work_len, &length_detail), &length_detail);
+  rm_finish(rm_frame_work_len(n, &work_len, &length_detail), &length_detail, err);
   float *work = mxCalloc(work_len + 1U, sizeof *work);
   mxArray *result = rm_result(2U * n, true);
   float *out = mxGetData(result);
   rm_frame_error_detail detail = {0};
-  rm_finish(rm_frame_frame_solve_f32(&model, work, work_len, out, n, out + n, n, &detail), &detail);
+  rm_finish(rm_frame_frame_solve_f32(&model, work, work_len, out, n, out + n, n, &detail), &detail, err);
   mxFree(work);
   mxFree((void *)(uintptr_t)model.nodes);
   mxFree((void *)(uintptr_t)model.members);
@@ -798,11 +820,12 @@ static mxArray *dynamic_frame_solve_f32(const mxArray *const *args)
   mxFree((void *)(uintptr_t)model.member_loads);
   (void)n;
   (void)ne;
+  (void)err;
   (void)out;
   (void)detail;
   return result;
 }
-static mxArray *dynamic_bar_forces_f32(const mxArray *const *args)
+static mxArray *dynamic_bar_forces_f32(const mxArray *const *args, mxArray **err)
 {
   const rm_frame_truss_f32 model = model_truss_f32(args[0]);
   const size_t n = model.n_nodes * 2U;
@@ -816,7 +839,7 @@ static mxArray *dynamic_bar_forces_f32(const mxArray *const *args)
   mxArray *result = rm_result(ne * 1U, true);
   float *out = mxGetData(result);
   rm_frame_error_detail detail = {0};
-  rm_finish(rm_frame_bar_forces_f32(&model, disp, disp_len, out, ne, &detail), &detail);
+  rm_finish(rm_frame_bar_forces_f32(&model, disp, disp_len, out, ne, &detail), &detail, err);
   mxFree(disp);
   mxFree((void *)(uintptr_t)model.nodes);
   mxFree((void *)(uintptr_t)model.bars);
@@ -824,11 +847,12 @@ static mxArray *dynamic_bar_forces_f32(const mxArray *const *args)
   mxFree((void *)(uintptr_t)model.loads);
   (void)n;
   (void)ne;
+  (void)err;
   (void)out;
   (void)detail;
   return result;
 }
-static mxArray *dynamic_member_end_forces_f32(const mxArray *const *args)
+static mxArray *dynamic_member_end_forces_f32(const mxArray *const *args, mxArray **err)
 {
   const rm_frame_frame_f32 model = model_frame_f32(args[0]);
   const size_t n = model.n_nodes * 3U;
@@ -842,7 +866,7 @@ static mxArray *dynamic_member_end_forces_f32(const mxArray *const *args)
   mxArray *result = rm_result(ne * 6U, true);
   float *out = mxGetData(result);
   rm_frame_error_detail detail = {0};
-  rm_finish(rm_frame_member_end_forces_f32(&model, disp, disp_len, (float (*)[6])out, ne, &detail), &detail);
+  rm_finish(rm_frame_member_end_forces_f32(&model, disp, disp_len, (float (*)[6])out, ne, &detail), &detail, err);
   mxFree(disp);
   mxFree((void *)(uintptr_t)model.nodes);
   mxFree((void *)(uintptr_t)model.members);
@@ -851,11 +875,12 @@ static mxArray *dynamic_member_end_forces_f32(const mxArray *const *args)
   mxFree((void *)(uintptr_t)model.member_loads);
   (void)n;
   (void)ne;
+  (void)err;
   (void)out;
   (void)detail;
   return result;
 }
-static mxArray *dynamic_frame_solve_with_axial_f32(const mxArray *const *args)
+static mxArray *dynamic_frame_solve_with_axial_f32(const mxArray *const *args, mxArray **err)
 {
   const rm_frame_frame_f32 model = model_frame_f32(args[0]);
   const size_t n = model.n_nodes * 3U;
@@ -868,12 +893,12 @@ static mxArray *dynamic_frame_solve_with_axial_f32(const mxArray *const *args)
   }
   size_t work_len = 0U;
   rm_frame_error_detail length_detail = {0};
-  rm_finish(rm_frame_work_len(n, &work_len, &length_detail), &length_detail);
+  rm_finish(rm_frame_work_len(n, &work_len, &length_detail), &length_detail, err);
   float *work = mxCalloc(work_len + 1U, sizeof *work);
   mxArray *result = rm_result(2U * n, true);
   float *out = mxGetData(result);
   rm_frame_error_detail detail = {0};
-  rm_finish(rm_frame_frame_solve_with_axial_f32(&model, axial, axial_len, work, work_len, out, n, out + n, n, &detail), &detail);
+  rm_finish(rm_frame_frame_solve_with_axial_f32(&model, axial, axial_len, work, work_len, out, n, out + n, n, &detail), &detail, err);
   mxFree(work);
   mxFree(axial);
   mxFree((void *)(uintptr_t)model.nodes);
@@ -883,11 +908,12 @@ static mxArray *dynamic_frame_solve_with_axial_f32(const mxArray *const *args)
   mxFree((void *)(uintptr_t)model.member_loads);
   (void)n;
   (void)ne;
+  (void)err;
   (void)out;
   (void)detail;
   return result;
 }
-static mxArray *dynamic_frame_solve_prescribed_f32(const mxArray *const *args)
+static mxArray *dynamic_frame_solve_prescribed_f32(const mxArray *const *args, mxArray **err)
 {
   const rm_frame_frame_f32 model = model_frame_f32(args[0]);
   const size_t n = model.n_nodes * 3U;
@@ -900,12 +926,12 @@ static mxArray *dynamic_frame_solve_prescribed_f32(const mxArray *const *args)
   }
   size_t work_len = 0U;
   rm_frame_error_detail length_detail = {0};
-  rm_finish(rm_frame_work_len(n, &work_len, &length_detail), &length_detail);
+  rm_finish(rm_frame_work_len(n, &work_len, &length_detail), &length_detail, err);
   float *work = mxCalloc(work_len + 1U, sizeof *work);
   mxArray *result = rm_result(2U * n, true);
   float *out = mxGetData(result);
   rm_frame_error_detail detail = {0};
-  rm_finish(rm_frame_frame_solve_prescribed_f32(&model, prescribed, prescribed_len, work, work_len, out, n, out + n, n, &detail), &detail);
+  rm_finish(rm_frame_frame_solve_prescribed_f32(&model, prescribed, prescribed_len, work, work_len, out, n, out + n, n, &detail), &detail, err);
   mxFree(work);
   mxFree(prescribed);
   mxFree((void *)(uintptr_t)model.nodes);
@@ -915,11 +941,12 @@ static mxArray *dynamic_frame_solve_prescribed_f32(const mxArray *const *args)
   mxFree((void *)(uintptr_t)model.member_loads);
   (void)n;
   (void)ne;
+  (void)err;
   (void)out;
   (void)detail;
   return result;
 }
-static mxArray *dynamic_frame_solve_p_delta_f32(const mxArray *const *args)
+static mxArray *dynamic_frame_solve_p_delta_f32(const mxArray *const *args, mxArray **err)
 {
   const rm_frame_frame_f32 model = model_frame_f32(args[0]);
   const size_t n = model.n_nodes * 3U;
@@ -934,13 +961,13 @@ static mxArray *dynamic_frame_solve_p_delta_f32(const mxArray *const *args)
   }
   size_t work_len = 0U;
   rm_frame_error_detail length_detail = {0};
-  rm_finish(rm_frame_work_len(n, &work_len, &length_detail), &length_detail);
+  rm_finish(rm_frame_work_len(n, &work_len, &length_detail), &length_detail, err);
   float *work = mxCalloc(work_len + 1U, sizeof *work);
   mxArray *result = rm_result(2U * n + ne + 1U, true);
   float *out = mxGetData(result);
   rm_frame_error_detail detail = {0};
   size_t iterations = 0U;
-  rm_finish(rm_frame_frame_solve_p_delta_f32(&model, max_iter, tol, axial, axial_len, work, work_len, out, n, out + n, n, &iterations, &detail), &detail);
+  rm_finish(rm_frame_frame_solve_p_delta_f32(&model, max_iter, tol, axial, axial_len, work, work_len, out, n, out + n, n, &iterations, &detail), &detail, err);
   (void)memcpy(out + 2U * n, axial, ne * sizeof *axial);
   out[2U * n + ne] = (float)iterations;
   mxFree(work);
@@ -952,11 +979,12 @@ static mxArray *dynamic_frame_solve_p_delta_f32(const mxArray *const *args)
   mxFree((void *)(uintptr_t)model.member_loads);
   (void)n;
   (void)ne;
+  (void)err;
   (void)out;
   (void)detail;
   return result;
 }
-static mxArray *dynamic_truss_solve_imposed_f32(const mxArray *const *args)
+static mxArray *dynamic_truss_solve_imposed_f32(const mxArray *const *args, mxArray **err)
 {
   const rm_frame_truss_f32 model = model_truss_f32(args[0]);
   const size_t n = model.n_nodes * 2U;
@@ -975,12 +1003,12 @@ static mxArray *dynamic_truss_solve_imposed_f32(const mxArray *const *args)
   }
   size_t work_len = 0U;
   rm_frame_error_detail length_detail = {0};
-  rm_finish(rm_frame_work_len(n, &work_len, &length_detail), &length_detail);
+  rm_finish(rm_frame_work_len(n, &work_len, &length_detail), &length_detail, err);
   float *work = mxCalloc(work_len + 1U, sizeof *work);
   mxArray *result = rm_result(2U * n, true);
   float *out = mxGetData(result);
   rm_frame_error_detail detail = {0};
-  rm_finish(rm_frame_truss_solve_imposed_f32(&model, strain, strain_len, prescribed, prescribed_len, work, work_len, out, n, out + n, n, &detail), &detail);
+  rm_finish(rm_frame_truss_solve_imposed_f32(&model, strain, strain_len, prescribed, prescribed_len, work, work_len, out, n, out + n, n, &detail), &detail, err);
   mxFree(work);
   mxFree(strain);
   mxFree(prescribed);
@@ -990,11 +1018,12 @@ static mxArray *dynamic_truss_solve_imposed_f32(const mxArray *const *args)
   mxFree((void *)(uintptr_t)model.loads);
   (void)n;
   (void)ne;
+  (void)err;
   (void)out;
   (void)detail;
   return result;
 }
-static mxArray *dynamic_bar_forces_imposed_f32(const mxArray *const *args)
+static mxArray *dynamic_bar_forces_imposed_f32(const mxArray *const *args, mxArray **err)
 {
   const rm_frame_truss_f32 model = model_truss_f32(args[0]);
   const size_t n = model.n_nodes * 2U;
@@ -1014,7 +1043,7 @@ static mxArray *dynamic_bar_forces_imposed_f32(const mxArray *const *args)
   mxArray *result = rm_result(ne * 1U, true);
   float *out = mxGetData(result);
   rm_frame_error_detail detail = {0};
-  rm_finish(rm_frame_bar_forces_imposed_f32(&model, strain, strain_len, disp, disp_len, out, ne, &detail), &detail);
+  rm_finish(rm_frame_bar_forces_imposed_f32(&model, strain, strain_len, disp, disp_len, out, ne, &detail), &detail, err);
   mxFree(strain);
   mxFree(disp);
   mxFree((void *)(uintptr_t)model.nodes);
@@ -1023,101 +1052,102 @@ static mxArray *dynamic_bar_forces_imposed_f32(const mxArray *const *args)
   mxFree((void *)(uintptr_t)model.loads);
   (void)n;
   (void)ne;
+  (void)err;
   (void)out;
   (void)detail;
   return result;
 }
-static mxArray *rm_dynamic(const char *name, size_t count, const mxArray *const *args)
+static mxArray *rm_dynamic(const char *name, size_t count, const mxArray *const *args, mxArray **err)
 {
   if (strcmp(name, "error_kind") == 0) {
     if (count != 1U) {
       mexErrMsgIdAndTxt(RM_BAD, "wrong argument count");
     }
-    return mxIsSingle(args[0]) ? dynamic_error_kind_f32(args) : dynamic_error_kind(args);
+    return mxIsSingle(args[0]) ? dynamic_error_kind_f32(args, err) : dynamic_error_kind(args, err);
   }
   if (strcmp(name, "work_len") == 0) {
     if (count != 1U) {
       mexErrMsgIdAndTxt(RM_BAD, "wrong argument count");
     }
-    return mxIsSingle(args[0]) ? dynamic_work_len_f32(args) : dynamic_work_len(args);
+    return mxIsSingle(args[0]) ? dynamic_work_len_f32(args, err) : dynamic_work_len(args, err);
   }
   if (strcmp(name, "check_slices") == 0) {
     if (count != 4U) {
       mexErrMsgIdAndTxt(RM_BAD, "wrong argument count");
     }
-    return mxIsSingle(args[0]) ? dynamic_check_slices_f32(args) : dynamic_check_slices(args);
+    return mxIsSingle(args[0]) ? dynamic_check_slices_f32(args, err) : dynamic_check_slices(args, err);
   }
   if (strcmp(name, "ldlt_solve") == 0) {
     if (count != 2U) {
       mexErrMsgIdAndTxt(RM_BAD, "wrong argument count");
     }
-    return mxIsSingle(args[0]) ? dynamic_ldlt_solve_f32(args) : dynamic_ldlt_solve(args);
+    return mxIsSingle(args[0]) ? dynamic_ldlt_solve_f32(args, err) : dynamic_ldlt_solve(args, err);
   }
   if (strcmp(name, "truss_check") == 0) {
     if (count != 1U) {
       mexErrMsgIdAndTxt(RM_BAD, "wrong argument count");
     }
-    return mxIsSingle(args[0]) ? dynamic_truss_check_f32(args) : dynamic_truss_check(args);
+    return mxIsSingle(args[0]) ? dynamic_truss_check_f32(args, err) : dynamic_truss_check(args, err);
   }
   if (strcmp(name, "frame_check") == 0) {
     if (count != 1U) {
       mexErrMsgIdAndTxt(RM_BAD, "wrong argument count");
     }
-    return mxIsSingle(args[0]) ? dynamic_frame_check_f32(args) : dynamic_frame_check(args);
+    return mxIsSingle(args[0]) ? dynamic_frame_check_f32(args, err) : dynamic_frame_check(args, err);
   }
   if (strcmp(name, "truss_solve") == 0) {
     if (count != 1U) {
       mexErrMsgIdAndTxt(RM_BAD, "wrong argument count");
     }
-    return mxIsSingle(args[0]) ? dynamic_truss_solve_f32(args) : dynamic_truss_solve(args);
+    return mxIsSingle(args[0]) ? dynamic_truss_solve_f32(args, err) : dynamic_truss_solve(args, err);
   }
   if (strcmp(name, "frame_solve") == 0) {
     if (count != 1U) {
       mexErrMsgIdAndTxt(RM_BAD, "wrong argument count");
     }
-    return mxIsSingle(args[0]) ? dynamic_frame_solve_f32(args) : dynamic_frame_solve(args);
+    return mxIsSingle(args[0]) ? dynamic_frame_solve_f32(args, err) : dynamic_frame_solve(args, err);
   }
   if (strcmp(name, "bar_forces") == 0) {
     if (count != 2U) {
       mexErrMsgIdAndTxt(RM_BAD, "wrong argument count");
     }
-    return mxIsSingle(args[0]) ? dynamic_bar_forces_f32(args) : dynamic_bar_forces(args);
+    return mxIsSingle(args[0]) ? dynamic_bar_forces_f32(args, err) : dynamic_bar_forces(args, err);
   }
   if (strcmp(name, "member_end_forces") == 0) {
     if (count != 2U) {
       mexErrMsgIdAndTxt(RM_BAD, "wrong argument count");
     }
-    return mxIsSingle(args[0]) ? dynamic_member_end_forces_f32(args) : dynamic_member_end_forces(args);
+    return mxIsSingle(args[0]) ? dynamic_member_end_forces_f32(args, err) : dynamic_member_end_forces(args, err);
   }
   if (strcmp(name, "frame_solve_with_axial") == 0) {
     if (count != 2U) {
       mexErrMsgIdAndTxt(RM_BAD, "wrong argument count");
     }
-    return mxIsSingle(args[0]) ? dynamic_frame_solve_with_axial_f32(args) : dynamic_frame_solve_with_axial(args);
+    return mxIsSingle(args[0]) ? dynamic_frame_solve_with_axial_f32(args, err) : dynamic_frame_solve_with_axial(args, err);
   }
   if (strcmp(name, "frame_solve_prescribed") == 0) {
     if (count != 2U) {
       mexErrMsgIdAndTxt(RM_BAD, "wrong argument count");
     }
-    return mxIsSingle(args[0]) ? dynamic_frame_solve_prescribed_f32(args) : dynamic_frame_solve_prescribed(args);
+    return mxIsSingle(args[0]) ? dynamic_frame_solve_prescribed_f32(args, err) : dynamic_frame_solve_prescribed(args, err);
   }
   if (strcmp(name, "frame_solve_p_delta") == 0) {
     if (count != 4U) {
       mexErrMsgIdAndTxt(RM_BAD, "wrong argument count");
     }
-    return mxIsSingle(args[0]) ? dynamic_frame_solve_p_delta_f32(args) : dynamic_frame_solve_p_delta(args);
+    return mxIsSingle(args[0]) ? dynamic_frame_solve_p_delta_f32(args, err) : dynamic_frame_solve_p_delta(args, err);
   }
   if (strcmp(name, "truss_solve_imposed") == 0) {
     if (count != 3U) {
       mexErrMsgIdAndTxt(RM_BAD, "wrong argument count");
     }
-    return mxIsSingle(args[0]) ? dynamic_truss_solve_imposed_f32(args) : dynamic_truss_solve_imposed(args);
+    return mxIsSingle(args[0]) ? dynamic_truss_solve_imposed_f32(args, err) : dynamic_truss_solve_imposed(args, err);
   }
   if (strcmp(name, "bar_forces_imposed") == 0) {
     if (count != 3U) {
       mexErrMsgIdAndTxt(RM_BAD, "wrong argument count");
     }
-    return mxIsSingle(args[0]) ? dynamic_bar_forces_imposed_f32(args) : dynamic_bar_forces_imposed(args);
+    return mxIsSingle(args[0]) ? dynamic_bar_forces_imposed_f32(args, err) : dynamic_bar_forces_imposed(args, err);
   }
   return NULL;
 }
