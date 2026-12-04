@@ -6,20 +6,15 @@ function out = ricemath_frame_call(name, varargin)
   % Output: values of the export, in the class of the inputs.
   % Errors: ricemath:frame:invalid_input for an argument that is not a real numeric array.
   % Copyright (c) 2026 Kevin J. Rice
-  use_single = false;
+  cls = 'double';
   for k = 1:numel(varargin)
     x = varargin{k};
     if ~(isnumeric(x) || islogical(x)) || ~isreal(x)
       error('ricemath:frame:invalid_input', 'argument %d must be a real numeric array', k);
     end
-    use_single = use_single || isa(x, 'single');
-  end
-  for k = 1:numel(varargin)
-    if use_single
-      varargin{k} = single(varargin{k});
-    else
-      varargin{k} = double(varargin{k});
+    if isa(x, 'single')
+      cls = 'single';
     end
   end
-  out = ricemath_frame_mex('call', name, varargin{:});
+  out = ricemath_frame_mex('call', name, cellfun(str2func(cls), varargin, 'UniformOutput', false){:});
 end
