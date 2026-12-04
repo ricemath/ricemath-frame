@@ -64,10 +64,10 @@ await test('Given missing tools or bad lint exceptions, when Excel gate runs, th
   assert.deepEqual(await readFile(new URL('../src/functions.ts', import.meta.url)), before);
   const guard = block.slice(block.indexOf('while IFS='), block.indexOf('if [ -d "$JS_TOOLS/node_modules/typescript-eslint"'));
   for (const comment of ['// eslint-' + 'disable', '// eslint-' + 'disable-next-line no-console', '// eslint-' + 'disable-next-line -- reason']) {
-    const result = spawnSync('bash', ['-eu', '-c', 'find() { echo /dev/stdin; };\n' + guard], { input: comment + '\n', encoding: 'utf8' });
+    const result = spawnSync('bash', ['-eu', '-c', 'exec 3<&0; find() { echo /dev/fd/3; };\n' + guard], { input: comment + '\n', encoding: 'utf8' });
     assert.notEqual(result.status, 0);
-    assert.match(result.stdout, /\/dev\/stdin:1: lint exception/);
+    assert.match(result.stdout, /\/dev\/fd\/3:1: lint exception/);
   }
-  const valid = spawnSync('bash', ['-eu', '-c', 'find() { echo /dev/stdin; };\n' + guard], { input: '// eslint-' + 'disable-next-line no-console -- caller requires output\n', encoding: 'utf8' });
+  const valid = spawnSync('bash', ['-eu', '-c', 'exec 3<&0; find() { echo /dev/fd/3; };\n' + guard], { input: '// eslint-' + 'disable-next-line no-console -- caller requires output\n', encoding: 'utf8' });
   assert.equal(valid.status, 0, valid.stdout);
 });
