@@ -3,4 +3,5 @@ Read PLAN.md, AGENTS.md and provenance before inspecting the generator and lint 
 Keep the packet unchanged, preserve acceptance criteria, and limit fixes to authorized task files.
 Run focused lint and generator checks, then the declared full gate; record results here.
 Reproduced 33 Ruff diagnostics and generated-table drift; added annotations/docstrings and restored scalar adapter generation to match the existing generated C.
+Generator check, Ruff check/format and repository lint checks pass. First full gate hit recursive tempfile copying; retry with TMPDIR=/tmp passed lint self-tests but GCC then failed because /tmp had no space. Retrying focused checks after storage recovers.
 Generator Ruff and lint baseline checks pass; full gate encountered recursive temporary-copy failure because temporary files were created inside the checkout. Retry with TMPDIR=/tmp.
