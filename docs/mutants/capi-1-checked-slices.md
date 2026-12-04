@@ -33,6 +33,11 @@ characters, exact capacity, extra capacity, empty input, and cleared trailing
 bytes. `tests::reason_buffer_exact_capacity_keeps_final_nul` checks 127-byte
 and 128-byte ASCII inputs in the 128-byte reason buffer, including its final nul.
 
+`maximum_slice_counts_match_core_without_allocating_buffers` checks
+`usize::MAX` work, displacement, and reaction counts against zero-sized core
+slices with bounded n, including successful extra work capacity, exact error
+precedence, unchanged output on failure, and cleared detail on success.
+
 ## Verification
 
 With cargo-mutants 27.1.0, the full `capi/src/lib.rs` run reports 60 mutants:
