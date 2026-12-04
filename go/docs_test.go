@@ -82,8 +82,8 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 		t.Fatal(err)
 	}
 	source := string(data)
-	if err := compareGoExample(doc, source); err != nil {
-		t.Fatal(err)
+	if compareErr := compareGoExample(doc, source); compareErr != nil {
+		t.Fatal(compareErr)
 	}
 	// Given a changed output line, comparison must identify that line.
 	_, output, err := markedExamples(source)

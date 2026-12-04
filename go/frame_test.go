@@ -68,7 +68,7 @@ func TestFixtureTables(t *testing.T) {
 		rows int
 	}{{"values.tsv", 2449}, {"values_f32.tsv", 2353}} {
 		t.Run(tc.name, func(t *testing.T) {
-			table, err := fixture.Read(filepath.Join("../tests/fixtures", tc.name))
+			table, err := fixture.Read(filepath.Join("..", "tests", "fixtures", tc.name))
 			if err != nil {
 				t.Fatal(err)
 			}
