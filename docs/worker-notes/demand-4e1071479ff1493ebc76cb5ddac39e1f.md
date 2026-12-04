@@ -34,3 +34,4 @@ Excel gate regression probe failed because awk cannot reopen the socket provided
 Focused dispatch test passes all five scenarios, including missing-tool failures, file integrity and lint-exception validation. Required RICEMATH_FRAME_WASM for its first invocation; reran successfully with it. Full gate restarted with writable caches.
 Final full rerun passed Rust, C, Go and WebAssembly again. Waiting for Python, Perl, MATLAB, Excel and XLL; no additional source changes made.
 Final rerun: Python 155/155, Perl 2195 tests and Octave 8158 fixture comparisons passed. Gate has reached Excel TypeScript checks.
+- 2026-12-04T21:13:18Z launcher: no commit for 60 s; 1630 s elapsed. Files changed so far: docs/worker-notes/demand-4e1071479ff1493ebc76cb5ddac39e1f.md, excel-xll/tests/docs.c, excel/tests/dispatch.test.ts.
