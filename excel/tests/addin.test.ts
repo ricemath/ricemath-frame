@@ -55,6 +55,7 @@ for (const [before, after] of [['DefaultValue="FRAME"', 'DefaultValue="WRONG"'],
     const path = resolve(dir, "excel/manifest.xml");
     writeFileSync(path, read(path).replaceAll(before, after));
     assert.notEqual(run(dir, "check-manifest").status, 0);
+    assert.notEqual(run(dir, "build", resolve(dir, "dist")).status, 0);
   });
 }
 await test("Given a build, when Office starts, then engine and all associations load with Excel errors", (): void => {
@@ -63,6 +64,12 @@ await test("Given a build, when Office starts, then engine and all associations 
   const out = resolve(dir, "dist");
   const result = run(dir, "build", out);
   assert.equal(result.status, 0, String(result.stderr));
+  assert.match(String(result.stdout), /SKIPPED: wasm module is not built/);
+  mkdirSync(resolve(dir, "target/wasm"), { recursive: true });
+  const wasm = new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0]);
+  writeFileSync(resolve(dir, "target/wasm/ricemath_frame_wasm.wasm"), wasm);
+  assert.equal(run(dir, "build", out).status, 0);
+  assert.deepEqual(new Uint8Array(readFileSync(resolve(out, "excel/src/ricemath_frame_wasm.wasm"))), wasm);
   for (const file of ["excel/src/register.js", "excel/src/engine.js", "excel/src/functions.js", "wasm/js/frame.js", "excel/src/functions.html", "excel/generated/functions.json", "excel/manifest.xml"]) {
     assert.ok(read(resolve(out, file)).length, file);
   }
