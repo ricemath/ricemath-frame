@@ -26,3 +26,9 @@ with all trailing nul bytes, and zeroed unused numeric fields and set bits.
 `null_output_precedes_length_errors_with_exact_detail` checks code 1284 and
 pointer-error precedence, and `every_kind_has_exact_mask_and_exported_name`
 checks each kind with plain, packed, negative and high-bit codes.
+
+The unit test `tests::copied_text_reserves_nul_at_each_utf8_boundary` checks
+zero-byte and one-byte buffers, all cuts through two-, three- and four-byte
+characters, exact capacity, extra capacity, empty input, and cleared trailing
+bytes. `tests::reason_buffer_exact_capacity_keeps_final_nul` checks 127-byte
+and 128-byte ASCII inputs in the 128-byte reason buffer, including its final nul.
