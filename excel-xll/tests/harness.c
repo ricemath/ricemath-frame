@@ -23,13 +23,13 @@ __declspec(dllexport) int WINAPI MdCallBack12(int function, int count, XLOPER12 
     if (function == xlGetName && count == 0) { result->xltype = xltypeStr; result->val.str = filename; }
     else if (function == xlFree && count == 1) { ++frees; }
     else if (function == xlCoerce && count == 2) { ++coercions; *result = *args[0]; }
-    else if (function == xlfRegister && count == 11) {
+    else if (function == xlfRegister && count == 10) {
         unsigned matches = 0;
         for (size_t i = 0; i < 4; ++i) {
             if (equal(args[3], names[i]) != 0) {
                 ++registered[i]; ++matches;
                 check(equal(args[2], types[i])); check(equal(args[6], "ricemath frame"));
-                check(args[10]->xltype == xltypeStr && args[10]->val.str[0] > 0);
+                check(args[9]->xltype == xltypeStr && args[9]->val.str[0] > 0);
             }
         }
         check(matches == 1); result->xltype = xltypeNum; result->val.num = 1;
