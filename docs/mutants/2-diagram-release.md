@@ -3,9 +3,6 @@ Previously uncaught: 30; killed by this row: 25; equivalent: 5.
 The locations below use the original production line numbers, which are unchanged.
 The unit test is appended to `src/diagram.rs`; integration tests are in
 `tests/mutants_2_diagram_release.rs`.
-The filtered run preceded moving that unit module to the end of the file, so its
-point and couple survivor labels are `389:10` and `432:10`, respectively; those
-are the same comparisons now at `380:10` and `423:10`.
 
 ## Equivalent mutants
 
