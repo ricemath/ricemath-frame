@@ -2,3 +2,4 @@ Continue the existing mutation-test implementation and preserve its acceptance c
 Read repository rules and retained tests, then reproduce the reported gate failure.
 Fix only authorized test/document paths and verify focused tests plus the complete gate.
 Keep production behavior, fixtures, dependencies, and the task plan unchanged.
+Read the repository rules and existing regression coverage; started the unchanged gate and focused Rust tests to reproduce the retained failure before changing tests.
