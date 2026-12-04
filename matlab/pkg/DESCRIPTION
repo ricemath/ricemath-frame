@@ -1,0 +1,10 @@
+Name: ricemath-frame
+Version: 0.1.0
+Date: 2026-12-04
+Author: Copyright (c) 2026 Kevin J. Rice
+Maintainer: Copyright (c) 2026 Kevin J. Rice
+Title: Plane frame and truss mechanics
+Description: MATLAB-compatible functions over the ricemath-frame C library.
+ Computes displacements, reactions and member forces with no design checks.
+Depends: octave (>= 8.0.0)
+License: MIT OR Apache-2.0

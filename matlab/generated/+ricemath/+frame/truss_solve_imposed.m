@@ -1,4 +1,4 @@
-function out = truss_solve_imposed(model, strain, prescribed)
+function [out, err] = truss_solve_imposed(model, strain, prescribed)
   % TRUSS_SOLVE_IMPOSED  Call rm_frame_truss_solve_imposed; indices start at zero.
   % Inputs: real vectors; any single input selects the _f32 export.
   % Model: counts [nodes elements supports loads (member_loads for frames)],
@@ -8,5 +8,9 @@ function out = truss_solve_imposed(model, strain, prescribed)
   % Other outputs: solution b, forces, checked n, work length, or zero for checks.
   % Errors: ricemath:frame:<C error kind>, with detail field and reason.
   % Copyright (c) 2026 Kevin J. Rice
-  out = ricemath_frame_call('truss_solve_imposed', model, strain, prescribed);
+  if nargout < 2
+    out = ricemath_frame_call('truss_solve_imposed', model, strain, prescribed);
+  else
+    [out, err] = ricemath_frame_call('truss_solve_imposed', model, strain, prescribed);
+  end
 end
