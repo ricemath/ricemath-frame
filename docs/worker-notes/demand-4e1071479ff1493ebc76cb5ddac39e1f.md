@@ -5,3 +5,4 @@ Record progress and validation here; do not change git metadata or publish.
 Reproduced the retained MinGW %zu format failure; prerequisite regression tests pass (55/55). Checking C99 stdio selection before changing the gate flags.
 C99 stdio macro did not fix the compiler diagnostic; reverted that experiment. Changed only the XLL diagnostic to %llu with an explicit unsigned long long conversion; strict MinGW syntax check passes. Full gate running.
 Full gate has passed prerequisite regressions, fixture/spec checks, formatting, clippy, and C/JavaScript/Python/shell lint. Waiting for workspace tests and the binding checks.
+- 2026-12-04T20:49:08Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: docs/worker-notes/demand-4e1071479ff1493ebc76cb5ddac39e1f.md, excel-xll/tests/docs.c.
