@@ -72,8 +72,8 @@ def parse(text: str) -> tuple[list[Binding], list[str]]:
                 break
         if out_len > 0 and name + "_f32" in protos and args:
             bound.append((name, args, out_len))
-        else:
-            skipped.extend([] if name in DYNAMIC else [name])
+        elif name not in DYNAMIC:
+            skipped.append(name)
     return bound, skipped
 
 
@@ -169,10 +169,9 @@ def model_decoder(kind: str, suffix: str, scalar: str) -> str:
             if match is None:
                 message = f"missing C struct declaration: {struct}"
                 raise ValueError(message)
-            body = match[1]
             fields = []
             for ctype, field, width in re.findall(
-                r"(size_t|int32_t|double|float) (\w+)(?:\[(\d+)\])?;", body
+                r"(size_t|int32_t|double|float) (\w+)(?:\[(\d+)\])?;", match[1]
             ):
                 fields.extend((f".{field}" + (f"[{j}]" if width else ""), ctype)
                               for j in range(int(width or 1)))
@@ -240,13 +239,12 @@ def dynamic_cleanup(name: str, model_kind: str) -> list[str]:
 
 def dynamic_adapter(name: str, suffix: str, scalar: str) -> str:
     """Generate allocation, C call and column output for one variable-size export."""
-    inputs = DYNAMIC[name]
     lines = [f"static mxArray *dynamic_{name}{suffix}(const mxArray *const *args)", "{"]
     call = []
     model_kind = "truss" if name.startswith(("truss", "bar_")) else "frame"
     solve = "solve" in name and name != "ldlt_solve"
     forces = "forces" in name
-    if "model" in inputs:
+    if "model" in DYNAMIC[name]:
         lines += [
             f"  const rm_frame_{model_kind}{suffix} model = model_{model_kind}{suffix}(args[0]);",
             f"  const size_t n = model.n_nodes * {2 if model_kind == 'truss' else 3}U;",
@@ -319,7 +317,6 @@ def dynamic_table() -> str:
     return "\n".join([*parts, "  return NULL;", "}"]) + "\n"
 
 
-
 def files(bound: list[Binding]) -> dict[str, str]:
     """Return all generated relative paths and their contents."""
     version = (
@@ -373,14 +370,8 @@ def main(argv: list[str]) -> int:
     mode = argv[1] if len(argv) > 1 else ""
     bound, skipped = parse(HEADER.read_text())
     if mode in ("--list", "--list-skipped"):
-        sys.stdout.write(
-            "".join(
-                x + "\n"
-                for x in (
-                    skipped if mode == "--list-skipped" else [b[0] for b in bound] + list(DYNAMIC)
-                )
-            )
-        )
+        names = skipped if mode == "--list-skipped" else [b[0] for b in bound] + list(DYNAMIC)
+        sys.stdout.write("".join(name + "\n" for name in names))
         return 0
     if mode == "--check":
         return check(bound)
