@@ -24,7 +24,7 @@ function cell(formula: string, calculate: () => number[][]): void {
       .join("; ");
   } catch (error: unknown) {
     if (!(error instanceof Error) || !/^#(?:NUM|VALUE)!:/.test(error.message)) throw error;
-    result = error.message;
+    result = error.message.startsWith("#VALUE!") ? "#VALUE!" : error.message;
   }
   process.stdout.write(`${formula} | ${result}\n`);
 }
