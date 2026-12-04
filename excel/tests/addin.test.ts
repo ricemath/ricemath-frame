@@ -21,14 +21,10 @@ function run(dir: string, ...args: string[]): ReturnType<typeof spawnSync> {
 await test("Given JSDoc, when checked, then 41 generated functions match", (): void => {
   assert.equal(run(root, "functions-json", "--check").status, 0);
   const data = JSON.parse(read(resolve(root, "excel/generated/functions.json"))) as {
-    functions: { id: string; parameters: { type: string; dimensionality: string }[] }[];
+    functions: { parameters: { dimensionality: string }[] }[];
   };
   assert.equal(data.functions.length, 41);
-  assert.ok(
-    data.functions.some((f): boolean =>
-      f.parameters.some((p): boolean => p.dimensionality === "matrix"),
-    ),
-  );
+  assert.ok(data.functions.flatMap((f) => f.parameters).some((p) => p.dimensionality === "matrix"));
 });
 await test("Given changed param text, when checked, then the function and first line are named without writing", (): void => {
   const dir = sandbox();
@@ -86,17 +82,10 @@ await test("Given a build, when Office starts, then engine and all associations 
     new Uint8Array(readFileSync(resolve(out, "excel/src/ricemath_frame_wasm.wasm"))),
     wasm,
   );
-  for (const file of [
-    "excel/src/register.js",
-    "excel/src/engine.js",
-    "excel/src/functions.js",
-    "wasm/js/frame.js",
-    "excel/src/functions.html",
-    "excel/generated/functions.json",
-    "excel/manifest.xml",
-  ]) {
-    assert.ok(read(resolve(out, file)).length, file);
-  }
+  const artifacts =
+    "excel/src/register.js excel/src/engine.js excel/src/functions.js wasm/js/frame.js " +
+    "excel/src/functions.html excel/generated/functions.json excel/manifest.xml";
+  for (const file of artifacts.split(" ")) assert.ok(read(resolve(out, file)).length, file);
   writeFileSync(
     resolve(out, "wasm/js/frame.js"),
     `
@@ -104,8 +93,7 @@ await test("Given a build, when Office starts, then engine and all associations 
     export class FrameError extends Error { constructor() { super(); this.status = 1; } }
     export async function load(bytes) {
       if (bytes.byteLength !== 3) throw Error('wrong module');
-      return { f64: { workLen: () => [7] } };
-    }
+      return { f64: { workLen: () => [7] } }; }
   `,
   );
   const check = spawnSync(

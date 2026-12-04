@@ -95,7 +95,10 @@ function xmlElements(xml) {
   const stack = [],
     elements = [];
   let roots = 0;
-  const clean = xml.replace(/^<\?xml[^?]*\?>\s*/, "").replace(/<!--[\s\S]*?-->/g, "");
+  const clean = xml.replace(/^<\?xml[^?]*\?>\s*/, "").replace(/<!--([\s\S]*?)-->/g, (_, body) => {
+    if (body.includes("--") || body.endsWith("-")) fail("Malformed XML comment");
+    return "";
+  });
   for (const token of clean.match(/<[^>]*>|[^<]+|</g) ?? []) {
     if (!token.startsWith("<")) {
       if (
@@ -105,19 +108,21 @@ function xmlElements(xml) {
         fail("Malformed XML text");
       continue;
     }
-    const end = token.match(/^<\/([\w:.-]+)\s*>$/);
+    const end = token.match(/^<\/([A-Za-z_][\w:.-]*)\s*>$/);
     if (end) {
       if (stack.pop() !== end[1]) fail("Malformed XML closing tag");
       continue;
     }
-    const start = token.match(/^<([\w:.-]+)((?:\s+[\w:.-]+\s*=\s*"[^"<>]*")*)\s*(\/?)>$/);
+    const start = token.match(
+      /^<([A-Za-z_][\w:.-]*)((?:\s+[A-Za-z_][\w:.-]*\s*=\s*"[^"<>]*")*)\s*(\/?)>$/,
+    );
     if (!start) fail("Malformed XML tag");
     if (!stack.length) roots++;
     const attrs = Object.fromEntries(
-      [...start[2].matchAll(/([\w:.-]+)\s*=\s*"([^"<>]*)"/g)].map((m) => [m[1], m[2]]),
+      [...start[2].matchAll(/([A-Za-z_][\w:.-]*)\s*=\s*"([^"<>]*)"/g)].map((m) => [m[1], m[2]]),
     );
     if (
-      Object.keys(attrs).length !== [...start[2].matchAll(/([\w:.-]+)\s*=/g)].length ||
+      Object.keys(attrs).length !== [...start[2].matchAll(/([A-Za-z_][\w:.-]*)\s*=/g)].length ||
       Object.values(attrs).some((v) => /&(?!amp;|lt;|gt;|quot;|apos;|#\d+;|#x[\da-fA-F]+;)/.test(v))
     )
       fail("Malformed XML attributes");
