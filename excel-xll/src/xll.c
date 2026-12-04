@@ -46,10 +46,22 @@ static int point(XLOPER12 *input, double out[2]) {
 #define CALL_FRAME(fn) (point(start, s) && point(end, t) ? fn(e, a, i, s, t, out, NULL) : RM_FRAME_INVALID_INPUT)
 #define CALL_TRUSS(fn) (point(start, s) && point(end, t) ? fn(e, a, s, t, out, NULL) : RM_FRAME_INVALID_INPUT)
 #define CALL_GEOMETRIC(fn) fn(n, l, out, NULL)
-#define BODY_LOCAL(fn) double out[36]; return finish(CALL_LOCAL(fn), out, 36);
-#define BODY_FRAME(fn) double out[36]; double s[2]; double t[2]; return finish(CALL_FRAME(fn), out, 36);
-#define BODY_TRUSS(fn) double out[16]; double s[2]; double t[2]; return finish(CALL_TRUSS(fn), out, 16);
-#define BODY_GEOMETRIC(fn) double out[36]; return finish(CALL_GEOMETRIC(fn), out, 36);
+static XLOPER12 *local(int32_t (*fn)(double, double, double, double, double *, rm_frame_error_detail *), ARGS_LOCAL) {
+    double out[36]; return finish(CALL_LOCAL(fn), out, 36);
+}
+static XLOPER12 *frame(int32_t (*fn)(double, double, double, const double *, const double *, double *, rm_frame_error_detail *), ARGS_FRAME) {
+    double out[36]; double s[2]; double t[2]; return finish(CALL_FRAME(fn), out, 36);
+}
+static XLOPER12 *truss(int32_t (*fn)(double, double, const double *, const double *, double *, rm_frame_error_detail *), ARGS_TRUSS) {
+    double out[16]; double s[2]; double t[2]; return finish(CALL_TRUSS(fn), out, 16);
+}
+static XLOPER12 *geometric(int32_t (*fn)(double, double, double *, rm_frame_error_detail *), ARGS_GEOMETRIC) {
+    double out[36]; return finish(CALL_GEOMETRIC(fn), out, 36);
+}
+#define BODY_LOCAL(fn) return local(fn, e, a, i, l);
+#define BODY_FRAME(fn) return frame(fn, e, a, i, start, end);
+#define BODY_TRUSS(fn) return truss(fn, e, a, start, end);
+#define BODY_GEOMETRIC(fn) return geometric(fn, n, l);
 #define UDF(name, id, shape, help) __declspec(dllexport) XLOPER12 *WINAPI xll_##name(ARGS_##shape); \
     __declspec(dllexport) XLOPER12 *WINAPI xll_##name(ARGS_##shape) { BODY_##shape(rm_frame_##name) }
 #include "udf_list.h"
