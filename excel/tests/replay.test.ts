@@ -16,12 +16,9 @@ type Argument = number | number[][];
 type Bound = (...args: Argument[]) => number | boolean | number[][];
 const bound = functions as unknown as Record<string, Bound>;
 const range = (a: number[]): number[][] => a.map((v): number[] => [v]);
+const zeros = (n: number): number[][] => range(Array<number>(n).fill(0));
 function argumentsFor(name: string, a: number[]): Argument[] {
-  const at = (i: number): number => {
-    const value = a[i];
-    assert.ok(value !== undefined);
-    return value;
-  };
+  const at = (i: number): number => a[i] ?? assert.fail("missing argument");
   const layouts: Record<string, number[]> = {
     frame_global_stiffness: [0, 0, 0, 2, 2],
     truss_global_stiffness: [0, 0, 2, 2],
@@ -56,13 +53,8 @@ function argumentsFor(name: string, a: number[]): Argument[] {
       const end = 5 + 2 * at(0) + 6 * at(1) + 7 * at(2) + 4 * at(3) + 7 * at(4);
       const n = 3 * at(0);
       const model = range(a.slice(0, end));
-      if (name === "member_end_forces")
-        return [model, range(a.slice(end)), range(Array<number>(6 * at(1)).fill(0))];
-      const buffers = [
-        range(Array<number>(n * (n + 1)).fill(0)),
-        range(Array<number>(n).fill(0)),
-        range(Array<number>(n).fill(0)),
-      ];
+      if (name === "member_end_forces") return [model, range(a.slice(end)), zeros(6 * at(1))];
+      const buffers = [zeros(n * (n + 1)), zeros(n), zeros(n)];
       return name === "frame_solve"
         ? [model, ...buffers]
         : [model, range(a.slice(end)), ...buffers];
@@ -96,12 +88,9 @@ await test("Given native records, when bound functions run, then bits and Excel 
       );
     } else {
       const value = fn(...args);
-      const actual =
-        typeof value === "number"
-          ? [bits(value)]
-          : typeof value === "boolean"
-            ? []
-            : value.flat().map(bits);
+      const values =
+        typeof value === "number" ? [value] : typeof value === "boolean" ? [] : value.flat();
+      const actual = values.map(bits);
       const expected = row.out.map(bits);
       assert.deepEqual(actual, expected, `${name}: ${row.id}`);
     }

@@ -37,24 +37,21 @@ export async function fixtureRows(results: string): Promise<string[][]> {
     (await records(results, "f32")).map((row): string => row.id.split(":")[0] ?? ""),
   );
   sources.delete("probe");
-  const files = await Promise.all(
-    Array.from(sources, async (source): Promise<string[][]> => {
-      assert.ok(
-        (await readFile(new URL(`../../../wasm/examples/${source}`, import.meta.url), "utf8"))
-          .length,
+  const rows: string[][] = [];
+  for (const source of sources) {
+    for (const path of [source, source.replace("_f32.tsv", ".tsv")]) {
+      const text = await readFile(
+        new URL(`../../../wasm/examples/${path}`, import.meta.url),
+        "utf8",
       );
-      return (
-        await readFile(
-          new URL(`../../../wasm/examples/${source.replace("_f32.tsv", ".tsv")}`, import.meta.url),
-          "utf8",
-        )
-      )
+      const values = text
         .split("\n")
         .filter(
           (line): boolean => !!line && !line.startsWith("#") && !line.startsWith("function\t"),
-        )
-        .map((line): string[] => line.split("\t"));
-    }),
-  );
-  return files.flat();
+        );
+      assert.ok(values.length);
+      if (!path.includes("_f32")) rows.push(...values.map((line): string[] => line.split("\t")));
+    }
+  }
+  return rows;
 }

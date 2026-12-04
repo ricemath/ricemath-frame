@@ -7,3 +7,5 @@ Confirmed replay fails on the base because fef_uniform is absent. Added all 19 f
 Strict lint rejected non-null assertions; replaced them with checked reads. Narrowed fixture discovery to native record source paths, and am checking replay coverage against the source row count.
 Replay and strict lint now pass; full gate is still running. Tightening the fixture coverage check and reducing code size without changing the task scope.
 The gate has passed its initial lint checks and is building/running the repository suites. Final review corrected projection results to columns, as required for array results, and retained field order for solve records.
+Added integer-boundary and buffer-length checks to the Node tests. Fixture reader now also opens all nine f32 source files while replay remains f64-only; no fixture or generator changed.
+All seven focused Node tests pass, including 3045 equal-bit f64 records and boundary errors. TypeScript and strict ESLint pass. Continuing the full gate while keeping the implementation within the line budget.
