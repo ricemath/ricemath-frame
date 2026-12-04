@@ -13,3 +13,4 @@ The cache-adjusted gate has repeated the Rust and C checks successfully and is r
 - 2026-12-04T13:38:30Z launcher: no commit for 60 s; 424 s elapsed. Files changed so far: PROVENANCE.md, docs/worker-notes/demand-ccbe8e88e1b544e38ffae20ab24342e7.md, excel/tests/addin.test.ts, excel/tools/addin.mjs.
 The full gate is still active without a reported failure; checking process progress while it completes the binding toolchain checks.
 The gate session remains active; the process view is isolated and cannot show its child processes. Continuing to await the gate result without altering checks.
+The rerun progressed through Go and has reached Perl syntax and binding checks; no new gate failure has appeared.
