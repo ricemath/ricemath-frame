@@ -7,3 +7,5 @@ All five focused integration tests and the private signed-zero unit test pass in
 The unchanged gate has passed fixture/spec checks, formatting, linting, and the C build; workspace tests are still compiling. Mutation selection contains exactly 30 cases; no production edits are needed so far.
 Removed stale mutation-label bookkeeping from the report; locations now match the current source directly. The gate workspace Rust tests pass so far, and the first confirmed survivor is the documented equivalent endpoint comparison.
 Workspace Rust tests and all doctests passed; the gate is compiling its no_std test run. Compared source with the declared base: the only src change is the appended cfg(test) signed-zero module, and git diff --check passes.
+Mutation confirmation has reproduced the documented point-load endpoint survivor as well as the force-boundary survivor; no unexpected survivor has appeared. Waiting for the remaining mutations and full gate before updating final evidence.
+- 2026-12-04T14:39:34Z launcher: no commit for 60 s; 311 s elapsed. Files changed so far: docs/mutants/2-diagram-release.md, docs/worker-notes/demand-b4d85ea6affb4e44be7ad29f763280a3.md.
