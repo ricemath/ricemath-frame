@@ -11,11 +11,14 @@ const root = fileURLToPath(new URL(".", import.meta.url));
 const program = ts.createProgram({
   rootNames: ts.sys.readDirectory(root, [".ts"], undefined, ["src/**/*.ts", "tests/**/*.ts"]),
   options: {
-    ...ts.convertCompilerOptionsFromJson({
-      ...ts.readConfigFile(resolve(root, "tsconfig.json"), ts.sys.readFile).config.compilerOptions,
-      types: ["node"],
-      typeRoots: [resolve(prefix, "node_modules/@types")],
-    }, root).options,
+    ...ts.convertCompilerOptionsFromJson(
+      {
+        ...ts.readConfigFile(resolve(root, "tsconfig.json"), ts.sys.readFile).config.compilerOptions,
+        types: ["node"],
+        typeRoots: [resolve(prefix, "node_modules/@types")],
+      },
+      root,
+    ).options,
     noEmit: true,
   },
 });
