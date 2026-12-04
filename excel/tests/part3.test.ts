@@ -97,8 +97,6 @@ await test("Given invalid module inputs, when called, then Excel NUM names the i
     ["section_forces", [zero(6), 0, 0, 4, 5], /#NUM!.*x/],
   ];
   for (const [name, args, error] of cases) {
-    const fn = bound[name];
-    assert.ok(fn, name);
-    assert.throws((): unknown => fn(...args), error);
+    assert.throws((): unknown => bound[name]?.(...args), error);
   }
 });

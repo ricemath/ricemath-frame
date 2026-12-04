@@ -161,8 +161,7 @@ function requireCoverage(candidate: Record<string, Bound>): void {
   }
 }
 await test("Given a missing binding, when coverage runs, then it names the wrapper member", (): void => {
-  const { fef_thermal: omitted, ...candidate } = bound;
-  assert.ok(omitted);
+  const candidate = { ...bound, fef_thermal: undefined } as unknown as Record<string, Bound>;
   assert.throws((): void => {
     requireCoverage(candidate);
   }, /fefThermal/);
