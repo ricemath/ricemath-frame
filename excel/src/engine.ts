@@ -2,7 +2,7 @@ import { FrameError, STATUS } from "../../wasm/js/frame.js";
 import type { Module } from "../../wasm/js/frame.js";
 
 export type ExcelErrorCode = "#NUM!" | "#N/A" | "#VALUE!";
-type ErrorFactory = (code: ExcelErrorCode, message: string) => Error;
+type ErrorFactory = (code: ExcelErrorCode, message: string) => unknown;
 let current: Module | undefined;
 let errorFactory: ErrorFactory = (code, message): Error => new Error(`${code}: ${message}`);
 
