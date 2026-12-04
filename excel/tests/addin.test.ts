@@ -25,10 +25,7 @@ await test("Given JSDoc, when checked, then 41 generated functions match", (): v
   };
   assert.equal(data.functions.length, 41);
   assert.ok(data.functions.some((f): boolean => f.parameters.some((p): boolean => p.dimensionality === "matrix")));
-  const register = read(resolve(root, "excel/src/register.ts"));
-  const ids = [...register.matchAll(/^  ([A-Z_]+): functions\.([a-z_]+),$/gm)];
-  assert.deepEqual(ids.map((m): string | undefined => m[1]).sort(), data.functions.map((f): string => f.id).sort());
-  for (const id of ids) assert.equal(id[1]?.toLowerCase(), id[2]);
+
 });
 await test("Given changed param text, when checked, then the function and first line are named without writing", (): void => {
   const dir = sandbox();
@@ -92,7 +89,9 @@ await test("Given a build, when Office starts, then engine and all associations 
     };
     await import(${JSON.stringify(pathToFileURL(resolve(out, "excel/src/register.js")).href)});
     assert.equal(registered.size, 0); await ready();
-    assert.equal(registered.size, 41); assert.equal(registered.get('WORK_LEN')(1), 7);
+    const metadata = ${read(resolve(out, 'excel/generated/functions.json'))};
+    assert.deepEqual([...registered.keys()].sort(), metadata.functions.map((f) => f.id).sort());
+    assert.equal(registered.get('WORK_LEN')(1), 7);
     const { call } = await import(${JSON.stringify(pathToFileURL(resolve(out, "excel/src/engine.js")).href)});
     const { FrameError } = await import(${JSON.stringify(pathToFileURL(resolve(out, "wasm/js/frame.js")).href)});
     for (const [status, code] of [[1, 'NUM'], [3, 'NUM'], [4, 'VALUE']]) {
