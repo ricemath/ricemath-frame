@@ -79,10 +79,9 @@ await test("Given FrameError kinds, when caught, then Excel codes are passed", (
   );
 });
 
-await test("Given bad gate inputs, when checked, then skip or reject", async (): Promise<void> => {
+await test("Given bad gate inputs, when checked, then reject", async (): Promise<void> => {
   const gate = await readFile(new URL("../../tools/gate.sh", import.meta.url), "utf8");
-  const block = gate.slice(gate.indexOf('JS_TOOLS="${RICEMATH_JS_TOOLS:'));
-  const shell = 'step() { :; }; have() { echo "SKIPPED: $1 is not installed"; return 1; };\n';
+  const prerequisites = gate.slice(gate.indexOf("fail()"), gate.indexOf("cargo fmt --version"));
   const snapshot = async (): Promise<string[]> => {
     const entries = await readdir(new URL("../", import.meta.url), {
       recursive: true,
@@ -98,15 +97,20 @@ await test("Given bad gate inputs, when checked, then skip or reject", async ():
     );
   };
   const before = await snapshot();
-  const skipped = spawnSync("bash", ["-eu", "-c", shell + block], { encoding: "utf8" });
-  assert.equal(skipped.status, 0, skipped.stderr);
-  assert.match(skipped.stdout, /SKIPPED: tsc/);
-  assert.match(skipped.stdout, /SKIPPED: .*eslint/);
-  assert.match(skipped.stdout, /GATE GREEN\n$/);
+  for (const tool of ["tsc", "eslint"]) {
+    const shell = `command() { if [ "$2" = "${tool}" ]; then return 1; fi; builtin command "$@"; };\n`;
+    const rejected = spawnSync("bash", ["-eu", "-c", shell + prerequisites], {
+      encoding: "utf8",
+    });
+    assert.equal(rejected.status, 1, rejected.stderr);
+    assert.match(rejected.stderr, new RegExp(`required tool ${tool} is not installed`));
+    assert.doesNotMatch(rejected.stdout + rejected.stderr, /SKIPPED|GATE GREEN/);
+  }
   assert.deepEqual(await snapshot(), before);
+  const block = gate.slice(gate.indexOf('step "Excel: eslint'));
   const guard = block.slice(
     block.indexOf("while IFS="),
-    block.indexOf('if [ -d "$JS_TOOLS/node_modules/typescript-eslint"'),
+    block.indexOf("eslint --config"),
   );
   const scan = "exec 3<&0; find() { echo /dev/fd/3; };\n" + guard;
   const prefix = "// eslint-";
