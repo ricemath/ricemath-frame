@@ -7,6 +7,7 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | mpmath | 1.4.1 | BSD-3-Clause | documentation | the oracle (route O at 60 digits, route S at 100 digits), imported by `tools/oracle/formulas.py` |
 | numpy | 2.5.5 | BSD-3-Clause | documentation | the float64 and float32 mirror of the methods (tolerance factors); matrix products and `numpy.linalg.solve` for route X |
 | scipy | 1.18.1 | BSD-3-Clause | documentation | `scipy.integrate.quad` for route X of the load integrals and the section forces |
+| Microsoft Office Add-ins and Excel custom functions documentation (public, Microsoft Learn) | - | public documentation; no text or sample code copied | interoperability facts only | manifest fields, custom-function metadata, runtime behaviour; Owner-approved 2026-12-04; reviewed from existing knowledge without network access |
 | Python standard library | 3.14.4 | PSF | documentation | the generator and the gate checks |
 | McGuire, Gallagher and Ziemian, Matrix Structural Analysis (any edition) | - | copyright | not read | named by the plan row; the general method as recalled (`read: none`) |
 | PyNite | - | MIT | not read | named by the plan row; not read, not run, not ported |
