@@ -21,3 +21,4 @@ Rerun continues with writable tool caches. Strict MinGW harness compilation and 
 Rerun passed Rust tests (including no_std), docs, and C smoke/examples and reached Go static analysis with the writable cache.
 Go staticcheck and golangci-lint pass (0 issues). Gate is running Go race tests and benchmarks before cross builds and the remaining bindings.
 Go race tests and benchmarks passed. Cross builds for the five required platform pairs are running; the final XLL compile will use the corrected diagnostic.
+All Go cross builds passed. WebAssembly builds, type checks, 8158 exact fixture comparisons, and its documentation example passed; Python tests are running.
