@@ -79,7 +79,10 @@ static size_t rm_scalar_count(const mxArray *arg)
 }
 static mxArray *rm_result(size_t length, bool single)
 {
-  return mxCreateNumericMatrix((mwSize)length, 1, single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
+  mxArray *result = mxCreateNumericMatrix((mwSize)(length + 1U), 1,
+                                          single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
+  mxSetM(result, (mwSize)length);
+  return result;
 }
 #include "ricemath_frame_mex_dynamic.h"
 static void rm_check(const mxArray *arg, bool single, size_t size, size_t n)

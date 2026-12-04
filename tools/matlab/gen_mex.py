@@ -293,7 +293,8 @@ def dynamic_adapter(name: str, suffix: str, scalar: str) -> str:
     else:
         call.append("&detail")
         lines.append(f"  rm_finish(rm_frame_{export}({', '.join(call)}), &detail);")
-    lines += ["  for (size_t j = 0; j < b_len; j++) { out[j] = b[j]; }"] if name == "ldlt_solve" else []
+    lines += (["  for (size_t j = 0; j < b_len; j++) { out[j] = b[j]; }"]
+              if name == "ldlt_solve" else [])
     if name in ("check_slices", "work_len"):
         lines.append(f"  out[0] = ({scalar})count;")
     if name == "frame_solve_p_delta":
