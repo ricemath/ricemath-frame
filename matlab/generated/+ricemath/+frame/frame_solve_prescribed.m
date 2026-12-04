@@ -1,4 +1,4 @@
-function out = frame_solve_prescribed(model, prescribed)
+function [out, err] = frame_solve_prescribed(model, prescribed)
   % FRAME_SOLVE_PRESCRIBED  Call rm_frame_frame_solve_prescribed; indices start at zero.
   % Inputs: real vectors; any single input selects the _f32 export.
   % Model: counts [nodes elements supports loads (member_loads for frames)],
@@ -8,5 +8,9 @@ function out = frame_solve_prescribed(model, prescribed)
   % Other outputs: solution b, forces, checked n, work length, or zero for checks.
   % Errors: ricemath:frame:<C error kind>, with detail field and reason.
   % Copyright (c) 2026 Kevin J. Rice
-  out = ricemath_frame_call('frame_solve_prescribed', model, prescribed);
+  if nargout < 2
+    out = ricemath_frame_call('frame_solve_prescribed', model, prescribed);
+  else
+    [out, err] = ricemath_frame_call('frame_solve_prescribed', model, prescribed);
+  end
 end

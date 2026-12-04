@@ -1,4 +1,4 @@
-function out = spring_local_stiffness(e, a, i, l, k1, k2)
+function [out, err] = spring_local_stiffness(e, a, i, l, k1, k2)
   % SPRING_LOCAL_STIFFNESS  Call the C export rm_frame_spring_local_stiffness.
   %   out = ricemath.frame.spring_local_stiffness(e, a, i, l, k1, k2)
   % Inputs: real arrays; scalars broadcast; a single input calls the _f32 export.
@@ -11,5 +11,9 @@ function out = spring_local_stiffness(e, a, i, l, k1, k2)
   % Output: out has 36 values per element, then the input shape.
   % Errors: ricemath:frame:<kind name> (for example invalid_input), with the detail text.
   % Copyright (c) 2026 Kevin J. Rice
-  out = ricemath_frame_call('spring_local_stiffness', e, a, i, l, k1, k2);
+  if nargout < 2
+    out = ricemath_frame_call('spring_local_stiffness', e, a, i, l, k1, k2);
+  else
+    [out, err] = ricemath_frame_call('spring_local_stiffness', e, a, i, l, k1, k2);
+  end
 end

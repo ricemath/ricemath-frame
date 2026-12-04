@@ -1,4 +1,4 @@
-function out = truss_solve(model)
+function [out, err] = truss_solve(model)
   % TRUSS_SOLVE  Call rm_frame_truss_solve; indices start at zero.
   % Inputs: real vectors; any single input selects the _f32 export.
   % Model: counts [nodes elements supports loads (member_loads for frames)],
@@ -8,5 +8,9 @@ function out = truss_solve(model)
   % Other outputs: solution b, forces, checked n, work length, or zero for checks.
   % Errors: ricemath:frame:<C error kind>, with detail field and reason.
   % Copyright (c) 2026 Kevin J. Rice
-  out = ricemath_frame_call('truss_solve', model);
+  if nargout < 2
+    out = ricemath_frame_call('truss_solve', model);
+  else
+    [out, err] = ricemath_frame_call('truss_solve', model);
+  end
 end
