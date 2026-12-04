@@ -53,18 +53,15 @@ The package builder and `%!test` runner require Octave.
 
 ## API
 
-Use `out = ricemath.frame.function(arguments)` or `[out, err] = ...`. Numeric inputs are
-real arrays. All-double arguments select f64; any single argument converts all arguments
-to single and selects the C `_f32` export where it exists. `version` and `error_kind` have
-no `_f32` C export, and `work_len` is a count operation. No MATLAB function has an `_f32` suffix.
-
-Fixed-size vectors have their length in the first dimension: points are `2×1`, end vectors
-are `6×1`, and the linear section load vector is `[w1; w2; a; b]`. Element, load and section
-calls accept batches in trailing dimensions; scalar arguments broadcast over these dimensions.
-Outputs have shape `result_length × 1 × batch_dimensions`. Stiffness matrices are returned
-as 36- or 16-entry columns in C row order; use `reshape(out, 6, 6).'` or
-`reshape(out, 4, 4).'` to obtain a matrix. Dynamic model and slice calls accept vectors.
-`ldlt_solve` takes a row-order flat matrix and returns only the solution, leaving inputs unchanged.
+Use `out = ricemath.frame.function(arguments)` or `[out, err] = ...` with real numeric arrays.
+All-double arguments select f64; any single argument converts all to single and selects `_f32`.
+`version` and `error_kind` have no `_f32` export; `work_len` counts. MATLAB names have no `_f32` suffix.
+Fixed-size vectors are columns: points `2×1`, end vectors `6×1`, linear loads `[w1; w2; a; b]`.
+Element, load and section calls batch over trailing dimensions, broadcasting scalars;
+outputs have shape `result_length × 1 × batch_dimensions`. Stiffness matrices are columns
+in C row order: use `reshape(out, 6, 6).'` or `reshape(out, 4, 4).'` for matrices.
+Dynamic model and slice calls accept vectors; `ldlt_solve` takes a flat row-order matrix
+and returns only the solution, leaving inputs unchanged.
 
 A flat model starts with `[n_nodes; n_elements; n_supports; n_loads]` (plus `n_member_loads`
 for frames), then node, element, support, nodal-load and member-load records in this C order:
@@ -135,15 +132,13 @@ Mechanics exports also have `_f32`; `version`, `error_kind` and `work_len` have 
 | `rm_frame_version` | `ricemath.frame.version()` | version text |
 | `rm_frame_work_len` | `ricemath.frame.work_len(n)` | count `n*(n+1)` |
 
-For fallible calls, the one-output form throws `ricemath:frame:<kind_name>` with the Rust
-error text. The two-output form returns `out = []` and an error struct on a C failure;
-`err = []` on success. Shape, type and gateway validation errors still throw in either form.
-Identifiers use `invalid_input`, `unstable`, `no_value`, `null_pointer`, `panic` or
-`unknown_error`. The error struct has `status`, `kind_name`, `argument` (zero-based C
-argument position, or -1), `field`, `reason` and `message`. Only numeric detail fields
-selected by the C detail mask exist: `expected`, `found`, `index`, `expected_value`,
-`found_value`. Integer detail fields use uint64; scalar value details use double.
-The C `rm_frame_error_kind_name` supplies `kind_name`; it has no separate MATLAB wrapper.
+Fallible one-output calls throw `ricemath:frame:<kind_name>` with Rust error text.
+Two-output calls return `out = []` and an error struct on C failure, or `err = []` on success.
+Shape, type and gateway validation errors throw in either form. Identifiers use `invalid_input`,
+`unstable`, `no_value`, `null_pointer`, `panic` or `unknown_error`. The error struct contains
+`status`, `kind_name`, `argument` (zero-based C position, or -1), `field`, `reason`, `message`,
+and mask-selected details: `expected`, `found`, `index` (uint64), `expected_value`, `found_value`
+(double). C `rm_frame_error_kind_name` supplies `kind_name` without a separate MATLAB wrapper.
 
 ## Bits
 
@@ -163,15 +158,14 @@ nice -n 10 cargo run --offline --locked -j 2 --quiet -p ricemath-frame-wasm --ex
 RICEMATH_FRAME_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 ```
 
-The documentation test compares the example source and printed output with this document,
-checks every name from `--list`, and proves an altered output line is rejected with its line
-number. The package test builds, installs, loads, calls and uninstalls in a separate Octave
-process with a temporary prefix and package list. Its `onCleanup` handlers remove temporary
-folders. This leaves user package settings untouched. These Octave tests run in under one minute.
+The documentation test checks the example source, output and every `--list` name;
+an altered output line must fail with its line number. The package test builds, installs,
+loads, calls and uninstalls in a separate process with a temporary prefix and package list.
+`onCleanup` removes temporary folders. These tests run in under one minute.
 
 Lint exceptions, when justified, use `%| pragma Justify(mh_metric, "<metric>", "<reason>");`
 or `% mh:ignore_style -- <reason>`. Gateway exceptions use `// NOLINT(<check>): <reason>`
-or `// cppcheck-suppress <id> ; <reason>`. This row needs no exceptions.
+or `// cppcheck-suppress <id> ; <reason>`.
 
 ## Example
 
