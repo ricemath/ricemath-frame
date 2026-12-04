@@ -48,3 +48,8 @@ to obey the repository CPU limit: **25 caught, five missed, zero timeouts, zero
 unviable**, in five minutes. Its five survivors are exactly the table above.
 An unfiltered post-change scan remains required
 to establish whether there are additional survivors outside the supplied list.
+
+The project gate exits zero and ends with `GATE GREEN` when run as
+`XDG_CACHE_HOME="$PWD/target/cache" nice -n 10 tools/gate.sh`; the cache override
+avoids a read-only default staticcheck cache. Both standard and no_std Rust tests
+pass, and production source outside the appended test module is unchanged.
