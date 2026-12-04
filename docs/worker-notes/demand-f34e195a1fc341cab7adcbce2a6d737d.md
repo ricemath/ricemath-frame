@@ -18,3 +18,4 @@ Final Excel checks pass: TypeScript tests compile, ESLint is silent, and all Exc
 Writable cache resolved the gate failure: Go staticcheck/golangci-lint report zero issues, and Go race tests and benchmarks pass. Cross-build checks are running before the wasm and Excel gate steps.
 - 2026-12-04T12:28:24Z launcher: no commit for 60 s; 829 s elapsed. Files changed so far: docs/worker-notes/demand-f34e195a1fc341cab7adcbce2a6d737d.md, excel/src/functions.ts, excel/tests/dispatch.test.ts, excel/tests/lib/fixtures.ts, excel/tests/replay.test.ts.
 Go cross builds pass. The unchanged wasm gate replays 8158 fixture rows with equal bits, and Python lint passes; the gate is proceeding through binding tests toward Excel.
+- 2026-12-04T12:29:55Z launcher: no commit for 60 s; 921 s elapsed. Files changed so far: docs/worker-notes/demand-f34e195a1fc341cab7adcbce2a6d737d.md, excel/src/functions.ts, excel/tests/dispatch.test.ts, excel/tests/lib/fixtures.ts, excel/tests/replay.test.ts.
