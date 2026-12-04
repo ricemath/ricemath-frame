@@ -49,7 +49,7 @@ func gaussLinear[T Float](w1, w2, a, b, l T) [4]T {
 // Units: w1, w2 force/length; a, b, l length; output force and force*length.
 // Errors: InvalidInputError for w1, w2 (finite), l (finite, > 0), a (finite, >= 0),
 // b (finite, a < b <= l), in that order; NoValueError when an entry is not finite.
-func FefLinear[T Float](w1 T, w2 T, a T, b T, l T) ([6]T, error) {
+func FefLinear[T Float](w1, w2, a, b, l T) ([6]T, error) {
 	for _, step := range []error{
 		checkFinite("w1", w1), checkFinite("w2", w2), checkPositive("l", l), checkNonNegative("a", a),
 	} {
@@ -68,7 +68,7 @@ func FefLinear[T Float](w1 T, w2 T, a T, b T, l T) ([6]T, error) {
 // Units: n force/length, l length; output force.
 // Errors: InvalidInputError for n (finite), then l (finite, > 0); NoValueError when an
 // entry is not finite.
-func FefAxialUniform[T Float](n T, l T) ([6]T, error) {
+func FefAxialUniform[T Float](n, l T) ([6]T, error) {
 	if err := checkFinite("n", n); err != nil {
 		return [6]T{}, err
 	}
@@ -84,7 +84,7 @@ func FefAxialUniform[T Float](n T, l T) ([6]T, error) {
 // Units: p force, a and l length; output force.
 // Errors: InvalidInputError for p (finite), l (finite, > 0), then a (finite, 0 <= a <= l);
 // NoValueError when an entry is not finite.
-func FefAxialPoint[T Float](p T, a T, l T) ([6]T, error) {
+func FefAxialPoint[T Float](p, a, l T) ([6]T, error) {
 	if err := checkFinite("p", p); err != nil {
 		return [6]T{}, err
 	}
