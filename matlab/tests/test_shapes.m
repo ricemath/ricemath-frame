@@ -68,7 +68,7 @@ end
 %!   seen(precision, j) = true;
 %! end
 %! assert(all(seen(:)));
-%!error id=ricemath:frame:invalid_input ricemath.frame.ldlt_solve([1 2], 1)
+%!error id=ricemath:frame:invalid_input ricemath.frame.ldlt_solve([], 1)
 %!error id=ricemath:frame:invalid_input ricemath.frame.check_slices(2, 0, 2, 2)
 %!test
 %! assert(isempty(ricemath.frame.ldlt_solve([], [])));
