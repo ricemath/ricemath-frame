@@ -12,3 +12,4 @@ Writable-cache rerun passed Go static analysis with zero issues; continuing race
 Go race tests and benchmarks passed; monitoring cross-platform builds and the binding stages.
 All 46 Excel Node tests passed, including dispatch gate-input regression; XLL windows-gnu static library built successfully, now validating cross build and harness.
 XLL cross build and both C analyzers passed. Wine cannot write /run/user/1000/wine in sandbox; setting XDG_RUNTIME_DIR to target/xll/runtime for harness and final gate.
+Final: changed only XLL have_xll compiler detection to reuse have(); original regression failed with J unbound, corrected missing-tools probe and all 46 Excel tests pass. Full gate passed XLL cross build, clang-tidy and cppcheck, but Wine harness is blocked because wineserver requires read-only /run/user/1000/wine. XDG_RUNTIME_DIR and TMPDIR do not relocate it. No further code remains; Wine fresh/kept-prefix timings cannot be measured in this sandbox.
