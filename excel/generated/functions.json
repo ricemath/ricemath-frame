@@ -1,0 +1,791 @@
+{
+  "functions": [
+    {
+      "id": "CHECK_SLICES",
+      "name": "CHECK_SLICES",
+      "description": "Check solver buffer lengths.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Unitless degree-of-freedom count, safe nonnegative integer.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "work",
+          "description": "Workspace range, at least n(n+1) values; consistent units.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "disp",
+          "description": "Displacement range, n values (length, radians).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "react",
+          "description": "Reaction range, n values (force, force times length).",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "boolean",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FEF_COUPLE",
+      "name": "FEF_COUPLE",
+      "description": "Counterclockwise couple fixed-end forces.",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Couple (force times length), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Distance (length), finite in [0,l].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Length (length units), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FEF_PARTIAL_UNIFORM",
+      "name": "FEF_PARTIAL_UNIFORM",
+      "description": "Partial uniform transverse fixed-end forces.",
+      "parameters": [
+        {
+          "name": "w",
+          "description": "Local transverse load (force/length), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Start distance (length), finite in [0,l].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "End distance (length), finite in (a,l].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Length (length units), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FEF_POINT",
+      "name": "FEF_POINT",
+      "description": "Transverse point fixed-end forces.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Local transverse force (force), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Distance (length), finite in [0,l].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Length (length units), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FEF_UNIFORM",
+      "name": "FEF_UNIFORM",
+      "description": "Uniform transverse fixed-end forces.",
+      "parameters": [
+        {
+          "name": "w",
+          "description": "Local transverse load (force/length), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Length (length units), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FRAME_GLOBAL_GEOMETRIC_STIFFNESS",
+      "name": "FRAME_GLOBAL_GEOMETRIC_STIFFNESS",
+      "description": "Global geometric stiffness.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Axial force (force), finite, positive in tension.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "start",
+          "description": "Start [x, y] (length), finite, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "end",
+          "description": "End [x, y] (length), finite and distinct from start, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FRAME_GLOBAL_STIFFNESS",
+      "name": "FRAME_GLOBAL_STIFFNESS",
+      "description": "The global stiffness of a plane frame element.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Elastic modulus (kN/m²), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Area (m²), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "i",
+          "description": "Second moment of area (m⁴), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "start",
+          "description": "Start coordinates [x, y] (m), finite, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "end",
+          "description": "End coordinates [x, y] (m), finite and distinct from start, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FRAME_LOCAL_GEOMETRIC_STIFFNESS",
+      "name": "FRAME_LOCAL_GEOMETRIC_STIFFNESS",
+      "description": "The consistent local geometric stiffness of a frame element.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Axial force (force units), finite, positive in tension.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Length (length units), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FRAME_LOCAL_STIFFNESS",
+      "name": "FRAME_LOCAL_STIFFNESS",
+      "description": "The local stiffness of a plane frame element.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Elastic modulus (kN/m²), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Area (m²), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "i",
+          "description": "Second moment of area (m⁴), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Length (m), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FRAME_SOLVE",
+      "name": "FRAME_SOLVE",
+      "description": "Solve frame displacements and reactions.",
+      "parameters": [
+        {
+          "name": "frame",
+          "description": "Frame range: counts [nodes,members,supports,loads,member_loads], then rows [x,y], [start,end,e,area,inertia,release], [node,fixX,fixY,fixR,kX,kY,kR], [node,fx,fy,mz], [member,N1,V1,M1,N2,V2,M2]; finite consistent units, indices in range, flags 0/1, release 0..3.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "work",
+          "description": "Workspace range, at least n(n+1) values; consistent units.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "disp",
+          "description": "Displacement range, n values (length, radians).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "react",
+          "description": "Reaction range, n values (force, force times length).",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FRAME_SOLVE_WITH_AXIAL",
+      "name": "FRAME_SOLVE_WITH_AXIAL",
+      "description": "Solve a frame with prescribed geometric stiffness.",
+      "parameters": [
+        {
+          "name": "frame",
+          "description": "Frame range: counts [nodes,members,supports,loads,member_loads], then rows [x,y], [start,end,e,area,inertia,release], [node,fixX,fixY,fixR,kX,kY,kR], [node,fx,fy,mz], [member,N1,V1,M1,N2,V2,M2]; finite consistent units, indices in range, flags 0/1, release 0..3.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "axial",
+          "description": "One finite tension-positive axial force per member (force).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "work",
+          "description": "Workspace range, at least n(n+1) values; consistent units.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "disp",
+          "description": "Displacement range, n values (length, radians).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "react",
+          "description": "Reaction range, n values (force, force times length).",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LDLT_SOLVE",
+      "name": "LDLT_SOLVE",
+      "description": "Solve a symmetric positive definite system.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Row-major matrix range, at least n² values; lower triangle read; units consistent with Ax=b.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "Right-hand side range, n values; units consistent with Ax=b.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LOCAL_LOAD",
+      "name": "LOCAL_LOAD",
+      "description": "Rotate global distributed load into local axes.",
+      "parameters": [
+        {
+          "name": "qx",
+          "description": "Global X load (force/member length), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "qy",
+          "description": "Global Y load (force/member length), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "start",
+          "description": "Start [x, y] (length), finite, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "end",
+          "description": "End [x, y] (length), finite and distinct from start, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MEMBER_END_FORCES",
+      "name": "MEMBER_END_FORCES",
+      "description": "Recover local member end forces.",
+      "parameters": [
+        {
+          "name": "frame",
+          "description": "Frame range: counts [nodes,members,supports,loads,member_loads], then rows [x,y], [start,end,e,area,inertia,release], [node,fixX,fixY,fixR,kX,kY,kR], [node,fx,fy,mz], [member,N1,V1,M1,N2,V2,M2]; finite consistent units, indices in range, flags 0/1, release 0..3.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "disp",
+          "description": "Displacement range, n values (length, radians).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "out",
+          "description": "Output range, six values per member (force, force times length).",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PROJECTED_LOAD",
+      "name": "PROJECTED_LOAD",
+      "description": "Project vertical distributed load into local axes.",
+      "parameters": [
+        {
+          "name": "qy",
+          "description": "Vertical load (force/horizontal length), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "start",
+          "description": "Start [x, y] (length), finite, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "end",
+          "description": "End [x, y] (length), finite and distinct from start, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RELEASED_FIXED_END",
+      "name": "RELEASED_FIXED_END",
+      "description": "Condense fixed-end forces for hinges.",
+      "parameters": [
+        {
+          "name": "l",
+          "description": "Length (length units), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "fef",
+          "description": "Six finite local entries [N1,V1,M1,N2,V2,M2] (force, force times length).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "release",
+          "description": "Unitless enum: 0 Neither, 1 Start, 2 End, 3 Both.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RELEASED_LOCAL_STIFFNESS",
+      "name": "RELEASED_LOCAL_STIFFNESS",
+      "description": "Local stiffness with end hinges.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Elastic modulus (force/length²), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Area (length²), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "i",
+          "description": "Second moment of area (length⁴), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Length (length units), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "release",
+          "description": "Unitless enum: 0 Neither, 1 Start, 2 End, 3 Both.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SPRING_FIXED_END",
+      "name": "SPRING_FIXED_END",
+      "description": "Condense fixed-end forces for rotational springs.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Elastic modulus (force/length²), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "i",
+          "description": "Second moment of area (length⁴), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Length (length units), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k1",
+          "description": "Start rotational stiffness (force times length), finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k2",
+          "description": "End rotational stiffness (force times length), finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "fef",
+          "description": "Six finite local entries [N1,V1,M1,N2,V2,M2] (force, force times length).",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SPRING_LOCAL_STIFFNESS",
+      "name": "SPRING_LOCAL_STIFFNESS",
+      "description": "Local stiffness with rotational springs.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Elastic modulus (force/length²), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Area (length²), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "i",
+          "description": "Second moment of area (length⁴), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Length (length units), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k1",
+          "description": "Start rotational stiffness (force times length), finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k2",
+          "description": "End rotational stiffness (force times length), finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TIMOSHENKO_GLOBAL_STIFFNESS",
+      "name": "TIMOSHENKO_GLOBAL_STIFFNESS",
+      "description": "Global stiffness including shear deformation.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Elastic modulus (force/length²), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Shear modulus (force/length²), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Area (length²), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a_shear",
+          "description": "Shear area (length²), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "i",
+          "description": "Second moment of area (length⁴), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "start",
+          "description": "Start [x, y] (length), finite, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "end",
+          "description": "End [x, y] (length), finite and distinct from start, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TIMOSHENKO_LOCAL_STIFFNESS",
+      "name": "TIMOSHENKO_LOCAL_STIFFNESS",
+      "description": "Local stiffness including shear deformation.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Elastic modulus (force/length²), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Shear modulus (force/length²), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Area (length²), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a_shear",
+          "description": "Shear area (length²), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "i",
+          "description": "Second moment of area (length⁴), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Length (length units), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TRUSS_GLOBAL_STIFFNESS",
+      "name": "TRUSS_GLOBAL_STIFFNESS",
+      "description": "The global stiffness of a pinned truss bar.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Elastic modulus (kN/m²), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Area (m²), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "start",
+          "description": "Start coordinates [x, y] (m), finite, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "end",
+          "description": "End coordinates [x, y] (m), finite and distinct from start, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "WORK_LEN",
+      "name": "WORK_LEN",
+      "description": "Workspace length for n degrees of freedom.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Unitless count, integer from 0 to 65535; result must fit 32 bits.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    }
+  ]
+}
