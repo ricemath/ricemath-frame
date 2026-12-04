@@ -59,7 +59,7 @@ function argumentsFor(name: string, a: number[]): Argument[] {
     case "bar_forces":
     case "truss_solve_imposed":
     case "bar_forces_imposed": {
-      const end = 4 + 2 * at(0) + 4 * at(1) + 5 * at(2) + 3 * at(3);
+      const end = 4 + 2 * at(0) + 4 * at(1) + 7 * at(2) + 4 * at(3);
       const model = range(a.slice(0, end)),
         n = 2 * at(0);
       const imposed = name.endsWith("imposed");
@@ -70,7 +70,7 @@ function argumentsFor(name: string, a: number[]): Argument[] {
       return [
         model,
         ...strain,
-        ...(imposed ? [range(a.slice(pos))] : []),
+        ...strain.map((): number[][] => range(a.slice(pos))),
         zeros(n * (n + 1)),
         zeros(n),
         zeros(n),
@@ -128,7 +128,7 @@ await test("Given native records, when bound functions run, then bits and Excel 
     }
     replayed++;
   }
-  for (const name of module.functionNames.filter(Boolean))
+  for (const name of Object.keys(bound))
     assert.ok(counts.get(name), `no R lines replayed for ${name}`);
   assert.equal(replayed, rows.length);
   assert.equal((await fixtureRows(results)).length, rows.length - 3);
@@ -162,14 +162,13 @@ function requireCoverage(candidate: Record<string, Bound>): void {
 }
 await test("Given a missing binding, when coverage runs, then it names the wrapper member", (): void => {
   for (const name of Object.keys(bound)) {
-    const candidate = { ...bound };
-    delete candidate[name];
-    assert.throws((): void => requireCoverage(candidate), new RegExp(name));
+    const candidate = Object.fromEntries(Object.entries(bound).filter(([key]): boolean => key !== name));
+    assert.throws((): void => { requireCoverage(candidate); }, new RegExp(name));
   }
 });
 await test("Given wrapper members, when help is read, then each has one custom function ID", async (): Promise<void> => {
   const source = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");
-  for (const name of module.functionNames.filter(Boolean)) {
+  for (const name of Object.keys(bound)) {
     assert.equal(
       source.match(new RegExp(`@customfunction ${name.toUpperCase()}\\b`, "g"))?.length,
       1,
