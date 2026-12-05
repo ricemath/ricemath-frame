@@ -195,7 +195,7 @@ mod tests {
                 } else {
                     f64::from(f32::from_bits(lower_bits + 1))
                 };
-                let midpoint = (lower + upper) * 0.5;
+                let midpoint = f64::midpoint(lower, upper);
                 let even = lower_bits + (lower_bits & 1);
                 for (input, expected) in [
                     (lower, lower_bits),
