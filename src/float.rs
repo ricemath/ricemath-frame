@@ -137,6 +137,13 @@ mod tests {
         a.to_f64().to_bits() == b.to_f64().to_bits()
     }
 
+    // Given the narrowing implementation, when inspected, then no lint exception remains.
+    #[test]
+    fn narrowing_has_no_lint_exception() {
+        let source = include_str!("float.rs");
+        assert!(!source.contains(concat!("#[", "expect(")));
+    }
+
     #[test]
     fn libm_functions_are_used() {
         assert!(same(Float::sqrt(4.0_f64), 2.0));
