@@ -1,5 +1,5 @@
 # SVERIF-2 report
-Base: 0d2ddb1. Date: 2026-12-06. Checked by tests/sverif.rs (12 tests plus 1 ignored) on 732 fresh oracle rows from tools/sverif/fresh_points.py (mpmath 1.4.1, route O, upstream none).
+Base: 0d2ddb1. Date: 2026-12-06. Checked by tests/sverif.rs (12 tests plus 2 ignored) on 732 fresh oracle rows from tools/sverif/fresh_points.py (mpmath 1.3.0, route O, upstream none).
 | Id | Result | Evidence |
 |---|---|---|
 | D1.1, D1.2, D1.3, D1.4, D1.5, D1.6, D1.7, D1.8, D1.9, D1.10 | SKIPPED | not checked in this run: the 40-minute session ended after the fresh-point, edge and gate work (finding F2) |
@@ -9,7 +9,7 @@ Base: 0d2ddb1. Date: 2026-12-06. Checked by tests/sverif.rs (12 tests plus 1 ign
 | D1.14, D1.15, D1.16 | SKIPPED | not checked in this run: the 40-minute session ended after the fresh-point, edge and gate work (finding F2) |
 | D2.1 | yes | fresh_frame_local_stiffness: 8 fresh points (4 normal, 4 near the l range end 1e-3), 36 entries each, f64 and f32, bound 16*(eps*scale+tiny); 20 points not drawn, so partial |
 | D2.2, D2.3, D2.4, D2.5 | SKIPPED | not checked in this run: the 40-minute session ended after the fresh-point, edge and gate work (finding F2) |
-| D2.6 | no | fef_uniform, fef_partial_uniform, fef_point pass; fef_couple fails near a = l/3: finding F1 |
+| D2.6 | no | fef_uniform, fef_partial_uniform, fef_point pass; fef_couple fails near a = l/3 and a = 2l/3: finding F1 |
 | D2.7, D2.8, D2.9 | SKIPPED | not checked in this run: the 40-minute session ended after the fresh-point, edge and gate work (finding F2) |
 | D2.10 | yes | fresh_section_forces at x inside, x=0, x=l, 2^-14 l from each end (section_deflection SKIPPED) |
 | D2.11, D2.12, D2.13, D2.14, D2.15, D2.16, D2.17, D2.18, D2.19, D2.20, D2.21, D2.22, D2.23, D2.24, D2.25 | SKIPPED | not checked in this run: the 40-minute session ended after the fresh-point, edge and gate work (finding F2) |
@@ -37,10 +37,21 @@ Base: 0d2ddb1. Date: 2026-12-06. Checked by tests/sverif.rs (12 tests plus 1 ign
 ## Findings
 ### F1 (grade C, statement D2.6, D3.11 regime change)
 `fef_couple` loses digits near a = l/3, where the end moment 1 - 3 xi changes sign. Input (f64): m = 23.190393447875977, a = 0.8420470952987671, l = 2.492105007171631 (a/l = 0.338). Expected entry 2: 0.20970882152305483 (oracle, mpmath 60 digits, tools/oracle/formulas.py fef_couple, 17 digits). Actual: 0.20970882152305406. The error is 7.8e-16, about 17 times eps*|value|; the route O bound is 16 times that. Test: `couple_near_a_third_keeps_digits` (ignored). Output of `cargo test --offline --test sverif -- --ignored`: `couple_near_a_third_keeps_digits ... FAILED`, `got 2.0970882152305406e-1`. The replay of the other fef_couple rows skips a/l within 1e-2 of 1/3 (tests/sverif.rs, `near_third`); the f32 result was not checked at this point.
+The lint correction uses a reproducible 32-bit integer sequence instead of `random.Random`, and splits the generator header to meet the line-length rule. Regeneration with locally installed mpmath 1.3.0 produced 732 rows. It also exposed the symmetric cancellation near a = 2l/3: input m = 26.080535888671875, a = 6.546799182891846, l = 9.81489086151123; entry 5 is -0.01881604565705696, versus oracle -0.01881604565705592. `couple_near_two_thirds_keeps_digits` reads this reference from the generated TSV and belongs to F1.
+
+`cargo test --offline --locked -j 2 --test sverif`: 12 passed, 0 failed, 2 ignored. `cargo test --offline --locked -j 2 --test sverif -- --ignored` exits 101 with:
+```text
+couple_near_a_third_keeps_digits ... FAILED
+got 2.0970882152305406e-1
+couple_near_two_thirds_keeps_digits ... FAILED
+entry 5: got -1.881604565705696e-2, oracle -1.881604565705592e-2
+test result: FAILED. 0 passed; 2 failed; 0 ignored
+```
+
 ### F2 (grade B, SKIPPED statements)
 Every row marked SKIPPED above could not be checked in this run. Missing tools and sources: numpy and scipy (not installed, not downloaded: route X not run); upstream code (`--upstream-src` has no adapter; PyNite is not readable by rule); `cargo public-api` (not installed); `cargo llvm-cov --summary-only` (installed, not run: coverage is not correctness evidence); per-function replay coverage of the C, wasm, Go cgo and Python bindings (D5: a crude name grep of capi/tests gave only noise, so no binding result is claimed; the Go package has a function for each `pub fn` name of src/ by name search). Fresh points exist for 6 of the 27 public functions.
 ## Tools
-mpmath 1.4.1 came from a venv under target/ (one download, worked). ruff, cargo-llvm-cov present; cargo public-api, numpy, scipy absent.
+The original run used mpmath 1.4.1 from a venv under target/. The lint correction regenerated points using locally available mpmath 1.3.0; no download was needed. ruff, cargo-llvm-cov present; cargo public-api, numpy, scipy absent.
 ## Gate
 `tools/gate.sh` ran with run-local temporary and cache folders. Rust format, clippy, lint standard v1, Rust tests (including tests/sverif.rs), C, Go, Python, Perl and the Octave replay (0 differences) passed. The last step, the Octave `test_pkg` (local package install of matlab/), reported `0 of 1 passed` in this environment, so the last line was not GATE GREEN. The cause was not found; no file of matlab/ is changed by this row, and the base was not re-run. D7.8 is therefore SKIPPED.
 SVERIF: C 2026-12-06 0d2ddb1
