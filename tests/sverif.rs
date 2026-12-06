@@ -146,7 +146,7 @@ fn fresh_section_forces() {
 }
 
 fn named<T>(r: &Result<T, Error>, want: &str) -> bool {
-    matches!(r, Err(Error::InvalidInput { name, .. }) if name == want)
+    matches!(r, Err(Error::InvalidInput { name, .. }) if *name == want)
 }
 
 #[test]
