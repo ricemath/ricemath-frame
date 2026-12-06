@@ -12,6 +12,7 @@ from __future__ import annotations
 import importlib
 import struct
 import sys
+from itertools import chain
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -64,20 +65,21 @@ def draws(g: Seq) -> list:
     pts = []
     for _ in range(4):
         e, a, i = r32(g.uniform(1e3, 3e8)), r32(g.uniform(1e-3, 0.1)), r32(g.uniform(1e-6, 1e-3))
-        pts.append(("frame_local_stiffness", (e, a, i, r32(g.uniform(0.5, 9.0)))))
-        pts.append(("frame_local_stiffness", (e, a, i, r32(g.uniform(1e-3, 2e-3)))))
+        pts.extend(
+            ("frame_local_stiffness", (e, a, i, r32(g.uniform(lo, hi)))) for lo, hi in ((0.5, 9.0), (1e-3, 2e-3))
+        )
     for _ in range(4):
         ln = r32(g.uniform(1.0, 12.0))
         pts.append(("fef_uniform", (r32(g.uniform(-30, 30)), ln)))
         w = r32(g.uniform(-30, 30))
         lo, hi = r32(g.uniform(0.0, 0.4) * ln), r32(g.uniform(0.6, 1.0) * ln)
-        pts.append(("fef_partial_uniform", (w, lo, hi, ln)))
-        pts.append(("fef_partial_uniform", (w, 0.0, ln, ln)))
-        pts.append(("fef_partial_uniform", (w, r32(ln * EDGE), r32(ln * (1 - EDGE)), ln)))
+        pts.extend(
+            ("fef_partial_uniform", (w, x, y, ln))
+            for x, y in ((lo, hi), (0.0, ln), (r32(ln * EDGE), r32(ln * (1 - EDGE))))
+        )
         p = r32(g.uniform(-50, 50))
         for a in (r32(ln * g.uniform(0.2, 0.8)), 0.0, ln, r32(ln * EDGE), r32(ln * (1 - EDGE))):
-            pts.append(("fef_point", (p, a, ln)))
-            pts.append(("fef_couple", (p, a, ln)))
+            pts.extend((("fef_point", (p, a, ln)), ("fef_couple", (p, a, ln))))
         # a on each side of the sign change of the couple end moment (a = ln / 3)
         pts.extend(("fef_couple", (p, r32(ln * t), ln)) for t in (0.32, 0.34))
     for _ in range(4):
@@ -91,7 +93,7 @@ def draws(g: Seq) -> list:
 
 def flat(m: list) -> list:
     """Flatten a matrix."""
-    return [v for row in m for v in row]
+    return list(chain.from_iterable(m))
 
 
 def oracle(fn: str, a: tuple) -> tuple:
