@@ -21,3 +21,4 @@ The final gate retry is running with writable cache and runtime directories. The
 Final retry again passes Rust, Go, C and wasm stages, including zero Go lint findings and equal-bit fixture replay. Binding checks continue with the runtime-directory fix in place.
 No new code findings in the final retry; Python and Perl pass again, with Octave replay and final Excel stages still running.
 Octave replay again passes 8158 lines with zero differences; final retry is now in the Excel and XLL checks.
+Excel passes all 63 tests again. Final XLL analysis and Wine harness are running with writable runtime storage.
