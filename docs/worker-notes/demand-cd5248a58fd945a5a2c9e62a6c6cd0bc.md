@@ -9,3 +9,4 @@ The strict owner-described Go lint also reports zero issues. Full-gate Clippy, l
 Both Go lint configurations pass after final test changes. Race-enabled Go tests pass. Exported Go signatures, fixtures, Rust API, C headers and lint baseline match the retained source head; no arithmetic expression changed in this repair.
 The API comparison initially included one-line function bodies; corrected it to compare signatures and confirmed all exported Go signatures unchanged.
 Full gate stopped at staticcheck because its default cache is read-only. Retrying with XDG_CACHE_HOME under /tmp; no source change is needed for this environment failure. Signature comparison now ignores formatting whitespace.
+The source-comparison helper failed because git show returned truncated content; diff-based verification succeeds: no exported signature change, fixture change, or baseline change. The gate retry is progressing with writable caches.
