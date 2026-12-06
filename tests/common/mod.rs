@@ -145,12 +145,12 @@ pub(crate) fn release<T: Float>(code: T) -> Release {
 }
 
 /// Splits `a` into `counts.len()` groups of `count * width` values after the head `skip`.
-fn groups<'a, T: Float, const N: usize>(
-    a: &'a [T],
+fn groups<T: Float, const N: usize>(
+    a: &[T],
     skip: usize,
     counts: [usize; N],
     widths: [usize; N],
-) -> [&'a [T]; N] {
+) -> [&[T]; N] {
     let mut pos = skip;
     let mut out = [&[][..]; N];
     for ((group, c), w) in out.iter_mut().zip(counts).zip(widths) {
@@ -495,6 +495,64 @@ mod validation_tests {
     use super::*;
 
     #[test]
+    fn fixture_numbers_keep_identical_bits() -> Result<(), Box<dyn std::error::Error>> {
+        // Given generated fixtures, when read, then every numeric field keeps its bits.
+        for (name, rows) in [
+            (file_of::<f64>(), rows::<f64>()),
+            (file_of::<f32>(), rows::<f32>()),
+        ] {
+            let text = fs::read_to_string(
+                PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+                    .join("tests/fixtures")
+                    .join(name),
+            )?;
+            let lines: Vec<_> = text
+                .lines()
+                .filter(|l| !l.starts_with('#'))
+                .skip(1)
+                .collect();
+            assert_eq!(rows.len(), lines.len());
+            for (row, line) in rows.iter().zip(lines) {
+                let fields: Vec<_> = line.split('\t').collect();
+                let [function, arguments, error, o, scale, k, x, mono, group] =
+                    <[&str; 9]>::try_from(fields.as_slice())?;
+                assert_eq!(
+                    (&*row.function, &*row.mono, &*row.group),
+                    (function, mono, group)
+                );
+                let expected: Vec<f64> = if arguments == "-" {
+                    Vec::new()
+                } else {
+                    arguments
+                        .split(',')
+                        .map(str::parse)
+                        .collect::<Result<_, _>>()?
+                };
+                assert_eq!(
+                    row.args.iter().map(|v| v.to_bits()).collect::<Vec<_>>(),
+                    expected.iter().map(|v| v.to_bits()).collect::<Vec<_>>()
+                );
+                if error == "-" {
+                    assert_eq!(row.error, None);
+                    for (actual, field) in [(row.o, o), (row.scale, scale), (row.k, k)] {
+                        assert_eq!(actual.to_bits(), field.parse::<f64>()?.to_bits());
+                    }
+                } else {
+                    assert_eq!(row.error.as_deref(), Some(error));
+                    assert!(row.o.is_nan() && row.scale.is_nan() && row.k.is_nan());
+                }
+                let expected_x = if x == "-" {
+                    None
+                } else {
+                    Some(x.parse::<f64>()?.to_bits())
+                };
+                assert_eq!(row.x.map(f64::to_bits), expected_x);
+            }
+        }
+        Ok(())
+    }
+
+    #[test]
     fn malformed_fixture_rows_fail_before_replay() {
         // Given a malformed fixture, when parsed, then validation must fail.
         for text in [
@@ -511,8 +569,19 @@ mod validation_tests {
         // Given malformed arguments, when decoded, then validation must fail.
         assert!(std::panic::catch_unwind(|| truss::<f64>(&[])).is_err());
         assert!(std::panic::catch_unwind(|| frame::<f64>(&[0.0; 6])).is_err());
+        assert!(std::panic::catch_unwind(|| truss(&[0.0, 0.0, 1.0, 0.0, 0.0, 0.0])).is_err());
+        assert!(std::panic::catch_unwind(|| groups::<f64, 1>(&[], 0, [usize::MAX], [2])).is_err());
+        assert!(std::panic::catch_unwind(|| groups::<f64, 1>(&[], usize::MAX, [1], [1])).is_err());
+        assert!(std::panic::catch_unwind(|| args::<f64, 1>(&[])).is_err());
+        assert!(std::panic::catch_unwind(|| args::<f64, 1>(&[0.0, 1.0])).is_err());
         assert!(std::panic::catch_unwind(|| release(4.0)).is_err());
-        assert!(std::panic::catch_unwind(|| int(-1.0)).is_err());
+        for value in [-1.0, 0.5, f64::NAN, f64::INFINITY] {
+            assert!(std::panic::catch_unwind(|| int(value)).is_err());
+        }
+        let mut data = truss(&[0.0, 0.0, 0.0, 0.0, 0.0, 0.0]);
+        assert!(std::panic::catch_unwind(|| pick(&data, &[], &[])).is_err());
+        data.kind = 2;
+        assert!(std::panic::catch_unwind(|| pick(&data, &[0.0], &[0.0])).is_err());
         assert!(std::panic::catch_unwind(|| at([1.0], 1.0)).is_err());
         assert!(std::panic::catch_unwind(|| at2([[1.0]], 1.0)).is_err());
         assert!(std::panic::catch_unwind(|| at2::<f64, 1, 0>([[]], 0.0)).is_err());
