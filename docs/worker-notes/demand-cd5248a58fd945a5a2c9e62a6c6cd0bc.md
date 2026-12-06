@@ -11,3 +11,4 @@ The initial API comparison failed; I investigated the comparison before drawing 
 Full gate stopped at staticcheck because its default cache is read-only. Retrying with XDG_CACHE_HOME under /tmp; no source change is needed for this environment failure. The signature comparison still requires investigation.
 The source-comparison helper failed because git show returned truncated content; the diff shows retained thermal parameter grouping and unnamed results; its Go function type is equivalent. The cgo exported signatures are unchanged. The gate retry is progressing with writable caches.
 The gate now passes the retained failure point: Go lint reports zero issues and race tests pass. It is running cross builds and the remaining language bindings.
+Whitespace checks pass, fixtures and protected API files remain unchanged, and no unsafe conversion or suppression remains in the task files. Waiting for cross-build and binding checks to complete.
