@@ -1,0 +1,27 @@
+# Draft spec; not checked by tools/check_specs.py (spec/ only).
+name: frame_local_stiffness_3d
+module: element
+status: proposed
+row: FRAME-LOCAL-STIFFNESS-3D
+functions: [frame_local_stiffness_3d]
+signatures: |
+  pub fn frame_local_stiffness_3d<T: Float>(e: T, g: T, a: T, iy: T, iz: T, j: T, l: T, out: &mut [T]) -> Result<(), Error>
+summary: "the 12 by 12 local stiffness matrix of a 3-D Euler-Bernoulli beam-column (axial, torsion, two bending planes), row by row"
+fixture: values.tsv frame_local_stiffness_3d
+formula: "axial EA/l, torsion GJ/l, bending in each plane 12EI/l^3, 6EI/l^2, 4EI/l, 2EI/l, placed at the dofs [u, v, w, rx, ry, rz] of each end"
+range_note: "e, g, a, iy, iz, j, l finite and > 0; out.len() = 144; fixtures: square and rectangular sections, long and short members, both precisions; axis and sign convention to be fixed by the owner before work starts"
+citations:
+  - source: "Space frame element stiffness matrix (textbook matrix structural analysis); written from the mathematics; no source text was read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the closed-form entries"
+    test: tests/frame_3d.rs
+  - route: X
+    what: "numpy assembly of the matrix from the four 1-D element blocks"
+    test: tests/frame_3d.rs
+  - route: P
+    what: "symmetric; six zero eigen-directions in rigid-body motion (K times a rigid translation is 0); iy = iz reduces to two copies of the plane matrix of frame_local_stiffness"
+    test: tests/frame_3d.rs
+types: [f32, f64]

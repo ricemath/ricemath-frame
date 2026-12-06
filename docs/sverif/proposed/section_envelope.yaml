@@ -1,0 +1,27 @@
+# Draft spec; not checked by tools/check_specs.py (spec/ only).
+name: section_envelope
+module: diagram
+status: proposed
+row: SECTION-ENVELOPE
+functions: [section_envelope]
+signatures: |
+  pub fn section_envelope<T: Float>(q: [T; 6], w: T, n: T, l: T) -> Result<[[T; 2]; 3], Error>
+summary: "the minimum and maximum of the axial force, shear and bending moment along a member under a uniform load"
+fixture: values.tsv section_envelope
+formula: "N and V are linear in x: extremes at 0 or l; M = x (V1 + w x / 2) - M1 has its extreme where V = 0, x = -V1 / w, when it lies in [0, l]"
+range_note: "as section_forces; w = 0 has no interior extreme; fixtures: cantilever, simply supported span, w = 0, extreme at an end, extreme inside"
+citations:
+  - source: "Relation of shear and moment in a beam (textbook statics); written from the mathematics; no source text was read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the closed form; both precisions"
+    test: tests/section_envelope.rs
+  - route: X
+    what: "numpy sampling of section_forces at 10001 stations; the sample extreme is within the step bound of the exact one"
+    test: tests/section_envelope.rs
+  - route: P
+    what: "min <= value at any station <= max; the extreme moment of a simply supported span is w l^2 / 8; invalid inputs"
+    test: tests/section_envelope.rs
+types: [f32, f64]
