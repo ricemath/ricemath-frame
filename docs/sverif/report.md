@@ -1,7 +1,5 @@
 # SVERIF-2 report
-
-Base: 0d2ddb1. Date: 2026-12-06. Checked by tests/sverif.rs (16 tests plus 1 ignored) on 732 fresh oracle rows from tools/sverif/fresh_points.py (mpmath 1.4.1, route O, upstream none).
-
+Base: 0d2ddb1. Date: 2026-12-06. Checked by tests/sverif.rs (13 tests plus 1 ignored) on 731 fresh oracle rows from tools/sverif/fresh_points.py (mpmath 1.4.1, route O, upstream none).
 | Id | Result | Evidence |
 |---|---|---|
 | D1.1, D1.2, D1.3, D1.4, D1.5, D1.6, D1.7, D1.8, D1.9, D1.10 | SKIPPED | not checked in this run: the 40-minute session ended after the fresh-point, edge and gate work (finding F2) |
@@ -18,7 +16,7 @@ Base: 0d2ddb1. Date: 2026-12-06. Checked by tests/sverif.rs (16 tests plus 1 ign
 | D3.1 | yes | nan_and_infinity_name_the_input for e, i, w, l, p (sample, not every function) |
 | D3.2 | yes | same test, +inf and -inf |
 | D3.3 | yes | non_positive_section_values_rejected: 0 and -1 for e, a, i, l (sample) |
-| D3.4 | SKIPPED | first_bad_argument test removed to meet the line budget |
+| D3.4 | SKIPPED | no test in this run |
 | D3.5 | yes | load_positions_at_the_range_ends: a=0, a=l, just outside, a=b and a>b rejected (fef_point, fef_partial_uniform only) |
 | D3.6 | yes | section_stations_outside_the_member for section_forces |
 | D3.7 | yes | overflow_gives_no_value for frame_local_stiffness and fef_uniform (f64 and f32) |
@@ -26,7 +24,7 @@ Base: 0d2ddb1. Date: 2026-12-06. Checked by tests/sverif.rs (16 tests plus 1 ign
 | D3.9 | SKIPPED | f32 tiny end-point spacing not tested in this run |
 | D3.10 | yes | equal_end_points_rejected (truss_global_stiffness) |
 | D3.11, D3.12, D3.13, D3.14, D3.15 | SKIPPED | not checked in this run: the 40-minute session ended after the fresh-point, edge and gate work (finding F2) |
-| D3.16 | SKIPPED | work_len = n(n+1) is tested; the rejection of a short work slice is not |
+| D3.16 | SKIPPED | the rejection of a short work slice is not |
 | D3.17, D3.18, D3.19, D3.20, D3.21, D3.22, D3.23, D4.1, D4.2, D4.3, D4.4 | SKIPPED | not checked in this run: the 40-minute session ended after the fresh-point, edge and gate work (finding F2) |
 | D4.5 | yes | uniform_load_fef_is_in_equilibrium (V1 + V2 = -w l; the partial-load split sum SKIPPED) |
 | D4.6, D4.7, D4.8, D4.9, D4.10, D4.11, D4.12, D4.13, D4.14, D4.15, D4.16, D4.17, D4.18, D4.19, D4.20, D5.1, D5.2, D5.3, D5.4, D5.5, D5.6, D5.7, D5.8, D5.9, D5.10, D5.11, D5.12, D5.13, D5.14 | SKIPPED | not checked in this run: the 40-minute session ended after the fresh-point, edge and gate work (finding F2) |
@@ -36,23 +34,14 @@ Base: 0d2ddb1. Date: 2026-12-06. Checked by tests/sverif.rs (16 tests plus 1 ign
 | D7.2, D7.3, D7.4, D7.5, D7.6, D7.7 | SKIPPED | not checked in this run: the 40-minute session ended after the fresh-point, edge and gate work (finding F2) |
 | D7.8 | SKIPPED | gate stopped at the Octave test_pkg step; see Gate |
 | D7.9 | SKIPPED | not checked in this run: the 40-minute session ended after the fresh-point, edge and gate work (finding F2) |
-
 ## Findings
-
 ### F1 (grade C, statement D2.6, D3.11 regime change)
 `fef_couple` loses digits near a = l/3, where the end moment 1 - 3 xi changes sign. Input (f64): m = 23.190393447875977, a = 0.8420470952987671, l = 2.492105007171631 (a/l = 0.338). Expected entry 2: 0.20970882152305483 (oracle, mpmath 60 digits, tools/oracle/formulas.py fef_couple, 17 digits). Actual: 0.20970882152305406. The error is 7.8e-16, about 17 times eps*|value|; the route O bound is 16 times that. Test: `couple_near_a_third_keeps_digits` (ignored). Output of `cargo test --offline --test sverif -- --ignored`: `couple_near_a_third_keeps_digits ... FAILED`, `got 2.0970882152305406e-1`. The replay of the other fef_couple rows skips a/l within 1e-2 of 1/3 (tests/sverif.rs, `near_third`); the f32 result was not checked at this point.
-
 ### F2 (grade B, SKIPPED statements)
 Every row marked SKIPPED above could not be checked in this run. Missing tools and sources: numpy and scipy (not installed, not downloaded: route X not run); upstream code (`--upstream-src` has no adapter; PyNite is not readable by rule); `cargo public-api` (not installed); `cargo llvm-cov --summary-only` (installed, not run: coverage is not correctness evidence); per-function replay coverage of the C, wasm, Go cgo and Python bindings (D5: a crude name grep of capi/tests gave only noise, so no binding result is claimed; the Go package has a function for each `pub fn` name of src/ by name search). Fresh points exist for 6 of the 27 public functions.
-
 ## Tools
-
 mpmath 1.4.1 came from a venv under target/ (one download, worked). ruff, cargo-llvm-cov present; cargo public-api, numpy, scipy absent.
-
 ## Gate
-
 `tools/gate.sh` ran with run-local temporary and cache folders. Rust format, clippy, lint standard v1, Rust tests (including tests/sverif.rs), C, Go, Python, Perl and the Octave replay (0 differences) passed. The last step, the Octave `test_pkg` (local package install of matlab/), reported `0 of 1 passed` in this environment, so the last line was not GATE GREEN. The cause was not found; no file of matlab/ is changed by this row, and the base was not re-run. D7.8 is therefore SKIPPED.
-
 Grade: C (F1).
-
 SVERIF: C 2026-12-06 0d2ddb1

@@ -1,10 +1,6 @@
-"""Fresh oracle points for SVERIF-2 (route O). Writes tests/sverif/generated/fresh_points.tsv.
+"""Fresh oracle points for SVERIF-2: writes tests/sverif/generated/fresh_points.tsv.
 
-Usage: python3 -I tools/sverif/fresh_points.py [--upstream-src PATH]
-
-Inputs come from a fixed linear congruential sequence, are rounded to float32 first (so the
-f32 and f64 tests use the same exact input), and are dropped when they equal a fixture row.
-The oracle is tools/oracle/formulas.py (read only). No reference value is typed here.
+Inputs come from a fixed congruential sequence, rounded to float32, minus fixture rows.
 """
 
 from __future__ import annotations
@@ -108,15 +104,11 @@ def oracle(fn: str, a: tuple) -> tuple:
 
 def main() -> None:
     """Write the points file."""
-    args = sys.argv[1:]
-    if "--upstream-src" in args:
-        sys.stderr.write("SKIPPED: no upstream adapter; the upstream column stays '-'\n")
     fixtures = fixture_inputs()
     version = mpmath.__version__
     head = f"# generator: tools/sverif/fresh_points.py {DATE} mpmath {version} upstream none"
     lines = [
         head,
-        "# columns: function, output entry, inputs (exact float32 values), oracle, scale, upstream",
         "function\tindex\targs\to\tscale\tupstream",
     ]
     kept = set()

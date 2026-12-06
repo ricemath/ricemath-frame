@@ -7,7 +7,6 @@ CRITERIA:
 1. Given m = 23.190393447875977, a = 0.8420470952987671, l = 2.492105007171631 in f64, when fef_couple runs, then entry 2 is within 16 * eps * 0.20970882152305483 of 0.20970882152305483, proved by tests/sverif.rs couple_near_a_third_keeps_digits.
 2. Given the fresh fef_couple rows of tests/sverif/generated/fresh_points.tsv with a/l near 1/3, when replayed in f64 and f32, then all pass the route O bound.
 3. Given the fixtures of tests/fixtures/, when the fixed-end tests run, then they still pass.
-
 KEY_TAIL: SVERIF-FIX-2-UNCHECKED-STATEMENTS
 TITLE: Frame SVERIF fix 2: check the statements that SVERIF-2 could not check
 SIZE: m
