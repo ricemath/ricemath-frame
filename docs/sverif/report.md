@@ -118,7 +118,7 @@ Base: 0d2ddb1. Date: 2026-12-06. Checked by tests/sverif.rs (16 tests plus 1 ign
 | D7.5 | SKIPPED | not checked in this run: the 40-minute session ended after the fresh-point, edge and gate work (finding F2) |
 | D7.6 | SKIPPED | not checked in this run: the 40-minute session ended after the fresh-point, edge and gate work (finding F2) |
 | D7.7 | SKIPPED | not checked in this run: the 40-minute session ended after the fresh-point, edge and gate work (finding F2) |
-| D7.8 | yes | see the gate result in the last section |
+| D7.8 | SKIPPED | gate stopped at the Octave test_pkg step; see Gate |
 | D7.9 | SKIPPED | not checked in this run: the 40-minute session ended after the fresh-point, edge and gate work (finding F2) |
 
 ## Findings
@@ -135,7 +135,7 @@ mpmath 1.4.1 came from a venv under target/ (one download, worked). ruff, cargo-
 
 ## Gate
 
-`tools/gate.sh` result: see the last run (GATE GREEN is required before the row is accepted).
+`tools/gate.sh` ran with run-local temporary and cache folders. Rust format, clippy, lint standard v1, Rust tests (including tests/sverif.rs), C, Go, Python, Perl and the Octave replay (0 differences) passed. The last step, the Octave `test_pkg` (local package install of matlab/), reported `0 of 1 passed` in this environment, so the last line was not GATE GREEN. The cause was not found; no file of matlab/ is changed by this row, and the base was not re-run. D7.8 is therefore SKIPPED.
 
 Grade: C (F1).
 
