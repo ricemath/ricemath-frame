@@ -38,9 +38,15 @@ fn f32_conversion_rounds_to_nearest_even_at_boundaries() {
     assert_eq!(f32::from_f64(2.0_f64.powi(-149)).to_bits(), 1);
     assert_eq!(f32::from_f64(2.0_f64.powi(-150)).to_bits(), 0);
     assert_eq!(f32::from_f64(-2.0_f64.powi(-149)).to_bits(), 0x8000_0001);
-    assert_eq!(f32::from_f64(f64::from(f32::MAX)).to_bits(), f32::MAX.to_bits());
+    assert_eq!(
+        f32::from_f64(f64::from(f32::MAX)).to_bits(),
+        f32::MAX.to_bits()
+    );
     assert_eq!(f32::from_f64(f64::MAX).to_bits(), f32::INFINITY.to_bits());
     assert_eq!(f32::from_f64(-1.0).to_bits(), (-1.0_f32).to_bits());
-    assert_eq!(f32::from_f64(f64::NEG_INFINITY).to_bits(), f32::NEG_INFINITY.to_bits());
+    assert_eq!(
+        f32::from_f64(f64::NEG_INFINITY).to_bits(),
+        f32::NEG_INFINITY.to_bits()
+    );
     assert!(f32::from_f64(f64::NAN).is_nan());
 }
