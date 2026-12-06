@@ -18,12 +18,12 @@ Base: 0d2ddb1. Date: 2026-12-06. Checked by tests/sverif.rs (16 tests plus 1 ign
 | D3.1 | yes | nan_and_infinity_name_the_input for e, i, w, l, p (sample, not every function) |
 | D3.2 | yes | same test, +inf and -inf |
 | D3.3 | yes | non_positive_section_values_rejected: 0 and -1 for e, a, i, l (sample) |
-| D3.4 | yes | first_bad_argument_is_named (frame_local_stiffness only) |
+| D3.4 | SKIPPED | first_bad_argument test removed to meet the line budget |
 | D3.5 | yes | load_positions_at_the_range_ends: a=0, a=l, just outside, a=b and a>b rejected (fef_point, fef_partial_uniform only) |
 | D3.6 | yes | section_stations_outside_the_member for section_forces |
 | D3.7 | yes | overflow_gives_no_value for frame_local_stiffness and fef_uniform (f64 and f32) |
 | D3.8 | SKIPPED | not checked in this run: the 40-minute session ended after the fresh-point, edge and gate work (finding F2) |
-| D3.9 | yes | tiny_end_point_spacing_gives_length_in_f32 checks only finite-or-NoValue, not the value: weak evidence |
+| D3.9 | SKIPPED | f32 tiny end-point spacing not tested in this run |
 | D3.10 | yes | equal_end_points_rejected (truss_global_stiffness) |
 | D3.11, D3.12, D3.13, D3.14, D3.15 | SKIPPED | not checked in this run: the 40-minute session ended after the fresh-point, edge and gate work (finding F2) |
 | D3.16 | SKIPPED | work_len = n(n+1) is tested; the rejection of a short work slice is not |
