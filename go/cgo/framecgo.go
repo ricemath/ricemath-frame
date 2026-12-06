@@ -32,7 +32,7 @@ import "C"
 
 import (
 	"fmt"
-	unsafe "unsafe"
+	"unsafe"
 
 	frame "github.com/ricemath/ricemath-frame-rust/go"
 )
