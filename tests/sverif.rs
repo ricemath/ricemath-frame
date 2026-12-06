@@ -1,8 +1,5 @@
-//! SVERIF-2 checks: fresh oracle points (route O) and edge statements of docs/sverif/dod.md.
-//! The points come from `tests/sverif/generated/fresh_points.tsv` (made by `tools/sverif/fresh_points.py`).
-//! The bound is the route O bound of the fixtures: k * (eps * scale + tiny), with k = 16.
+//! SVERIF-2 checks: fresh oracle points (route O bound 16 * (eps * scale + tiny)) and dod.md edges.
 
-use core::cmp::Ordering;
 use ricemath_frame::diagram::section_forces;
 use ricemath_frame::element::{frame_local_stiffness, truss_global_stiffness};
 use ricemath_frame::fixed_end::{fef_couple, fef_partial_uniform, fef_point, fef_uniform};
@@ -21,10 +18,7 @@ struct Point {
 fn points() -> BTreeMap<String, Vec<Point>> {
     let text = include_str!("sverif/generated/fresh_points.tsv");
     let mut out: BTreeMap<String, Vec<Point>> = BTreeMap::new();
-    for line in text
-        .lines()
-        .filter(|l| !l.starts_with('#') && !l.starts_with("function"))
-    {
+    for line in text.lines().filter(|l| !l.starts_with(['#', 'f'])) {
         let c: Vec<&str> = line.split('\t').collect();
         assert_eq!(c.len(), 6, "bad row: {line}");
         let num = |s: &str| s.parse::<f64>().expect("number");
@@ -51,10 +45,8 @@ fn replay<T: Float, F: Fn(&[T]) -> Result<Vec<T>, Error>>(name: &str, f: F) {
             Ok(v) => {
                 let y = v[p.index].to_f64();
                 let bound = K * (eps * p.scale + tiny);
-                if !matches!(
-                    (y - p.o).abs().partial_cmp(&bound),
-                    Some(Ordering::Less | Ordering::Equal)
-                ) {
+                let ok = (y - p.o).abs() <= bound;
+                if !ok {
                     bad.push(format!(
                         "{name}{:?}[{}]: got {y:e}, oracle {:e}",
                         p.args, p.index, p.o
@@ -67,8 +59,7 @@ fn replay<T: Float, F: Fn(&[T]) -> Result<Vec<T>, Error>>(name: &str, f: F) {
     assert!(bad.is_empty(), "{} failed:\n{}", bad.len(), bad.join("\n"));
 }
 
-/// Rows of `fef_couple` with a / l within 1e-2 of 1/3 (the sign change of the end moment) are
-/// replayed by `couple_near_a_third_keeps_digits` (finding F1) and not here.
+// Rows near a / l = 1/3 belong to the ignored test of finding F1.
 fn near_third(name: &str, a: &[f64]) -> bool {
     name == "fef_couple" && (a[1] / a[2] - 1.0 / 3.0).abs() < 1e-2
 }
@@ -81,7 +72,6 @@ macro_rules! fresh {
     ($test:ident, $name:literal, |$a:ident| $body:expr) => {
         #[test]
         fn $test() {
-            // Given fresh inputs, when computed, then each entry matches the oracle in f64 and f32.
             fn run<T: Float>($a: &[T]) -> Result<Vec<T>, Error> {
                 $body
             }

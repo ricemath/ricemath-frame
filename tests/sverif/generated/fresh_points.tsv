@@ -1,5 +1,4 @@
 # generator: tools/sverif/fresh_points.py 2026-12-06 mpmath 1.4.1 upstream none
-# columns: function, output entry, inputs (exact float32 values), oracle, scale, upstream
 function	index	args	o	scale	upstream
 frame_local_stiffness	0	180863760.0,0.07105053216218948,0.0003128250828012824,2.816709518432617	4562226.3541060049	4562226.3541060049	-
 frame_local_stiffness	1	180863760.0,0.07105053216218948,0.0003128250828012824,2.816709518432617	0.0	0.0	-
