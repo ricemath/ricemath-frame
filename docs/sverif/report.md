@@ -1,5 +1,5 @@
 # SVERIF-2 report
-Base: 0d2ddb1. Date: 2026-12-06. Checked by tests/sverif.rs (13 tests plus 1 ignored) on 731 fresh oracle rows from tools/sverif/fresh_points.py (mpmath 1.4.1, route O, upstream none).
+Base: 0d2ddb1. Date: 2026-12-06. Checked by tests/sverif.rs (12 tests plus 1 ignored) on 731 fresh oracle rows from tools/sverif/fresh_points.py (mpmath 1.4.1, route O, upstream none).
 | Id | Result | Evidence |
 |---|---|---|
 | D1.1, D1.2, D1.3, D1.4, D1.5, D1.6, D1.7, D1.8, D1.9, D1.10 | SKIPPED | not checked in this run: the 40-minute session ended after the fresh-point, edge and gate work (finding F2) |
@@ -26,7 +26,7 @@ Base: 0d2ddb1. Date: 2026-12-06. Checked by tests/sverif.rs (13 tests plus 1 ign
 | D3.11, D3.12, D3.13, D3.14, D3.15 | SKIPPED | not checked in this run: the 40-minute session ended after the fresh-point, edge and gate work (finding F2) |
 | D3.16 | SKIPPED | the rejection of a short work slice is not |
 | D3.17, D3.18, D3.19, D3.20, D3.21, D3.22, D3.23, D4.1, D4.2, D4.3, D4.4 | SKIPPED | not checked in this run: the 40-minute session ended after the fresh-point, edge and gate work (finding F2) |
-| D4.5 | yes | uniform_load_fef_is_in_equilibrium (V1 + V2 = -w l; the partial-load split sum SKIPPED) |
+| D4.5 | SKIPPED | no equilibrium test in this run |
 | D4.6, D4.7, D4.8, D4.9, D4.10, D4.11, D4.12, D4.13, D4.14, D4.15, D4.16, D4.17, D4.18, D4.19, D4.20, D5.1, D5.2, D5.3, D5.4, D5.5, D5.6, D5.7, D5.8, D5.9, D5.10, D5.11, D5.12, D5.13, D5.14 | SKIPPED | not checked in this run: the 40-minute session ended after the fresh-point, edge and gate work (finding F2) |
 | D6.1 | SKIPPED | `python3 -I tools/lint/check_fn_docs.py` prints OK (sections only); units, range, citation and the f32 rule were not read item by item |
 | D6.2, D6.3, D6.4, D6.5, D6.6, D6.7, D6.8, D6.9 | SKIPPED | not checked in this run: the 40-minute session ended after the fresh-point, edge and gate work (finding F2) |
