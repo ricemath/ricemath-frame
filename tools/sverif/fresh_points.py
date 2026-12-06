@@ -109,18 +109,13 @@ def oracle(fn: str, a: tuple) -> tuple:
 
 def main() -> None:
     """Write the points file."""
-    fixtures = fixture_inputs()
-    version = mpmath.__version__
-    head = f"# generator: tools/sverif/fresh_points.py {DATE} mpmath {version} upstream none"
-    lines = [
-        head,
-        "function\tindex\targs\to\tscale\tupstream",
-    ]
-    kept = set()
+    seen = fixture_inputs()
+    head = f"# generator: tools/sverif/fresh_points.py {DATE} mpmath {mpmath.__version__} upstream none"
+    lines = [head, "function\tindex\targs\to\tscale\tupstream"]
     for fn, a in draws(random.Random(20261206)):
-        if (fn, a) in fixtures or (fn, a) in kept:
+        if (fn, a) in seen:
             continue
-        kept.add((fn, a))
+        seen.add((fn, a))
         vals, sc = oracle(fn, a)
         text = ",".join(repr(x) for x in a)
         for idx, (v, s) in enumerate(zip(vals, sc, strict=True)):
@@ -128,7 +123,7 @@ def main() -> None:
                 f"{fn}\t{idx}\t{text}\t{mpmath.nstr(v, 17)}\t{mpmath.nstr(s, 17)}\t-"
             )
     OUT.write_text("\n".join(lines) + "\n")
-    sys.stdout.write(f"{len(lines) - 3} rows\n")
+    sys.stdout.write(f"{len(lines) - 2} rows\n")
 
 
 if __name__ == "__main__":
