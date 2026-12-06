@@ -51,11 +51,10 @@ type modelOutput struct {
 }
 
 func modelOut[T any](out []T, f32 bool) modelOutput {
-	p := pointer(out)
 	if f32 {
-		return modelOutput{f32: (*C.float)(p)}
+		return modelOutput{f32: (*C.float)(modelScalars[T, float32](out))}
 	}
-	return modelOutput{f64: (*C.double)(p)}
+	return modelOutput{f64: (*C.double)(modelScalars[T, float64](out))}
 }
 
 // modelCall packs scalar arrays, then C creates and frees the model in one call.
@@ -111,9 +110,9 @@ func modelCall[T frame.Float](tr *frame.Truss[T], fr *frame.Frame[T], op int, wo
 	var detail C.rm_frame_error_detail
 	var code C.int32_t
 	if reflect.TypeFor[T]().Size() == 4 {
-		code = C.model_f32(C.int(op), (*C.size_t)(pointer(ids)), (*C.float)(pointer(values)), (*C.int32_t)(pointer(flags)), C.size_t(len(nodes)), C.size_t(ne), C.size_t(len(supports)), C.size_t(len(loads)), C.size_t(nm), (*C.float)(pointer(work)), C.size_t(len(work)), (*C.float)(pointer(disp)), C.size_t(len(disp)), (*C.float)(pointer(react)), C.size_t(len(react)), out.f32, C.size_t(count), &detail)
+		code = C.model_f32(C.int(op), (*C.size_t)(pointer(ids)), (*C.float)(scalars[T, float32](values)), (*C.int32_t)(pointer(flags)), C.size_t(len(nodes)), C.size_t(ne), C.size_t(len(supports)), C.size_t(len(loads)), C.size_t(nm), (*C.float)(scalars[T, float32](work)), C.size_t(len(work)), (*C.float)(scalars[T, float32](disp)), C.size_t(len(disp)), (*C.float)(scalars[T, float32](react)), C.size_t(len(react)), out.f32, C.size_t(count), &detail)
 	} else {
-		code = C.model(C.int(op), (*C.size_t)(pointer(ids)), (*C.double)(pointer(values)), (*C.int32_t)(pointer(flags)), C.size_t(len(nodes)), C.size_t(ne), C.size_t(len(supports)), C.size_t(len(loads)), C.size_t(nm), (*C.double)(pointer(work)), C.size_t(len(work)), (*C.double)(pointer(disp)), C.size_t(len(disp)), (*C.double)(pointer(react)), C.size_t(len(react)), out.f64, C.size_t(count), &detail)
+		code = C.model(C.int(op), (*C.size_t)(pointer(ids)), (*C.double)(scalars[T, float64](values)), (*C.int32_t)(pointer(flags)), C.size_t(len(nodes)), C.size_t(ne), C.size_t(len(supports)), C.size_t(len(loads)), C.size_t(nm), (*C.double)(scalars[T, float64](work)), C.size_t(len(work)), (*C.double)(scalars[T, float64](disp)), C.size_t(len(disp)), (*C.double)(scalars[T, float64](react)), C.size_t(len(react)), out.f64, C.size_t(count), &detail)
 	}
 	return finish(code, &detail)
 }
