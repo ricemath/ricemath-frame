@@ -91,61 +91,32 @@ fn all_types(
     replay::<f32, _>(name, f32f);
 }
 
-#[test]
-fn fresh_frame_local_stiffness() {
-    // Given fresh (e, a, i, l), when computed, then each entry matches the oracle in f64 and f32.
-    all_types(
-        "frame_local_stiffness",
-        |a| frame_local_stiffness(a[0], a[1], a[2], a[3]).map(flat6),
-        |a| frame_local_stiffness(a[0], a[1], a[2], a[3]).map(flat6),
-    );
+macro_rules! fresh {
+    ($test:ident, $name:literal, |$a:ident| $body:expr) => {
+        #[test]
+        fn $test() {
+            // Given fresh inputs, when computed, then each entry matches the oracle in f64 and f32.
+            fn run<T: Float>($a: &[T]) -> Result<Vec<T>, Error> {
+                $body
+            }
+            all_types($name, run::<f64>, run::<f32>);
+        }
+    };
 }
 
-#[test]
-fn fresh_fef_uniform() {
-    all_types(
-        "fef_uniform",
-        |a| fef_uniform(a[0], a[1]).map(|v| v.to_vec()),
-        |a| fef_uniform(a[0], a[1]).map(|v| v.to_vec()),
-    );
-}
-
-#[test]
-fn fresh_fef_partial_uniform() {
-    all_types(
-        "fef_partial_uniform",
-        |a| fef_partial_uniform(a[0], a[1], a[2], a[3]).map(|v| v.to_vec()),
-        |a| fef_partial_uniform(a[0], a[1], a[2], a[3]).map(|v| v.to_vec()),
-    );
-}
-
-#[test]
-fn fresh_fef_point() {
-    all_types(
-        "fef_point",
-        |a| fef_point(a[0], a[1], a[2]).map(|v| v.to_vec()),
-        |a| fef_point(a[0], a[1], a[2]).map(|v| v.to_vec()),
-    );
-}
-
-#[test]
-fn fresh_fef_couple() {
-    all_types(
-        "fef_couple",
-        |a| fef_couple(a[0], a[1], a[2]).map(|v| v.to_vec()),
-        |a| fef_couple(a[0], a[1], a[2]).map(|v| v.to_vec()),
-    );
-}
-
-fn sf<T: Float>(a: &[T]) -> Result<Vec<T>, Error> {
+fresh!(fresh_frame_local_stiffness, "frame_local_stiffness", |a| {
+    frame_local_stiffness(a[0], a[1], a[2], a[3]).map(flat6)
+});
+fresh!(fresh_fef_uniform, "fef_uniform", |a| fef_uniform(a[0], a[1]).map(|v| v.to_vec()));
+fresh!(fresh_fef_partial_uniform, "fef_partial_uniform", |a| {
+    fef_partial_uniform(a[0], a[1], a[2], a[3]).map(|v| v.to_vec())
+});
+fresh!(fresh_fef_point, "fef_point", |a| fef_point(a[0], a[1], a[2]).map(|v| v.to_vec()));
+fresh!(fresh_fef_couple, "fef_couple", |a| fef_couple(a[0], a[1], a[2]).map(|v| v.to_vec()));
+fresh!(fresh_section_forces, "section_forces", |a| {
     let q = [a[0], a[1], a[2], a[3], a[4], a[5]];
     section_forces(q, a[6], a[7], a[8], a[9]).map(|v| v.to_vec())
-}
-
-#[test]
-fn fresh_section_forces() {
-    all_types("section_forces", sf::<f64>, sf::<f32>);
-}
+});
 
 fn named<T>(r: &Result<T, Error>, want: &str) -> bool {
     matches!(r, Err(Error::InvalidInput { name, .. }) if *name == want)
