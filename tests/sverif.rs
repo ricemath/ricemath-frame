@@ -227,3 +227,16 @@ fn couple_near_two_thirds_keeps_digits() {
     }
     assert!(checked > 0);
 }
+
+#[test]
+fn every_spec_function_has_fresh_points() {
+    // Given every spec function, when the fresh table is read, then none is omitted.
+    let all = points();
+    for spec in std::fs::read_dir("spec").unwrap() {
+        let text = std::fs::read_to_string(spec.unwrap().path()).unwrap();
+        let functions = text.lines().find_map(|line| line.strip_prefix("functions: [")).unwrap();
+        for name in functions.trim_end_matches(']').split(", ") {
+            assert!(all.contains_key(name), "missing fresh points: {name}");
+        }
+    }
+}
