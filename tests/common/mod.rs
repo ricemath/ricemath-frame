@@ -495,7 +495,7 @@ mod validation_tests {
     use super::*;
 
     #[test]
-    fn fixture_numbers_keep_identical_bits() -> Result<(), Box<dyn std::error::Error>> {
+    fn fixture_numbers_keep_identical_bits() -> Result<(), Box<dyn core::error::Error>> {
         // Given generated fixtures, when read, then every numeric field keeps its bits.
         for (name, rows) in [
             (file_of::<f64>(), rows::<f64>()),
