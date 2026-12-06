@@ -18,7 +18,10 @@ struct Point {
 fn points() -> BTreeMap<String, Vec<Point>> {
     let text = include_str!("sverif/generated/fresh_points.tsv");
     let mut out: BTreeMap<String, Vec<Point>> = BTreeMap::new();
-    for line in text.lines().filter(|l| !l.starts_with(['#', 'f'])) {
+    for line in text
+        .lines()
+        .filter(|l| !l.starts_with('#') && !l.starts_with("function\t"))
+    {
         let c: Vec<&str> = line.split('\t').collect();
         assert_eq!(c.len(), 6, "bad row: {line}");
         let num = |s: &str| s.parse::<f64>().expect("number");
@@ -104,15 +107,15 @@ fresh!(fresh_section_forces, "section_forces", |a| {
     section_forces(q, a[6], a[7], a[8], a[9]).map(Vec::from)
 });
 
-fn named<T>(r: Result<T, Error>, want: &str) -> bool {
+fn named<T>(r: &Result<T, Error>, want: &str) -> bool {
     matches!(r, Err(Error::InvalidInput { name, .. }) if name == want)
 }
 
-fn invalid<T>(r: Result<T, Error>) -> bool {
+fn invalid<T>(r: &Result<T, Error>) -> bool {
     matches!(r, Err(Error::InvalidInput { .. }))
 }
 
-fn no_value<T>(r: Result<T, Error>) -> bool {
+fn no_value<T>(r: &Result<T, Error>) -> bool {
     matches!(r, Err(Error::NoValue { .. }))
 }
 
@@ -120,11 +123,11 @@ fn no_value<T>(r: Result<T, Error>) -> bool {
 fn nan_and_infinity_name_the_input() {
     // Given NaN or infinity in one input, when called, then InvalidInput names it (D3.1, D3.2).
     for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
-        assert!(named(fef_uniform(bad, 6.0), "w"));
-        assert!(named(fef_uniform(1.0, bad), "l"));
-        assert!(named(fef_point(bad, 1.0, 6.0), "p"));
-        assert!(named(frame_local_stiffness(bad, 1.0, 1.0, 1.0), "e"));
-        assert!(named(frame_local_stiffness(1.0, 1.0, bad, 1.0), "i"));
+        assert!(named(&fef_uniform(bad, 6.0), "w"));
+        assert!(named(&fef_uniform(1.0, bad), "l"));
+        assert!(named(&fef_point(bad, 1.0, 6.0), "p"));
+        assert!(named(&frame_local_stiffness(bad, 1.0, 1.0, 1.0), "e"));
+        assert!(named(&frame_local_stiffness(1.0, 1.0, bad, 1.0), "i"));
     }
 }
 
@@ -132,11 +135,11 @@ fn nan_and_infinity_name_the_input() {
 fn non_positive_section_values_rejected() {
     // Given e, a, i or l that is 0 or negative, when called, then InvalidInput names it (D3.3).
     for bad in [0.0, -1.0] {
-        assert!(named(frame_local_stiffness(bad, 1.0, 1.0, 1.0), "e"));
-        assert!(named(frame_local_stiffness(1.0, bad, 1.0, 1.0), "a"));
-        assert!(named(frame_local_stiffness(1.0, 1.0, bad, 1.0), "i"));
-        assert!(named(frame_local_stiffness(1.0, 1.0, 1.0, bad), "l"));
-        assert!(named(fef_uniform(1.0, bad), "l"));
+        assert!(named(&frame_local_stiffness(bad, 1.0, 1.0, 1.0), "e"));
+        assert!(named(&frame_local_stiffness(1.0, bad, 1.0, 1.0), "a"));
+        assert!(named(&frame_local_stiffness(1.0, 1.0, bad, 1.0), "i"));
+        assert!(named(&frame_local_stiffness(1.0, 1.0, 1.0, bad), "l"));
+        assert!(named(&fef_uniform(1.0, bad), "l"));
     }
 }
 
@@ -144,11 +147,11 @@ fn non_positive_section_values_rejected() {
 fn load_positions_at_the_range_ends() {
     // Given a = 0 and a = l, when called, then the result is finite; outside, InvalidInput (D3.5).
     assert!(fef_point(1.0, 0.0, 6.0).is_ok() && fef_point(1.0, 6.0, 6.0).is_ok());
-    assert!(invalid(fef_point(1.0, -1e-9, 6.0)));
-    assert!(invalid(fef_point(1.0, 6.000_001, 6.0)));
+    assert!(invalid(&fef_point(1.0, -1e-9, 6.0)));
+    assert!(invalid(&fef_point(1.0, 6.000_001, 6.0)));
     assert!(fef_partial_uniform(1.0, 0.0, 6.0, 6.0).is_ok());
-    assert!(invalid(fef_partial_uniform(1.0, 3.0, 3.0, 6.0)));
-    assert!(invalid(fef_partial_uniform(1.0, 4.0, 3.0, 6.0)));
+    assert!(invalid(&fef_partial_uniform(1.0, 3.0, 3.0, 6.0)));
+    assert!(invalid(&fef_partial_uniform(1.0, 4.0, 3.0, 6.0)));
 }
 
 #[test]
@@ -157,27 +160,27 @@ fn section_stations_outside_the_member() {
     let q = [0.0; 6];
     assert!(section_forces(q, 1.0, 0.0, 6.0, 0.0).is_ok());
     assert!(section_forces(q, 1.0, 0.0, 6.0, 6.0).is_ok());
-    assert!(invalid(section_forces(q, 1.0, 0.0, 6.0, -1e-12)));
-    assert!(invalid(section_forces(q, 1.0, 0.0, 6.0, 6.000_000_001)));
+    assert!(invalid(&section_forces(q, 1.0, 0.0, 6.0, -1e-12)));
+    assert!(invalid(&section_forces(q, 1.0, 0.0, 6.0, 6.000_000_001)));
 }
 
 #[test]
 fn overflow_gives_no_value() {
     // Given the largest finite input, when an intermediate overflows, then NoValue (D3.7).
-    assert!(no_value(frame_local_stiffness(
+    assert!(no_value(&frame_local_stiffness(
         f64::MAX,
         f64::MAX,
         f64::MAX,
         1.0
     )));
-    assert!(no_value(frame_local_stiffness(f32::MAX, 1.0f32, 1.0, 1.0)));
-    assert!(no_value(fef_uniform(f64::MAX, f64::MAX)));
+    assert!(no_value(&frame_local_stiffness(f32::MAX, 1.0f32, 1.0, 1.0)));
+    assert!(no_value(&fef_uniform(f64::MAX, f64::MAX)));
 }
 
 #[test]
 fn equal_end_points_rejected() {
     // Given equal end points, when called, then InvalidInput (D3.10).
-    assert!(invalid(truss_global_stiffness(
+    assert!(invalid(&truss_global_stiffness(
         1.0,
         1.0,
         [1.0, 2.0],
