@@ -234,7 +234,10 @@ fn every_spec_function_has_fresh_points() {
     let all = points();
     for spec in std::fs::read_dir("spec").unwrap() {
         let text = std::fs::read_to_string(spec.unwrap().path()).unwrap();
-        let functions = text.lines().find_map(|line| line.strip_prefix("functions: [")).unwrap();
+        let functions = text
+            .lines()
+            .find_map(|line| line.strip_prefix("functions: ["))
+            .unwrap();
         for name in functions.trim_end_matches(']').split(", ") {
             assert!(all.contains_key(name), "missing fresh points: {name}");
         }
@@ -261,25 +264,52 @@ macro_rules! call {
 fn extended<T: Float>(name: &str, a: &[T]) -> Result<Vec<T>, Error> {
     use ricemath_frame::{diagram as d, element as e, projection as p, release as r, varying as v};
     let q = || a[..6].try_into().unwrap();
-    let linear = || d::LinearLoad { w1: a[8], w2: a[9], a: a[10], b: a[11] };
+    let linear = || d::LinearLoad {
+        w1: a[8],
+        w2: a[9],
+        a: a[10],
+        b: a[11],
+    };
     match name {
-        "frame_global_stiffness" => e::frame_global_stiffness(a[0], a[1], a[2], [a[3], a[4]], [a[5], a[6]]).map(flat6),
-        "truss_global_stiffness" => truss_global_stiffness(a[0], a[1], [a[2], a[3]], [a[4], a[5]]).map(|m| m.into_iter().flatten().collect()),
-        "released_local_stiffness" => r::released_local_stiffness(a[0], a[1], a[2], a[3], release_code(a[4])).map(flat6),
-        "released_fixed_end" => r::released_fixed_end(a[0], a[2..8].try_into().unwrap(), release_code(a[1])).map(Vec::from),
+        "frame_global_stiffness" => {
+            e::frame_global_stiffness(a[0], a[1], a[2], [a[3], a[4]], [a[5], a[6]]).map(flat6)
+        }
+        "truss_global_stiffness" => truss_global_stiffness(a[0], a[1], [a[2], a[3]], [a[4], a[5]])
+            .map(|m| m.into_iter().flatten().collect()),
+        "released_local_stiffness" => {
+            r::released_local_stiffness(a[0], a[1], a[2], a[3], release_code(a[4])).map(flat6)
+        }
+        "released_fixed_end" => {
+            r::released_fixed_end(a[0], a[2..8].try_into().unwrap(), release_code(a[1]))
+                .map(Vec::from)
+        }
         "fef_linear" => call!(a, v::fef_linear; 0,1,2,3,4),
         "fef_axial_uniform" => call!(a, v::fef_axial_uniform; 0,1),
         "fef_axial_point" => call!(a, v::fef_axial_point; 0,1,2),
         "fef_thermal" => call!(a, ricemath_frame::thermal::fef_thermal; 0,1,2,3,4,5,6),
         "local_load" => p::local_load(a[0], a[1], [a[2], a[3]], [a[4], a[5]]).map(Vec::from),
         "projected_load" => p::projected_load(a[0], [a[1], a[2]], [a[3], a[4]]).map(Vec::from),
-        "section_deflection" => d::section_deflection(q(), a[6], a[7], a[8], a[9], a[10]).map(Vec::from),
-        "section_forces_point" => d::section_forces_point(q(), a[6], a[7], a[8], a[9]).map(Vec::from),
-        "section_forces_couple" => d::section_forces_couple(q(), a[6], a[7], a[8], a[9]).map(Vec::from),
-        "section_forces_linear" => d::section_forces_linear(q(), a[6], a[7], a[8], a[9], a[10], a[11]).map(Vec::from),
-        "section_deflection_point" => d::section_deflection_point(q(), a[6], a[7], a[8], a[9], a[10], a[11]).map(Vec::from),
-        "section_deflection_couple" => d::section_deflection_couple(q(), a[6], a[7], a[8], a[9], a[10], a[11]).map(Vec::from),
-        "section_deflection_linear" => d::section_deflection_linear(q(), a[6], a[7], linear(), a[12], a[13]).map(Vec::from),
+        "section_deflection" => {
+            d::section_deflection(q(), a[6], a[7], a[8], a[9], a[10]).map(Vec::from)
+        }
+        "section_forces_point" => {
+            d::section_forces_point(q(), a[6], a[7], a[8], a[9]).map(Vec::from)
+        }
+        "section_forces_couple" => {
+            d::section_forces_couple(q(), a[6], a[7], a[8], a[9]).map(Vec::from)
+        }
+        "section_forces_linear" => {
+            d::section_forces_linear(q(), a[6], a[7], a[8], a[9], a[10], a[11]).map(Vec::from)
+        }
+        "section_deflection_point" => {
+            d::section_deflection_point(q(), a[6], a[7], a[8], a[9], a[10], a[11]).map(Vec::from)
+        }
+        "section_deflection_couple" => {
+            d::section_deflection_couple(q(), a[6], a[7], a[8], a[9], a[10], a[11]).map(Vec::from)
+        }
+        "section_deflection_linear" => {
+            d::section_deflection_linear(q(), a[6], a[7], linear(), a[12], a[13]).map(Vec::from)
+        }
         _ => extended_stiffness(name, a),
     }
 }
@@ -287,60 +317,513 @@ fn extended<T: Float>(name: &str, a: &[T]) -> Result<Vec<T>, Error> {
 fn extended_stiffness<T: Float>(name: &str, a: &[T]) -> Result<Vec<T>, Error> {
     use ricemath_frame::{element as e, release as r};
     match name {
-        "frame_local_geometric_stiffness" => e::frame_local_geometric_stiffness(a[0], a[1]).map(flat6),
-        "frame_global_geometric_stiffness" => e::frame_global_geometric_stiffness(a[0], [a[1], a[2]], [a[3], a[4]]).map(flat6),
-        "spring_local_stiffness" => r::spring_local_stiffness(a[0], a[1], a[2], a[3], a[4], a[5]).map(flat6),
-        "spring_fixed_end" => r::spring_fixed_end(a[0], a[1], a[2], a[3], a[4], a[5..11].try_into().unwrap()).map(Vec::from),
-        "timoshenko_local_stiffness" => r::timoshenko_local_stiffness(a[0], a[1], a[2], a[3], a[4], a[5]).map(flat6),
-        "timoshenko_global_stiffness" => r::timoshenko_global_stiffness(a[0], a[1], a[2], a[3], a[4], [a[5], a[6]], [a[7], a[8]]).map(flat6),
+        "frame_local_geometric_stiffness" => {
+            e::frame_local_geometric_stiffness(a[0], a[1]).map(flat6)
+        }
+        "frame_global_geometric_stiffness" => {
+            e::frame_global_geometric_stiffness(a[0], [a[1], a[2]], [a[3], a[4]]).map(flat6)
+        }
+        "spring_local_stiffness" => {
+            r::spring_local_stiffness(a[0], a[1], a[2], a[3], a[4], a[5]).map(flat6)
+        }
+        "spring_fixed_end" => {
+            r::spring_fixed_end(a[0], a[1], a[2], a[3], a[4], a[5..11].try_into().unwrap())
+                .map(Vec::from)
+        }
+        "timoshenko_local_stiffness" => {
+            r::timoshenko_local_stiffness(a[0], a[1], a[2], a[3], a[4], a[5]).map(flat6)
+        }
+        "timoshenko_global_stiffness" => {
+            r::timoshenko_global_stiffness(a[0], a[1], a[2], a[3], a[4], [a[5], a[6]], [a[7], a[8]])
+                .map(flat6)
+        }
         _ => fresh_structure(name, a),
     }
 }
 
 fn fresh_structure<T: Float>(name: &str, a: &[T]) -> Result<Vec<T>, Error> {
-    use ricemath_frame::{Bar, Frame, Member, NodalLoad, Release, Support, Truss, frame as f, truss as t};
+    use ricemath_frame::{
+        Bar, Frame, Member, NodalLoad, Release, Support, Truss, frame as f, truss as t,
+    };
     let z = T::ZERO;
     let nodes = [[z, z], [a[3], z]];
-    let loads = [NodalLoad { node: 1, force: [a[4], a[5], a[6]] }];
-    let members = [Member { start: 0, end: 1, e: a[0], area: a[1], inertia: a[2], release: Release::Neither }];
-    let supports = [Support { node: 0, fix: [true;3], spring: [z;3] }];
-    let frame = Frame { nodes: &nodes, members: &members, supports: &supports, loads: &loads, member_loads: &[] };
-    let (mut w, mut u, mut r) = ([z;42], [z;6], [z;6]);
+    let loads = [NodalLoad {
+        node: 1,
+        force: [a[4], a[5], a[6]],
+    }];
+    let members = [Member {
+        start: 0,
+        end: 1,
+        e: a[0],
+        area: a[1],
+        inertia: a[2],
+        release: Release::Neither,
+    }];
+    let supports = [Support {
+        node: 0,
+        fix: [true; 3],
+        spring: [z; 3],
+    }];
+    let frame = Frame {
+        nodes: &nodes,
+        members: &members,
+        supports: &supports,
+        loads: &loads,
+        member_loads: &[],
+    };
+    let (mut w, mut u, mut r) = ([z; 42], [z; 6], [z; 6]);
     match name {
         "frame_solve" | "member_end_forces" => f::frame_solve(&frame, &mut w, &mut u, &mut r)?,
-        "frame_solve_prescribed" => f::frame_solve_prescribed(&frame, &[a[8], z, z, z, z, z], &mut w, &mut u, &mut r)?,
-        "frame_solve_with_axial" => f::frame_solve_with_axial(&frame, &[a[7]], &mut w, &mut u, &mut r)?,
-        "frame_solve_p_delta" => { f::frame_solve_p_delta(&frame, 80, T::from_f64(1e-5), &mut [z], &mut w, &mut u, &mut r)?; },
+        "frame_solve_prescribed" => {
+            f::frame_solve_prescribed(&frame, &[a[8], z, z, z, z, z], &mut w, &mut u, &mut r)?
+        }
+        "frame_solve_with_axial" => {
+            f::frame_solve_with_axial(&frame, &[a[7]], &mut w, &mut u, &mut r)?
+        }
+        "frame_solve_p_delta" => {
+            f::frame_solve_p_delta(
+                &frame,
+                80,
+                T::from_f64(1e-5),
+                &mut [z],
+                &mut w,
+                &mut u,
+                &mut r,
+            )?;
+        }
         _ => {
-            assert!(["truss_solve", "bar_forces", "truss_solve_imposed", "bar_forces_imposed"].contains(&name));
-            let bars = [Bar { start: 0, end: 1, e: a[0], area: a[1] }];
-            let supports = [Support { node: 0, fix: [true, true, false], spring: [z;3] }, Support { node: 1, fix: [false, true, false], spring: [z;3] }];
-            let loads = [NodalLoad { node: 1, force: [a[4], z, z] }];
-            let truss = Truss { nodes: &nodes, bars: &bars, supports: &supports, loads: &loads };
+            assert!(
+                [
+                    "truss_solve",
+                    "bar_forces",
+                    "truss_solve_imposed",
+                    "bar_forces_imposed"
+                ]
+                .contains(&name)
+            );
+            let bars = [Bar {
+                start: 0,
+                end: 1,
+                e: a[0],
+                area: a[1],
+            }];
+            let supports = [
+                Support {
+                    node: 0,
+                    fix: [true, true, false],
+                    spring: [z; 3],
+                },
+                Support {
+                    node: 1,
+                    fix: [false, true, false],
+                    spring: [z; 3],
+                },
+            ];
+            let loads = [NodalLoad {
+                node: 1,
+                force: [a[4], z, z],
+            }];
+            let truss = Truss {
+                nodes: &nodes,
+                bars: &bars,
+                supports: &supports,
+                loads: &loads,
+            };
             if name.ends_with("imposed") {
-                t::truss_solve_imposed(&truss, &[a[7]], &[a[8], z, z, z], &mut w, &mut u[..4], &mut r[..4])?;
-            } else { t::truss_solve(&truss, &mut w, &mut u[..4], &mut r[..4])?; }
+                t::truss_solve_imposed(
+                    &truss,
+                    &[a[7]],
+                    &[a[8], z, z, z],
+                    &mut w,
+                    &mut u[..4],
+                    &mut r[..4],
+                )?;
+            } else {
+                t::truss_solve(&truss, &mut w, &mut u[..4], &mut r[..4])?;
+            }
             if name.starts_with("bar_") {
                 let mut out = [z];
-                if name.ends_with("imposed") { t::bar_forces_imposed(&truss, &[a[7]], &u[..4], &mut out)?; }
-                else { t::bar_forces(&truss, &u[..4], &mut out)?; }
+                if name.ends_with("imposed") {
+                    t::bar_forces_imposed(&truss, &[a[7]], &u[..4], &mut out)?;
+                } else {
+                    t::bar_forces(&truss, &u[..4], &mut out)?;
+                }
                 return Ok(out.to_vec());
             }
             return Ok([&u[..4], &r[..4]].concat());
         }
     }
     if name == "member_end_forces" {
-        let mut out = [[z;6]];
+        let mut out = [[z; 6]];
         f::member_end_forces(&frame, &u, &mut out)?;
         Ok(out[0].to_vec())
-    } else { Ok([u, r].concat()) }
+    } else {
+        Ok([u, r].concat())
+    }
 }
 
 #[test]
 fn fresh_remaining_spec_functions() {
     // Given independent fresh points for all remaining functions, when replayed, then both types agree.
-    for name in points().keys().filter(|n| !["frame_local_stiffness", "fef_uniform", "fef_partial_uniform", "fef_point", "fef_couple", "section_forces"].contains(&n.as_str())) {
+    for name in points().keys().filter(|n| {
+        ![
+            "frame_local_stiffness",
+            "fef_uniform",
+            "fef_partial_uniform",
+            "fef_point",
+            "fef_couple",
+            "section_forces",
+        ]
+        .contains(&n.as_str())
+    }) {
         replay::<f64, _>(name, |a| extended(name, a));
         replay::<f32, _>(name, |a| extended(name, a));
+    }
+}
+
+fn small_frame(release: ricemath_frame::Release) -> ricemath_frame::Member<f64> {
+    ricemath_frame::Member {
+        start: 0,
+        end: 1,
+        e: 128.0,
+        area: 2.0,
+        inertia: 0.5,
+        release,
+    }
+}
+
+#[test]
+fn solver_work_lengths_and_iteration_edges() {
+    // Given valid models and work one entry short, when each solver runs, then it names work.
+    use ricemath_frame::{Bar, Frame, NodalLoad, Release, Support, Truss, frame as f, truss as t};
+    let nodes = [[0.0, 0.0], [4.0, 0.0]];
+    let members = [small_frame(Release::Neither)];
+    let supports = [Support {
+        node: 0,
+        fix: [true; 3],
+        spring: [0.0; 3],
+    }];
+    let loads = [NodalLoad {
+        node: 1,
+        force: [-1.0, -2.0, 0.0],
+    }];
+    let model = Frame {
+        nodes: &nodes,
+        members: &members,
+        supports: &supports,
+        loads: &loads,
+        member_loads: &[],
+    };
+    let (mut w, mut u, mut r) = ([0.0; 42], [0.0; 6], [0.0; 6]);
+    for len in [0, 41, 42] {
+        for mode in 0..4 {
+            let result = match mode {
+                0 => f::frame_solve(&model, &mut w[..len], &mut u, &mut r),
+                1 => f::frame_solve_prescribed(&model, &[0.0; 6], &mut w[..len], &mut u, &mut r),
+                2 => f::frame_solve_with_axial(&model, &[0.0], &mut w[..len], &mut u, &mut r),
+                _ => f::frame_solve_p_delta(
+                    &model,
+                    80,
+                    1e-9,
+                    &mut [0.0],
+                    &mut w[..len],
+                    &mut u,
+                    &mut r,
+                )
+                .map(|_| ()),
+            };
+            assert!(
+                if len == ricemath_frame::work_len(6) {
+                    result.is_ok()
+                } else {
+                    named(&result, "work")
+                },
+                "mode={mode}, len={len}: {result:?}"
+            );
+        }
+    }
+    let bars = [Bar {
+        start: 0,
+        end: 1,
+        e: 128.0,
+        area: 2.0,
+    }];
+    let supports = [
+        supports[0],
+        Support {
+            node: 1,
+            fix: [false, true, false],
+            spring: [0.0; 3],
+        },
+    ];
+    let supports = [
+        Support {
+            fix: [true, true, false],
+            ..supports[0]
+        },
+        supports[1],
+    ];
+    let loads = [NodalLoad {
+        node: 1,
+        force: [1.0, 0.0, 0.0],
+    }];
+    let truss = Truss {
+        nodes: &nodes,
+        bars: &bars,
+        supports: &supports,
+        loads: &loads,
+    };
+    for len in [0, 19, 20] {
+        for imposed in [false, true] {
+            let result = if imposed {
+                t::truss_solve_imposed(
+                    &truss,
+                    &[0.0],
+                    &[0.0; 4],
+                    &mut w[..len],
+                    &mut u[..4],
+                    &mut r[..4],
+                )
+            } else {
+                t::truss_solve(&truss, &mut w[..len], &mut u[..4], &mut r[..4])
+            };
+            assert!(if len == ricemath_frame::work_len(4) {
+                result.is_ok()
+            } else {
+                named(&result, "work")
+            });
+        }
+    }
+    // Given invalid iteration controls, when P-Delta runs, then it rejects the named argument.
+    assert!(named(
+        &f::frame_solve_p_delta(&model, 0, 1e-9, &mut [0.0], &mut w, &mut u, &mut r),
+        "max_iter"
+    ));
+    for tol in [0.0, -1.0, f64::NAN, f64::INFINITY] {
+        assert!(named(
+            &f::frame_solve_p_delta(&model, 80, tol, &mut [0.0], &mut w, &mut u, &mut r),
+            "tol"
+        ));
+    }
+    assert!(no_value(&f::frame_solve_p_delta(
+        &model,
+        1,
+        1e-15,
+        &mut [0.0],
+        &mut w,
+        &mut u,
+        &mut r
+    )));
+    assert!(matches!(
+        f::frame_solve_with_axial(&model, &[-100.0], &mut w, &mut u, &mut r),
+        Err(Error::Unstable { .. })
+    ));
+}
+
+#[test]
+fn free_prescriptions_and_loaded_double_release() {
+    // Given a free or spring-only dof, when prescribed nonzero, then InvalidInput names prescribed.
+    use ricemath_frame::{Frame, MemberLoad, Release, Support, frame as f};
+    let nodes = [[0.0, 0.0], [4.0, 0.0]];
+    let members = [small_frame(Release::Neither)];
+    for spring in [0.0, 2.0] {
+        let supports = [
+            Support {
+                node: 0,
+                fix: [true; 3],
+                spring: [0.0; 3],
+            },
+            Support {
+                node: 1,
+                fix: [false; 3],
+                spring: [0.0, spring, 0.0],
+            },
+        ];
+        let model = Frame {
+            nodes: &nodes,
+            members: &members,
+            supports: &supports,
+            loads: &[],
+            member_loads: &[],
+        };
+        assert!(named(
+            &f::frame_solve_prescribed(
+                &model,
+                &[0.0, 0.0, 0.0, 0.0, 1.0, 0.0],
+                &mut [0.0; 42],
+                &mut [0.0; 6],
+                &mut [0.0; 6]
+            ),
+            "prescribed"
+        ));
+    }
+    // Given a loaded member with Both releases, when forces are recovered, then both moments vanish.
+    let members = [small_frame(Release::Both)];
+    let supports = [
+        Support {
+            node: 0,
+            fix: [true; 3],
+            spring: [0.0; 3],
+        },
+        Support {
+            node: 1,
+            fix: [true; 3],
+            spring: [0.0; 3],
+        },
+    ];
+    let loads = [MemberLoad {
+        member: 0,
+        fef: fef_uniform(-3.0, 4.0).unwrap(),
+    }];
+    let model = Frame {
+        nodes: &nodes,
+        members: &members,
+        supports: &supports,
+        loads: &[],
+        member_loads: &loads,
+    };
+    let (mut w, mut u, mut r, mut out) = ([0.0; 42], [0.0; 6], [0.0; 6], [[0.0; 6]]);
+    f::frame_solve(&model, &mut w, &mut u, &mut r).unwrap();
+    f::member_end_forces(&model, &u, &mut out).unwrap();
+    assert_eq!(out[0][2].to_bits(), 0.0_f64.to_bits());
+    assert_eq!(out[0][5].to_bits(), 0.0_f64.to_bits());
+}
+
+fn close(a: f64, b: f64) {
+    assert!((a - b).abs() <= 1e-9 * b.abs().max(1.0), "{a:e} != {b:e}");
+}
+
+#[test]
+fn stiffness_rigid_modes_energy_and_load_properties() {
+    // Given fresh elastic matrices, when tested, then symmetry, three rigid modes and nonnegative energy hold.
+    for j in 1..20 {
+        let l = f64::from(j) / 4.0 + 1.0;
+        let k = frame_local_stiffness(128.0, 2.0, 0.5, l).unwrap();
+        for i in 0..6 {
+            for c in 0..6 {
+                assert_eq!(k[i][c].to_bits(), k[c][i].to_bits());
+            }
+        }
+        for v in [
+            [1.0, 0.0, 0.0, 1.0, 0.0, 0.0],
+            [0.0, 1.0, 0.0, 0.0, 1.0, 0.0],
+            [0.0, 0.0, 1.0, 0.0, l, 1.0],
+        ] {
+            for row in k {
+                close(row.iter().zip(v).map(|(a, b)| a * b).sum(), 0.0);
+            }
+        }
+        let v = [1.0, -2.0, 3.0, 2.0, -1.0, 0.5];
+        let energy: f64 = (0..6)
+            .flat_map(|i| (0..6).map(move |c| v[i] * k[i][c] * v[c]))
+            .sum();
+        assert!(energy > 0.0);
+        // Given a split distributed load, when summed, then total force and moment equal the whole.
+        let a = fef_partial_uniform(-3.0, 0.0, l / 4.0, l).unwrap();
+        let b = fef_partial_uniform(-3.0, l / 4.0, l, l).unwrap();
+        let full = fef_uniform(-3.0, l).unwrap();
+        for i in 0..6 {
+            close(a[i] + b[i], full[i]);
+        }
+        close(full[1] + full[4], 3.0 * l);
+        close(full[2] + full[5] + l * full[4], 3.0 * l * l / 2.0);
+        // Given geometric and shear matrices, when scaled, then their invariants and limits hold.
+        let kg = ricemath_frame::element::frame_local_geometric_stiffness(3.0, l).unwrap();
+        let twice = ricemath_frame::element::frame_local_geometric_stiffness(6.0, l).unwrap();
+        let shear =
+            ricemath_frame::release::timoshenko_local_stiffness(128.0, 1e20, 2.0, 1.0, 0.5, l)
+                .unwrap();
+        for i in 0..6 {
+            for c in 0..6 {
+                close(kg[i][c], kg[c][i]);
+                close(twice[i][c], 2.0 * kg[i][c]);
+                close(shear[i][c], k[i][c]);
+            }
+        }
+    }
+}
+
+#[test]
+fn solver_superposition_scaling_equilibrium_and_repeatability() {
+    // Given fresh cantilevers, when loads or E change, then linearity, equilibrium and monotonicity hold.
+    let mut previous = f64::INFINITY;
+    for j in 1..20 {
+        let a = [
+            128.0,
+            2.0,
+            f64::from(j) / 4.0,
+            4.0,
+            3.0,
+            -2.0,
+            1.0,
+            0.0,
+            0.0,
+        ];
+        let out = fresh_structure("frame_solve", &a).unwrap();
+        let repeat = fresh_structure("frame_solve", &a).unwrap();
+        assert_eq!(
+            out.iter().map(|x| x.to_bits()).collect::<Vec<_>>(),
+            repeat.iter().map(|x| x.to_bits()).collect::<Vec<_>>()
+        );
+        assert!(out[4].abs() < previous);
+        previous = out[4].abs();
+        let mut doubled = a;
+        doubled[4..7].iter_mut().for_each(|v| *v *= 2.0);
+        let sum = fresh_structure("frame_solve", &doubled).unwrap();
+        let mut stiffer = a;
+        stiffer[0] *= 2.0;
+        let scaled = fresh_structure("frame_solve", &stiffer).unwrap();
+        for i in 0..12 {
+            close(sum[i], 2.0 * out[i]);
+            close(scaled[i], if i < 6 { out[i] / 2.0 } else { out[i] });
+        }
+        close(out[6] + a[4], 0.0);
+        close(out[7] + a[5], 0.0);
+        close(out[8] + a[6] + 4.0 * a[5], 0.0);
+        let q = fresh_structure("member_end_forces", &a).unwrap();
+        close(q[0] + q[3], 0.0);
+        close(q[1] + q[4], 0.0);
+        close(q[2] + q[5] + 4.0 * q[4], 0.0);
+        let prescribed = fresh_structure("frame_solve_prescribed", &a).unwrap();
+        assert_eq!(
+            out.iter().map(|x| x.to_bits()).collect::<Vec<_>>(),
+            prescribed.iter().map(|x| x.to_bits()).collect::<Vec<_>>()
+        );
+        let mut tension = a;
+        tension[7] = 1.0;
+        let mut compression = a;
+        compression[7] = -1.0;
+        assert!(
+            fresh_structure("frame_solve_with_axial", &tension).unwrap()[4].abs() < out[4].abs()
+        );
+        assert!(
+            fresh_structure("frame_solve_with_axial", &compression).unwrap()[4].abs()
+                > out[4].abs()
+        );
+    }
+}
+
+#[test]
+fn section_derivatives_jumps_and_end_values() {
+    // Given a point load, when crossing it, then shear jumps by p and moment stays continuous.
+    use ricemath_frame::diagram::{section_deflection, section_forces_point};
+    let q = [0.0, 2.0, 3.0, 0.0, 0.0, 0.0];
+    let (p, a, l, h) = (-3.0, 1.5, 4.0, 1e-5);
+    let left = section_forces_point(q, p, a, l, a).unwrap();
+    let right = section_forces_point(q, p, a, l, a + h).unwrap();
+    close(right[1] - left[1], p);
+    close(right[2] - left[2], h * right[1]);
+    for x in [0.5, 2.5, 3.0] {
+        let before = section_forces(q, -3.0, 0.0, l, x - h).unwrap();
+        let after = section_forces(q, -3.0, 0.0, l, x + h).unwrap();
+        let here = section_forces(q, -3.0, 0.0, l, x).unwrap();
+        close((after[2] - before[2]) / (2.0 * h), here[1]);
+        close((after[1] - before[1]) / (2.0 * h), -3.0);
+    }
+    let d = [0.125, -0.25, 0.5, 1.0, 2.0, -1.0];
+    for (x, start) in [(0.0, 0), (l, 3)] {
+        let value = section_deflection(d, 128.0, 0.5, -3.0, l, x).unwrap();
+        close(value[0], d[start]);
+        close(value[1], d[start + 1]);
     }
 }

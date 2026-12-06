@@ -297,6 +297,9 @@ def main() -> None:
             args = inputs(name, j)
             values = reference(name, args)
             scale = max(map(abs, values))
+            if name.endswith("imposed"):
+                e, area, _, length, px, _, _, strain, move = map(D, args)
+                scale = max(scale, abs(px)+2*abs(e*area*strain)+2*abs(e*area*move/length))
             text = ",".join(repr(float(v)) for v in args)
             for index, value in enumerate(values):
                 lines.append(f"{name}\t{index}\t{text}\t{float(value)!r}\t{float(scale)!r}\t-")
