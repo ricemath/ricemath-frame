@@ -277,7 +277,7 @@ fn couple_near_a_third_keeps_digits() {
     // then entry 2 is within 16 * (eps * |oracle|) of the oracle value 0.209_708_821_523_054_83.
     let v = fef_couple(
         23.190_393_447_875_977_f64,
-        0.842_047_095_298_798_7,
+        0.842_047_095_298_767_1,
         2.492_105_007_171_631,
     )
     .expect("fef");
