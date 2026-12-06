@@ -264,7 +264,7 @@ fn extended<T: Float>(name: &str, a: &[T]) -> Result<Vec<T>, Error> {
     let linear = || d::LinearLoad { w1: a[8], w2: a[9], a: a[10], b: a[11] };
     match name {
         "frame_global_stiffness" => e::frame_global_stiffness(a[0], a[1], a[2], [a[3], a[4]], [a[5], a[6]]).map(flat6),
-        "truss_global_stiffness" => e::truss_global_stiffness(a[0], a[1], [a[2], a[3]], [a[4], a[5]]).map(|m| m.into_iter().flatten().collect()),
+        "truss_global_stiffness" => truss_global_stiffness(a[0], a[1], [a[2], a[3]], [a[4], a[5]]).map(|m| m.into_iter().flatten().collect()),
         "released_local_stiffness" => r::released_local_stiffness(a[0], a[1], a[2], a[3], release_code(a[4])).map(flat6),
         "released_fixed_end" => r::released_fixed_end(a[0], a[2..8].try_into().unwrap(), release_code(a[1])).map(Vec::from),
         "fef_linear" => call!(a, v::fef_linear; 0,1,2,3,4),
