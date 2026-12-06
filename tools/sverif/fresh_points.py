@@ -6,7 +6,6 @@ Inputs come from a fixed seeded sequence, rounded to float32, minus fixture rows
 from __future__ import annotations
 
 import importlib
-import random
 import struct
 import sys
 from itertools import chain
@@ -44,7 +43,20 @@ def fixture_inputs() -> set:
     return seen
 
 
-def draws(g: random.Random) -> list:
+class PointSequence:
+    """Draw reproducible test inputs using a fixed integer recurrence."""
+
+    def __init__(self, seed: int) -> None:
+        """Set the initial state of the test sequence."""
+        self.state = seed
+
+    def uniform(self, lo: float, hi: float) -> float:
+        """Map the next 32-bit state into the requested interval."""
+        self.state = (1664525 * self.state + 1013904223) % 2**32
+        return lo + (hi - lo) * (self.state / 2**32)
+
+
+def draws(g: PointSequence) -> list:
     """Return (function, inputs) for each fresh point."""
     pts = []
     for _ in range(4):
@@ -110,9 +122,12 @@ def oracle(fn: str, a: tuple) -> tuple:
 def main() -> None:
     """Write the points file."""
     seen = fixture_inputs()
-    head = f"# generator: tools/sverif/fresh_points.py {DATE} mpmath {mpmath.__version__} upstream none"
+    head = (
+        f"# generator: tools/sverif/fresh_points.py {DATE} "
+        f"mpmath {mpmath.__version__} upstream none"
+    )
     lines = [head, "function\tindex\targs\to\tscale\tupstream"]
-    for fn, a in draws(random.Random(20261206)):
+    for fn, a in draws(PointSequence(20261206)):
         if (fn, a) in seen:
             continue
         seen.add((fn, a))
