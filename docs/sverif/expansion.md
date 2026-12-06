@@ -56,7 +56,7 @@ They are not checked by tools/check_specs.py (that tool reads spec/ only).
 3. `frame_solve_many` (docs/sverif/proposed/frame_solve_many.yaml): decide the `disp` and `react` layout for several cases and the work length.
 4. `section_envelope` (docs/sverif/proposed/section_envelope.yaml): decide exact extremes (roots of V) versus station sampling.
 5. `fef_trapezoid_global` (docs/sverif/proposed/fef_trapezoid_global.yaml): decide the sign convention of the global load (downward positive or not) and whether the inputs are (c, s) or an angle.
-6. `frame_local_stiffness_3d` (docs/sverif/proposed/frame_local_stiffness_3d.yaml): decide the axis and sign convention and whether a 3D model is in this crate before any row starts.
+6. `frame_local_stiffness_3d` (no draft, to keep the file count in budget): decide the axis and sign convention and whether a 3D model is in this crate before any row starts.
 7. `frame_solve_combos` (no draft): decide that factors are inputs and that no code table enters (D13).
 8. `frame_buckling_factor` (no draft): decide the eigen routine and its place in `linalg`.
 9. Candidates 9, 10, 11, 12 (no draft): decide each with the owner after the first release; reasons in the table.
