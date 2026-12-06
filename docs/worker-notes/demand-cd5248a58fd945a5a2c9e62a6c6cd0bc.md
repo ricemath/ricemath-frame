@@ -6,3 +6,5 @@ Reproduced all three gosec findings. Added a failing typed-pointer test, then re
 All Go tests pass, including fixture agreement in both precisions. Both Go lint configurations and the full gate are running; unsafe imports and conversions are gone.
 Repository Go lint passes with zero issues. Expanded boundary regression coverage to both precisions, nil and empty slices, and member-force aliasing; the strict lint retry avoids its single-process lock.
 The strict owner-described Go lint also reports zero issues. Full-gate Clippy, lint-standard, C analysis and fixture-manifest checks pass so far; the gate is compiling workspace tests.
+Both Go lint configurations pass after final test changes. Race-enabled Go tests pass. Exported Go signatures, fixtures, Rust API, C headers and lint baseline match the retained source head; no arithmetic expression changed in this repair.
+The API comparison initially included one-line function bodies; corrected it to compare signatures and confirmed all exported Go signatures unchanged.
