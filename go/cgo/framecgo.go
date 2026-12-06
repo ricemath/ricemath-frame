@@ -32,6 +32,7 @@ import "C"
 
 import (
 	"fmt"
+	"reflect"
 
 	frame "github.com/ricemath/ricemath-frame-rust/go"
 )
@@ -55,10 +56,10 @@ func finish(code C.int32_t, d *C.rm_frame_error_detail) error {
 func fixed[T frame.Float, R any](op int, args []T, release frame.Release) (out R, err error) {
 	var detail C.rm_frame_error_detail
 	var code C.int32_t
-	if elemSize[T]() == 4 {
-		code = C.call32(C.int(op), (*C.float)(pointer(args)), releaseCode(release), (*C.float)(address(&out)), &detail)
+	if reflect.TypeFor[T]().Size() == 4 {
+		code = C.call32(C.int(op), (*C.float)(scalars[T, float32](args)), releaseCode(release), (*C.float)(output[float32](&out)), &detail)
 	} else {
-		code = C.call64(C.int(op), (*C.double)(pointer(args)), releaseCode(release), (*C.double)(address(&out)), &detail)
+		code = C.call64(C.int(op), (*C.double)(scalars[T, float64](args)), releaseCode(release), (*C.double)(output[float64](&out)), &detail)
 	}
 	return out, finish(code, &detail)
 }
