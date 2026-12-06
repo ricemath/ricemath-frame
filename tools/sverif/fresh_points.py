@@ -1,11 +1,12 @@
 """Fresh oracle points for SVERIF-2: writes tests/sverif/generated/fresh_points.tsv.
 
-Inputs come from a fixed congruential sequence, rounded to float32, minus fixture rows.
+Inputs come from a fixed seeded sequence, rounded to float32, minus fixture rows.
 """
 
 from __future__ import annotations
 
 import importlib
+import random
 import struct
 import sys
 from itertools import chain
@@ -19,19 +20,6 @@ mpmath = importlib.import_module("mpmath")
 DATE = "2026-12-06"
 OUT = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
 EDGE = 2.0**-12
-
-
-class Seq:
-    """A fixed linear congruential sequence of uniform draws."""
-
-    def __init__(self, seed: int) -> None:
-        """Start the sequence at `seed`."""
-        self.state = seed
-
-    def uniform(self, lo: float, hi: float) -> float:
-        """Return the next draw in [lo, hi)."""
-        self.state = (self.state * 6364136223846793005 + 1442695040888963407) % 2**64
-        return lo + (hi - lo) * (self.state >> 11) / 2**53
 
 
 def r32(v: float) -> float:
@@ -56,7 +44,7 @@ def fixture_inputs() -> set:
     return seen
 
 
-def draws(g: Seq) -> list:
+def draws(g: random.Random) -> list:
     """Return (function, inputs) for each fresh point."""
     pts = []
     for _ in range(4):
@@ -129,7 +117,7 @@ def main() -> None:
         "function\tindex\targs\to\tscale\tupstream",
     ]
     kept = set()
-    for fn, a in draws(Seq(20261206)):
+    for fn, a in draws(random.Random(20261206)):
         if (fn, a) in fixtures or (fn, a) in kept:
             continue
         kept.add((fn, a))
