@@ -88,7 +88,7 @@ def condense(k: list, fef: list, indices: list, springs: list) -> tuple:
 
 def poly_value(coef: tuple, x: D) -> D:
     """Evaluate a polynomial in ascending coefficient order."""
-    return sum((D(c)*x**i for i, c in enumerate(coef)), ZERO)
+    return sum((D(c)*(x**i if i else 1) for i, c in enumerate(coef)), ZERO)
 
 
 def loads(kind: str, a: list) -> list:
@@ -100,7 +100,7 @@ def loads(kind: str, a: list) -> list:
         if kind == "fef_point":
             values = [p*poly_value(h, x) for h in H]
         else:
-            values = [p*sum(D(i)*D(h[i])*x**(i-1) for i in range(1, 4))/length for h in H]
+            values = [p*sum(D(i)*D(h[i])*(x**(i-1) if i > 1 else 1) for i in range(1, 4))/length for h in H]
     else:
         w1, w2, lo, hi, _ = a
         slope = (w2-w1)/(hi-lo)
