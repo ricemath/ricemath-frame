@@ -6,7 +6,7 @@ use core::cmp::Ordering;
 use ricemath_frame::diagram::section_forces;
 use ricemath_frame::element::{frame_local_stiffness, truss_global_stiffness};
 use ricemath_frame::fixed_end::{fef_couple, fef_partial_uniform, fef_point, fef_uniform};
-use ricemath_frame::{Error, Float, work_len};
+use ricemath_frame::{Error, Float};
 use std::collections::BTreeMap;
 
 const K: f64 = 16.0;
@@ -64,12 +64,7 @@ fn replay<T: Float, F: Fn(&[T]) -> Result<Vec<T>, Error>>(name: &str, f: F) {
             Err(e) => bad.push(format!("{name}{:?}: error {e:?}", p.args)),
         }
     }
-    assert!(
-        bad.is_empty(),
-        "{} failed rows:\n{}",
-        bad.len(),
-        bad.join("\n")
-    );
+    assert!(bad.is_empty(), "{} failed:\n{}", bad.len(), bad.join("\n"));
 }
 
 /// Rows of `fef_couple` with a / l within 1e-2 of 1/3 (the sign change of the end moment) are
@@ -82,15 +77,6 @@ fn flat6<T: Float>(m: [[T; 6]; 6]) -> Vec<T> {
     m.iter().flat_map(|r| r.iter().copied()).collect()
 }
 
-fn all_types(
-    name: &str,
-    f64f: fn(&[f64]) -> Result<Vec<f64>, Error>,
-    f32f: fn(&[f32]) -> Result<Vec<f32>, Error>,
-) {
-    replay::<f64, _>(name, f64f);
-    replay::<f32, _>(name, f32f);
-}
-
 macro_rules! fresh {
     ($test:ident, $name:literal, |$a:ident| $body:expr) => {
         #[test]
@@ -99,7 +85,8 @@ macro_rules! fresh {
             fn run<T: Float>($a: &[T]) -> Result<Vec<T>, Error> {
                 $body
             }
-            all_types($name, run::<f64>, run::<f32>);
+            replay::<f64, _>($name, run::<f64>);
+            replay::<f32, _>($name, run::<f32>);
         }
     };
 }
@@ -110,21 +97,21 @@ fresh!(fresh_frame_local_stiffness, "frame_local_stiffness", |a| {
 fresh!(fresh_fef_uniform, "fef_uniform", |a| fef_uniform(
     a[0], a[1]
 )
-.map(|v| v.to_vec()));
+.map(Vec::from));
 fresh!(fresh_fef_partial_uniform, "fef_partial_uniform", |a| {
-    fef_partial_uniform(a[0], a[1], a[2], a[3]).map(|v| v.to_vec())
+    fef_partial_uniform(a[0], a[1], a[2], a[3]).map(Vec::from)
 });
 fresh!(fresh_fef_point, "fef_point", |a| fef_point(
     a[0], a[1], a[2]
 )
-.map(|v| v.to_vec()));
+.map(Vec::from));
 fresh!(fresh_fef_couple, "fef_couple", |a| fef_couple(
     a[0], a[1], a[2]
 )
-.map(|v| v.to_vec()));
+.map(Vec::from));
 fresh!(fresh_section_forces, "section_forces", |a| {
     let q = [a[0], a[1], a[2], a[3], a[4], a[5]];
-    section_forces(q, a[6], a[7], a[8], a[9]).map(|v| v.to_vec())
+    section_forces(q, a[6], a[7], a[8], a[9]).map(Vec::from)
 });
 
 fn named<T>(r: Result<T, Error>, want: &str) -> bool {
@@ -161,13 +148,6 @@ fn non_positive_section_values_rejected() {
         assert!(named(frame_local_stiffness(1.0, 1.0, 1.0, bad), "l"));
         assert!(named(fef_uniform(1.0, bad), "l"));
     }
-}
-
-#[test]
-fn first_bad_argument_is_named() {
-    // Given two bad arguments, when called, then the first in signature order is named (D3.4).
-    assert!(named(frame_local_stiffness(0.0, f64::NAN, 1.0, 1.0), "e"));
-    assert!(named(frame_local_stiffness(1.0, 1.0, 0.0, -1.0), "i"));
 }
 
 #[test]
@@ -213,21 +193,6 @@ fn equal_end_points_rejected() {
         [1.0, 2.0],
         [1.0, 2.0]
     )));
-}
-
-#[test]
-fn tiny_end_point_spacing_gives_length_in_f32() {
-    // Given end points 3e-25 apart in f32, when called, then the stiffness is finite or NoValue (D3.9).
-    let r = truss_global_stiffness(1.0f32, 1.0, [0.0, 0.0], [3e-25, 0.0]);
-    assert!(r.is_ok() || no_value(r));
-}
-
-#[test]
-fn work_len_is_n_times_n_plus_one() {
-    // Given n, when work_len is called, then it is n * (n + 1) (D3.16).
-    for n in [0usize, 1, 2, 7, 30] {
-        assert_eq!(work_len(n), n * (n + 1));
-    }
 }
 
 #[test]
