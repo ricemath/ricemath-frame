@@ -1,5 +1,5 @@
 # SVERIF-2 report
-Base: 0d2ddb1. Date: 2026-12-06. Checked by tests/sverif.rs (12 tests plus 1 ignored) on 731 fresh oracle rows from tools/sverif/fresh_points.py (mpmath 1.4.1, route O, upstream none).
+Base: 0d2ddb1. Date: 2026-12-06. Checked by tests/sverif.rs (12 tests plus 1 ignored) on 732 fresh oracle rows from tools/sverif/fresh_points.py (mpmath 1.4.1, route O, upstream none).
 | Id | Result | Evidence |
 |---|---|---|
 | D1.1, D1.2, D1.3, D1.4, D1.5, D1.6, D1.7, D1.8, D1.9, D1.10 | SKIPPED | not checked in this run: the 40-minute session ended after the fresh-point, edge and gate work (finding F2) |
@@ -43,5 +43,4 @@ Every row marked SKIPPED above could not be checked in this run. Missing tools a
 mpmath 1.4.1 came from a venv under target/ (one download, worked). ruff, cargo-llvm-cov present; cargo public-api, numpy, scipy absent.
 ## Gate
 `tools/gate.sh` ran with run-local temporary and cache folders. Rust format, clippy, lint standard v1, Rust tests (including tests/sverif.rs), C, Go, Python, Perl and the Octave replay (0 differences) passed. The last step, the Octave `test_pkg` (local package install of matlab/), reported `0 of 1 passed` in this environment, so the last line was not GATE GREEN. The cause was not found; no file of matlab/ is changed by this row, and the base was not re-run. D7.8 is therefore SKIPPED.
-Grade: C (F1).
 SVERIF: C 2026-12-06 0d2ddb1
