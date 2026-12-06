@@ -1,0 +1,27 @@
+# Draft spec; not checked by tools/check_specs.py (spec/ only).
+name: member_geometry
+module: element
+status: proposed
+row: MEMBER-GEOMETRY
+functions: [member_geometry]
+signatures: |
+  pub fn member_geometry<T: Float>(a: [T; 2], b: [T; 2]) -> Result<[T; 3], Error>
+summary: "the length, cosine and sine of a member from the coordinates of its two nodes"
+fixture: values.tsv member_geometry
+formula: "l = hypot(bx - ax, by - ay); [l, (bx - ax) / l, (by - ay) / l]"
+range_note: "finite coordinates; l > 0 else InvalidInput; nonfinite result NoValue; fixtures: axis-aligned, 3-4-5, far from the origin, tiny and huge spans, coincident nodes"
+citations:
+  - source: "Direction cosines of a member of a plane frame (textbook matrix structural analysis); written from the mathematics; no source text was read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the closed form; both precisions"
+    test: tests/member_geometry.rs
+  - route: X
+    what: "numpy.hypot and division in float64"
+    test: tests/member_geometry.rs
+  - route: P
+    what: "c^2 + s^2 = 1 within the bound; swapping the nodes negates c and s; coincident nodes give InvalidInput"
+    test: tests/member_geometry.rs
+types: [f32, f64]
