@@ -51,9 +51,9 @@ pub(crate) struct Row {
 }
 
 fn num(field: &str) -> f64 {
-    field
-        .parse()
-        .unwrap_or_else(|e| panic!("bad number {field:?}: {e}"))
+    let value = field.parse();
+    assert!(value.is_ok(), "bad number {field:?}: {value:?}");
+    value.unwrap_or(f64::NAN)
 }
 
 fn opt(field: &str) -> Option<f64> {
@@ -75,7 +75,12 @@ pub(crate) fn rows<T: Float>() -> Vec<Row> {
     let path: PathBuf = [env!("CARGO_MANIFEST_DIR"), "tests", "fixtures", name]
         .iter()
         .collect();
-    let text = fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+    let text = fs::read_to_string(&path);
+    assert!(text.is_ok(), "{}: {text:?}", path.display());
+    parse_rows(&text.unwrap_or_default(), name)
+}
+
+fn parse_rows(text: &str, name: &str) -> Vec<Row> {
     let mut lines = text.lines().filter(|l| !l.starts_with('#'));
     let columns = "function\targs\terror\to\tscale\tk\tx\tmono\tgroup";
     assert_eq!(lines.next(), Some(columns), "{name}: column line");
@@ -83,21 +88,23 @@ pub(crate) fn rows<T: Float>() -> Vec<Row> {
         .map(|l| {
             let f: Vec<&str> = l.split('\t').collect();
             assert_eq!(f.len(), 9, "{name}: bad row {l:?}");
-            let value = f[2] == "-";
+            let [function, args, error, o, scale, k, x, mono, group] =
+                <[&str; 9]>::try_from(f.as_slice()).unwrap_or([""; 9]);
+            let value = error == "-";
             Row {
-                function: f[0].to_string(),
-                args: if f[1] == "-" {
+                function: function.to_string(),
+                args: if args == "-" {
                     Vec::new()
                 } else {
-                    f[1].split(',').map(num).collect()
+                    args.split(',').map(num).collect()
                 },
-                error: (!value).then(|| f[2].to_string()),
-                o: if value { num(f[3]) } else { f64::NAN },
-                scale: if value { num(f[4]) } else { f64::NAN },
-                k: if value { num(f[5]) } else { f64::NAN },
-                x: opt(f[6]),
-                mono: f[7].to_string(),
-                group: f[8].to_string(),
+                error: (!value).then(|| error.to_string()),
+                o: if value { num(o) } else { f64::NAN },
+                scale: if value { num(scale) } else { f64::NAN },
+                k: if value { num(k) } else { f64::NAN },
+                x: opt(x),
+                mono: mono.to_string(),
+                group: group.to_string(),
             }
         })
         .collect()
@@ -106,50 +113,85 @@ pub(crate) fn rows<T: Float>() -> Vec<Row> {
 /// A count or an index of the fixture arguments (a small non-negative integer value).
 pub(crate) fn int<T: Float>(v: T) -> usize {
     let text = format!("{}", v.to_f64());
-    text.parse()
-        .unwrap_or_else(|e| panic!("not a count: {text}: {e}"))
+    let value = text.parse();
+    assert!(value.is_ok(), "not a count: {text}: {value:?}");
+    value.unwrap_or(0)
 }
 
 /// The entry `index` of a vector result.
 pub(crate) fn at<T: Float, const N: usize>(v: [T; N], index: T) -> T {
-    v[int(index)]
+    read(&v, int(index))
 }
 
 /// The entry `index = row * M + column` of a matrix result.
 pub(crate) fn at2<T: Float, const N: usize, const M: usize>(m: [[T; M]; N], index: T) -> T {
     let i = int(index);
-    m[i / M][i % M]
+    assert!(M > 0, "empty matrix result");
+    let row = m.get(i / M);
+    assert!(row.is_some(), "matrix result index {i} out of bounds");
+    read(row.unwrap_or(&[T::ZERO; M]), i % M)
 }
 
 /// The release of a code of the fixture files: 0 `Neither`, 1 `Start`, 2 `End`, 3 `Both`.
 pub(crate) fn release<T: Float>(code: T) -> Release {
-    match int(code) {
+    let code = int(code);
+    assert!(code <= 3, "no release code {code}");
+    match code {
         0 => Release::Neither,
         1 => Release::Start,
         2 => Release::End,
-        3 => Release::Both,
-        c => panic!("no release code {c}"),
+        _ => Release::Both,
     }
 }
 
 /// Splits `a` into `counts.len()` groups of `count * width` values after the head `skip`.
-fn groups<'a, T: Float>(
-    a: &'a [T],
+fn groups<T: Float, const N: usize>(
+    a: &[T],
     skip: usize,
-    counts: &[usize],
-    widths: &[usize],
-) -> Vec<&'a [T]> {
+    counts: [usize; N],
+    widths: [usize; N],
+) -> [&[T]; N] {
     let mut pos = skip;
-    let mut out = Vec::new();
-    for (c, w) in counts.iter().zip(widths) {
-        out.push(&a[pos..pos + c * w]);
-        pos += c * w;
+    let mut out = [&[][..]; N];
+    for ((group, c), w) in out.iter_mut().zip(counts).zip(widths) {
+        let end = c.checked_mul(w).and_then(|len| pos.checked_add(len));
+        let values = end.and_then(|end| a.get(pos..end));
+        assert!(values.is_some(), "truncated or overflowing fixture group");
+        *group = values.unwrap_or_default();
+        pos = end.unwrap_or(pos);
     }
     out
 }
 
+/// Checks the exact number of arguments before decoding a fixed-width row.
+pub(crate) fn args<T: Float, const N: usize>(a: &[T]) -> [T; N] {
+    let values = a.try_into();
+    assert!(
+        values.is_ok(),
+        "expected {N} fixture arguments, got {}",
+        a.len()
+    );
+    values.unwrap_or([T::ZERO; N])
+}
+
+fn head<T: Float, const N: usize>(a: &[T]) -> [T; N] {
+    let values = a.get(..N);
+    assert!(values.is_some(), "truncated fixture header");
+    args(values.unwrap_or_default())
+}
+
+fn read<T: Float>(a: &[T], index: usize) -> T {
+    let value = a.get(index);
+    assert!(
+        value.is_some(),
+        "fixture index {index} out of bounds for {} values",
+        a.len()
+    );
+    value.copied().unwrap_or(T::ZERO)
+}
+
 fn node<T: Float>(p: &[T]) -> [T; 2] {
-    [p[0], p[1]]
+    args(p)
 }
 
 fn flag<T: Float>(v: T) -> bool {
@@ -205,14 +247,15 @@ impl<T: Float> Data<T> {
 /// bars (start, end, e, area), supports (node, fix x, fix y, spring x, spring y), loads
 /// (node, fx, fy)`.
 pub(crate) fn truss<T: Float>(a: &[T]) -> Data<T> {
-    let counts: Vec<usize> = a[2..6].iter().map(|&v| int(v)).collect();
-    let g = groups(a, 6, &counts, &[2, 4, 5, 3]);
+    let [kind, index, nn, nb, ns, nl] = head(a);
+    let [nodes, bars, supports, loads] = groups(a, 6, [nn, nb, ns, nl].map(int), [2, 4, 5, 3]);
     Data {
-        kind: int(a[0]),
-        index: int(a[1]),
-        nodes: g[0].chunks_exact(2).map(node).collect(),
-        bars: g[1]
+        kind: int(kind),
+        index: int(index),
+        nodes: nodes.chunks_exact(2).map(node).collect(),
+        bars: bars
             .chunks_exact(4)
+            .map(args::<T, 4>)
             .map(|b| Bar {
                 start: int(b[0]),
                 end: int(b[1]),
@@ -221,16 +264,18 @@ pub(crate) fn truss<T: Float>(a: &[T]) -> Data<T> {
             })
             .collect(),
         members: Vec::new(),
-        supports: g[2]
+        supports: supports
             .chunks_exact(5)
+            .map(args::<T, 5>)
             .map(|s| Support {
                 node: int(s[0]),
                 fix: [flag(s[1]), flag(s[2]), false],
                 spring: [s[3], s[4], T::ZERO],
             })
             .collect(),
-        loads: g[3]
+        loads: loads
             .chunks_exact(3)
+            .map(args::<T, 3>)
             .map(|l| NodalLoad {
                 node: int(l[0]),
                 force: [l[1], l[2], T::ZERO],
@@ -245,15 +290,17 @@ pub(crate) fn truss<T: Float>(a: &[T]) -> Data<T> {
 /// supports (node, fix x, fix y, fix r, spring x, spring y, spring r), loads (node, fx, fy,
 /// mz), member loads (member, fef 0..6)`.
 pub(crate) fn frame<T: Float>(a: &[T]) -> Data<T> {
-    let counts: Vec<usize> = a[2..7].iter().map(|&v| int(v)).collect();
-    let g = groups(a, 7, &counts, &[2, 6, 7, 4, 7]);
+    let [kind, index, nn, nm, ns, nl, nml] = head(a);
+    let [nodes, members, supports, loads, member_loads] =
+        groups(a, 7, [nn, nm, ns, nl, nml].map(int), [2, 6, 7, 4, 7]);
     Data {
-        kind: int(a[0]),
-        index: int(a[1]),
-        nodes: g[0].chunks_exact(2).map(node).collect(),
+        kind: int(kind),
+        index: int(index),
+        nodes: nodes.chunks_exact(2).map(node).collect(),
         bars: Vec::new(),
-        members: g[1]
+        members: members
             .chunks_exact(6)
+            .map(args::<T, 6>)
             .map(|m| Member {
                 start: int(m[0]),
                 end: int(m[1]),
@@ -263,23 +310,26 @@ pub(crate) fn frame<T: Float>(a: &[T]) -> Data<T> {
                 release: release(m[5]),
             })
             .collect(),
-        supports: g[2]
+        supports: supports
             .chunks_exact(7)
+            .map(args::<T, 7>)
             .map(|s| Support {
                 node: int(s[0]),
                 fix: [flag(s[1]), flag(s[2]), flag(s[3])],
                 spring: [s[4], s[5], s[6]],
             })
             .collect(),
-        loads: g[3]
+        loads: loads
             .chunks_exact(4)
+            .map(args::<T, 4>)
             .map(|l| NodalLoad {
                 node: int(l[0]),
                 force: [l[1], l[2], l[3]],
             })
             .collect(),
-        member_loads: g[4]
+        member_loads: member_loads
             .chunks_exact(7)
+            .map(args::<T, 7>)
             .map(|m| MemberLoad {
                 member: int(m[0]),
                 fef: [m[1], m[2], m[3], m[4], m[5], m[6]],
@@ -290,11 +340,8 @@ pub(crate) fn frame<T: Float>(a: &[T]) -> Data<T> {
 
 /// The value of a solve row: `disp[index]` (kind 0) or `react[index]` (kind 1).
 pub(crate) fn pick<T: Float>(d: &Data<T>, disp: &[T], react: &[T]) -> T {
-    match d.kind {
-        0 => disp[d.index],
-        1 => react[d.index],
-        k => panic!("not a solve row: kind {k}"),
-    }
+    assert!(d.kind <= 1, "not a solve row: kind {}", d.kind);
+    read(if d.kind == 0 { disp } else { react }, d.index)
 }
 
 /// Checks the decoders on a fixed probe (this keeps every decoder in use in each test crate).
@@ -305,18 +352,24 @@ fn check_decoders<T: Float>() {
         3.0, 1.0, 5.0, -2.0,
     ]));
     assert_eq!((t.kind, t.index, t.nodes.len(), t.bars.len()), (1, 2, 2, 1));
-    assert!(t.supports[0].fix[0] && !t.supports[0].fix[1]);
-    assert_eq!(t.truss().loads[0].node, 1);
+    assert_eq!(
+        t.supports.first().map(|s| s.fix),
+        Some([true, false, false])
+    );
+    assert_eq!(t.truss().loads.first().map(|l| l.node), Some(1));
     let disp = f(&[1.0, 2.0, 3.0]);
     assert_eq!(pick(&t, &disp, &disp).to_f64().to_bits(), 3.0_f64.to_bits());
     let fr = frame(&f(&[
         0.0, 1.0, 2.0, 1.0, 1.0, 0.0, 1.0, 0.0, 0.0, 4.0, 0.0, 0.0, 1.0, 2.0, 0.5, 0.25, 3.0, 0.0,
         1.0, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0,
     ]));
-    assert_eq!(fr.members[0].release, Release::Both);
+    assert_eq!(fr.members.first().map(|m| m.release), Some(Release::Both));
     assert_eq!(
-        fr.frame().member_loads[0].fef[5].to_f64().to_bits(),
-        6.0_f64.to_bits()
+        fr.frame()
+            .member_loads
+            .first()
+            .map(|m| read(&m.fef, 5).to_f64().to_bits()),
+        Some(6.0_f64.to_bits())
     );
     assert_eq!(
         pick(&fr, &disp, &disp).to_f64().to_bits(),
@@ -435,4 +488,102 @@ pub(crate) fn replay<T: Float, F: Fn(&[T]) -> Result<T, Error>>(function: &str, 
         failures.join("\n")
     );
     report
+}
+
+#[cfg(test)]
+mod validation_tests {
+    use super::*;
+
+    #[test]
+    fn fixture_numbers_keep_identical_bits() -> Result<(), Box<dyn core::error::Error>> {
+        // Given generated fixtures, when read, then every numeric field keeps its bits.
+        for (name, rows) in [
+            (file_of::<f64>(), rows::<f64>()),
+            (file_of::<f32>(), rows::<f32>()),
+        ] {
+            let text = fs::read_to_string(
+                PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+                    .join("tests/fixtures")
+                    .join(name),
+            )?;
+            let lines: Vec<_> = text
+                .lines()
+                .filter(|l| !l.starts_with('#'))
+                .skip(1)
+                .collect();
+            assert_eq!(rows.len(), lines.len());
+            for (row, line) in rows.iter().zip(lines) {
+                let fields: Vec<_> = line.split('\t').collect();
+                let [function, arguments, error, o, scale, k, x, mono, group] =
+                    <[&str; 9]>::try_from(fields.as_slice())?;
+                assert_eq!(
+                    (&*row.function, &*row.mono, &*row.group),
+                    (function, mono, group)
+                );
+                let expected: Vec<f64> = if arguments == "-" {
+                    Vec::new()
+                } else {
+                    arguments
+                        .split(',')
+                        .map(str::parse)
+                        .collect::<Result<_, _>>()?
+                };
+                assert_eq!(
+                    row.args.iter().map(|v| v.to_bits()).collect::<Vec<_>>(),
+                    expected.iter().map(|v| v.to_bits()).collect::<Vec<_>>()
+                );
+                if error == "-" {
+                    assert_eq!(row.error, None);
+                    for (actual, field) in [(row.o, o), (row.scale, scale), (row.k, k)] {
+                        assert_eq!(actual.to_bits(), field.parse::<f64>()?.to_bits());
+                    }
+                } else {
+                    assert_eq!(row.error.as_deref(), Some(error));
+                    assert!(row.o.is_nan() && row.scale.is_nan() && row.k.is_nan());
+                }
+                let expected_x = if x == "-" {
+                    None
+                } else {
+                    Some(x.parse::<f64>()?.to_bits())
+                };
+                assert_eq!(row.x.map(f64::to_bits), expected_x);
+            }
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn malformed_fixture_rows_fail_before_replay() {
+        // Given a malformed fixture, when parsed, then validation must fail.
+        for text in [
+            "wrong header",
+            "function\targs\terror\to\tscale\tk\tx\tmono\tgroup\nf\t-",
+            "function\targs\terror\to\tscale\tk\tx\tmono\tgroup\nf\tbad\t-\t0\t1\t16\t-\t-\t-",
+        ] {
+            assert!(std::panic::catch_unwind(|| parse_rows(text, "probe")).is_err());
+        }
+    }
+
+    #[test]
+    fn malformed_decoders_fail() {
+        // Given malformed arguments, when decoded, then validation must fail.
+        assert!(std::panic::catch_unwind(|| truss::<f64>(&[])).is_err());
+        assert!(std::panic::catch_unwind(|| frame::<f64>(&[0.0; 6])).is_err());
+        assert!(std::panic::catch_unwind(|| truss(&[0.0, 0.0, 1.0, 0.0, 0.0, 0.0])).is_err());
+        assert!(std::panic::catch_unwind(|| groups::<f64, 1>(&[], 0, [usize::MAX], [2])).is_err());
+        assert!(std::panic::catch_unwind(|| groups::<f64, 1>(&[], usize::MAX, [1], [1])).is_err());
+        assert!(std::panic::catch_unwind(|| args::<f64, 1>(&[])).is_err());
+        assert!(std::panic::catch_unwind(|| args::<f64, 1>(&[0.0, 1.0])).is_err());
+        assert!(std::panic::catch_unwind(|| release(4.0)).is_err());
+        for value in [-1.0, 0.5, f64::NAN, f64::INFINITY] {
+            assert!(std::panic::catch_unwind(|| int(value)).is_err());
+        }
+        let mut data = truss(&[0.0, 0.0, 0.0, 0.0, 0.0, 0.0]);
+        assert!(std::panic::catch_unwind(|| pick(&data, &[], &[])).is_err());
+        data.kind = 2;
+        assert!(std::panic::catch_unwind(|| pick(&data, &[0.0], &[0.0])).is_err());
+        assert!(std::panic::catch_unwind(|| at([1.0], 1.0)).is_err());
+        assert!(std::panic::catch_unwind(|| at2([[1.0]], 1.0)).is_err());
+        assert!(std::panic::catch_unwind(|| at2::<f64, 1, 0>([[]], 0.0)).is_err());
+    }
 }
