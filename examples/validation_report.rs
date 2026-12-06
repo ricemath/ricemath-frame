@@ -67,6 +67,16 @@ fn bar_row<T: Float>(a: &[T]) -> Result<T, Error> {
     Ok(out.get(d.index).copied().unwrap_or(T::from_f64(f64::NAN)))
 }
 
+/// The fixed-size argument prefix required by one fixture function.
+fn arguments<T, const N: usize>(a: &[T]) -> Result<&[T; N], Error> {
+    a.get(..N)
+        .and_then(|prefix| prefix.try_into().ok())
+        .ok_or(Error::InvalidInput {
+            name: "args",
+            reason: "fixture argument count is too small",
+        })
+}
+
 /// The report lines of one function: f64, then f32.
 macro_rules! entry {
     ($lines:ident, $name:literal, $f:expr) => {
@@ -91,40 +101,40 @@ fn line(name: &str, kind: &str, report: common::Report) -> String {
 /// The entries of `diagram`, `element` and `fixed_end`.
 fn member_functions(lines: &mut Vec<String>) {
     entry!(lines, "section_forces", |a| {
-        let [a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10] = common::args(a);
+        let [a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10] = *arguments(a)?;
         section_forces([a1, a2, a3, a4, a5, a6], a7, a8, a9, a10).map(|v| common::at(v, a0))
     });
     entry!(lines, "section_deflection", |a| {
-        let [a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11] = common::args(a);
+        let [a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11] = *arguments(a)?;
         section_deflection([a1, a2, a3, a4, a5, a6], a7, a8, a9, a10, a11)
             .map(|v| common::at(v, a0))
     });
     entry!(lines, "frame_local_stiffness", |a| {
-        let [a0, a1, a2, a3, a4] = common::args(a);
+        let [a0, a1, a2, a3, a4] = *arguments(a)?;
         frame_local_stiffness(a1, a2, a3, a4).map(|k| common::at2(k, a0))
     });
     entry!(lines, "frame_global_stiffness", |a| {
-        let [a0, a1, a2, a3, a4, a5, a6, a7] = common::args(a);
+        let [a0, a1, a2, a3, a4, a5, a6, a7] = *arguments(a)?;
         frame_global_stiffness(a1, a2, a3, [a4, a5], [a6, a7]).map(|k| common::at2(k, a0))
     });
     entry!(lines, "truss_global_stiffness", |a| {
-        let [a0, a1, a2, a3, a4, a5, a6] = common::args(a);
+        let [a0, a1, a2, a3, a4, a5, a6] = *arguments(a)?;
         truss_global_stiffness(a1, a2, [a3, a4], [a5, a6]).map(|k| common::at2(k, a0))
     });
     entry!(lines, "fef_uniform", |a| {
-        let [a0, a1, a2] = common::args(a);
+        let [a0, a1, a2] = *arguments(a)?;
         fef_uniform(a1, a2).map(|v| common::at(v, a0))
     });
     entry!(lines, "fef_partial_uniform", |a| {
-        let [a0, a1, a2, a3, a4] = common::args(a);
+        let [a0, a1, a2, a3, a4] = *arguments(a)?;
         fef_partial_uniform(a1, a2, a3, a4).map(|v| common::at(v, a0))
     });
     entry!(lines, "fef_point", |a| {
-        let [a0, a1, a2, a3] = common::args(a);
+        let [a0, a1, a2, a3] = *arguments(a)?;
         fef_point(a1, a2, a3).map(|v| common::at(v, a0))
     });
     entry!(lines, "fef_couple", |a| {
-        let [a0, a1, a2, a3] = common::args(a);
+        let [a0, a1, a2, a3] = *arguments(a)?;
         fef_couple(a1, a2, a3).map(|v| common::at(v, a0))
     });
 }
@@ -134,38 +144,38 @@ fn other_functions(lines: &mut Vec<String>) {
     entry!(lines, "frame_solve", frame_row);
     entry!(lines, "member_end_forces", member_row);
     entry!(lines, "local_load", |a| {
-        let [a0, a1, a2, a3, a4, a5, a6] = common::args(a);
+        let [a0, a1, a2, a3, a4, a5, a6] = *arguments(a)?;
         local_load(a1, a2, [a3, a4], [a5, a6]).map(|v| common::at(v, a0))
     });
     entry!(lines, "projected_load", |a| {
-        let [a0, a1, a2, a3, a4, a5] = common::args(a);
+        let [a0, a1, a2, a3, a4, a5] = *arguments(a)?;
         projected_load(a1, [a2, a3], [a4, a5]).map(|v| common::at(v, a0))
     });
     entry!(lines, "released_local_stiffness", |a| {
-        let [a0, a1, a2, a3, a4, a5] = common::args(a);
+        let [a0, a1, a2, a3, a4, a5] = *arguments(a)?;
         released_local_stiffness(a1, a2, a3, a4, common::release(a5)).map(|k| common::at2(k, a0))
     });
     entry!(lines, "released_fixed_end", |a| {
-        let [a0, a1, a2, a3, a4, a5, a6, a7, a8] = common::args(a);
+        let [a0, a1, a2, a3, a4, a5, a6, a7, a8] = *arguments(a)?;
         released_fixed_end(a1, [a3, a4, a5, a6, a7, a8], common::release(a2))
             .map(|v| common::at(v, a0))
     });
     entry!(lines, "fef_thermal", |a| {
-        let [a0, a1, a2, a3, a4, a5, a6, a7] = common::args(a);
+        let [a0, a1, a2, a3, a4, a5, a6, a7] = *arguments(a)?;
         fef_thermal(a1, a2, a3, a4, a5, a6, a7).map(|v| common::at(v, a0))
     });
     entry!(lines, "truss_solve", truss_row);
     entry!(lines, "bar_forces", bar_row);
     entry!(lines, "fef_linear", |a| {
-        let [a0, a1, a2, a3, a4, a5] = common::args(a);
+        let [a0, a1, a2, a3, a4, a5] = *arguments(a)?;
         fef_linear(a1, a2, a3, a4, a5).map(|v| common::at(v, a0))
     });
     entry!(lines, "fef_axial_uniform", |a| {
-        let [a0, a1, a2] = common::args(a);
+        let [a0, a1, a2] = *arguments(a)?;
         fef_axial_uniform(a1, a2).map(|v| common::at(v, a0))
     });
     entry!(lines, "fef_axial_point", |a| {
-        let [a0, a1, a2, a3] = common::args(a);
+        let [a0, a1, a2, a3] = *arguments(a)?;
         fef_axial_point(a1, a2, a3).map(|v| common::at(v, a0))
     });
 }
@@ -181,4 +191,36 @@ fn main() -> io::Result<()> {
     member_functions(&mut lines);
     other_functions(&mut lines);
     fs::write(path, format!("[\n{}\n]\n", lines.join(",\n")))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::arguments;
+    use ricemath_frame::Error;
+
+    // Given a short fixture row, when decoded, then it reports the missing arguments.
+    #[test]
+    fn short_argument_prefix_is_rejected() {
+        assert_eq!(
+            arguments::<_, 2>(&[1.0]),
+            Err(Error::InvalidInput {
+                name: "args",
+                reason: "fixture argument count is too small",
+            })
+        );
+    }
+
+    // Given a complete or longer row, when decoded, then its prefix keeps every bit.
+    #[test]
+    fn argument_prefix_preserves_bits_and_accepts_trailing_values() {
+        let input = [-0.0_f64, f64::from_bits(0x7ff8_0000_0000_0001), 3.0];
+        let exact = arguments::<_, 3>(&input).unwrap();
+        let prefix = arguments::<_, 2>(&input).unwrap();
+        for (got, want) in exact.iter().zip(input) {
+            assert_eq!(got.to_bits(), want.to_bits());
+        }
+        for (got, want) in prefix.iter().zip(input) {
+            assert_eq!(got.to_bits(), want.to_bits());
+        }
+    }
 }
