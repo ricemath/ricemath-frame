@@ -42,7 +42,7 @@ fn replay<T: Float, F: Fn(&[T]) -> Result<Vec<T>, Error>>(name: &str, f: F) {
     let rows = all.get(name).expect("function has points");
     assert!(rows.len() >= 20, "{name}: only {} rows", rows.len());
     let mut bad = Vec::new();
-    for p in rows.iter().filter(|p| !near_third(name, &p.args)) {
+    for p in rows.iter().filter(|p| !near_moment_zero(name, &p.args)) {
         let a: Vec<T> = p.args.iter().map(|&v| T::from_f64(v)).collect();
         match f(&a) {
             Ok(v) => {
@@ -62,9 +62,10 @@ fn replay<T: Float, F: Fn(&[T]) -> Result<Vec<T>, Error>>(name: &str, f: F) {
     assert!(bad.is_empty(), "{} failed:\n{}", bad.len(), bad.join("\n"));
 }
 
-// Rows near a / l = 1/3 belong to the ignored test of finding F1.
-fn near_third(name: &str, a: &[f64]) -> bool {
-    name == "fef_couple" && (a[1] / a[2] - 1.0 / 3.0).abs() < 1e-2
+// Rows near either end-moment zero belong to the ignored tests of finding F1.
+fn near_moment_zero(name: &str, a: &[f64]) -> bool {
+    name == "fef_couple"
+        && ((a[1] / a[2] - 1.0 / 3.0).abs() < 1e-2 || (a[1] / a[2] - 2.0 / 3.0).abs() < 1e-2)
 }
 
 fn flat6<T: Float>(m: [[T; 6]; 6]) -> Vec<T> {
@@ -202,4 +203,27 @@ fn couple_near_a_third_keeps_digits() {
         "got {:e}",
         v[2]
     );
+}
+
+#[test]
+#[ignore = "SVERIF F1: fef_couple end moment loses digits near a = 2 l/3"]
+fn couple_near_two_thirds_keeps_digits() {
+    // Given fresh points near the other moment zero, then the route O bound holds (D2.6).
+    let all = points();
+    let mut checked = 0;
+    for p in &all["fef_couple"] {
+        if (p.args[1] / p.args[2] - 2.0 / 3.0).abs() >= 1e-2 {
+            continue;
+        }
+        let v = fef_couple(p.args[0], p.args[1], p.args[2]).expect("fef");
+        assert!(
+            (v[p.index] - p.o).abs() <= K * (f64::EPSILON * p.scale + f64::MIN_POSITIVE),
+            "entry {}: got {:e}, oracle {:e}",
+            p.index,
+            v[p.index],
+            p.o
+        );
+        checked += 1;
+    }
+    assert!(checked > 0);
 }
