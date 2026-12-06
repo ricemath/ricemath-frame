@@ -3,30 +3,30 @@
 package framecgo
 
 /*
-   #cgo CFLAGS: -I${SRCDIR}/../../capi/include
-   #cgo LDFLAGS: ${SRCDIR}/../../target/release/libricemath_frame_capi.a -ldl -lpthread -lm
-   #include "ricemath_frame.h"
-   #define RM_CASES(S) \
-   case 0: return rm_frame_frame_local_stiffness##S(a[0], a[1], a[2], a[3], out, detail); \
-   case 1: return rm_frame_frame_global_stiffness##S(a[0], a[1], a[2], a+3, a+5, out, detail); \
-   case 2: return rm_frame_truss_global_stiffness##S(a[0], a[1], a+2, a+4, out, detail); \
-   case 3: return rm_frame_released_local_stiffness##S(a[0], a[1], a[2], a[3], release, out, detail); \
-   case 4: return rm_frame_released_fixed_end##S(a[0], a+1, release, out, detail); \
-   case 5: return rm_frame_local_load##S(a[0], a[1], a+2, a+4, out, detail); \
-   case 6: return rm_frame_projected_load##S(a[0], a+1, a+3, out, detail); \
-   case 7: return rm_frame_fef_uniform##S(a[0], a[1], out, detail); \
-   case 8: return rm_frame_fef_partial_uniform##S(a[0], a[1], a[2], a[3], out, detail); \
-   case 9: return rm_frame_fef_point##S(a[0], a[1], a[2], out, detail); \
-   case 10: return rm_frame_fef_couple##S(a[0], a[1], a[2], out, detail); \
-   case 11: return rm_frame_fef_linear##S(a[0], a[1], a[2], a[3], a[4], out, detail); \
-   case 12: return rm_frame_fef_axial_uniform##S(a[0], a[1], out, detail); \
-   case 13: return rm_frame_fef_axial_point##S(a[0], a[1], a[2], out, detail); \
-   case 14: return rm_frame_fef_thermal##S(a[0], a[1], a[2], a[3], a[4], a[5], a[6], out, detail); \
-   case 15: return rm_frame_section_forces##S(a+0, a[6], a[7], a[8], a[9], out, detail); \
-   case 16: return rm_frame_section_deflection##S(a+0, a[6], a[7], a[8], a[9], a[10], out, detail); \
-   default: return RM_FRAME_UNKNOWN_ERROR;
-   static int32_t call64(int op, const double *a, int32_t release, double *out, rm_frame_error_detail *detail) { switch(op) { RM_CASES() } }
-   static int32_t call32(int op, const float *a, int32_t release, float *out, rm_frame_error_detail *detail) { switch(op) { RM_CASES(_f32) } }
+#cgo CFLAGS: -I${SRCDIR}/../../capi/include
+#cgo LDFLAGS: ${SRCDIR}/../../target/release/libricemath_frame_capi.a -ldl -lpthread -lm
+#include "ricemath_frame.h"
+#define RM_CASES(S) \
+case 0: return rm_frame_frame_local_stiffness##S(a[0], a[1], a[2], a[3], out, detail); \
+case 1: return rm_frame_frame_global_stiffness##S(a[0], a[1], a[2], a+3, a+5, out, detail); \
+case 2: return rm_frame_truss_global_stiffness##S(a[0], a[1], a+2, a+4, out, detail); \
+case 3: return rm_frame_released_local_stiffness##S(a[0], a[1], a[2], a[3], release, out, detail); \
+case 4: return rm_frame_released_fixed_end##S(a[0], a+1, release, out, detail); \
+case 5: return rm_frame_local_load##S(a[0], a[1], a+2, a+4, out, detail); \
+case 6: return rm_frame_projected_load##S(a[0], a+1, a+3, out, detail); \
+case 7: return rm_frame_fef_uniform##S(a[0], a[1], out, detail); \
+case 8: return rm_frame_fef_partial_uniform##S(a[0], a[1], a[2], a[3], out, detail); \
+case 9: return rm_frame_fef_point##S(a[0], a[1], a[2], out, detail); \
+case 10: return rm_frame_fef_couple##S(a[0], a[1], a[2], out, detail); \
+case 11: return rm_frame_fef_linear##S(a[0], a[1], a[2], a[3], a[4], out, detail); \
+case 12: return rm_frame_fef_axial_uniform##S(a[0], a[1], out, detail); \
+case 13: return rm_frame_fef_axial_point##S(a[0], a[1], a[2], out, detail); \
+case 14: return rm_frame_fef_thermal##S(a[0], a[1], a[2], a[3], a[4], a[5], a[6], out, detail); \
+case 15: return rm_frame_section_forces##S(a+0, a[6], a[7], a[8], a[9], out, detail); \
+case 16: return rm_frame_section_deflection##S(a+0, a[6], a[7], a[8], a[9], a[10], out, detail); \
+default: return RM_FRAME_UNKNOWN_ERROR;
+static int32_t call64(int op, const double *a, int32_t release, double *out, rm_frame_error_detail *detail) { switch(op) { RM_CASES() } }
+static int32_t call32(int op, const float *a, int32_t release, float *out, rm_frame_error_detail *detail) { switch(op) { RM_CASES(_f32) } }
 */
 import "C"
 
