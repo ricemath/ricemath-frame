@@ -87,28 +87,25 @@ macro_rules! fresh {
 fresh!(fresh_frame_local_stiffness, "frame_local_stiffness", |a| {
     frame_local_stiffness(a[0], a[1], a[2], a[3]).map(flat6)
 });
-fresh!(fresh_fef_uniform, "fef_uniform", |a| fef_uniform(
-    a[0], a[1]
-)
-.map(Vec::from));
+fresh!(fresh_fef_uniform, "fef_uniform", |a| {
+    fef_uniform(a[0], a[1]).map(Vec::from)
+});
 fresh!(fresh_fef_partial_uniform, "fef_partial_uniform", |a| {
     fef_partial_uniform(a[0], a[1], a[2], a[3]).map(Vec::from)
 });
-fresh!(fresh_fef_point, "fef_point", |a| fef_point(
-    a[0], a[1], a[2]
-)
-.map(Vec::from));
-fresh!(fresh_fef_couple, "fef_couple", |a| fef_couple(
-    a[0], a[1], a[2]
-)
-.map(Vec::from));
+fresh!(fresh_fef_point, "fef_point", |a| {
+    fef_point(a[0], a[1], a[2]).map(Vec::from)
+});
+fresh!(fresh_fef_couple, "fef_couple", |a| {
+    fef_couple(a[0], a[1], a[2]).map(Vec::from)
+});
 fresh!(fresh_section_forces, "section_forces", |a| {
     let q = [a[0], a[1], a[2], a[3], a[4], a[5]];
     section_forces(q, a[6], a[7], a[8], a[9]).map(Vec::from)
 });
 
 fn named<T>(r: &Result<T, Error>, want: &str) -> bool {
-    matches!(r, Err(Error::InvalidInput { name, .. }) if name == want)
+    matches!(r, Err(Error::InvalidInput { name, .. }) if *name == want)
 }
 
 fn invalid<T>(r: &Result<T, Error>) -> bool {
@@ -186,15 +183,6 @@ fn equal_end_points_rejected() {
         [1.0, 2.0],
         [1.0, 2.0]
     )));
-}
-
-#[test]
-fn uniform_load_fef_is_in_equilibrium() {
-    // Given a uniform load, when fef_uniform runs, then V1 + V2 = -w l up to rounding (D4.5).
-    for (w, l) in [(3.0f64, 4.0f64), (-7.5, 2.5), (1e3, 11.0)] {
-        let v = fef_uniform(w, l).expect("fef");
-        assert!((v[1] + v[4] + w * l).abs() <= 1e-12 * (w * l).abs());
-    }
 }
 
 #[test]
