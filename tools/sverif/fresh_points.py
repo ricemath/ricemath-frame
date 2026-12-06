@@ -60,9 +60,14 @@ def draws(g: Seq) -> list:
     """Return (function, inputs) for each fresh point."""
     pts = []
     for _ in range(4):
-        e, a, i = r32(g.uniform(1e3, 3e8)), r32(g.uniform(1e-3, 0.1)), r32(g.uniform(1e-6, 1e-3))
+        e, a, i = (
+            r32(g.uniform(1e3, 3e8)),
+            r32(g.uniform(1e-3, 0.1)),
+            r32(g.uniform(1e-6, 1e-3)),
+        )
         pts.extend(
-            ("frame_local_stiffness", (e, a, i, r32(g.uniform(lo, hi)))) for lo, hi in ((0.5, 9.0), (1e-3, 2e-3))
+            ("frame_local_stiffness", (e, a, i, r32(g.uniform(lo, hi))))
+            for lo, hi in ((0.5, 9.0), (1e-3, 2e-3))
         )
     for _ in range(4):
         ln = r32(g.uniform(1.0, 12.0))
@@ -74,7 +79,13 @@ def draws(g: Seq) -> list:
             for x, y in ((lo, hi), (0.0, ln), (r32(ln * EDGE), r32(ln * (1 - EDGE))))
         )
         p = r32(g.uniform(-50, 50))
-        for a in (r32(ln * g.uniform(0.2, 0.8)), 0.0, ln, r32(ln * EDGE), r32(ln * (1 - EDGE))):
+        for a in (
+            r32(ln * g.uniform(0.2, 0.8)),
+            0.0,
+            ln,
+            r32(ln * EDGE),
+            r32(ln * (1 - EDGE)),
+        ):
             pts.extend((("fef_point", (p, a, ln)), ("fef_couple", (p, a, ln))))
         # a on each side of the sign change of the couple end moment (a = ln / 3)
         pts.extend(("fef_couple", (p, r32(ln * t), ln)) for t in (0.32, 0.34))
@@ -82,7 +93,13 @@ def draws(g: Seq) -> list:
         ln = r32(g.uniform(1.0, 12.0))
         q = tuple(r32(g.uniform(-40, 40)) for _ in range(6))
         w, n = r32(g.uniform(-20, 20)), r32(g.uniform(-5, 5))
-        xs = (r32(ln * g.uniform(0.1, 0.9)), 0.0, ln, r32(ln * 2.0**-14), r32(ln * (1 - 2.0**-14)))
+        xs = (
+            r32(ln * g.uniform(0.1, 0.9)),
+            0.0,
+            ln,
+            r32(ln * 2.0**-14),
+            r32(ln * (1 - 2.0**-14)),
+        )
         pts.extend(("section_forces", (*q, w, n, ln, x)) for x in xs)
     return pts
 
@@ -119,7 +136,9 @@ def main() -> None:
         vals, sc = oracle(fn, a)
         text = ",".join(repr(x) for x in a)
         for idx, (v, s) in enumerate(zip(vals, sc, strict=True)):
-            lines.append(f"{fn}\t{idx}\t{text}\t{mpmath.nstr(v, 17)}\t{mpmath.nstr(s, 17)}\t-")
+            lines.append(
+                f"{fn}\t{idx}\t{text}\t{mpmath.nstr(v, 17)}\t{mpmath.nstr(s, 17)}\t-"
+            )
     OUT.write_text("\n".join(lines) + "\n")
     sys.stdout.write(f"{len(lines) - 3} rows\n")
 
