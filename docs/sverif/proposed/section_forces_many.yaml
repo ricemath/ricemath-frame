@@ -1,0 +1,27 @@
+# Draft spec; not checked by tools/check_specs.py (spec/ only).
+name: section_forces_many
+module: diagram
+status: proposed
+row: SECTION-FORCES-MANY
+functions: [section_forces_many]
+signatures: |
+  pub fn section_forces_many<T: Float>(q: [T; 6], w: T, n: T, l: T, xs: &[T], out: &mut [T]) -> Result<(), Error>
+summary: "the axial force, shear and bending moment at many stations of a member in one call"
+fixture: values.tsv section_forces_many
+formula: "as section_forces for each x of xs; out holds 3 values per station, row by row"
+range_note: "xs.len() >= 1; out.len() = 3 xs.len(); each x in [0, l]; errors as section_forces; fixtures: 2, 21 and 101 stations, ends, a single station"
+citations:
+  - source: "Equilibrium of a member segment (textbook statics); written from the mathematics; no source text was read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the closed form for each station; both precisions"
+    test: tests/section_forces_many.rs
+  - route: X
+    what: "numpy vector form in float64"
+    test: tests/section_forces_many.rs
+  - route: P
+    what: "each row equals section_forces bit for bit; wrong out length and a station outside [0, l] are InvalidInput"
+    test: tests/section_forces_many.rs
+types: [f32, f64]
