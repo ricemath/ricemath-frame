@@ -1,5 +1,5 @@
 //! SVERIF-2 checks: fresh oracle points (route O) and edge statements of docs/sverif/dod.md.
-//! The points come from tests/sverif/generated/fresh_points.tsv (tools/sverif/fresh_points.py).
+//! The points come from tests/sverif/generated/fresh_points.tsv (made by `tools/sverif/fresh_points.py`).
 //! The bound is the route O bound of the fixtures: k * (eps * scale + tiny), with k = 16.
 
 use ricemath_frame::diagram::section_forces;
@@ -50,7 +50,9 @@ fn replay<T: Float, F: Fn(&[T]) -> Result<Vec<T>, Error>>(name: &str, f: F) {
             Ok(v) => {
                 let y = v[p.index].to_f64();
                 let bound = K * (eps * p.scale + tiny);
-                if !((y - p.o).abs() <= bound) {
+                if (y - p.o).abs().partial_cmp(&bound) != Some(core::cmp::Ordering::Less)
+                    && (y - p.o).abs() != bound
+                {
                     bad.push(format!(
                         "{name}{:?}[{}]: got {y:e}, oracle {:e}",
                         p.args, p.index, p.o
@@ -68,7 +70,7 @@ fn replay<T: Float, F: Fn(&[T]) -> Result<Vec<T>, Error>>(name: &str, f: F) {
     );
 }
 
-/// Rows of fef_couple with a / l within 1e-2 of 1/3 (the sign change of the end moment) are
+/// Rows of `fef_couple` with a / l within 1e-2 of 1/3 (the sign change of the end moment) are
 /// replayed by `couple_near_a_third_keeps_digits` (finding F1) and not here.
 fn near_third(name: &str, a: &[f64]) -> bool {
     name == "fef_couple" && (a[1] / a[2] - 1.0 / 3.0).abs() < 1e-2
@@ -143,7 +145,7 @@ fn fresh_section_forces() {
     all_types("section_forces", sf::<f64>, sf::<f32>);
 }
 
-fn named<T>(r: Result<T, Error>, want: &str) -> bool {
+fn named<T>(r: &Result<T, Error>, want: &str) -> bool {
     matches!(r, Err(Error::InvalidInput { name, .. }) if name == want)
 }
 
@@ -151,11 +153,11 @@ fn named<T>(r: Result<T, Error>, want: &str) -> bool {
 fn nan_and_infinity_name_the_input() {
     // Given NaN or infinity in one input, when called, then InvalidInput names that input (D3.1, D3.2).
     for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
-        assert!(named(fef_uniform(bad, 6.0), "w"));
-        assert!(named(fef_uniform(1.0, bad), "l"));
-        assert!(named(fef_point(bad, 1.0, 6.0), "p"));
-        assert!(named(frame_local_stiffness(bad, 1.0, 1.0, 1.0), "e"));
-        assert!(named(frame_local_stiffness(1.0, 1.0, bad, 1.0), "i"));
+        assert!(named(&fef_uniform(bad, 6.0), "w"));
+        assert!(named(&fef_uniform(1.0, bad), "l"));
+        assert!(named(&fef_point(bad, 1.0, 6.0), "p"));
+        assert!(named(&frame_local_stiffness(bad, 1.0, 1.0, 1.0), "e"));
+        assert!(named(&frame_local_stiffness(1.0, 1.0, bad, 1.0), "i"));
     }
 }
 
@@ -163,19 +165,19 @@ fn nan_and_infinity_name_the_input() {
 fn non_positive_section_values_rejected() {
     // Given e, a, i or l that is 0 or negative, when called, then InvalidInput names it (D3.3).
     for bad in [0.0, -1.0] {
-        assert!(named(frame_local_stiffness(bad, 1.0, 1.0, 1.0), "e"));
-        assert!(named(frame_local_stiffness(1.0, bad, 1.0, 1.0), "a"));
-        assert!(named(frame_local_stiffness(1.0, 1.0, bad, 1.0), "i"));
-        assert!(named(frame_local_stiffness(1.0, 1.0, 1.0, bad), "l"));
-        assert!(named(fef_uniform(1.0, bad), "l"));
+        assert!(named(&frame_local_stiffness(bad, 1.0, 1.0, 1.0), "e"));
+        assert!(named(&frame_local_stiffness(1.0, bad, 1.0, 1.0), "a"));
+        assert!(named(&frame_local_stiffness(1.0, 1.0, bad, 1.0), "i"));
+        assert!(named(&frame_local_stiffness(1.0, 1.0, 1.0, bad), "l"));
+        assert!(named(&fef_uniform(1.0, bad), "l"));
     }
 }
 
 #[test]
 fn first_bad_argument_is_named() {
     // Given two bad arguments, when called, then the first in signature order is named (D3.4).
-    assert!(named(frame_local_stiffness(0.0, f64::NAN, 1.0, 1.0), "e"));
-    assert!(named(frame_local_stiffness(1.0, 1.0, 0.0, -1.0), "i"));
+    assert!(named(&frame_local_stiffness(0.0, f64::NAN, 1.0, 1.0), "e"));
+    assert!(named(&frame_local_stiffness(1.0, 1.0, 0.0, -1.0), "i"));
 }
 
 #[test]
@@ -188,7 +190,7 @@ fn load_positions_at_the_range_ends() {
         Err(Error::InvalidInput { .. })
     ));
     assert!(matches!(
-        fef_point(1.0, 6.000001, 6.0),
+        fef_point(1.0, 6.000_001, 6.0),
         Err(Error::InvalidInput { .. })
     ));
     assert!(fef_partial_uniform(1.0, 0.0, 6.0, 6.0).is_ok());
@@ -213,7 +215,7 @@ fn section_stations_outside_the_member() {
         Err(Error::InvalidInput { .. })
     ));
     assert!(matches!(
-        section_forces(q, 1.0, 0.0, 6.0, 6.000000001),
+        section_forces(q, 1.0, 0.0, 6.0, 6.000_000_001),
         Err(Error::InvalidInput { .. })
     ));
 }
@@ -270,11 +272,16 @@ fn uniform_load_fef_is_in_equilibrium() {
 #[ignore = "SVERIF F1: fef_couple end moment loses digits near a = l/3 (cancellation in 1 - 3 xi)"]
 fn couple_near_a_third_keeps_digits() {
     // Given m, a, l with a / l = 0.338 (1 - 3 a / l = -0.0099), when fef_couple runs in f64,
-    // then entry 2 is within 16 * (eps * |oracle|) of the oracle value 0.20970882152305483.
-    let v = fef_couple(23.190393447875977f64, 0.8420470952987671, 2.492105007171631).expect("fef");
-    let bound = 16.0 * f64::EPSILON * 0.20970882152305483;
+    // then entry 2 is within 16 * (eps * |oracle|) of the oracle value 0.209_708_821_523_054_83.
+    let v = fef_couple(
+        23.190_393_447_875_977_f64,
+        0.842_047_095_298_798_7,
+        2.492_105_007_171_631,
+    )
+    .expect("fef");
+    let bound = 16.0 * f64::EPSILON * 0.209_708_821_523_054_83;
     assert!(
-        (v[2] - 0.20970882152305483).abs() <= bound,
+        (v[2] - 0.209_708_821_523_054_83).abs() <= bound,
         "got {:e}",
         v[2]
     );
