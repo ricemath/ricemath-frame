@@ -53,5 +53,6 @@ Every row marked SKIPPED above could not be checked in this run. Missing tools a
 ## Tools
 The original run used mpmath 1.4.1 from a venv under target/. The lint correction regenerated points using locally available mpmath 1.3.0; no download was needed. ruff, cargo-llvm-cov present; cargo public-api, numpy, scipy absent.
 ## Gate
-`tools/gate.sh` ran with run-local temporary and cache folders. Rust format, clippy, lint standard v1, Rust tests (including tests/sverif.rs), C, Go, Python, Perl and the Octave replay (0 differences) passed. The last step, the Octave `test_pkg` (local package install of matlab/), reported `0 of 1 passed` in this environment, so the last line was not GATE GREEN. The cause was not found; no file of matlab/ is changed by this row, and the base was not re-run. D7.8 is therefore SKIPPED.
+The first `tools/gate.sh` run passed lint standard v1 (the retained review failure), Rust, C, Go, Python, Perl and the 8158-line Octave replay, but failed `test_pkg`. A verbose reproduction identified `output folder must be outside the source tree`: the requested `TMPDIR` under `target/` conflicts with the package builder's explicit path check. The gate was restarted with a fresh run-local temporary directory outside the checkout and `XDG_CACHE_HOME` under `target/sverif-cache`; the result is pending. No protected source or test file was changed.
+
 SVERIF: C 2026-12-06 0d2ddb1
