@@ -1,0 +1,145 @@
+"""Fresh oracle points for SVERIF-2: writes tests/sverif/generated/fresh_points.tsv.
+
+Inputs come from a fixed seeded sequence, rounded to float32, minus fixture rows.
+"""
+
+from __future__ import annotations
+
+import importlib
+import struct
+import sys
+from itertools import chain
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools" / "oracle"))
+f = importlib.import_module("formulas")
+mpmath = importlib.import_module("mpmath")
+
+DATE = "2026-12-06"
+OUT = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
+EDGE = 2.0**-12
+
+
+def r32(v: float) -> float:
+    """Round to float32 (a value outside its range stays as it is)."""
+    try:
+        return struct.unpack("<f", struct.pack("<f", v))[0]
+    except OverflowError:
+        return v
+
+
+def fixture_inputs() -> set:
+    """Return the (function, inputs) pairs of tests/fixtures/, as f64 and as f32."""
+    seen = set()
+    for name in ("values.tsv", "values_f32.tsv"):
+        for line in (ROOT / "tests" / "fixtures" / name).read_text().splitlines():
+            if line.startswith(("#", "function")):
+                continue
+            c = line.split("\t")
+            args = [float(a) for a in c[1].split(",")]
+            seen.add((c[0], tuple(r32(a) for a in args[1:])))
+            seen.add((c[0], tuple(args[1:])))
+    return seen
+
+
+class PointSequence:
+    """Draw reproducible test inputs using a fixed integer recurrence."""
+
+    def __init__(self, seed: int) -> None:
+        """Set the initial state of the test sequence."""
+        self.state = seed
+
+    def uniform(self, lo: float, hi: float) -> float:
+        """Map the next 32-bit state into the requested interval."""
+        self.state = (1664525 * self.state + 1013904223) % 2**32
+        return lo + (hi - lo) * (self.state / 2**32)
+
+
+def draws(g: PointSequence) -> list:
+    """Return (function, inputs) for each fresh point."""
+    pts = []
+    for _ in range(4):
+        e, a, i = (
+            r32(g.uniform(1e3, 3e8)),
+            r32(g.uniform(1e-3, 0.1)),
+            r32(g.uniform(1e-6, 1e-3)),
+        )
+        pts.extend(
+            ("frame_local_stiffness", (e, a, i, r32(g.uniform(lo, hi))))
+            for lo, hi in ((0.5, 9.0), (1e-3, 2e-3))
+        )
+    for _ in range(4):
+        ln = r32(g.uniform(1.0, 12.0))
+        pts.append(("fef_uniform", (r32(g.uniform(-30, 30)), ln)))
+        w = r32(g.uniform(-30, 30))
+        lo, hi = r32(g.uniform(0.0, 0.4) * ln), r32(g.uniform(0.6, 1.0) * ln)
+        pts.extend(
+            ("fef_partial_uniform", (w, x, y, ln))
+            for x, y in ((lo, hi), (0.0, ln), (r32(ln * EDGE), r32(ln * (1 - EDGE))))
+        )
+        p = r32(g.uniform(-50, 50))
+        for a in (
+            r32(ln * g.uniform(0.2, 0.8)),
+            0.0,
+            ln,
+            r32(ln * EDGE),
+            r32(ln * (1 - EDGE)),
+        ):
+            pts.extend((("fef_point", (p, a, ln)), ("fef_couple", (p, a, ln))))
+        # a on each side of the sign change of the couple end moment (a = ln / 3)
+        pts.extend(("fef_couple", (p, r32(ln * t), ln)) for t in (0.32, 0.34))
+    for _ in range(4):
+        ln = r32(g.uniform(1.0, 12.0))
+        q = tuple(r32(g.uniform(-40, 40)) for _ in range(6))
+        w, n = r32(g.uniform(-20, 20)), r32(g.uniform(-5, 5))
+        xs = (
+            r32(ln * g.uniform(0.1, 0.9)),
+            0.0,
+            ln,
+            r32(ln * 2.0**-14),
+            r32(ln * (1 - 2.0**-14)),
+        )
+        pts.extend(("section_forces", (*q, w, n, ln, x)) for x in xs)
+    return pts
+
+
+def flat(m: list) -> list:
+    """Flatten a matrix."""
+    return list(chain.from_iterable(m))
+
+
+def oracle(fn: str, a: tuple) -> tuple:
+    """Return the flat (values, scales) lists from the oracle."""
+    if fn == "section_forces":
+        return f.section_forces(a[:6], *a[6:])
+    vals, sc = getattr(f, fn)(*a)
+    if fn == "frame_local_stiffness":
+        return flat(vals), flat(sc)
+    return vals, sc
+
+
+def main() -> None:
+    """Write the points file."""
+    seen = fixture_inputs()
+    head = (
+        f"# generator: tools/sverif/fresh_points.py {DATE} "
+        f"mpmath {mpmath.__version__} upstream none"
+    )
+    lines = [head, "function\tindex\targs\to\tscale\tupstream"]
+    for fn, a in draws(PointSequence(20261206)):
+        if (fn, a) in seen:
+            continue
+        seen.add((fn, a))
+        vals, sc = oracle(fn, a)
+        text = ",".join(repr(x) for x in a)
+        for idx, (v, s) in enumerate(zip(vals, sc, strict=True)):
+            lines.append(
+                f"{fn}\t{idx}\t{text}\t{mpmath.nstr(v, 17)}\t{mpmath.nstr(s, 17)}\t-"
+            )
+    OUT.write_text("\n".join(lines) + "\n")
+    sys.stdout.write(f"{len(lines) - 2} rows\n")
+
+
+if __name__ == "__main__":
+    main()
