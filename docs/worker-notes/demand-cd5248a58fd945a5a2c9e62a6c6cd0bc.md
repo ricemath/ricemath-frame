@@ -19,3 +19,4 @@ Excel passes all 63 tests, including 4127 f64 replay records. XLL cross-build ch
 The second gate reached XLL but Wine could not create its server directory in the read-only runtime directory. Retrying with XDG_RUNTIME_DIR under /tmp, alongside the writable lint caches.
 The final gate retry is running with writable cache and runtime directories. The Go fix remains unchanged and both strict lint runs already pass.
 Final retry again passes Rust, Go, C and wasm stages, including zero Go lint findings and equal-bit fixture replay. Binding checks continue with the runtime-directory fix in place.
+No new code findings in the final retry; Python and Perl pass again, with Octave replay and final Excel stages still running.
