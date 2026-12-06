@@ -15,3 +15,5 @@ Whitespace checks pass, fixtures and protected API files remain unchanged, and n
 Cross builds pass. WebAssembly replay passes all 8158 fixture rows with equal bits; remaining Python, Perl, MATLAB and Excel gate stages continue.
 Python (155 tests) and Perl (2195 tests) pass. MATLAB lint and initial Octave tests pass; the final Excel checks remain.
 MATLAB/Octave replay passes all 8158 reference lines with zero differences. Excel strict TypeScript and lint checks are running.
+Excel passes all 63 tests, including 4127 f64 replay records. XLL cross-build checks are running; no implementation work remains.
+The second gate reached XLL but Wine could not create its server directory in the read-only runtime directory. Retrying with XDG_RUNTIME_DIR under /tmp, alongside the writable lint caches.
