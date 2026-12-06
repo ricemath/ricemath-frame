@@ -365,8 +365,11 @@ fn check_decoders<T: Float>() {
     ]));
     assert_eq!(fr.members.first().map(|m| m.release), Some(Release::Both));
     assert_eq!(
-        fr.frame().member_loads[0].fek.to_f64().to_bits(),
-        6.0_f64.to_bits()
+        fr.frame()
+            .member_loads
+            .first()
+            .map(|m| read(&m.fef, 5).to_f64().to_bits()),
+        Some(6.0_f64.to_bits())
     );
     assert_eq!(
         pick(&fr, &disp, &disp).to_f64().to_bits(),
