@@ -51,9 +51,10 @@ fn replay<T: Float, F: Fn(&[T]) -> Result<Vec<T>, Error>>(name: &str, f: F) {
             Ok(v) => {
                 let y = v[p.index].to_f64();
                 let bound = K * (eps * p.scale + tiny);
-                if (y - p.o).abs().partial_cmp(&bound) != Some(core::cmp::Ordering::Less)
-                    && (y - p.o).abs() != bound
-                {
+                if !matches!(
+                    (y - p.o).abs().partial_cmp(&bound),
+                    Some(Ordering::Less | Ordering::Equal)
+                ) {
                     bad.push(format!(
                         "{name}{:?}[{}]: got {y:e}, oracle {:e}",
                         p.args, p.index, p.o
