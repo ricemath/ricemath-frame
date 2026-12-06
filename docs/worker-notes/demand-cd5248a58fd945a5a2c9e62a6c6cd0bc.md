@@ -22,3 +22,5 @@ Final retry again passes Rust, Go, C and wasm stages, including zero Go lint fin
 No new code findings in the final retry; Python and Perl pass again, with Octave replay and final Excel stages still running.
 Octave replay again passes 8158 lines with zero differences; final retry is now in the Excel and XLL checks.
 Excel passes all 63 tests again. Final XLL analysis and Wine harness are running with writable runtime storage.
+Wine still attempts its fixed /run/user/1000/wine server directory despite XDG_RUNTIME_DIR. All prior gate stages pass; checking the final harness invocation before declaring the environment limitation.
+Final: repaired all three gosec findings with typed pointers and explicit array access; both Go lint configurations and race tests pass. Every gate stage before the final XLL Wine harness passes. The final harness cannot run here because wineserver requires read-only /run/user/1000/wine; writable XDG cache/runtime overrides do not resolve it. Code and tests are complete; full-gate confirmation remains an environment-dependent validation.
