@@ -107,30 +107,47 @@ macro_rules! fresh {
 fresh!(fresh_frame_local_stiffness, "frame_local_stiffness", |a| {
     frame_local_stiffness(a[0], a[1], a[2], a[3]).map(flat6)
 });
-fresh!(fresh_fef_uniform, "fef_uniform", |a| fef_uniform(a[0], a[1]).map(|v| v.to_vec()));
+fresh!(fresh_fef_uniform, "fef_uniform", |a| fef_uniform(
+    a[0], a[1]
+)
+.map(|v| v.to_vec()));
 fresh!(fresh_fef_partial_uniform, "fef_partial_uniform", |a| {
     fef_partial_uniform(a[0], a[1], a[2], a[3]).map(|v| v.to_vec())
 });
-fresh!(fresh_fef_point, "fef_point", |a| fef_point(a[0], a[1], a[2]).map(|v| v.to_vec()));
-fresh!(fresh_fef_couple, "fef_couple", |a| fef_couple(a[0], a[1], a[2]).map(|v| v.to_vec()));
+fresh!(fresh_fef_point, "fef_point", |a| fef_point(
+    a[0], a[1], a[2]
+)
+.map(|v| v.to_vec()));
+fresh!(fresh_fef_couple, "fef_couple", |a| fef_couple(
+    a[0], a[1], a[2]
+)
+.map(|v| v.to_vec()));
 fresh!(fresh_section_forces, "section_forces", |a| {
     let q = [a[0], a[1], a[2], a[3], a[4], a[5]];
     section_forces(q, a[6], a[7], a[8], a[9]).map(|v| v.to_vec())
 });
 
-fn named<T>(r: &Result<T, Error>, want: &str) -> bool {
-    matches!(r, Err(Error::InvalidInput { name, .. }) if *name == want)
+fn named<T>(r: Result<T, Error>, want: &str) -> bool {
+    matches!(r, Err(Error::InvalidInput { name, .. }) if name == want)
+}
+
+fn invalid<T>(r: Result<T, Error>) -> bool {
+    matches!(r, Err(Error::InvalidInput { .. }))
+}
+
+fn no_value<T>(r: Result<T, Error>) -> bool {
+    matches!(r, Err(Error::NoValue { .. }))
 }
 
 #[test]
 fn nan_and_infinity_name_the_input() {
-    // Given NaN or infinity in one input, when called, then InvalidInput names that input (D3.1, D3.2).
+    // Given NaN or infinity in one input, when called, then InvalidInput names it (D3.1, D3.2).
     for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
-        assert!(named(&fef_uniform(bad, 6.0), "w"));
-        assert!(named(&fef_uniform(1.0, bad), "l"));
-        assert!(named(&fef_point(bad, 1.0, 6.0), "p"));
-        assert!(named(&frame_local_stiffness(bad, 1.0, 1.0, 1.0), "e"));
-        assert!(named(&frame_local_stiffness(1.0, 1.0, bad, 1.0), "i"));
+        assert!(named(fef_uniform(bad, 6.0), "w"));
+        assert!(named(fef_uniform(1.0, bad), "l"));
+        assert!(named(fef_point(bad, 1.0, 6.0), "p"));
+        assert!(named(frame_local_stiffness(bad, 1.0, 1.0, 1.0), "e"));
+        assert!(named(frame_local_stiffness(1.0, 1.0, bad, 1.0), "i"));
     }
 }
 
@@ -138,43 +155,30 @@ fn nan_and_infinity_name_the_input() {
 fn non_positive_section_values_rejected() {
     // Given e, a, i or l that is 0 or negative, when called, then InvalidInput names it (D3.3).
     for bad in [0.0, -1.0] {
-        assert!(named(&frame_local_stiffness(bad, 1.0, 1.0, 1.0), "e"));
-        assert!(named(&frame_local_stiffness(1.0, bad, 1.0, 1.0), "a"));
-        assert!(named(&frame_local_stiffness(1.0, 1.0, bad, 1.0), "i"));
-        assert!(named(&frame_local_stiffness(1.0, 1.0, 1.0, bad), "l"));
-        assert!(named(&fef_uniform(1.0, bad), "l"));
+        assert!(named(frame_local_stiffness(bad, 1.0, 1.0, 1.0), "e"));
+        assert!(named(frame_local_stiffness(1.0, bad, 1.0, 1.0), "a"));
+        assert!(named(frame_local_stiffness(1.0, 1.0, bad, 1.0), "i"));
+        assert!(named(frame_local_stiffness(1.0, 1.0, 1.0, bad), "l"));
+        assert!(named(fef_uniform(1.0, bad), "l"));
     }
 }
 
 #[test]
 fn first_bad_argument_is_named() {
     // Given two bad arguments, when called, then the first in signature order is named (D3.4).
-    assert!(named(&frame_local_stiffness(0.0, f64::NAN, 1.0, 1.0), "e"));
-    assert!(named(&frame_local_stiffness(1.0, 1.0, 0.0, -1.0), "i"));
+    assert!(named(frame_local_stiffness(0.0, f64::NAN, 1.0, 1.0), "e"));
+    assert!(named(frame_local_stiffness(1.0, 1.0, 0.0, -1.0), "i"));
 }
 
 #[test]
 fn load_positions_at_the_range_ends() {
     // Given a = 0 and a = l, when called, then the result is finite; outside, InvalidInput (D3.5).
-    assert!(fef_point(1.0, 0.0, 6.0).is_ok());
-    assert!(fef_point(1.0, 6.0, 6.0).is_ok());
-    assert!(matches!(
-        fef_point(1.0, -1e-9, 6.0),
-        Err(Error::InvalidInput { .. })
-    ));
-    assert!(matches!(
-        fef_point(1.0, 6.000_001, 6.0),
-        Err(Error::InvalidInput { .. })
-    ));
+    assert!(fef_point(1.0, 0.0, 6.0).is_ok() && fef_point(1.0, 6.0, 6.0).is_ok());
+    assert!(invalid(fef_point(1.0, -1e-9, 6.0)));
+    assert!(invalid(fef_point(1.0, 6.000_001, 6.0)));
     assert!(fef_partial_uniform(1.0, 0.0, 6.0, 6.0).is_ok());
-    assert!(matches!(
-        fef_partial_uniform(1.0, 3.0, 3.0, 6.0),
-        Err(Error::InvalidInput { .. })
-    ));
-    assert!(matches!(
-        fef_partial_uniform(1.0, 4.0, 3.0, 6.0),
-        Err(Error::InvalidInput { .. })
-    ));
+    assert!(invalid(fef_partial_uniform(1.0, 3.0, 3.0, 6.0)));
+    assert!(invalid(fef_partial_uniform(1.0, 4.0, 3.0, 6.0)));
 }
 
 #[test]
@@ -183,45 +187,39 @@ fn section_stations_outside_the_member() {
     let q = [0.0; 6];
     assert!(section_forces(q, 1.0, 0.0, 6.0, 0.0).is_ok());
     assert!(section_forces(q, 1.0, 0.0, 6.0, 6.0).is_ok());
-    assert!(matches!(
-        section_forces(q, 1.0, 0.0, 6.0, -1e-12),
-        Err(Error::InvalidInput { .. })
-    ));
-    assert!(matches!(
-        section_forces(q, 1.0, 0.0, 6.0, 6.000_000_001),
-        Err(Error::InvalidInput { .. })
-    ));
+    assert!(invalid(section_forces(q, 1.0, 0.0, 6.0, -1e-12)));
+    assert!(invalid(section_forces(q, 1.0, 0.0, 6.0, 6.000_000_001)));
 }
 
 #[test]
 fn overflow_gives_no_value() {
     // Given the largest finite input, when an intermediate overflows, then NoValue (D3.7).
-    assert!(matches!(
-        frame_local_stiffness(f64::MAX, f64::MAX, f64::MAX, 1.0),
-        Err(Error::NoValue { .. })
-    ));
-    assert!(matches!(
-        frame_local_stiffness(f32::MAX, 1.0f32, 1.0, 1.0),
-        Err(Error::NoValue { .. })
-    ));
-    assert!(matches!(
-        fef_uniform(f64::MAX, f64::MAX),
-        Err(Error::NoValue { .. })
-    ));
+    assert!(no_value(frame_local_stiffness(
+        f64::MAX,
+        f64::MAX,
+        f64::MAX,
+        1.0
+    )));
+    assert!(no_value(frame_local_stiffness(f32::MAX, 1.0f32, 1.0, 1.0)));
+    assert!(no_value(fef_uniform(f64::MAX, f64::MAX)));
 }
 
 #[test]
 fn equal_end_points_rejected() {
     // Given equal end points, when called, then InvalidInput (D3.10).
-    let r = truss_global_stiffness(1.0, 1.0, [1.0, 2.0], [1.0, 2.0]);
-    assert!(matches!(r, Err(Error::InvalidInput { .. })));
+    assert!(invalid(truss_global_stiffness(
+        1.0,
+        1.0,
+        [1.0, 2.0],
+        [1.0, 2.0]
+    )));
 }
 
 #[test]
 fn tiny_end_point_spacing_gives_length_in_f32() {
     // Given end points 3e-25 apart in f32, when called, then the stiffness is finite or NoValue (D3.9).
     let r = truss_global_stiffness(1.0f32, 1.0, [0.0, 0.0], [3e-25, 0.0]);
-    assert!(matches!(r, Ok(_) | Err(Error::NoValue { .. })));
+    assert!(r.is_ok() || no_value(r));
 }
 
 #[test]
@@ -244,17 +242,17 @@ fn uniform_load_fef_is_in_equilibrium() {
 #[test]
 #[ignore = "SVERIF F1: fef_couple end moment loses digits near a = l/3 (cancellation in 1 - 3 xi)"]
 fn couple_near_a_third_keeps_digits() {
-    // Given m, a, l with a / l = 0.338 (1 - 3 a / l = -0.0099), when fef_couple runs in f64,
-    // then entry 2 is within 16 * (eps * |oracle|) of the oracle value 0.209_708_821_523_054_83.
-    let v = fef_couple(
+    // Given a / l = 0.338 (1 - 3 a / l = -0.0099), when fef_couple runs in f64, then entry 2
+    // is within 16 * eps * |oracle| of the oracle value 0.209_708_821_523_054_83.
+    let (m, a, l) = (
         23.190_393_447_875_977_f64,
         0.842_047_095_298_767_1,
         2.492_105_007_171_631,
-    )
-    .expect("fef");
-    let bound = 16.0 * f64::EPSILON * 0.209_708_821_523_054_83;
+    );
+    let v = fef_couple(m, a, l).expect("fef");
+    let want = 0.209_708_821_523_054_83_f64;
     assert!(
-        (v[2] - 0.209_708_821_523_054_83).abs() <= bound,
+        (v[2] - want).abs() <= 16.0 * f64::EPSILON * want,
         "got {:e}",
         v[2]
     );
