@@ -436,3 +436,32 @@ pub(crate) fn replay<T: Float, F: Fn(&[T]) -> Result<T, Error>>(function: &str, 
     );
     report
 }
+
+#[cfg(test)]
+mod validation_tests {
+    use super::*;
+
+    #[test]
+    fn malformed_fixture_rows_fail_before_replay() {
+        // Given a malformed fixture, when parsed, then validation must fail.
+        for text in [
+            "wrong header",
+            "function\targs\terror\to\tscale\tk\tx\tmono\tgroup\nf\t-",
+            "function\targs\terror\to\tscale\tk\tx\tmono\tgroup\nf\tbad\t-\t0\t1\t16\t-\t-\t-",
+        ] {
+            assert!(std::panic::catch_unwind(|| parse_rows(text, "probe")).is_err());
+        }
+    }
+
+    #[test]
+    fn malformed_decoders_fail() {
+        // Given malformed arguments, when decoded, then validation must fail.
+        assert!(std::panic::catch_unwind(|| truss::<f64>(&[])).is_err());
+        assert!(std::panic::catch_unwind(|| frame::<f64>(&[0.0; 6])).is_err());
+        assert!(std::panic::catch_unwind(|| release(4.0)).is_err());
+        assert!(std::panic::catch_unwind(|| int(-1.0)).is_err());
+        assert!(std::panic::catch_unwind(|| at([1.0], 1.0)).is_err());
+        assert!(std::panic::catch_unwind(|| at2([[1.0]], 1.0)).is_err());
+        assert!(std::panic::catch_unwind(|| at2::<f64, 1, 0>([[]], 0.0)).is_err());
+    }
+}
