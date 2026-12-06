@@ -32,7 +32,7 @@ Base: 0d2ddb1. Date: 2026-12-06. Checked by tests/sverif.rs (12 tests plus 2 ign
 | D6.2, D6.3, D6.4, D6.5, D6.6, D6.7, D6.8, D6.9 | SKIPPED | not checked in this run: the 40-minute session ended after the fresh-point, edge and gate work (finding F2) |
 | D7.1 | yes | gate manifest step passed |
 | D7.2, D7.3, D7.4, D7.5, D7.6, D7.7 | SKIPPED | not checked in this run: the 40-minute session ended after the fresh-point, edge and gate work (finding F2) |
-| D7.8 | SKIPPED | gate stopped at the Octave test_pkg step; see Gate |
+| D7.8 | SKIPPED | lint and Octave passed; final Wine XLL harness cannot create its runtime directory on the read-only sandbox filesystem; see Gate |
 | D7.9 | SKIPPED | not checked in this run: the 40-minute session ended after the fresh-point, edge and gate work (finding F2) |
 ## Findings
 ### F1 (grade C, statement D2.6, D3.11 regime change)
@@ -49,10 +49,11 @@ test result: FAILED. 0 passed; 2 failed; 0 ignored
 ```
 
 ### F2 (grade B, SKIPPED statements)
+The current gate also leaves D7.8 SKIPPED: the final Wine XLL harness cannot create its runtime directory on a read-only filesystem. This is an execution-environment limitation; the gate did not print `GATE GREEN`.
 Every row marked SKIPPED above could not be checked in this run. Missing tools and sources: numpy and scipy (not installed, not downloaded: route X not run); upstream code (`--upstream-src` has no adapter; PyNite is not readable by rule); `cargo public-api` (not installed); `cargo llvm-cov --summary-only` (installed, not run: coverage is not correctness evidence); per-function replay coverage of the C, wasm, Go cgo and Python bindings (D5: a crude name grep of capi/tests gave only noise, so no binding result is claimed; the Go package has a function for each `pub fn` name of src/ by name search). Fresh points exist for 6 of the 27 public functions.
 ## Tools
 The original run used mpmath 1.4.1 from a venv under target/. The lint correction regenerated points using locally available mpmath 1.3.0; no download was needed. ruff, cargo-llvm-cov present; cargo public-api, numpy, scipy absent.
 ## Gate
-The first `tools/gate.sh` run passed lint standard v1 (the retained review failure), Rust, C, Go, Python, Perl and the 8158-line Octave replay, but failed `test_pkg`. A verbose reproduction identified `output folder must be outside the source tree`: the requested `TMPDIR` under `target/` conflicts with the package builder's explicit path check. The gate was restarted with a fresh run-local temporary directory outside the checkout and `XDG_CACHE_HOME` under `target/sverif-cache`; the result is pending. No protected source or test file was changed.
+The first `tools/gate.sh` run passed lint standard v1 (the retained review failure), Rust, C, Go, Python, Perl and the 8158-line Octave replay, but failed `test_pkg`. A verbose reproduction identified `output folder must be outside the source tree`: the requested `TMPDIR` under `target/` conflicts with the package builder's explicit path check. The gate was restarted with a fresh run-local temporary directory outside the checkout and `XDG_CACHE_HOME` under `target/sverif-cache`; Octave `test_pkg` then passed (1 of 1), as did the 8158-line Octave replay, all 63 Excel Node tests, the add-in build, and the XLL cross build and lint. The final XLL harness exited 1 with `wineserver: mkdir <runtime>/wine/server-…: Read-only file system`. A focused rerun with writable `XDG_RUNTIME_DIR` and `TMPDIR` still used the same inaccessible runtime location. The gate therefore exits 1 without `GATE GREEN`; D7.8 remains SKIPPED for this sandbox limitation. No protected source or test file was changed.
 
 SVERIF: C 2026-12-06 0d2ddb1
