@@ -1,7 +1,8 @@
 //! SVERIF-2 checks: fresh oracle points (route O) and edge statements of docs/sverif/dod.md.
-//! The points come from tests/sverif/generated/fresh_points.tsv (made by `tools/sverif/fresh_points.py`).
+//! The points come from `tests/sverif/generated/fresh_points.tsv` (made by `tools/sverif/fresh_points.py`).
 //! The bound is the route O bound of the fixtures: k * (eps * scale + tiny), with k = 16.
 
+use core::cmp::Ordering;
 use ricemath_frame::diagram::section_forces;
 use ricemath_frame::element::{frame_local_stiffness, truss_global_stiffness};
 use ricemath_frame::fixed_end::{fef_couple, fef_partial_uniform, fef_point, fef_uniform};
