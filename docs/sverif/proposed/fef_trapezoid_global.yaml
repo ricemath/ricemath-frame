@@ -1,0 +1,27 @@
+# Draft spec; not checked by tools/check_specs.py (spec/ only).
+name: fef_trapezoid_global
+module: projection
+status: proposed
+row: FEF-TRAPEZOID-GLOBAL
+functions: [fef_trapezoid_global]
+signatures: |
+  pub fn fef_trapezoid_global<T: Float>(w1: T, w2: T, a: T, b: T, l: T, c: T, s: T) -> Result<[T; 6], Error>
+summary: "the local fixed-end forces of a linear load given in global axes (force per unit of member length) on an inclined member"
+fixture: values.tsv fef_trapezoid_global
+formula: "split the global intensity [0, -w] into local axial and transverse parts with c and s (as local_load), then fef_linear and fef_axial pieces of the same range"
+range_note: "as fef_linear; c and s finite with c^2 + s^2 = 1 within the bound; fixtures: horizontal, vertical, 30 and 45 degrees, partial range, w1 = w2"
+citations:
+  - source: "Fixed-end forces of a linearly varying load and the rotation of a load to member axes (textbook matrix structural analysis); written from the mathematics; no source text was read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the integrals of the shape functions; both precisions"
+    test: tests/fef_trapezoid_global.rs
+  - route: X
+    what: "scipy.integrate.quad of the same integrals"
+    test: tests/fef_trapezoid_global.rs
+  - route: P
+    what: "w1 = w2 equals the uniform global form of projection; a horizontal member equals fef_linear; resultant forces equal the area of the load"
+    test: tests/fef_trapezoid_global.rs
+types: [f32, f64]

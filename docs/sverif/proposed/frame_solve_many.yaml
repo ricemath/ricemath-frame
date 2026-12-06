@@ -1,0 +1,27 @@
+# Draft spec; not checked by tools/check_specs.py (spec/ only).
+name: frame_solve_many
+module: frame
+status: proposed
+row: FRAME-SOLVE-MANY
+functions: [frame_solve_many]
+signatures: |
+  pub fn frame_solve_many<T: Float>(frame: &Frame<'_, T>, cases: &[&[NodalLoad<T>]], work: &mut [T], disp: &mut [T], react: &mut [T]) -> Result<(), Error>
+summary: "the displacements and reactions of a plane frame for several nodal load cases with one factorisation"
+fixture: values.tsv frame_solve_many
+formula: "factor K once by LDL^T (crate::linalg); for each case solve K u = P and compute the reactions; disp and react hold one block per case"
+range_note: "cases.len() >= 1; disp and react hold cases.len() blocks of the size of frame_solve; the loads of frame are ignored (the cases replace them); member loads of frame apply to every case; errors as frame_solve"
+citations:
+  - source: "Direct stiffness method with several load vectors (textbook matrix structural analysis); written from the mathematics; no source text was read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits, LU for each case; portal and two-bay frames with 2 and 5 cases; both precisions"
+    test: tests/frame_solve_many.rs
+  - route: X
+    what: "numpy.linalg.solve with a matrix of right-hand sides"
+    test: tests/frame_solve_many.rs
+  - route: P
+    what: "each block equals frame_solve of that case bit for bit; the sum of two cases equals the solve of the summed load (linearity); a mechanism gives Unstable"
+    test: tests/frame_solve_many.rs
+types: [f32, f64]
