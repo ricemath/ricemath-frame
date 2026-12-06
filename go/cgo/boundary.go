@@ -2,22 +2,49 @@
 
 package framecgo
 
-import "unsafe"
-
-// pointer supplies a non-null boundary pointer even for an empty caller slice.
-func pointer[T any](s []T) unsafe.Pointer {
+// pointer supplies a non-null typed pointer even for an empty caller slice.
+func pointer[T any](s []T) *T {
 	if len(s) == 0 {
-		return unsafe.Pointer(new(T))
+		return new(T)
 	}
-	return unsafe.Pointer(&s[0])
+	return &s[0]
 }
 
-// elemSize returns the byte size of T.
-func elemSize[T any]() uintptr {
-	return unsafe.Sizeof(*new(T))
+// scalars selects the concrete scalar slice used by each public C wrapper.
+func scalars[T, S any](s []T) *S {
+	v, ok := any(s).([]S)
+	if !ok {
+		panic("unsupported boundary scalar type")
+	}
+	return pointer(v)
 }
 
-// address returns p as a boundary pointer.
-func address[T any](p *T) unsafe.Pointer {
-	return unsafe.Pointer(p)
+// output selects the first scalar of a supported fixed result without reinterpreting memory.
+func output[T, R any](out *R) *T {
+	switch p := any(out).(type) {
+	case *[2]T:
+		return &p[0]
+	case *[3]T:
+		return &p[0]
+	case *[6]T:
+		return &p[0]
+	case *[4][4]T:
+		return &p[0][0]
+	case *[6][6]T:
+		return &p[0][0]
+	default:
+		panic("unsupported boundary result shape")
+	}
+}
+
+// modelScalars selects scalar or member-force storage without reinterpreting memory.
+func modelScalars[T, S any](out []T) *S {
+	switch s := any(out).(type) {
+	case []S:
+		return pointer(s)
+	case [][6]S:
+		return &pointer(s)[0]
+	default:
+		panic("unsupported boundary model output")
+	}
 }
