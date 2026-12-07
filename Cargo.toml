@@ -9,6 +9,14 @@ readme = "README.md"
 keywords = ["structural", "frame", "truss", "stiffness-method", "no-std"]
 categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-frame-rust"
+# Package files. The paths after "/Cargo.toml" are read by tests (see docs/release-checklist-0.1.md).
+include = [
+    "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
+    "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
+    "/CITATION.cff", "/Cargo.toml",
+    "/docs/guide/*.md", "/docs/metadata.toml", "/docs/validation-report.json", "/spec/*.yaml",
+    "/tools/gate.sh", "/tools/lint/check_lints.py", "/tools/lint/check_fn_docs.py",
+]
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
 publish = false
 
