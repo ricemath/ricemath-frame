@@ -148,3 +148,16 @@ Base commit e768435. Tests only; no source code of the crate changed.
 `tools/gate.sh` was not run to the end in this session (it needs tools that this sandbox lacks); `cargo test --offline --test sverif` gives 28 passed, 0 failed.
 
 SVERIF: B 2026-12-06 e768435
+
+## Recheck 3 (FRAME-SVERIF-4-RECHECK-2)
+Base commit 98cfc4d. Tests only; no source code of the crate changed. `tests/sverif.rs` holds no `#[ignore]`; `cargo test --offline --test sverif` gives 28 passed, 0 failed, 0 ignored.
+
+| Statement | Result |
+|---|---|
+| D7.8 | yes: `bash tools/gate.sh` ran to the end in this session; the Wine XLL harness ran ("XLL: 41 registrations and UDF checks, 0 failures") and the last line is `GATE GREEN`. The earlier SKIPPED reason (no Wine runtime directory) no longer holds. |
+| D4.20 | partly: the two-call bit repeatability is yes (see Recheck 2). The `std` against `no_std` bit comparison stays SKIPPED: no tool in the repository compares the bits of two builds on fresh points. |
+| D5.11, D5.12 | SKIPPED: no cross-run tool exists that runs the bindings on fresh points of tools/sverif/fresh_points.py. The gate checks each binding on the fixtures only. |
+
+The mpmath check with the sverif environment was not run in this session (the command was refused by the sandbox), so no fresh point was added. F2 stays open (grade B) for D4.20 (cross-build), D5.11 and D5.12.
+
+SVERIF: B 2026-12-06 98cfc4d
