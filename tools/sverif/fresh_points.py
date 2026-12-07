@@ -355,7 +355,7 @@ def inputs(name: str, j: int) -> tuple:
     }
     c = e * inertia / length
     # Exact binary spring values straddle the characteristic EI/L scale.
-    springs = (2**-10, 2**40) if j % 2 else (1, 1024)
+    springs = (1e-3, 1e12) if j % 2 else (1, 1024)
     k1, k2 = (float(Decimal(c) * Decimal(v)) for v in springs)
     # Round to exact f32 inputs before the oracle sees them.
     k1, k2 = (struct.unpack("<f", struct.pack("<f", v))[0] for v in (k1, k2))
@@ -372,7 +372,10 @@ def main() -> None:
         functions.extend(line.removeprefix("functions: [").removesuffix("]").split(", "))
     lines = [
         "# tools/sverif/fresh_points.py v2; 2026-12-06; decimal precision=70; upstream none",
-        "# inputs exact f32/f64; scale=call maximum, including imposed force terms; bound=16*(eps*scale+tiny)",
+        (
+            "# inputs exact f32/f64; scale=call maximum, including imposed force terms; "
+            "bound=16*(eps*scale+tiny)"
+        ),
         "function\tindex\targs\to\tscale\tupstream",
     ]
     for name in functions:
