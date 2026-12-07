@@ -84,4 +84,5 @@ export interface Module {
   f32: Functions;
 }
 
-export function load(source: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<Module>;
+/** Loads the module from `source`; with no source, from the ricemath_frame_wasm.wasm file next to frame.js. */
+export function load(source?:ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<Module>;
