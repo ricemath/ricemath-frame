@@ -154,13 +154,8 @@ ALLOWED = (
     "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
 )
 FOLDERS = ("src/", "tests/", "examples/")
-# Paths that tests read (the extra paths of the include list in Cargo.toml).
-EXTRA = (
-    "docs/guide/*.md", "docs/metadata.toml", "docs/validation-report.json", "spec/*.yaml",
-    "tools/gate.sh", "tools/lint/check_lints.py", "tools/lint/check_fn_docs.py", "PLAN.md",
-    "docs/c-api.md", "docs/excel.md", "docs/excel-xll.md", "docs/go.md", "docs/matlab.md",
-    "docs/perl.md", "docs/python.md", "docs/wasm.md",
-)
+# Extra paths of the include list in Cargo.toml (none).
+EXTRA = ()
 REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
 LIMIT = 5000000
 

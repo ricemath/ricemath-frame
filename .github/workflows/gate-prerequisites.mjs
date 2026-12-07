@@ -437,15 +437,10 @@ test("crates.io package: list of this repository passes", () => {
 });
 
 // Given an extra path, when the package step runs, then it fails and names the path.
-// tools/gate.sh is read by include_str! in tests/fn_docs.rs and tests/lint_standard.rs, so it is an
-// allowed extra path; tools/oracle/gen_fixtures.py is read by no test.
 test("crates.io package: extra path fails and is named", () => {
-  const result = runPackageStep(`${repositoryList()}tools/oracle/gen_fixtures.py\n`);
+  const result = runPackageStep(`${repositoryList()}tools/gate.sh\n`);
   assert.equal(result.status, 1, result.stdout + result.stderr);
-  assert.match(
-    result.stderr,
-    /crates\.io package: path tools\/oracle\/gen_fixtures\.py is not allowed/,
-  );
+  assert.match(result.stderr, /crates\.io package: path tools\/gate\.sh is not allowed/);
 });
 
 test("crates.io package: missing LICENSE-MIT fails", () => {

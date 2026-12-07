@@ -9,15 +9,13 @@ readme = "README.md"
 keywords = ["structural", "frame", "truss", "stiffness-method", "no-std"]
 categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-frame-rust"
-# Package files. The paths after "/Cargo.toml" are read by tests (see docs/release-checklist-0.1.md).
+# Package files: the crate and the tests of its functions. The "!" entries leave out the tests that
+# check the repository (see docs/release-checklist-0.1.md).
 include = [
     "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
     "/CITATION.cff", "/Cargo.toml",
-    "/docs/guide/*.md", "/docs/metadata.toml", "/docs/validation-report.json", "/spec/*.yaml",
-    "/tools/gate.sh", "/tools/lint/check_lints.py", "/tools/lint/check_fn_docs.py", "/PLAN.md",
-    "/docs/c-api.md", "/docs/excel.md", "/docs/excel-xll.md", "/docs/go.md", "/docs/matlab.md",
-    "/docs/perl.md", "/docs/python.md", "/docs/wasm.md",
+    "!/tests/doc_examples.rs", "!/tests/fn_docs.rs", "!/tests/lint_standard.rs", "!/tests/sverif.rs",
 ]
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
 publish = false
