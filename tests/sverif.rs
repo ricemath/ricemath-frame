@@ -983,3 +983,41 @@ fn free_thermal_expansion_rigid_settlement_and_shear_flexibility() {
     );
     assert!(compliance > 4.0_f64.powi(3) / (3.0 * 128.0 * 0.5));
 }
+
+#[test]
+fn fresh_inputs_are_exact_in_both_types_and_not_legacy_fixtures() {
+    // Given fresh inputs, when compared with both legacy fixture sets, then they are new and exact.
+    let all = points();
+    for rows in all.values() {
+        for p in rows {
+            for &v in &p.args {
+                assert_eq!(<f32 as Float>::from_f64(v).to_f64().to_bits(), v.to_bits());
+            }
+        }
+    }
+    for text in [
+        include_str!("fixtures/values.tsv"),
+        include_str!("fixtures/values_f32.tsv"),
+    ] {
+        for line in text
+            .lines()
+            .filter(|line| !line.starts_with('#') && !line.starts_with("function\t"))
+        {
+            let mut fields = line.split('\t');
+            let name = fields.next().unwrap();
+            let args: Vec<f64> = fields
+                .next()
+                .unwrap()
+                .split(',')
+                .skip(1)
+                .map(|s| s.parse().unwrap())
+                .collect();
+            if let Some(rows) = all.get(name) {
+                assert!(
+                    !rows.iter().any(|p| p.args == args),
+                    "fixture reused: {name}{args:?}"
+                );
+            }
+        }
+    }
+}
