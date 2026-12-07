@@ -291,10 +291,10 @@ target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "${WHEELS[0]
 REPO="$PWD"
 (
   cd target/wheel-run
-  env -u RICEMATH_FRAME_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 ../wheel-venv/bin/python -c \
+  env -u RICEMATH_FRAME_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 "$REPO/target/wheel-venv/bin/python" -c \
     'import pathlib, sys, pyrmframe; p = pathlib.Path(pyrmframe.__file__).resolve(); print("imported from", p); sys.exit("pyrmframe is not the installed wheel" if "wheel-venv" not in str(p) else 0)'
   env -u RICEMATH_FRAME_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 RICEMATH_FRAME_RESULTS="$REPO/target/python/fixture_results.tsv" \
-    ../wheel-venv/bin/python -m pytest -q -p no:cacheprovider "$REPO/python/tests/test_replay.py"
+    "$REPO/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider "$REPO/python/tests/test_replay.py"
 )
 
 PERL_FILES=$(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
