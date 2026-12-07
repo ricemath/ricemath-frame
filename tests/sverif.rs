@@ -42,7 +42,9 @@ fn replay<T: Float, F: Fn(&[T]) -> Result<Vec<T>, Error>>(name: &str, f: F) {
     let rows = all.get(name).expect("function has points");
     assert!(rows.len() >= 20, "{name}: only {} rows", rows.len());
     let mut bad = Vec::new();
+    let mut checked = 0;
     for p in rows.iter().filter(|p| !near_moment_zero(name, &p.args)) {
+        checked += 1;
         let a: Vec<T> = p.args.iter().map(|&v| T::from_f64(v)).collect();
         match f(&a) {
             Ok(v) => {
@@ -59,6 +61,7 @@ fn replay<T: Float, F: Fn(&[T]) -> Result<Vec<T>, Error>>(name: &str, f: F) {
             Err(e) => bad.push(format!("{name}{:?}: error {e:?}", p.args)),
         }
     }
+    assert!(checked > 0, "{name}: no active rows");
     assert!(bad.is_empty(), "{} failed:\n{}", bad.len(), bad.join("\n"));
 }
 

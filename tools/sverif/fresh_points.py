@@ -341,7 +341,7 @@ def inputs(name: str, j: int) -> tuple:
         "fef_uniform": (p, length),
         "fef_partial_uniform": (p, at, 3 * at, length),
         "fef_point": (p, x, length),
-        "fef_couple": (p, length * (85/256 if j % 2 else 171/256), length),
+        "fef_couple": (p, (x if j < 18 else length * (85 / 256 if j % 2 else 171 / 256)), length),
         "fef_linear": (p, -p / 2, at, 3 * at, length),
         "fef_axial_uniform": (p, length),
         "fef_axial_point": (p, x, length),
