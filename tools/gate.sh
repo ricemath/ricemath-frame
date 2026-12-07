@@ -288,12 +288,13 @@ if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
   echo "wheel: ${WHEELS[0]}"
   python3 -m venv --clear --system-site-packages target/wheel-venv
   target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "${WHEELS[0]}"
+  REPO="$PWD"
   (
     cd target/wheel-run
     env -u RICEMATH_FRAME_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 ../wheel-venv/bin/python -c \
       'import pathlib, sys, pyrmframe; p = pathlib.Path(pyrmframe.__file__).resolve(); print("imported from", p); sys.exit("pyrmframe is not the installed wheel" if "wheel-venv" not in str(p) else 0)'
-    env -u RICEMATH_FRAME_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 RICEMATH_FRAME_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
-      ../wheel-venv/bin/python -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests/test_replay.py"
+    env -u RICEMATH_FRAME_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 RICEMATH_FRAME_RESULTS="$REPO/target/python/fixture_results.tsv" \
+      ../wheel-venv/bin/python -m pytest -q -p no:cacheprovider "$REPO/python/tests/test_replay.py"
   )
 else
   echo "SKIPPED: setuptools or wheel is not installed"
