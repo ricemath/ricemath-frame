@@ -6,7 +6,6 @@ build-backend = "setuptools.build_meta"
 name = "pyrmframe"
 version = "0.1.0"
 description = "Linear elastic plane frame and truss mechanics over the ricemath-frame C library."
-readme = "README.md"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
 requires-python = ">=3.10"
@@ -23,6 +22,30 @@ classifiers = [
     "Topic :: Scientific/Engineering",
     "Typing :: Typed",
 ]
+
+[project.readme]
+content-type = "text/markdown"
+text = """
+# pyrmframe
+
+`pyrmframe` binds the ricemath-frame C library with `ctypes`. It computes linear elastic plane
+mechanics: displacements, reactions and member forces of frames and trusses, with no design checks.
+Every number comes from the C library inside the wheel, so each result has the bits of the Rust result
+in the same precision.
+
+```sh
+pip install pyrmframe
+```
+
+```python
+import pyrmframe
+
+print(pyrmframe.fef_uniform(6.0, 2.0))
+```
+
+The package loads the library from `RICEMATH_FRAME_LIB` when it is set, else from `pyrmframe/_lib/`.
+Source, documentation and licences: https://github.com/ricemath/ricemath-frame-rust
+"""
 
 [project.urls]
 Repository = "https://github.com/ricemath/ricemath-frame-rust"
