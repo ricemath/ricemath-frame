@@ -108,7 +108,8 @@ def test_workflow_builds_without_publish() -> None:
     found = set(re.findall(r"- os: (\S+)\n\s+arch: (\S+)", text))
     assert found == PLATFORMS
     assert "secrets." not in text
-    assert not re.search(r"publish|upload-pypi|twine|gh-action-pypi", text.replace("no publish", ""))
+    steps = text.replace("no publish", "")
+    assert not re.search(r"publish|upload-pypi|twine|gh-action-pypi", steps)
 
 
 def test_docs_name_the_compiled_module() -> None:
