@@ -78,7 +78,8 @@ def test_pyo3_manifest_is_pinned_and_linted() -> None:
     locked = [p["version"] for p in lock["package"] if p["name"] == "pyo3"]
     assert locked == [version[1:]]
     root = tomllib.loads((ROOT / "Cargo.toml").read_text())
-    assert manifest["lints"] == root["workspace"]["lints"]
+    assert manifest["lints"] == {"workspace": True}
+    assert manifest["workspace"]["lints"] == root["workspace"]["lints"]
 
 
 def test_compiled_module_imports() -> None:
