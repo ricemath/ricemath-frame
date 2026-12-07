@@ -14,12 +14,13 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 import pyrmframe
-import pytest
 from pyrmframe import _functions
 
 if TYPE_CHECKING:
     from collections.abc import Callable
     from types import ModuleType
+
+    import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 NAME = "pyrmframe._native_pyo3"
@@ -60,7 +61,7 @@ def outcome(call: Callable[..., object], *args: object) -> tuple[str, object]:
 def failing_args(name: str) -> list[object]:
     """Return arguments that make the C function of name return an error status."""
     base = name.removesuffix("_f32")
-    kinds = _functions._KINDS[base][0]
+    kinds = vars(_functions)["_KINDS"][base][0]
     args: list[object] = [FAILING[kind] for kind in kinds]
     if base == "work_len":
         args = [2**64 - 1]

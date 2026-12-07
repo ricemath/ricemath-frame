@@ -21,7 +21,6 @@ from ._functions import Release, public
 from ._native import LIB, LibraryNotFoundError
 
 
-
 def _pyo3() -> object | None:
     """Return the pyo3 module, or None when it cannot be imported."""
     folder = os.environ.get("RICEMATH_FRAME_PYO3_DIR")
