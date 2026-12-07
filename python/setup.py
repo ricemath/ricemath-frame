@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import os
 import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -27,8 +26,9 @@ class BuildWithLibrary(build_py):
     def run(self) -> None:
         """Build the Python files, then add the C library to the build copy."""
         super().run()
-        command = ["cargo", "build", "--release", "--locked", "-p", "ricemath-frame-capi"]
-        subprocess.run(command, cwd=ROOT, check=True)  # Fixed arguments, no shell.
+        manifest = str(ROOT / "Cargo.toml")
+        package = ["-p", "ricemath-frame-capi", "--manifest-path", manifest]
+        self.spawn(["cargo", "build", "--release", "--locked", *package])
         triple = os.environ.get("CARGO_BUILD_TARGET")
         release = ROOT / "target" / triple / "release" if triple else ROOT / "target" / "release"
         folder = Path(self.build_lib) / "pyrmframe" / "_lib"

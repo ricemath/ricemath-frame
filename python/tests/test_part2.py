@@ -5,8 +5,8 @@ import os
 import re
 import struct
 
-import pytest
 import pyrmframe as frame
+import pytest
 from pyrmframe._functions import PART2, _convert
 from pyrmframe._native import LIB, ErrorDetail
 from test_part1 import ROOT, _numbers

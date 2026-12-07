@@ -11,8 +11,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pytest
 import pyrmframe as frame
+import pytest
 from pyrmframe._functions import PARAMETERS as ALL_PARAMETERS
 from pyrmframe._native import LIB, PROTOTYPES, ROOT, ErrorDetail
 
@@ -207,7 +207,7 @@ def test_stub_and_version() -> None:
 
 
 def test_missing_library(tmp_path: Path) -> None:
-    """An explicit missing library fails import and names both search locations."""
+    """An explicit missing library fails import and names all three search locations."""
     missing = str(tmp_path / "missing.so")
     result = subprocess.run(  # The interpreter and script are fixed, with no shell.
         [sys.executable, "-c", "import pyrmframe"],
@@ -220,6 +220,7 @@ def test_missing_library(tmp_path: Path) -> None:
     assert "LibraryNotFoundError" in result.stderr
     assert missing in result.stderr
     assert str(ROOT / "target/release") in result.stderr
+    assert str(ROOT / "python/pyrmframe/_lib") in result.stderr
 
 
 def test_keyword_calls() -> None:
