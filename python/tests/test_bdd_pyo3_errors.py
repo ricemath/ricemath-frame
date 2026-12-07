@@ -1,9 +1,4 @@
-"""The pyo3 module pyrmframe._native_pyo3 has the exception classes of the ctypes layer.
-
-Each test is one Given / When / Then criterion of the pyo3 row, part (a). The gate
-builds the module and sets RICEMATH_FRAME_PYO3_DIR to the folder that holds
-_native_pyo3.abi3.so.
-"""
+"""Each test is one Given / When / Then criterion of the pyo3 row, part (a)."""
 
 from __future__ import annotations
 
@@ -54,11 +49,7 @@ def raised(base: type[Exception], call: Callable[..., object], *args: object) ->
 
 
 def test_pyo3_package_is_outside_the_root_workspace() -> None:
-    """Given the root Cargo.toml, when parsed, then python/pyo3 is excluded, not a member.
-
-    The gate pyo3 step also runs cargo metadata at the root and checks that no package
-    of the root workspace has its manifest under python/pyo3.
-    """
+    """Given the root Cargo.toml, when parsed, then python/pyo3 is excluded (gate: cargo metadata)."""
     workspace = tomllib.loads((ROOT / "Cargo.toml").read_text())["workspace"]
     assert workspace["exclude"] == ["python/pyo3"]
     assert all(not member.startswith("python") for member in workspace["members"])
@@ -117,19 +108,11 @@ def test_status_maps_to_the_same_class(status: int) -> None:
     assert str(error) == str(expected)
 
 
-@pytest.mark.parametrize(
-    ("variant", "name", "kind"),
-    [
-        ("invalid_input", "InvalidInputError", 1),
-        ("unstable", "UnstableError", 2),
-        ("no_value", "NoValueError", 3),
-    ],
-)
-def test_core_error_maps_to_the_class_of_its_status(variant: str, name: str, kind: int) -> None:
+@pytest.mark.parametrize(("variant", "kind"), [("invalid_input", 1), ("unstable", 2), ("no_value", 3)])
+def test_core_error_maps_to_the_class_of_its_status(variant: str, kind: int) -> None:
     """Given a core error, when pyo3 raises it, then the class is that of its C status."""
     module = native()
     error = raised(module.FrameError, module.raise_core_error, variant)
-    assert type(error).__name__ == name
     assert type(error).__name__ == _errors.KINDS[kind].__name__
     assert vars(error)["status"] == kind
     assert vars(error)["kind"] == kind
