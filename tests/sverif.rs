@@ -472,6 +472,7 @@ fn fresh_remaining_spec_functions() {
             "fef_point",
             "fef_couple",
             "section_forces",
+            "ldlt_spd",
         ]
         .contains(&n.as_str())
     }) {
@@ -1015,5 +1016,102 @@ fn fresh_inputs_are_exact_in_both_types_and_not_legacy_fixtures() {
                 );
             }
         }
+    }
+}
+
+fn solve_spd<T: Float>(args: &[f64]) -> Vec<T> {
+    // Solve one fresh SPD system with the crate LDLT solver in type T.
+    let mut n = 1;
+    while n * n + n < args.len() {
+        n += 1;
+    }
+    assert_eq!(n * n + n, args.len());
+    let mut a: Vec<T> = args[..n * n].iter().map(|&v| T::from_f64(v)).collect();
+    let mut b: Vec<T> = args[n * n..].iter().map(|&v| T::from_f64(v)).collect();
+    ricemath_frame::linalg::ldlt_solve(&mut a, &mut b).expect("SPD system solves");
+    b
+}
+
+fn spd_sweep<T: Float>() {
+    // Given fresh SPD matrices, when LDLT runs, then the residual is within n * eps * |A| * |x|.
+    let all = points();
+    let rows = all.get("ldlt_spd").expect("ldlt_spd points");
+    let eps = T::EPSILON.to_f64();
+    let mut done = 0;
+    for p in rows.iter().filter(|p| p.index == 0) {
+        let x = solve_spd::<T>(&p.args);
+        let again = solve_spd::<T>(&p.args);
+        // D4.20: repeated calls give equal bits.
+        assert!(
+            x.iter()
+                .zip(&again)
+                .all(|(u, v)| u.to_f64().to_bits() == v.to_f64().to_bits())
+        );
+        let n = x.len();
+        for i in 0..n {
+            let mut r = -p.args[n * n + i];
+            let mut mag = p.args[n * n + i].abs();
+            for (c, xc) in x.iter().enumerate() {
+                let term = p.args[i * n + c] * xc.to_f64();
+                r += term;
+                mag += term.abs();
+            }
+            assert!(
+                r.abs() <= 64.0 * (n as f64) * eps * mag,
+                "row {i}: residual {r:e}"
+            );
+        }
+        done += 1;
+    }
+    assert!(done >= 20);
+}
+
+#[test]
+fn ldlt_residual_sweep_on_fresh_spd_matrices() {
+    spd_sweep::<f64>();
+    spd_sweep::<f32>();
+}
+
+fn rank(mut m: Vec<Vec<f64>>) -> usize {
+    // Gaussian elimination with complete pivoting and a relative tolerance.
+    let n = m.len();
+    let big = m.iter().flatten().fold(0.0_f64, |s, v| s.max(v.abs()));
+    let mut r = 0;
+    while r < n {
+        let (mut pi, mut pj, mut best) = (r, r, 0.0_f64);
+        for i in r..n {
+            for j in r..n {
+                if m[i][j].abs() > best {
+                    (pi, pj, best) = (i, j, m[i][j].abs());
+                }
+            }
+        }
+        if best <= 1e-10 * big {
+            break;
+        }
+        m.swap(r, pi);
+        for row in &mut m {
+            row.swap(r, pj);
+        }
+        for i in r + 1..n {
+            let f = m[i][r] / m[r][r];
+            for j in r..n {
+                let v = m[r][j];
+                m[i][j] -= f * v;
+            }
+        }
+        r += 1;
+    }
+    r
+}
+
+#[test]
+fn member_stiffness_rank_is_size_minus_three() {
+    // Given the stiffness matrix at 19 lengths, when its rank is computed, then it is 6 - 3.
+    for j in 1..20 {
+        let l = f64::from(j) / 4.0 + 1.0;
+        let k = frame_local_stiffness(128.0, 2.0, 0.5, l).unwrap();
+        let m: Vec<Vec<f64>> = k.iter().map(|r| r.to_vec()).collect();
+        assert_eq!(rank(m), 3, "length {l}");
     }
 }
