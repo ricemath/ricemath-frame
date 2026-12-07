@@ -16,13 +16,8 @@ if TYPE_CHECKING:
     Scalar = ctypes.c_float | ctypes.c_double
 
 
-class Release(enum.IntEnum):
-    """Which member ends are released."""
-
-    NEITHER = 0
-    START = 1
-    END = 2
-    BOTH = 3
+# Which member ends are released; the stub `__init__.pyi` declares the members.
+Release = enum.IntEnum("Release", [("NEITHER", 0), ("START", 1), ("END", 2), ("BOTH", 3)])
 
 
 # Name and the parameter names in C order; the kinds come from PROTOTYPES.
@@ -164,23 +159,24 @@ def _make(name: str, suffix: str) -> Callable[..., object]:
         bound = signature.bind(*args, **kwargs)
         detail = ErrorDetail()
         converted, keep, writes = _convert(name, kinds, names, bound.arguments.values(), ctype)
-        result = ctypes.c_size_t() if out == "n" else (ctype * out)() if out else None
-        output = [ctypes.byref(result)] if out == "n" else [result] if out else []
+        count = ctypes.c_size_t()
+        size = out if isinstance(out, int) else 0
+        result = (ctype * size)()
+        output = [ctypes.byref(count)] if out == "n" else [result] if size else []
         check(function(*converted, *output, ctypes.byref(detail)), detail)
         for value, array in writes:
             value[:] = array
         if out == "n":
-            return result.value if name in {"work_len", "frame_solve_p_delta"} else None
-        if not out:
+            return count.value if name in {"work_len", "frame_solve_p_delta"} else None
+        if not size:
             return tuple(keep[1]) if name == "ldlt_solve" else None
         values = tuple(result)
-        side = {36: 6, 16: 4}.get(out)
-        return tuple(values[k : k + side] for k in range(0, out, side)) if side else values
+        side = {36: 6, 16: 4}.get(size)
+        return tuple(values[k : k + side] for k in range(0, size, side)) if side else values
 
-    call.__name__ = call.__qualname__ = name + suffix
-    call.__doc__ = f"Call `rm_frame_{name}{suffix}` and return its result."
+    doc = f"Call `rm_frame_{name}{suffix}` and return its result."
     if "P" in kinds:
-        call.__doc__ += (
+        doc += (
             " Models map C field names to rows: nodes (x,y), bars or members in C order, "
             "supports (node,fix[3],spring[3]), loads (node,force[3]), and member_loads "
             "(member,fef[6]). Writable arguments are flat lists updated on success; "
@@ -196,7 +192,14 @@ def _make(name: str, suffix: str) -> Callable[..., object]:
             for parameter, kind in zip(names, kinds, strict=True)
         ],
     )
-    call.__signature__ = signature  # type: ignore[attr-defined]
+    # Set by name: the attributes are read by `inspect` and `help`, not by this package.
+    for attribute, value in (
+        ("__name__", name + suffix),
+        ("__qualname__", name + suffix),
+        ("__doc__", doc),
+        ("__signature__", signature),
+    ):
+        setattr(call, attribute, value)
     return call
 
 
