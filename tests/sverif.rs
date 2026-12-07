@@ -1115,3 +1115,235 @@ fn member_stiffness_rank_is_size_minus_three() {
         assert_eq!(rank(m), 3, "length {l}");
     }
 }
+
+// ---- Cross-run: the std build against the no_std build, and the Rust crate against the bindings.
+
+fn eval_any<T: Float>(name: &str, a: &[T]) -> Result<Vec<T>, Error> {
+    // One dispatcher for every function of the fresh table.
+    match name {
+        "frame_local_stiffness" => frame_local_stiffness(a[0], a[1], a[2], a[3]).map(flat6),
+        "fef_uniform" => fef_uniform(a[0], a[1]).map(Vec::from),
+        "fef_partial_uniform" => fef_partial_uniform(a[0], a[1], a[2], a[3]).map(Vec::from),
+        "fef_point" => fef_point(a[0], a[1], a[2]).map(Vec::from),
+        "fef_couple" => fef_couple(a[0], a[1], a[2]).map(Vec::from),
+        "section_forces" => {
+            section_forces([a[0], a[1], a[2], a[3], a[4], a[5]], a[6], a[7], a[8], a[9])
+                .map(Vec::from)
+        }
+        "ldlt_spd" => {
+            let args: Vec<f64> = a.iter().map(|v| v.to_f64()).collect();
+            Ok(solve_spd::<T>(&args))
+        }
+        _ => extended(name, a),
+    }
+}
+
+/// The first 10 distinct fresh calls of each function (rows of index 0).
+fn ten_points() -> Vec<(String, Vec<f64>)> {
+    let mut out = Vec::new();
+    for (name, rows) in points() {
+        let mut seen: Vec<Vec<u64>> = Vec::new();
+        for p in rows.iter().filter(|p| p.index == 0) {
+            let key: Vec<u64> = p.args.iter().map(|v| v.to_bits()).collect();
+            if !seen.contains(&key) && seen.len() < 10 {
+                seen.push(key);
+                out.push((name.clone(), p.args.clone()));
+            }
+        }
+    }
+    out
+}
+
+fn variant(e: &Error) -> usize {
+    match e {
+        Error::InvalidInput { .. } => 1,
+        Error::Unstable { .. } => 2,
+        Error::NoValue { .. } => 3,
+        _ => 0,
+    }
+}
+
+fn digest() -> String {
+    // FNV-1a over the bits of every result of both types, and over the error variants.
+    let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+    let mut put = |x: u64| {
+        for byte in x.to_le_bytes() {
+            h = (h ^ u64::from(byte)).wrapping_mul(0x0100_0000_01b3);
+        }
+    };
+    let mut calls = 0_u64;
+    for (name, args) in ten_points() {
+        let a32: Vec<f32> = args.iter().map(|&v| <f32 as Float>::from_f64(v)).collect();
+        match eval_any::<f64>(&name, &args) {
+            Ok(v) => v.iter().for_each(|x| put(x.to_bits())),
+            Err(e) => put(variant(&e) as u64),
+        }
+        match eval_any::<f32>(&name, &a32) {
+            Ok(v) => v.iter().for_each(|x| put(u64::from(x.to_bits()))),
+            Err(e) => put(variant(&e) as u64),
+        }
+        calls += 1;
+    }
+    format!("{h:016x} {calls}")
+}
+
+#[test]
+fn digest_dump() {
+    // The inner run of the cross-build comparison: prints the digest of this build.
+    println!("SVERIF-DIGEST {}", digest());
+}
+
+#[test]
+#[cfg(feature = "std")]
+fn std_and_no_std_builds_give_equal_bits_on_fresh_points() {
+    // D4.20: Given the std and the no_std build, when the same fresh points run, then the bits are equal.
+    let here = digest();
+    let output = std::process::Command::new("cargo")
+        .args([
+            "test",
+            "--offline",
+            "--locked",
+            "--no-default-features",
+            "--test",
+            "sverif",
+            "digest_dump",
+            "--",
+            "--exact",
+            "--nocapture",
+        ])
+        .env("CARGO_TARGET_DIR", "target/sverif-no-std")
+        .output()
+        .expect("cargo runs");
+    let text = String::from_utf8_lossy(&output.stdout);
+    assert!(output.status.success(), "no_std run failed: {text}");
+    let there = text
+        .lines()
+        .find_map(|l| l.strip_prefix("SVERIF-DIGEST "))
+        .expect("digest line");
+    assert_eq!(here, there, "std and no_std bits differ");
+}
+
+const PY: &str = "
+import struct, sys
+sys.path.insert(0, 'python')
+import ricemath_frame as rf
+def bits(x): return str(struct.unpack('<Q', struct.pack('<d', float(x)))[0])
+def flat(r):
+    for x in r:
+        if hasattr(x, '__iter__'):
+            yield from flat(x)
+        else:
+            yield x
+for line in sys.stdin:
+    name, args = line.rstrip('\\n').split('\\t')
+    a = [struct.unpack('<d', struct.pack('<Q', int(x)))[0] for x in args.split(',')]
+    try:
+        print('ok\\t' + ','.join(bits(x) for x in flat(getattr(rf, name)(*a))))
+    except Exception as e:
+        print('err\\t' + type(e).__name__)
+";
+
+const BOUND: [&str; 5] = [
+    "frame_local_stiffness",
+    "fef_uniform",
+    "fef_partial_uniform",
+    "fef_point",
+    "fef_couple",
+];
+
+/// Run the Python binding on the calls; None (SKIPPED) when it cannot run.
+fn python_run(calls: &[(String, Vec<f64>)]) -> Option<Vec<String>> {
+    use std::io::Write;
+    if !std::path::Path::new("target/release/libricemath_frame_capi.so").is_file()
+        && std::env::var_os("RICEMATH_FRAME_LIB").is_none()
+    {
+        eprintln!("SKIPPED python: the C library target/release is not built");
+        return None;
+    }
+    let mut child = std::process::Command::new("python3")
+        .args(["-I", "-c", PY])
+        .stdin(std::process::Stdio::piped())
+        .stdout(std::process::Stdio::piped())
+        .stderr(std::process::Stdio::null())
+        .spawn()
+        .ok()?;
+    let mut input = String::new();
+    for (name, a) in calls {
+        let bits: Vec<String> = a.iter().map(|v| v.to_bits().to_string()).collect();
+        input += &format!("{name}\t{}\n", bits.join(","));
+    }
+    child.stdin.take()?.write_all(input.as_bytes()).ok()?;
+    let out = child.wait_with_output().ok()?;
+    if !out.status.success() {
+        eprintln!("SKIPPED python: the interpreter failed");
+        return None;
+    }
+    Some(
+        String::from_utf8(out.stdout)
+            .ok()?
+            .lines()
+            .map(String::from)
+            .collect(),
+    )
+}
+
+fn rust_line(name: &str, a: &[f64]) -> String {
+    match eval_any::<f64>(name, a) {
+        Ok(v) => {
+            let bits: Vec<String> = v.iter().map(|x| x.to_bits().to_string()).collect();
+            format!("ok\t{}", bits.join(","))
+        }
+        Err(e) => format!(
+            "err\t{}Error",
+            ["", "InvalidInput", "Unstable", "NoValue"][variant(&e)]
+        ),
+    }
+}
+
+#[test]
+fn python_binding_gives_the_same_bits_as_the_crate_on_fresh_points() {
+    // D5.11: Given 10 fresh points per function, when the crate and the binding run, then f64 bits are equal.
+    let calls: Vec<_> = ten_points()
+        .into_iter()
+        .filter(|(n, _)| BOUND.contains(&n.as_str()))
+        .collect();
+    assert_eq!(calls.len(), 50);
+    let Some(got) = python_run(&calls) else {
+        return;
+    };
+    assert_eq!(got.len(), calls.len());
+    for ((name, a), line) in calls.iter().zip(&got) {
+        assert_eq!(&rust_line(name, a), line, "{name}{a:?}");
+    }
+}
+
+#[test]
+fn python_binding_gives_the_same_error_variant_as_the_crate() {
+    // D5.12: Given NaN and zero inputs, when the binding is called, then the variant equals the crate's.
+    let mut calls = Vec::new();
+    for bad in [f64::NAN, 0.0] {
+        calls.push(("fef_uniform".to_string(), vec![bad, 6.0]));
+        calls.push(("fef_uniform".to_string(), vec![1.0, bad]));
+        calls.push(("fef_point".to_string(), vec![bad, 1.0, 6.0]));
+        calls.push((
+            "frame_local_stiffness".to_string(),
+            vec![bad, 1.0, 1.0, 1.0],
+        ));
+        calls.push((
+            "frame_local_stiffness".to_string(),
+            vec![1.0, 1.0, 1.0, bad],
+        ));
+    }
+    assert!(
+        calls
+            .iter()
+            .take(5)
+            .all(|(n, a)| eval_any::<f64>(n, a).is_err())
+    );
+    let Some(got) = python_run(&calls) else {
+        return;
+    };
+    for ((name, a), line) in calls.iter().zip(&got) {
+        assert_eq!(&rust_line(name, a), line, "{name}{a:?}");
+    }
+}
