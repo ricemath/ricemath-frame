@@ -381,6 +381,28 @@ def inputs(name: str, j: int) -> tuple:
     return simple[name]
 
 
+def spd_points() -> list:
+    """Return rows of fresh SPD systems whose exact solution is a small integer vector."""
+    rows = []
+    state = 12345
+    for j in range(20):
+        n = 3 + j % 4
+        draws = []
+        for _ in range(n * n + n):
+            state = (state * 1103515245 + 12345) % 2**31
+            draws.append((state >> 16) % 7 - 3)
+        m = [draws[i * n : (i + 1) * n] for i in range(n)]
+        x = draws[n * n :]
+        a = [
+            [sum(m[r][i] * m[r][c] for r in range(n)) + (n if i == c else 0) for c in range(n)]
+            for i in range(n)
+        ]
+        b = [sum(a[i][c] * x[c] for c in range(n)) for i in range(n)]
+        text = ",".join(repr(float(v)) for v in chain(*a, b))
+        rows.extend(f"ldlt_spd\t{i}\t{text}\t{float(x[i])!r}\t1.0\t-" for i in range(n))
+    return rows
+
+
 def main() -> None:
     """Write every spec function, with reproducible independent reference values."""
     functions = []
@@ -408,6 +430,7 @@ def main() -> None:
             text = ",".join(repr(float(v)) for v in args)
             for index, value in enumerate(values):
                 lines.append(f"{name}\t{index}\t{text}\t{float(value)!r}\t{float(scale)!r}\t-")
+    lines.extend(spd_points())
     (ROOT / "tests/sverif/generated/fresh_points.tsv").write_text("\n".join(lines) + "\n")
     print(f"{len(functions)} functions; {len(lines) - 3} rows")
 
