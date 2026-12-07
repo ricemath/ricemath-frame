@@ -2,9 +2,26 @@
 
 ## Status
 
-The package `python/pyrmframe` is not published. There is no wheel, no upload to PyPI and no
-release. It uses the standard library only (Python 3.10 or later) and computes linear elastic plane
-mechanics: displacements, reactions and member forces, with no design checks.
+The package `python/pyrmframe` is the PyPI package `pyrmframe`: platform wheels
+(`py3-none-<platform>`) with the C library inside. This repository builds and tests the wheels; it
+does not upload them. The package uses the standard library only (Python 3.10 or later) and computes
+linear elastic plane mechanics: displacements, reactions and member forces, with no design checks.
+
+## Install
+
+```sh
+pip install pyrmframe
+```
+
+```python
+import pyrmframe
+```
+
+The wheel holds the C library in `pyrmframe/_lib/`. To build a wheel from the checkout (needs cargo,
+setuptools and wheel): `python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels ./python`.
+`.github/workflows/wheels.yml` builds the wheels for Linux (x86_64 and aarch64, manylinux and
+musllinux), macOS (x86_64 and arm64) and Windows (AMD64), runs the replay test on each and keeps them
+as a workflow artifact.
 
 ## Why ctypes
 
@@ -22,9 +39,11 @@ cargo build --release -p ricemath-frame-capi
 PYTHONPATH=python python3 python/examples/example.py
 ```
 
-The package looks for `target/release/libricemath_frame_capi.so` (the platform name of the
-shared library). To use another file, set `RICEMATH_FRAME_LIB` to its full path. When no library is
-found, the import raises `LibraryNotFoundError`.
+The package looks for the library in three places, in this order: the full path in
+`RICEMATH_FRAME_LIB` when it is set, then `pyrmframe/_lib/` next to the package (an installed
+wheel), then `target/release/libricemath_frame_capi.so` of the checkout (the platform name of the
+shared library). When no library is found, the import raises `LibraryNotFoundError`, and the message
+names all three places.
 
 ## API
 

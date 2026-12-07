@@ -36,6 +36,7 @@ done
 perl -MFFI::Platypus -e1 >/dev/null 2>&1 || fail "required Perl module FFI::Platypus is missing"
 perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
 python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
+python3 -c 'import setuptools, wheel' >/dev/null 2>&1 || fail "required Python modules setuptools and wheel are missing"
 for package in @types/node typescript-eslint; do
   [ -d "$JS_TOOLS/node_modules/$package" ] || fail "required JavaScript package $package is missing"
 done
@@ -274,31 +275,27 @@ cargo run --offline --locked $J --quiet -p ricemath-frame-wasm --example fixture
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_FRAME_LIB="$PWD/target/release/libricemath_frame_capi.so" RICEMATH_FRAME_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 
 step "Python: wheel build, install and replay"
-if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
-  cmp -s LICENSE-MIT python/LICENSE-MIT || fail "python/LICENSE-MIT differs from LICENSE-MIT"
-  cmp -s LICENSE-APACHE python/LICENSE-APACHE || fail "python/LICENSE-APACHE differs from LICENSE-APACHE"
-  mkdir -p target/wheels target/wheel-run
-  python3 -m pip wheel -q --no-deps --no-build-isolation --no-index -w target/wheels ./python
-  shopt -s nullglob
-  WHEELS=(target/wheels/pyrmframe-0.1.0-py3-none-*.whl)
-  shopt -u nullglob
-  [ "${#WHEELS[@]}" -eq 1 ] || fail "expected exactly one pyrmframe-0.1.0-py3-none-*.whl, found ${#WHEELS[@]}"
-  case "${WHEELS[0]}" in *-any.whl) fail "${WHEELS[0]} is a pure wheel, not a platform wheel" ;; esac
-  python3 -m zipfile -l "${WHEELS[0]}" | grep -q '^pyrmframe/_lib/libricemath_frame_capi\.so ' || fail "${WHEELS[0]} holds no pyrmframe/_lib/ library"
-  echo "wheel: ${WHEELS[0]}"
-  python3 -m venv --clear --system-site-packages target/wheel-venv
-  target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "${WHEELS[0]}"
-  REPO="$PWD"
-  (
-    cd target/wheel-run
-    env -u RICEMATH_FRAME_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 ../wheel-venv/bin/python -c \
-      'import pathlib, sys, pyrmframe; p = pathlib.Path(pyrmframe.__file__).resolve(); print("imported from", p); sys.exit("pyrmframe is not the installed wheel" if "wheel-venv" not in str(p) else 0)'
-    env -u RICEMATH_FRAME_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 RICEMATH_FRAME_RESULTS="$REPO/target/python/fixture_results.tsv" \
-      ../wheel-venv/bin/python -m pytest -q -p no:cacheprovider "$REPO/python/tests/test_replay.py"
-  )
-else
-  echo "SKIPPED: setuptools or wheel is not installed"
-fi
+cmp -s LICENSE-MIT python/LICENSE-MIT || fail "python/LICENSE-MIT differs from LICENSE-MIT"
+cmp -s LICENSE-APACHE python/LICENSE-APACHE || fail "python/LICENSE-APACHE differs from LICENSE-APACHE"
+mkdir -p target/wheels target/wheel-run
+python3 -m pip wheel -q --no-deps --no-build-isolation --no-index -w target/wheels ./python
+shopt -s nullglob
+WHEELS=(target/wheels/pyrmframe-0.1.0-py3-none-*.whl)
+shopt -u nullglob
+[ "${#WHEELS[@]}" -eq 1 ] || fail "expected exactly one pyrmframe-0.1.0-py3-none-*.whl, found ${#WHEELS[@]}"
+case "${WHEELS[0]}" in *-any.whl) fail "${WHEELS[0]} is a pure wheel, not a platform wheel" ;; esac
+python3 -m zipfile -l "${WHEELS[0]}" | grep -q '^pyrmframe/_lib/libricemath_frame_capi\.so ' || fail "${WHEELS[0]} holds no pyrmframe/_lib/ library"
+echo "wheel: ${WHEELS[0]}"
+python3 -m venv --clear --system-site-packages target/wheel-venv
+target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "${WHEELS[0]}"
+REPO="$PWD"
+(
+  cd target/wheel-run
+  env -u RICEMATH_FRAME_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 ../wheel-venv/bin/python -c \
+    'import pathlib, sys, pyrmframe; p = pathlib.Path(pyrmframe.__file__).resolve(); print("imported from", p); sys.exit("pyrmframe is not the installed wheel" if "wheel-venv" not in str(p) else 0)'
+  env -u RICEMATH_FRAME_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 RICEMATH_FRAME_RESULTS="$REPO/target/python/fixture_results.tsv" \
+    ../wheel-venv/bin/python -m pytest -q -p no:cacheprovider "$REPO/python/tests/test_replay.py"
+)
 
 PERL_FILES=$(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
 
