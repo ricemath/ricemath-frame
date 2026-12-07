@@ -12,3 +12,4 @@
 - 2026-12-07T12:57:10Z launcher: no commit for 60 s; 551 s elapsed. Files changed so far: docs/mutants/4-float.md, docs/worker-notes/demand-3e514c957b264d2faace579c05d4cdc9.md, tests/mutants_4_float.rs.
 - 2026-12-07T12:58:12Z launcher: no commit for 61 s; 613 s elapsed. Files changed so far: docs/mutants/4-float.md, docs/worker-notes/demand-3e514c957b264d2faace579c05d4cdc9.md, tests/mutants_4_float.rs.
 - cargo mutants: 64 tested, 60 caught, 1 unviable, 3 missed (the 3 equivalent ones). rustfmt applied; running gate.
+- clippy rejected 'as f32'; switched reference to parse of exact decimal; rerunning gate.
