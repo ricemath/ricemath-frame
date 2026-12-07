@@ -1,0 +1,124 @@
+"""Each test is one Given / When / Then criterion of the pyo3 row, part (c): the maturin wheel.
+
+The gate runs this file with the interpreter of a fresh virtual environment that holds the
+wheel, from a folder outside the checkout. RICEMATH_FRAME_WHEEL names the wheel file.
+"""
+
+from __future__ import annotations
+
+import importlib.util
+import os
+import re
+import sys
+import tomllib
+import zipfile
+from pathlib import Path
+from typing import TYPE_CHECKING
+
+import pyrmframe
+
+if TYPE_CHECKING:
+    from types import ModuleType
+
+TESTS = Path(__file__).resolve().parent
+PYTHON = TESTS.parent
+REPO = PYTHON.parent
+NATIVE = "pyrmframe._native_pyo3"
+# The platforms of the wheels workflow before the move to maturin: (runner, architecture).
+PLATFORMS = {
+    ("ubuntu-24.04", "x86_64"),
+    ("ubuntu-24.04-arm", "aarch64"),
+    ("macos-13", "x86_64"),
+    ("macos-14", "arm64"),
+    ("windows-2022", "AMD64"),
+}
+
+
+def wheel() -> Path:
+    """Return the wheel file that RICEMATH_FRAME_WHEEL names."""
+    path = os.environ.get("RICEMATH_FRAME_WHEEL")
+    assert path, "RICEMATH_FRAME_WHEEL must name the built pyrmframe wheel"
+    return Path(path)
+
+
+def replay() -> ModuleType:
+    """Load python/tests/test_replay.py of the checkout as a module."""
+    spec = importlib.util.spec_from_file_location("pyrmframe_replay", TESTS / "test_replay.py")
+    assert spec is not None
+    assert spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_installed_wheel_uses_the_compiled_module() -> None:
+    """Given the installed wheel, when pyrmframe is imported, then _native_pyo3 is in use."""
+    package = Path(pyrmframe.__file__).resolve().parent
+    assert package != PYTHON / "pyrmframe", f"pyrmframe comes from the checkout: {package}"
+    assert sys.prefix != sys.base_prefix, "the interpreter is not a virtual environment"
+    assert Path(sys.prefix).resolve() in package.parents, f"pyrmframe is not installed: {package}"
+    assert "RICEMATH_FRAME_PYO3_DIR" not in os.environ
+    native = sys.modules.get(NATIVE)
+    assert native is not None, f"{NATIVE} is not imported"
+    assert vars(pyrmframe)["_NATIVE"] is native
+    native_file = native.__file__
+    assert native_file is not None, f"{NATIVE} has no file"
+    assert Path(native_file).resolve().parent == package
+    assert Path(native_file).name.startswith("_native_pyo3.")
+    for name in vars(pyrmframe)["_FUNCTIONS"]:
+        assert getattr(pyrmframe, name) is getattr(native, name), name
+    assert pyrmframe.FrameError is native.FrameError
+
+
+def test_replay_through_pyo3_has_equal_bits() -> None:
+    """Given the installed wheel, when the replay runs, then every f64 and f32 line passes."""
+    module = replay()
+    native = sys.modules[NATIVE]
+    for name, (function, _, _) in module.FUNCTIONS.items():
+        assert function is getattr(native, name), name
+        if name != "work_len":
+            assert getattr(pyrmframe, name + "_f32") is getattr(native, name + "_f32"), name
+    module.test_every_function_covered()
+    module.test_fixture_rows_replay()
+
+
+def test_wheel_holds_both_layers() -> None:
+    """Given the built wheel, when its file list is read, then both layers are in it."""
+    names = set(zipfile.ZipFile(wheel()).namelist())
+    assert any(re.fullmatch(r"pyrmframe/_native_pyo3\.(abi3\.so|pyd)", name) for name in names)
+    for layer in ("__init__.py", "_native.py", "_functions.py", "_errors.py", "__init__.pyi"):
+        assert f"pyrmframe/{layer}" in names, layer
+    assert any(name.startswith("pyrmframe/_lib/") for name in names), "no C library"
+
+
+def test_pyproject_uses_maturin() -> None:
+    """Given python/pyproject.toml, when parsed, then maturin builds the abi3 pyo3 module."""
+    data = tomllib.loads((PYTHON / "pyproject.toml").read_text(encoding="utf-8"))
+    assert data["build-system"]["build-backend"] == "maturin"
+    assert any(item.startswith("maturin") for item in data["build-system"]["requires"])
+    maturin = data["tool"]["maturin"]
+    assert maturin["bindings"] == "pyo3"
+    assert maturin["module-name"] == NATIVE
+    cargo = tomllib.loads((PYTHON / "pyo3" / "Cargo.toml").read_text(encoding="utf-8"))
+    features = cargo["dependencies"]["pyo3"]["features"] + maturin.get("features", [])
+    assert any(re.fullmatch(r"(pyo3/)?abi3(-py3\d+)?", feature) for feature in features)
+
+
+def test_workflow_builds_without_publish() -> None:
+    """Given wheels.yml, when read, then maturin-action builds the platforms with no publish."""
+    text = (REPO / ".github" / "workflows" / "wheels.yml").read_text(encoding="utf-8")
+    assert re.search(r"uses: PyO3/maturin-action@[0-9a-f]{40} ", text)
+    assert "cibuildwheel" not in text
+    found = set(re.findall(r"- os: (\S+)\n\s+arch: (\S+)", text))
+    assert found == PLATFORMS
+    assert "secrets." not in text
+    steps = text.replace("no publish", "")
+    assert not re.search(r"publish|upload-pypi|twine|gh-action-pypi", steps)
+
+
+def test_docs_name_the_compiled_module() -> None:
+    """Given docs/python.md, when read, then it names the pyo3 module and the overhead note."""
+    text = (REPO / "docs" / "python.md").read_text(encoding="utf-8")
+    assert "the wheel uses the compiled pyo3 module" in text.lower()
+    assert "## Call overhead: ctypes and pyo3" in text
