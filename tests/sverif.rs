@@ -1057,7 +1057,7 @@ fn spd_sweep<T: Float>() {
                 mag += term.abs();
             }
             assert!(
-                r.abs() <= 64.0 * (n as f64) * eps * mag,
+                r.abs() <= 64.0 * f64::from(u32::try_from(n).expect("small n")) * eps * mag,
                 "row {i}: residual {r:e}"
             );
         }
@@ -1079,10 +1079,10 @@ fn rank(mut m: Vec<Vec<f64>>) -> usize {
     let mut r = 0;
     while r < n {
         let (mut pi, mut pj, mut best) = (r, r, 0.0_f64);
-        for i in r..n {
-            for j in r..n {
-                if m[i][j].abs() > best {
-                    (pi, pj, best) = (i, j, m[i][j].abs());
+        for (i, row) in m.iter().enumerate().skip(r) {
+            for (j, v) in row.iter().enumerate().skip(r) {
+                if v.abs() > best {
+                    (pi, pj, best) = (i, j, v.abs());
                 }
             }
         }
@@ -1093,11 +1093,11 @@ fn rank(mut m: Vec<Vec<f64>>) -> usize {
         for row in &mut m {
             row.swap(r, pj);
         }
-        for i in r + 1..n {
-            let f = m[i][r] / m[r][r];
-            for j in r..n {
-                let v = m[r][j];
-                m[i][j] -= f * v;
+        let pivot_row = m[r].clone();
+        for row in m.iter_mut().skip(r + 1) {
+            let f = row[r] / pivot_row[r];
+            for (x, v) in row.iter_mut().zip(&pivot_row).skip(r) {
+                *x -= f * v;
             }
         }
         r += 1;
