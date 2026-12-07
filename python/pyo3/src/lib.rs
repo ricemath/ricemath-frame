@@ -10,6 +10,8 @@ use pyo3::sync::PyOnceLock;
 use pyo3::types::{PyDict, PyTuple, PyType};
 use ricemath_frame::Error;
 
+mod functions;
+
 /// The full name of the module; it is the `__module__` of each class.
 const MODULE: &str = "pyrmframe._native_pyo3";
 
@@ -188,5 +190,6 @@ fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add("KINDS", classes.kinds.bind(py))?;
     module.add_function(wrap_pyfunction!(raise_status, module)?)?;
     module.add_function(wrap_pyfunction!(raise_core_error, module)?)?;
+    functions::add(module)?;
     Ok(())
 }
