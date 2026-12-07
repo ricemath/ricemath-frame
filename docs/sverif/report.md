@@ -134,4 +134,17 @@ These statements stay SKIPPED, each with its reason:
 
 Other SKIPPED rows of the table that the FIX-2 section does not supersede were not rechecked in this row. No code was changed in this row.
 
-SVERIF: B 2026-12-06 5f056f4
+## Recheck 2 (FRAME-SVERIF-FIX-R2-1-REMAINING-SKIPPED)
+Base commit e768435. Tests only; no source code of the crate changed.
+
+| Statement | Result |
+|---|---|
+| D2.24 | yes: `ldlt_residual_sweep_on_fresh_spd_matrices` solves 20 fresh SPD systems (3 to 6 unknowns, points `ldlt_spd` of tools/sverif/fresh_points.py with exact integer solutions) in f64 and f32; the residual stays within 64 n eps sum|A x|. |
+| D4.1, D4.2 | yes: `member_stiffness_rank_is_size_minus_three` computes the rank (complete pivoting, relative tolerance 1e-10) of the 6 by 6 member matrix at 19 lengths: rank 3 = 6 - 3. |
+| D4.20 | partly: the sweep above compares the bits of two calls of the solver on each fresh system (yes). A cross-build bit comparison stays SKIPPED: only one build runs in this session. |
+| D5.11, D5.12 | SKIPPED: no binding cross-run tool exists in this environment for fresh points. |
+| D7.8 | SKIPPED: the Wine XLL harness cannot create its runtime directory on the read-only sandbox filesystem. |
+
+`tools/gate.sh` was not run to the end in this session (it needs tools that this sandbox lacks); `cargo test --offline --test sverif` gives 28 passed, 0 failed.
+
+SVERIF: B 2026-12-06 e768435

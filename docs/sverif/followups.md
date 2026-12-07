@@ -7,3 +7,5 @@ CRITERIA:
 1. Given random SPD matrices of fresh points, when the LDLT solver runs, then the residual is within the bound of the standard, proved by a test in tests/sverif.rs.
 2. Given the member stiffness matrix at 19 lengths, when its rank is computed, then it is 3 less than its size for a plane member, proved by a test in tests/sverif.rs.
 3. Given the report, when it is read, then each remaining SKIPPED statement has a reason and the last line is `SVERIF: <grade> <date> <commit>`.
+
+Remaining after R2-1: D4.20 cross-build bit comparison; D5.11, D5.12 binding cross-run on fresh points; D7.8 Wine XLL harness (read-only runtime directory).
