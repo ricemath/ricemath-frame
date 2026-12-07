@@ -12,12 +12,16 @@ import inspect
 import os
 import tomllib
 from pathlib import Path
-from types import ModuleType
+from typing import TYPE_CHECKING
 
 import pyrmframe
 import pytest
 from pyrmframe import _errors
 from pyrmframe._native import ErrorDetail
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+    from types import ModuleType
 
 ROOT = Path(__file__).resolve().parents[2]
 PACKAGE = ROOT / "python" / "pyo3"
@@ -42,13 +46,11 @@ def ctypes_classes() -> dict[str, type[_errors.FrameError]]:
     }
 
 
-def raised(call: object, *args: object) -> BaseException:
-    """Return the exception that call(*args) raises."""
-    try:
-        call(*args)  # type: ignore[operator]
-    except Exception as error:  # the caller checks the class
-        return error
-    pytest.fail(f"{call!r}{args!r} raised nothing")
+def raised(base: type[Exception], call: Callable[..., object], *args: object) -> Exception:
+    """Return the exception of class base (or a subclass) that call(*args) raises."""
+    with pytest.raises(base) as info:
+        call(*args)
+    return info.value
 
 
 def test_pyo3_package_is_outside_the_root_workspace() -> None:
@@ -92,7 +94,7 @@ def test_exception_classes_match_the_ctypes_layer() -> None:
     status = {cls.__name__: kind for kind, cls in _errors.KINDS.items()}
     assert {cls.__name__: kind for kind, cls in module.KINDS.items()} == status
     fields = set(vars(_errors.FrameError(1, ErrorDetail())))
-    pyo3_fields = set(vars(raised(module.raise_status, 1)))
+    pyo3_fields = set(vars(raised(module.FrameError, module.raise_status, 1)))
     assert pyo3_fields == fields
     for name, cls in ctypes_classes().items():
         other = getattr(module, name)
@@ -106,8 +108,8 @@ def test_exception_classes_match_the_ctypes_layer() -> None:
 def test_status_maps_to_the_same_class(status: int) -> None:
     """Given a C status, when pyo3 raises its error, then the class is the ctypes class."""
     module = native()
-    expected = raised(_errors.check, status, ErrorDetail())
-    error = raised(module.raise_status, status)
+    expected = raised(_errors.FrameError, _errors.check, status, ErrorDetail())
+    error = raised(module.FrameError, module.raise_status, status)
     assert type(error).__name__ == type(expected).__name__
     assert isinstance(error, module.FrameError)
     assert vars(error) == vars(expected)
@@ -125,10 +127,10 @@ def test_status_maps_to_the_same_class(status: int) -> None:
 def test_core_error_maps_to_the_class_of_its_status(variant: str, name: str, kind: int) -> None:
     """Given a core error, when pyo3 raises it, then the class is that of its C status."""
     module = native()
-    error = raised(module.raise_core_error, variant)
+    error = raised(module.FrameError, module.raise_core_error, variant)
     assert type(error).__name__ == name
     assert type(error).__name__ == _errors.KINDS[kind].__name__
-    assert error.status == kind
-    assert error.kind == kind
+    assert vars(error)["status"] == kind
+    assert vars(error)["kind"] == kind
     assert module.raise_core_error("none") == 0
     assert module.raise_status(0) is None
