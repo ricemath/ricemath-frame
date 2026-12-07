@@ -34,7 +34,7 @@ FAILING = {
     "i": 0,
     "M": [0.0],
     "n": 0,
-    "P": {"nodes": []},
+    "P": {"nodes": [], "bars": [(0, 1, 1.0, 1.0)], "members": [(0, 1, 1.0, 1.0, 1.0, 0)]},
     "R": [],
     "W": [],
 }
@@ -61,7 +61,7 @@ def failing_args(name: str) -> list[object]:
     """Return arguments that make the C function of name return an error status."""
     base = name.removesuffix("_f32")
     kinds = _functions._KINDS[base][0]
-    args = [FAILING[kind] for kind in kinds]
+    args: list[object] = [FAILING[kind] for kind in kinds]
     if base == "work_len":
         args = [2**64 - 1]
     if base == "check_slices":
@@ -126,7 +126,7 @@ def test_buffer_protocol_inputs() -> None:
     assert outcome(module.ldlt_solve, *cases[0][1])[0] == "ok"
     failing = [
         array.array("d"),
-        array.array("u", "ab"),
+        array.array("w", "ab"),
         memoryview(array.array("d", [0, 0, 0, 0, 0]))[::2],
     ]
     for start in failing:
