@@ -50,7 +50,9 @@ class PlatformWheel(bdist_wheel):
 
 
 # A distribution with a native library: has_ext_modules() is True, so the wheel is never `-any`.
-BinaryDistribution = type("BinaryDistribution", (Distribution,), {"has_ext_modules": lambda _: True})
+BinaryDistribution = type(
+    "BinaryDistribution", (Distribution,), {"has_ext_modules": lambda _: True}
+)
 # Build output goes under the ignored `target/`, not into `python/`.
 BUILD = ROOT / "target" / "python-build"
 BUILD.mkdir(parents=True, exist_ok=True)

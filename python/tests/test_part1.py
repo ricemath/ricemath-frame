@@ -197,7 +197,7 @@ def test_stub_and_version() -> None:
     """The stub names and parameters match runtime; version matches Cargo.toml."""
     tree = ast.parse((ROOT / "python/pyrmframe/__init__.pyi").read_text())
     nodes = {n.name: n for n in tree.body if isinstance(n, (ast.FunctionDef, ast.ClassDef))}
-    for name in frame.__all__:
+    for name in vars(frame)["__all__"]:  # the stub lists names, not `__all__`
         node = nodes[name]
         if isinstance(node, ast.FunctionDef):
             assert list(inspect.signature(getattr(frame, name)).parameters) == [
