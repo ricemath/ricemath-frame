@@ -310,7 +310,7 @@ fn slices<T: Value>(
     react: &Bound<'_, PyAny>,
 ) -> PyResult<Py<PyAny>> {
     let inputs = &["n", "work", "disp", "react", "out"];
-    let [n, work, disp, react] = [n, work, disp, react].map(|v| v.extract::<usize>());
+    let [n, work, disp, react] = [n, work, disp, react].map(PyAnyMethods::extract::<usize>);
     let (work, disp, react) = (vec![(); work?], vec![(); disp?], vec![(); react?]);
     ricemath_frame::model::check_slices(n?, &work, &disp, &react)
         .map_err(|e| fail(py, &e, inputs))?;
@@ -355,7 +355,7 @@ fn array<T: Value, const N: usize>(row: &[Bound<'_, PyAny>], k: usize) -> PyResu
 }
 
 /// The owned arrays of a model.
-#[derive(Debug, Default)]
+#[derive(Debug)]
 struct Parts<T> {
     /// Node coordinates.
     nodes: Vec<[T; 2]>,
@@ -369,6 +369,19 @@ struct Parts<T> {
     loads: Vec<NodalLoad<T>>,
     /// Member loads.
     member_loads: Vec<MemberLoad<T>>,
+}
+
+impl<T> Default for Parts<T> {
+    fn default() -> Self {
+        Self {
+            nodes: Vec::new(),
+            bars: Vec::new(),
+            members: Vec::new(),
+            supports: Vec::new(),
+            loads: Vec::new(),
+            member_loads: Vec::new(),
+        }
+    }
 }
 
 impl<T: Value> Parts<T> {
@@ -594,10 +607,11 @@ fn frame_solve_kind<T: Value>(
     let parts = parts::<T>(py, frame, false, &inputs)?;
     let x = extra.map(values::<T>).transpose()?.unwrap_or_default();
     let [work, disp, react] = outputs;
+    let has_extra = extra.is_some();
     let (mut w, mut d, mut r) = (values(work)?, values(disp)?, values(react)?);
     py.detach(|| {
         let model = parts.frame();
-        match (kind, extra.is_some()) {
+        match (kind, has_extra) {
             ("axial", true) => {
                 ricemath_frame::frame::frame_solve_with_axial(&model, &x, &mut w, &mut d, &mut r)
             }
@@ -749,12 +763,17 @@ pair!(
     (frame, max_iter, tol, axial, work, disp, react)
 );
 
-/// Adds each public function to `module`.
-pub(crate) fn add(module: &Bound<'_, PyModule>) -> PyResult<()> {
-    macro_rules! add {
-        ($($name:ident),+ $(,)?) => { $(module.add_function(wrap_pyfunction!($name, module)?)?;)+ };
-    }
+/// Adds each named function to the module.
+macro_rules! add {
+    ($module:ident, $($name:ident),+ $(,)?) => {
+        $($module.add_function(wrap_pyfunction!($name, $module)?)?;)+
+    };
+}
+
+/// Adds the first half of the public functions to `module`.
+fn add_first(module: &Bound<'_, PyModule>) -> PyResult<()> {
     add!(
+        module,
         frame_local_stiffness,
         frame_local_stiffness_f32,
         frame_global_stiffness,
@@ -795,6 +814,14 @@ pub(crate) fn add(module: &Bound<'_, PyModule>) -> PyResult<()> {
         spring_fixed_end,
         spring_fixed_end_f32,
         frame_solve,
+    );
+    Ok(())
+}
+
+/// Adds the second half of the public functions to `module`.
+fn add_second(module: &Bound<'_, PyModule>) -> PyResult<()> {
+    add!(
+        module,
         frame_solve_f32,
         member_end_forces,
         member_end_forces_f32,
@@ -838,4 +865,10 @@ pub(crate) fn add(module: &Bound<'_, PyModule>) -> PyResult<()> {
         section_deflection_linear_f32,
     );
     Ok(())
+}
+
+/// Adds each public function to `module`.
+pub(crate) fn add(module: &Bound<'_, PyModule>) -> PyResult<()> {
+    add_first(module)?;
+    add_second(module)
 }
