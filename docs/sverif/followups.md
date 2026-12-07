@@ -1,12 +1,31 @@
-KEY_TAIL: SVERIF-FIX-R3-1-BINDING-CROSS-RUN
-TITLE: Frame SVERIF fix R3-1: cross-run the bindings and the builds on fresh points
+KEY_TAIL: SVERIF-FIX-R4-1-NATIVE-BINDINGS-CROSS-RUN
+TITLE: Frame SVERIF fix R4-1: cross-run the C, Go and Perl bindings on fresh points
 SIZE: m
 DEPENDS_ON: none
-TEXT: Finding F2 of docs/sverif/report.md (statements D4.20 cross-build, D5.11, D5.12). No test of tests/sverif.rs is ignored. Add fresh points for the binding cross-run in tools/sverif/fresh_points.py and a test in tests/sverif.rs that compares the Rust crate with each binding that the environment can run, and the std build with the no_std build; record the result of each statement in the report. A binding that cannot run stays SKIPPED with its reason. Files it may change: tests/sverif.rs, tools/sverif/fresh_points.py, tests/sverif/generated/fresh_points.tsv, docs/sverif/report.md, docs/sverif/followups.md. Limits: tests only. Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
+TEXT: Finding F2 of docs/sverif/report.md (statements D5.11, D5.12 for the C, Go and Perl bindings). No test of tests/sverif.rs is ignored; this row adds tests. Add tests in tests/sverif.rs, in the form of the Python cross-run tests, that run 10 fresh points of each bound function through the C, Go and Perl bindings and compare the f64 bits and the error variants for NaN and zero inputs with the Rust crate. A binding that cannot run prints SKIPPED with its reason; record each result in the report. Files it may change: tests/sverif.rs, tools/sverif/fresh_points.py, tests/sverif/generated/fresh_points.tsv, docs/sverif/report.md, docs/sverif/followups.md. Limits: tests only. Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
 CRITERIA:
-1. Given 10 fresh points per function, when the Rust crate and each runnable binding evaluate them, then the values agree to the bit for f64 where the same code runs and within the route tolerance elsewhere, proved by a test in tests/sverif.rs.
-2. Given a NaN, a zero and a mechanism as input, when each runnable binding is called, then it gives the same error variant as the Rust crate, proved by a test in tests/sverif.rs.
-3. Given the std and the no_std build, when the same fresh points run, then the bits of the results are equal, proved by a test in tests/sverif.rs.
-4. Given the report, when it is read, then each statement still SKIPPED has a reason and the last line is `SVERIF: <grade> <date> <commit>`.
+1. Given 10 fresh points per bound function, when the crate and the C binding evaluate them, then the f64 bits are equal, proved by a test in tests/sverif.rs.
+2. Given the same points, when the Go and the Perl bindings evaluate them, then the f64 bits are equal to the crate's, proved by tests in tests/sverif.rs.
+3. Given NaN and zero inputs, when each of the three bindings is called, then it gives the same error variant as the crate, proved by a test in tests/sverif.rs.
+4. Given the report, when it is read, then D5.11 and D5.12 name the result for C, Go and Perl, and the last line is `SVERIF: <grade> <date> <commit>`.
 
-Recheck 3 (R3-1): the Python binding is compared with the crate on 10 fresh points of each of 5 functions, and on NaN and zero inputs. The binding runs only when `target/release/libricemath_frame_capi.so` exists; otherwise the test prints SKIPPED with the reason. Open: the other bindings (Go, Perl, Node, Octave, Excel, C), the functions with model arguments, and the mechanism input for a binding. The fresh-point generator was not changed: its existing rows serve as the fresh points.
+KEY_TAIL: SVERIF-FIX-R4-2-WASM-OCTAVE-EXCEL-CROSS-RUN
+TITLE: Frame SVERIF fix R4-2: cross-run the Node, Octave and Excel bindings on fresh points
+SIZE: m
+DEPENDS_ON: none
+TEXT: Finding F2 of docs/sverif/report.md (statements D5.11, D5.12 for the Node (WebAssembly), Octave and Excel bindings). No test of tests/sverif.rs is ignored; this row adds tests. Add tests in tests/sverif.rs that run 10 fresh points of each bound function through the Node, Octave and Excel bindings and compare the results with the Rust crate: equal bits where the same code runs, within the route tolerance elsewhere; compare the error variants for NaN and zero inputs. A binding that cannot run prints SKIPPED with its reason. Files it may change: tests/sverif.rs, tools/sverif/fresh_points.py, tests/sverif/generated/fresh_points.tsv, docs/sverif/report.md, docs/sverif/followups.md. Limits: tests only. Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
+CRITERIA:
+1. Given 10 fresh points per bound function, when the crate and the Node binding evaluate them, then the f64 bits are equal, proved by a test in tests/sverif.rs.
+2. Given the same points, when the Octave and the Excel bindings evaluate them, then the values agree with the crate within the route tolerance, proved by tests in tests/sverif.rs.
+3. Given NaN and zero inputs, when each of the three bindings is called, then it gives the same error variant as the crate, proved by a test in tests/sverif.rs.
+4. Given the report, when it is read, then D5.11 and D5.12 name the result for Node, Octave and Excel, and the last line is `SVERIF: <grade> <date> <commit>`.
+
+KEY_TAIL: SVERIF-FIX-R4-3-MODEL-ARGS-AND-MECHANISM
+TITLE: Frame SVERIF fix R4-3: cross-run the model functions and the mechanism input through a binding
+SIZE: m
+DEPENDS_ON: none
+TEXT: Finding F2 of docs/sverif/report.md (statement D5.11 for the functions with model arguments, statement D5.12 for the mechanism input). No test of tests/sverif.rs is ignored; this row adds tests. Add tests in tests/sverif.rs that build fresh one-member models through the Python binding, compare the solve results with the crate bit for bit, and give a mechanism model to the binding and to the crate. A binding that cannot run prints SKIPPED with its reason. Files it may change: tests/sverif.rs, tools/sverif/fresh_points.py, tests/sverif/generated/fresh_points.tsv, docs/sverif/report.md, docs/sverif/followups.md. Limits: tests only. Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
+CRITERIA:
+1. Given fresh one-member frame and truss models, when the crate and the Python binding solve them, then the f64 bits of displacements and reactions are equal, proved by a test in tests/sverif.rs.
+2. Given a mechanism model, when the Python binding solves it, then it gives the same error variant as the crate (Unstable), proved by a test in tests/sverif.rs.
+3. Given the report, when it is read, then D5.11 and D5.12 name the result for the model functions and the mechanism input, and the last line is `SVERIF: <grade> <date> <commit>`.
