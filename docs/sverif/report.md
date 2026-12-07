@@ -1,4 +1,6 @@
 # SVERIF-2 report
+
+The original run is retained below as history. The FRAME-SVERIF-FIX-2 follow-up section records the current coverage and supersedes the identified SKIPPED entries.
 Base: 0d2ddb1. Date: 2026-12-06. Checked by tests/sverif.rs (12 tests plus 2 ignored) on 732 fresh oracle rows from tools/sverif/fresh_points.py (mpmath 1.3.0, route O, upstream none).
 | Id | Result | Evidence |
 |---|---|---|
