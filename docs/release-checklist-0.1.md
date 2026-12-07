@@ -126,7 +126,7 @@ Package file list:
 list of `cargo package --list --allow-dirty --offline` and the size of a gzip archive of the files.
 Output line of the step on this repository:
 
-    crates.io package: 110 files, archive 360862 bytes
+    crates.io package: 70 files, archive 279072 bytes
 
 Extra paths of the include list (tuple `EXTRA` of the gate step): none.
 
