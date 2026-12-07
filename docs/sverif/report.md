@@ -117,3 +117,21 @@ Re-running `cargo test --offline --locked -j 2 --test sverif -- --ignored` repro
 The full `tools/gate.sh` run passed all Rust checks (including std/no_std tests), C checks, Go static analysis/race tests/cross builds, WebAssembly bit replay, Python, Perl, MATLAB/Octave, Office.js Excel, and XLL cross-build/lint. It exited 1 at the final XLL Wine harness; **it did not print `GATE GREEN`**. The initial default-cache attempt stopped at Staticcheck's read-only cache. The complete subsequent run used writable `target/cache`, `target/runtime` (mode 700), and `target/cache/golangci-lint` via `XDG_CACHE_HOME`, `XDG_RUNTIME_DIR`, and `GOLANGCI_LINT_CACHE`, with `GOMAXPROCS=2`.
 
 Wine 10.0 still attempted to create `/run/user/1000/wine/server-…` on a read-only filesystem. Retrying the exact built harness with both a short writable temporary `XDG_RUNTIME_DIR` and `TMPDIR` gave the same error. A user-namespace capability probe failed with `Operation not permitted` on `uid_map`. No checks were disabled, no protected runtime path was modified, and `tools/gate.sh` remains unchanged. D7.8 therefore remains SKIPPED for this execution environment. The remaining validation is the gate's exact final Wine command: `wine target/xll/harness.exe target/xll/ricemath_frame.xll target/xll/fixture_results.tsv tests/fixtures`, with the gate's Wine prefix/debug/DLL-override environment. It requires an environment where Wine can create its runtime server directory.
+
+## Recheck 1 (FRAME-SVERIF-4-RECHECK-1)
+Base commit 5f056f4. `tests/sverif.rs` holds no `#[ignore]` any more: the fix row FRAME-SVERIF-FIX-1-FEF-COUPLE-CANCELLATION removed both. `cargo test --offline --test sverif -- --include-ignored` gives 26 passed, 0 failed, 0 ignored (3.28 seconds).
+
+### F1: closed
+Evidence: couple_near_a_third_keeps_digits and couple_near_two_thirds_keeps_digits pass against the oracle digits of tools/sverif/fresh_points.py. D2.6 and D3.11 are now yes.
+
+### F2: still open (grade B)
+These statements stay SKIPPED, each with its reason:
+- D2.24: no fresh SPD residual sweep of the LDLT solver.
+- D4.1, D4.2: no full eigenvalue or rank test.
+- D4.20: no cross-build bit comparison.
+- D5.11, D5.12: no binding cross-run on fresh points.
+- D7.8: the Wine XLL harness cannot create its runtime directory in this environment.
+
+Other SKIPPED rows of the table that the FIX-2 section does not supersede were not rechecked in this row. No code was changed in this row.
+
+SVERIF: B 2026-12-06 5f056f4
