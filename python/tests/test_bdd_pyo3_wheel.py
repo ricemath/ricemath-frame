@@ -47,6 +47,7 @@ def replay() -> ModuleType:
     assert spec is not None
     assert spec.loader is not None
     module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
     spec.loader.exec_module(module)
     return module
 
@@ -54,7 +55,9 @@ def replay() -> ModuleType:
 def test_installed_wheel_uses_the_compiled_module() -> None:
     """Given the installed wheel, when pyrmframe is imported, then _native_pyo3 is in use."""
     package = Path(pyrmframe.__file__).resolve().parent
-    assert REPO not in package.parents, f"pyrmframe comes from the checkout: {package}"
+    assert package != PYTHON / "pyrmframe", f"pyrmframe comes from the checkout: {package}"
+    assert sys.prefix != sys.base_prefix, "the interpreter is not a virtual environment"
+    assert Path(sys.prefix).resolve() in package.parents, f"pyrmframe is not installed: {package}"
     assert "RICEMATH_FRAME_PYO3_DIR" not in os.environ
     native = sys.modules.get(NATIVE)
     assert native is not None, f"{NATIVE} is not imported"
