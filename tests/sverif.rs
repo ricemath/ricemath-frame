@@ -878,13 +878,17 @@ fn geometry_solution(nodes: [[f64; 2]; 2], force: [f64; 3], reverse: bool) -> (V
 #[test]
 fn mirror_rotation_reversal_and_independent_superposition() {
     // Given a cantilever, when mirrored, rotated, translated or reversed, then transformed results agree.
-    let (base, q) = geometry_solution([[0.0, 0.0], [4.0, 0.0]], [3.0, -2.0, 1.0], false);
-    let (mirrored, _) = geometry_solution([[0.0, 0.0], [4.0, 0.0]], [3.0, 2.0, -1.0], false);
-    let (rotated, qr) = geometry_solution([[0.0, 0.0], [0.0, 4.0]], [2.0, 3.0, 1.0], false);
-    let (shifted, _) = geometry_solution([[1e8, 1e8], [1e8 + 4.0, 1e8]], [3.0, -2.0, 1.0], false);
-    let (_, reversed) = geometry_solution([[0.0, 0.0], [4.0, 0.0]], [3.0, -2.0, 1.0], true);
-    let (a, _) = geometry_solution([[0.0, 0.0], [4.0, 0.0]], [3.0, 0.0, 0.0], false);
-    let (b, _) = geometry_solution([[0.0, 0.0], [4.0, 0.0]], [0.0, -2.0, 1.0], false);
+    let (base, q) = geometry_solution([[0.0, 0.0], [3.0, 4.0]], [3.0, -2.0, 1.0], false);
+    let (mirrored, _) = geometry_solution([[0.0, 0.0], [3.0, -4.0]], [3.0, 2.0, -1.0], false);
+    let (rotated, qr) = geometry_solution([[0.0, 0.0], [-4.0, 3.0]], [2.0, 3.0, 1.0], false);
+    let (shifted, _) = geometry_solution(
+        [[1e8, 1e8], [1e8 + 3.0, 1e8 + 4.0]],
+        [3.0, -2.0, 1.0],
+        false,
+    );
+    let (_, reversed) = geometry_solution([[0.0, 0.0], [3.0, 4.0]], [3.0, -2.0, 1.0], true);
+    let (a, _) = geometry_solution([[0.0, 0.0], [3.0, 4.0]], [3.0, 0.0, 0.0], false);
+    let (b, _) = geometry_solution([[0.0, 0.0], [3.0, 4.0]], [0.0, -2.0, 1.0], false);
     for i in 0..12 {
         close(mirrored[i], base[i] * if i % 3 == 0 { 1.0 } else { -1.0 });
         close(shifted[i], base[i]);
