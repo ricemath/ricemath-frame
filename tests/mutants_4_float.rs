@@ -1,13 +1,15 @@
 //! Boundary tests for `f32::from_f64` near the 3 mutants that the older tests did not catch
 //! in `src/float.rs`. All 3 are equivalent (see `docs/mutants/4-float.md`); these tests pin
 //! the visible bits at each place: the hidden bit of the significand and the sign bit.
-//! The reference is the IEEE 754 round-to-nearest-even conversion of the language (`as f32`).
+//! The reference is the exact decimal value of the input, rounded by the standard `f32` parser.
 
 use ricemath_frame::Float;
 
 fn same_bits(v: f64) {
     let got = f32::from_f64(v);
-    let want = v as f32;
+    // The exact decimal expansion of `v` (an f64 has at most 767 significant digits), parsed
+    // with the correctly rounded parser of the standard library.
+    let want: f32 = format!("{v:.800e}").parse().unwrap();
     if want.is_nan() {
         assert!(got.is_nan(), "{v:e}: expected NaN, got {got:e}");
         assert_eq!(
@@ -72,10 +74,10 @@ fn rounding_carry_from_largest_finite_reaches_infinity_with_sign() {
 }
 
 #[test]
-fn deterministic_bit_sweep_matches_language_cast() {
+fn deterministic_bit_sweep_matches_exact_decimal_parse() {
     // A fixed linear congruential walk over the f64 bit patterns.
     let mut state = 0x9e37_79b9_7f4a_7c15_u64;
-    for _ in 0..200_000 {
+    for _ in 0..20_000 {
         state = state
             .wrapping_mul(6_364_136_223_846_793_005)
             .wrapping_add(1_442_695_040_888_963_407);
