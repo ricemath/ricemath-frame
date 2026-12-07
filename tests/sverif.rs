@@ -42,9 +42,13 @@ fn replay<T: Float, F: Fn(&[T]) -> Result<Vec<T>, Error>>(name: &str, f: F) {
     let rows = all.get(name).expect("function has points");
     assert!(rows.len() >= 20, "{name}: only {} rows", rows.len());
     let mut bad = Vec::new();
+<<<<<<< HEAD
     let mut checked = 0;
     for p in rows.iter().filter(|p| !near_moment_zero(name, &p.args)) {
         checked += 1;
+=======
+    for p in rows {
+>>>>>>> origin/dev-001
         let a: Vec<T> = p.args.iter().map(|&v| T::from_f64(v)).collect();
         match f(&a) {
             Ok(v) => {
@@ -63,12 +67,6 @@ fn replay<T: Float, F: Fn(&[T]) -> Result<Vec<T>, Error>>(name: &str, f: F) {
     }
     assert!(checked > 0, "{name}: no active rows");
     assert!(bad.is_empty(), "{} failed:\n{}", bad.len(), bad.join("\n"));
-}
-
-// Rows near either end-moment zero belong to the ignored tests of finding F1.
-fn near_moment_zero(name: &str, a: &[f64]) -> bool {
-    name == "fef_couple"
-        && ((a[1] / a[2] - 1.0 / 3.0).abs() < 1e-2 || (a[1] / a[2] - 2.0 / 3.0).abs() < 1e-2)
 }
 
 fn flat6<T: Float>(m: [[T; 6]; 6]) -> Vec<T> {
@@ -190,7 +188,6 @@ fn equal_end_points_rejected() {
 }
 
 #[test]
-#[ignore = "SVERIF F1: fef_couple end moment loses digits near a = l/3 (cancellation in 1 - 3 xi)"]
 fn couple_near_a_third_keeps_digits() {
     // Given a / l = 0.338 (1 - 3 a / l = -0.0099), when fef_couple runs in f64, then entry 2
     // is within 16 * eps * |oracle| of the oracle value 0.209_708_821_523_054_83.
@@ -209,7 +206,6 @@ fn couple_near_a_third_keeps_digits() {
 }
 
 #[test]
-#[ignore = "SVERIF F1: fef_couple end moment loses digits near a = 2 l/3"]
 fn couple_near_two_thirds_keeps_digits() {
     // Given fresh points near the other moment zero, then the route O bound holds (D2.6).
     let all = points();
