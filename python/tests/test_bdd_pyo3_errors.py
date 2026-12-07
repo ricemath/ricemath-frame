@@ -49,7 +49,7 @@ def raised(base: type[Exception], call: Callable[..., object], *args: object) ->
 
 
 def test_pyo3_package_is_outside_the_root_workspace() -> None:
-    """Given the root Cargo.toml, when parsed, then python/pyo3 is excluded (gate: cargo metadata)."""
+    """Given the root Cargo.toml, when parsed, then python/pyo3 is excluded."""
     workspace = tomllib.loads((ROOT / "Cargo.toml").read_text())["workspace"]
     assert workspace["exclude"] == ["python/pyo3"]
     assert all(not member.startswith("python") for member in workspace["members"])
@@ -108,7 +108,9 @@ def test_status_maps_to_the_same_class(status: int) -> None:
     assert str(error) == str(expected)
 
 
-@pytest.mark.parametrize(("variant", "kind"), [("invalid_input", 1), ("unstable", 2), ("no_value", 3)])
+@pytest.mark.parametrize(
+    ("variant", "kind"), [("invalid_input", 1), ("unstable", 2), ("no_value", 3)]
+)
 def test_core_error_maps_to_the_class_of_its_status(variant: str, kind: int) -> None:
     """Given a core error, when pyo3 raises it, then the class is that of its C status."""
     module = native()
