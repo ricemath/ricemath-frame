@@ -6,7 +6,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-import ricemath_frame as frame
+import pyrmframe as frame
 
 ROOT = Path(__file__).resolve().parents[2]
 

@@ -5,7 +5,7 @@ from __future__ import annotations
 import struct
 from concurrent.futures import ThreadPoolExecutor
 
-import ricemath_frame as frame
+import pyrmframe as frame
 from test_replay import Record, _arguments, _flatten, read_records
 
 # The C library has no state, and each call makes its own detail struct on the

@@ -2,7 +2,7 @@
 
 import sys
 
-import ricemath_frame as frame
+import pyrmframe as frame
 
 
 def show(label: str, values: list[float] | tuple[float, ...], spec: str = "%.15g") -> None:

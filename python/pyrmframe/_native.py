@@ -13,7 +13,7 @@ _PREFIX = "" if sys.platform == "win32" else "lib"
 
 
 class LibraryNotFoundError(OSError):
-    """The C library is in neither of the two places that are searched."""
+    """The C library is in none of the three places that are searched."""
 
 
 class ErrorDetail(ctypes.Structure):
@@ -93,11 +93,16 @@ def _argtypes(kinds: str, ctype: type, out: int | str) -> list[object]:
 
 def load() -> ctypes.CDLL:
     """Find and open the library, then declare every function."""
-    here = ROOT / "target" / "release" / f"{_PREFIX}ricemath_frame_capi{_SUFFIX}"
+    name = f"{_PREFIX}ricemath_frame_capi{_SUFFIX}"
+    bundled = Path(__file__).resolve().parent / "_lib" / name
+    here = ROOT / "target" / "release" / name
     given = os.environ.get("RICEMATH_FRAME_LIB")
-    path = Path(given) if given else here
+    path = Path(given) if given else bundled if bundled.is_file() else here
     if not path.is_file():
-        message = f"library not found: RICEMATH_FRAME_LIB={given!r}, default {str(here)!r}"
+        message = (
+            f"library not found: RICEMATH_FRAME_LIB={given!r}, "
+            f"installed {str(bundled)!r}, default {str(here)!r}"
+        )
         raise LibraryNotFoundError(message)
     lib = ctypes.CDLL(str(path))
     lib.rm_frame_error_kind.argtypes = [ctypes.c_int32]
