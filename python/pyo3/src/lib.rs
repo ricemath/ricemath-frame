@@ -24,12 +24,37 @@ const UNKNOWN_ERROR: i32 = 6;
 
 /// The subclasses of `FrameError`: name, kind number (0: no kind), Python base and doc.
 const SUBCLASSES: [(&str, i32, &str, &str); 6] = [
-    ("InvalidInputError", INVALID_INPUT, "ValueError", "An input is invalid."),
-    ("UnstableError", UNSTABLE, "ArithmeticError", "The model is unstable."),
-    ("NoValueError", NO_VALUE, "ArithmeticError", "No finite result exists."),
-    ("NullPointerError", 4, "ValueError", "A required pointer is null."),
+    (
+        "InvalidInputError",
+        INVALID_INPUT,
+        "ValueError",
+        "An input is invalid.",
+    ),
+    (
+        "UnstableError",
+        UNSTABLE,
+        "ArithmeticError",
+        "The model is unstable.",
+    ),
+    (
+        "NoValueError",
+        NO_VALUE,
+        "ArithmeticError",
+        "No finite result exists.",
+    ),
+    (
+        "NullPointerError",
+        4,
+        "ValueError",
+        "A required pointer is null.",
+    ),
     ("PanicError", 5, "RuntimeError", "The core call panicked."),
-    ("UnknownError", 0, "RuntimeError", "An unrecognized core error."),
+    (
+        "UnknownError",
+        0,
+        "RuntimeError",
+        "An unrecognized core error.",
+    ),
 ];
 
 /// The classes of the module, made once per interpreter.
