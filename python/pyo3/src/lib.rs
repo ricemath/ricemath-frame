@@ -214,7 +214,6 @@ fn core_error(py: Python<'_>, error: &Error) -> PyErr {
 
 /// Raises the exception of `status` with an empty detail; returns `None` for status 0.
 #[pyfunction]
-#[pyo3(name = "_raise_status")]
 fn raise_status(py: Python<'_>, status: i32) -> PyResult<()> {
     if status == 0 {
         return Ok(());
@@ -225,7 +224,6 @@ fn raise_status(py: Python<'_>, status: i32) -> PyResult<()> {
 /// Raises the exception of a sample core error: `invalid_input`, `unstable` or
 /// `no_value`; returns 0 (no error) for any other name.
 #[pyfunction]
-#[pyo3(name = "_raise_core_error")]
 fn raise_core_error(py: Python<'_>, variant: &str) -> PyResult<i32> {
     let error = match variant {
         "invalid_input" => Error::InvalidInput {
