@@ -3,9 +3,10 @@
 ## Status
 
 The package `python/pyrmframe` is the PyPI package `pyrmframe`: platform wheels
-(`py3-none-<platform>`) with the C library inside. This repository builds and tests the wheels; it
-does not upload them. The package uses the standard library only (Python 3.10 or later) and computes
-linear elastic plane mechanics: displacements, reactions and member forces, with no design checks.
+(`cp311-abi3-<platform>`, built with maturin) with the pyo3 module and the C library inside. This
+repository builds and tests the wheels; it does not upload them. The package needs Python 3.11 or
+later and no other package. It computes linear elastic plane mechanics: displacements, reactions
+and member forces, with no design checks.
 
 ## Install
 
@@ -17,11 +18,27 @@ pip install pyrmframe
 import pyrmframe
 ```
 
-The wheel holds the C library in `pyrmframe/_lib/`. To build a wheel from the checkout (needs cargo,
-setuptools and wheel): `python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels ./python`.
-`.github/workflows/wheels.yml` builds the wheels for Linux (x86_64 and aarch64, manylinux and
-musllinux), macOS (x86_64 and arm64) and Windows (AMD64), runs the replay test on each and keeps them
-as a workflow artifact.
+The wheel uses the compiled pyo3 module: it holds the extension `pyrmframe._native_pyo3`, which
+`import pyrmframe` uses, and the `ctypes` layer with the C library in `pyrmframe/_lib/` as the fallback
+when the extension cannot be imported. To build a wheel from the checkout (needs cargo and maturin):
+`cargo build --release -p ricemath-frame-capi`, copy `target/release/libricemath_frame_capi.so` into
+`python/pyrmframe/_lib/`, then run `maturin build --release --out ../target/wheels` in `python/`.
+`.github/workflows/wheels.yml` builds the wheels with maturin-action for Linux (x86_64 and aarch64,
+manylinux and musllinux), macOS (x86_64 and arm64) and Windows (AMD64), runs the replay test on each
+wheel that the runner can install and keeps them as a workflow artifact. It has no publish step.
+
+## Call overhead: ctypes and pyo3
+
+Both layers call the same Rust code, so the results have equal bits; only the call cost differs.
+Measured with `timeit` (best of five runs of 200000 calls, Python 3.14, x86_64 Linux, release build):
+
+| Call | pyo3 | ctypes |
+| --- | --- | --- |
+| `fef_uniform(6.0, 2.0)` | 0.64 us | 18.2 us |
+| `frame_local_stiffness(2.0e8, 0.01, 1.0e-4, 5.0)` | 1.87 us | 27.3 us |
+
+The pyo3 call is 15 to 28 times faster, because `ctypes` converts each argument and builds each
+result object in Python code. For a whole model the solve time is larger than the call time.
 
 ## Why ctypes
 
