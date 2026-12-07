@@ -130,12 +130,37 @@ function shape(kind, name, list, args) {
  * }} FrameExports
  */
 
+/** File name of the module in the npm package, next to this file. */
+const WASM_FILE = 'ricemath_frame_wasm.wasm';
+
 /**
- * Loads the module.
- * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} source
+ * Reads the bytes of the packaged module: node:fs for a file URL (Node), fetch otherwise (browser).
+ * @returns {Promise<ArrayBuffer | Uint8Array>}
+ */
+async function packaged() {
+  const url = new URL(WASM_FILE, import.meta.url);
+  if (url.protocol !== 'file:') {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`cannot fetch ${url.href}: ${response.status}`);
+    return response.arrayBuffer();
+  }
+  // Variable specifiers keep the browser build and the type check free of Node modules.
+  const fsName = 'node:fs/promises';
+  const urlName = 'node:url';
+  /** @type {{readFile: (path: string) => Promise<Uint8Array>}} */
+  const fs = await import(fsName);
+  /** @type {{fileURLToPath: (url: URL) => string}} */
+  const nodeUrl = await import(urlName);
+  return fs.readFile(nodeUrl.fileURLToPath(url));
+}
+
+/**
+ * Loads the module. With no source, it loads the ricemath_frame_wasm.wasm file next to this file.
+ * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} [source]
  */
 export async function load(source) {
-  const module = source instanceof WebAssembly.Module ? source : await WebAssembly.compile(/** @type {BufferSource} */ (source));
+  const bytes = source === undefined ? await packaged() : source;
+  const module = bytes instanceof WebAssembly.Module ? bytes : await WebAssembly.compile(/** @type {BufferSource} */ (bytes));
   const { exports } = /** @type {{exports: FrameExports}} */ (await WebAssembly.instantiate(module, {}));
   /** @param {number} ptr */
   const text = (ptr) => {

@@ -17,7 +17,7 @@ assert.ok(body, 'Functions interface is present');
 const members = names(body, /^\s*(\w+)\s*[:(]/gm);
 assert.deepEqual(members, Object.keys(m.f64).sort());
 assert.deepEqual(members, Object.keys(m.f32).sort());
-assert.equal(pkg.private, true);
+assert.equal(pkg.private, undefined, 'package.json has no private key');
 for (const key of ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']) {
   assert.equal(Object.keys(pkg[key] ?? {}).length, 0, key);
 }

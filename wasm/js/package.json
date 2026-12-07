@@ -1,7 +1,6 @@
 {
   "name": "@ricemath/frame",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.1.0",
   "type": "module",
   "description": "JavaScript wrapper of the ricemath-frame WebAssembly module",
   "main": "frame.js",
@@ -11,6 +10,26 @@
       "types": "./frame.d.ts",
       "default": "./frame.js"
     }
+  },
+  "files": [
+    "frame.js",
+    "frame.d.ts",
+    "ricemath_frame_wasm.wasm",
+    "README.md",
+    "LICENSE-MIT",
+    "LICENSE-APACHE",
+    "NOTICE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ricemath/ricemath-frame-rust.git",
+    "directory": "wasm/js"
+  },
+  "engines": {
+    "node": ">=22"
   },
   "license": "MIT OR Apache-2.0"
 }
