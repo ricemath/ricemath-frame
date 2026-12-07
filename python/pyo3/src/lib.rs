@@ -198,7 +198,7 @@ fn raise_status(py: Python<'_>, status: i32) -> PyResult<()> {
 }
 
 /// Raises the exception of a sample core error: `invalid_input`, `unstable` or
-/// `no_value`; returns the status that the error maps to for any other name.
+/// `no_value`; returns 0 (no error) for any other name.
 #[pyfunction]
 #[pyo3(name = "_raise_core_error")]
 fn raise_core_error(py: Python<'_>, variant: &str) -> PyResult<i32> {
@@ -216,7 +216,8 @@ fn raise_core_error(py: Python<'_>, variant: &str) -> PyResult<i32> {
 
 /// The module `pyrmframe._native_pyo3`.
 #[pymodule]
-fn _native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
+#[pyo3(name = "_native_pyo3")]
+fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = module.py();
     let classes = classes(py)?;
     for (name, class) in &classes.all {
