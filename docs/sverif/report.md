@@ -160,4 +160,15 @@ Base commit 98cfc4d. Tests only; no source code of the crate changed. `tests/sve
 
 The mpmath check with the sverif environment was not run in this session (the command was refused by the sandbox), so no fresh point was added. F2 stays open (grade B) for D4.20 (cross-build), D5.11 and D5.12.
 
-SVERIF: B 2026-12-06 98cfc4d
+
+## Recheck 3 (R3-1: cross-run of builds and bindings)
+
+| Statement | Result |
+|---|---|
+| D4.20 | yes: test `std_and_no_std_builds_give_equal_bits_on_fresh_points` hashes the bits of 10 fresh points per function in f64 and f32 in the std build and in a nested `--no-default-features` build; the digests are equal. |
+| D5.11 | partly: test `python_binding_gives_the_same_bits_as_the_crate_on_fresh_points` gives equal f64 bits for 10 fresh points of each of 5 functions through the Python binding. SKIPPED: the Go, Perl, Node, Octave, Excel and C bindings, and the functions with model arguments: no cross-run tool exists for them in this session. The Python test skips with a printed reason if the C library is not built. |
+| D5.12 | partly: test `python_binding_gives_the_same_error_variant_as_the_crate` gives the same error variant for NaN and zero inputs. SKIPPED: the mechanism input for a binding, because the Python test does not build a model; other tests show that the crate gives Unstable for a mechanism. |
+
+F2 stays open (grade B) for the SKIPPED parts named above.
+
+SVERIF: B 2026-12-06 84e4399
