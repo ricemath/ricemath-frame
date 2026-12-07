@@ -62,8 +62,10 @@ def test_installed_wheel_uses_the_compiled_module() -> None:
     native = sys.modules.get(NATIVE)
     assert native is not None, f"{NATIVE} is not imported"
     assert vars(pyrmframe)["_NATIVE"] is native
-    assert Path(native.__file__).resolve().parent == package
-    assert Path(native.__file__).name.startswith("_native_pyo3.")
+    native_file = native.__file__
+    assert native_file is not None, f"{NATIVE} has no file"
+    assert Path(native_file).resolve().parent == package
+    assert Path(native_file).name.startswith("_native_pyo3.")
     for name in vars(pyrmframe)["_FUNCTIONS"]:
         assert getattr(pyrmframe, name) is getattr(native, name), name
     assert pyrmframe.FrameError is native.FrameError
