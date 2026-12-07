@@ -10,9 +10,18 @@ fn same_bits(v: f64) {
     let want = v as f32;
     if want.is_nan() {
         assert!(got.is_nan(), "{v:e}: expected NaN, got {got:e}");
-        assert_eq!(got.is_sign_negative(), v.is_sign_negative(), "{v:e}: NaN sign");
+        assert_eq!(
+            got.is_sign_negative(),
+            v.is_sign_negative(),
+            "{v:e}: NaN sign"
+        );
     } else {
-        assert_eq!(got.to_bits(), want.to_bits(), "{v:e} ({:#018x})", v.to_bits());
+        assert_eq!(
+            got.to_bits(),
+            want.to_bits(),
+            "{v:e} ({:#018x})",
+            v.to_bits()
+        );
     }
 }
 
