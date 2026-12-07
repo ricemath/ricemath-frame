@@ -341,7 +341,7 @@ def inputs(name: str, j: int) -> tuple:
         "fef_uniform": (p, length),
         "fef_partial_uniform": (p, at, 3 * at, length),
         "fef_point": (p, x, length),
-        "fef_couple": (p, x, length),
+        "fef_couple": (p, length * (85/256 if j % 2 else 171/256), length),
         "fef_linear": (p, -p / 2, at, 3 * at, length),
         "fef_axial_uniform": (p, length),
         "fef_axial_point": (p, x, length),
@@ -372,7 +372,7 @@ def main() -> None:
         functions.extend(line.removeprefix("functions: [").removesuffix("]").split(", "))
     lines = [
         "# tools/sverif/fresh_points.py v2; 2026-12-06; decimal precision=70; upstream none",
-        "# inputs exact f32/f64; scale=max absolute output of call; bound=16*(eps*scale+tiny)",
+        "# inputs exact f32/f64; scale=call maximum, including imposed force terms; bound=16*(eps*scale+tiny)",
         "function\tindex\targs\to\tscale\tupstream",
     ]
     for name in functions:

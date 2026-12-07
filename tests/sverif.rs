@@ -217,7 +217,7 @@ fn couple_near_two_thirds_keeps_digits() {
         }
         let v = fef_couple(p.args[0], p.args[1], p.args[2]).expect("fef");
         assert!(
-            (v[p.index] - p.o).abs() <= K * (f64::EPSILON * p.scale + f64::MIN_POSITIVE),
+            (v[p.index] - p.o).abs() <= K * (f64::EPSILON * p.o.abs() + f64::MIN_POSITIVE),
             "entry {}: got {:e}, oracle {:e}",
             p.index,
             v[p.index],
@@ -843,4 +843,140 @@ fn section_derivatives_jumps_and_end_values() {
         close(value[0], d[start]);
         close(value[1], d[start + 1]);
     }
+}
+
+fn geometry_solution(nodes: [[f64; 2]; 2], force: [f64; 3], reverse: bool) -> (Vec<f64>, [f64; 6]) {
+    use ricemath_frame::{Frame, NodalLoad, Release, Support, frame as f};
+    let mut member = small_frame(Release::Neither);
+    if reverse {
+        member.start = 1;
+        member.end = 0;
+    }
+    let members = [member];
+    let supports = [Support {
+        node: 0,
+        fix: [true; 3],
+        spring: [0.0; 3],
+    }];
+    let loads = [NodalLoad { node: 1, force }];
+    let model = Frame {
+        nodes: &nodes,
+        members: &members,
+        supports: &supports,
+        loads: &loads,
+        member_loads: &[],
+    };
+    let (mut w, mut u, mut r, mut q) = ([0.0; 42], [0.0; 6], [0.0; 6], [[0.0; 6]]);
+    f::frame_solve(&model, &mut w, &mut u, &mut r).unwrap();
+    f::member_end_forces(&model, &u, &mut q).unwrap();
+    ([u, r].concat(), q[0])
+}
+
+#[test]
+fn mirror_rotation_reversal_and_independent_superposition() {
+    // Given a cantilever, when mirrored, rotated, translated or reversed, then transformed results agree.
+    let (base, q) = geometry_solution([[0.0, 0.0], [4.0, 0.0]], [3.0, -2.0, 1.0], false);
+    let (mirrored, _) = geometry_solution([[0.0, 0.0], [4.0, 0.0]], [3.0, 2.0, -1.0], false);
+    let (rotated, qr) = geometry_solution([[0.0, 0.0], [0.0, 4.0]], [2.0, 3.0, 1.0], false);
+    let (shifted, _) = geometry_solution([[1e8, 1e8], [1e8 + 4.0, 1e8]], [3.0, -2.0, 1.0], false);
+    let (_, reversed) = geometry_solution([[0.0, 0.0], [4.0, 0.0]], [3.0, -2.0, 1.0], true);
+    let (a, _) = geometry_solution([[0.0, 0.0], [4.0, 0.0]], [3.0, 0.0, 0.0], false);
+    let (b, _) = geometry_solution([[0.0, 0.0], [4.0, 0.0]], [0.0, -2.0, 1.0], false);
+    for i in 0..12 {
+        close(mirrored[i], base[i] * if i % 3 == 0 { 1.0 } else { -1.0 });
+        close(shifted[i], base[i]);
+        close(a[i] + b[i], base[i]);
+    }
+    for i in [0, 3, 6, 9] {
+        close(rotated[i], -base[i + 1]);
+        close(rotated[i + 1], base[i]);
+        close(rotated[i + 2], base[i + 2]);
+    }
+    for i in 0..6 {
+        close(qr[i], q[i]);
+        close(
+            reversed[i],
+            q[(i + 3) % 6] * if i % 3 == 2 { 1.0 } else { -1.0 },
+        );
+    }
+}
+
+#[test]
+fn section_curvature_and_end_force_signs() {
+    // Given fixed-end uniform loading, when differentiated, then EI v'' equals M and end signs agree.
+    let (e, inertia, w, l, x, h) = (128.0, 0.5, -3.0, 4.0, 1.25, 1e-3);
+    let q = fef_uniform(w, l).unwrap();
+    let start = section_forces(q, w, 0.0, l, 0.0).unwrap();
+    let end = section_forces(q, w, 0.0, l, l).unwrap();
+    close(start[0], -q[0]);
+    close(start[1], q[1]);
+    close(start[2], -q[2]);
+    close(end[0], q[3]);
+    close(end[1], -q[4]);
+    close(end[2], q[5]);
+    let y =
+        |x| ricemath_frame::diagram::section_deflection([0.0; 6], e, inertia, w, l, x).unwrap()[1];
+    let curvature = (y(x + h) - 2.0 * y(x) + y(x - h)) / (h * h);
+    let moment = section_forces(q, w, 0.0, l, x).unwrap()[2];
+    assert!((e * inertia * curvature - moment).abs() < 1e-6);
+}
+
+#[test]
+fn free_thermal_expansion_rigid_settlement_and_shear_flexibility() {
+    // Given free thermal expansion or a rigid prescribed move, when recovered, then member forces vanish.
+    use ricemath_frame::{Frame, MemberLoad, Release, Support, frame as f};
+    let members = [small_frame(Release::Neither)];
+    let nodes = [[0.0, 0.0], [4.0, 0.0]];
+    let supports = [Support {
+        node: 0,
+        fix: [true; 3],
+        spring: [0.0; 3],
+    }];
+    let ml = [MemberLoad {
+        member: 0,
+        fef: ricemath_frame::thermal::fef_thermal(128.0, 2.0, 0.5, 0.001, 2.0, 0.0, 1.0).unwrap(),
+    }];
+    let model = Frame {
+        nodes: &nodes,
+        members: &members,
+        supports: &supports,
+        loads: &[],
+        member_loads: &ml,
+    };
+    let (mut w, mut u, mut r, mut q) = ([0.0; 42], [0.0; 6], [0.0; 6], [[0.0; 6]]);
+    f::frame_solve(&model, &mut w, &mut u, &mut r).unwrap();
+    f::member_end_forces(&model, &u, &mut q).unwrap();
+    close(u[3], 0.008);
+    for value in q[0] {
+        close(value, 0.0);
+    }
+    let model = Frame {
+        member_loads: &[],
+        ..model
+    };
+    f::frame_solve_prescribed(
+        &model,
+        &[0.125, -0.25, 0.0, 0.0, 0.0, 0.0],
+        &mut w,
+        &mut u,
+        &mut r,
+    )
+    .unwrap();
+    f::member_end_forces(&model, &u, &mut q).unwrap();
+    for value in q[0] {
+        close(value, 0.0);
+    }
+    let args = [128.0, 2.0, 0.5, 4.0, 0.0, 0.0, 0.0, 0.001, 0.125];
+    for value in fresh_structure("bar_forces_imposed", &args).unwrap() {
+        close(value, 0.0);
+    }
+    // Given shear flexibility, when the tip block is inverted, then its compliance exceeds EB.
+    let k = ricemath_frame::release::timoshenko_local_stiffness(128.0, 64.0, 2.0, 1.0, 0.5, 4.0)
+        .unwrap();
+    let compliance = k[5][5] / (k[4][4] * k[5][5] - k[4][5] * k[5][4]);
+    close(
+        compliance,
+        4.0_f64.powi(3) / (3.0 * 128.0 * 0.5) + 4.0 / 64.0,
+    );
+    assert!(compliance > 4.0_f64.powi(3) / (3.0 * 128.0 * 0.5));
 }
