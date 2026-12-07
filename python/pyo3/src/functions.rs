@@ -269,7 +269,11 @@ export!(deflection_linear, vector, section_deflection_linear, section_deflection
 
 // Source module `linalg`.
 /// Solves `A x = b` and returns `x`; `a` and `b` are slice inputs.
-fn ldlt<T: Value>(py: Python<'_>, a: &Bound<'_, PyAny>, b: &Bound<'_, PyAny>) -> PyResult<Py<PyAny>> {
+fn ldlt<T: Value>(
+    py: Python<'_>,
+    a: &Bound<'_, PyAny>,
+    b: &Bound<'_, PyAny>,
+) -> PyResult<Py<PyAny>> {
     let inputs = &["a", "a_len", "b", "n"];
     let mut a = values::<T>(a)?;
     let mut b = values::<T>(b)?;
@@ -284,7 +288,10 @@ pair!(ldlt, ldlt_solve, ldlt_solve_f32, (a, b));
 /// The work slice length for `n` degrees of freedom.
 #[pyfunction]
 fn work_len(py: Python<'_>, n: usize) -> PyResult<usize> {
-    if n.checked_add(1).and_then(|next| n.checked_mul(next)).is_none() {
+    if n.checked_add(1)
+        .and_then(|next| n.checked_mul(next))
+        .is_none()
+    {
         let error = Error::InvalidInput {
             name: "n",
             reason: "n * (n + 1) must fit in usize",
@@ -309,7 +316,12 @@ fn slices<T: Value>(
         .map_err(|e| fail(py, &e, inputs))?;
     Ok(py.None())
 }
-pair!(slices, check_slices, check_slices_f32, (n, work, disp, react));
+pair!(
+    slices,
+    check_slices,
+    check_slices_f32,
+    (n, work, disp, react)
+);
 
 /// The rows of `model[key]`, each a list of its fields; a missing key has no rows.
 fn rows<'py>(model: &Bound<'py, PyAny>, key: &str) -> PyResult<Vec<Vec<Bound<'py, PyAny>>>> {
@@ -401,7 +413,12 @@ fn parts<T: Value>(
         for row in rows(model, "bars")? {
             let (start, end) = (field(&row, 0)?, field(&row, 1)?);
             let (e, area) = (number(&row, 2)?, number(&row, 3)?);
-            parts.bars.push(Bar { start, end, e, area });
+            parts.bars.push(Bar {
+                start,
+                end,
+                e,
+                area,
+            });
         }
     } else {
         for row in rows(model, "members")? {
@@ -423,13 +440,18 @@ fn parts<T: Value>(
                 .map(|f| f?.extract::<i32>())
                 .collect::<PyResult<Vec<_>>>()
         })?;
-        let fix = <[i32; 3]>::try_from(fix).map_err(|_| PyTypeError::new_err("expected 3 flags"))?;
+        let fix =
+            <[i32; 3]>::try_from(fix).map_err(|_| PyTypeError::new_err("expected 3 flags"))?;
         if !fix.iter().all(|&v| v == 0 || v == 1) {
             return Err(invalid("supports", "a fix flag must be 0 or 1"));
         }
         let node = field(&row, 0)?;
         let spring = array(&row, 2)?;
-        parts.supports.push(Support { node, fix: fix.map(|v| v == 1), spring });
+        parts.supports.push(Support {
+            node,
+            fix: fix.map(|v| v == 1),
+            spring,
+        });
     }
     for row in rows(model, "loads")? {
         let (node, force) = (field(&row, 0)?, array(&row, 1)?);
@@ -472,7 +494,12 @@ fn truss_solve_any<T: Value>(
     write(react, &r)?;
     Ok(py.None())
 }
-pair!(truss_solve_any, truss_solve, truss_solve_f32, (truss, work, disp, react));
+pair!(
+    truss_solve_any,
+    truss_solve,
+    truss_solve_f32,
+    (truss, work, disp, react)
+);
 
 /// Recovers the bar forces into `out`.
 fn bar_forces_any<T: Value>(
@@ -489,7 +516,12 @@ fn bar_forces_any<T: Value>(
     write(out, &o)?;
     Ok(py.None())
 }
-pair!(bar_forces_any, bar_forces, bar_forces_f32, (truss, disp, out));
+pair!(
+    bar_forces_any,
+    bar_forces,
+    bar_forces_f32,
+    (truss, disp, out)
+);
 
 /// Solves a truss with initial bar strains and prescribed displacements.
 fn truss_solve_imposed_any<T: Value>(
@@ -514,7 +546,12 @@ fn truss_solve_imposed_any<T: Value>(
     write(react, &r)?;
     Ok(py.None())
 }
-pair!(truss_solve_imposed_any, truss_solve_imposed, truss_solve_imposed_f32, (truss, strain, prescribed, work, disp, react));
+pair!(
+    truss_solve_imposed_any,
+    truss_solve_imposed,
+    truss_solve_imposed_f32,
+    (truss, strain, prescribed, work, disp, react)
+);
 
 /// Recovers the bar forces with initial bar strains into `out`.
 fn bar_forces_imposed_any<T: Value>(
@@ -532,7 +569,12 @@ fn bar_forces_imposed_any<T: Value>(
     write(out, &o)?;
     Ok(py.None())
 }
-pair!(bar_forces_imposed_any, bar_forces_imposed, bar_forces_imposed_f32, (truss, strain, disp, out));
+pair!(
+    bar_forces_imposed_any,
+    bar_forces_imposed,
+    bar_forces_imposed_f32,
+    (truss, strain, disp, out)
+);
 
 // Source module `frame`.
 /// Solves a frame with the optional `axial` or `prescribed` input of `kind`.
@@ -582,7 +624,12 @@ fn frame_solve_any<T: Value>(
 ) -> PyResult<Py<PyAny>> {
     frame_solve_kind::<T>(py, "", frame, None, [work, disp, react])
 }
-pair!(frame_solve_any, frame_solve, frame_solve_f32, (frame, work, disp, react));
+pair!(
+    frame_solve_any,
+    frame_solve,
+    frame_solve_f32,
+    (frame, work, disp, react)
+);
 
 /// Solves a frame with known member axial forces.
 fn frame_solve_with_axial_any<T: Value>(
@@ -595,7 +642,12 @@ fn frame_solve_with_axial_any<T: Value>(
 ) -> PyResult<Py<PyAny>> {
     frame_solve_kind::<T>(py, "axial", frame, Some(axial), [work, disp, react])
 }
-pair!(frame_solve_with_axial_any, frame_solve_with_axial, frame_solve_with_axial_f32, (frame, axial, work, disp, react));
+pair!(
+    frame_solve_with_axial_any,
+    frame_solve_with_axial,
+    frame_solve_with_axial_f32,
+    (frame, axial, work, disp, react)
+);
 
 /// Solves a frame with prescribed support displacements.
 fn frame_solve_prescribed_any<T: Value>(
@@ -606,9 +658,20 @@ fn frame_solve_prescribed_any<T: Value>(
     disp: &Bound<'_, PyAny>,
     react: &Bound<'_, PyAny>,
 ) -> PyResult<Py<PyAny>> {
-    frame_solve_kind::<T>(py, "prescribed", frame, Some(prescribed), [work, disp, react])
+    frame_solve_kind::<T>(
+        py,
+        "prescribed",
+        frame,
+        Some(prescribed),
+        [work, disp, react],
+    )
 }
-pair!(frame_solve_prescribed_any, frame_solve_prescribed, frame_solve_prescribed_f32, (frame, prescribed, work, disp, react));
+pair!(
+    frame_solve_prescribed_any,
+    frame_solve_prescribed,
+    frame_solve_prescribed_f32,
+    (frame, prescribed, work, disp, react)
+);
 
 /// Recovers the member end forces into `out`, six values per member.
 fn member_end_forces_any<T: Value>(
@@ -632,7 +695,12 @@ fn member_end_forces_any<T: Value>(
     write(out, &result)?;
     Ok(py.None())
 }
-pair!(member_end_forces_any, member_end_forces, member_end_forces_f32, (frame, disp, out));
+pair!(
+    member_end_forces_any,
+    member_end_forces,
+    member_end_forces_f32,
+    (frame, disp, out)
+);
 
 /// Solves a P-delta frame and returns the iteration count.
 fn p_delta<T: Value>(
@@ -674,7 +742,12 @@ fn p_delta<T: Value>(
     write(react, &r)?;
     Ok(count.into_pyobject(py)?.into_any().unbind())
 }
-pair!(p_delta, frame_solve_p_delta, frame_solve_p_delta_f32, (frame, max_iter, tol, axial, work, disp, react));
+pair!(
+    p_delta,
+    frame_solve_p_delta,
+    frame_solve_p_delta_f32,
+    (frame, max_iter, tol, axial, work, disp, react)
+);
 
 /// Adds each public function to `module`.
 pub(crate) fn add(module: &Bound<'_, PyModule>) -> PyResult<()> {
@@ -682,30 +755,86 @@ pub(crate) fn add(module: &Bound<'_, PyModule>) -> PyResult<()> {
         ($($name:ident),+ $(,)?) => { $(module.add_function(wrap_pyfunction!($name, module)?)?;)+ };
     }
     add!(
-        frame_local_stiffness, frame_local_stiffness_f32, frame_global_stiffness,
-        frame_global_stiffness_f32, truss_global_stiffness, truss_global_stiffness_f32,
-        frame_local_geometric_stiffness, frame_local_geometric_stiffness_f32,
-        frame_global_geometric_stiffness, frame_global_geometric_stiffness_f32,
-        fef_uniform, fef_uniform_f32, fef_partial_uniform, fef_partial_uniform_f32,
-        fef_point, fef_point_f32, fef_couple, fef_couple_f32, ldlt_solve, ldlt_solve_f32,
-        work_len, check_slices, check_slices_f32, local_load, local_load_f32,
-        projected_load, projected_load_f32, released_local_stiffness,
-        released_local_stiffness_f32, timoshenko_local_stiffness,
-        timoshenko_local_stiffness_f32, timoshenko_global_stiffness,
-        timoshenko_global_stiffness_f32, released_fixed_end, released_fixed_end_f32,
-        spring_local_stiffness, spring_local_stiffness_f32, spring_fixed_end,
-        spring_fixed_end_f32, frame_solve, frame_solve_f32, member_end_forces,
-        member_end_forces_f32, frame_solve_with_axial, frame_solve_with_axial_f32,
-        frame_solve_p_delta, frame_solve_p_delta_f32, frame_solve_prescribed,
-        frame_solve_prescribed_f32, fef_thermal, fef_thermal_f32, truss_solve,
-        truss_solve_f32, bar_forces, bar_forces_f32, truss_solve_imposed,
-        truss_solve_imposed_f32, bar_forces_imposed, bar_forces_imposed_f32, fef_linear,
-        fef_linear_f32, fef_axial_uniform, fef_axial_uniform_f32, fef_axial_point,
-        fef_axial_point_f32, section_forces, section_forces_f32, section_deflection,
-        section_deflection_f32, section_forces_point, section_forces_point_f32,
-        section_forces_linear, section_forces_linear_f32, section_forces_couple,
-        section_forces_couple_f32, section_deflection_point, section_deflection_point_f32,
-        section_deflection_couple, section_deflection_couple_f32, section_deflection_linear,
+        frame_local_stiffness,
+        frame_local_stiffness_f32,
+        frame_global_stiffness,
+        frame_global_stiffness_f32,
+        truss_global_stiffness,
+        truss_global_stiffness_f32,
+        frame_local_geometric_stiffness,
+        frame_local_geometric_stiffness_f32,
+        frame_global_geometric_stiffness,
+        frame_global_geometric_stiffness_f32,
+        fef_uniform,
+        fef_uniform_f32,
+        fef_partial_uniform,
+        fef_partial_uniform_f32,
+        fef_point,
+        fef_point_f32,
+        fef_couple,
+        fef_couple_f32,
+        ldlt_solve,
+        ldlt_solve_f32,
+        work_len,
+        check_slices,
+        check_slices_f32,
+        local_load,
+        local_load_f32,
+        projected_load,
+        projected_load_f32,
+        released_local_stiffness,
+        released_local_stiffness_f32,
+        timoshenko_local_stiffness,
+        timoshenko_local_stiffness_f32,
+        timoshenko_global_stiffness,
+        timoshenko_global_stiffness_f32,
+        released_fixed_end,
+        released_fixed_end_f32,
+        spring_local_stiffness,
+        spring_local_stiffness_f32,
+        spring_fixed_end,
+        spring_fixed_end_f32,
+        frame_solve,
+        frame_solve_f32,
+        member_end_forces,
+        member_end_forces_f32,
+        frame_solve_with_axial,
+        frame_solve_with_axial_f32,
+        frame_solve_p_delta,
+        frame_solve_p_delta_f32,
+        frame_solve_prescribed,
+        frame_solve_prescribed_f32,
+        fef_thermal,
+        fef_thermal_f32,
+        truss_solve,
+        truss_solve_f32,
+        bar_forces,
+        bar_forces_f32,
+        truss_solve_imposed,
+        truss_solve_imposed_f32,
+        bar_forces_imposed,
+        bar_forces_imposed_f32,
+        fef_linear,
+        fef_linear_f32,
+        fef_axial_uniform,
+        fef_axial_uniform_f32,
+        fef_axial_point,
+        fef_axial_point_f32,
+        section_forces,
+        section_forces_f32,
+        section_deflection,
+        section_deflection_f32,
+        section_forces_point,
+        section_forces_point_f32,
+        section_forces_linear,
+        section_forces_linear_f32,
+        section_forces_couple,
+        section_forces_couple_f32,
+        section_deflection_point,
+        section_deflection_point_f32,
+        section_deflection_couple,
+        section_deflection_couple_f32,
+        section_deflection_linear,
         section_deflection_linear_f32,
     );
     Ok(())
