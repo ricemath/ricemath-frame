@@ -145,7 +145,8 @@ See [docs/wasm.md](docs/wasm.md) for the build and the calls.
 - MATLAB/Octave functions: [docs/matlab.md](docs/matlab.md).
 ## Python
 
-The unpublished package `python/ricemath_frame` binds the C library with `ctypes` (standard library only). It has no wheel and no upload; every number comes from the C library.
+The package `python/pyrmframe` binds the C library with `ctypes` (standard library only); every number comes from the C library.
+Its PyPI package is `pyrmframe` (`pip install pyrmframe`): platform wheels with the C library inside.
 See [docs/python.md](docs/python.md) for the setup, the calls and the example.
 
 ## Citations and licence
