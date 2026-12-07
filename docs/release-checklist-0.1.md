@@ -119,3 +119,47 @@ Package file list:
 - `tools/oracle/formulas.py`
 - `tools/oracle/gen_fixtures.py`
 - `tools/oracle/mirror.py`
+
+## crates.io package
+
+`Cargo.toml` has an `include` list. The gate step `crates.io package: file list and size` checks the
+list of `cargo package --list --allow-dirty --offline` and the size of a gzip archive of the files.
+Output line of the step on this repository:
+
+    crates.io package: 110 files, archive 360862 bytes
+
+Extra paths of the include list (tuple `EXTRA` of the gate step) and the test that reads each:
+
+- `/docs/guide/*.md`: `tests/doc_examples.rs` (`include_str!`, `guide_pages`, links).
+- `/docs/metadata.toml`, `/docs/validation-report.json`: `tests/doc_examples.rs` (`include_str!`).
+- `/spec/*.yaml`: `tests/sverif.rs` (`every_spec_function_has_fresh_points`) and guide links.
+- `/tools/gate.sh`: `tests/fn_docs.rs` and `tests/lint_standard.rs` (`include_str!`).
+- `/tools/lint/check_fn_docs.py`: `tests/fn_docs.rs`.
+- `/tools/lint/check_lints.py`: `tests/lint_standard.rs`.
+- `/PLAN.md`, `/docs/c-api.md`, `/docs/excel.md`, `/docs/excel-xll.md`, `/docs/go.md`,
+  `/docs/matlab.md`, `/docs/perl.md`, `/docs/python.md`, `/docs/wasm.md`: link targets of `README.md`
+  and the guide pages, read by `tests/doc_examples.rs` (`readme_and_guide_links_resolve`).
+
+Owner steps for trusted publishing, after the first publish by hand:
+
+1. crates.io, crate `ricemath-frame`, Settings, Trusted Publishing: add repository
+   `ricemath/ricemath-frame-rust`, workflow `release.yml`, environment `crates-io`.
+2. GitHub, repository settings, Environments: add the environment `crates-io` with required
+   reviewers.
+3. Later versions: set the version in `Cargo.toml`, then push the tag `v<version>`. The workflow
+   `.github/workflows/release.yml` runs the gate, checks the tag and publishes only a version that is
+   not on crates.io. No token is stored.
+
+Proof (run once, not a gate step). `cargo package --allow-dirty --offline`, last line:
+
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.48s
+
+`cargo test --offline` in a copy of `package/ricemath-frame-0.1.0/` outside the repository, last line:
+
+    error: test failed, to rerun pass `--test lint_standard`
+
+With `--no-fail-fast`, 28 test targets pass and only `tests/lint_standard.rs` fails (2 of 4 tests:
+`repository_matches_standard_and_gate_runs_all_languages`, `self_test_rejects_each_regression`).
+The lint checker reads the workspace lint tables of `Cargo.toml` and `.cargo/config.toml`; cargo
+rewrites `Cargo.toml` in the package (no `[workspace]`), so no added file fixes these two tests.
+This is an open owner point (`NEEDS_OWNER.json`).
