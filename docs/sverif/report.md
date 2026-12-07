@@ -172,3 +172,21 @@ The mpmath check with the sverif environment was not run in this session (the co
 F2 stays open (grade B) for the SKIPPED parts named above.
 
 SVERIF: B 2026-12-06 84e4399
+
+## Recheck 4 (FRAME-SVERIF-4-RECHECK-3)
+Base commit 5e099b3. Tests only; no source code of the crate changed. `tests/sverif.rs` holds no `#[ignore]`, so no test had to be turned on. `cargo test --offline --test sverif -- --nocapture` gives 32 passed, 0 failed, 0 ignored (6.49 seconds); without a built C library the two Python cross-run tests print `SKIPPED python: the C library target/release is not built`. After `cargo build --offline --release -p ricemath-frame-capi`, `cargo test --offline --test sverif -- --nocapture python` gives 2 passed with no SKIPPED line: the Python binding and the crate give equal f64 bits on the 50 fresh points and the same error variant for the NaN and zero inputs.
+
+Oracle: `tools/sverif/fresh_points.py` run with `python3 -I` (mpmath 1.3.0) and with the sverif environment (mpmath 1.4.1) writes 9290 rows; both outputs have the SHA-256 `91f670c27424adc4dcf993101930ec78ac406e05b3183f68117bf100b4cce3e7`, equal to the committed table.
+
+| Statement | Result |
+|---|---|
+| D4.20 | yes (see Recheck 3, R3-1): `std_and_no_std_builds_give_equal_bits_on_fresh_points` passes in this run. |
+| D5.11 | partly: Python binding yes (run, not skipped, in this row). SKIPPED: the C, Go, Perl, Node (WebAssembly), Octave and Excel bindings, and the functions with model arguments for every binding: tests/sverif.rs has no cross-run for them. |
+| D5.12 | partly: Python binding yes for NaN and zero. SKIPPED: the mechanism input through a binding, and the error variants of the other bindings: no cross-run test exists. |
+
+Gate: `bash tools/gate.sh` with the default temporary folder exits 0 and its last line is `GATE GREEN`. With `TMPDIR` under `target/` only the Octave `test_pkg` fails (0 of 1), the cause recorded in the Gate section above: the package output folder must be outside the source tree.
+
+### F2: still open (grade B)
+Open for the SKIPPED parts of D5.11 and D5.12 above. No new finding: no check showed wrong code. Follow-up rows: docs/sverif/followups.md.
+
+SVERIF: B 2026-12-06 5e099b3
