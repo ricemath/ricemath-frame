@@ -1,4 +1,4 @@
-//! SVERIF-2 checks: fresh oracle points (route O bound 16 * (eps * scale + tiny)) and dod.md edges.
+//! SVERIF checks: independent fresh decimal references, input edges and mechanics properties.
 
 use ricemath_frame::diagram::section_forces;
 use ricemath_frame::element::{frame_local_stiffness, truss_global_stiffness};
