@@ -342,9 +342,7 @@ fn extended_stiffness<T: Float>(name: &str, a: &[T]) -> Result<Vec<T>, Error> {
 }
 
 fn fresh_structure<T: Float>(name: &str, a: &[T]) -> Result<Vec<T>, Error> {
-    use ricemath_frame::{
-        Bar, Frame, Member, NodalLoad, Release, Support, Truss, frame as f, truss as t,
-    };
+    use ricemath_frame::{Frame, Member, NodalLoad, Release, Support, frame as f};
     let z = T::ZERO;
     let nodes = [[z, z], [a[3], z]];
     let loads = [NodalLoad {
@@ -375,10 +373,10 @@ fn fresh_structure<T: Float>(name: &str, a: &[T]) -> Result<Vec<T>, Error> {
     match name {
         "frame_solve" | "member_end_forces" => f::frame_solve(&frame, &mut w, &mut u, &mut r)?,
         "frame_solve_prescribed" => {
-            f::frame_solve_prescribed(&frame, &[a[8], z, z, z, z, z], &mut w, &mut u, &mut r)?
+            f::frame_solve_prescribed(&frame, &[a[8], z, z, z, z, z], &mut w, &mut u, &mut r)?;
         }
         "frame_solve_with_axial" => {
-            f::frame_solve_with_axial(&frame, &[a[7]], &mut w, &mut u, &mut r)?
+            f::frame_solve_with_axial(&frame, &[a[7]], &mut w, &mut u, &mut r)?;
         }
         "frame_solve_p_delta" => {
             f::frame_solve_p_delta(
@@ -391,67 +389,7 @@ fn fresh_structure<T: Float>(name: &str, a: &[T]) -> Result<Vec<T>, Error> {
                 &mut r,
             )?;
         }
-        _ => {
-            assert!(
-                [
-                    "truss_solve",
-                    "bar_forces",
-                    "truss_solve_imposed",
-                    "bar_forces_imposed"
-                ]
-                .contains(&name)
-            );
-            let bars = [Bar {
-                start: 0,
-                end: 1,
-                e: a[0],
-                area: a[1],
-            }];
-            let supports = [
-                Support {
-                    node: 0,
-                    fix: [true, true, false],
-                    spring: [z; 3],
-                },
-                Support {
-                    node: 1,
-                    fix: [false, true, false],
-                    spring: [z; 3],
-                },
-            ];
-            let loads = [NodalLoad {
-                node: 1,
-                force: [a[4], z, z],
-            }];
-            let truss = Truss {
-                nodes: &nodes,
-                bars: &bars,
-                supports: &supports,
-                loads: &loads,
-            };
-            if name.ends_with("imposed") {
-                t::truss_solve_imposed(
-                    &truss,
-                    &[a[7]],
-                    &[a[8], z, z, z],
-                    &mut w,
-                    &mut u[..4],
-                    &mut r[..4],
-                )?;
-            } else {
-                t::truss_solve(&truss, &mut w, &mut u[..4], &mut r[..4])?;
-            }
-            if name.starts_with("bar_") {
-                let mut out = [z];
-                if name.ends_with("imposed") {
-                    t::bar_forces_imposed(&truss, &[a[7]], &u[..4], &mut out)?;
-                } else {
-                    t::bar_forces(&truss, &u[..4], &mut out)?;
-                }
-                return Ok(out.to_vec());
-            }
-            return Ok([&u[..4], &r[..4]].concat());
-        }
+        _ => return fresh_truss(name, a),
     }
     if name == "member_end_forces" {
         let mut out = [[z; 6]];
@@ -460,6 +398,72 @@ fn fresh_structure<T: Float>(name: &str, a: &[T]) -> Result<Vec<T>, Error> {
     } else {
         Ok([u, r].concat())
     }
+}
+
+fn fresh_truss<T: Float>(name: &str, a: &[T]) -> Result<Vec<T>, Error> {
+    use ricemath_frame::{Bar, NodalLoad, Support, Truss, truss as t};
+    let z = T::ZERO;
+    let nodes = [[z, z], [a[3], z]];
+    let (mut w, mut u, mut r) = ([z; 20], [z; 4], [z; 4]);
+    assert!(
+        [
+            "truss_solve",
+            "bar_forces",
+            "truss_solve_imposed",
+            "bar_forces_imposed"
+        ]
+        .contains(&name)
+    );
+    let bars = [Bar {
+        start: 0,
+        end: 1,
+        e: a[0],
+        area: a[1],
+    }];
+    let supports = [
+        Support {
+            node: 0,
+            fix: [true, true, false],
+            spring: [z; 3],
+        },
+        Support {
+            node: 1,
+            fix: [false, true, false],
+            spring: [z; 3],
+        },
+    ];
+    let loads = [NodalLoad {
+        node: 1,
+        force: [a[4], z, z],
+    }];
+    let truss = Truss {
+        nodes: &nodes,
+        bars: &bars,
+        supports: &supports,
+        loads: &loads,
+    };
+    if name.ends_with("imposed") {
+        t::truss_solve_imposed(
+            &truss,
+            &[a[7]],
+            &[a[8], z, z, z],
+            &mut w,
+            &mut u[..4],
+            &mut r[..4],
+        )?;
+    } else {
+        t::truss_solve(&truss, &mut w, &mut u[..4], &mut r[..4])?;
+    }
+    if name.starts_with("bar_") {
+        let mut out = [z];
+        if name.ends_with("imposed") {
+            t::bar_forces_imposed(&truss, &[a[7]], &u[..4], &mut out)?;
+        } else {
+            t::bar_forces(&truss, &u[..4], &mut out)?;
+        }
+        return Ok(out.to_vec());
+    }
+    Ok([&u[..4], &r[..4]].concat())
 }
 
 #[test]
@@ -495,7 +499,7 @@ fn small_frame(release: ricemath_frame::Release) -> ricemath_frame::Member<f64> 
 #[test]
 fn solver_work_lengths_and_iteration_edges() {
     // Given valid models and work one entry short, when each solver runs, then it names work.
-    use ricemath_frame::{Bar, Frame, NodalLoad, Release, Support, Truss, frame as f, truss as t};
+    use ricemath_frame::{Frame, NodalLoad, Release, Support, frame as f};
     let nodes = [[0.0, 0.0], [4.0, 0.0]];
     let members = [small_frame(Release::Neither)];
     let supports = [Support {
@@ -542,6 +546,43 @@ fn solver_work_lengths_and_iteration_edges() {
             );
         }
     }
+    // Given invalid iteration controls, when P-Delta runs, then it rejects the named argument.
+    assert!(named(
+        &f::frame_solve_p_delta(&model, 0, 1e-9, &mut [0.0], &mut w, &mut u, &mut r),
+        "max_iter"
+    ));
+    for tol in [0.0, -1.0, f64::NAN, f64::INFINITY] {
+        assert!(named(
+            &f::frame_solve_p_delta(&model, 80, tol, &mut [0.0], &mut w, &mut u, &mut r),
+            "tol"
+        ));
+    }
+    assert!(no_value(&f::frame_solve_p_delta(
+        &model,
+        1,
+        1e-15,
+        &mut [0.0],
+        &mut w,
+        &mut u,
+        &mut r
+    )));
+    assert!(matches!(
+        f::frame_solve_with_axial(&model, &[-100.0], &mut w, &mut u, &mut r),
+        Err(Error::Unstable { .. })
+    ));
+}
+
+#[test]
+fn truss_work_boundaries() {
+    // Given short or exact truss workspace, when solving, then only the exact length succeeds.
+    use ricemath_frame::{Bar, NodalLoad, Support, Truss, truss as t};
+    let nodes = [[0.0, 0.0], [4.0, 0.0]];
+    let supports = [Support {
+        node: 0,
+        fix: [true, true, false],
+        spring: [0.0; 3],
+    }];
+    let (mut w, mut u, mut r) = ([0.0; 20], [0.0; 4], [0.0; 4]);
     let bars = [Bar {
         start: 0,
         end: 1,
@@ -594,30 +635,6 @@ fn solver_work_lengths_and_iteration_edges() {
             });
         }
     }
-    // Given invalid iteration controls, when P-Delta runs, then it rejects the named argument.
-    assert!(named(
-        &f::frame_solve_p_delta(&model, 0, 1e-9, &mut [0.0], &mut w, &mut u, &mut r),
-        "max_iter"
-    ));
-    for tol in [0.0, -1.0, f64::NAN, f64::INFINITY] {
-        assert!(named(
-            &f::frame_solve_p_delta(&model, 80, tol, &mut [0.0], &mut w, &mut u, &mut r),
-            "tol"
-        ));
-    }
-    assert!(no_value(&f::frame_solve_p_delta(
-        &model,
-        1,
-        1e-15,
-        &mut [0.0],
-        &mut w,
-        &mut u,
-        &mut r
-    )));
-    assert!(matches!(
-        f::frame_solve_with_axial(&model, &[-100.0], &mut w, &mut u, &mut r),
-        Err(Error::Unstable { .. })
-    ));
 }
 
 #[test]
