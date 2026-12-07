@@ -184,6 +184,8 @@ Oracle: `tools/sverif/fresh_points.py` run with `python3 -I` (mpmath 1.3.0) and 
 | D5.11 | partly: Python binding yes (run, not skipped, in this row). SKIPPED: the C, Go, Perl, Node (WebAssembly), Octave and Excel bindings, and the functions with model arguments for every binding: tests/sverif.rs has no cross-run for them. |
 | D5.12 | partly: Python binding yes for NaN and zero. SKIPPED: the mechanism input through a binding, and the error variants of the other bindings: no cross-run test exists. |
 
+Gate: `bash tools/gate.sh` with the default temporary folder exits 0 and its last line is `GATE GREEN`. With `TMPDIR` under `target/` only the Octave `test_pkg` fails (0 of 1), the cause recorded in the Gate section above: the package output folder must be outside the source tree.
+
 ### F2: still open (grade B)
 Open for the SKIPPED parts of D5.11 and D5.12 above. No new finding: no check showed wrong code. Follow-up rows: docs/sverif/followups.md.
 
