@@ -43,7 +43,7 @@ result object in Python code. For a whole model the solve time is larger than th
 ## Why ctypes
 
 The package binds the C library of [docs/c-api.md](c-api.md) with `ctypes`. It has no formula of
-its own and no compiled extension, so every result has the bits of the Rust result in the same
+its own, so every result has the bits of the Rust result in the same
 precision. Each public function has a name with the suffix `_f32` for the single precision call of
 the C function.
 
