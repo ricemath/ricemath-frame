@@ -1270,7 +1270,7 @@ fn python_run(calls: &[(String, Vec<f64>)]) -> Option<Vec<String>> {
     let mut input = String::new();
     for (name, a) in calls {
         let bits: Vec<String> = a.iter().map(|v| v.to_bits().to_string()).collect();
-        input += &format!("{name}\t{}\n", bits.join(","));
+        input.extend([name.as_str(), "\t", &bits.join(","), "\n"]);
     }
     child.stdin.take()?.write_all(input.as_bytes()).ok()?;
     let out = child.wait_with_output().ok()?;
