@@ -252,18 +252,23 @@ def load_reference(name: str, a: list) -> list:
     return [n1, ZERO, ZERO, n2, ZERO, ZERO]
 
 
+def projection_reference(name: str, a: list) -> list:
+    """Rotate a vector or an axial bar stiffness."""
+    offset = 2 if name != "projected_load" else 1
+    dx, dy = a[offset + 2] - a[offset], a[offset + 3] - a[offset + 1]
+    length = (dx * dx + dy * dy).sqrt()
+    c, s = dx / length, dy / length
+    if name == "truss_global_stiffness":
+        axis = [-c, -s, c, s]
+        return [a[0] * a[1] / length * x * y for x in axis for y in axis]
+    qx, qy = (a[0], a[1]) if name == "local_load" else (ZERO, a[0] * abs(c))
+    return [c * qx + s * qy, -s * qx + c * qy]
+
+
 def stiffness_reference(name: str, a: list) -> list:
     """Evaluate matrix, release, and projection references."""
     if name in ("local_load", "projected_load", "truss_global_stiffness"):
-        offset = 2 if name != "projected_load" else 1
-        dx, dy = a[offset + 2] - a[offset], a[offset + 3] - a[offset + 1]
-        length = (dx * dx + dy * dy).sqrt()
-        c, s = dx / length, dy / length
-        if name == "truss_global_stiffness":
-            axis = [-c, -s, c, s]
-            return [a[0] * a[1] / length * x * y for x in axis for y in axis]
-        qx, qy = (a[0], a[1]) if name == "local_load" else (ZERO, a[0] * abs(c))
-        return [c * qx + s * qy, -s * qx + c * qy]
+        return projection_reference(name, a)
     if "geometric" in name:
         n = a[0]
         length = a[1] if "local" in name else ((a[3] - a[1]) ** 2 + (a[4] - a[2]) ** 2).sqrt()
