@@ -249,8 +249,9 @@ pub fn fef_couple<T: Float>(m: T, a: T, l: T) -> Result<[T; 6], Error> {
     let xi = a / l;
     let eta = (l - a) / l;
     let d1 = -(T::from_f64(6.0) * (xi * eta)) / l;
-    let d2 = eta * (T::ONE - T::from_f64(3.0) * xi);
+    // (l - 2a) - a and (2a - l) - (l - a) are exact where 1 - 3 xi or 3 xi - 2 cancel.
+    let d2 = eta * (((l - T::TWO * a) - a) / l);
     let d3 = T::from_f64(6.0) * (xi * eta) / l;
-    let d4 = xi * (T::from_f64(3.0) * xi - T::TWO);
+    let d4 = xi * (((T::TWO * a - l) + (a - l)) / l);
     values([T::ZERO, -(m * d1), -(m * d2), T::ZERO, -(m * d3), -(m * d4)])
 }
