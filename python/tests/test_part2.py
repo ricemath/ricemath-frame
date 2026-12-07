@@ -6,9 +6,9 @@ import re
 import struct
 
 import pytest
-import ricemath_frame as frame
-from ricemath_frame._functions import PART2, _convert
-from ricemath_frame._native import LIB, ErrorDetail
+import pyrmframe as frame
+from pyrmframe._functions import PART2, _convert
+from pyrmframe._native import LIB, ErrorDetail
 from test_part1 import ROOT, _numbers
 
 

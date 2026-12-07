@@ -12,9 +12,9 @@ import sys
 from pathlib import Path
 
 import pytest
-import ricemath_frame as frame
-from ricemath_frame._functions import PARAMETERS as ALL_PARAMETERS
-from ricemath_frame._native import LIB, PROTOTYPES, ROOT, ErrorDetail
+import pyrmframe as frame
+from pyrmframe._functions import PARAMETERS as ALL_PARAMETERS
+from pyrmframe._native import LIB, PROTOTYPES, ROOT, ErrorDetail
 
 PARAMETERS = dict(list(ALL_PARAMETERS.items())[:20])
 
@@ -195,7 +195,7 @@ def test_error_details(name: str, args: list, suffix: str) -> None:
 
 def test_stub_and_version() -> None:
     """The stub names and parameters match runtime; version matches Cargo.toml."""
-    tree = ast.parse((ROOT / "python/ricemath_frame/__init__.pyi").read_text())
+    tree = ast.parse((ROOT / "python/pyrmframe/__init__.pyi").read_text())
     nodes = {n.name: n for n in tree.body if isinstance(n, (ast.FunctionDef, ast.ClassDef))}
     for name in frame.__all__:
         node = nodes[name]
@@ -210,7 +210,7 @@ def test_missing_library(tmp_path: Path) -> None:
     """An explicit missing library fails import and names both search locations."""
     missing = str(tmp_path / "missing.so")
     result = subprocess.run(  # The interpreter and script are fixed, with no shell.
-        [sys.executable, "-c", "import ricemath_frame"],
+        [sys.executable, "-c", "import pyrmframe"],
         env=os.environ | {"RICEMATH_FRAME_LIB": missing},
         capture_output=True,
         text=True,

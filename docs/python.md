@@ -2,7 +2,7 @@
 
 ## Status
 
-The package `python/ricemath_frame` is not published. There is no wheel, no upload to PyPI and no
+The package `python/pyrmframe` is not published. There is no wheel, no upload to PyPI and no
 release. It uses the standard library only (Python 3.10 or later) and computes linear elastic plane
 mechanics: displacements, reactions and member forces, with no design checks.
 
@@ -32,7 +32,7 @@ Vectors and matrices are returned as tuples. Output buffers (`work`, `disp`, `re
 lists of floats that the call fills; `work_len(n)` gives the length of `work` for `n` degrees of
 freedom. A model is a dict with the keys `nodes`, `bars` (or `members`), `supports`, `loads` and
 `member_loads`, each a list of rows in the field order of the C struct. `Release` is an `IntEnum`
-with `NEITHER`, `START`, `END` and `BOTH`. The type stub `python/ricemath_frame/__init__.pyi` gives
+with `NEITHER`, `START`, `END` and `BOTH`. The type stub `python/pyrmframe/__init__.pyi` gives
 the signature of each function. `work_len` has one precision only.
 
 | Function | Single precision | C function |
