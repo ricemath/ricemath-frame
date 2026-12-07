@@ -311,8 +311,25 @@ def stiffness_reference(name: str, a: list) -> list:
     return list(chain.from_iterable(rotate(k, a[3:]) if "global" in name else k))
 
 
+def legacy_couple() -> tuple:
+    """Reproduce the original seeded near-two-thirds input of finding F1."""
+    state = 20261206
+    values = []
+    for _ in range(34):
+        state = (1664525 * state + 1013904223) % 2**32
+        values.append(state / 2**32)
+
+    def rounded(v: float) -> float:
+        return struct.unpack("<f", struct.pack("<f", v))[0]
+
+    length = rounded(1 + 11 * values[27])
+    return rounded(-50 + 100 * values[32]), rounded(length * (0.2 + 0.6 * values[33])), length
+
+
 def inputs(name: str, j: int) -> tuple:
     """Draw exact binary inputs with edges, four releases and spring extremes."""
+    if name == "fef_couple" and j == 19:
+        return legacy_couple()
     e, area, inertia, length = 64 + j * 4, 2, 0.5, 2 + j / 4
     p, at, x = 3 + j / 8, length / 4, (0, length / 4, length / 2, length, length * 2**-14)[j % 5]
     q = (1, -2, 0.5, -1, 2, -0.5)
