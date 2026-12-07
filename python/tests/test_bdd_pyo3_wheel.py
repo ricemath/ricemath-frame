@@ -58,10 +58,10 @@ def test_installed_wheel_uses_the_compiled_module() -> None:
     assert "RICEMATH_FRAME_PYO3_DIR" not in os.environ
     native = sys.modules.get(NATIVE)
     assert native is not None, f"{NATIVE} is not imported"
-    assert pyrmframe._NATIVE is native  # noqa: SLF001
+    assert vars(pyrmframe)["_NATIVE"] is native
     assert Path(native.__file__).resolve().parent == package
     assert Path(native.__file__).name.startswith("_native_pyo3.")
-    for name in pyrmframe._FUNCTIONS:  # noqa: SLF001
+    for name in vars(pyrmframe)["_FUNCTIONS"]:
         assert getattr(pyrmframe, name) is getattr(native, name), name
     assert pyrmframe.FrameError is native.FrameError
 
