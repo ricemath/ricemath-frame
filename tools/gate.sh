@@ -333,10 +333,20 @@ step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml python
 ruff format --config tools/lint/ruff.toml --check python
 
+step "Python: pyo3 module pyrmframe._native_pyo3 (build, lint, exception class tests)"
+PYO3_BUILD=(--offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3-build)
+cargo fmt --manifest-path python/pyo3/Cargo.toml --check
+cargo clippy "${PYO3_BUILD[@]}" -- -D warnings
+cargo build "${PYO3_BUILD[@]}" --release
+cargo metadata --offline --no-deps --format-version 1 | python3 -I -c 'import json, sys; m = [p["manifest_path"] for p in json.load(sys.stdin)["packages"] if "/python/pyo3/" in p["manifest_path"]]; sys.exit(f"python/pyo3 is a root workspace member: {m}" if m else 0)'
+mkdir -p target/pyo3
+cp target/pyo3-build/release/lib_native_pyo3.so target/pyo3/_native_pyo3.abi3.so
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_FRAME_PYO3_DIR="$PWD/target/pyo3" RICEMATH_FRAME_LIB="$PWD/target/release/libricemath_frame_capi.so" python3 -m pytest -q -p no:cacheprovider python/tests/test_bdd_pyo3_errors.py
+
 step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-frame-wasm --example fixture_results > target/python/fixture_results.tsv
-PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_FRAME_LIB="$PWD/target/release/libricemath_frame_capi.so" RICEMATH_FRAME_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_FRAME_LIB="$PWD/target/release/libricemath_frame_capi.so" RICEMATH_FRAME_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider --ignore=python/tests/test_bdd_pyo3_errors.py python/tests
 
 step "Python: wheel build, install and replay"
 cmp -s LICENSE-MIT python/LICENSE-MIT || fail "python/LICENSE-MIT differs from LICENSE-MIT"
