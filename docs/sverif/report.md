@@ -109,6 +109,6 @@ No new binding cross-run on fresh points was added: D5.11 and exhaustive D5.12 r
 
 ### Follow-up validation
 
-Focused Rust verification: 23 passed, 2 explicitly ignored F1 regressions; execution under four seconds. Rust clippy and the generator's ruff checks pass. The full project gate result is recorded below after the final run.
+Focused Rust verification: 24 passed, 2 explicitly ignored F1 regressions; execution 4.37 seconds. Rust clippy and the generator's ruff checks pass. The full project gate result is recorded below after the final run.
 
 Re-running `cargo test --offline --locked -j 2 --test sverif -- --ignored` reproduces both F1 failures, including the original two-thirds seed-derived input and expected entry 5. Regenerating the fresh table twice gives identical SHA-256. `fresh_inputs_are_exact_in_both_types_and_not_legacy_fixtures` additionally checks input exactness and absence from the two original fixture tables.
