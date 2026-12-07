@@ -8,3 +8,5 @@ CRITERIA:
 2. Given a NaN, a zero and a mechanism as input, when each runnable binding is called, then it gives the same error variant as the Rust crate, proved by a test in tests/sverif.rs.
 3. Given the std and the no_std build, when the same fresh points run, then the bits of the results are equal, proved by a test in tests/sverif.rs.
 4. Given the report, when it is read, then each statement still SKIPPED has a reason and the last line is `SVERIF: <grade> <date> <commit>`.
+
+Recheck 3 (R3-1): the Python binding is compared with the crate on 10 fresh points of each of 5 functions, and on NaN and zero inputs. The binding runs only when `target/release/libricemath_frame_capi.so` exists; otherwise the test prints SKIPPED with the reason. Open: the other bindings (Go, Perl, Node, Octave, Excel, C), the functions with model arguments, and the mechanism input for a binding. The fresh-point generator was not changed: its existing rows serve as the fresh points.
