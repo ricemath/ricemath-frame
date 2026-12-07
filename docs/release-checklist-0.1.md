@@ -128,17 +128,17 @@ Output line of the step on this repository:
 
     crates.io package: 110 files, archive 360862 bytes
 
-Extra paths of the include list (tuple `EXTRA` of the gate step) and the test that reads each:
+Extra paths of the include list (tuple `EXTRA` of the gate step): none.
 
-- `/docs/guide/*.md`: `tests/doc_examples.rs` (`include_str!`, `guide_pages`, links).
-- `/docs/metadata.toml`, `/docs/validation-report.json`: `tests/doc_examples.rs` (`include_str!`).
-- `/spec/*.yaml`: `tests/sverif.rs` (`every_spec_function_has_fresh_points`) and guide links.
-- `/tools/gate.sh`: `tests/fn_docs.rs` and `tests/lint_standard.rs` (`include_str!`).
-- `/tools/lint/check_fn_docs.py`: `tests/fn_docs.rs`.
-- `/tools/lint/check_lints.py`: `tests/lint_standard.rs`.
-- `/PLAN.md`, `/docs/c-api.md`, `/docs/excel.md`, `/docs/excel-xll.md`, `/docs/go.md`,
-  `/docs/matlab.md`, `/docs/perl.md`, `/docs/python.md`, `/docs/wasm.md`: link targets of `README.md`
-  and the guide pages, read by `tests/doc_examples.rs` (`readme_and_guide_links_resolve`).
+Left out of the package (`!` entries at the end of `include`); these tests check the repository, not
+the functions of the crate:
+
+- `tests/doc_examples.rs`: reads `docs/`, `PLAN.md` and the link targets of `README.md`, and the
+  `Cargo.toml` that cargo rewrites in the package.
+- `tests/fn_docs.rs`: runs `tools/lint/check_fn_docs.py` and reads `tools/gate.sh`.
+- `tests/lint_standard.rs`: runs `tools/lint/check_lints.py`, reads `tools/gate.sh` and the workspace
+  lint tables of the `Cargo.toml` that cargo rewrites.
+- `tests/sverif.rs`: reads `spec/`, runs a nested `cargo test` and the Python package.
 
 Owner steps for trusted publishing, after the first publish by hand:
 
@@ -152,14 +152,9 @@ Owner steps for trusted publishing, after the first publish by hand:
 
 Proof (run once, not a gate step). `cargo package --allow-dirty --offline`, last line:
 
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.48s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.03s
 
-`cargo test --offline` in a copy of `package/ricemath-frame-0.1.0/` outside the repository, last line:
+`cargo test --offline` in a copy of `package/ricemath-frame-0.1.0/` outside the repository (exit 0,
+25 test results ok), last line:
 
-    error: test failed, to rerun pass `--test lint_standard`
-
-With `--no-fail-fast`, 28 test targets pass and only `tests/lint_standard.rs` fails (2 of 4 tests:
-`repository_matches_standard_and_gate_runs_all_languages`, `self_test_rejects_each_regression`).
-The lint checker reads the workspace lint tables of `Cargo.toml` and `.cargo/config.toml`; cargo
-rewrites `Cargo.toml` in the package (no `[workspace]`), so no added file fixes these two tests.
-This is an open owner point (`NEEDS_OWNER.json`).
+    all doctests ran in 0.87s; merged doctests compilation took 0.82s
