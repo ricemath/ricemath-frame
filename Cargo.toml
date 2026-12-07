@@ -15,7 +15,9 @@ include = [
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
     "/CITATION.cff", "/Cargo.toml",
     "/docs/guide/*.md", "/docs/metadata.toml", "/docs/validation-report.json", "/spec/*.yaml",
-    "/tools/gate.sh", "/tools/lint/check_lints.py", "/tools/lint/check_fn_docs.py",
+    "/tools/gate.sh", "/tools/lint/check_lints.py", "/tools/lint/check_fn_docs.py", "/PLAN.md",
+    "/docs/c-api.md", "/docs/excel.md", "/docs/excel-xll.md", "/docs/go.md", "/docs/matlab.md",
+    "/docs/perl.md", "/docs/python.md", "/docs/wasm.md",
 ]
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
 publish = false
