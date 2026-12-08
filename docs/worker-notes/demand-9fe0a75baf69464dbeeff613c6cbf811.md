@@ -9,3 +9,4 @@ Plan: fix tools/gate.sh failure (ruff/lint error in python gate code, RICEMATH_F
 - 2026-12-08T15:33:01Z launcher: no commit for 60 s; 485 s elapsed. Files changed so far: docs/worker-notes/demand-9fe0a75baf69464dbeeff613c6cbf811.md, python/tests/test_bdd_pyo3_wheel.py, tools/gate.sh.
 - 2026-12-08T15:34:03Z launcher: no commit for 61 s; 547 s elapsed. Files changed so far: docs/worker-notes/demand-9fe0a75baf69464dbeeff613c6cbf811.md, python/tests/test_bdd_pyo3_wheel.py, tools/gate.sh.
 - 2026-12-08T15:35:05Z launcher: no commit for 60 s; 608 s elapsed. Files changed so far: docs/worker-notes/demand-9fe0a75baf69464dbeeff613c6cbf811.md, python/tests/test_bdd_pyo3_wheel.py, tools/gate.sh.
+- turn 8: gate rerun alone: GATE GREEN exit 0; committing notes
