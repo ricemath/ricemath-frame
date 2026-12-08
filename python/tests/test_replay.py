@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-import ricemath_frame as frame
+import pyrmframe as frame
 
 if TYPE_CHECKING:
     from collections.abc import Callable

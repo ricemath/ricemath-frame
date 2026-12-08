@@ -5,10 +5,10 @@ import os
 import re
 import struct
 
+import pyrmframe as frame
 import pytest
-import ricemath_frame as frame
-from ricemath_frame._functions import PART2, _convert
-from ricemath_frame._native import LIB, ErrorDetail
+from pyrmframe._functions import PART2, _convert
+from pyrmframe._native import LIB, ErrorDetail
 from test_part1 import ROOT, _numbers
 
 

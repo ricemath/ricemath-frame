@@ -119,3 +119,42 @@ Package file list:
 - `tools/oracle/formulas.py`
 - `tools/oracle/gen_fixtures.py`
 - `tools/oracle/mirror.py`
+
+## crates.io package
+
+`Cargo.toml` has an `include` list. The gate step `crates.io package: file list and size` checks the
+list of `cargo package --list --allow-dirty --offline` and the size of a gzip archive of the files.
+Output line of the step on this repository:
+
+    crates.io package: 70 files, archive 279072 bytes
+
+Extra paths of the include list (tuple `EXTRA` of the gate step): none.
+
+Left out of the package (`!` entries at the end of `include`); these tests check the repository, not
+the functions of the crate:
+
+- `tests/doc_examples.rs`: reads `docs/`, `PLAN.md` and the link targets of `README.md`, and the
+  `Cargo.toml` that cargo rewrites in the package.
+- `tests/fn_docs.rs`: runs `tools/lint/check_fn_docs.py` and reads `tools/gate.sh`.
+- `tests/lint_standard.rs`: runs `tools/lint/check_lints.py`, reads `tools/gate.sh` and the workspace
+  lint tables of the `Cargo.toml` that cargo rewrites.
+- `tests/sverif.rs`: reads `spec/`, runs a nested `cargo test` and the Python package.
+
+Owner steps for trusted publishing, after the first publish by hand:
+
+1. crates.io, crate `ricemath-frame`, Settings, Trusted Publishing: add repository
+   `ricemath/ricemath-frame-rust`, workflow `release.yml`, environment `crates-io`.
+2. GitHub, repository settings, Environments: add the environment `crates-io` with required
+   reviewers.
+3. Later versions: set the version in `Cargo.toml`, then push the tag `v<version>`. The workflow
+   `.github/workflows/release.yml` runs the gate, checks the tag and publishes only a version that is
+   not on crates.io. No token is stored.
+
+Proof (run once, not a gate step). `cargo package --allow-dirty --offline`, last line:
+
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.03s
+
+`cargo test --offline` in a copy of `package/ricemath-frame-0.1.0/` outside the repository (exit 0,
+25 test results ok), last line:
+
+    all doctests ran in 0.87s; merged doctests compilation took 0.82s

@@ -115,14 +115,15 @@ Parts 1 and 2 serve the numbers below. The others (19 `truss_check`, 20 `frame_c
 
 ## JavaScript wrapper
 
-`wasm/js/frame.js` is an ES module for Node 22 and browsers (no import, no network). `wasm/js/frame.d.ts` holds the hand-written types; `wasm/js/package.json` is the private package `@ricemath/frame`.
+`wasm/js/frame.js` is an ES module for Node 22 and browsers (no static import; only `load()` with no argument reads a file or fetches). `wasm/js/frame.d.ts` holds the hand-written types; `wasm/js/package.json` is the npm package `@ricemath/frame`.
+`wasm/build-npm.sh` builds the module and copies it (`ricemath_frame_wasm.wasm`) and the licence files into `wasm/js/`; these copies are git-ignored. `.github/workflows/npm.yml` publishes the package on a tag `npm-v*` with npm trusted publishing; `wasm/tests/package.mjs` checks the `npm pack` tarball.
 The wrapper computes nothing: every number comes from the module.
 
 Exports:
 
 - `STATUS`: frozen object with the C kinds and `BAD_CALL: 100`.
 - `FrameError`: `status`, `code` (status name), `input` (field of the detail struct) and `reason`.
-- `load(source)`: `source` is an `ArrayBuffer`, a typed array or a `WebAssembly.Module`. It gives exactly `version`, `exports`, `functionNames`, `f64` and `f32`. A function number is found by its name in `functionNames`.
+- `load(source)`: `source` is an `ArrayBuffer`, a typed array or a `WebAssembly.Module`. With no argument, `load()` loads `ricemath_frame_wasm.wasm` next to `frame.js` (Node: `node:fs/promises`; browser: `fetch`). It gives exactly `version`, `exports`, `functionNames`, `f64` and `f32`. A function number is found by its name in `functionNames`.
 
 Each precision object has `call(name, args)` and one camelCase member per function. Members take the arguments of the table above in order; a list argument is spread into the argument list. An unknown name throws status 100 and makes no call. A non-zero status throws `FrameError`.
 A list result is a `Float64Array`. A solve gives a frozen object `{ disp, react }`; `frameSolvePDelta` adds `axial` and `iterations`.

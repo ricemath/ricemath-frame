@@ -1,0 +1,81 @@
+name: wheels
+# Platform wheels of pyrmframe (cp311-abi3-<platform>), built with maturin: the pyo3 module
+# pyrmframe._native_pyo3 and the ctypes layer with the C library of capi/ inside.
+# Builds and tests only: no publish step and no secret. The wheels are a workflow artifact.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  wheels:
+    name: wheels ${{ matrix.os }} ${{ matrix.arch }} ${{ matrix.linux }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            arch: x86_64
+            linux: manylinux_2_28
+          - os: ubuntu-24.04
+            arch: x86_64
+            linux: musllinux_1_2
+          - os: ubuntu-24.04-arm
+            arch: aarch64
+            linux: manylinux_2_28
+          - os: ubuntu-24.04-arm
+            arch: aarch64
+            linux: musllinux_1_2
+          - os: macos-13
+            arch: x86_64
+          - os: macos-14
+            arch: arm64
+          - os: windows-2022
+            arch: AMD64
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: C library of the ctypes layer into pyrmframe/_lib/
+        shell: bash
+        run: |
+          rustup show active-toolchain
+          cargo build --locked --release -p ricemath-frame-capi
+          mkdir -p python/pyrmframe/_lib
+          cp target/release/libricemath_frame_capi.so target/release/libricemath_frame_capi.dylib \
+            target/release/ricemath_frame_capi.dll python/pyrmframe/_lib/ 2>/dev/null || true
+          ls python/pyrmframe/_lib
+          cargo run --locked --quiet -p ricemath-frame-wasm --example fixture_results > target/fixture_results.tsv
+      # On Linux the build runs in a manylinux or musllinux container, which builds its own C library.
+      - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
+        with:
+          working-directory: python
+          command: build
+          args: --release --locked --out ../wheelhouse
+          manylinux: ${{ matrix.linux || 'auto' }}
+          before-script-linux: >-
+            cd .. && cargo build --locked --release -p ricemath-frame-capi &&
+            cp target/release/libricemath_frame_capi.so python/pyrmframe/_lib/
+      # A musllinux wheel does not install on the glibc runner; its manylinux twin runs the replay.
+      - name: Install the wheel and replay the fixtures through pyrmframe._native_pyo3
+        if: matrix.linux != 'musllinux_1_2'
+        shell: bash
+        run: |
+          python -m venv "$RUNNER_TEMP/wheel-venv"
+          VENV_PY="$RUNNER_TEMP/wheel-venv/bin/python"
+          [ -x "$VENV_PY" ] || VENV_PY="$RUNNER_TEMP/wheel-venv/Scripts/python.exe"
+          "$VENV_PY" -m pip install pytest
+          WHEEL=$(ls "$GITHUB_WORKSPACE"/wheelhouse/*.whl)
+          "$VENV_PY" -m pip install --no-deps "$WHEEL"
+          cd "$RUNNER_TEMP"
+          RICEMATH_FRAME_WHEEL="$WHEEL" RICEMATH_FRAME_RESULTS="$GITHUB_WORKSPACE/target/fixture_results.tsv" \
+            "$VENV_PY" -m pytest -q -p no:cacheprovider "$GITHUB_WORKSPACE/python/tests/test_replay.py" \
+            "$GITHUB_WORKSPACE/python/tests/test_bdd_pyo3_wheel.py"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wheels-${{ matrix.os }}-${{ matrix.arch }}-${{ matrix.linux || 'native' }}
+          path: wheelhouse/*.whl
+          if-no-files-found: error
