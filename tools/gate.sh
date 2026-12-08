@@ -81,6 +81,18 @@ for (const block of jobs) {
 }
 WHEELS_PUBLISH
 
+step "python/pyproject.toml has the version of the root Cargo.toml"
+python3 -I - <<'PY_VERSION'
+import sys
+import tomllib
+from pathlib import Path
+
+crate = tomllib.loads(Path("Cargo.toml").read_text(encoding="utf-8"))["package"]["version"]
+python = tomllib.loads(Path("python/pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
+if python != crate:
+    sys.exit(f"gate: ERROR: python/pyproject.toml version {python} differs from Cargo.toml version {crate}")
+PY_VERSION
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PY'
 import json
