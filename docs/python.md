@@ -2,7 +2,7 @@
 
 ## Status
 
-The package `python/pyrmframe` is the PyPI package `pyrmframe`: platform wheels
+The package `python/pyrmathframe` is the PyPI package `pyrmathframe`: platform wheels
 (`cp311-abi3-<platform>`, built with maturin) with the pyo3 module and the C library inside. This
 repository builds and tests the wheels; it does not upload them. The package needs Python 3.11 or
 later and no other package. It computes linear elastic plane mechanics: displacements, reactions
@@ -11,18 +11,18 @@ and member forces, with no design checks.
 ## Install
 
 ```sh
-pip install pyrmframe
+pip install pyrmathframe
 ```
 
 ```python
-import pyrmframe
+import pyrmathframe
 ```
 
-The wheel uses the compiled pyo3 module: it holds the extension `pyrmframe._native_pyo3`, which
-`import pyrmframe` uses, and the `ctypes` layer with the C library in `pyrmframe/_lib/` as the fallback
+The wheel uses the compiled pyo3 module: it holds the extension `pyrmathframe._native_pyo3`, which
+`import pyrmathframe` uses, and the `ctypes` layer with the C library in `pyrmathframe/_lib/` as the fallback
 when the extension cannot be imported. To build a wheel from the checkout (needs cargo and maturin):
 `cargo build --release -p ricemath-frame-capi`, copy `target/release/libricemath_frame_capi.so` into
-`python/pyrmframe/_lib/`, then run `maturin build --release --out ../target/wheels` in `python/`.
+`python/pyrmathframe/_lib/`, then run `maturin build --release --out ../target/wheels` in `python/`.
 `.github/workflows/wheels.yml` builds the wheels with maturin-action for Linux (x86_64 and aarch64,
 manylinux and musllinux), macOS (x86_64 and arm64) and Windows (AMD64), runs the replay test on each
 wheel that the runner can install and keeps them as a workflow artifact. It has no publish step.
@@ -57,7 +57,7 @@ PYTHONPATH=python python3 python/examples/example.py
 ```
 
 The package looks for the library in three places, in this order: the full path in
-`RICEMATH_FRAME_LIB` when it is set, then `pyrmframe/_lib/` next to the package (an installed
+`RICEMATH_FRAME_LIB` when it is set, then `pyrmathframe/_lib/` next to the package (an installed
 wheel), then `target/release/libricemath_frame_capi.so` of the checkout (the platform name of the
 shared library). When no library is found, the import raises `LibraryNotFoundError`, and the message
 names all three places.
@@ -68,7 +68,7 @@ Vectors and matrices are returned as tuples. Output buffers (`work`, `disp`, `re
 lists of floats that the call fills; `work_len(n)` gives the length of `work` for `n` degrees of
 freedom. A model is a dict with the keys `nodes`, `bars` (or `members`), `supports`, `loads` and
 `member_loads`, each a list of rows in the field order of the C struct. `Release` is an `IntEnum`
-with `NEITHER`, `START`, `END` and `BOTH`. The type stub `python/pyrmframe/__init__.pyi` gives
+with `NEITHER`, `START`, `END` and `BOTH`. The type stub `python/pyrmathframe/__init__.pyi` gives
 the signature of each function. `work_len` has one precision only.
 
 | Function | Single precision | C function |

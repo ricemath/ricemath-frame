@@ -1,7 +1,7 @@
-//! The pyo3 extension module `pyrmframe._native_pyo3` over `ricemath-frame`.
+//! The pyo3 extension module `pyrmathframe._native_pyo3` over `ricemath-frame`.
 //!
 //! This part holds the exception classes. They have the names, the base classes and the
-//! fields of the classes of `python/pyrmframe/_errors.py` (the ctypes layer), and a status
+//! fields of the classes of `python/pyrmathframe/_errors.py` (the ctypes layer), and a status
 //! code maps to the same class as there: the kind is the low byte of the status, the
 //! argument position (if any) is the rest minus 1.
 
@@ -13,7 +13,7 @@ use ricemath_frame::Error;
 mod functions;
 
 /// The full name of the module; it is the `__module__` of each class.
-const MODULE: &str = "pyrmframe._native_pyo3";
+const MODULE: &str = "pyrmathframe._native_pyo3";
 
 /// The kind names of `rm_frame_error_kind_name`, by kind number (0 to 6).
 const KIND_NAMES: [&str; 7] = [
@@ -178,7 +178,7 @@ fn raise_core_error(py: Python<'_>, variant: &str) -> PyResult<i32> {
     Err(core_error(py, &error))
 }
 
-/// The module `pyrmframe._native_pyo3`.
+/// The module `pyrmathframe._native_pyo3`.
 #[pymodule]
 #[pyo3(name = "_native_pyo3")]
 fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {

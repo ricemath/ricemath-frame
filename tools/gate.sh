@@ -333,7 +333,7 @@ step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml python
 ruff format --config tools/lint/ruff.toml --check python
 
-step "Python: pyo3 module pyrmframe._native_pyo3 (build, lint, exception class and API parity tests)"
+step "Python: pyo3 module pyrmathframe._native_pyo3 (build, lint, exception class and API parity tests)"
 PYO3_BUILD=(--offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3-build)
 cargo fmt --manifest-path python/pyo3/Cargo.toml --check
 cargo clippy "${PYO3_BUILD[@]}" -- -D warnings
@@ -348,29 +348,29 @@ mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-frame-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_FRAME_LIB="$PWD/target/release/libricemath_frame_capi.so" RICEMATH_FRAME_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider --ignore=python/tests/test_bdd_pyo3_errors.py --ignore=python/tests/test_bdd_pyo3_api_parity.py --ignore=python/tests/test_bdd_pyo3_wheel.py python/tests
 
-step "Python: maturin wheel (pyo3 module and ctypes layer), install and replay through pyrmframe._native_pyo3"
+step "Python: maturin wheel (pyo3 module and ctypes layer), install and replay through pyrmathframe._native_pyo3"
 cmp -s LICENSE-MIT python/LICENSE-MIT || fail "python/LICENSE-MIT differs from LICENSE-MIT"
 cmp -s LICENSE-APACHE python/LICENSE-APACHE || fail "python/LICENSE-APACHE differs from LICENSE-APACHE"
 command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
-mkdir -p target/wheels target/wheel-run python/pyrmframe/_lib
-find target/wheels -maxdepth 1 -name 'pyrmframe-*.whl' -delete
-# The ctypes layer loads the C library from pyrmframe/_lib/ (ignored by git); maturin puts it in the wheel.
-cp target/release/libricemath_frame_capi.so python/pyrmframe/_lib/libricemath_frame_capi.so
+mkdir -p target/wheels target/wheel-run python/pyrmathframe/_lib
+find target/wheels -maxdepth 1 -name 'pyrmathframe-*.whl' -delete
+# The ctypes layer loads the C library from pyrmathframe/_lib/ (ignored by git); maturin puts it in the wheel.
+cp target/release/libricemath_frame_capi.so python/pyrmathframe/_lib/libricemath_frame_capi.so
 REPO="$PWD"
 (cd python && maturin build --quiet --release --offline --locked --target-dir "$REPO/target/pyo3-build" --out "$REPO/target/wheels")
 shopt -s nullglob
-WHEELS=(target/wheels/pyrmframe-0.1.0-cp311-abi3-*.whl)
+WHEELS=(target/wheels/pyrmathframe-0.1.0-cp311-abi3-*.whl)
 shopt -u nullglob
-[ "${#WHEELS[@]}" -eq 1 ] || fail "expected exactly one pyrmframe-0.1.0-cp311-abi3-*.whl, found ${#WHEELS[@]}"
-python3 -m zipfile -l "${WHEELS[0]}" | grep -q '^pyrmframe/_native_pyo3\.abi3\.so ' || fail "${WHEELS[0]} holds no pyo3 module"
-python3 -m zipfile -l "${WHEELS[0]}" | grep -q '^pyrmframe/_lib/libricemath_frame_capi\.so ' || fail "${WHEELS[0]} holds no pyrmframe/_lib/ library"
+[ "${#WHEELS[@]}" -eq 1 ] || fail "expected exactly one pyrmathframe-0.1.0-cp311-abi3-*.whl, found ${#WHEELS[@]}"
+python3 -m zipfile -l "${WHEELS[0]}" | grep -q '^pyrmathframe/_native_pyo3\.abi3\.so ' || fail "${WHEELS[0]} holds no pyo3 module"
+python3 -m zipfile -l "${WHEELS[0]}" | grep -q '^pyrmathframe/_lib/libricemath_frame_capi\.so ' || fail "${WHEELS[0]} holds no pyrmathframe/_lib/ library"
 echo "wheel: ${WHEELS[0]}"
 python3 -m venv --clear --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "${WHEELS[0]}"
 (
   cd target/wheel-run
   env -u RICEMATH_FRAME_LIB -u RICEMATH_FRAME_PYO3_DIR -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 "$REPO/target/wheel-venv/bin/python" -c \
-    'import pathlib, sys, pyrmframe; p = pathlib.Path(pyrmframe.__file__).resolve(); n = sys.modules.get("pyrmframe._native_pyo3"); print("imported from", p, "native", n and n.__file__); sys.exit("pyrmframe is not the installed wheel" if "wheel-venv" not in str(p) else "pyrmframe._native_pyo3 is not in use" if n is None or pyrmframe._NATIVE is not n else 0)'
+    'import pathlib, sys, pyrmathframe; p = pathlib.Path(pyrmathframe.__file__).resolve(); n = sys.modules.get("pyrmathframe._native_pyo3"); print("imported from", p, "native", n and n.__file__); sys.exit("pyrmathframe is not the installed wheel" if "wheel-venv" not in str(p) else "pyrmathframe._native_pyo3 is not in use" if n is None or pyrmathframe._NATIVE is not n else 0)'
   env -u RICEMATH_FRAME_LIB -u RICEMATH_FRAME_PYO3_DIR -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
     RICEMATH_FRAME_WHEEL="$REPO/${WHEELS[0]}" RICEMATH_FRAME_RESULTS="$REPO/target/python/fixture_results.tsv" \
     "$REPO/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider "$REPO/python/tests/test_replay.py" "$REPO/python/tests/test_bdd_pyo3_wheel.py"

@@ -6,7 +6,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pyrmframe as frame
+import pyrmathframe as frame
 
 ROOT = Path(__file__).resolve().parents[2]
 

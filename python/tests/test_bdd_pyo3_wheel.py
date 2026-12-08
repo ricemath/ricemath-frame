@@ -15,7 +15,7 @@ import zipfile
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-import pyrmframe
+import pyrmathframe
 
 if TYPE_CHECKING:
     from types import ModuleType
@@ -23,7 +23,7 @@ if TYPE_CHECKING:
 TESTS = Path(__file__).resolve().parent
 PYTHON = TESTS.parent
 REPO = PYTHON.parent
-NATIVE = "pyrmframe._native_pyo3"
+NATIVE = "pyrmathframe._native_pyo3"
 # The platforms of the wheels workflow before the move to maturin: (runner, architecture).
 PLATFORMS = {
     ("ubuntu-24.04", "x86_64"),
@@ -37,13 +37,13 @@ PLATFORMS = {
 def wheel() -> Path:
     """Return the wheel file that RICEMATH_FRAME_WHEEL names."""
     path = os.environ.get("RICEMATH_FRAME_WHEEL")
-    assert path, "RICEMATH_FRAME_WHEEL must name the built pyrmframe wheel"
+    assert path, "RICEMATH_FRAME_WHEEL must name the built pyrmathframe wheel"
     return Path(path)
 
 
 def replay() -> ModuleType:
     """Load python/tests/test_replay.py of the checkout as a module."""
-    spec = importlib.util.spec_from_file_location("pyrmframe_replay", TESTS / "test_replay.py")
+    spec = importlib.util.spec_from_file_location("pyrmathframe_replay", TESTS / "test_replay.py")
     assert spec is not None
     assert spec.loader is not None
     module = importlib.util.module_from_spec(spec)
@@ -53,22 +53,22 @@ def replay() -> ModuleType:
 
 
 def test_installed_wheel_uses_the_compiled_module() -> None:
-    """Given the installed wheel, when pyrmframe is imported, then _native_pyo3 is in use."""
-    package = Path(pyrmframe.__file__).resolve().parent
-    assert package != PYTHON / "pyrmframe", f"pyrmframe comes from the checkout: {package}"
+    """Given the installed wheel, when pyrmathframe is imported, then _native_pyo3 is in use."""
+    package = Path(pyrmathframe.__file__).resolve().parent
+    assert package != PYTHON / "pyrmathframe", f"pyrmathframe comes from the checkout: {package}"
     assert sys.prefix != sys.base_prefix, "the interpreter is not a virtual environment"
-    assert Path(sys.prefix).resolve() in package.parents, f"pyrmframe is not installed: {package}"
+    assert Path(sys.prefix).resolve() in package.parents, f"pyrmathframe is not installed: {package}"
     assert "RICEMATH_FRAME_PYO3_DIR" not in os.environ
     native = sys.modules.get(NATIVE)
     assert native is not None, f"{NATIVE} is not imported"
-    assert vars(pyrmframe)["_NATIVE"] is native
+    assert vars(pyrmathframe)["_NATIVE"] is native
     native_file = native.__file__
     assert native_file is not None, f"{NATIVE} has no file"
     assert Path(native_file).resolve().parent == package
     assert Path(native_file).name.startswith("_native_pyo3.")
-    for name in vars(pyrmframe)["_FUNCTIONS"]:
-        assert getattr(pyrmframe, name) is getattr(native, name), name
-    assert pyrmframe.FrameError is native.FrameError
+    for name in vars(pyrmathframe)["_FUNCTIONS"]:
+        assert getattr(pyrmathframe, name) is getattr(native, name), name
+    assert pyrmathframe.FrameError is native.FrameError
 
 
 def test_replay_through_pyo3_has_equal_bits() -> None:
@@ -78,7 +78,7 @@ def test_replay_through_pyo3_has_equal_bits() -> None:
     for name, (function, _, _) in module.FUNCTIONS.items():
         assert function is getattr(native, name), name
         if name != "work_len":
-            assert getattr(pyrmframe, name + "_f32") is getattr(native, name + "_f32"), name
+            assert getattr(pyrmathframe, name + "_f32") is getattr(native, name + "_f32"), name
     module.test_every_function_covered()
     module.test_fixture_rows_replay()
 
@@ -86,10 +86,10 @@ def test_replay_through_pyo3_has_equal_bits() -> None:
 def test_wheel_holds_both_layers() -> None:
     """Given the built wheel, when its file list is read, then both layers are in it."""
     names = set(zipfile.ZipFile(wheel()).namelist())
-    assert any(re.fullmatch(r"pyrmframe/_native_pyo3\.(abi3\.so|pyd)", name) for name in names)
+    assert any(re.fullmatch(r"pyrmathframe/_native_pyo3\.(abi3\.so|pyd)", name) for name in names)
     for layer in ("__init__.py", "_native.py", "_functions.py", "_errors.py", "__init__.pyi"):
-        assert f"pyrmframe/{layer}" in names, layer
-    assert any(name.startswith("pyrmframe/_lib/") for name in names), "no C library"
+        assert f"pyrmathframe/{layer}" in names, layer
+    assert any(name.startswith("pyrmathframe/_lib/") for name in names), "no C library"
 
 
 def test_pyproject_uses_maturin() -> None:

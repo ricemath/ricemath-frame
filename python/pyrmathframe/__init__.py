@@ -1,6 +1,6 @@
 """Bindings for the ricemath-frame library: the pyo3 module when present, else ctypes.
 
-`pyrmframe._native_pyo3` (the pyo3 extension) is used when it can be imported; the
+`pyrmathframe._native_pyo3` (the pyo3 extension) is used when it can be imported; the
 environment variable RICEMATH_FRAME_PYO3_DIR names an extra folder to search for it.
 Otherwise the public functions and the error classes come from the ctypes layer.
 """
