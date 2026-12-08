@@ -3,11 +3,12 @@ requires = ["maturin>=1.9,<2"]
 build-backend = "maturin"
 
 [project]
-name = "pyrmframe"
+name = "pyrmathframe"
 version = "0.1.0"
-description = "Linear elastic plane frame and truss mechanics over the ricemath-frame C library."
+description = "Displacements, reactions and member forces of linear elastic plane frames and trusses."
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
+readme = "README.md"
 requires-python = ">=3.11"
 dependencies = []
 classifiers = [
@@ -23,41 +24,20 @@ classifiers = [
     "Typing :: Typed",
 ]
 
-[project.readme]
-content-type = "text/markdown"
-text = """
-# pyrmframe
-
-`pyrmframe` binds the ricemath-frame Rust library. It computes linear elastic plane mechanics:
-displacements, reactions and member forces of frames and trusses, with no design checks. The wheel
-holds the compiled pyo3 module `pyrmframe._native_pyo3`, which the package uses, and the C library with
-its `ctypes` layer as the fallback. Each result has the bits of the Rust result in the same precision.
-
-```sh
-pip install pyrmframe
-```
-
-```python
-import pyrmframe
-
-print(pyrmframe.fef_uniform(6.0, 2.0))
-```
-
-The package loads the library from `RICEMATH_FRAME_LIB` when it is set, else from `pyrmframe/_lib/`.
-Source, documentation and licences: https://github.com/ricemath/ricemath-frame-rust
-"""
-
 [project.urls]
-Repository = "https://github.com/ricemath/ricemath-frame-rust"
+Homepage = "https://github.com/ricemath/ricemath-frame"
+Documentation = "https://github.com/ricemath/ricemath-frame/blob/main/docs/python.md"
+Repository = "https://github.com/ricemath/ricemath-frame"
+Issues = "https://github.com/ricemath/ricemath-frame/issues"
 
 [tool.maturin]
-# The pyo3 module pyrmframe._native_pyo3 (abi3, Python 3.11 or later) next to the ctypes layer.
+# The pyo3 module pyrmathframe._native_pyo3 (abi3, Python 3.11 or later) next to the ctypes layer.
 bindings = "pyo3"
-module-name = "pyrmframe._native_pyo3"
+module-name = "pyrmathframe._native_pyo3"
 manifest-path = "pyo3/Cargo.toml"
 python-source = "."
-python-packages = ["pyrmframe"]
+python-packages = ["pyrmathframe"]
 features = ["pyo3/abi3-py311"]
-# The C library of the ctypes layer: the build copies it into pyrmframe/_lib/ before maturin runs.
-include = [{ path = "pyrmframe/_lib/*", format = "wheel" }]
-exclude = ["pyrmframe/__pycache__/**"]
+# The C library of the ctypes layer: the build copies it into pyrmathframe/_lib/ before maturin runs.
+include = [{ path = "pyrmathframe/_lib/*", format = "wheel" }]
+exclude = ["pyrmathframe/__pycache__/**"]

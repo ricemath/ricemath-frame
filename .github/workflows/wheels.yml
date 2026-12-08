@@ -1,10 +1,10 @@
 name: wheels
-# Platform wheels of pyrmframe (cp311-abi3-<platform>), built with maturin: the pyo3 module
-# pyrmframe._native_pyo3 and the ctypes layer with the C library of capi/ inside.
-# Builds and tests only: no publish step and no secret. The wheels are a workflow artifact.
+# Platform wheels of pyrmathframe (cp311-abi3-<platform>), built with maturin: the pyo3 module
+# pyrmathframe._native_pyo3 and the ctypes layer with the C library of capi/ inside.
+# The wheels are built and published on a py-v* tag (PyPI trusted publishing, no token, no secret).
 on:
   push:
-    tags: ["v*"]
+    tags: ["py-v*"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -39,15 +39,15 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      - name: C library of the ctypes layer into pyrmframe/_lib/
+      - name: C library of the ctypes layer into pyrmathframe/_lib/
         shell: bash
         run: |
           rustup show active-toolchain
           cargo build --locked --release -p ricemath-frame-capi
-          mkdir -p python/pyrmframe/_lib
+          mkdir -p python/pyrmathframe/_lib
           cp target/release/libricemath_frame_capi.so target/release/libricemath_frame_capi.dylib \
-            target/release/ricemath_frame_capi.dll python/pyrmframe/_lib/ 2>/dev/null || true
-          ls python/pyrmframe/_lib
+            target/release/ricemath_frame_capi.dll python/pyrmathframe/_lib/ 2>/dev/null || true
+          ls python/pyrmathframe/_lib
           cargo run --locked --quiet -p ricemath-frame-wasm --example fixture_results > target/fixture_results.tsv
       # On Linux the build runs in a manylinux or musllinux container, which builds its own C library.
       - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
@@ -58,9 +58,9 @@ jobs:
           manylinux: ${{ matrix.linux || 'auto' }}
           before-script-linux: >-
             cd .. && cargo build --locked --release -p ricemath-frame-capi &&
-            cp target/release/libricemath_frame_capi.so python/pyrmframe/_lib/
+            cp target/release/libricemath_frame_capi.so python/pyrmathframe/_lib/
       # A musllinux wheel does not install on the glibc runner; its manylinux twin runs the replay.
-      - name: Install the wheel and replay the fixtures through pyrmframe._native_pyo3
+      - name: Install the wheel and replay the fixtures through pyrmathframe._native_pyo3
         if: matrix.linux != 'musllinux_1_2'
         shell: bash
         run: |
@@ -79,3 +79,43 @@ jobs:
           name: wheels-${{ matrix.os }}-${{ matrix.arch }}-${{ matrix.linux || 'native' }}
           path: wheelhouse/*.whl
           if-no-files-found: error
+
+  publish:
+    name: Publish to PyPI
+    needs: wheels
+    if: startsWith(github.ref, 'refs/tags/py-v')
+    runs-on: ubuntu-24.04
+    environment:
+      name: pypi
+      url: https://pypi.org/p/pyrmathframe
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: wheels-*
+          merge-multiple: true
+          path: dist
+      - name: Check the version against the tag
+        shell: bash
+        run: |
+          tag="${GITHUB_REF_NAME#py-v}"
+          version=$(python3 -c 'import tomllib; print(tomllib.load(open("python/pyproject.toml","rb"))["project"]["version"])')
+          if [ "$version" != "$tag" ]; then
+            echo "pyproject version $version does not match tag $tag" >&2
+            exit 1
+          fi
+      - name: Check the file names
+        shell: bash
+        run: |
+          for f in dist/*; do
+            case "$(basename "$f")" in
+              pyrmathframe-*) ;;
+              *) echo "unexpected file in dist: $f" >&2; exit 1 ;;
+            esac
+          done
+      - name: Publish with trusted publishing
+        uses: pypa/gh-action-pypi-publish@aef6c9b6e301dc803e1bc9133e9ce67ae9b0906b # v1.14.3
+        with:
+          packages-dir: dist
