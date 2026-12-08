@@ -108,7 +108,7 @@ def test_pyproject_uses_maturin() -> None:
 
 
 def test_workflow_publishes_only_on_py_tag() -> None:
-    """Given wheels.yml, then maturin-action builds the platforms and only the publish job publishes, on a py-v tag, with no secret."""
+    """Given wheels.yml, then only the publish job publishes, on a py-v tag, with no secret."""
     text = (REPO / ".github" / "workflows" / "wheels.yml").read_text(encoding="utf-8")
     assert re.search(r"uses: PyO3/maturin-action@[0-9a-f]{40} ", text)
     assert "cibuildwheel" not in text
