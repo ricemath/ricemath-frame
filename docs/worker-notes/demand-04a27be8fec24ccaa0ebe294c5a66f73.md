@@ -6,3 +6,4 @@ Read docs/python.md, wheels.yml, tests/readme_for_users.rs first.
 - docs and test written; running cargo fmt, test, clippy
 - new test 8/8 pass, clippy clean; running tools/gate.sh
 - gate failed: old prefix string in test; removed it, rerunning gate
+- 2026-12-08T18:36:40Z launcher: no commit for 60 s; 180 s elapsed. Files changed so far: docs/python.md, docs/worker-notes/demand-04a27be8fec24ccaa0ebe294c5a66f73.md, python/README.md, python/pyproject.toml, tests/readme_for_python.rs.
