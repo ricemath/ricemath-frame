@@ -123,18 +123,18 @@ fn f32_from_f64(v: f64) -> f32 {
         }
         0..=872 => 0, // Below half the smallest f32 subnormal.
         873..=896 => low_word(round_significand(
-            (1_u64 << 52) ^ fraction,
+            (1_u64 << 52) | fraction,
             u32::from(926 - exponent),
         )),
         897..=1150 => {
             // Keeping the hidden bit lets a rounding carry advance the exponent,
             // including the carry from the largest finite value to infinity.
             (u32::from(exponent - 897) << 23)
-                + low_word(round_significand((1_u64 << 52) ^ fraction, 29))
+                + low_word(round_significand((1_u64 << 52) | fraction, 29))
         }
         _ => 0x7f80_0000,
     };
-    f32::from_bits(sign ^ magnitude)
+    f32::from_bits(sign | magnitude)
 }
 
 /// Round an unsigned significand after discarding `shift` bits (29 through 53).
