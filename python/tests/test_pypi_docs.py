@@ -87,7 +87,13 @@ def test_python_blocks_run(name: str) -> None:
     for code in found:
         if code.splitlines()[0] == "# not run":
             continue
-        done = subprocess.run(  # inherits the import path and environment of this run
-            [sys.executable, "-c", code], capture_output=True, text=True, timeout=30, check=False
+        # The block goes to a new interpreter on stdin, with the environment of this run.
+        done = subprocess.run(
+            [sys.executable, "-"],
+            input=code,
+            capture_output=True,
+            text=True,
+            timeout=30,
+            check=False,
         )
         assert done.returncode == 0, f"{code}\n{done.stderr}"
