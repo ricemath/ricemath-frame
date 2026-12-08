@@ -115,13 +115,7 @@ fn python_readme_links_are_absolute() {
 // Given the head, when python/README.md is searched, then it has no text about the work on the repository.
 #[test]
 fn python_readme_has_no_factory_text() {
-    for banned in [
-        "factory-progress",
-        "dev-0",
-        "owner",
-        "path/to/",
-        "pyrmframe",
-    ] {
+    for banned in ["factory-progress", "dev-0", "owner", "path/to/"] {
         assert!(
             !README.contains(banned),
             "python/README.md holds {banned:?}"

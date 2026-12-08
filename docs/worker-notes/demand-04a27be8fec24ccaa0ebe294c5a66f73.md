@@ -4,3 +4,4 @@ The repo forbids Python tests (AGENTS 3.9, project rules), so the README checks 
 Read docs/python.md, wheels.yml, tests/readme_for_users.rs first.
 - README and pyproject done; next docs/python.md Install and Rust test tests/readme_for_python.rs
 - docs and test written; running cargo fmt, test, clippy
+- new test 8/8 pass, clippy clean; running tools/gate.sh
