@@ -107,16 +107,24 @@ def test_pyproject_uses_maturin() -> None:
     assert any(re.fullmatch(r"(pyo3/)?abi3(-py3\d+)?", feature) for feature in features)
 
 
-def test_workflow_builds_without_publish() -> None:
-    """Given wheels.yml, when read, then maturin-action builds the platforms with no publish."""
+def test_workflow_publishes_only_on_py_tag() -> None:
+    """Given wheels.yml, then maturin-action builds the platforms and only the publish job publishes, on a py-v tag, with no secret."""
     text = (REPO / ".github" / "workflows" / "wheels.yml").read_text(encoding="utf-8")
     assert re.search(r"uses: PyO3/maturin-action@[0-9a-f]{40} ", text)
     assert "cibuildwheel" not in text
     found = set(re.findall(r"- os: (\S+)\n\s+arch: (\S+)", text))
     assert found == PLATFORMS
     assert "secrets." not in text
-    steps = text.replace("no publish", "")
-    assert not re.search(r"publish|upload-pypi|twine|gh-action-pypi", steps)
+    assert 'tags: ["py-v*"]' in text
+    assert 'tags: ["v*"]' not in text
+    assert text.count("pypa/gh-action-pypi-publish@") == 1
+    publish = text[text.index("\n  publish:") :]
+    assert "pypa/gh-action-pypi-publish@" in publish
+    assert "needs: wheels" in publish
+    assert "if: startsWith(github.ref, 'refs/tags/py-v')" in publish
+    assert text.count("id-token") == 1
+    assert "id-token: write" in publish
+    assert not re.search(r"twine|upload-pypi", text)
 
 
 def test_docs_name_the_compiled_module() -> None:
