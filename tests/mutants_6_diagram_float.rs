@@ -63,6 +63,10 @@ fn f32_conversion_of_exact_powers_of_two_has_exact_bits() {
     ];
     for (x, bits) in cases {
         assert_eq!(<f32 as Float>::from_f64(x).to_bits(), bits, "{x:e}");
-        assert_eq!(<f32 as Float>::from_f64(-x).to_bits(), bits | 0x8000_0000, "{x:e}");
+        assert_eq!(
+            <f32 as Float>::from_f64(-x).to_bits(),
+            bits | 0x8000_0000,
+            "{x:e}"
+        );
     }
 }
