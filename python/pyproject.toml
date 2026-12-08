@@ -26,6 +26,10 @@ classifiers = [
 
 [project.urls]
 Homepage = "https://github.com/ricemath/ricemath-frame"
+Install = "https://github.com/ricemath/ricemath-frame/blob/main/docs/python-install.md"
+Wheels = "https://github.com/ricemath/ricemath-frame/blob/main/docs/python-wheels.md"
+"Python notes" = "https://github.com/ricemath/ricemath-frame/blob/main/docs/python-notes.md"
+Changelog = "https://github.com/ricemath/ricemath-frame/blob/main/CHANGELOG.md"
 Documentation = "https://github.com/ricemath/ricemath-frame/blob/main/docs/python.md"
 Repository = "https://github.com/ricemath/ricemath-frame"
 Issues = "https://github.com/ricemath/ricemath-frame/issues"
