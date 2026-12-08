@@ -290,10 +290,10 @@ fn solve<T: Float>(
     let (mut change, mut norm) = (T::ZERO, T::ZERO);
     for (d, u) in disp.iter_mut().enumerate() {
         let next = free(frame, d).map_or(get(prescribed, d), |a| get(rhs, a));
-        if (next - *u).abs() > change {
+        if (next - *u).abs() >= change {
             change = (next - *u).abs();
         }
-        if next.abs() > norm {
+        if next.abs() >= norm {
             norm = next.abs();
         }
         *u = next;
