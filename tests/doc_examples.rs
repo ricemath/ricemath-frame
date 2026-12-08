@@ -60,14 +60,14 @@ fn readme_indexes_root_functions() {
     assert_eq!(
         headings,
         [
-            "## What you can compute",
-            "## Install and solve a plane frame",
+            "## Install",
+            "## Example",
+            "## What you can calculate",
             "## Function index",
             "## Errors and input rules",
+            "## Number types",
             "## Accuracy and validation",
-            "## C library",
-            "## JavaScript and WebAssembly",
-            "## Python",
+            "## Other languages",
             "## Citations and licence",
         ]
     );
@@ -240,7 +240,7 @@ fn guide_index_maps_every_task_page_and_function() {
     let index = include_str!("../docs/guide/index.md");
     let (pages, map) = index.split_once("## Which function do I need?").unwrap();
     let tasks = readme
-        .split_once("## What you can compute")
+        .split_once("## What you can calculate")
         .and_then(|(_, rest)| rest.split_once("\n## "))
         .map(|(section, _)| section)
         .unwrap();
