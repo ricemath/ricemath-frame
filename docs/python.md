@@ -1,13 +1,5 @@
 # Python package
 
-## Status
-
-The package `python/pyrmathframe` is the PyPI package `pyrmathframe`: platform wheels
-(`cp311-abi3-<platform>`, built with maturin) with the pyo3 module and the C library inside. This
-repository builds and tests the wheels; it does not upload them. The package needs Python 3.11 or
-later and no other package. It computes linear elastic plane mechanics: displacements, reactions
-and member forces, with no design checks.
-
 ## Install
 
 ```sh
@@ -18,14 +10,34 @@ pip install pyrmathframe
 import pyrmathframe
 ```
 
-The wheel uses the compiled pyo3 module: it holds the extension `pyrmathframe._native_pyo3`, which
-`import pyrmathframe` uses, and the `ctypes` layer with the C library in `pyrmathframe/_lib/` as the fallback
-when the extension cannot be imported. To build a wheel from the checkout (needs cargo and maturin):
-`cargo build --release -p ricemath-frame-capi`, copy `target/release/libricemath_frame_capi.so` into
-`python/pyrmathframe/_lib/`, then run `maturin build --release --out ../target/wheels` in `python/`.
-`.github/workflows/wheels.yml` builds the wheels with maturin-action for Linux (x86_64 and aarch64,
-manylinux and musllinux), macOS (x86_64 and arm64) and Windows (AMD64), runs the replay test on each
-wheel that the runner can install and keeps them as a workflow artifact. It has no publish step.
+The PyPI package `pyrmathframe` needs Python 3.11 or later and no other package.
+It calculates linear elastic plane mechanics: displacements, reactions and member forces, with no design checks.
+The wheels are `cp311-abi3-<platform>` wheels, built with maturin.
+`.github/workflows/wheels.yml` builds them for these platforms:
+
+- Linux x86_64 and aarch64, manylinux and musllinux.
+- macOS x86_64 and arm64.
+- Windows AMD64.
+
+The workflow runs the replay test on each wheel that the runner can install.
+
+The wheel uses the compiled pyo3 module `pyrmathframe._native_pyo3`, which `import pyrmathframe` uses.
+It also holds the `ctypes` layer with the C library in `pyrmathframe/_lib/`.
+The package uses the `ctypes` layer when it cannot import the extension.
+
+### Build from source
+
+The build needs cargo and maturin. Run these commands from the root of the checkout:
+
+```sh
+cargo build --release -p ricemath-frame-capi
+mkdir -p python/pyrmathframe/_lib
+cp target/release/libricemath_frame_capi.so python/pyrmathframe/_lib/
+cd python
+maturin build --release --out ../target/wheels
+```
+
+On macOS the library file is `libricemath_frame_capi.dylib`. On Windows it is `ricemath_frame_capi.dll`.
 
 ## Call overhead: ctypes and pyo3
 
