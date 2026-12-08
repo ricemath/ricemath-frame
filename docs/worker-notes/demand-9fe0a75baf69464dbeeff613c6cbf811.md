@@ -2,3 +2,4 @@ Plan: fix tools/gate.sh failure (ruff/lint error in python gate code, RICEMATH_F
 - 2026-12-08T15:26:26Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-9fe0a75baf69464dbeeff613c6cbf811.md.
 - turn 2: gate run in background; reading output
 - 2026-12-08T15:28:29Z launcher: no commit for 60 s; 213 s elapsed. Files changed so far: docs/worker-notes/demand-9fe0a75baf69464dbeeff613c6cbf811.md.
+- turn 5: ruff E501 fixed in test_bdd_pyo3_wheel.py; added prefix step to gate.sh; running gate
