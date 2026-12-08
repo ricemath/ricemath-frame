@@ -4,8 +4,7 @@
 
 use ricemath_frame::Float;
 use ricemath_frame::diagram::{
-    section_deflection, section_deflection_couple, section_deflection_point,
-    section_forces_linear,
+    section_deflection, section_deflection_couple, section_deflection_point, section_forces_linear,
 };
 
 #[test]
