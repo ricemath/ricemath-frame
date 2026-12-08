@@ -393,9 +393,9 @@ cp target/release/libricemath_frame_capi.so python/pyrmathframe/_lib/libricemath
 REPO="$PWD"
 (cd python && maturin build --quiet --release --offline --locked --target-dir "$REPO/target/pyo3-build" --out "$REPO/target/wheels")
 shopt -s nullglob
-WHEELS=(target/wheels/pyrmathframe-0.1.0-cp311-abi3-*.whl)
+WHEELS=(target/wheels/pyrmathframe-0.1.1-cp311-abi3-*.whl)
 shopt -u nullglob
-[ "${#WHEELS[@]}" -eq 1 ] || fail "expected exactly one pyrmathframe-0.1.0-cp311-abi3-*.whl, found ${#WHEELS[@]}"
+[ "${#WHEELS[@]}" -eq 1 ] || fail "expected exactly one pyrmathframe-0.1.1-cp311-abi3-*.whl, found ${#WHEELS[@]}"
 python3 -m zipfile -l "${WHEELS[0]}" | grep -q '^pyrmathframe/_native_pyo3\.abi3\.so ' || fail "${WHEELS[0]} holds no pyo3 module"
 python3 -m zipfile -l "${WHEELS[0]}" | grep -q '^pyrmathframe/_lib/libricemath_frame_capi\.so ' || fail "${WHEELS[0]} holds no pyrmathframe/_lib/ library"
 echo "wheel: ${WHEELS[0]}"
