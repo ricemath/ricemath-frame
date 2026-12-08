@@ -39,8 +39,13 @@ fn readme_main_headings_in_order() {
     let citations = heading_position("## Citations and licence").expect("## Citations and licence");
     assert!(install < example, "Install must come before Example");
     assert!(example < citations, "Example must come before Citations");
-    let add = README.find("cargo add ricemath-frame").expect("cargo add line");
-    assert!(install < add && add < example, "cargo add must be under Install");
+    let add = README
+        .find("cargo add ricemath-frame")
+        .expect("cargo add line");
+    assert!(
+        install < add && add < example,
+        "cargo add must be under Install"
+    );
 }
 
 // Given the head, when README.md is searched, then it has no text about the work on the repository.
@@ -69,10 +74,7 @@ fn readme_other_languages_after_example() {
     };
     let example = heading_position("## Example").expect("## Example");
     assert!(example < other, "Other languages must come after Example");
-    let section = README[other..]
-        .split("\n## ")
-        .next()
-        .unwrap_or_default();
+    let section = README[other..].split("\n## ").next().unwrap_or_default();
     for (header, document) in [
         ("### Python", "docs/python.md"),
         ("### C", "docs/c-api.md"),
