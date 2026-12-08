@@ -56,6 +56,31 @@ for workflow in .github/workflows/*.yml; do
   done < "$workflow"
 done
 
+step "wheels workflow publishes on py-v tags with trusted publishing"
+node --input-type=module <<'WHEELS_PUBLISH'
+import { readFileSync } from 'node:fs';
+const text = readFileSync('.github/workflows/wheels.yml', 'utf8');
+const fail = (why) => { console.error(`gate: ERROR: wheels.yml: ${why}`); process.exitCode = 1; };
+if (!/^\s*tags:\s*\[["']py-v\*["']\]\s*$/m.test(text)) fail("trigger must be tags ['py-v*']");
+if (/["']v\*["']/.test(text)) fail("the v* tag trigger must be removed");
+if (!/^\s*workflow_dispatch:/m.test(text)) fail("workflow_dispatch trigger is missing");
+const jobs = text.split(/^  (?=[a-z][a-z-]*:\s*$)/m).slice(1);
+const publish = jobs.find((j) => j.startsWith('publish:'));
+if (!publish) fail("job publish is missing");
+else {
+  if (!/needs:\s*wheels\b/.test(publish)) fail("publish must need the build job wheels");
+  if (!/startsWith\(github\.ref, 'refs\/tags\/py-v'\)/.test(publish)) fail("publish must run only on refs/tags/py-v");
+  if (!/name:\s*pypi\b/.test(publish) || !/url:\s*https:\/\/pypi\.org\/p\/pyrmathframe\b/.test(publish)) fail("publish environment must be pypi with the pyrmathframe url");
+  if (!/python3 .*pyproject\.toml/.test(publish)) fail("publish must check the version in python/pyproject.toml");
+  if (!/pypa\/gh-action-pypi-publish@/.test(publish)) fail("publish must use pypa/gh-action-pypi-publish");
+  if (!/^\s*id-token:\s*write\b/m.test(publish)) fail("publish needs id-token: write");
+}
+for (const block of jobs) {
+  const name = block.split(':')[0];
+  if (name !== 'publish' && /id-token:\s*write/.test(block)) fail(`only publish may hold id-token: write (found in ${name})`);
+}
+WHEELS_PUBLISH
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PY'
 import json
