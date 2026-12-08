@@ -57,7 +57,9 @@ def test_installed_wheel_uses_the_compiled_module() -> None:
     package = Path(pyrmathframe.__file__).resolve().parent
     assert package != PYTHON / "pyrmathframe", f"pyrmathframe comes from the checkout: {package}"
     assert sys.prefix != sys.base_prefix, "the interpreter is not a virtual environment"
-    assert Path(sys.prefix).resolve() in package.parents, f"pyrmathframe is not installed: {package}"
+    assert Path(sys.prefix).resolve() in package.parents, (
+        f"pyrmathframe is not installed: {package}"
+    )
     assert "RICEMATH_FRAME_PYO3_DIR" not in os.environ
     native = sys.modules.get(NATIVE)
     assert native is not None, f"{NATIVE} is not imported"
