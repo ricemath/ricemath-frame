@@ -147,7 +147,7 @@ The report does not give separate counts for the model checks and `work_len`.
 
 ### Python
 
-The repository of this crate also contains a binding over the C library for Python (package `pyrmframe`, Python 3.11 or later).
+The repository of this crate also contains a binding over the C library for Python (package `pyrmathframe`, Python 3.11 or later).
 Status: complete, not yet published. See [docs/python.md](docs/python.md).
 
 ### C

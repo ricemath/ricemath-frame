@@ -1,6 +1,6 @@
 name: wheels
-# Platform wheels of pyrmframe (cp311-abi3-<platform>), built with maturin: the pyo3 module
-# pyrmframe._native_pyo3 and the ctypes layer with the C library of capi/ inside.
+# Platform wheels of pyrmathframe (cp311-abi3-<platform>), built with maturin: the pyo3 module
+# pyrmathframe._native_pyo3 and the ctypes layer with the C library of capi/ inside.
 # Builds and tests only: no publish step and no secret. The wheels are a workflow artifact.
 on:
   push:
@@ -39,15 +39,15 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      - name: C library of the ctypes layer into pyrmframe/_lib/
+      - name: C library of the ctypes layer into pyrmathframe/_lib/
         shell: bash
         run: |
           rustup show active-toolchain
           cargo build --locked --release -p ricemath-frame-capi
-          mkdir -p python/pyrmframe/_lib
+          mkdir -p python/pyrmathframe/_lib
           cp target/release/libricemath_frame_capi.so target/release/libricemath_frame_capi.dylib \
-            target/release/ricemath_frame_capi.dll python/pyrmframe/_lib/ 2>/dev/null || true
-          ls python/pyrmframe/_lib
+            target/release/ricemath_frame_capi.dll python/pyrmathframe/_lib/ 2>/dev/null || true
+          ls python/pyrmathframe/_lib
           cargo run --locked --quiet -p ricemath-frame-wasm --example fixture_results > target/fixture_results.tsv
       # On Linux the build runs in a manylinux or musllinux container, which builds its own C library.
       - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
@@ -58,9 +58,9 @@ jobs:
           manylinux: ${{ matrix.linux || 'auto' }}
           before-script-linux: >-
             cd .. && cargo build --locked --release -p ricemath-frame-capi &&
-            cp target/release/libricemath_frame_capi.so python/pyrmframe/_lib/
+            cp target/release/libricemath_frame_capi.so python/pyrmathframe/_lib/
       # A musllinux wheel does not install on the glibc runner; its manylinux twin runs the replay.
-      - name: Install the wheel and replay the fixtures through pyrmframe._native_pyo3
+      - name: Install the wheel and replay the fixtures through pyrmathframe._native_pyo3
         if: matrix.linux != 'musllinux_1_2'
         shell: bash
         run: |

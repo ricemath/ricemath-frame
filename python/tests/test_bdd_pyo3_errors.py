@@ -9,10 +9,10 @@ import tomllib
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-import pyrmframe
+import pyrmathframe
 import pytest
-from pyrmframe import _errors
-from pyrmframe._native import ErrorDetail
+from pyrmathframe import _errors
+from pyrmathframe._native import ErrorDetail
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -20,20 +20,20 @@ if TYPE_CHECKING:
 
 ROOT = Path(__file__).resolve().parents[2]
 PACKAGE = ROOT / "python" / "pyo3"
-NAME = "pyrmframe._native_pyo3"
+NAME = "pyrmathframe._native_pyo3"
 
 
 def native() -> ModuleType:
-    """Import pyrmframe._native_pyo3 from the folder that the gate gives."""
+    """Import pyrmathframe._native_pyo3 from the folder that the gate gives."""
     folder = os.environ.get("RICEMATH_FRAME_PYO3_DIR")
     assert folder, "RICEMATH_FRAME_PYO3_DIR is not set (the gate pyo3 step sets it)"
-    if folder not in pyrmframe.__path__:
-        pyrmframe.__path__.append(folder)
+    if folder not in pyrmathframe.__path__:
+        pyrmathframe.__path__.append(folder)
     return importlib.import_module(NAME)
 
 
 def ctypes_classes() -> dict[str, type[_errors.FrameError]]:
-    """Return FrameError and each subclass in python/pyrmframe/_errors.py, by name."""
+    """Return FrameError and each subclass in python/pyrmathframe/_errors.py, by name."""
     return {
         name: value
         for name, value in vars(_errors).items()

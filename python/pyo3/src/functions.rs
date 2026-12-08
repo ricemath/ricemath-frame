@@ -1,7 +1,7 @@
-//! The public functions of `pyrmframe._native_pyo3`.
+//! The public functions of `pyrmathframe._native_pyo3`.
 //!
 //! Each function has the name, the parameter names and the order of the function of the
-//! ctypes layer (`python/pyrmframe/_functions.py`), in the f64 form and the `_f32` form. A
+//! ctypes layer (`python/pyrmathframe/_functions.py`), in the f64 form and the `_f32` form. A
 //! failed call raises the class of the C status, with the same status number. The code is
 //! grouped by the source module of the core function that the C library calls.
 //!

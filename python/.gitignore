@@ -1,2 +1,2 @@
 # The C library that the build copies in for the wheel.
-/pyrmframe/_lib/
+/pyrmathframe/_lib/

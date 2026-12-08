@@ -13,8 +13,8 @@ import sys
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-import pyrmframe
-from pyrmframe import _functions
+import pyrmathframe
+from pyrmathframe import _functions
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -23,7 +23,7 @@ if TYPE_CHECKING:
     import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-NAME = "pyrmframe._native_pyo3"
+NAME = "pyrmathframe._native_pyo3"
 CTYPES = _functions.public()
 NAN = math.nan
 # One argument per kind letter of _functions._KINDS that makes the C library fail.
@@ -42,11 +42,11 @@ FAILING = {
 
 
 def native() -> ModuleType:
-    """Import pyrmframe._native_pyo3 from the folder that the gate gives."""
+    """Import pyrmathframe._native_pyo3 from the folder that the gate gives."""
     folder = os.environ.get("RICEMATH_FRAME_PYO3_DIR")
     assert folder, "RICEMATH_FRAME_PYO3_DIR is not set (the gate pyo3 step sets it)"
-    if folder not in pyrmframe.__path__:
-        pyrmframe.__path__.append(folder)
+    if folder not in pyrmathframe.__path__:
+        pyrmathframe.__path__.append(folder)
     return importlib.import_module(NAME)
 
 
@@ -138,24 +138,24 @@ def test_buffer_protocol_inputs() -> None:
 
 
 def test_import_switch_with_fallback(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Given pyo3 importable or blocked, when pyrmframe is imported, then the right layer."""
+    """Given pyo3 importable or blocked, when pyrmathframe is imported, then the right layer."""
     module = native()
-    saved = {key: value for key, value in sys.modules.items() if key.startswith("pyrmframe")}
+    saved = {key: value for key, value in sys.modules.items() if key.startswith("pyrmathframe")}
     try:
         for key in saved:
             del sys.modules[key]
-        fresh = importlib.import_module("pyrmframe")
+        fresh = importlib.import_module("pyrmathframe")
         assert fresh.frame_local_stiffness is sys.modules[NAME].frame_local_stiffness
         assert fresh.InvalidInputError is sys.modules[NAME].InvalidInputError
-        for key in [key for key in sys.modules if key.startswith("pyrmframe")]:
+        for key in [key for key in sys.modules if key.startswith("pyrmathframe")]:
             del sys.modules[key]
         monkeypatch.setitem(sys.modules, NAME, None)
-        blocked = importlib.import_module("pyrmframe")
+        blocked = importlib.import_module("pyrmathframe")
         assert not inspect.isbuiltin(blocked.frame_local_stiffness)
         assert blocked.fef_uniform(1.0, 2.0) == CTYPES["fef_uniform"](1.0, 2.0)
-        assert blocked.InvalidInputError.__module__ == "pyrmframe._errors"
+        assert blocked.InvalidInputError.__module__ == "pyrmathframe._errors"
     finally:
-        for key in [key for key in sys.modules if key.startswith("pyrmframe")]:
+        for key in [key for key in sys.modules if key.startswith("pyrmathframe")]:
             del sys.modules[key]
         sys.modules.update(saved)
     assert module is sys.modules[NAME]
@@ -164,7 +164,7 @@ def test_import_switch_with_fallback(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_stubs_match_the_module() -> None:
     """Given the .pyi stubs, when compared with the pyo3 module, then the names agree."""
     module = native()
-    tree = ast.parse((ROOT / "python" / "pyrmframe" / "__init__.pyi").read_text())
+    tree = ast.parse((ROOT / "python" / "pyrmathframe" / "__init__.pyi").read_text())
     stubs = {node.name: node for node in tree.body if isinstance(node, ast.FunctionDef)}
     for name in CTYPES:
         stub = stubs[name]
