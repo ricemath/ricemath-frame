@@ -21,7 +21,7 @@ The wheels are `cp311-abi3-<platform>` wheels, built with maturin.
 
 The workflow runs the replay test on each wheel that the runner can install.
 
-The wheel holds the compiled pyo3 extension `pyrmathframe._native_pyo3`, which `import pyrmathframe` uses.
+The wheel uses the compiled pyo3 module `pyrmathframe._native_pyo3`, which `import pyrmathframe` uses.
 It also holds the `ctypes` layer with the C library in `pyrmathframe/_lib/`.
 The package uses the `ctypes` layer when it cannot import the extension.
 
