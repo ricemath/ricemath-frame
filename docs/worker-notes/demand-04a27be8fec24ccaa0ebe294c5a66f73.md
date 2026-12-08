@@ -14,3 +14,4 @@ Read docs/python.md, wheels.yml, tests/readme_for_users.rs first.
 - 2026-12-08T18:41:11Z launcher: no commit for 60 s; 452 s elapsed. Files changed so far: docs/python.md, docs/worker-notes/demand-04a27be8fec24ccaa0ebe294c5a66f73.md, python/README.md, python/pyproject.toml, tests/readme_for_python.rs.
 - 2026-12-08T18:42:11Z launcher: no commit for 60 s; 512 s elapsed. Files changed so far: docs/python.md, docs/worker-notes/demand-04a27be8fec24ccaa0ebe294c5a66f73.md, python/README.md, python/pyproject.toml, tests/readme_for_python.rs.
 - 2026-12-08T18:43:12Z launcher: no commit for 60 s; 572 s elapsed. Files changed so far: docs/python.md, docs/worker-notes/demand-04a27be8fec24ccaa0ebe294c5a66f73.md, python/README.md, python/pyproject.toml, tests/readme_for_python.rs.
+- gate green; done
