@@ -29,7 +29,8 @@ def test_document_title_links_and_words(name: str) -> None:
         if not target.startswith(("https://", "#")):
             assert (ROOT / "docs" / target.split("#")[0]).is_file(), target
     for word in ("factory-progress", "dev-0", "owner", "path/to/", "not published"):
-        assert word not in text.lower(), word
+        # Case matters: the class name `UnknownError` holds the letters of "owner".
+        assert word not in text, word
 
 
 def test_project_urls_and_readme_links() -> None:
