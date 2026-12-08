@@ -15,6 +15,7 @@ The package needs Python 3.11 or later.
 The wheels are `cp311-abi3` wheels for Linux (x86_64 and aarch64, manylinux and musllinux),
 macOS (x86_64 and arm64) and Windows (AMD64).
 A wheel has no runtime dependency on another Python package.
+Read the [install guide](https://github.com/ricemath/ricemath-frame/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-frame/blob/main/docs/python-wheels.md) and the [Python notes](https://github.com/ricemath/ricemath-frame/blob/main/docs/python-notes.md).
 
 ## Example
 
