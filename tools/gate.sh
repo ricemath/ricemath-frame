@@ -229,6 +229,10 @@ python3 -I tools/check_fixtures.py
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "workflow files name no retired macOS runner (standard-library check)"
+python3 -I tools/check_runners.py
+python3 -I tools/check_runners.py --self-test
+
 step "public function rustdoc sections (standard-library check)"
 python3 -I tools/lint/check_fn_docs.py
 
