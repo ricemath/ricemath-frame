@@ -247,6 +247,10 @@ step "workflow files name no retired macOS runner (standard-library check)"
 python3 -I tools/check_runners.py
 python3 -I tools/check_runners.py --self-test
 
+step "npm workflow publishes only from tag npm-v with environment npm (standard-library check)"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
 step "public function rustdoc sections (standard-library check)"
 python3 -I tools/lint/check_fn_docs.py
 
