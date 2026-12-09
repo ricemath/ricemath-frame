@@ -1,14 +1,16 @@
-"""Gate check: the npm workflow publishes only on a tag npm-v<version>, from environment npm.
+"""Gate check: the npm workflow publishes only on tag npm-v<version>, from environment npm.
 
 Rules, checked line by line in .github/workflows/npm.yml:
-1. A step that runs `npm publish` without `--dry-run` must require `github.ref_type == 'tag'`.
+1. A step that runs `npm publish` without `--dry-run` must require
+   `github.ref_type == 'tag'`.
 2. A job that runs such a publish must have `environment: npm`.
 3. Every `tags:` entry must be `npm-v*`.
 4. The workflow must check the tag against the version of wasm/js/package.json.
-5. The workflow must run `npm publish --dry-run --access public` (the manual run).
+5. The workflow must run `npm publish --dry-run --access public` (manual run).
 6. Every `uses:` line must pin the action by a 40-character commit sha.
 
-Usage: check_npm_workflow.py FILE, or check_npm_workflow.py --self-test. Standard library only.
+Usage: check_npm_workflow.py FILE, or check_npm_workflow.py --self-test.
+Standard library only.
 """
 
 import re
@@ -23,18 +25,28 @@ USES = re.compile(r"^\s*(?:-\s*)?uses:\s*(\S+)")
 PINNED = re.compile(r"@[0-9a-fA-F]{40}(?![0-9a-fA-F])")
 JOB = re.compile(r"^  ([A-Za-z0-9_-]+):\s*$")
 STEP = re.compile(r"^\s*- ")
-TAG_CHECK = re.compile(r"(GITHUB_REF_NAME|github\.ref_name).*wasm/js/package\.json|wasm/js/package\.json.*(GITHUB_REF_NAME|github\.ref_name)")
+PACKAGE = "wasm/js/package.json"
 DRY_RUN_LINE = "npm publish --dry-run --access public"
 TAG_CHECK_LINE = (
-    'test "$GITHUB_REF_NAME" = "npm-v$(node -p "require(\'./wasm/js/package.json\').version")"'
+    'test "$GITHUB_REF_NAME" = "npm-v$(node -p "require(\'./wasm/js/package.json\')'
+    '.version")"'
 )
 
 
 def _block(lines: list[str], index: int) -> tuple[int, int]:
-    """Return (start, end) of the job that holds the line at index."""
+    """Return (start, end) line indexes of the job that holds the line at index."""
     start = max((n for n in range(index + 1) if JOB.match(lines[n])), default=0)
     end = next((n for n in range(start + 1, len(lines)) if JOB.match(lines[n])), len(lines))
     return start, end
+
+
+def _guarded(lines: list[str], start: int, step: int, number: int) -> bool:
+    """Return True when the step or its job requires a tag before the publish line."""
+    for index in range(start, number):
+        if index >= step or lines[index].lstrip().startswith("if:"):
+            if TAG_ONLY.search(lines[index]):
+                return True
+    return False
 
 
 def check(name: str, text: str) -> list[str]:
@@ -52,27 +64,27 @@ def check(name: str, text: str) -> list[str]:
         if uses and not PINNED.search(uses.group(1)):
             errors.append(f"{name}:{number}: action must be pinned by a 40-character commit sha")
         if PUBLISH.search(line) and "--dry-run" not in line:
-            start, end = _block(lines, number - 1)
-            step = max((n for n in range(number - 1, start, -1) if STEP.match(lines[n])), default=number - 1)
-            guarded = any(TAG_ONLY.search(lines[n]) for n in range(step, number)) or any(
-                TAG_ONLY.search(lines[n]) for n in range(start, step) if lines[n].lstrip().startswith("if:")
-            )
-            if not guarded:
-                errors.append(
-                    f"{name}:{number}: npm publish without --dry-run can run on workflow_dispatch "
-                    "(it must require github.ref_type == 'tag')"
-                )
+            start, _ = _block(lines, number - 1)
+            step = max((n for n in range(number - 1, start, -1) if STEP.match(lines[n])),
+                       default=start)
             publish_jobs.add(start)
+            if not _guarded(lines, start, step, number - 1):
+                errors.append(
+                    f"{name}:{number}: npm publish without --dry-run can run on "
+                    "workflow_dispatch (it must require github.ref_type == 'tag')"
+                )
     for start in sorted(publish_jobs):
         _, end = _block(lines, start)
         if not any(ENVIRONMENT.match(line) for line in lines[start:end]):
-            errors.append(f"{name}:{start + 1}: the job that publishes must have `environment: npm`")
+            errors.append(f"{name}:{start + 1}: the job that publishes must have "
+                          "`environment: npm`")
     if not any(TAG_ENTRY.match(line) for line in lines):
         errors.append(f"{name}: no tags trigger: the publish needs `tags: ['npm-v*']`")
     if not any(DRY_RUN_LINE in line for line in lines):
         errors.append(f"{name}: missing `{DRY_RUN_LINE}` for the manual run")
-    if not any(TAG_CHECK.search(line) and "npm-v" in line for line in lines):
-        errors.append(f"{name}: missing tag/version check against wasm/js/package.json")
+    if not any(PACKAGE in line and "npm-v" in line and "GITHUB_REF_NAME" in line
+               for line in lines):
+        errors.append(f"{name}: missing tag/version check against {PACKAGE}")
     return errors
 
 
@@ -117,8 +129,9 @@ def self_test() -> list[str]:
     cases = {
         "publish on dispatch": GOOD.replace(
             "if: github.ref_type == 'tag' && startsWith",
-            "if: startsWith(github.ref_name, 'npm-v') || github.event_name == 'workflow_dispatch' && startsWith",
-        ).replace("npm publish --provenance --access public", "npm publish --access public"),
+            "if: github.event_name == 'workflow_dispatch' && startsWith",
+        ).replace("npm publish --provenance --access public",
+                  "npm publish --access public"),
         "no environment": GOOD.replace("    environment: npm\n", ""),
         "tag pattern": GOOD.replace("tags: ['npm-v*']", "tags: ['v*']"),
         "no tag check": GOOD.replace(TAG_CHECK_LINE, "echo done"),
