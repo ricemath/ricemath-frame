@@ -1,0 +1,1 @@
+- Plan: fix npm.yml triggers/publish gating, add tools/check_npm_workflow.py with self-test, call from gate.sh, run actionlint.
