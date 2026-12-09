@@ -15,6 +15,7 @@ Standard library only.
 
 import re
 import sys
+from pathlib import Path
 
 PUBLISH = re.compile(r"\bnpm\s+publish\b")
 DRY_RUN = re.compile(r"--dry-run\b")
@@ -29,7 +30,13 @@ JOB = re.compile(r"^  ([A-Za-z0-9_-]+):\s*$")
 STEP = re.compile(r"^(\s*)- ")
 JOB_IF = re.compile(r"^    if:\s*(.*)$")
 STEP_IF = re.compile(r"^        if:\s*(.*)$")
-TAG_CHECK_LINE = 'test "$GITHUB_REF_NAME" = "npm-v$(node -p "require(\'./wasm/js/package.json\').version")"'
+DRY_RUN_LINE = re.compile(r"npm publish --dry-run --access public")
+TAG_CHECK = re.compile(r"GITHUB_REF_NAME|github\.ref_name")
+TAG_CHECK_LINE = (
+    'test "$GITHUB_REF_NAME" = "npm-v$(node -p "'
+    "require('./wasm/js/package.json').version"
+    '")"'
+)
 
 
 def _is_comment(line: str) -> bool:
@@ -63,45 +70,24 @@ def _condition(lines: list[str], start: int, end: int, key: re.Pattern[str]) -> 
     return ""
 
 
-def check(name: str, text: str) -> list[str]:
-    """Return one message, with the file and the line, for each rule the text breaks."""
-    lines = text.splitlines()
+def _publish_errors(name: str, lines: list[str]) -> list[str]:
+    """Return the errors of the publish steps that can run without a tag, and of their jobs."""
     errors: list[str] = []
     publish_jobs: set[int] = set()
-    has_dry_run = False
-    has_tag_check = False
-    tag_lines = 0
-
     for number, line in enumerate(lines, 1):
-        if _is_comment(line):
+        if _is_comment(line) or not PUBLISH.search(line) or DRY_RUN.search(line):
             continue
         index = number - 1
-        tag = TAG_ENTRY.match(line)
-        if tag:
-            tag_lines += 1
-            if tag.group(1).strip() != "npm-v*":
-                errors.append(
-                    f"{name}:{number}: tag pattern must be npm-v* (found {tag.group(1).strip()!r})"
-                )
-        if PUBLISH.search(line) and DRY_RUN.search(line):
-            has_dry_run = has_dry_run or "npm publish --dry-run --access public" in line
-        if TAG_CHECK.search(line) and PACKAGE_JSON.search(line) and "npm-v" in line:
-            has_tag_check = True
-        match = USES.match(line)
-        if match and not PINNED.search(match.group(1)):
-            errors.append(f"{name}:{number}: action must be pinned by a 40-character commit sha")
-        if PUBLISH.search(line) and not DRY_RUN.search(line):
-            job_index = _job_of(lines, index)
-            publish_jobs.add(job_index)
-            start = _step_start(lines, index)
-            condition = _condition(lines, start, index + 1, STEP_IF)
-            job_condition = _condition(lines, job_index, start, JOB_IF)
-            if not (TAG_RUN_ONLY.search(condition) or TAG_RUN_ONLY.search(job_condition)):
-                errors.append(
-                    f"{name}:{number}: npm publish without --dry-run can run on workflow_dispatch "
-                    "(its step or job must require github.ref_type == 'tag')"
-                )
-
+        job_index = _job_of(lines, index)
+        publish_jobs.add(job_index)
+        start = _step_start(lines, index)
+        condition = _condition(lines, start, index + 1, STEP_IF)
+        job_condition = _condition(lines, job_index, start, JOB_IF)
+        if not (TAG_RUN_ONLY.search(condition) or TAG_RUN_ONLY.search(job_condition)):
+            errors.append(
+                f"{name}:{number}: npm publish without --dry-run can run on workflow_dispatch "
+                "(its step or job must require github.ref_type == 'tag')"
+            )
     for job_index in sorted(publish_jobs):
         end = len(lines)
         for number in range(job_index + 1, len(lines)):
@@ -112,14 +98,47 @@ def check(name: str, text: str) -> list[str]:
             errors.append(
                 f"{name}:{job_index + 1}: the job that publishes must have `environment: npm`"
             )
+    return errors
 
-    if tag_lines == 0:
+
+def _line_errors(name: str, lines: list[str]) -> list[str]:
+    """Return the errors of single lines: the tag pattern and the action pins."""
+    errors: list[str] = []
+    for number, line in enumerate(lines, 1):
+        tag = TAG_ENTRY.match(line)
+        if tag and tag.group(1).strip() != "npm-v*":
+            errors.append(
+                f"{name}:{number}: tag pattern must be npm-v* (found {tag.group(1).strip()!r})"
+            )
+        match = USES.match(line)
+        if match and not PINNED.search(match.group(1)):
+            errors.append(f"{name}:{number}: action must be pinned by a 40-character commit sha")
+    return errors
+
+
+def _is_tag_check(line: str) -> bool:
+    """Return True when the line compares the tag with the version of wasm/js/package.json."""
+    return not _is_comment(line) and bool(
+        TAG_CHECK.search(line) and PACKAGE_JSON.search(line) and "npm-v" in line
+    )
+
+
+def _has_line(lines: list[str], pattern: re.Pattern[str]) -> bool:
+    """Return True when a line that is not a comment matches the pattern."""
+    return any(pattern.search(line) for line in lines if not _is_comment(line))
+
+
+def check(name: str, text: str) -> list[str]:
+    """Return one message, with the file and the line, for each rule the text breaks."""
+    lines = text.splitlines()
+    errors = _publish_errors(name, lines) + _line_errors(name, lines)
+    if not any(TAG_ENTRY.match(line) for line in lines):
         errors.append(f"{name}: no tags trigger: the publish needs `tags: ['npm-v*']`")
-    if not has_dry_run:
+    if not _has_line(lines, DRY_RUN_LINE):
         errors.append(
             f"{name}: missing `npm publish --dry-run --access public` for the manual run"
         )
-    if not has_tag_check:
+    if not any(_is_tag_check(line) for line in lines):
         errors.append(
             f"{name}: missing tag/version check (the tag must be npm-v plus the version of "
             "wasm/js/package.json)"
@@ -197,8 +216,7 @@ def main(argv: list[str]) -> int:
     if len(argv) != 1:
         print("usage: check_npm_workflow.py FILE | --self-test", file=sys.stderr)
         return 2
-    with open(argv[0], encoding="utf-8") as handle:
-        errors = check(argv[0], handle.read())
+    errors = check(argv[0], Path(argv[0]).read_text(encoding="utf-8"))
     for error in errors:
         print(f"check_npm_workflow: {error}", file=sys.stderr)
     return 1 if errors else 0
