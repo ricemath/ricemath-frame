@@ -157,6 +157,11 @@ Status: complete, not yet published. See [docs/c-api.md](docs/c-api.md).
 
 ### WebAssembly and JavaScript
 
+```sh
+npm install @ricemath/frame
+```
+
+The package `@ricemath/frame` is on npm. See [docs/wasm.md](docs/wasm.md).
 The repository of this crate also contains a WebAssembly module (`wasm/`) with a plain C ABI and an ES module wrapper for Node and browsers.
 Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
 
