@@ -1,0 +1,3 @@
+# Worker notes demand-7c3badea70554cf0a2df9f55a7eb3fe4
+- Plan: replace bad pypa/gh-action-pypi-publish pin with 7245906f (# v1.14.3) in wheels.yml if present.
+- Add tools/check_action_pins.py (--self-test, 644) and call it from tools/gate.sh; check fails on bad pin or non-40-hex sha.
