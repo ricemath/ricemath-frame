@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import {
   chmodSync,
+  copyFileSync,
   mkdtempSync,
   mkdirSync,
   readFileSync,
@@ -198,6 +199,12 @@ function checkWorkflow(contents, emptyFolder = false) {
   const end = gate.indexOf('\nstep "', start + workflowStep.length);
   const script = gate.slice(start, end < 0 ? undefined : end);
   return sandbox((directory) => {
+    // The gate step runs tools/check_action_pins.py, so the sandbox gets the real script.
+    mkdirSync(join(directory, "tools"), { recursive: true });
+    copyFileSync(
+      new URL("../../tools/check_action_pins.py", import.meta.url),
+      join(directory, "tools/check_action_pins.py"),
+    );
     if (contents !== undefined || emptyFolder) {
       mkdirSync(join(directory, ".github/workflows"), { recursive: true });
       if (contents !== undefined)
