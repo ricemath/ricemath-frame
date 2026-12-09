@@ -33,9 +33,7 @@ STEP_IF = re.compile(r"^        if:\s*(.*)$")
 DRY_RUN_LINE = re.compile(r"npm publish --dry-run --access public")
 TAG_CHECK = re.compile(r"GITHUB_REF_NAME|github\.ref_name")
 TAG_CHECK_LINE = (
-    'test "$GITHUB_REF_NAME" = "npm-v$(node -p "'
-    "require('./wasm/js/package.json').version"
-    '")"'
+    'test "$GITHUB_REF_NAME" = "npm-v$(node -p "require(\'./wasm/js/package.json\').version")"'
 )
 
 
@@ -135,9 +133,7 @@ def check(name: str, text: str) -> list[str]:
     if not any(TAG_ENTRY.match(line) for line in lines):
         errors.append(f"{name}: no tags trigger: the publish needs `tags: ['npm-v*']`")
     if not _has_line(lines, DRY_RUN_LINE):
-        errors.append(
-            f"{name}: missing `npm publish --dry-run --access public` for the manual run"
-        )
+        errors.append(f"{name}: missing `npm publish --dry-run --access public` for the manual run")
     if not any(_is_tag_check(line) for line in lines):
         errors.append(
             f"{name}: missing tag/version check (the tag must be npm-v plus the version of "
