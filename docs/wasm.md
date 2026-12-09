@@ -13,7 +13,15 @@ It has no import and no formula of its own. It uses the C library `capi/` for st
 | 4 | Gate step: types check and fixture replay | done |
 | 5 | Document and example | done |
 
-## Build
+## Install from npm
+
+```sh
+npm install @ricemath/frame
+```
+
+Use Node 22 or later. The package is an ES module. The npm page is https://www.npmjs.com/package/@ricemath/frame. The repository is https://github.com/ricemath/ricemath-frame.
+
+## Build from source
 
 The owner installs the target once: `rustup target add wasm32-unknown-unknown`. Then:
 
@@ -34,7 +42,7 @@ Use Node 22. Read the `.wasm` file, pass the bytes to `load` of `wasm/js/frame.j
 - The f32 object rounds each float argument to f32; its results are widened to f64.
 - A count is a whole number from 0 to 2^53; a list has at most 16777216 values.
 - A panic in the module is a `WebAssembly.RuntimeError`, not a `FrameError`.
-- The package `@ricemath/frame` is private and is not published.
+- The package `@ricemath/frame` is on npm: `npm install @ricemath/frame`.
 
 ## Module ABI
 

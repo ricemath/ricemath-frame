@@ -380,6 +380,7 @@ awk '
 test -s target/wasm/example.expected
 node wasm/js/example.mjs target/wasm/ricemath_frame_wasm.wasm > target/wasm/example.actual
 diff -u target/wasm/example.expected target/wasm/example.actual
+node --test wasm/tests/readme.mjs
 
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml python
