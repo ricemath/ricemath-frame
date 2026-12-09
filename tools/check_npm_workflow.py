@@ -142,7 +142,7 @@ jobs:
       - name: tag must be npm-v plus the version of wasm/js/package.json
         if: github.ref_type == 'tag'
         run: |
-          test "$GITHUB_REF_NAME" = "npm-v$(node -p "require('./wasm/js/package.json').version")"
+          {TAG_CHECK}
       - name: dry run
         if: github.event_name == 'workflow_dispatch'
         working-directory: wasm/js
@@ -159,7 +159,7 @@ jobs:
       - name: publish
         working-directory: wasm/js
         run: npm publish --provenance --access public
-"""
+""".replace("{TAG_CHECK}", TAG_CHECK_LINE)
 
 
 def self_test() -> list[str]:
@@ -175,11 +175,7 @@ def self_test() -> list[str]:
         ),
         "no environment": GOOD.replace("    environment: npm\n", ""),
         "tag pattern": GOOD.replace("tags: ['npm-v*']", "tags: ['v*']"),
-        "no tag check": GOOD.replace("tag must be npm-v plus", "release name is").replace(
-            "test \"$GITHUB_REF_NAME\" = \"npm-v$(node -p \"require('./wasm/js/package.json')"
-            ".version\")\"",
-            "echo done",
-        ),
+        "no tag check": GOOD.replace(TAG_CHECK_LINE, "echo done"),
         "unpinned action": GOOD.replace(
             "actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2",
             "actions/checkout@v4",
