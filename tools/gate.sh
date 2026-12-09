@@ -81,6 +81,18 @@ for (const block of jobs) {
 }
 WHEELS_PUBLISH
 
+step "python/pyproject.toml has the version of the root Cargo.toml"
+python3 -I - <<'PY_VERSION'
+import sys
+import tomllib
+from pathlib import Path
+
+crate = tomllib.loads(Path("Cargo.toml").read_text(encoding="utf-8"))["package"]["version"]
+python = tomllib.loads(Path("python/pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
+if python != crate:
+    sys.exit(f"gate: ERROR: python/pyproject.toml version {python} differs from Cargo.toml version {crate}")
+PY_VERSION
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PY'
 import json
@@ -228,6 +240,10 @@ python3 -I tools/check_fixtures.py
 
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
+
+step "workflow files name no retired macOS runner (standard-library check)"
+python3 -I tools/check_runners.py
+python3 -I tools/check_runners.py --self-test
 
 step "public function rustdoc sections (standard-library check)"
 python3 -I tools/lint/check_fn_docs.py
@@ -389,9 +405,9 @@ cp target/release/libricemath_frame_capi.so python/pyrmathframe/_lib/libricemath
 REPO="$PWD"
 (cd python && maturin build --quiet --release --offline --locked --target-dir "$REPO/target/pyo3-build" --out "$REPO/target/wheels")
 shopt -s nullglob
-WHEELS=(target/wheels/pyrmathframe-0.1.0-cp311-abi3-*.whl)
+WHEELS=(target/wheels/pyrmathframe-0.1.1-cp311-abi3-*.whl)
 shopt -u nullglob
-[ "${#WHEELS[@]}" -eq 1 ] || fail "expected exactly one pyrmathframe-0.1.0-cp311-abi3-*.whl, found ${#WHEELS[@]}"
+[ "${#WHEELS[@]}" -eq 1 ] || fail "expected exactly one pyrmathframe-0.1.1-cp311-abi3-*.whl, found ${#WHEELS[@]}"
 python3 -m zipfile -l "${WHEELS[0]}" | grep -q '^pyrmathframe/_native_pyo3\.abi3\.so ' || fail "${WHEELS[0]} holds no pyo3 module"
 python3 -m zipfile -l "${WHEELS[0]}" | grep -q '^pyrmathframe/_lib/libricemath_frame_capi\.so ' || fail "${WHEELS[0]} holds no pyrmathframe/_lib/ library"
 echo "wheel: ${WHEELS[0]}"

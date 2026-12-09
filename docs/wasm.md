@@ -174,7 +174,7 @@ wrapper agreement with native Rust; the Rust tests provide the independent oracl
 
 <!-- expected output of wasm/js/example.mjs -->
 ```text
-version 0.1.0
+version 0.1.1
 fefUniform(10, 4): 0 -20 -13.333333333333334 0 -20 13.333333333333334
 trussGlobalStiffness: 28800000 38400000 -28800000 -38400000 38400000 51200000.00000001 -38400000 -51200000.00000001 -28800000 -38400000 28800000 38400000 -38400000 -51200000.00000001 38400000 51200000.00000001
 sectionForcesPoint f32: 0 10 10

@@ -17,14 +17,14 @@ dependencies = [
 
 [[package]]
 name = "ricemath-frame-capi"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "ricemath-frame",
 ]
 
 [[package]]
 name = "ricemath-frame-wasm"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "ricemath-frame",
  "ricemath-frame-capi",
