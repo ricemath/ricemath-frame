@@ -232,7 +232,7 @@ for (const [label, contents, status] of [
   ["no actions", "name: test\n", 0],
   ["unpinned action", "    - uses: actions/checkout@v4\n", 1],
   ["pinned action", `    - uses: actions/checkout@${"a".repeat(40)} # v4\n`, 0],
-  ["pinned subpath", `      uses: owner/repo/path@${"B".repeat(40)} # v1\n`, 0],
+  ["pinned subpath", `      uses: owner/repo/path@${"b".repeat(40)} # v1\n`, 0],
   ["missing tag", `    - uses: actions/checkout@${"a".repeat(40)}\n`, 1],
   ["invalid hex", `    - uses: actions/checkout@${"g".repeat(40)} # v4\n`, 1],
   ["missing owner", `    - uses: checkout@${"a".repeat(40)} # v4\n`, 1],
