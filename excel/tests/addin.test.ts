@@ -54,7 +54,7 @@ for (const [before, after] of [
   ['DefaultValue="FRAME"', 'DefaultValue="WRONG"'],
   ["/excel/src/functions.html", "/missing.html"],
   ["</Hosts>", "</Wrong>"],
-  ["0.1.0.0", "9.0.0.0"],
+  ["0.1.1.0", "9.0.0.0"],
   ["<Permissions>", "<1Invalid /><Permissions>"],
   ["<!-- localhost", "<!-- invalid -- localhost"],
 ] as const) {
