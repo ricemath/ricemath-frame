@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import {
   chmodSync,
+  copyFileSync,
   mkdtempSync,
   mkdirSync,
   readFileSync,
@@ -198,6 +199,12 @@ function checkWorkflow(contents, emptyFolder = false) {
   const end = gate.indexOf('\nstep "', start + workflowStep.length);
   const script = gate.slice(start, end < 0 ? undefined : end);
   return sandbox((directory) => {
+    // The gate step runs tools/check_action_pins.py, so the sandbox gets the real script.
+    mkdirSync(join(directory, "tools"), { recursive: true });
+    copyFileSync(
+      new URL("../../tools/check_action_pins.py", import.meta.url),
+      join(directory, "tools/check_action_pins.py"),
+    );
     if (contents !== undefined || emptyFolder) {
       mkdirSync(join(directory, ".github/workflows"), { recursive: true });
       if (contents !== undefined)
@@ -225,7 +232,7 @@ for (const [label, contents, status] of [
   ["no actions", "name: test\n", 0],
   ["unpinned action", "    - uses: actions/checkout@v4\n", 1],
   ["pinned action", `    - uses: actions/checkout@${"a".repeat(40)} # v4\n`, 0],
-  ["pinned subpath", `      uses: owner/repo/path@${"B".repeat(40)} # v1\n`, 0],
+  ["pinned subpath", `      uses: owner/repo/path@${"b".repeat(40)} # v1\n`, 0],
   ["missing tag", `    - uses: actions/checkout@${"a".repeat(40)}\n`, 1],
   ["invalid hex", `    - uses: actions/checkout@${"g".repeat(40)} # v4\n`, 1],
   ["missing owner", `    - uses: checkout@${"a".repeat(40)} # v4\n`, 1],
