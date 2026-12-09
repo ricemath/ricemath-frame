@@ -1,1 +1,2 @@
 - Plan: fix npm.yml triggers/publish gating, add tools/check_npm_workflow.py with self-test, call from gate.sh, run actionlint.
+- gate started in background (task b0tz8x4e3). actionlint not installed on this machine.
