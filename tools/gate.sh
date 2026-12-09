@@ -410,8 +410,10 @@ shopt -s nullglob
 WHEELS=(target/wheels/pyrmathframe-0.1.1-cp311-abi3-*.whl)
 shopt -u nullglob
 [ "${#WHEELS[@]}" -eq 1 ] || fail "expected exactly one pyrmathframe-0.1.1-cp311-abi3-*.whl, found ${#WHEELS[@]}"
-python3 -m zipfile -l "${WHEELS[0]}" | grep -q '^pyrmathframe/_native_pyo3\.abi3\.so ' || fail "${WHEELS[0]} holds no pyo3 module"
-python3 -m zipfile -l "${WHEELS[0]}" | grep -q '^pyrmathframe/_lib/libricemath_frame_capi\.so ' || fail "${WHEELS[0]} holds no pyrmathframe/_lib/ library"
+# The listing is read into a variable first: grep -q closing a pipe early makes zipfile -l fail on EPIPE.
+WHEEL_LISTING="$(python3 -m zipfile -l "${WHEELS[0]}")"
+grep -q '^pyrmathframe/_native_pyo3\.abi3\.so ' <<<"$WHEEL_LISTING" || fail "${WHEELS[0]} holds no pyo3 module"
+grep -q '^pyrmathframe/_lib/libricemath_frame_capi\.so ' <<<"$WHEEL_LISTING" || fail "${WHEELS[0]} holds no pyrmathframe/_lib/ library"
 echo "wheel: ${WHEELS[0]}"
 python3 -m venv --clear --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "${WHEELS[0]}"
