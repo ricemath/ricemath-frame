@@ -47,6 +47,8 @@ step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
 step "workflow actions are pinned by full commit hash"
+python3 -I tools/check_action_pins.py --self-test
+python3 -I tools/check_action_pins.py
 for workflow in .github/workflows/*.yml; do
   [ -f "$workflow" ] || continue
   while IFS= read -r line || [ -n "$line" ]; do
