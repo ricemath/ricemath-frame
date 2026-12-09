@@ -3,6 +3,11 @@
   "version": "0.1.1",
   "type": "module",
   "description": "JavaScript wrapper of the ricemath-frame WebAssembly module",
+  "homepage": "https://github.com/ricemath/ricemath-frame/blob/HEAD/docs/wasm.md",
+  "bugs": {
+    "url": "https://github.com/ricemath/ricemath-frame/issues"
+  },
+  "keywords": ["structural", "frame", "truss", "stiffness-method", "no-std", "webassembly", "wasm"],
   "main": "frame.js",
   "types": "frame.d.ts",
   "exports": {
@@ -25,7 +30,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ricemath/ricemath-frame-rust.git",
+    "url": "git+https://github.com/ricemath/ricemath-frame.git",
     "directory": "wasm/js"
   },
   "engines": {
