@@ -191,15 +191,11 @@ func TestFrameLocalStiffnessOverflowIsNoValue(t *testing.T) {
 // args with the entry first, error, o, scale, k, x).
 func geometricReplay[T Float](t *testing.T) {
 	t.Helper()
-	path := "../tests/data/geometric.tsv"
-	text, err := os.ReadFile("../tests/data/geometric.tsv")
+	path := "tests/data/geometric.tsv"
 	if is32[T]() {
-		path = "../tests/data/geometric_f32.tsv"
-		text, err = os.ReadFile("../tests/data/geometric_f32.tsv")
+		path = "tests/data/geometric_f32.tsv"
 	}
-	if err != nil {
-		t.Fatal(err)
-	}
+	text := repoFile(t, path)
 	var counts [3]int
 	for _, line := range strings.Split(string(text), "\n") {
 		if line == "" || strings.HasPrefix(line, "#") {

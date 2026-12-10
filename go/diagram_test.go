@@ -376,7 +376,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	declared := regexp.MustCompile(`(?m)^pub (?:const )?fn (\w+)`)
 	found := map[string]bool{}
 	for _, name := range rustFunctionFiles {
-		text, err := fs.ReadFile(os.DirFS("../src"), name+".rs")
+		text, err := fs.ReadFile(repoDir(t, "src"), name+".rs")
 		if err != nil {
 			t.Fatal(err)
 		}

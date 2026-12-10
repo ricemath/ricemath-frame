@@ -62,7 +62,7 @@ func pDeltaReplay[T Float](t *testing.T) {
 	if is32[T]() {
 		name, tol = "p_delta_f32.tsv", T(1e-5)
 	}
-	contents := must(os.ReadFile(filepath.Clean("../tests/data/" + name)))
+	contents := repoFile(t, "tests/data/"+name)
 	var err error
 	for _, line := range strings.Split(strings.TrimSpace(string(contents)), "\n") {
 		if strings.HasPrefix(line, "#") {

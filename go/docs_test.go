@@ -11,11 +11,7 @@ import (
 
 func readGoDocument(t *testing.T) string {
 	t.Helper()
-	data, err := os.ReadFile("../docs/go.md")
-	if err != nil {
-		t.Fatal(err)
-	}
-	return string(data)
+	return string(repoFile(t, "docs/go.md"))
 }
 
 func markedExamples(source string) (code, output []string, err error) {
