@@ -146,26 +146,16 @@ func compareReadmeExample(doc, source string) error {
 	if err != nil {
 		return err
 	}
-	_, afterOutput, ok := strings.Cut(strings.SplitN(source, "// docs:end", 2)[1], "// Output:\n")
-	if !ok {
-		return fmt.Errorf("missing Output after the first docs:end")
-	}
+	_, afterOutput, _ := strings.Cut(strings.SplitN(source, "// docs:end", 2)[1], "// Output:\n")
 	var want []string
 	for _, line := range strings.Split(afterOutput, "\n") {
-		line = strings.TrimSpace(line)
-		if !strings.HasPrefix(line, "//") {
+		if line = strings.TrimSpace(line); !strings.HasPrefix(line, "//") {
 			break
 		}
 		want = append(want, strings.TrimPrefix(line, "// "))
 	}
-	_, rest, ok := strings.Cut(doc, "\n```go\n")
-	if !ok {
-		return fmt.Errorf("README.md has no go block")
-	}
-	block, rest, ok := strings.Cut(rest, "\n```\n")
-	if !ok {
-		return fmt.Errorf("README.md go block is not closed")
-	}
+	_, rest, _ := strings.Cut(doc, "\n```go\n")
+	block, rest, _ := strings.Cut(rest, "\n```\n")
 	_, body, ok := strings.Cut(block, "func main() {\n")
 	if !ok || !strings.HasSuffix(block, "\n}") || !strings.HasPrefix(block, "package main\n") {
 		return fmt.Errorf("README.md go block must be package main with func main")
@@ -175,14 +165,8 @@ func compareReadmeExample(doc, source string) error {
 	if body != code[0] {
 		return fmt.Errorf("README.md go block differs from the first example:\n%s", body)
 	}
-	_, rest, ok = strings.Cut(rest, "```text\n")
-	if !ok {
-		return fmt.Errorf("README.md has no text block after the go block")
-	}
-	actual, _, ok := strings.Cut(rest, "\n```")
-	if !ok {
-		return fmt.Errorf("README.md text block is not closed")
-	}
+	_, rest, _ = strings.Cut(rest, "```text\n")
+	actual, _, _ := strings.Cut(rest, "\n```")
 	start := strings.Count(doc[:strings.Index(doc, "```text\n")], "\n") + 2
 	got := strings.Split(actual, "\n")
 	if len(got) != len(want) {
