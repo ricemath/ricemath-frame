@@ -52,7 +52,10 @@ def check(name: str, text: str) -> list[str]:
 def main() -> int:
     """Run the self-test with --self-test, else check every workflow file."""
     if "--self-test" in sys.argv:
-        bad = ("    before-script-linux: cd .. && make\n", "    before-script-linux: make && cd ..\n")
+        bad = (
+            "    before-script-linux: cd .. && make\n",
+            "    before-script-linux: make && cd ..\n",
+        )
         good = ("    before-script-linux: ( cd .. && make )\n", "    before-script-linux: make\n")
         failures = [f"unscoped cd not rejected: {x!r}" for x in bad if not check("t.yml", x)]
         failures += [f"scoped value rejected: {x!r}" for x in good if check("t.yml", x)]
