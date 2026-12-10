@@ -118,7 +118,7 @@ var readmeSections = []string{"Install", "Example", "Functions", "Errors", "Accu
 
 func readGoFile(t *testing.T, name string) string {
 	t.Helper()
-	data, err := os.ReadFile(name)
+	data, err := os.ReadFile(filepath.Clean(name))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -167,7 +167,8 @@ func compareReadmeExample(doc, source string) error {
 	}
 	_, rest, _ = strings.Cut(rest, "```text\n")
 	actual, _, _ := strings.Cut(rest, "\n```")
-	start := strings.Count(doc[:strings.Index(doc, "```text\n")], "\n") + 2
+	head, _, _ := strings.Cut(doc, "```text\n")
+	start := strings.Count(head, "\n") + 2
 	got := strings.Split(actual, "\n")
 	if len(got) != len(want) {
 		return fmt.Errorf("README.md:%d: output has %d lines, want %d", start, len(got), len(want))
@@ -241,7 +242,7 @@ func TestNoReplaceLine(t *testing.T) {
 			}
 			return nil
 		}
-		data, err := os.ReadFile(path)
+		data, err := os.ReadFile(filepath.Clean(path))
 		if err != nil {
 			return err
 		}
