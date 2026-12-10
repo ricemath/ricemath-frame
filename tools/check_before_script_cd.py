@@ -49,7 +49,7 @@ def check(name: str, text: str) -> list[str]:
     """Return one error for each before-script-linux value that changes the directory unscoped."""
     lines = text.splitlines()
     return [
-        f"{name}: line {number}: before-script-linux changes the directory with cd outside a subshell"
+        f"{name}: line {number}: before-script-linux runs cd outside a subshell ( ... )"
         for number, line in enumerate(lines, 1)
         if KEY.match(line)
         and CD.search(outside_subshell(value_of(lines, number - 1)))
