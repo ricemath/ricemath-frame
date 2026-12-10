@@ -81,18 +81,10 @@ local stiffness row 0: [200000 0 0 -200000 0 0]
 | `SectionDeflectionPoint` | Section deflection with a point load |
 | `SectionDeflectionCouple` | Section deflection with a couple |
 | `SectionDeflectionLinear` | Section deflection with a linear load |
-
-| Type | Meaning |
-|---|---|
 | `Float` | Supported numeric types |
-| `Bar` | Start, End, E, Area |
-| `Member` | Start, End, E, Area, Inertia, Release |
-| `Support` | Node, Fix, Spring in X, Y, rotation order |
-| `NodalLoad` | Node and global Force vector |
-| `MemberLoad` | Member and local unreleased Fef vector |
-| `Truss` | Nodes, Bars, Supports, Loads |
-| `Frame` | Nodes, Members, Supports, Loads, MemberLoads |
-| `LinearLoad` | W1, W2 at stations A, B |
+| `Bar`, `Member`, `Support` | Element and support records |
+| `NodalLoad`, `MemberLoad`, `LinearLoad` | Load records |
+| `Truss`, `Frame` | Model records |
 | `Release` | End moment release enum |
 
 ## Errors
