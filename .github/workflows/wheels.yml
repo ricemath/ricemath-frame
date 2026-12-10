@@ -57,8 +57,8 @@ jobs:
           args: --release --locked --out ../wheelhouse
           manylinux: ${{ matrix.linux || 'auto' }}
           before-script-linux: >-
-            cd .. && cargo build --locked --release -p ricemath-frame-capi &&
-            cp target/release/libricemath_frame_capi.so python/pyrmathframe/_lib/
+            ( cd .. && cargo build --locked --release -p ricemath-frame-capi &&
+            cp target/release/libricemath_frame_capi.so python/pyrmathframe/_lib/ )
       # A musllinux wheel does not install on the glibc runner; its manylinux twin runs the replay.
       - name: Install the wheel and replay the fixtures through pyrmathframe._native_pyo3
         if: matrix.linux != 'musllinux_1_2'
