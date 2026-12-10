@@ -20,13 +20,13 @@ Use consistent units. An engineer must check the model, loads and results; the p
 ## Use
 
 Module `ricemath.com/frame`, package `frame`, requires Go 1.24 or newer and only the standard library.
-It is unpublished. Use a clone and this `replace` line in your application’s `go.mod`, adjusting the absolute path:
+Install it from the module proxy:
 
-```gomod
-replace ricemath.com/frame => /absolute/path/to/clone/go
+```sh
+go get ricemath.com/frame@latest
 ```
 
-Run `go get ricemath.com/frame` from your application directory after adding the replacement.
+See [go/README.md](../go/README.md) for the install steps and an example.
 Import as `frame "ricemath.com/frame"`.
 
 ## API
