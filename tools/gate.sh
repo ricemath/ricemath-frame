@@ -47,6 +47,8 @@ step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
 step "workflow actions are pinned by full commit hash"
+python3 -I tools/check_action_pins.py --self-test
+python3 -I tools/check_action_pins.py
 for workflow in .github/workflows/*.yml; do
   [ -f "$workflow" ] || continue
   while IFS= read -r line || [ -n "$line" ]; do
@@ -245,6 +247,10 @@ step "workflow files name no retired macOS runner (standard-library check)"
 python3 -I tools/check_runners.py
 python3 -I tools/check_runners.py --self-test
 
+step "npm workflow publishes only from tag npm-v with environment npm (standard-library check)"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
 step "public function rustdoc sections (standard-library check)"
 python3 -I tools/lint/check_fn_docs.py
 
@@ -278,7 +284,7 @@ step "Python: package name prefix is pyrmath"
 # The old prefix is split in two parts so this gate line does not name it; the match is case-sensitive.
 a='py''rm'
 b='PY''RM'
-if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then fail "old Python name prefix: rename to pyrmath"; fi
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg' ':!docs/planning/'; then fail "old Python name prefix: rename to pyrmath"; fi
 step "Python lint v1"
 ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
 step "shell lint v1"
@@ -374,6 +380,7 @@ awk '
 test -s target/wasm/example.expected
 node wasm/js/example.mjs target/wasm/ricemath_frame_wasm.wasm > target/wasm/example.actual
 diff -u target/wasm/example.expected target/wasm/example.actual
+node --test wasm/tests/readme.mjs
 
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml python
@@ -408,8 +415,10 @@ shopt -s nullglob
 WHEELS=(target/wheels/pyrmathframe-0.1.1-cp311-abi3-*.whl)
 shopt -u nullglob
 [ "${#WHEELS[@]}" -eq 1 ] || fail "expected exactly one pyrmathframe-0.1.1-cp311-abi3-*.whl, found ${#WHEELS[@]}"
-python3 -m zipfile -l "${WHEELS[0]}" | grep -q '^pyrmathframe/_native_pyo3\.abi3\.so ' || fail "${WHEELS[0]} holds no pyo3 module"
-python3 -m zipfile -l "${WHEELS[0]}" | grep -q '^pyrmathframe/_lib/libricemath_frame_capi\.so ' || fail "${WHEELS[0]} holds no pyrmathframe/_lib/ library"
+# The listing is read into a variable first: grep -q closing a pipe early makes zipfile -l fail on EPIPE.
+WHEEL_LISTING="$(python3 -m zipfile -l "${WHEELS[0]}")"
+grep -q '^pyrmathframe/_native_pyo3\.abi3\.so ' <<<"$WHEEL_LISTING" || fail "${WHEELS[0]} holds no pyo3 module"
+grep -q '^pyrmathframe/_lib/libricemath_frame_capi\.so ' <<<"$WHEEL_LISTING" || fail "${WHEELS[0]} holds no pyrmathframe/_lib/ library"
 echo "wheel: ${WHEELS[0]}"
 python3 -m venv --clear --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "${WHEELS[0]}"

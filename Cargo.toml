@@ -8,7 +8,7 @@ license = "MIT OR Apache-2.0"
 readme = "README.md"
 keywords = ["structural", "frame", "truss", "stiffness-method", "no-std"]
 categories = ["science", "mathematics", "no-std"]
-repository = "https://github.com/ricemath/ricemath-frame-rust"
+repository = "https://github.com/ricemath/ricemath-frame"
 # Package files: the crate and the tests of its functions. The "!" entries leave out the tests that
 # check the repository (see docs/release-checklist-0.1.md).
 include = [

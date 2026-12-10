@@ -62,6 +62,36 @@ test('package.json: no private key, version of the root Cargo.toml, files list',
   assert.deepEqual(pkg.publishConfig, { access: 'public' });
 });
 
+// Repository fields: the npm page links to the repository of the root Cargo.toml.
+test('package.json repository fields match the root Cargo.toml repository', async () => {
+  const pkg = JSON.parse(await readFile(join(pkgDir, 'package.json'), 'utf8'));
+  const cargo = await readFile(join(root, 'Cargo.toml'), 'utf8');
+  const repository = cargo.match(/^repository\s*=\s*"([^"]+)"/m)?.[1];
+  assert.ok(repository, 'Cargo.toml repository is missing');
+  assert.equal(pkg.repository?.url, `git+${repository}.git`, 'package.json field repository.url must be "git+" + Cargo.toml repository + ".git"');
+  assert.equal(pkg.repository?.directory, 'wasm/js', 'package.json field repository.directory must be "wasm/js"');
+  assert.ok(String(pkg.homepage).startsWith(repository), 'package.json field homepage must start with the Cargo.toml repository');
+  assert.ok(String(pkg.bugs?.url).startsWith(repository), 'package.json field bugs.url must start with the Cargo.toml repository');
+  assert.ok(Array.isArray(pkg.keywords) && pkg.keywords.length > 0, 'package.json field keywords must be a non-empty list');
+});
+
+test('package.json version equals the root Cargo.toml version', async () => {
+  const pkg = JSON.parse(await readFile(join(pkgDir, 'package.json'), 'utf8'));
+  const cargo = await readFile(join(root, 'Cargo.toml'), 'utf8');
+  const version = cargo.match(/^\[package\][^[]*?^version\s*=\s*"([^"]+)"/m)?.[1];
+  assert.equal(pkg.version, version, 'package.json field version must equal the Cargo.toml version');
+});
+
+test('no file of the packed tarball contains the text ricemath-frame-rust', async () => {
+  const extracted = join(tmp, 'extracted');
+  await mkdir(extracted);
+  execFileSync('tar', ['-xzf', packed.tarball, '-C', extracted]);
+  for (const f of packed.files) {
+    const text = await readFile(join(extracted, 'package', f), 'utf8').catch(() => '');
+    assert.ok(!text.includes('ricemath-frame-rust'), `tarball file ${f} contains the text ricemath-frame-rust`);
+  }
+});
+
 test('tarball lists the .wasm file and no file outside the files list', async () => {
   const pkg = JSON.parse(await readFile(join(pkgDir, 'package.json'), 'utf8'));
   assert.ok(packed.files.includes(WASM));
