@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-frame-rust/go/internal/fixture"
+	"ricemath.com/frame/internal/fixture"
 )
 
 func TestVersionAndModule(t *testing.T) {
@@ -25,7 +25,7 @@ func TestVersionAndModule(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if string(data) != "module github.com/ricemath/ricemath-frame-rust/go\n\ngo 1.24\n" {
+	if string(data) != "module ricemath.com/frame\n\ngo 1.24\n" {
 		t.Fatalf("unexpected module: %s", data)
 	}
 	if _, err := os.Stat("go.sum"); !errors.Is(err, os.ErrNotExist) {

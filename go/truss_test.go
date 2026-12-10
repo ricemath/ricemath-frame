@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-frame-rust/go/internal/fixture"
+	"ricemath.com/frame/internal/fixture"
 )
 
 func trussModel[T Float](d data[T]) Truss[T] {

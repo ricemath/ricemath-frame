@@ -1,3 +1,3 @@
-module github.com/ricemath/ricemath-frame-rust/go
+module ricemath.com/frame
 
 go 1.24

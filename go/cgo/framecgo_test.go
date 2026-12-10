@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package framecgo
 
@@ -10,8 +10,8 @@ import (
 	"sync"
 	"testing"
 
-	frame "github.com/ricemath/ricemath-frame-rust/go"
-	"github.com/ricemath/ricemath-frame-rust/go/internal/fixture"
+	frame "ricemath.com/frame"
+	"ricemath.com/frame/internal/fixture"
 )
 
 func number(s string) float64 {

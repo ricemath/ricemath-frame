@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package framecgo
 
@@ -34,7 +34,7 @@ import (
 	"fmt"
 	"reflect"
 
-	frame "github.com/ricemath/ricemath-frame-rust/go"
+	frame "ricemath.com/frame"
 )
 
 func finish(code C.int32_t, d *C.rm_frame_error_detail) error {

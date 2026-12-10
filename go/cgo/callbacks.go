@@ -41,7 +41,7 @@ import "C"
 import (
 	"reflect"
 
-	frame "github.com/ricemath/ricemath-frame-rust/go"
+	frame "ricemath.com/frame"
 )
 
 // modelOutput keeps both scalar views of the caller's output buffer at the C boundary.
