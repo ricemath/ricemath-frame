@@ -247,6 +247,10 @@ step "workflow files name no retired macOS runner (standard-library check)"
 python3 -I tools/check_runners.py
 python3 -I tools/check_runners.py --self-test
 
+step "before-script-linux keeps the shell in its folder (standard-library check)"
+python3 -I tools/check_before_script_cd.py --self-test
+python3 -I tools/check_before_script_cd.py
+
 step "npm workflow publishes only from tag npm-v with environment npm (standard-library check)"
 python3 -I tools/check_npm_workflow.py --self-test
 python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
