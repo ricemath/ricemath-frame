@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"io/fs"
 	"math"
-	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
@@ -59,7 +58,7 @@ func diagramCall[T Float](name string, a []T) ([]T, error) {
 // returns the numbers of rows, error rows and route X rows.
 func dataReplay[T Float](t *testing.T, file string) [3]int {
 	t.Helper()
-	table, err := fixture.Read(filepath.Join("..", "tests", "data", file))
+	table, err := fixture.Read(repoCopy(t, "tests/data/"+file))
 	if err != nil || strings.Join(table.Columns, "\t") != "function\targs\terror\to\tscale\tk\tx" {
 		t.Fatalf("%s: %v %v", file, err, table)
 	}
