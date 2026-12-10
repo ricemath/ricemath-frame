@@ -3,8 +3,6 @@ package frame
 import (
 	"errors"
 	"math"
-	"os"
-	"path/filepath"
 	"reflect"
 	"strings"
 	"testing"
@@ -49,7 +47,7 @@ func tsvRun[T Float](function string, a []T) (T, error) {
 // replayDataFile replays a file of tests/data against o with the bound k*(eps*scale+tiny)
 // and returns the number of rows by function, and of the error rows under "error".
 func replayDataFile[T Float](t *testing.T, name string, timo bool) map[string]int {
-	text := must(os.ReadFile(filepath.Clean(filepath.Join("..", "tests", "data", name))))
+	text := repoFile(t, "tests/data/"+name)
 	eps, tiny := float64(epsilon[T]()), 0.0
 	if timo {
 		tiny = float64(minPositive[T]())

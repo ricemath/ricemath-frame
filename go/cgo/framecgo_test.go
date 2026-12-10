@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package framecgo
 
@@ -10,8 +10,8 @@ import (
 	"sync"
 	"testing"
 
-	frame "github.com/ricemath/ricemath-frame-rust/go"
-	"github.com/ricemath/ricemath-frame-rust/go/internal/fixture"
+	frame "ricemath.com/frame"
+	"ricemath.com/frame/internal/fixture"
 )
 
 func number(s string) float64 {
@@ -214,7 +214,7 @@ func isModel(fn string) bool {
 func TestAgreement(t *testing.T) {
 	for _, file := range []string{"values.tsv", "values_f32.tsv"} {
 		t.Run(file, func(t *testing.T) {
-			table, err := fixture.Read("../../tests/fixtures/" + file)
+			table, err := fixture.Read("../testdata/fixtures/" + file)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -304,7 +304,7 @@ func TestConcurrentCalls(t *testing.T) {
 }
 
 func benchmark(b *testing.B, name string, fn any) {
-	table, err := fixture.Read("../../tests/fixtures/values.tsv")
+	table, err := fixture.Read("../testdata/fixtures/values.tsv")
 	if err != nil {
 		b.Fatal(err)
 	}

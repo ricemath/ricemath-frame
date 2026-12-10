@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-frame-rust/go/internal/fixture"
+	"ricemath.com/frame/internal/fixture"
 )
 
 func trussModel[T Float](d data[T]) Truss[T] {
@@ -51,7 +51,7 @@ func numbers[T Float](s string) (out []T) {
 }
 
 func imposedReplay[T Float](t *testing.T, file string) {
-	table := must(fixture.Read("../tests/data/" + file))
+	table := must(fixture.Read(repoCopy(t, "tests/data/"+file)))
 	// These generated files have no column header; fixture.Read consumes the first data row.
 	rows := append([][]string{table.Columns}, table.Rows...)
 	counts := [2]int{}

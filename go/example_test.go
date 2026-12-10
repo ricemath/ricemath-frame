@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	frame "github.com/ricemath/ricemath-frame-rust/go"
+	frame "ricemath.com/frame"
 )
 
 func ExampleFrame_localStiffness() {

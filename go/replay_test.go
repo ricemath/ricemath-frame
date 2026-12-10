@@ -23,7 +23,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-frame-rust/go/internal/fixture"
+	"ricemath.com/frame/internal/fixture"
 )
 
 // row is one data row of a fixture file.
@@ -58,7 +58,7 @@ func num(field string) float64 {
 // rows reads every data row of the fixture file of the type T.
 func rows[T Float]() []row {
 	name := fileOf[T]()
-	table, err := fixture.Read(filepath.Join("..", "tests", "fixtures", name))
+	table, err := fixture.Read(filepath.Join("testdata", "fixtures", name))
 	if err != nil {
 		panic(fmt.Sprintf("%s: %v", name, err))
 	}
