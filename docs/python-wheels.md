@@ -19,6 +19,7 @@ The workflow and `pyproject.toml` set no minimum macOS version.
 The manylinux wheels need glibc 2.28 or later. The musllinux wheels need musl 1.2 or later.
 
 The workflow installs each wheel, except the musllinux wheels, and runs the replay tests.
+The musllinux wheels are built for the musl target, and a step of the workflow fails when one of their shared objects needs `libc.so.6` or `ld-linux`.
 
 ## What is inside a wheel
 
