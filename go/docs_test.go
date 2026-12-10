@@ -2,6 +2,7 @@ package frame
 
 import (
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -232,7 +233,7 @@ func TestChangelogTopVersion(t *testing.T) {
 func TestNoReplaceLine(t *testing.T) {
 	replace := regexp.MustCompile(`replace\s+ricemath\.com/frame`)
 	oldPath := "github.com/ricemath/" + "ricemath-frame-rust/go"
-	err := filepath.WalkDir(".", func(path string, entry os.DirEntry, walkErr error) error {
+	err := fs.WalkDir(os.DirFS("."), ".", func(path string, entry fs.DirEntry, walkErr error) error {
 		if walkErr != nil {
 			return walkErr
 		}
@@ -242,7 +243,7 @@ func TestNoReplaceLine(t *testing.T) {
 			}
 			return nil
 		}
-		data, err := os.ReadFile(filepath.Clean(path))
+		data, err := fs.ReadFile(os.DirFS("."), path)
 		if err != nil {
 			return err
 		}
