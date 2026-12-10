@@ -5,13 +5,11 @@ import (
 	"fmt"
 	"io/fs"
 	"math"
-	"os"
-	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-frame-rust/go/internal/fixture"
+	"ricemath.com/frame/internal/fixture"
 )
 
 func diagramReplay[T Float](t *testing.T) {
@@ -60,7 +58,7 @@ func diagramCall[T Float](name string, a []T) ([]T, error) {
 // returns the numbers of rows, error rows and route X rows.
 func dataReplay[T Float](t *testing.T, file string) [3]int {
 	t.Helper()
-	table, err := fixture.Read(filepath.Join("..", "tests", "data", file))
+	table, err := fixture.Read(repoCopy(t, "tests/data/"+file))
 	if err != nil || strings.Join(table.Columns, "\t") != "function\targs\terror\to\tscale\tk\tx" {
 		t.Fatalf("%s: %v %v", file, err, table)
 	}
@@ -376,7 +374,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	declared := regexp.MustCompile(`(?m)^pub (?:const )?fn (\w+)`)
 	found := map[string]bool{}
 	for _, name := range rustFunctionFiles {
-		text, err := fs.ReadFile(os.DirFS("../src"), name+".rs")
+		text, err := fs.ReadFile(repoDir(t, "src"), name+".rs")
 		if err != nil {
 			t.Fatal(err)
 		}

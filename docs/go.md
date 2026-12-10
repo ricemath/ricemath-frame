@@ -19,15 +19,15 @@ Use consistent units. An engineer must check the model, loads and results; the p
 
 ## Use
 
-Module `github.com/ricemath/ricemath-frame-rust/go`, package `frame`, requires Go 1.24 or newer and only the standard library.
+Module `ricemath.com/frame`, package `frame`, requires Go 1.24 or newer and only the standard library.
 It is unpublished. Use a clone and this `replace` line in your application’s `go.mod`, adjusting the absolute path:
 
 ```gomod
-replace github.com/ricemath/ricemath-frame-rust/go => /absolute/path/to/clone/go
+replace ricemath.com/frame => /absolute/path/to/clone/go
 ```
 
-Run `go get github.com/ricemath/ricemath-frame-rust/go` from your application directory after adding the replacement.
-Import as `frame "github.com/ricemath/ricemath-frame-rust/go"`.
+Run `go get ricemath.com/frame` from your application directory after adding the replacement.
+Import as `frame "ricemath.com/frame"`.
 
 ## API
 
@@ -193,7 +193,7 @@ error: invalid input e: must be finite and greater than 0
 
 ## cgo package
 
-Import `github.com/ricemath/ricemath-frame-rust/go/cgo` as `framecgo` to get the
+Import `ricemath.com/frame/cgo` as `framecgo` to get the
 Rust results through the C library. Build the static library first, then build
 with cgo enabled and a C compiler:
 
