@@ -56,9 +56,38 @@ jobs:
           command: build
           args: --release --locked --out ../wheelhouse
           manylinux: ${{ matrix.linux || 'auto' }}
-          before-script-linux: >-
-            ( cd .. && cargo build --locked --release -p ricemath-frame-capi &&
-            cp target/release/libricemath_frame_capi.so python/pyrmathframe/_lib/ )
+          target: ${{ matrix.linux && matrix.arch || '' }}
+          before-script-linux: |
+            (
+              cd ..
+              if [ "${{ matrix.linux }}" = "musllinux_1_2" ]; then
+                rustup target add ${{ matrix.arch }}-unknown-linux-musl
+                RUSTFLAGS="-C target-feature=-crt-static" cargo build --locked --release -p ricemath-frame-capi --target ${{ matrix.arch }}-unknown-linux-musl
+                cp target/${{ matrix.arch }}-unknown-linux-musl/release/libricemath_frame_capi.so python/pyrmathframe/_lib/
+              else
+                cargo build --locked --release -p ricemath-frame-capi
+                cp target/release/libricemath_frame_capi.so python/pyrmathframe/_lib/
+              fi
+            )
+      - name: The musllinux wheels need no glibc (readelf NEEDED)
+        if: matrix.linux == 'musllinux_1_2'
+        shell: bash
+        run: |
+          scratch=target/musl-wheel-check
+          mkdir -p "$scratch"
+          bad=0
+          for whl in wheelhouse/*.whl; do
+            dir="$scratch/$(basename "$whl" .whl)"
+            mkdir -p "$dir"
+            unzip -q -o "$whl" -d "$dir"
+          done
+          while IFS= read -r so; do
+            if readelf -d "$so" | grep NEEDED | grep -E 'libc\.so\.6|ld-linux'; then
+              echo "glibc object in a musllinux wheel: $so" >&2
+              bad=1
+            fi
+          done < <(find "$scratch" -type f -name '*.so*')
+          if [ "$bad" -ne 0 ]; then exit 1; fi
       # A musllinux wheel does not install on the glibc runner; its manylinux twin runs the replay.
       - name: Install the wheel and replay the fixtures through pyrmathframe._native_pyo3
         if: matrix.linux != 'musllinux_1_2'
