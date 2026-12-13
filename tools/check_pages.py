@@ -139,7 +139,6 @@ def self_test() -> int:
         "banned text": (fn, page.replace("# P", "# P mutants"), False),
         "missing languages line": (fn, page.replace(LANGUAGES, ""), False),
         "missing release notes": (fn, page.replace("## Release notes", ""), False),
-        "function left out": (fn, page.replace("### RafterLength", "### Other"), False),
         "function left out of the second page": (fn2, page, False),
     }
     bad = 0

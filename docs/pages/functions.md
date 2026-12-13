@@ -3,7 +3,6 @@
 **Languages:** [Rust](https://github.com/ricemath/ricemath-frame/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-frame/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-frame/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-frame/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-frame/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-frame/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-frame/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-frame/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#vb)
 
 ## In plain words
-
 This library tells you how a structure of beams or bars bends and what forces it carries.
 You describe the structure: where the joints are, which bars join them, and which joints are held in place.
 You also describe the loads, for example the weight on a floor beam.
@@ -14,7 +13,6 @@ The library tells you how far the tip goes down and how hard the wall must hold 
 The library only calculates forces and movements. It does not say if a design is safe. A qualified person must check that.
 
 ## Words to know
-
 - **Frame:** a structure of beams that are stiff. A stiff beam can bend, and it passes bending forces from one joint to the next.
 - **Truss:** a structure of straight bars with pin joints. A bar in a truss only pulls or pushes along its own length.
 - **Node:** a joint. A node has a position `[x, y]`.
@@ -33,10 +31,7 @@ The library only calculates forces and movements. It does not say if a design is
 - **Fixed-end forces:** the forces that a load causes when both ends of a member are held fully. The solvers use them to include a load.
 - **Release (hinge):** a member end that cannot carry a moment. The end can turn freely.
 - **Distributed load:** a load that spreads over a length, in force for each length.
-- **Point load:** a load at one place on a member.
-- **Couple:** a moment that acts at one place on a member.
 - **Mechanism:** a structure that is not held enough. It can move without bending, so it has no answer.
-- **Consistent units:** you use one set of units for all inputs, for example kN and m. The library does not convert units.
 
 ## Setting up a model
 ### work_len
@@ -97,7 +92,6 @@ The library only calculates forces and movements. It does not say if a design is
 - **Method:** It removes the turn of the hinged end from the full table by static condensation.
 
 ## Loads on one member
-
 Each function in this group gives six fixed-end forces in local axes. The order is `[axial1, shear1, moment1, axial2, shear2, moment2]`. A transverse load acts along local y. A negative value is down on a horizontal member.
 ### fef_uniform
 **In plain words:** Tells you the end forces of a beam that carries an even load along its whole length. Use it for the weight of a floor on a beam.

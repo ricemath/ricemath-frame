@@ -1,32 +1,22 @@
 # Release notes
 
 This file lists what is new for a user of `ricemath-frame`, release by release. The newest release is first.
-
 ## Unreleased
-
 These parts are in the repository. They are in no package registry yet. Build them from a checkout.
 
 - C library: static, shared and `no_std` static library, with a generated header. Every function works in `f64` and `f32`, and the models are C structs.
 - Go package: build it from a checkout, as `docs/go.md` shows. `go get` does not work yet.
 - Perl, MATLAB and Octave, and Excel: each has a page in `docs/` that shows how to build it from a checkout.
-
 ## Python 0.1.1 (2026-12-11)
-
 - First release of the Python package `pyrmathframe` on PyPI: `pip install pyrmathframe`.
 - It calls the C library with `ctypes`. Every function works in `f64` and `f32`, and gives the same bits as the native build.
 - It is safe to call from many threads. `docs/python.md` has an example.
-
 ## JavaScript 0.1.1 (2026-12-10)
-
 - First release of the npm package `@ricemath/frame`: a WebAssembly module with a JavaScript and TypeScript wrapper.
 - Every function works in `f64` and `f32`, and gives the same bits as the native build. `docs/wasm.md` has an example.
-
 ## Rust 0.1.1 (2026-12-08)
-
 - Second release of the crate `ricemath-frame` on crates.io.
-
 ## Rust 0.1.0 (2026-12-08)
-
 - First release of the crate `ricemath-frame` on crates.io.
 - Stiffness of beam elements and truss bars: `frame_local_stiffness`, `frame_global_stiffness`, `truss_global_stiffness`.
 - Hinges at member ends: `released_local_stiffness`, `released_fixed_end`.
