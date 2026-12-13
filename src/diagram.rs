@@ -377,7 +377,7 @@ pub fn section_deflection_point<T: Float>(
     deflection_inputs(d, e, i)?;
     let q = crate::fixed_end::fef_point(p, a, l)?;
     let mut v = section_deflection(d, e, i, T::ZERO, l, x)?;
-    if x > T::ZERO && x < l {
+    if x >= T::ZERO && x < l {
         let z = past(x, a);
         v[1] = v[1] + (moment_integral(q, x) + p * z * z * z / T::from_f64(6.0)) / e / i;
     }
