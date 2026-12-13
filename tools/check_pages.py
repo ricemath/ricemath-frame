@@ -33,20 +33,17 @@ def _link(item: str) -> str:
 
 LANGUAGES = "**Languages:** " + " | ".join(_link(i) for i in _ITEMS.split(","))
 MARKER = "<!-- user-page -->"
-LICENCE = (
-    "[MIT licence](" + BASE + "LICENSE-MIT) or the [Apache Licence 2.0](" + BASE + "LICENSE-APACHE)"
-)
-HOME = "**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library."
+LICENCE = f"[MIT licence]({BASE}LICENSE-MIT) or the [Apache Licence 2.0]({BASE}LICENSE-APACHE)"
+HOME = "**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, "
+HOME += "who makes this library."
 FOOTER = [
     "---",
     HOME,
     "Copyright (c) 2026 Kevin J. Rice. Licensed under the " + LICENCE + ", at your option.",
     MARKER,
 ]
-BANNED = (
-    "factory-progress|dev-0|PLAN.md|mutants|lint standard|fixture|route O|route X|"
-    "not yet published|names no overlap"
-).split("|")
+BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture", "route O"]
+BANNED += ["route X", "not yet published", "names no overlap"]
 PLAIN = "**In plain words:**"
 TECH = "## Technical notes"
 SPECIAL = ("functions.md", "under-construction.md")
@@ -128,9 +125,7 @@ def check_page(rel: str, text: str, funcs: list[str], plain: dict[str, str]) -> 
         n = norm(f)
         has = n in headers or "new" + n in headers
         if not has and n not in left_out:
-            faults.append(
-                f"{rel}: function {f} is not documented and not named in Not in this language"
-            )
+            faults.append(f"{rel}: function {f} is not documented and not in Not in this language")
         elif has and plain.get(n) and plain[n] not in lines:
             faults.append(f"{rel}: In plain words paragraph of {f} differs from functions.md")
     return faults
@@ -154,24 +149,12 @@ def self_test() -> int:
     """Run the checker on small trees: one good tree and one tree for each fault."""
     fn = "# t\n\n## G\n\n### rafter_length\n\n" + PLAIN + " Tells you a length.\n\n"
     fn2 = fn + "### other_fn\n\n" + PLAIN + " Other.\n"
-    page = "\n".join(
-        [
-            "# P",
-            LANGUAGES,
-            "### RafterLength",
-            PLAIN + " Tells you a length.",
-            "## Release notes",
-            *FOOTER,
-            "",
-        ]
-    )
+    body = f"# P\n{LANGUAGES}\n### RafterLength\n{PLAIN} Tells you a length.\n## Release notes\n"
+    page = body + "\n".join(FOOTER) + "\n"
+    go = page.replace("RafterLength", "NewRafterLength") + "Not in this language: other_fn\n"
     cases = {
         "good": (fn, page, True),
-        "go prefix and not-in-language": (
-            fn2,
-            page.replace("RafterLength", "NewRafterLength") + "Not in this language: other_fn\n",
-            True,
-        ),
+        "go prefix and not-in-language": (fn2, go, True),
         "banned text after technical notes": (fn, page + TECH + "\nmutants\n", True),
         "missing section": (fn.replace("### rafter_length", "### x"), page, False),
         "changed words": (fn, page.replace("a length", "a size"), False),
@@ -188,11 +171,7 @@ def self_test() -> int:
             root = Path(tmp)
             (root / "src").mkdir()
             (root / "docs/pages").mkdir(parents=True)
-            exports = (
-                "rafter_length, other_fn, Frame"
-                if "other_fn" in functions
-                else "rafter_length, Frame"
-            )
+            exports = "rafter_length, other_fn" if "other_fn" in functions else "rafter_length"
             (root / "src/lib.rs").write_text("pub use a::{" + exports + "};\n")
             (root / "docs/pages/functions.md").write_text(functions)
             (root / "README.md").write_text(readme)
