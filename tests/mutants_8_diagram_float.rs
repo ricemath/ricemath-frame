@@ -1,7 +1,9 @@
 //! Tests that kill mutants in the diagram, float and frame modules.
 
 use ricemath_frame::Float;
-use ricemath_frame::diagram::{section_deflection, section_deflection_couple, section_deflection_point};
+use ricemath_frame::diagram::{
+    section_deflection, section_deflection_couple, section_deflection_point,
+};
 
 #[test]
 fn f64_nan_to_f32_keeps_quiet_bit_and_payload() {
