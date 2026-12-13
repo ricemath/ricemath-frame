@@ -7,48 +7,46 @@ from pathlib import Path
 
 BASE = "https://github.com/ricemath/ricemath-frame/blob/main/"
 UC = BASE + "docs/pages/under-construction.md#"
-_ITEMS = [
-    ("Rust", BASE + "README.md"),
-    ("Go", BASE + "go/README.md"),
-    ("Python", BASE + "python/README.md"),
-    ("JavaScript and TypeScript", BASE + "wasm/js/README.md"),
-    ("C", BASE + "docs/c-api.md"),
-    ("R (under construction)", UC + "r"),
-    ("Perl", BASE + "docs/perl.md"),
-    ("Java (under construction)", UC + "java"),
-    ("Ada (under construction)", UC + "ada"),
-    ("Kotlin (under construction)", UC + "kotlin"),
-    ("Fortran (under construction)", UC + "fortran"),
-    ("MATLAB and Octave", BASE + "docs/matlab.md"),
-    ("C# and .NET (under construction)", UC + "csharp"),
-    ("Excel", BASE + "docs/excel.md"),
-    ("PHP (under construction)", UC + "php"),
-    ("Swift (under construction)", UC + "swift"),
-    ("Visual Basic (under construction)", UC + "vb"),
-]
-LANGUAGES = "**Languages:** " + " | ".join(f"[{n}]({u})" for n, u in _ITEMS)
+_UC = " (under construction)"
+_ITEMS = (
+    "Rust|README.md,Go|go/README.md,Python|python/README.md,"
+    "JavaScript and TypeScript|wasm/js/README.md,C|docs/c-api.md,R" + _UC + "|#r,Perl|docs/perl.md,"
+    "Java"
+    + _UC
+    + "|#java,Ada"
+    + _UC
+    + "|#ada,Kotlin"
+    + _UC
+    + "|#kotlin,Fortran"
+    + _UC
+    + "|#fortran,"
+    "MATLAB and Octave|docs/matlab.md,C# and .NET" + _UC + "|#csharp,Excel|docs/excel.md,"
+    "PHP" + _UC + "|#php,Swift" + _UC + "|#swift,Visual Basic" + _UC + "|#vb"
+)
+
+
+def _link(item: str) -> str:
+    name, target = item.split("|")
+    url = UC + target[1:] if target.startswith("#") else BASE + target
+    return f"[{name}]({url})"
+
+
+LANGUAGES = "**Languages:** " + " | ".join(_link(i) for i in _ITEMS.split(","))
 MARKER = "<!-- user-page -->"
+LICENCE = (
+    "[MIT licence](" + BASE + "LICENSE-MIT) or the [Apache Licence 2.0](" + BASE + "LICENSE-APACHE)"
+)
+HOME = "**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library."
 FOOTER = [
     "---",
-    "**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.",
-    "Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence]("
-    + BASE
-    + "LICENSE-MIT) or the "
-    "[Apache Licence 2.0](" + BASE + "LICENSE-APACHE), at your option.",
+    HOME,
+    "Copyright (c) 2026 Kevin J. Rice. Licensed under the " + LICENCE + ", at your option.",
     MARKER,
 ]
-BANNED = [
-    "factory-progress",
-    "dev-0",
-    "PLAN.md",
-    "mutants",
-    "lint standard",
-    "fixture",
-    "route O",
-    "route X",
-    "not yet published",
-    "names no overlap",
-]
+BANNED = (
+    "factory-progress|dev-0|PLAN.md|mutants|lint standard|fixture|route O|route X|"
+    "not yet published|names no overlap"
+).split("|")
 PLAIN = "**In plain words:**"
 TECH = "## Technical notes"
 SPECIAL = ("functions.md", "under-construction.md")
@@ -61,16 +59,16 @@ def norm(name: str) -> str:
 
 
 def root_functions(root: Path) -> list[str]:
-    """The public function names that the crate root re-exports."""
+    """Return the public function names that the crate root re-exports."""
     text = (root / "src/lib.rs").read_text()
     names: list[str] = []
-    for body in re.findall(r"^pub use [\w:]+::\{?([^;]*?)\}?;", text, re.M):
+    for body in re.findall(r"^pub use [\w:]+::\{?([^;]*?)\}?;", text, re.MULTILINE):
         names += [n.strip() for n in body.split(",") if re.fullmatch(r"[a-z][a-z0-9_]*", n.strip())]
     return names
 
 
 def header_name(line: str) -> str:
-    """The normalized first word of a header line."""
+    """Return the normalized first word of a header line."""
     words = line.lstrip("# ").replace("`", "").split("(")[0].split()
     return norm(words[0]) if words else ""
 
@@ -110,7 +108,7 @@ def check_page(rel: str, text: str, funcs: list[str], plain: dict[str, str]) -> 
     lines = text.splitlines()
     if MARKER not in lines:
         return []
-    head = text.split(TECH)[0]
+    head = text.split(TECH, maxsplit=1)[0]
     faults = []
     if LANGUAGES not in lines:
         faults.append(f"{rel}: Languages line missing or changed")
