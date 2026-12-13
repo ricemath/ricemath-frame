@@ -26,11 +26,13 @@ fn deflection_at_zero_keeps_base_sign_of_zero() {
         [0.0, 0.0, 0.0, 0.0, 0.0, -0.0],
     ] {
         let base = section_deflection(d, 200.0, 2.0, 0.0, l, 0.0).unwrap();
-        let p = section_deflection_point(d, 200.0, 2.0, 3.0, 1.0, l, 0.0).unwrap();
-        let c = section_deflection_couple(d, 200.0, 2.0, 3.0, 1.0, l, 0.0).unwrap();
-        for k in 0..2 {
-            assert_eq!(p[k].to_bits(), base[k].to_bits(), "{d:?} point {k}");
-            assert_eq!(c[k].to_bits(), base[k].to_bits(), "{d:?} couple {k}");
+        for s in [3.0, -3.0] {
+            let p = section_deflection_point(d, 200.0, 2.0, s, 1.0, l, 0.0).unwrap();
+            let c = section_deflection_couple(d, 200.0, 2.0, s, 1.0, l, 0.0).unwrap();
+            for k in 0..2 {
+                assert_eq!(p[k].to_bits(), base[k].to_bits(), "{d:?} {s} point {k}");
+                assert_eq!(c[k].to_bits(), base[k].to_bits(), "{d:?} {s} couple {k}");
+            }
         }
     }
 }
