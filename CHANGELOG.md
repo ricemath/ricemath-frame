@@ -8,7 +8,7 @@ These parts are in the repository. They are in no package registry yet. Build th
 
 - C library: static, shared and `no_std` static library, with a generated header. Every function works in `f64` and `f32`, and the models are C structs.
 - Go package: build it from a checkout, as `docs/go.md` shows. `go get` does not work yet.
-- Perl, MATLAB and Octave, and Excel: wrappers over the C library, with a page for each in `docs/`.
+- Perl, MATLAB and Octave, and Excel: each has a page in `docs/` that shows how to build it from a checkout.
 
 ## Python 0.1.1 (2026-12-11)
 
