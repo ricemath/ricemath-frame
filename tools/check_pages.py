@@ -10,25 +10,17 @@ UC = BASE + "docs/pages/under-construction.md#"
 _UC = " (under construction)"
 _ITEMS = (
     "Rust|README.md,Go|go/README.md,Python|python/README.md,"
-    "JavaScript and TypeScript|wasm/js/README.md,C|docs/c-api.md,R" + _UC + "|#r,Perl|docs/perl.md,"
-    "Java"
-    + _UC
-    + "|#java,Ada"
-    + _UC
-    + "|#ada,Kotlin"
-    + _UC
-    + "|#kotlin,Fortran"
-    + _UC
-    + "|#fortran,"
-    "MATLAB and Octave|docs/matlab.md,C# and .NET" + _UC + "|#csharp,Excel|docs/excel.md,"
-    "PHP" + _UC + "|#php,Swift" + _UC + "|#swift,Visual Basic" + _UC + "|#vb"
+    "JavaScript and TypeScript|wasm/js/README.md,C|docs/c-api.md,R|#r,Perl|docs/perl.md,"
+    "Java|#java,Ada|#ada,Kotlin|#kotlin,Fortran|#fortran,MATLAB and Octave|docs/matlab.md,"
+    "C# and .NET|#csharp,Excel|docs/excel.md,PHP|#php,Swift|#swift,Visual Basic|#vb"
 )
 
 
 def _link(item: str) -> str:
     name, target = item.split("|")
-    url = UC + target[1:] if target.startswith("#") else BASE + target
-    return f"[{name}]({url})"
+    if target.startswith("#"):
+        return f"[{name}{_UC}]({UC}{target[1:]})"
+    return f"[{name}]({BASE}{target})"
 
 
 LANGUAGES = "**Languages:** " + " | ".join(_link(i) for i in _ITEMS.split(","))
