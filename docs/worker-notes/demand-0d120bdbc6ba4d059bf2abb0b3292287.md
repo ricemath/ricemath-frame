@@ -13,3 +13,4 @@ The full gate reached Go staticcheck, which could not write its cache outside th
 - 2026-12-14T23:22:03Z launcher: no commit for 60 s; 424 s elapsed. Files changed so far: AGENTS.md, ada/alire.toml, ada/gate.sh, ada/gnatcheck.rules, ada/ricemath_frame.gpr, ada/src/ricemath_frame.adb, ada/src/ricemath_frame.ads, docs/worker-notes/demand-0d120bdbc6ba4d059bf2abb0b3292287.md, tools/gate.sh.
 Writable lint caches resolved the environment failure. The full gate passed Go checks and the Ada AUnit case; SPARK proved all 15 checks and gnatcheck skipped as expected.
 Ada gate regression passed in about five seconds, including all skip lines, build failure propagation and unchanged ada/ contents. WebAssembly and Python checks also passed; remaining binding checks continue.
+Perl checks and standalone package tests passed. MATLAB lint passed and Octave tests are running; no further code changes were needed.
