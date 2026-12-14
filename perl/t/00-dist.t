@@ -75,10 +75,10 @@ close $workflow_handle;
 like( $workflow_text, qr/['"]v\*['"]/msx, 'workflow triggers on v tags' );
 like( $workflow_text, qr/['"]perl-v\*['"]/msx, 'workflow triggers on perl-v tags' );
 like( $workflow_text, qr/^\s*workflow_dispatch\s*:/msx, 'workflow supports manual runs' );
-like( $workflow_text, qr/cargo build --locked --release -p ricemath-frame-capi/msx,
+like( $workflow_text, qr/cargo\s+build\s+--locked\s+--release\s+-p\s+ricemath-frame-capi/msx,
     'workflow builds the C library' );
-like( $workflow_text, qr/tar -xzf .* -C/msx, 'workflow unpacks the distribution tarball' );
-like( $workflow_text, qr/RICEMATH_FRAME_LIB=.*make test/msx,
+like( $workflow_text, qr/tar\s+-xzf .*\s+-C/msx, 'workflow unpacks the distribution tarball' );
+like( $workflow_text, qr/RICEMATH_FRAME_LIB=.*make\s+test/msx,
     'workflow tests the unpacked tarball against the built C library' );
 like( $workflow_text, qr/^\s*environment:\s*cpan\s*$/msx, 'publish uses the cpan environment' );
 like( $workflow_text, qr/fastapi[.]metacpan[.]org/msx, 'workflow checks MetaCPAN for duplicates' );
