@@ -1,0 +1,3 @@
++RForbidden_Statements:goto,abort
++RRecursive_Subprograms
++RMetrics_Cyclomatic_Complexity:20
