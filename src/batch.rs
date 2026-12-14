@@ -1,5 +1,4 @@
-//! Batch fixed-end forces with scalar bits and independent errors for each lane.
-//! All slices must have the length of the first input. Empty batches are valid.
+//! Batch fixed-end forces preserve scalar bits and per-lane errors. Empty batches are valid.
 
 use core::fmt;
 
