@@ -14,3 +14,4 @@ The full gate reached Go staticcheck, which could not write its cache outside th
 Writable lint caches resolved the environment failure. The full gate passed Go checks and the Ada AUnit case; SPARK proved all 15 checks and gnatcheck skipped as expected.
 Ada gate regression passed in about five seconds, including all skip lines, build failure propagation and unchanged ada/ contents. WebAssembly and Python checks also passed; remaining binding checks continue.
 Perl checks and standalone package tests passed. MATLAB lint passed and Octave tests are running; no further code changes were needed.
+Octave replay and all 63 Excel custom-function tests passed. The gate has reached XLL cross-build and lint checks.
