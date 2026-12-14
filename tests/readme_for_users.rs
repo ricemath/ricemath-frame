@@ -25,8 +25,10 @@ fn readme_introduction_describes_the_crate() {
     let intro = README
         .lines()
         .skip(1)
-        .find(|line| !line.trim().is_empty())
-        .unwrap_or_default();
+        .find(|line| !line.trim().is_empty() && !line.starts_with("**Languages:**"))
+        .next()
+    assert!(README.lines().nth(1).is_some_and(|l| l.is_empty()));
+    assert!(README.lines().nth(2).is_some_and(|l| l.starts_with("**Languages:**")));
     assert!(!intro.starts_with('#'), "the introduction is missing");
     assert!(intro.contains("calculates"), "the introduction: {intro}");
 }
@@ -100,6 +102,9 @@ fn readme_each_function_has_all_parts() {
         let statement = export.split(';').next().unwrap_or_default();
         let names = statement.rsplit('{').next().unwrap_or_default();
         for name in names.trim_end_matches('}').split(',').map(str::trim) {
+            if name.contains("::") {
+                continue;
+            }
             if !name.starts_with(char::is_lowercase) {
                 continue;
             }
