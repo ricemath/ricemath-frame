@@ -134,12 +134,12 @@ jobs:
         shell: cmd
         run: |
           for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath`) do call "%%i\VC\Auxiliary\Build\vcvars64.bat"
-          cl /nologo /std:c11 /I"%SMOKE_ROOT%/include" capi/tests/smoke.c "%SMOKE_ROOT%/lib/ricemath_frame_capi.dll.lib" /Fe:smoke-shared.exe
+          cl /nologo /std:c11 /MD /I"%SMOKE_ROOT%/include" capi/tests/smoke.c "%SMOKE_ROOT%/lib/ricemath_frame_capi.dll.lib" /Fe:smoke-shared.exe
           if errorlevel 1 exit /b 1
           set "PATH=%SMOKE_ROOT%/lib;%PATH%"
           smoke-shared.exe
           if errorlevel 1 exit /b 1
-          cl /nologo /std:c11 /I"%SMOKE_ROOT%/include" capi/tests/smoke.c "%SMOKE_ROOT%/lib/ricemath_frame_capi.lib" ws2_32.lib userenv.lib bcrypt.lib ntdll.lib advapi32.lib /Fe:smoke-static.exe
+          cl /nologo /std:c11 /MD /I"%SMOKE_ROOT%/include" capi/tests/smoke.c "%SMOKE_ROOT%/lib/ricemath_frame_capi.lib" ws2_32.lib userenv.lib bcrypt.lib ntdll.lib advapi32.lib /Fe:smoke-static.exe
           if errorlevel 1 exit /b 1
           smoke-static.exe
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
