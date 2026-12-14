@@ -391,12 +391,10 @@ tar -xf "$tmp/go.tar" -C "$tmp"
 )
 rm -rf "$tmp"
 
-step "Ada: crate, lint, SPARK and AUnit"
 ada_checks() {
 ada_version=$(python3 -I - <<'ADA_VERSION'
 import tomllib
 from pathlib import Path
-
 version = tomllib.loads(Path("Cargo.toml").read_text())["package"]["version"]
 assert tomllib.loads(Path("ada/alire.toml").read_text())["version"] == version
 print(version)
@@ -514,7 +512,6 @@ package body Frame_Tests is
 end Frame_Tests;
 ADA_TEST_SOURCE
 for tool in gprbuild gnatformat gnatcheck gnatprove; do
-  step "Ada: $tool"
   if ! command -v gprbuild >/dev/null 2>&1 || ! command -v "$tool" >/dev/null 2>&1; then
     echo "SKIPPED: $tool"
     continue
@@ -526,7 +523,6 @@ for tool in gprbuild gnatformat gnatcheck gnatprove; do
     gnatprove) nice -n 10 gnatprove -P ada/ricemath_frame.gpr --mode=silver --level=2 --checks-as-errors=on --warnings=error -j2 ;;
   esac
 done
-step "Ada: AUnit Float and Long_Float tests"
 if ! command -v gprbuild >/dev/null 2>&1; then
   echo "SKIPPED: AUnit (requires gprbuild)"
 else
