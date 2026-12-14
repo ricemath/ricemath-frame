@@ -24,15 +24,26 @@ mod readme_examples {
     fn example(section: &str, which: usize) -> (String, String) {
         let readme = include_str!("../README.md");
         let part = if section == "## Quick start" {
-            readme.split("## Quick start\n").nth(1).unwrap_or_default().split("\n## ").next()
+            readme
+                .split("## Quick start\n")
+                .nth(1)
+                .unwrap_or_default()
+                .split("\n## ")
+                .next()
         } else {
-            readme.split(&format!("### `{section}`\n")).nth(1).and_then(|rest| rest.split("\n## ").next())
+            readme
+                .split(&format!("### `{section}`\n"))
+                .nth(1)
+                .and_then(|rest| rest.split("\n## ").next())
         }
         .unwrap_or_default();
         let part = part.split("- **Example:**").nth(1).unwrap_or(part);
         let block = part.split("```rust\n").nth(which + 1).unwrap_or_default();
         let (code, rest) = block.split_once("```").unwrap_or_default();
-        let printed = rest.split("```text\n").nth(1).and_then(|t| t.split("```").next());
+        let printed = rest
+            .split("```text\n")
+            .nth(1)
+            .and_then(|t| t.split("```").next());
         (code.to_string(), printed.unwrap_or_default().to_string())
     }
 
@@ -43,7 +54,10 @@ mod readme_examples {
             compact(include_str!("doc_examples.rs")).contains(&compact(&code)),
             "{section}: the example of README.md differs from the tested copy"
         );
-        assert!(!printed.is_empty(), "{section}: no printed result in README.md");
+        assert!(
+            !printed.is_empty(),
+            "{section}: no printed result in README.md"
+        );
         OUT.with(|o| assert_eq!(*o.borrow(), printed, "{section}: printed result differs"));
     }
 
@@ -55,14 +69,37 @@ mod readme_examples {
         fn main() {
             // A cantilever: one beam, fixed at node 0, with a downward load at node 1.
             let nodes = [[0.0_f64, 0.0], [2.0, 0.0]];
-            let members = [Member { start: 0, end: 1, e: 100.0, area: 2.0, inertia: 4.0, release: Release::Neither }];
-            let supports = [Support { node: 0, fix: [true; 3], spring: [0.0; 3] }];
-            let loads = [NodalLoad { node: 1, force: [0.0, -10.0, 0.0] }];
-            let frame = Frame { nodes: &nodes, members: &members, supports: &supports, loads: &loads, member_loads: &[] };
+            let members = [Member {
+                start: 0,
+                end: 1,
+                e: 100.0,
+                area: 2.0,
+                inertia: 4.0,
+                release: Release::Neither,
+            }];
+            let supports = [Support {
+                node: 0,
+                fix: [true; 3],
+                spring: [0.0; 3],
+            }];
+            let loads = [NodalLoad {
+                node: 1,
+                force: [0.0, -10.0, 0.0],
+            }];
+            let frame = Frame {
+                nodes: &nodes,
+                members: &members,
+                supports: &supports,
+                loads: &loads,
+                member_loads: &[],
+            };
             let mut work = [0.0; work_len(6)];
             let (mut disp, mut react) = ([0.0; 6], [0.0; 6]);
             match frame_solve(&frame, &mut work, &mut disp, &mut react) {
-                Ok(()) => println!("tip moves {:.4} right, {:.4} up, turns {:.4}", disp[3], disp[4], disp[5]),
+                Ok(()) => println!(
+                    "tip moves {:.4} right, {:.4} up, turns {:.4}",
+                    disp[3], disp[4], disp[5]
+                ),
                 Err(error) => println!("error: {error:?}"),
             }
         }
@@ -78,9 +115,25 @@ mod readme_examples {
         fn main() {
             // The same beam with no support: it is a mechanism, so there is no answer.
             let nodes = [[0.0_f64, 0.0], [2.0, 0.0]];
-            let members = [Member { start: 0, end: 1, e: 100.0, area: 2.0, inertia: 4.0, release: Release::Neither }];
-            let loads = [NodalLoad { node: 1, force: [0.0, -10.0, 0.0] }];
-            let frame = Frame { nodes: &nodes, members: &members, supports: &[], loads: &loads, member_loads: &[] };
+            let members = [Member {
+                start: 0,
+                end: 1,
+                e: 100.0,
+                area: 2.0,
+                inertia: 4.0,
+                release: Release::Neither,
+            }];
+            let loads = [NodalLoad {
+                node: 1,
+                force: [0.0, -10.0, 0.0],
+            }];
+            let frame = Frame {
+                nodes: &nodes,
+                members: &members,
+                supports: &[],
+                loads: &loads,
+                member_loads: &[],
+            };
             let mut work = [0.0; work_len(6)];
             let (mut disp, mut react) = ([0.0; 6], [0.0; 6]);
             match frame_solve(&frame, &mut work, &mut disp, &mut react) {
@@ -105,7 +158,10 @@ mod readme_examples {
     fn example_frame_local_stiffness() {
         use ricemath_frame::frame_local_stiffness;
         let k = frame_local_stiffness(200e6_f64, 0.01, 8e-5, 4.0).unwrap();
-        println!("axial {:.1}, shear {:.1}, turn {:.1}", k[0][0], k[1][1], k[2][2]);
+        println!(
+            "axial {:.1}, shear {:.1}, turn {:.1}",
+            k[0][0], k[1][1], k[2][2]
+        );
         check("frame_local_stiffness", 0);
     }
 
@@ -148,7 +204,10 @@ mod readme_examples {
     #[test]
     fn example_fef_partial_uniform() {
         use ricemath_frame::fef_partial_uniform;
-        println!("{:.3?}", fef_partial_uniform(-10.0_f64, 1.0, 3.0, 6.0).unwrap());
+        println!(
+            "{:.3?}",
+            fef_partial_uniform(-10.0_f64, 1.0, 3.0, 6.0).unwrap()
+        );
         check("fef_partial_uniform", 0);
     }
 
@@ -206,7 +265,10 @@ mod readme_examples {
     fn example_released_fixed_end() {
         use ricemath_frame::{Release, fef_uniform, released_fixed_end};
         let fef = fef_uniform(-10.0_f64, 6.0).unwrap();
-        println!("{:.3?}", released_fixed_end(6.0, fef, Release::Start).unwrap());
+        println!(
+            "{:.3?}",
+            released_fixed_end(6.0, fef, Release::Start).unwrap()
+        );
         check("released_fixed_end", 0);
     }
 
@@ -214,7 +276,10 @@ mod readme_examples {
     #[test]
     fn example_local_load() {
         use ricemath_frame::local_load;
-        println!("{:.3?}", local_load(0.0_f64, -10.0, [0.0, 0.0], [4.0, 3.0]).unwrap());
+        println!(
+            "{:.3?}",
+            local_load(0.0_f64, -10.0, [0.0, 0.0], [4.0, 3.0]).unwrap()
+        );
         check("local_load", 0);
     }
 
@@ -222,7 +287,10 @@ mod readme_examples {
     #[test]
     fn example_projected_load() {
         use ricemath_frame::projected_load;
-        println!("{:.3?}", projected_load(-1.5_f64, [0.0, 0.0], [4.0, 3.0]).unwrap());
+        println!(
+            "{:.3?}",
+            projected_load(-1.5_f64, [0.0, 0.0], [4.0, 3.0]).unwrap()
+        );
         check("projected_load", 0);
     }
 
@@ -232,16 +300,47 @@ mod readme_examples {
         use ricemath_frame::{Bar, NodalLoad, Support, Truss, truss_solve, work_len};
         let nodes = [[0.0_f64, 0.0], [4.0, 0.0], [2.0, 3.0]];
         let bars = [
-            Bar { start: 0, end: 1, e: 100.0, area: 2.0 },
-            Bar { start: 0, end: 2, e: 100.0, area: 2.0 },
-            Bar { start: 1, end: 2, e: 100.0, area: 2.0 },
+            Bar {
+                start: 0,
+                end: 1,
+                e: 100.0,
+                area: 2.0,
+            },
+            Bar {
+                start: 0,
+                end: 2,
+                e: 100.0,
+                area: 2.0,
+            },
+            Bar {
+                start: 1,
+                end: 2,
+                e: 100.0,
+                area: 2.0,
+            },
         ];
         let supports = [
-            Support { node: 0, fix: [true, true, false], spring: [0.0; 3] },
-            Support { node: 1, fix: [false, true, false], spring: [0.0; 3] },
+            Support {
+                node: 0,
+                fix: [true, true, false],
+                spring: [0.0; 3],
+            },
+            Support {
+                node: 1,
+                fix: [false, true, false],
+                spring: [0.0; 3],
+            },
         ];
-        let loads = [NodalLoad { node: 2, force: [0.0, -10.0, 0.0] }];
-        let truss = Truss { nodes: &nodes, bars: &bars, supports: &supports, loads: &loads };
+        let loads = [NodalLoad {
+            node: 2,
+            force: [0.0, -10.0, 0.0],
+        }];
+        let truss = Truss {
+            nodes: &nodes,
+            bars: &bars,
+            supports: &supports,
+            loads: &loads,
+        };
         let mut work = [0.0; work_len(6)];
         let (mut disp, mut react) = ([0.0; 6], [0.0; 6]);
         truss_solve(&truss, &mut work, &mut disp, &mut react).unwrap();
@@ -256,16 +355,47 @@ mod readme_examples {
         use ricemath_frame::{Bar, NodalLoad, Support, Truss, bar_forces, truss_solve, work_len};
         let nodes = [[0.0_f64, 0.0], [4.0, 0.0], [2.0, 3.0]];
         let bars = [
-            Bar { start: 0, end: 1, e: 100.0, area: 2.0 },
-            Bar { start: 0, end: 2, e: 100.0, area: 2.0 },
-            Bar { start: 1, end: 2, e: 100.0, area: 2.0 },
+            Bar {
+                start: 0,
+                end: 1,
+                e: 100.0,
+                area: 2.0,
+            },
+            Bar {
+                start: 0,
+                end: 2,
+                e: 100.0,
+                area: 2.0,
+            },
+            Bar {
+                start: 1,
+                end: 2,
+                e: 100.0,
+                area: 2.0,
+            },
         ];
         let supports = [
-            Support { node: 0, fix: [true, true, false], spring: [0.0; 3] },
-            Support { node: 1, fix: [false, true, false], spring: [0.0; 3] },
+            Support {
+                node: 0,
+                fix: [true, true, false],
+                spring: [0.0; 3],
+            },
+            Support {
+                node: 1,
+                fix: [false, true, false],
+                spring: [0.0; 3],
+            },
         ];
-        let loads = [NodalLoad { node: 2, force: [0.0, -10.0, 0.0] }];
-        let truss = Truss { nodes: &nodes, bars: &bars, supports: &supports, loads: &loads };
+        let loads = [NodalLoad {
+            node: 2,
+            force: [0.0, -10.0, 0.0],
+        }];
+        let truss = Truss {
+            nodes: &nodes,
+            bars: &bars,
+            supports: &supports,
+            loads: &loads,
+        };
         let mut work = [0.0; work_len(6)];
         let (mut disp, mut react) = ([0.0; 6], [0.0; 6]);
         truss_solve(&truss, &mut work, &mut disp, &mut react).unwrap();
@@ -280,10 +410,30 @@ mod readme_examples {
     fn example_frame_solve() {
         use ricemath_frame::{Frame, Member, NodalLoad, Release, Support, frame_solve, work_len};
         let nodes = [[0.0_f64, 0.0], [2.0, 0.0]];
-        let members = [Member { start: 0, end: 1, e: 100.0, area: 2.0, inertia: 4.0, release: Release::Neither }];
-        let supports = [Support { node: 0, fix: [true; 3], spring: [0.0; 3] }];
-        let loads = [NodalLoad { node: 1, force: [0.0, -10.0, 0.0] }];
-        let frame = Frame { nodes: &nodes, members: &members, supports: &supports, loads: &loads, member_loads: &[] };
+        let members = [Member {
+            start: 0,
+            end: 1,
+            e: 100.0,
+            area: 2.0,
+            inertia: 4.0,
+            release: Release::Neither,
+        }];
+        let supports = [Support {
+            node: 0,
+            fix: [true; 3],
+            spring: [0.0; 3],
+        }];
+        let loads = [NodalLoad {
+            node: 1,
+            force: [0.0, -10.0, 0.0],
+        }];
+        let frame = Frame {
+            nodes: &nodes,
+            members: &members,
+            supports: &supports,
+            loads: &loads,
+            member_loads: &[],
+        };
         let mut work = [0.0; work_len(6)];
         let (mut disp, mut react) = ([0.0; 6], [0.0; 6]);
         frame_solve(&frame, &mut work, &mut disp, &mut react).unwrap();
@@ -295,12 +445,34 @@ mod readme_examples {
     // Given the README example of member_end_forces, when it runs, then it prints the text after it.
     #[test]
     fn example_member_end_forces() {
-        use ricemath_frame::{Frame, Member, NodalLoad, Release, Support, frame_solve, member_end_forces, work_len};
+        use ricemath_frame::{
+            Frame, Member, NodalLoad, Release, Support, frame_solve, member_end_forces, work_len,
+        };
         let nodes = [[0.0_f64, 0.0], [2.0, 0.0]];
-        let members = [Member { start: 0, end: 1, e: 100.0, area: 2.0, inertia: 4.0, release: Release::Neither }];
-        let supports = [Support { node: 0, fix: [true; 3], spring: [0.0; 3] }];
-        let loads = [NodalLoad { node: 1, force: [0.0, -10.0, 0.0] }];
-        let frame = Frame { nodes: &nodes, members: &members, supports: &supports, loads: &loads, member_loads: &[] };
+        let members = [Member {
+            start: 0,
+            end: 1,
+            e: 100.0,
+            area: 2.0,
+            inertia: 4.0,
+            release: Release::Neither,
+        }];
+        let supports = [Support {
+            node: 0,
+            fix: [true; 3],
+            spring: [0.0; 3],
+        }];
+        let loads = [NodalLoad {
+            node: 1,
+            force: [0.0, -10.0, 0.0],
+        }];
+        let frame = Frame {
+            nodes: &nodes,
+            members: &members,
+            supports: &supports,
+            loads: &loads,
+            member_loads: &[],
+        };
         let mut work = [0.0; work_len(6)];
         let (mut disp, mut react) = ([0.0; 6], [0.0; 6]);
         frame_solve(&frame, &mut work, &mut disp, &mut react).unwrap();
@@ -324,7 +496,10 @@ mod readme_examples {
     fn example_section_deflection() {
         use ricemath_frame::section_deflection;
         let d = [0.0_f64, 0.0, 0.0, 0.0, -0.0667, -0.05];
-        println!("{:.4?}", section_deflection(d, 100.0, 4.0, 0.0, 2.0, 1.0).unwrap());
+        println!(
+            "{:.4?}",
+            section_deflection(d, 100.0, 4.0, 0.0, 2.0, 1.0).unwrap()
+        );
         check("section_deflection", 0);
     }
 }

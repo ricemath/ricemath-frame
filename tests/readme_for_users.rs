@@ -55,7 +55,10 @@ fn readme_main_headings_in_order() {
         .expect("cargo add line");
     let install = heading_position("## Install").unwrap_or_default();
     let quick = heading_position("## Quick start").unwrap_or_default();
-    assert!(install < add && add < quick, "cargo add must be under Install");
+    assert!(
+        install < add && add < quick,
+        "cargo add must be under Install"
+    );
 }
 
 // Given the head, when the start is read, then the Languages line and the description come before Install.
@@ -64,20 +67,28 @@ fn readme_languages_line_and_description_before_install() {
     let install = heading_position("## Install").unwrap_or_default();
     let head = &README[..install];
     let languages = head.find("**Languages:** ").expect("Languages line");
-    let description = head.find("This library tells you how").expect("description");
+    let description = head
+        .find("This library tells you how")
+        .expect("description");
     assert!(languages < description, "the Languages line comes first");
 }
 
 // Given the head, when the page is read, then it has dated release notes and the footer.
 #[test]
 fn readme_has_release_notes_and_footer() {
-    let notes = README.split("## Release notes").nth(1).expect("release notes");
+    let notes = README
+        .split("## Release notes")
+        .nth(1)
+        .expect("release notes");
     assert!(notes.contains("Rust 0.1.1 (2026-12-08)") && notes.contains("Rust 0.1.0 (2026-12-08)"));
     assert!(README.contains("**[justanyone.com](https://justanyone.com)**"));
     assert!(README.contains("Copyright (c) 2026 Kevin J. Rice."));
     assert!(README.contains("LICENSE-MIT") && README.contains("LICENSE-APACHE"));
     assert!(README.trim_end().ends_with("<!-- user-page -->"));
-    assert!(!README.contains("Other languages"), "the Languages line replaces this section");
+    assert!(
+        !README.contains("Other languages"),
+        "the Languages line replaces this section"
+    );
 }
 
 // Given the root exports, when README.md is read, then each function has a section with all the parts.
