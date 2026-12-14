@@ -21,3 +21,4 @@ The gate stopped at Staticcheck because its default cache is outside writable ro
 The final workflow still passes all four focused checks. The full gate rerun uses a writable build cache and is progressing through the previously passed stages.
 The writable-cache gate rerun has passed formatting and Clippy and is replaying the workspace and no_std checks from warm build outputs. No implementation change is needed for the cache restriction.
 The writable-cache rerun passed workspace and no_std tests again. Waiting for Go and the remaining binding checks; implementation and documentation are complete.
+The writable cache resolved Staticcheck; Go static analysis reports zero issues. The gate is running race tests and the remaining binding checks.
