@@ -26,9 +26,14 @@ fn readme_introduction_describes_the_crate() {
         .lines()
         .skip(1)
         .find(|line| !line.trim().is_empty() && !line.starts_with("**Languages:**"))
-        .next()
-    assert!(README.lines().nth(1).is_some_and(|l| l.is_empty()));
-    assert!(README.lines().nth(2).is_some_and(|l| l.starts_with("**Languages:**")));
+        .unwrap_or_default();
+    assert!(README.lines().nth(1).is_some_and(str::is_empty));
+    assert!(
+        README
+            .lines()
+            .nth(2)
+            .is_some_and(|l| l.starts_with("**Languages:**"))
+    );
     assert!(!intro.starts_with('#'), "the introduction is missing");
     assert!(intro.contains("calculates"), "the introduction: {intro}");
 }
