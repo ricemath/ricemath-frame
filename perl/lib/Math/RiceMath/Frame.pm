@@ -28,7 +28,7 @@ sub find_library {
         next if ref $dir || !length $dir;
         for my $name ( @{$names} ) {
             my $path = File::Spec->catfile( $dir, $name );
-            return $path if -f $path;
+            return abs_path($path) if -f $path;
         }
     }
     return;
@@ -50,7 +50,7 @@ sub optional_library {
     }
     return if !$ok;
     for my $path (@paths) {
-        return $path if defined $path && -f $path;
+        return abs_path($path) if defined $path && -f $path;
     }
     return;
 }
@@ -69,7 +69,7 @@ sub library_missing {
 sub library_path {
     my @names = library_names($^O);
     if ( defined $ENV{RICEMATH_FRAME_LIB} && length $ENV{RICEMATH_FRAME_LIB} ) {
-        return $ENV{RICEMATH_FRAME_LIB} if -f $ENV{RICEMATH_FRAME_LIB};
+        return abs_path( $ENV{RICEMATH_FRAME_LIB} ) if -f $ENV{RICEMATH_FRAME_LIB};
         library_missing( \@names );
     }
     my @share = map { File::Spec->catdir( $_, qw(auto share dist Math-RiceMath-Frame) ) }

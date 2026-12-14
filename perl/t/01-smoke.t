@@ -9,6 +9,7 @@ use Carp                  qw(croak);
 use File::Path            qw(make_path);
 use File::Temp            qw(tempdir);
 use Math::RiceMath::Frame qw(work_len fef_uniform local_load);
+use Cwd                   qw(getcwd);
 
 # Given each platform, when names are selected, then native suffixes and order agree.
 for my $case (
@@ -80,6 +81,20 @@ sub discovery_order {
     return;
 }
 discovery_order();
+
+# Given a relative library file, when discovery runs, then its result survives a directory change.
+{
+    my $dir = tempdir( CLEANUP => 1 );
+    my $cwd = getcwd();
+    chdir $dir or croak "cannot enter test directory: $!";
+    local $ENV{RICEMATH_FRAME_LIB} = 'native';
+    open my $native, '>', $ENV{RICEMATH_FRAME_LIB};
+    close $native;
+    my $path = Math::RiceMath::Frame::library_path();
+    chdir $cwd or croak "cannot restore directory: $!";
+    ok( File::Spec->file_name_is_absolute($path), 'native loader receives an absolute path' );
+    ok( -f $path,                                 'discovered library remains accessible' );
+}
 
 # Given a native installation, when public functions run, then core results are returned.
 my $path = eval { Math::RiceMath::Frame::library_path() };
