@@ -546,6 +546,9 @@ test("gate-setup.sh names the prerequisite installs", () => {
     "ruff==0.17.6",
     "pytest==9.2.0",
     "miss_hit==0.9.44",
+    "maturin==1.9.6",
+    "setuptools==80.9.0",
+    "wheel==0.45.1",
     "eslint@9.39.5",
     "prettier@3.10.1",
     "typescript-eslint@8.74.0",
@@ -557,10 +560,48 @@ test("gate-setup.sh names the prerequisite installs", () => {
     "github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0",
     "cargo fetch --locked",
     "cargo fetch --locked --manifest-path capi/Cargo.toml",
+    "git ls-files '*/Cargo.lock'",
+    'cargo fetch --locked --manifest-path "$(dirname "$lock")/Cargo.toml"',
   ])
     assert.ok(setup.includes(text), text);
   const parsed = spawnSync("bash", ["-n", join(root, ".github/workflows/gate-setup.sh")], {
     encoding: "utf8",
   });
   assert.equal(parsed.status, 0, parsed.stderr);
+});
+
+// Given a tool that tools/gate.sh requires, when the setup does not provide it, then this test names the tool.
+test("gate-setup.sh provides every tool that tools/gate.sh requires", () => {
+  const setup = readFileSync(join(root, ".github/workflows/gate-setup.sh"), "utf8");
+  const loop = gate.match(/for tool in ([^;]*?); do/s)[1].split(/[\s\\]+/).filter(Boolean);
+  const required = [...new Set([...loop, "maturin"])];
+  const image = new Set(["cargo", "rustup", "node", "go", "python3", "c++", "cc", "g++", "gcc", "perl", "prove"]);
+  const provider = {
+    "clang-tidy": "clang-tidy",
+    cppcheck: "cppcheck",
+    gofumpt: "mvdan.cc/gofumpt@",
+    goimports: "cmd/goimports@",
+    "golangci-lint": "golangci-lint@",
+    staticcheck: "cmd/staticcheck@",
+    mh_lint: "miss_hit==",
+    mh_metric: "miss_hit==",
+    mh_style: "miss_hit==",
+    mkoctfile: "octave-dev",
+    octave: "octave",
+    perlcritic: "libperl-critic-perl",
+    perltidy: "perltidy",
+    ruff: "ruff==",
+    tsc: "typescript@",
+    wine: "wine",
+    "x86_64-w64-mingw32-gcc": "gcc-mingw-w64-x86-64",
+    eslint: "eslint@",
+    prettier: "prettier@",
+    maturin: "maturin==",
+  };
+  for (const tool of required) {
+    if (image.has(tool)) continue;
+    assert.ok(provider[tool], `gate tool ${tool} has no known provider`);
+    assert.ok(setup.includes(provider[tool]), `gate tool ${tool} is not installed by gate-setup.sh`);
+  }
+  for (const module of ["setuptools==", "wheel==", "pytest=="]) assert.ok(setup.includes(module), module);
 });
