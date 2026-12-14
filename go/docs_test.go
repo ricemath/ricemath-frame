@@ -328,7 +328,7 @@ func TestReadmeFunctionExamplesRun(t *testing.T) {
 	}
 	goTool, err := exec.LookPath("go")
 	if err != nil {
-		goTool = filepath.Join(runtime.GOROOT(), "bin", "go")
+		t.Fatalf("the go tool is not on the path: %v", err)
 	}
 	output, err := exec.Command(goTool, "run", "./"+dir).CombinedOutput() // #nosec G204 -- fixed arguments
 	if err != nil {
