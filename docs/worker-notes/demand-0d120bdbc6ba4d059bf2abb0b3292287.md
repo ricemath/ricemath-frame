@@ -11,3 +11,4 @@ All four Ada gate regression scenarios pass, including the real AUnit build and 
 The AUnit availability probe must resolve an importing project, rather than use aunit as a top-level project name. Corrected the portable regression check and reran it.
 Rust workspace tests and doctests passed in the full gate. All Ada-focused tests pass, formatting is clean, and proof artifacts are confined to target/ada.
 Limited GNATcheck to this crate and its tests, and put its report under target/ada. The gate continues through the existing no_std checks.
+The full gate passed workspace and no_std test suites. Waiting for the remaining platform and binding checks; no source changes are needed at this point.
