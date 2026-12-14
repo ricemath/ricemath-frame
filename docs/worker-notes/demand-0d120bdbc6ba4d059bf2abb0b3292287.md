@@ -16,3 +16,4 @@ WebAssembly fixture replay and documentation checks passed. The full gate is reb
 Python binding build and its 24 parity tests passed. The remaining package and language checks are still running; no additional code changes are needed.
 - 2026-12-14T23:10:16Z launcher: no commit for 60 s; 551 s elapsed. Files changed so far: AGENTS.md, ada/alire.toml, ada/gate.sh, ada/gnatcheck.rules, ada/ricemath_frame.gpr, ada/src/ricemath_frame.adb, ada/src/ricemath_frame.ads, docs/worker-notes/demand-0d120bdbc6ba4d059bf2abb0b3292287.md, tools/gate.sh.
 The wheel install/replay tests passed. The full gate is now checking Perl formatting and tests, with no new failures.
+Perl passed 2,229 repository tests and its standalone package smoke test. MATLAB style, lint and metrics pass; Octave tests are running.
