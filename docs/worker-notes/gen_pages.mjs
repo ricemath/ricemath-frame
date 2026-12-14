@@ -57,6 +57,9 @@ function parseInputs(prose) {
       if (/more than|from |finite|up to|less|whole/.test(parts[0]) && parts.length === 1) limits = p[1];
       else { unit = parts[0]; limits = parts.slice(1).join(', '); }
     }
+    const long = meaning.split('. ');
+    meaning = long[0].replace(/\.$/, '');
+    if (long.length > 1 && !limits) limits = long.slice(1).join('. ').replace(/\.$/, '').replace(/^Both are finite and they are not the same point$/, 'finite; the two points differ');
     for (const n of names) rows.push([n, cap(meaning), unit || unitFor(n, meaning), limits || 'finite']);
   }
   return rows;
@@ -222,24 +225,34 @@ function errorsText(name, lang) {
   const fix = UNSTABLE.has(name)
     ? 'Add supports until the structure cannot move without bending, and check the lists and counts.'
     : 'Correct the input that the error names (`' + (lang === 'js' ? 'e.input' : 'detail.field') + '`) so that it meets its limits.';
-  return `- **Errors:** ${kinds} Cause: ${f.replace(/\.$/, '')}. What to correct: ${fix}`;
+  return `- **Errors:** ${kinds} Cause: ${(lang === "js" ? f.replace(/`(\w+)`/g, (_, x) => "`" + camel(x) + "`") : f).replace(/\.$/, "")}. What to correct: ${fix}`;
 }
 function resultText(name, lang) {
-  const r = secs[name].Result;
+  const r = cap(secs[name].Result);
   if (lang === 'js') {
-    if (name === 'work_len') return '`Float64Array` with one number: the work count.';
-    if (name === 'truss_solve' || name === 'frame_solve') return 'Object `{ disp, react }`, each a `Float64Array` of length `n` (length or radian for `disp`; force or moment for `react`). ' + r;
-    return '`Float64Array` (force, moment, length or radian as the Result below says; matrices are row-major). ' + r;
+    if (name === 'work_len') return '`Float64Array` with one number (a count, no unit): the work count. ' + r;
+    if (name === 'truss_solve' || name === 'frame_solve') return 'Object `{ disp, react }`. Each field is a `Float64Array` of length `n`. `disp` is in length and radian. `react` is in force and moment. ' + r;
+    return '`Float64Array`; a matrix is row-major. ' + r;
   }
-  return 'Written to `out` (' + 'status 0 only). ' + r;
+  return 'Written to `out` when the status is 0. ' + r;
+}
+const FALLBACK = {};
+const RELEASE_ROW = ['release', 'Which end is a hinge: `Neither` 0, `Start` 1, `End` 2 or `Both` 3.', 'none', '0 to 3'];
+function inputRows(name) {
+  const own = parseInputs(secs[name]['Inputs']);
+  const names = cDecl(name).params.slice(0, -2).map((p) => /(\w+)(\[\d+\])?$/.exec(p)[1]);
+  return names.map((n) => own.find((r) => r[0] === n) ?? (n === 'release' ? RELEASE_ROW : FALLBACK[n]) ?? [n, '', 'consistent units', 'finite']);
+}
+for (const n of ORDER.filter((x) => !MODEL.has(x) && x !== 'work_len')) {
+  for (const r of parseInputs(secs[n]['Inputs'])) FALLBACK[r[0]] ??= r;
 }
 function jsInputs(name) {
   if (name === 'work_len') return [['n', 'number', 'count', 'The count of degrees of freedom.', 'whole number, 0 to 2^53']];
-  if (name === 'truss_solve') return [['truss', '`number \\| number[]` list', 'see below', 'Model: counts `nodes, bars, supports, loads`, then node rows (x, y), bar rows (start, end, e, area), support rows (node, fix x, y, rotation, spring x, y, rotation) and load rows (node, fx, fy, mz).', 'node numbers must exist; see Truss checks in the Errors section']];
-  if (name === 'frame_solve') return [['frame', '`number \\| number[]` list', 'see below', 'Model: counts `nodes, members, supports, loads, member loads`, then node rows, member rows (start, end, e, area, inertia, release 0 to 3), support rows, load rows and member-load rows (member, 6 end forces).', 'node and member numbers must exist; `e`, area and inertia more than 0']];
-  if (name === 'bar_forces') return [['truss', 'list', 'see `trussSolve`', 'The same model as for the solve.', 'valid truss'], ['disp', '`Float64Array`', 'length; radian', 'The `disp` result of `trussSolve`.', 'exactly 2 numbers for each node']];
-  if (name === 'member_end_forces') return [['frame', 'list', 'see `frameSolve`', 'The same model as for the solve.', 'valid frame'], ['disp', '`Float64Array`', 'length; radian', 'The `disp` result of `frameSolve`.', 'exactly 3 numbers for each node']];
-  return parseInputs(secs[name]['Inputs']).map(([n, mean, unit, lim]) => {
+  if (name === 'truss_solve') return [['truss', 'list of `number` and `number[]` (`Arg[]`), spread into the call', 'length, force, force per area, area', 'The model. First the counts `nodes, bars, supports, loads`. Then the node rows (x, y), the bar rows (start, end, e, area), the support rows (node, fix x, y, rotation as 0 or 1, spring x, y, rotation) and the load rows (node, fx, fy, mz).', 'node numbers must exist; all numbers finite; `e` and area more than 0; no rotation, moment or rotation spring']];
+  if (name === 'frame_solve') return [['frame', 'list of `number` and `number[]` (`Arg[]`), spread into the call', 'length, force, force per area, area, length⁴', 'The model. First the counts `nodes, members, supports, loads, member loads`. Then the node rows, the member rows (start, end, e, area, inertia, release 0 to 3), the support rows, the load rows and the member-load rows (member, six end forces from a `fef` function).', 'node and member numbers must exist; all numbers finite; `e`, area and inertia more than 0; a support part is not both fixed and on a spring']];
+  if (name === 'bar_forces') return [['truss', 'list (`Arg[]`)', 'as for `trussSolve`', 'The same model as for the solve.', 'valid truss'], ['disp', '`Float64Array`', 'length; radian', 'The `disp` result of `trussSolve`.', 'exactly 2 numbers for each node']];
+  if (name === 'member_end_forces') return [['frame', 'list (`Arg[]`)', 'as for `frameSolve`', 'The same model as for the solve.', 'valid frame'], ['disp', '`Float64Array`', 'length; radian', 'The `disp` result of `frameSolve`.', 'exactly 3 numbers for each node']];
+  return inputRows(name).map(([n, mean, unit, lim]) => {
     const list = /^(start|end|q|d|fef)$/.test(n);
     return [camel(n), list ? '`number[]`' : '`number`', unit, mean, lim];
   });
@@ -258,7 +271,7 @@ function cInputs(name) {
     return rows;
   }
   const { params } = cDecl(name);
-  const prose = name === 'work_len' ? [['n', 'The count of degrees of freedom.', 'count', 'whole number']] : parseInputs(secs[name]['Inputs']);
+  const prose = name === 'work_len' ? [['n', 'The count of degrees of freedom.', 'count', 'whole number']] : inputRows(name);
   const rows = [];
   for (const p of params.slice(0, -2)) {
     const nm = /(\w+)(\[\d+\])?$/.exec(p)[1];
@@ -279,7 +292,7 @@ function section(name, lang) {
   const title = lang === 'js' ? camel(name) : name;
   const s = secs[name];
   const call = lang === 'js'
-    ? (MODEL.has(name) ? `\`const r = m.f64.${camel(name)}(...model${name === 'bar_forces' || name === 'member_end_forces' ? ', disp' : ''});\`` : `\`m.f64.${camel(name)}(${(name === 'work_len' ? ['n'] : parseInputs(s.Inputs).map((r) => camel(r[0]))).join(', ')})\``)
+    ? (MODEL.has(name) ? `\`const r = m.f64.${camel(name)}(...model${name === 'bar_forces' || name === 'member_end_forces' ? ', disp' : ''});\`` : `\`m.f64.${camel(name)}(${(name === 'work_len' ? ['n'] : inputRows(name).map((r) => camel(r[0]))).join(', ')})\``)
     : `\`${cDecl(name).text.replace(/\s+/g, ' ')}\``;
   const single = lang === 'js'
     ? `- **Single precision:** \`m.f32.${camel(name)}\` takes the same arguments. It rounds each number to f32, and it widens the result to f64.\n`

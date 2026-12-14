@@ -17,37 +17,7 @@ The C library is a thin layer over the Rust crate. It has no formulas of its own
 
 Build the library from a checkout of the repository with Cargo (the Rust build tool). You need a Rust toolchain and a C compiler. The commands below are for Linux.
 
-Build the static and shared libraries with the default `std` feature:
 
-```sh
-cargo build --release -p ricemath-frame-capi
-```
-
-Include `ricemath_frame.h` in the C program. On Linux, link statically:
-
-```sh
-cc -std=c99 -I capi/include prog.c target/release/libricemath_frame_capi.a -ldl -lpthread -lm -o prog
-./prog
-```
-
-Or link the shared library:
-
-```sh
-cc -std=c99 -I capi/include prog.c -L target/release -lricemath_frame_capi -lm -o prog
-LD_LIBRARY_PATH=target/release ./prog
-```
-
-For firmware, with the target installed, build the no_std static library:
-
-```sh
-cargo rustc --release -p ricemath-frame-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf
-```
-
-It contains a panic handler, so firmware links one Rust static library only.
-Model checks, solves and force recovery are absent without `std`: they copy C
-models into Rust elements. Element, load, section, release, linear algebra and
-work-length functions remain available. The header declares the full host API;
-do not call the absent model functions from firmware.
 
 - Include line: `#include "ricemath_frame.h"` with `-I capi/include`.
 - Platforms: the commands above are for Linux. The library has no state, so threads can call it at the same time with separate buffers.
@@ -144,7 +114,7 @@ These functions are in the header too. Each one is a variant of a function above
 | `out` | `size_t *` | see Result | You own this memory. The function writes it only when it returns 0. | must not be NULL |
 | `detail` | `rm_frame_error_detail *` | none | Receives the error detail. | may be NULL |
 
-- **Result:** Written to `out` (status 0 only). the number `n * (n + 1)`.
+- **Result:** Written to `out` when the status is 0. The number `n * (n + 1)`.
 - **Errors:** It returns a non-zero code. The kind is `RM_FRAME_INVALID_INPUT` for a bad value, `RM_FRAME_NO_VALUE` when a result is not finite. A null pointer gives `RM_FRAME_NULL_POINTER`. Cause: it does not return an error. A very large `n` makes the number too big for the type. What to correct: Correct the input that the error names (`detail.field`) so that it meets its limits.
 - **Single precision:** none. `rm_frame_work_len` counts values and has the same form for both precisions.
 - **Method:** It multiplies `n` by `n + 1`.
@@ -173,11 +143,11 @@ length 42
 | `e` | `double` | force per area | The modulus of elasticity | more than 0 |
 | `a` | `double` | length² | The cross-section area | more than 0 |
 | `i` | `double` | length to the 4th power | The second moment of area of the cross-section | more than 0 |
-| `l` | `double` | length | The length . All values are finite and in consistent units | more than 0 |
+| `l` | `double` | length | The length  | more than 0 |
 | `out` | `double[36]` | see Result | You own this memory. The function writes it only when it returns 0. | must not be NULL |
 | `detail` | `rm_frame_error_detail *` | none | Receives the error detail. | may be NULL |
 
-- **Result:** Written to `out` (status 0 only). a 6 by 6 table in the order `[u1, v1, turn1, u2, v2, turn2]`: along, across and turn at the start, then at the end.
+- **Result:** Written to `out` when the status is 0. A 6 by 6 table in the order `[u1, v1, turn1, u2, v2, turn2]`: along, across and turn at the start, then at the end.
 - **Errors:** It returns a non-zero code. The kind is `RM_FRAME_INVALID_INPUT` for a bad value, `RM_FRAME_NO_VALUE` when a result is not finite. A null pointer gives `RM_FRAME_NULL_POINTER`. Cause: `e`, `a`, `i` or `l` is not finite or not more than 0, or a result is not finite (error `NoValue`). What to correct: Correct the input that the error names (`detail.field`) so that it meets its limits.
 - **Single precision:** `rm_frame_frame_local_stiffness_f32` has the same arguments with `float` in place of `double`.
 - **Method:** It builds the table of the Euler-Bernoulli beam from `EA/l` and the bending terms `12EI/l³`, `6EI/l²`, `4EI/l` and `2EI/l`.
@@ -211,15 +181,15 @@ status 0
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `e` | `double` | none |  |  |
-| `a` | `double` | none |  |  |
-| `i` | `double` | none |  |  |
-| `start` | `const double [2]` | length | The end points `[x, y]` in length units. Both are finite and they are not the same point | finite; must not be NULL |
-| `end` | `const double [2]` | length | The end points `[x, y]` in length units. Both are finite and they are not the same point | finite; must not be NULL |
+| `e` | `double` | force per area | The modulus of elasticity | more than 0 |
+| `a` | `double` | length² | The cross-section area | more than 0 |
+| `i` | `double` | length to the 4th power | The second moment of area of the cross-section | more than 0 |
+| `start` | `const double [2]` | length | The end points `[x, y]` in length units | finite; the two points differ; must not be NULL |
+| `end` | `const double [2]` | length | The end points `[x, y]` in length units | finite; the two points differ; must not be NULL |
 | `out` | `double[36]` | see Result | You own this memory. The function writes it only when it returns 0. | must not be NULL |
 | `detail` | `rm_frame_error_detail *` | none | Receives the error detail. | may be NULL |
 
-- **Result:** Written to `out` (status 0 only). a 6 by 6 table in global axes, in the order `[x1, y1, turn1, x2, y2, turn2]`.
+- **Result:** Written to `out` when the status is 0. A 6 by 6 table in global axes, in the order `[x1, y1, turn1, x2, y2, turn2]`.
 - **Errors:** It returns a non-zero code. The kind is `RM_FRAME_INVALID_INPUT` for a bad value, `RM_FRAME_NO_VALUE` when a result is not finite. A null pointer gives `RM_FRAME_NULL_POINTER`. Cause: `e`, `a` or `i` is not finite or not more than 0, a point is not finite, the two points are the same, or a result is not finite. What to correct: Correct the input that the error names (`detail.field`) so that it meets its limits.
 - **Single precision:** `rm_frame_frame_global_stiffness_f32` has the same arguments with `float` in place of `double`.
 - **Method:** It builds the local table and turns it into global axes with the angle of the beam.
@@ -262,7 +232,7 @@ status 0
 | `out` | `double[16]` | see Result | You own this memory. The function writes it only when it returns 0. | must not be NULL |
 | `detail` | `rm_frame_error_detail *` | none | Receives the error detail. | may be NULL |
 
-- **Result:** Written to `out` (status 0 only). a 4 by 4 table in the order `[x1, y1, x2, y2]`.
+- **Result:** Written to `out` when the status is 0. A 4 by 4 table in the order `[x1, y1, x2, y2]`.
 - **Errors:** It returns a non-zero code. The kind is `RM_FRAME_INVALID_INPUT` for a bad value, `RM_FRAME_NO_VALUE` when a result is not finite. A null pointer gives `RM_FRAME_NULL_POINTER`. Cause: `e` or `a` is not finite or not more than 0, a point is not finite, the two points are the same, or a result is not finite. What to correct: Correct the input that the error names (`detail.field`) so that it meets its limits.
 - **Single precision:** `rm_frame_truss_global_stiffness_f32` has the same arguments with `float` in place of `double`.
 - **Method:** It multiplies the axial stiffness `EA/l` by the products of the direction cosines of the bar.
@@ -296,15 +266,15 @@ status 0
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `e` | `double` | none |  |  |
-| `a` | `double` | none |  |  |
-| `i` | `double` | none |  |  |
-| `l` | `double` | none |  |  |
-| `release` | `int32_t` | none |  |  |
+| `e` | `double` | force per area | The modulus of elasticity | more than 0 |
+| `a` | `double` | length² | The cross-section area | more than 0 |
+| `i` | `double` | length to the 4th power | The second moment of area of the cross-section | more than 0 |
+| `l` | `double` | length | The length  | more than 0 |
+| `release` | `int32_t` | none | Which end is a hinge: `Neither` 0, `Start` 1, `End` 2 or `Both` 3. | 0 to 3 |
 | `out` | `double[36]` | see Result | You own this memory. The function writes it only when it returns 0. | must not be NULL |
 | `detail` | `rm_frame_error_detail *` | none | Receives the error detail. | may be NULL |
 
-- **Result:** Written to `out` (status 0 only). a 6 by 6 table in local axes. A hinged end carries no moment.
+- **Result:** Written to `out` when the status is 0. A 6 by 6 table in local axes. A hinged end carries no moment.
 - **Errors:** It returns a non-zero code. The kind is `RM_FRAME_INVALID_INPUT` for a bad value, `RM_FRAME_NO_VALUE` when a result is not finite. A null pointer gives `RM_FRAME_NULL_POINTER`. Cause: `e`, `a`, `i` or `l` is not finite or not more than 0, or a result is not finite. What to correct: Correct the input that the error names (`detail.field`) so that it meets its limits.
 - **Single precision:** `rm_frame_released_local_stiffness_f32` has the same arguments with `float` in place of `double`.
 - **Method:** It removes the turn of the hinged end from the full table by static condensation.
@@ -343,7 +313,7 @@ status 0
 | `out` | `double[6]` | see Result | You own this memory. The function writes it only when it returns 0. | must not be NULL |
 | `detail` | `rm_frame_error_detail *` | none | Receives the error detail. | may be NULL |
 
-- **Result:** Written to `out` (status 0 only). six end forces. The shear is `-w·l/2` at each end. The moments are `-w·l²/12` at the start and `w·l²/12` at the end.
+- **Result:** Written to `out` when the status is 0. Six end forces. The shear is `-w·l/2` at each end. The moments are `-w·l²/12` at the start and `w·l²/12` at the end.
 - **Errors:** It returns a non-zero code. The kind is `RM_FRAME_INVALID_INPUT` for a bad value, `RM_FRAME_NO_VALUE` when a result is not finite. A null pointer gives `RM_FRAME_NULL_POINTER`. Cause: `w` is not finite, `l` is not finite or not more than 0, or a result is not finite. What to correct: Correct the input that the error names (`detail.field`) so that it meets its limits.
 - **Single precision:** `rm_frame_fef_uniform_f32` has the same arguments with `float` in place of `double`.
 - **Method:** It uses the closed formula for a beam with both ends held.
@@ -377,7 +347,7 @@ status 0
 | `out` | `double[6]` | see Result | You own this memory. The function writes it only when it returns 0. | must not be NULL |
 | `detail` | `rm_frame_error_detail *` | none | Receives the error detail. | may be NULL |
 
-- **Result:** Written to `out` (status 0 only). six end forces.
+- **Result:** Written to `out` when the status is 0. Six end forces.
 - **Errors:** It returns a non-zero code. The kind is `RM_FRAME_INVALID_INPUT` for a bad value, `RM_FRAME_NO_VALUE` when a result is not finite. A null pointer gives `RM_FRAME_NULL_POINTER`. Cause: `w` is not finite, `l` is not finite or not more than 0, `a` is outside 0 to `l`, `b` is not more than `a` or is more than `l`, or a result is not finite. What to correct: Correct the input that the error names (`detail.field`) so that it meets its limits.
 - **Single precision:** `rm_frame_fef_partial_uniform_f32` has the same arguments with `float` in place of `double`.
 - **Method:** It integrates the load against the beam shape functions with an exact three-point Gauss-Legendre rule.
@@ -410,7 +380,7 @@ status 0
 | `out` | `double[6]` | see Result | You own this memory. The function writes it only when it returns 0. | must not be NULL |
 | `detail` | `rm_frame_error_detail *` | none | Receives the error detail. | may be NULL |
 
-- **Result:** Written to `out` (status 0 only). six end forces.
+- **Result:** Written to `out` when the status is 0. Six end forces.
 - **Errors:** It returns a non-zero code. The kind is `RM_FRAME_INVALID_INPUT` for a bad value, `RM_FRAME_NO_VALUE` when a result is not finite. A null pointer gives `RM_FRAME_NULL_POINTER`. Cause: `p` is not finite, `l` is not finite or not more than 0, `a` is outside 0 to `l`, or a result is not finite. What to correct: Correct the input that the error names (`detail.field`) so that it meets its limits.
 - **Single precision:** `rm_frame_fef_point_f32` has the same arguments with `float` in place of `double`.
 - **Method:** It uses the beam shape functions at the place of the force.
@@ -443,7 +413,7 @@ status 0
 | `out` | `double[6]` | see Result | You own this memory. The function writes it only when it returns 0. | must not be NULL |
 | `detail` | `rm_frame_error_detail *` | none | Receives the error detail. | may be NULL |
 
-- **Result:** Written to `out` (status 0 only). six end forces.
+- **Result:** Written to `out` when the status is 0. Six end forces.
 - **Errors:** It returns a non-zero code. The kind is `RM_FRAME_INVALID_INPUT` for a bad value, `RM_FRAME_NO_VALUE` when a result is not finite. A null pointer gives `RM_FRAME_NULL_POINTER`. Cause: `m` is not finite, `l` is not finite or not more than 0, `a` is outside 0 to `l`, or a result is not finite. What to correct: Correct the input that the error names (`detail.field`) so that it meets its limits.
 - **Single precision:** `rm_frame_fef_couple_f32` has the same arguments with `float` in place of `double`.
 - **Method:** It uses the slopes of the beam shape functions at the place of the moment.
@@ -478,7 +448,7 @@ status 0
 | `out` | `double[6]` | see Result | You own this memory. The function writes it only when it returns 0. | must not be NULL |
 | `detail` | `rm_frame_error_detail *` | none | Receives the error detail. | may be NULL |
 
-- **Result:** Written to `out` (status 0 only). six end forces.
+- **Result:** Written to `out` when the status is 0. Six end forces.
 - **Errors:** It returns a non-zero code. The kind is `RM_FRAME_INVALID_INPUT` for a bad value, `RM_FRAME_NO_VALUE` when a result is not finite. A null pointer gives `RM_FRAME_NULL_POINTER`. Cause: `w1` or `w2` is not finite, `l` is not finite or not more than 0, `a` is not finite or is negative, `b` is not more than `a` or is more than `l`, or a result is not finite. What to correct: Correct the input that the error names (`detail.field`) so that it meets its limits.
 - **Single precision:** `rm_frame_fef_linear_f32` has the same arguments with `float` in place of `double`.
 - **Method:** It integrates the straight-line load against the beam shape functions.
@@ -510,7 +480,7 @@ status 0
 | `out` | `double[6]` | see Result | You own this memory. The function writes it only when it returns 0. | must not be NULL |
 | `detail` | `rm_frame_error_detail *` | none | Receives the error detail. | may be NULL |
 
-- **Result:** Written to `out` (status 0 only). six end forces. Only the two axial values are not zero. Each is half of the total load, with a minus sign.
+- **Result:** Written to `out` when the status is 0. Six end forces. Only the two axial values are not zero. Each is half of the total load, with a minus sign.
 - **Errors:** It returns a non-zero code. The kind is `RM_FRAME_INVALID_INPUT` for a bad value, `RM_FRAME_NO_VALUE` when a result is not finite. A null pointer gives `RM_FRAME_NULL_POINTER`. Cause: `n` is not finite, `l` is not finite or not more than 0, or a result is not finite. What to correct: Correct the input that the error names (`detail.field`) so that it meets its limits.
 - **Single precision:** `rm_frame_fef_axial_uniform_f32` has the same arguments with `float` in place of `double`.
 - **Method:** It shares the total load `n·l` equally between the two ends.
@@ -543,7 +513,7 @@ status 0
 | `out` | `double[6]` | see Result | You own this memory. The function writes it only when it returns 0. | must not be NULL |
 | `detail` | `rm_frame_error_detail *` | none | Receives the error detail. | may be NULL |
 
-- **Result:** Written to `out` (status 0 only). six end forces. Only the two axial values are not zero.
+- **Result:** Written to `out` when the status is 0. Six end forces. Only the two axial values are not zero.
 - **Errors:** It returns a non-zero code. The kind is `RM_FRAME_INVALID_INPUT` for a bad value, `RM_FRAME_NO_VALUE` when a result is not finite. A null pointer gives `RM_FRAME_NULL_POINTER`. Cause: `p` is not finite, `l` is not finite or not more than 0, `a` is outside 0 to `l`, or a result is not finite. What to correct: Correct the input that the error names (`detail.field`) so that it meets its limits.
 - **Single precision:** `rm_frame_fef_axial_point_f32` has the same arguments with `float` in place of `double`.
 - **Method:** It shares the force between the two ends in the ratio of the distances.
@@ -580,7 +550,7 @@ status 0
 | `out` | `double[6]` | see Result | You own this memory. The function writes it only when it returns 0. | must not be NULL |
 | `detail` | `rm_frame_error_detail *` | none | Receives the error detail. | may be NULL |
 
-- **Result:** Written to `out` (status 0 only). six end forces in local axes: an axial pair and a moment pair.
+- **Result:** Written to `out` when the status is 0. Six end forces in local axes: an axial pair and a moment pair.
 - **Errors:** It returns a non-zero code. The kind is `RM_FRAME_INVALID_INPUT` for a bad value, `RM_FRAME_NO_VALUE` when a result is not finite. A null pointer gives `RM_FRAME_NULL_POINTER`. Cause: `e`, `a`, `i` or `depth` is not finite or not more than 0, `alpha`, `dt` or `dt_grad` is not finite, or a result is not finite. What to correct: Correct the input that the error names (`detail.field`) so that it meets its limits.
 - **Single precision:** `rm_frame_fef_thermal_f32` has the same arguments with `float` in place of `double`.
 - **Method:** It multiplies the strain from the heat by the axial and bending stiffness.
@@ -613,7 +583,7 @@ status 0
 | `out` | `double[6]` | see Result | You own this memory. The function writes it only when it returns 0. | must not be NULL |
 | `detail` | `rm_frame_error_detail *` | none | Receives the error detail. | may be NULL |
 
-- **Result:** Written to `out` (status 0 only). six end forces for the member with the hinge.
+- **Result:** Written to `out` when the status is 0. Six end forces for the member with the hinge.
 - **Errors:** It returns a non-zero code. The kind is `RM_FRAME_INVALID_INPUT` for a bad value, `RM_FRAME_NO_VALUE` when a result is not finite. A null pointer gives `RM_FRAME_NULL_POINTER`. Cause: `l` is not finite or not more than 0, a value of `fef` is not finite, or a result is not finite. What to correct: Correct the input that the error names (`detail.field`) so that it meets its limits.
 - **Single precision:** `rm_frame_released_fixed_end_f32` has the same arguments with `float` in place of `double`.
 - **Method:** It removes the moment of each hinged end by static condensation.
@@ -648,7 +618,7 @@ status 0
 | `out` | `double[2]` | see Result | You own this memory. The function writes it only when it returns 0. | must not be NULL |
 | `detail` | `rm_frame_error_detail *` | none | Receives the error detail. | may be NULL |
 
-- **Result:** Written to `out` (status 0 only). two numbers `[along, across]`, the load for each length in local axes.
+- **Result:** Written to `out` when the status is 0. Two numbers `[along, across]`, the load for each length in local axes.
 - **Errors:** It returns a non-zero code. The kind is `RM_FRAME_INVALID_INPUT` for a bad value, `RM_FRAME_NO_VALUE` when a result is not finite. A null pointer gives `RM_FRAME_NULL_POINTER`. Cause: `qx` or `qy` is not finite, a point is not finite, the two points are the same, or a result is not finite. What to correct: Correct the input that the error names (`detail.field`) so that it meets its limits.
 - **Single precision:** `rm_frame_local_load_f32` has the same arguments with `float` in place of `double`.
 - **Method:** It rotates the load by the angle of the member.
@@ -683,7 +653,7 @@ status 0
 | `out` | `double[2]` | see Result | You own this memory. The function writes it only when it returns 0. | must not be NULL |
 | `detail` | `rm_frame_error_detail *` | none | Receives the error detail. | may be NULL |
 
-- **Result:** Written to `out` (status 0 only). two numbers `[along, across]`, the load for each member length in local axes.
+- **Result:** Written to `out` when the status is 0. Two numbers `[along, across]`, the load for each member length in local axes.
 - **Errors:** It returns a non-zero code. The kind is `RM_FRAME_INVALID_INPUT` for a bad value, `RM_FRAME_NO_VALUE` when a result is not finite. A null pointer gives `RM_FRAME_NULL_POINTER`. Cause: `qy` is not finite, a point is not finite, the two points are the same, or a result is not finite. What to correct: Correct the input that the error names (`detail.field`) so that it meets its limits.
 - **Single precision:** `rm_frame_projected_load_f32` has the same arguments with `float` in place of `double`.
 - **Method:** It scales the vertical load to a load for each member length, then splits it into the local axes.
@@ -718,7 +688,7 @@ status 0
 | `react, react_len` | `double *`, `size_t` | force; moment | Filled with the support forces. | exactly `n` values |
 | `detail` | `rm_frame_error_detail *` | none | Receives the error detail. | may be NULL |
 
-- **Result:** Written to `out` (status 0 only). `disp` holds the movement of each node. `react` holds the support force at each degree of freedom.
+- **Result:** Written to `out` when the status is 0. `disp` holds the movement of each node. `react` holds the support force at each degree of freedom.
 - **Errors:** It returns a non-zero code. The kind is `RM_FRAME_INVALID_INPUT` for a bad value, `RM_FRAME_NO_VALUE` when a result is not finite, and `RM_FRAME_UNSTABLE` for a mechanism. A null pointer gives `RM_FRAME_NULL_POINTER`. Cause: the model is not valid, a list has the wrong length, the truss is a mechanism (error `Unstable`, with the degree of freedom that failed), or a result is not finite. What to correct: Add supports until the structure cannot move without bending, and check the lists and counts.
 - **Single precision:** `rm_frame_truss_solve_f32` has the same arguments with `float` in place of `double`.
 - **Method:** It builds the stiffness matrix of the whole truss, solves `K u = P` with an LDLT factorization, then finds the reactions.
@@ -759,7 +729,7 @@ react -10 2.5 -0 17.5 -0 0
 | `out, out_len` | `double *`, `size_t` | force; moment | Filled with one axial force for each bar. | `out_len` equals the bar count |
 | `detail` | `rm_frame_error_detail *` | none | Receives the error detail. | may be NULL |
 
-- **Result:** Written to `out` (status 0 only). `out` holds the axial force of each bar. A pull is positive.
+- **Result:** Written to `out` when the status is 0. `out` holds the axial force of each bar. A pull is positive.
 - **Errors:** It returns a non-zero code. The kind is `RM_FRAME_INVALID_INPUT` for a bad value, `RM_FRAME_NO_VALUE` when a result is not finite. A null pointer gives `RM_FRAME_NULL_POINTER`. Cause: the model is not valid, `disp` or `out` has the wrong length, or a result is not finite. It does not check that the truss is stable. What to correct: Correct the input that the error names (`detail.field`) so that it meets its limits.
 - **Single precision:** `rm_frame_bar_forces_f32` has the same arguments with `float` in place of `double`.
 - **Method:** It multiplies the stiffness of each bar by the change of its length.
@@ -800,7 +770,7 @@ forces 11.6666666666667 -21.0323824402066 -3.00462606288666
 | `react, react_len` | `double *`, `size_t` | force; moment | Filled with the support forces. | exactly `n` values |
 | `detail` | `rm_frame_error_detail *` | none | Receives the error detail. | may be NULL |
 
-- **Result:** Written to `out` (status 0 only). `disp` holds the movement and turn of each node. `react` holds the support force or moment at each degree of freedom.
+- **Result:** Written to `out` when the status is 0. `disp` holds the movement and turn of each node. `react` holds the support force or moment at each degree of freedom.
 - **Errors:** It returns a non-zero code. The kind is `RM_FRAME_INVALID_INPUT` for a bad value, `RM_FRAME_NO_VALUE` when a result is not finite, and `RM_FRAME_UNSTABLE` for a mechanism. A null pointer gives `RM_FRAME_NULL_POINTER`. Cause: the model is not valid, a list has the wrong length, the frame is a mechanism (error `Unstable`), or a result is not finite. What to correct: Add supports until the structure cannot move without bending, and check the lists and counts.
 - **Single precision:** `rm_frame_frame_solve_f32` has the same arguments with `float` in place of `double`.
 - **Method:** It builds the stiffness matrix of the whole frame, solves `K u = P` with an LDLT factorization, then finds the reactions.
@@ -841,7 +811,7 @@ react 0 10 40 -0 0 0
 | `out, out_len` | `double (*)[6]`, `size_t` | force; moment | Filled with six end forces for each member. | `out_len` equals the member count |
 | `detail` | `rm_frame_error_detail *` | none | Receives the error detail. | may be NULL |
 
-- **Result:** Written to `out` (status 0 only). each row holds `[N1, V1, M1, N2, V2, M2]` in local axes: axial force, shear force and moment at the start and at the end.
+- **Result:** Written to `out` when the status is 0. Each row holds `[N1, V1, M1, N2, V2, M2]` in local axes: axial force, shear force and moment at the start and at the end.
 - **Errors:** It returns a non-zero code. The kind is `RM_FRAME_INVALID_INPUT` for a bad value, `RM_FRAME_NO_VALUE` when a result is not finite. A null pointer gives `RM_FRAME_NULL_POINTER`. Cause: the model is not valid, `disp` or `out` has the wrong length, or a result is not finite. What to correct: Correct the input that the error names (`detail.field`) so that it meets its limits.
 - **Single precision:** `rm_frame_member_end_forces_f32` has the same arguments with `float` in place of `double`.
 - **Method:** It multiplies the stiffness of each member by its end movements and adds the fixed-end forces of its loads.
@@ -884,7 +854,7 @@ forces[0] 0 10 40 0 -10 -1.4210854715202e-14
 | `out` | `double[3]` | see Result | You own this memory. The function writes it only when it returns 0. | must not be NULL |
 | `detail` | `rm_frame_error_detail *` | none | Receives the error detail. | may be NULL |
 
-- **Result:** Written to `out` (status 0 only). three numbers `[N, V, M]` at `x`.
+- **Result:** Written to `out` when the status is 0. Three numbers `[N, V, M]` at `x`.
 - **Errors:** It returns a non-zero code. The kind is `RM_FRAME_INVALID_INPUT` for a bad value, `RM_FRAME_NO_VALUE` when a result is not finite. A null pointer gives `RM_FRAME_NULL_POINTER`. Cause: a value of `q`, `w` or `n` is not finite, `l` is not finite or not more than 0, `x` is outside 0 to `l`, or a result is not finite. What to correct: Correct the input that the error names (`detail.field`) so that it meets its limits.
 - **Single precision:** `rm_frame_section_forces_f32` has the same arguments with `float` in place of `double`.
 - **Method:** It starts from the forces at the start end and adds the effect of the even loads up to `x`.
@@ -921,7 +891,7 @@ status 0
 | `out` | `double[2]` | see Result | You own this memory. The function writes it only when it returns 0. | must not be NULL |
 | `detail` | `rm_frame_error_detail *` | none | Receives the error detail. | may be NULL |
 
-- **Result:** Written to `out` (status 0 only). two numbers `[u, v]`: the movement along the member and across it at `x`.
+- **Result:** Written to `out` when the status is 0. Two numbers `[u, v]`: the movement along the member and across it at `x`.
 - **Errors:** It returns a non-zero code. The kind is `RM_FRAME_INVALID_INPUT` for a bad value, `RM_FRAME_NO_VALUE` when a result is not finite. A null pointer gives `RM_FRAME_NULL_POINTER`. Cause: a value of `d` or `w` is not finite, `e`, `i` or `l` is not finite or not more than 0, `x` is outside 0 to `l`, or a result is not finite. What to correct: Correct the input that the error names (`detail.field`) so that it meets its limits.
 - **Single precision:** `rm_frame_section_deflection_f32` has the same arguments with `float` in place of `double`.
 - **Method:** It mixes the end movements with the beam shape functions and adds the extra sag from the even load.
@@ -945,82 +915,11 @@ status 0
 
 
 
-Success is `RM_FRAME_OK` (0). For a known argument at zero-based position `k`,
-an error code is `kind + 256 * (k + 1)`; otherwise it is just `kind`.
-Model fields `nodes`, `bars`, `members`, `supports`, `loads` and `member_loads`
-map to the position of the C `model` argument. The detail `field` retains the
-core name, so it can be `members` while the code identifies `model`.
-For example, `fef_uniform` with zero `l` returns 513 (kind 1, second argument).
-These codes and argument positions are stable for bindings of .NET, Java, Perl
-and Ada. Null checks precede conversions and the core call.
-
-| Kind | Constant | Name from `rm_frame_error_kind_name` |
-|---:|---|---|
-| 1 | `RM_FRAME_INVALID_INPUT` | `invalid_input` |
-| 2 | `RM_FRAME_UNSTABLE` | `unstable` |
-| 3 | `RM_FRAME_NO_VALUE` | `no_value` |
-| 4 | `RM_FRAME_NULL_POINTER` | `null_pointer` |
-| 5 | `RM_FRAME_PANIC` | `panic` |
-| 6 | `RM_FRAME_UNKNOWN_ERROR` | `unknown_error` |
-
-`rm_frame_error_kind(code)` extracts the low eight bits.
-`rm_frame_error_kind_name(code)` returns `ok` for success and `unknown` for an
-unknown kind. It and `rm_frame_version()` return static nul-terminated strings;
-do not free them. `rm_frame_version()` gives the core version.
-
-`rm_frame_error_detail` is shared by both precisions, is 208 bytes, and has this
-layout on every supported target:
-
-| Field | C type | Byte offset |
-|---|---|---:|
-| `code` | `int32_t` | 0 |
-| `set` | `uint32_t` | 4 |
-| `expected` | `uint64_t` | 8 |
-| `found` | `uint64_t` | 16 |
-| `index` | `uint64_t` | 24 |
-| `expected_value` | `double` | 32 |
-| `found_value` | `double` | 40 |
-| `field` | `char[32]` | 48 |
-| `reason` | `char[128]` | 80 |
-
-`code` equals the return code. `set` selects valid numeric fields:
-`RM_FRAME_DETAIL_EXPECTED` (1), `RM_FRAME_DETAIL_FOUND` (2),
-`RM_FRAME_DETAIL_INDEX` (4), `RM_FRAME_DETAIL_EXPECTED_VALUE` (8), and
-`RM_FRAME_DETAIL_FOUND_VALUE` (16). An unset numeric field is zero. Currently
-only the index bit is emitted: `Unstable` puts its global degree of freedom in
-`index`, including index zero. A set bit distinguishes zero from an absent value.
-`field` and `reason` are nul-terminated UTF-8, truncated at character boundaries,
-with zero trailing bytes. On success the entire struct is zeroed.
-Use one caller-owned struct for each call in progress, or pass null. It must be
-aligned, writable, and must not overlap any other argument. No error state is
-stored by the library; read the struct before reusing it for another call.
-
 ## Number types
 
 C types: `double` (f64) in the plain functions, `float` (f32) in the `_f32` functions; `size_t` for counts and indices (from 0); `int32_t` for flags, release codes and status.
 
-`rm_frame_<function>` uses `double` (f64); `rm_frame_<function>_f32` uses `float`
-(f32). `rm_frame_work_len` and the three fixed functions are precision independent.
-Use the argument order in the generated header and the table below. Every
-fallible function returns an `int32_t` status and takes `rm_frame_error_detail *`
-as its last argument, after the output arguments. Pass `NULL` to omit details.
-The fixed functions are `rm_frame_error_kind`, `rm_frame_error_kind_name` and
-`rm_frame_version`; none takes a detail argument.
 
-Points and vectors are C arrays; matrices are row-major arrays (entry
-`row * columns + column`). Counts and indices are `size_t`, flags and release
-codes are `int32_t`. Indices start at zero. Use one consistent set of units.
-Global X points right, Y up, and rotations and moments are counterclockwise.
-Local x points from start to end; local y is x turned by +90 degrees.
-End displacements are `[u1, v1, theta1, u2, v2, theta2]`; end forces on the
-member are `[N1, V1, M1, N2, V2, M2]`. Bar force is positive in tension.
-
-| Release constant | Code | End moment release |
-|---|---:|---|
-| `RM_FRAME_RELEASE_NEITHER` | 0 | Neither |
-| `RM_FRAME_RELEASE_START` | 1 | Start |
-| `RM_FRAME_RELEASE_END` | 2 | End |
-| `RM_FRAME_RELEASE_BOTH` | 3 | Both |
 
 ### Models and buffer lengths
 
@@ -1179,6 +1078,76 @@ fef_uniform 0 -20 -13.3333333333333 0 -20 13.3333333333333
 fef_uniform_f32 0 -20 -13.3333 0 -20 13.3333
 unsupported 2 2 unstable index 3
 ```
+
+---
+
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-frame/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-frame/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
+
+
+
+## Accuracy
+
+The library results were compared with an independent calculation made with the Python package `mpmath` at high precision. The comparison covers 21 functions, in f64 and f32, and 4802 test rows in all. For each row, the report measures the error as a multiple of the machine epsilon (the smallest relative step of the number type). The largest measured ratio is 6578 for f64 and 56.91 for f32. This is a measured ratio, not a percentage, and it is no guarantee for each model. The calculation is linear elastic, small-displacement and plane. The library does not check a member against a design standard.
+
+## Release notes
+
+Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-frame/blob/main/CHANGELOG.md).
+
+### Unreleased
+
+- C library: static, shared and `no_std` static library, with a generated header. Every function works in `f64` and `f32`, and the models are C structs. It is in this repository and in no package registry. Build it from a checkout.
+
+## Help
+
+Open an issue at https://github.com/ricemath/ricemath-frame/issues for a question or a fault.
+
+## Technical notes
+
+Firmware: build the `no_std` static library with the target installed:
+
+```sh
+cargo rustc --release -p ricemath-frame-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf
+```
+
+It contains a panic handler, so firmware links one Rust static library only. Model checks, solves and force recovery are absent without `std`: they copy C models into Rust elements. Element, load, section, release, linear algebra and work-length functions remain available. The header declares the full host API; do not call the absent model functions from firmware.
+
+The header `capi/include/ricemath_frame.h` is generated, not hand edited:
+
+```sh
+python3 -I tools/gen_capi.py
+```
+
+
+
+## Example
+
+The C99 program [capi/examples/example.c](../capi/examples/example.c) solves a
+three-bar truss using test numbers in consistent units, recovers bar forces,
+prints fixed-end forces in both precisions, then removes supports to show an
+instability code and index. The gate links it against both static and shared
+libraries and compares their output with this block, copied from a run:
+
+<!-- expected output of capi/examples/example.c -->
+```text
+disp 0 0 5.83333333333333e-05 0 0.000102404426949529 -8.45446758069887e-05
+react -10 2.5 -0 17.5 -0 0
+bar forces 11.6666666666667 -21.0323824402066 -3.00462606288666
+fef_uniform 0 -20 -13.3333333333333 0 -20 13.3333333333333
+fef_uniform_f32 0 -20 -13.3333 0 -20 13.3333
+unsupported 2 2 unstable index 3
+```
+
+---
+
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-frame/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-frame/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
 
 ---
 

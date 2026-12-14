@@ -111,7 +111,7 @@ These functions are in the package too. They take the same kind of arguments. Ea
 | --- | --- | --- | --- | --- |
 | `n` | `number` | count | The count of degrees of freedom. | whole number, 0 to 2^53 |
 
-- **Result:** `Float64Array` with one number: the work count.
+- **Result:** `Float64Array` with one number (a count, no unit): the work count. The number `n * (n + 1)`.
 - **Errors:** It throws `FrameError`. `e.code` is `invalid_input` for a bad value, `no_value` when a result is not finite. Cause: it does not return an error. A very large `n` makes the number too big for the type. What to correct: Correct the input that the error names (`e.input`) so that it meets its limits.
 - **Single precision:** `m.f32.workLen` takes the same arguments. It rounds each number to f32, and it widens the result to f64.
 - **Method:** It multiplies `n` by `n + 1`.
@@ -136,9 +136,9 @@ console.log(m.f64.workLen(6)[0]);
 | `e` | `number` | force per area | The modulus of elasticity | more than 0 |
 | `a` | `number` | length² | The cross-section area | more than 0 |
 | `i` | `number` | length to the 4th power | The second moment of area of the cross-section | more than 0 |
-| `l` | `number` | length | The length . All values are finite and in consistent units | more than 0 |
+| `l` | `number` | length | The length  | more than 0 |
 
-- **Result:** `Float64Array` (force, moment, length or radian as the Result below says; matrices are row-major). a 6 by 6 table in the order `[u1, v1, turn1, u2, v2, turn2]`: along, across and turn at the start, then at the end.
+- **Result:** `Float64Array`; a matrix is row-major. A 6 by 6 table in the order `[u1, v1, turn1, u2, v2, turn2]`: along, across and turn at the start, then at the end.
 - **Errors:** It throws `FrameError`. `e.code` is `invalid_input` for a bad value, `no_value` when a result is not finite. Cause: `e`, `a`, `i` or `l` is not finite or not more than 0, or a result is not finite (error `NoValue`). What to correct: Correct the input that the error names (`e.input`) so that it meets its limits.
 - **Single precision:** `m.f32.frameLocalStiffness` takes the same arguments. It rounds each number to f32, and it widens the result to f64.
 - **Method:** It builds the table of the Euler-Bernoulli beam from `EA/l` and the bending terms `12EI/l³`, `6EI/l²`, `4EI/l` and `2EI/l`.
@@ -161,15 +161,18 @@ for (let k = 0; k < 36; k += 6) console.log(Array.from(r.slice(k, k + 6)).join('
 ### frameGlobalStiffness
 
 **In plain words:** Tells you how stiff one beam is, when it lies at any angle in the structure. You give the two end points of the beam.
-- **Call:** `m.f64.frameGlobalStiffness(start, end)`
+- **Call:** `m.f64.frameGlobalStiffness(e, a, i, start, end)`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `start` | `number[]` | length | The end points `[x, y]` in length units. Both are finite and they are not the same point | finite |
-| `end` | `number[]` | length | The end points `[x, y]` in length units. Both are finite and they are not the same point | finite |
+| `e` | `number` | force per area | The modulus of elasticity | more than 0 |
+| `a` | `number` | length² | The cross-section area | more than 0 |
+| `i` | `number` | length to the 4th power | The second moment of area of the cross-section | more than 0 |
+| `start` | `number[]` | length | The end points `[x, y]` in length units | finite; the two points differ |
+| `end` | `number[]` | length | The end points `[x, y]` in length units | finite; the two points differ |
 
-- **Result:** `Float64Array` (force, moment, length or radian as the Result below says; matrices are row-major). a 6 by 6 table in global axes, in the order `[x1, y1, turn1, x2, y2, turn2]`.
+- **Result:** `Float64Array`; a matrix is row-major. A 6 by 6 table in global axes, in the order `[x1, y1, turn1, x2, y2, turn2]`.
 - **Errors:** It throws `FrameError`. `e.code` is `invalid_input` for a bad value, `no_value` when a result is not finite. Cause: `e`, `a` or `i` is not finite or not more than 0, a point is not finite, the two points are the same, or a result is not finite. What to correct: Correct the input that the error names (`e.input`) so that it meets its limits.
 - **Single precision:** `m.f32.frameGlobalStiffness` takes the same arguments. It rounds each number to f32, and it widens the result to f64.
 - **Method:** It builds the local table and turns it into global axes with the angle of the beam.
@@ -202,7 +205,7 @@ for (let k = 0; k < 36; k += 6) console.log(Array.from(r.slice(k, k + 6)).join('
 | `start` | `number[]` | length | The end points `[x, y]`, finite and different | finite |
 | `end` | `number[]` | length | The end points `[x, y]`, finite and different | finite |
 
-- **Result:** `Float64Array` (force, moment, length or radian as the Result below says; matrices are row-major). a 4 by 4 table in the order `[x1, y1, x2, y2]`.
+- **Result:** `Float64Array`; a matrix is row-major. A 4 by 4 table in the order `[x1, y1, x2, y2]`.
 - **Errors:** It throws `FrameError`. `e.code` is `invalid_input` for a bad value, `no_value` when a result is not finite. Cause: `e` or `a` is not finite or not more than 0, a point is not finite, the two points are the same, or a result is not finite. What to correct: Correct the input that the error names (`e.input`) so that it meets its limits.
 - **Single precision:** `m.f32.trussGlobalStiffness` takes the same arguments. It rounds each number to f32, and it widens the result to f64.
 - **Method:** It multiplies the axial stiffness `EA/l` by the products of the direction cosines of the bar.
@@ -223,13 +226,18 @@ for (let k = 0; k < 16; k += 4) console.log(Array.from(r.slice(k, k + 4)).join('
 ### releasedLocalStiffness
 
 **In plain words:** Tells you how stiff a beam is when one or both ends have a hinge. Use it for a beam that is pinned to its neighbour.
-- **Call:** `m.f64.releasedLocalStiffness()`
+- **Call:** `m.f64.releasedLocalStiffness(e, a, i, l, release)`
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
+| `e` | `number` | force per area | The modulus of elasticity | more than 0 |
+| `a` | `number` | length² | The cross-section area | more than 0 |
+| `i` | `number` | length to the 4th power | The second moment of area of the cross-section | more than 0 |
+| `l` | `number` | length | The length  | more than 0 |
+| `release` | `number` | none | Which end is a hinge: `Neither` 0, `Start` 1, `End` 2 or `Both` 3. | 0 to 3 |
 
-- **Result:** `Float64Array` (force, moment, length or radian as the Result below says; matrices are row-major). a 6 by 6 table in local axes. A hinged end carries no moment.
+- **Result:** `Float64Array`; a matrix is row-major. A 6 by 6 table in local axes. A hinged end carries no moment.
 - **Errors:** It throws `FrameError`. `e.code` is `invalid_input` for a bad value, `no_value` when a result is not finite. Cause: `e`, `a`, `i` or `l` is not finite or not more than 0, or a result is not finite. What to correct: Correct the input that the error names (`e.input`) so that it meets its limits.
 - **Single precision:** `m.f32.releasedLocalStiffness` takes the same arguments. It rounds each number to f32, and it widens the result to f64.
 - **Method:** It removes the turn of the hinged end from the full table by static condensation.
@@ -260,7 +268,7 @@ for (let k = 0; k < 36; k += 6) console.log(Array.from(r.slice(k, k + 6)).join('
 | `w` | `number` | finite | The load for each length | force per length |
 | `l` | `number` | length | The member length | more than 0 |
 
-- **Result:** `Float64Array` (force, moment, length or radian as the Result below says; matrices are row-major). six end forces. The shear is `-w·l/2` at each end. The moments are `-w·l²/12` at the start and `w·l²/12` at the end.
+- **Result:** `Float64Array`; a matrix is row-major. Six end forces. The shear is `-w·l/2` at each end. The moments are `-w·l²/12` at the start and `w·l²/12` at the end.
 - **Errors:** It throws `FrameError`. `e.code` is `invalid_input` for a bad value, `no_value` when a result is not finite. Cause: `w` is not finite, `l` is not finite or not more than 0, or a result is not finite. What to correct: Correct the input that the error names (`e.input`) so that it meets its limits.
 - **Single precision:** `m.f32.fefUniform` takes the same arguments. It rounds each number to f32, and it widens the result to f64.
 - **Method:** It uses the closed formula for a beam with both ends held.
@@ -288,7 +296,7 @@ console.log(Array.from(r).join(' '));
 | `b` | `number` | more than `a` | The end of the load, measured from the start node | up to `l` |
 | `l` | `number` | length | The length | more than 0 |
 
-- **Result:** `Float64Array` (force, moment, length or radian as the Result below says; matrices are row-major). six end forces.
+- **Result:** `Float64Array`; a matrix is row-major. Six end forces.
 - **Errors:** It throws `FrameError`. `e.code` is `invalid_input` for a bad value, `no_value` when a result is not finite. Cause: `w` is not finite, `l` is not finite or not more than 0, `a` is outside 0 to `l`, `b` is not more than `a` or is more than `l`, or a result is not finite. What to correct: Correct the input that the error names (`e.input`) so that it meets its limits.
 - **Single precision:** `m.f32.fefPartialUniform` takes the same arguments. It rounds each number to f32, and it widens the result to f64.
 - **Method:** It integrates the load against the beam shape functions with an exact three-point Gauss-Legendre rule.
@@ -315,7 +323,7 @@ console.log(Array.from(r).join(' '));
 | `a` | `number` | length | The place, measured from the start node | from 0 to `l` |
 | `l` | `number` | length | The length | more than 0 |
 
-- **Result:** `Float64Array` (force, moment, length or radian as the Result below says; matrices are row-major). six end forces.
+- **Result:** `Float64Array`; a matrix is row-major. Six end forces.
 - **Errors:** It throws `FrameError`. `e.code` is `invalid_input` for a bad value, `no_value` when a result is not finite. Cause: `p` is not finite, `l` is not finite or not more than 0, `a` is outside 0 to `l`, or a result is not finite. What to correct: Correct the input that the error names (`e.input`) so that it meets its limits.
 - **Single precision:** `m.f32.fefPoint` takes the same arguments. It rounds each number to f32, and it widens the result to f64.
 - **Method:** It uses the beam shape functions at the place of the force.
@@ -342,7 +350,7 @@ console.log(Array.from(r).join(' '));
 | `a` | `number` | length | The place, measured from the start node | from 0 to `l` |
 | `l` | `number` | length | The length | more than 0 |
 
-- **Result:** `Float64Array` (force, moment, length or radian as the Result below says; matrices are row-major). six end forces.
+- **Result:** `Float64Array`; a matrix is row-major. Six end forces.
 - **Errors:** It throws `FrameError`. `e.code` is `invalid_input` for a bad value, `no_value` when a result is not finite. Cause: `m` is not finite, `l` is not finite or not more than 0, `a` is outside 0 to `l`, or a result is not finite. What to correct: Correct the input that the error names (`e.input`) so that it meets its limits.
 - **Single precision:** `m.f32.fefCouple` takes the same arguments. It rounds each number to f32, and it widens the result to f64.
 - **Method:** It uses the slopes of the beam shape functions at the place of the moment.
@@ -371,7 +379,7 @@ console.log(Array.from(r).join(' '));
 | `b` | `number` | more than `a` | The end of the load | up to `l` |
 | `l` | `number` | length | The length | more than 0 |
 
-- **Result:** `Float64Array` (force, moment, length or radian as the Result below says; matrices are row-major). six end forces.
+- **Result:** `Float64Array`; a matrix is row-major. Six end forces.
 - **Errors:** It throws `FrameError`. `e.code` is `invalid_input` for a bad value, `no_value` when a result is not finite. Cause: `w1` or `w2` is not finite, `l` is not finite or not more than 0, `a` is not finite or is negative, `b` is not more than `a` or is more than `l`, or a result is not finite. What to correct: Correct the input that the error names (`e.input`) so that it meets its limits.
 - **Single precision:** `m.f32.fefLinear` takes the same arguments. It rounds each number to f32, and it widens the result to f64.
 - **Method:** It integrates the straight-line load against the beam shape functions.
@@ -397,7 +405,7 @@ console.log(Array.from(r).join(' '));
 | `n` | `number` | force per length | The load for each length along the member | finite |
 | `l` | `number` | length | The length | more than 0 |
 
-- **Result:** `Float64Array` (force, moment, length or radian as the Result below says; matrices are row-major). six end forces. Only the two axial values are not zero. Each is half of the total load, with a minus sign.
+- **Result:** `Float64Array`; a matrix is row-major. Six end forces. Only the two axial values are not zero. Each is half of the total load, with a minus sign.
 - **Errors:** It throws `FrameError`. `e.code` is `invalid_input` for a bad value, `no_value` when a result is not finite. Cause: `n` is not finite, `l` is not finite or not more than 0, or a result is not finite. What to correct: Correct the input that the error names (`e.input`) so that it meets its limits.
 - **Single precision:** `m.f32.fefAxialUniform` takes the same arguments. It rounds each number to f32, and it widens the result to f64.
 - **Method:** It shares the total load `n·l` equally between the two ends.
@@ -424,7 +432,7 @@ console.log(Array.from(r).join(' '));
 | `a` | `number` | length | The place, measured from the start node | from 0 to `l` |
 | `l` | `number` | length | The length | more than 0 |
 
-- **Result:** `Float64Array` (force, moment, length or radian as the Result below says; matrices are row-major). six end forces. Only the two axial values are not zero.
+- **Result:** `Float64Array`; a matrix is row-major. Six end forces. Only the two axial values are not zero.
 - **Errors:** It throws `FrameError`. `e.code` is `invalid_input` for a bad value, `no_value` when a result is not finite. Cause: `p` is not finite, `l` is not finite or not more than 0, `a` is outside 0 to `l`, or a result is not finite. What to correct: Correct the input that the error names (`e.input`) so that it meets its limits.
 - **Single precision:** `m.f32.fefAxialPoint` takes the same arguments. It rounds each number to f32, and it widens the result to f64.
 - **Method:** It shares the force between the two ends in the ratio of the distances.
@@ -455,8 +463,8 @@ console.log(Array.from(r).join(' '));
 | `dtGrad` | `number` | temperature | The top temperature minus the bottom temperature | finite |
 | `depth` | `number` | length | The height of the cross-section | more than 0 |
 
-- **Result:** `Float64Array` (force, moment, length or radian as the Result below says; matrices are row-major). six end forces in local axes: an axial pair and a moment pair.
-- **Errors:** It throws `FrameError`. `e.code` is `invalid_input` for a bad value, `no_value` when a result is not finite. Cause: `e`, `a`, `i` or `depth` is not finite or not more than 0, `alpha`, `dt` or `dt_grad` is not finite, or a result is not finite. What to correct: Correct the input that the error names (`e.input`) so that it meets its limits.
+- **Result:** `Float64Array`; a matrix is row-major. Six end forces in local axes: an axial pair and a moment pair.
+- **Errors:** It throws `FrameError`. `e.code` is `invalid_input` for a bad value, `no_value` when a result is not finite. Cause: `e`, `a`, `i` or `depth` is not finite or not more than 0, `alpha`, `dt` or `dtGrad` is not finite, or a result is not finite. What to correct: Correct the input that the error names (`e.input`) so that it meets its limits.
 - **Single precision:** `m.f32.fefThermal` takes the same arguments. It rounds each number to f32, and it widens the result to f64.
 - **Method:** It multiplies the strain from the heat by the axial and bending stiffness.
 - **Example:**
@@ -482,7 +490,7 @@ console.log(Array.from(r).join(' '));
 | `fef` | `number[]` | force; moment | The six end forces from a `fef_` function | all finite |
 | `release` | `number` | none | `Neither`, `Start`, `End` or `Both` | finite |
 
-- **Result:** `Float64Array` (force, moment, length or radian as the Result below says; matrices are row-major). six end forces for the member with the hinge.
+- **Result:** `Float64Array`; a matrix is row-major. Six end forces for the member with the hinge.
 - **Errors:** It throws `FrameError`. `e.code` is `invalid_input` for a bad value, `no_value` when a result is not finite. Cause: `l` is not finite or not more than 0, a value of `fef` is not finite, or a result is not finite. What to correct: Correct the input that the error names (`e.input`) so that it meets its limits.
 - **Single precision:** `m.f32.releasedFixedEnd` takes the same arguments. It rounds each number to f32, and it widens the result to f64.
 - **Method:** It removes the moment of each hinged end by static condensation.
@@ -510,7 +518,7 @@ console.log(Array.from(r).join(' '));
 | `start` | `number[]` | length | The member end points `[x, y]` | finite and different |
 | `end` | `number[]` | length | The member end points `[x, y]` | finite and different |
 
-- **Result:** `Float64Array` (force, moment, length or radian as the Result below says; matrices are row-major). two numbers `[along, across]`, the load for each length in local axes.
+- **Result:** `Float64Array`; a matrix is row-major. Two numbers `[along, across]`, the load for each length in local axes.
 - **Errors:** It throws `FrameError`. `e.code` is `invalid_input` for a bad value, `no_value` when a result is not finite. Cause: `qx` or `qy` is not finite, a point is not finite, the two points are the same, or a result is not finite. What to correct: Correct the input that the error names (`e.input`) so that it meets its limits.
 - **Single precision:** `m.f32.localLoad` takes the same arguments. It rounds each number to f32, and it widens the result to f64.
 - **Method:** It rotates the load by the angle of the member.
@@ -537,7 +545,7 @@ console.log(Array.from(r).join(' '));
 | `start` | `number[]` | length | The member end points `[x, y]` | finite and different |
 | `end` | `number[]` | length | The member end points `[x, y]` | finite and different |
 
-- **Result:** `Float64Array` (force, moment, length or radian as the Result below says; matrices are row-major). two numbers `[along, across]`, the load for each member length in local axes.
+- **Result:** `Float64Array`; a matrix is row-major. Two numbers `[along, across]`, the load for each member length in local axes.
 - **Errors:** It throws `FrameError`. `e.code` is `invalid_input` for a bad value, `no_value` when a result is not finite. Cause: `qy` is not finite, a point is not finite, the two points are the same, or a result is not finite. What to correct: Correct the input that the error names (`e.input`) so that it meets its limits.
 - **Single precision:** `m.f32.projectedLoad` takes the same arguments. It rounds each number to f32, and it widens the result to f64.
 - **Method:** It scales the vertical load to a load for each member length, then splits it into the local axes.
@@ -560,9 +568,9 @@ console.log(Array.from(r).join(' '));
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `truss` | `number \| number[]` list | see below | Model: counts `nodes, bars, supports, loads`, then node rows (x, y), bar rows (start, end, e, area), support rows (node, fix x, y, rotation, spring x, y, rotation) and load rows (node, fx, fy, mz). | node numbers must exist; see Truss checks in the Errors section |
+| `truss` | `list of `number` and `number[]` (`Arg[]`), spread into the call` | length, force, force per area, area | The model. First the counts `nodes, bars, supports, loads`. Then the node rows (x, y), the bar rows (start, end, e, area), the support rows (node, fix x, y, rotation as 0 or 1, spring x, y, rotation) and the load rows (node, fx, fy, mz). | node numbers must exist; all numbers finite; `e` and area more than 0; no rotation, moment or rotation spring |
 
-- **Result:** Object `{ disp, react }`, each a `Float64Array` of length `n` (length or radian for `disp`; force or moment for `react`). `disp` holds the movement of each node. `react` holds the support force at each degree of freedom.
+- **Result:** Object `{ disp, react }`. Each field is a `Float64Array` of length `n`. `disp` is in length and radian. `react` is in force and moment. `disp` holds the movement of each node. `react` holds the support force at each degree of freedom.
 - **Errors:** It throws `FrameError`. `e.code` is `invalid_input` for a bad value, `no_value` when a result is not finite, and `unstable` for a mechanism. Cause: the model is not valid, a list has the wrong length, the truss is a mechanism (error `Unstable`, with the degree of freedom that failed), or a result is not finite. What to correct: Add supports until the structure cannot move without bending, and check the lists and counts.
 - **Single precision:** `m.f32.trussSolve` takes the same arguments. It rounds each number to f32, and it widens the result to f64.
 - **Method:** It builds the stiffness matrix of the whole truss, solves `K u = P` with an LDLT factorization, then finds the reactions.
@@ -592,10 +600,10 @@ console.log(Array.from(r.react).join(' '));
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `truss` | `list` | see `trussSolve` | The same model as for the solve. | valid truss |
+| `truss` | `list (`Arg[]`)` | as for `trussSolve` | The same model as for the solve. | valid truss |
 | `disp` | `Float64Array` | length; radian | The `disp` result of `trussSolve`. | exactly 2 numbers for each node |
 
-- **Result:** `Float64Array` (force, moment, length or radian as the Result below says; matrices are row-major). `out` holds the axial force of each bar. A pull is positive.
+- **Result:** `Float64Array`; a matrix is row-major. `out` holds the axial force of each bar. A pull is positive.
 - **Errors:** It throws `FrameError`. `e.code` is `invalid_input` for a bad value, `no_value` when a result is not finite. Cause: the model is not valid, `disp` or `out` has the wrong length, or a result is not finite. It does not check that the truss is stable. What to correct: Correct the input that the error names (`e.input`) so that it meets its limits.
 - **Single precision:** `m.f32.barForces` takes the same arguments. It rounds each number to f32, and it widens the result to f64.
 - **Method:** It multiplies the stiffness of each bar by the change of its length.
@@ -624,9 +632,9 @@ console.log(Array.from(f).join(' '));
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `frame` | `number \| number[]` list | see below | Model: counts `nodes, members, supports, loads, member loads`, then node rows, member rows (start, end, e, area, inertia, release 0 to 3), support rows, load rows and member-load rows (member, 6 end forces). | node and member numbers must exist; `e`, area and inertia more than 0 |
+| `frame` | `list of `number` and `number[]` (`Arg[]`), spread into the call` | length, force, force per area, area, length⁴ | The model. First the counts `nodes, members, supports, loads, member loads`. Then the node rows, the member rows (start, end, e, area, inertia, release 0 to 3), the support rows, the load rows and the member-load rows (member, six end forces from a `fef` function). | node and member numbers must exist; all numbers finite; `e`, area and inertia more than 0; a support part is not both fixed and on a spring |
 
-- **Result:** Object `{ disp, react }`, each a `Float64Array` of length `n` (length or radian for `disp`; force or moment for `react`). `disp` holds the movement and turn of each node. `react` holds the support force or moment at each degree of freedom.
+- **Result:** Object `{ disp, react }`. Each field is a `Float64Array` of length `n`. `disp` is in length and radian. `react` is in force and moment. `disp` holds the movement and turn of each node. `react` holds the support force or moment at each degree of freedom.
 - **Errors:** It throws `FrameError`. `e.code` is `invalid_input` for a bad value, `no_value` when a result is not finite, and `unstable` for a mechanism. Cause: the model is not valid, a list has the wrong length, the frame is a mechanism (error `Unstable`), or a result is not finite. What to correct: Add supports until the structure cannot move without bending, and check the lists and counts.
 - **Single precision:** `m.f32.frameSolve` takes the same arguments. It rounds each number to f32, and it widens the result to f64.
 - **Method:** It builds the stiffness matrix of the whole frame, solves `K u = P` with an LDLT factorization, then finds the reactions.
@@ -656,10 +664,10 @@ console.log(Array.from(r.react).join(' '));
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `frame` | `list` | see `frameSolve` | The same model as for the solve. | valid frame |
+| `frame` | `list (`Arg[]`)` | as for `frameSolve` | The same model as for the solve. | valid frame |
 | `disp` | `Float64Array` | length; radian | The `disp` result of `frameSolve`. | exactly 3 numbers for each node |
 
-- **Result:** `Float64Array` (force, moment, length or radian as the Result below says; matrices are row-major). each row holds `[N1, V1, M1, N2, V2, M2]` in local axes: axial force, shear force and moment at the start and at the end.
+- **Result:** `Float64Array`; a matrix is row-major. Each row holds `[N1, V1, M1, N2, V2, M2]` in local axes: axial force, shear force and moment at the start and at the end.
 - **Errors:** It throws `FrameError`. `e.code` is `invalid_input` for a bad value, `no_value` when a result is not finite. Cause: the model is not valid, `disp` or `out` has the wrong length, or a result is not finite. What to correct: Correct the input that the error names (`e.input`) so that it meets its limits.
 - **Single precision:** `m.f32.memberEndForces` takes the same arguments. It rounds each number to f32, and it widens the result to f64.
 - **Method:** It multiplies the stiffness of each member by its end movements and adds the fixed-end forces of its loads.
@@ -694,7 +702,7 @@ console.log(Array.from(f).join(' '));
 | `l` | `number` | length | The length | more than 0 |
 | `x` | `number` | length | The place, measured from the start node | from 0 to `l` |
 
-- **Result:** `Float64Array` (force, moment, length or radian as the Result below says; matrices are row-major). three numbers `[N, V, M]` at `x`.
+- **Result:** `Float64Array`; a matrix is row-major. Three numbers `[N, V, M]` at `x`.
 - **Errors:** It throws `FrameError`. `e.code` is `invalid_input` for a bad value, `no_value` when a result is not finite. Cause: a value of `q`, `w` or `n` is not finite, `l` is not finite or not more than 0, `x` is outside 0 to `l`, or a result is not finite. What to correct: Correct the input that the error names (`e.input`) so that it meets its limits.
 - **Single precision:** `m.f32.sectionForces` takes the same arguments. It rounds each number to f32, and it widens the result to f64.
 - **Method:** It starts from the forces at the start end and adds the effect of the even loads up to `x`.
@@ -724,7 +732,7 @@ console.log(Array.from(r).join(' '));
 | `l` | `number` | length | The length | more than 0 |
 | `x` | `number` | length | The place, measured from the start node | from 0 to `l` |
 
-- **Result:** `Float64Array` (force, moment, length or radian as the Result below says; matrices are row-major). two numbers `[u, v]`: the movement along the member and across it at `x`.
+- **Result:** `Float64Array`; a matrix is row-major. Two numbers `[u, v]`: the movement along the member and across it at `x`.
 - **Errors:** It throws `FrameError`. `e.code` is `invalid_input` for a bad value, `no_value` when a result is not finite. Cause: a value of `d` or `w` is not finite, `e`, `i` or `l` is not finite or not more than 0, `x` is outside 0 to `l`, or a result is not finite. What to correct: Correct the input that the error names (`e.input`) so that it meets its limits.
 - **Single precision:** `m.f32.sectionDeflection` takes the same arguments. It rounds each number to f32, and it widens the result to f64.
 - **Method:** It mixes the end movements with the beam shape functions and adds the extra sag from the even load.
