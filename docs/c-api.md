@@ -26,8 +26,7 @@ Build the library from a checkout of the repository with Cargo (the Rust build t
 
 Get the versioned C archives from <https://github.com/ricemath/ricemath-frame/releases>.
 Select the archive for your operating system and processor.
-The archive name is `ricemath-frame-capi-<version>-<target>.tar.gz`.
-Windows uses `ricemath-frame-capi-<version>-<target>.zip`.
+The archive name is `ricemath-frame-capi-<version>-<target>.tar.gz`. Windows uses `ricemath-frame-capi-<version>-<target>.zip`.
 
 | Target | System | Processor |
 | --- | --- | --- |
@@ -37,8 +36,7 @@ Windows uses `ricemath-frame-capi-<version>-<target>.zip`.
 | `aarch64-apple-darwin` | macOS | Apple silicon |
 | `x86_64-pc-windows-msvc` | Windows with MSVC | x86-64 |
 
-Each archive contains `include/ricemath_frame.h` and a `lib/` folder.
-The `lib/` folder contains the shared library and the static library.
+Each archive contains `include/ricemath_frame.h` and the shared and static libraries in `lib/`.
 On Windows, it also contains the DLL import library.
 The archive includes `LICENSE-MIT`, `LICENSE-APACHE`, and `NOTICE`.
 
@@ -57,10 +55,8 @@ For a shared library, also add `lib/` to the runtime library search path.
 On Windows, link with `ricemath_frame_capi.dll.lib` for the DLL.
 Use `ricemath_frame_capi.lib` for static linking.
 
-The C release workflow builds archives on `v*` and `c-v*` tag pushes.
-The tag version must match both Cargo package versions.
-A manual workflow run builds and tests the archives.
-It does not attach files to a release.
+The C release workflow builds archives on `v*` and `c-v*` tag pushes. The tag version must match both Cargo package versions.
+A manual workflow run builds and tests the archives. It does not attach files to a release.
 
 ## Quick start
 

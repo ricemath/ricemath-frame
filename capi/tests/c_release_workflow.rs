@@ -49,7 +49,7 @@ fn given_workflow_when_checked_then_targets_pins_and_tag_only_release_are_presen
     assert!(text.contains("permissions:\n  contents: read\n"));
     assert!(text.contains("      fail-fast: false\n"));
     for target in TARGETS {
-        assert!(text.contains(&format!("target: {target}\n")), "{target}");
+        assert!(text.contains(&format!("target: {target},")), "{target}");
     }
     assert!(pinned_actions(text));
     assert!(release_is_guarded(text));
@@ -120,13 +120,9 @@ fn given_archives_when_release_validation_runs_then_versions_and_checksums_are_c
         .split_once("      - name: Check tag versions and the complete archive set\n")
         .unwrap()
         .1
-        .split_once("        run: |\n")
-        .unwrap()
-        .1
-        .split("      - name:")
-        .next()
-        .unwrap()
         .lines()
+        .skip(1)
+        .take_while(|line| !line.starts_with("      - name:"))
         .map(|line| line.strip_prefix("          ").unwrap_or(line))
         .collect::<Vec<_>>()
         .join("\n");
