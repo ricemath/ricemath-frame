@@ -7,3 +7,4 @@ All four focused workflow tests pass in 0.64 s; the gate has passed formatting, 
 Gate reached Go lint, then staticcheck failed on a read-only external cache. Rerun with XDG_CACHE_HOME in writable /tmp.
 Writable cache resolved Go lint; staticcheck and golangci-lint pass. Gate continues through binding checks.
 Gate wrapper truncated git archive output. System Git yields a valid 56-entry archive; rerun using it for the read-only archive command.
+- 2026-12-14T19:04:12Z launcher: no commit for 60 s; 333 s elapsed. Files changed so far: .github/workflows/c-release.yml, capi/tests/c_release_workflow.rs, docs/c-api.md, docs/worker-notes/demand-efa28239aabe4ffd975fd1d83dab149c.md.
