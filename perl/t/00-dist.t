@@ -23,6 +23,8 @@ my $dist = File::Spec->catdir( $Bin, '..' );
 open my $manifest, '<', File::Spec->catfile( $dist, 'MANIFEST' );
 my @listed = <$manifest>;
 chomp @listed;
+@listed = map  { ( split /\s+/msx, $_ )[0] } @listed;
+@listed = grep { !/\A(?:META|MYMETA)[.](?:yml|json)\z/msx } @listed;
 close $manifest;
 my @actual;
 find(
