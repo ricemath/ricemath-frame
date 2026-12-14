@@ -6,3 +6,4 @@ Read the gate and existing workflows; use current macOS runners because the gate
 - 2026-12-14T18:30:28Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: capi/tests/c_release_workflow.rs, docs/worker-notes/demand-efa28239aabe4ffd975fd1d83dab149c.md.
 Confirmed all three new contract tests fail before implementation. Added five-target packaging, normalized archive metadata, extracted-library smoke checks, tag/version checks, checksum generation and verification, and archive documentation.
 The focused contract tests pass in under one second. Formatting is corrected, and the full project gate is running. Next verify the actual Linux packaging and smoke scripts offline.
+The first gate run found that the workflow-reading helper must be inside a cfg(test) module for the repository lint rules. Corrected that structure without adding a lint exception; rerunning focused checks and gate.
