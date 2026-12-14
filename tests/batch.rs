@@ -6,6 +6,10 @@ use ricemath_frame::{
     fef_uniform_batch,
 };
 
+const UNWRITTEN: Error = Error::NoValue {
+    reason: "unwritten lane",
+};
+
 fn same<T: Float>(got: Result<[T; 6], Error>, expected: Result<[T; 6], Error>) {
     match (got, expected) {
         (Ok(got), Ok(expected)) => {
@@ -36,12 +40,7 @@ fn fixtures<T: Float>() {
                     position.push(if name == "fef_point" { a[2] } else { T::ZERO });
                     length.push(if name == "fef_point" { a[3] } else { a[2] });
                 }
-                let mut out = vec![
-                    Err(Error::NoValue {
-                        reason: "unwritten lane"
-                    });
-                    n
-                ];
+                let mut out = vec![Err(UNWRITTEN); n];
                 if name == "fef_uniform" {
                     assert_eq!(fef_uniform_batch(&load, &length, &mut out), Ok(()));
                 } else {
@@ -60,9 +59,7 @@ fn fixtures<T: Float>() {
             }
         }
         let report = common::replay::<T, _>(name, |a| {
-            let mut out = [Err(Error::NoValue {
-                reason: "unwritten lane",
-            })];
+            let mut out = [Err(UNWRITTEN)];
             if name == "fef_uniform" {
                 assert_eq!(fef_uniform_batch(&[a[1]], &[a[2]], &mut out), Ok(()));
             } else {
@@ -79,9 +76,7 @@ fn isolated_errors<T: Float>() {
         for index in [0, 63, 64, 199] {
             let mut l = [T::TWO; 200];
             l[index] = T::from_f64(bad);
-            let mut out = [Err(Error::NoValue {
-                reason: "unwritten lane",
-            }); 200];
+            let mut out = [Err(UNWRITTEN); 200];
             assert_eq!(fef_uniform_batch(&[T::TWO; 200], &l, &mut out), Ok(()));
             for (got, length) in out.into_iter().zip(l) {
                 same(got, fef_uniform(T::TWO, length));
@@ -113,9 +108,7 @@ fn fixture_bits_and_isolated_errors_f32() {
 fn lengths_are_checked_before_writes() {
     for n in [0, 1, 3] {
         let v = vec![1.0_f64; n];
-        let mut out = [Err(Error::NoValue {
-            reason: "unwritten lane",
-        }); 2];
+        let mut out = [Err(UNWRITTEN); 2];
         for (result, name) in [
             (fef_uniform_batch(&[1.0; 2], &v, &mut out), "l"),
             (fef_point_batch(&[1.0; 2], &v, &[2.0; 2], &mut out), "a"),
@@ -129,19 +122,9 @@ fn lengths_are_checked_before_writes() {
                     actual: n
                 })
             );
-            assert_eq!(
-                out,
-                [Err(Error::NoValue {
-                    reason: "unwritten lane"
-                }); 2]
-            );
+            assert_eq!(out, [Err(UNWRITTEN); 2]);
         }
-        let mut dst = vec![
-            Err(Error::NoValue {
-                reason: "unwritten lane"
-            });
-            n
-        ];
+        let mut dst = vec![Err(UNWRITTEN); n];
         for result in [
             fef_uniform_batch(&[1.0; 2], &[2.0; 2], &mut dst),
             fef_point_batch(&[1.0; 2], &[1.0; 2], &[2.0; 2], &mut dst),
@@ -154,10 +137,7 @@ fn lengths_are_checked_before_writes() {
                     actual: n
                 })
             );
-            assert!(dst.iter().all(|r| *r
-                == Err(Error::NoValue {
-                    reason: "unwritten lane"
-                })));
+            assert!(dst.iter().all(|r| *r == Err(UNWRITTEN)));
         }
     }
     assert_eq!(batch_kernel(), "scalar");
