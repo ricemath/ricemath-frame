@@ -6,3 +6,5 @@ AUnit tests were written first; gprbuild fails because the library project does 
 The strict GNAT build and three AUnit scenarios pass for both real types. Error text uses length discriminants with no allocation; next add the gate and check silver proofs.
 The first full gate reaches its prerequisite regression tests but rejects every new optional Ada skip message. Inspecting the existing guard to preserve it while integrating the explicitly requested optional Ada tools.
 Moved the optional Ada checks into ada/gate.sh, invoked after Go. This keeps the existing mandatory-tool gate policy intact and confines Ada availability handling to its own directory.
+Silver level-2 proof now proves all 15 checks after specifying the String result length precondition. The Ada gate passes; gnatcheck alone is skipped because it is unavailable.
+All four Ada gate regression scenarios pass, including the real AUnit build and byte-for-byte source-tree comparison. Added them to the full gate; each completes well below one minute.

@@ -393,6 +393,8 @@ rm -rf "$tmp"
 
 step "Ada: crate, lint, SPARK and AUnit"
 bash ada/gate.sh
+node --test ada/tests/gate.mjs
+prettier --check ada/tests/gate.mjs
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 cargo build --offline --locked $J --release -p ricemath-frame-wasm --target wasm32-unknown-unknown

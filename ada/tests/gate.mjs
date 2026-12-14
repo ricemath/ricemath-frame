@@ -17,7 +17,13 @@ test("Given no gprbuild, When Ada gate runs, Then all five steps skip", () => {
   }`);
   assert.equal(result.status, 0, result.stdout + result.stderr);
   assert.equal(result.stdout.match(/^SKIPPED:/gm).length, 5);
-  for (const tool of ["gprbuild", "gnatformat", "gnatcheck", "gnatprove", "AUnit"]) {
+  for (const tool of [
+    "gprbuild",
+    "gnatformat",
+    "gnatcheck",
+    "gnatprove",
+    "AUnit",
+  ]) {
     assert.ok(result.stdout.includes(`SKIPPED: ${tool}`), tool);
   }
 });
@@ -54,12 +60,21 @@ function sources() {
     .map((path) => [path, readFileSync(path).toString("hex")]);
 }
 
-test("Given AUnit and GNAT, When tests build and run, Then ada stays clean", () => {
-  if (spawnSync("gprbuild", ["--version"]).error) return;
+test("Given AUnit and GNAT, When tests build and run, Then ada stays clean", (context) => {
+  if (
+    spawnSync("gprbuild", ["--version"]).error ||
+    spawnSync("gprls", ["-P", "aunit"]).status !== 0
+  ) {
+    context.skip("requires gprbuild and AUnit");
+    return;
+  }
   const before = sources();
   const result = spawnSync(
     "bash",
-    ["-c", "nice -n 10 gprbuild -p -P ada/ada_tests.gpr -j2 && target/ada/bin/run_tests"],
+    [
+      "-c",
+      "nice -n 10 gprbuild -p -P ada/ada_tests.gpr -j2 && target/ada/bin/run_tests",
+    ],
     { encoding: "utf8", timeout: 55000 },
   );
   assert.equal(result.status, 0, result.stdout + result.stderr);
