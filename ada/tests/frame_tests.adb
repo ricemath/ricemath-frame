@@ -73,7 +73,9 @@ package body Frame_Tests is
          "exact constants");
       Assert (Mantissa_Digits = Bits, "significand bits");
       Assert (Epsilon = Real (2.0)**(1 - Bits), "Rust epsilon");
-      Assert (Max = Real'Last, "Rust largest finite value");
+      Assert
+        (Max = (Real (2.0) - Epsilon) * Real (2.0)**(1 - Minimum_Exponent),
+         "Rust largest finite value");
       Assert
         (Min_Positive = Real (2.0)**Minimum_Exponent,
          "Rust smallest normal value");

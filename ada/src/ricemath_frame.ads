@@ -26,7 +26,17 @@ is
       end case;
    end record;
 
-   function Display (Fault : Error) return String;
+   --  The complete Display text must fit in an Ada String.
+   function Display (Fault : Error) return String
+   with
+     Pre =>
+       (case Fault.Kind is
+          when Invalid_Input =>
+            Fault.Name_Length <= Natural'Last - 16
+            and then Fault.Reason_Length
+                     <= Natural'Last - 16 - Fault.Name_Length,
+          when No_Value      => Fault.Reason_Length <= Natural'Last - 10,
+          when others        => True);
 
    generic
       type Value_Type is private;
