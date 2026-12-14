@@ -107,6 +107,13 @@ fn fixture_bits_and_isolated_errors_f32() {
 #[test]
 fn lengths_are_checked_before_writes() {
     for n in [0, 1, 3] {
+        let expected = |name| {
+            Err(BatchError {
+                name,
+                expected: 2,
+                actual: n,
+            })
+        };
         let v = vec![1.0_f64; n];
         let mut out = [Err(UNWRITTEN); 2];
         for (result, name) in [
@@ -114,14 +121,7 @@ fn lengths_are_checked_before_writes() {
             (fef_point_batch(&[1.0; 2], &v, &[2.0; 2], &mut out), "a"),
             (fef_point_batch(&[1.0; 2], &[1.0; 2], &v, &mut out), "l"),
         ] {
-            assert_eq!(
-                result,
-                Err(BatchError {
-                    name,
-                    expected: 2,
-                    actual: n
-                })
-            );
+            assert_eq!(result, expected(name));
             assert_eq!(out, [Err(UNWRITTEN); 2]);
         }
         let mut dst = vec![Err(UNWRITTEN); n];
@@ -129,14 +129,7 @@ fn lengths_are_checked_before_writes() {
             fef_uniform_batch(&[1.0; 2], &[2.0; 2], &mut dst),
             fef_point_batch(&[1.0; 2], &[1.0; 2], &[2.0; 2], &mut dst),
         ] {
-            assert_eq!(
-                result,
-                Err(BatchError {
-                    name: "out",
-                    expected: 2,
-                    actual: n
-                })
-            );
+            assert_eq!(result, expected("out"));
             assert!(dst.iter().all(|r| *r == Err(UNWRITTEN)));
         }
     }

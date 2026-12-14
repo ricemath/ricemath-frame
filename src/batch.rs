@@ -43,9 +43,8 @@ fn length(name: &'static str, expected: usize, actual: usize) -> Result<(), Batc
 }
 
 /// Returns the active batch kernel name.
-///
 /// # Usage
-/// Use to identify the arithmetic kernel. This version always returns `"scalar"`.
+/// Identify the arithmetic kernel; this version returns `"scalar"`.
 /// # Examples
 /// ```
 /// assert_eq!(ricemath_frame::batch_kernel(), "scalar");
@@ -58,11 +57,9 @@ pub const fn batch_kernel() -> &'static str {
 }
 
 /// Fixed-end forces for each uniform transverse load and member length.
-///
 /// # Usage
-/// Give equally long `w`, `l` and `out` slices. Each output is the result of
-/// [`fef_uniform`] for that lane, including its exact bits and any scalar error.
-/// A failed lane does not stop later lanes. Work uses at most 64 lanes on the stack.
+/// Give equally long slices. Each lane preserves [`fef_uniform`] bits and errors.
+/// Failed lanes do not stop later lanes. Stack chunks hold at most 64 lanes.
 /// # Errors
 /// Returns [`BatchError`] for a length mismatch, checked in order `l`, `out`,
 /// before any write. Scalar input and range errors are stored in `out` per lane.
@@ -88,11 +85,9 @@ pub fn fef_uniform_batch<T: Float>(
 }
 
 /// Fixed-end forces for each transverse point load, position and member length.
-///
 /// # Usage
-/// Give equally long `p`, `a`, `l` and `out` slices. Each output is the result of
-/// [`fef_point`] for that lane, including its exact bits and any scalar error.
-/// A failed lane does not stop later lanes. Work uses at most 64 lanes on the stack.
+/// Give equally long slices. Each lane preserves [`fef_point`] bits and errors.
+/// Failed lanes do not stop later lanes. Stack chunks hold at most 64 lanes.
 /// # Errors
 /// Returns [`BatchError`] for a length mismatch, checked in order `a`, `l`, `out`,
 /// before any write. Scalar input and range errors are stored in `out` per lane.
@@ -114,12 +109,11 @@ pub fn fef_point_batch<T: Float>(
     length("a", p.len(), a.len())?;
     length("l", p.len(), l.len())?;
     length("out", p.len(), out.len())?;
-    kernel::run(
-        p.iter()
-            .zip(a)
-            .zip(l)
-            .map(|((&p, &a), &l)| fef_point(p, a, l)),
-        out,
-    );
+    let lanes = p
+        .iter()
+        .zip(a)
+        .zip(l)
+        .map(|((&p, &a), &l)| fef_point(p, a, l));
+    kernel::run(lanes, out);
     Ok(())
 }
