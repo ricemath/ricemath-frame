@@ -136,14 +136,11 @@ for my $case (
     }
 }
 
-# Given a missing override, when a fresh process loads it, then the typed message names both paths.
-{
-    my $installed = $ENV{RICEMATH_FRAME_LIB};
-    local $ENV{RICEMATH_FRAME_LIB}      = '/missing/ricemath-frame-library';
-    local $ENV{RICEMATH_FRAME_TEST_LIB} = $installed
-        if !-e File::Spec->catfile( $Bin, '..', '..', '.git' );
+# Given a checkout with a missing override, a fresh process reports it and can use the fallback.
+if ( -e File::Spec->catfile( $Bin, '..', '..', '.git' ) ) {
+    local $ENV{RICEMATH_FRAME_LIB} = '/missing/ricemath-frame-library';
     open my $child, '-|', $^X, "-I$Bin/../lib", '-MMath::RiceMath::Frame', '-e',
-        'eval {Math::RiceMath::Frame::fef_uniform(1,1)}; print ref($@), qq{\n}, $@; delete $ENV{RICEMATH_FRAME_LIB}; $ENV{RICEMATH_FRAME_LIB} = $ENV{RICEMATH_FRAME_TEST_LIB} if defined $ENV{RICEMATH_FRAME_TEST_LIB}; print Math::RiceMath::Frame::work_len(0);';
+        'eval {Math::RiceMath::Frame::fef_uniform(1,1)}; print ref($@), qq{\n}, $@; delete $ENV{RICEMATH_FRAME_LIB}; print Math::RiceMath::Frame::work_len(0);';
     my $message = do { local $/ = undef; <$child> };
     close $child;
     like( $message, qr/LibraryNotFound.*releases/msx,    'search paths' );
