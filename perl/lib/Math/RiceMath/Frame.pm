@@ -182,9 +182,7 @@ This library calculates displacements, reactions and member forces of plane fram
 
 =head1 INSTALLATION
 
-Use Perl 5.20 or later and FFI::Platypus 2.00 or later. Install the prebuilt C<ricemath-frame-capi> shared library for your platform from L<https://github.com/ricemath/ricemath-frame/releases>. Set C<RICEMATH_FRAME_LIB> to the path of the shared library. Then install the Perl distribution:
-
-    cpanm Math::RiceMath::Frame Native discovery supports Linux C<.so>, macOS C<.dylib> and Windows C<.dll>. An explicit C<RICEMATH_FRAME_LIB> takes priority. A missing explicit path fails. Without it, discovery checks optional Alien::RiceMath, installed share directories, optional FFI::CheckLib, system paths, then the repository release directory. The native library loads on the first function call.
+Use Perl 5.20 or later and FFI::Platypus 2.00 or later. Install the prebuilt C<ricemath-frame-capi> shared library for your platform from L<https://github.com/ricemath/ricemath-frame/releases>. Set C<RICEMATH_FRAME_LIB> to the path of the shared library. Then run C<cpanm Math::RiceMath::Frame>. Native discovery supports Linux C<.so>, macOS C<.dylib> and Windows C<.dll>. An explicit C<RICEMATH_FRAME_LIB> takes priority. A missing explicit path fails. Without it, discovery checks optional Alien::RiceMath, installed share directories, optional FFI::CheckLib, system paths, then the repository release directory. The native library loads on the first function call.
 
 =head1 EXPORTS
 
@@ -208,7 +206,7 @@ Call: C<frame_local_stiffness( $e, $a, $i, $l )>. Tells you how stiff one beam i
 
 =head2 frame_local_stiffness_f32
 
-Call: C<frame_local_stiffness_f32( $e, $a, $i, $l )>. Same inputs, limits, return shape and errors as L</frame_local_stiffness>. It calculates in f32. With the example values above: C<frame_local_stiffness_f32( 200000.0, 0.01, 0.0001, 4.0 )>.
+Single-precision version of L</frame_local_stiffness>. Use the same inputs, limits and return shape. The same errors apply. Example: C<frame_local_stiffness_f32( 200000.0, 0.01, 0.0001, 4.0 )>.
 
 =head2 frame_global_stiffness
 
@@ -216,7 +214,7 @@ Call: C<frame_global_stiffness( $e, $a, $i, $start, $end )>. Tells you how stiff
 
 =head2 frame_global_stiffness_f32
 
-Call: C<frame_global_stiffness_f32( $e, $a, $i, $start, $end )>. Same inputs, limits, return shape and errors as L</frame_global_stiffness>. It calculates in f32. With the example values above: C<frame_global_stiffness_f32( 200000.0, 0.01, 0.0001, [ 0, 0 ], [ 3, 4 ] )>.
+Single-precision version of L</frame_global_stiffness>. Use the same inputs, limits and return shape. The same errors apply. Example: C<frame_global_stiffness_f32( 200000.0, 0.01, 0.0001, [ 0, 0 ], [ 3, 4 ] )>.
 
 =head2 truss_global_stiffness
 
@@ -224,7 +222,7 @@ Call: C<truss_global_stiffness( $e, $a, $start, $end )>. Tells you how stiff one
 
 =head2 truss_global_stiffness_f32
 
-Call: C<truss_global_stiffness_f32( $e, $a, $start, $end )>. Same inputs, limits, return shape and errors as L</truss_global_stiffness>. It calculates in f32. With the example values above: C<truss_global_stiffness_f32( 200000.0, 0.01, [ 0, 0 ], [ 3, 4 ] )>.
+Single-precision version of L</truss_global_stiffness>. Use the same inputs, limits and return shape. The same errors apply. Example: C<truss_global_stiffness_f32( 200000.0, 0.01, [ 0, 0 ], [ 3, 4 ] )>.
 
 =head2 frame_local_geometric_stiffness
 
@@ -232,7 +230,7 @@ Call: C<frame_local_geometric_stiffness( $n, $l )>. Tells you how an axial force
 
 =head2 frame_local_geometric_stiffness_f32
 
-Call: C<frame_local_geometric_stiffness_f32( $n, $l )>. Same inputs, limits, return shape and errors as L</frame_local_geometric_stiffness>. It calculates in f32. With the example values above: C<frame_local_geometric_stiffness_f32( 100.0, 4.0 )>.
+Single-precision version of L</frame_local_geometric_stiffness>. Use the same inputs, limits and return shape. The same errors apply. Example: C<frame_local_geometric_stiffness_f32( 100.0, 4.0 )>.
 
 =head2 frame_global_geometric_stiffness
 
@@ -240,7 +238,7 @@ Call: C<frame_global_geometric_stiffness( $n, $start, $end )>. Tells you how an 
 
 =head2 frame_global_geometric_stiffness_f32
 
-Call: C<frame_global_geometric_stiffness_f32( $n, $start, $end )>. Same inputs, limits, return shape and errors as L</frame_global_geometric_stiffness>. It calculates in f32. With the example values above: C<frame_global_geometric_stiffness_f32( 100.0, [ 0, 0 ], [ 3, 4 ] )>.
+Single-precision version of L</frame_global_geometric_stiffness>. Use the same inputs, limits and return shape. The same errors apply. Example: C<frame_global_geometric_stiffness_f32( 100.0, [ 0, 0 ], [ 3, 4 ] )>.
 
 =head2 fef_uniform
 
@@ -248,7 +246,7 @@ Call: C<fef_uniform( $w, $l )>. Tells you the end forces of a beam that carries 
 
 =head2 fef_uniform_f32
 
-Call: C<fef_uniform_f32( $w, $l )>. Same inputs, limits, return shape and errors as L</fef_uniform>. It calculates in f32. With the example values above: C<fef_uniform_f32( -10.0, 4.0 )>.
+Single-precision version of L</fef_uniform>. Use the same inputs, limits and return shape. The same errors apply. Example: C<fef_uniform_f32( -10.0, 4.0 )>.
 
 =head2 fef_partial_uniform
 
@@ -256,7 +254,7 @@ Call: C<fef_partial_uniform( $w, $a, $b, $l )>. Tells you the end forces of a be
 
 =head2 fef_partial_uniform_f32
 
-Call: C<fef_partial_uniform_f32( $w, $a, $b, $l )>. Same inputs, limits, return shape and errors as L</fef_partial_uniform>. It calculates in f32. With the example values above: C<fef_partial_uniform_f32( -10.0, 1.0, 3.0, 4.0 )>.
+Single-precision version of L</fef_partial_uniform>. Use the same inputs, limits and return shape. The same errors apply. Example: C<fef_partial_uniform_f32( -10.0, 1.0, 3.0, 4.0 )>.
 
 =head2 fef_point
 
@@ -264,7 +262,7 @@ Call: C<fef_point( $p, $a, $l )>. Tells you the end forces of a beam that carrie
 
 =head2 fef_point_f32
 
-Call: C<fef_point_f32( $p, $a, $l )>. Same inputs, limits, return shape and errors as L</fef_point>. It calculates in f32. With the example values above: C<fef_point_f32( -20.0, 1.0, 4.0 )>.
+Single-precision version of L</fef_point>. Use the same inputs, limits and return shape. The same errors apply. Example: C<fef_point_f32( -20.0, 1.0, 4.0 )>.
 
 =head2 fef_couple
 
@@ -272,7 +270,7 @@ Call: C<fef_couple( $m, $a, $l )>. Tells you the end forces of a beam that carri
 
 =head2 fef_couple_f32
 
-Call: C<fef_couple_f32( $m, $a, $l )>. Same inputs, limits, return shape and errors as L</fef_couple>. It calculates in f32. With the example values above: C<fef_couple_f32( 15.0, 1.0, 4.0 )>.
+Single-precision version of L</fef_couple>. Use the same inputs, limits and return shape. The same errors apply. Example: C<fef_couple_f32( 15.0, 1.0, 4.0 )>.
 
 =head2 ldlt_solve
 
@@ -280,7 +278,7 @@ Call: C<ldlt_solve( $a, $b )>. Solves a small system of equations C<A x = b> for
 
 =head2 ldlt_solve_f32
 
-Call: C<ldlt_solve_f32( $a, $b )>. Same inputs, limits, return shape and errors as L</ldlt_solve>. It calculates in f32. With the example values above: C<ldlt_solve_f32( $a, $b )>.
+Single-precision version of L</ldlt_solve>. Use the same inputs, limits and return shape. The same errors apply. Example: C<ldlt_solve_f32( $a, $b )>.
 
 =head2 work_len
 
@@ -288,7 +286,7 @@ Call: C<work_len( $n )>. Tells you how much work space the solvers need. You giv
 
 =head2 work_len_f32
 
-Call: C<work_len_f32( $n )>. Same inputs, limits, return shape and errors as L</work_len>. It returns an integer count. It uses the same native function as C<work_len>. Example: C<work_len_f32(6)>.
+Integer alias of L</work_len>. Inputs, limits, return count and errors are the same. Example: C<work_len_f32(6)>.
 
 =head2 check_slices
 
@@ -304,7 +302,7 @@ Call: C<local_load( $qx, $qy, $start, $end )>. Turns a load that you know in glo
 
 =head2 local_load_f32
 
-Call: C<local_load_f32( $qx, $qy, $start, $end )>. Same inputs, limits, return shape and errors as L</local_load>. It calculates in f32. With the example values above: C<local_load_f32( 3.0, -10.0, [ 0, 0 ], [ 4, 0 ] )>.
+Single-precision version of L</local_load>. Use the same inputs, limits and return shape. The same errors apply. Example: C<local_load_f32( 3.0, -10.0, [ 0, 0 ], [ 4, 0 ] )>.
 
 =head2 projected_load
 
@@ -312,7 +310,7 @@ Call: C<projected_load( $qy, $start, $end )>. Turns a vertical load that is give
 
 =head2 projected_load_f32
 
-Call: C<projected_load_f32( $qy, $start, $end )>. Same inputs, limits, return shape and errors as L</projected_load>. It calculates in f32. With the example values above: C<projected_load_f32( -2.0, [ 0, 0 ], [ 4, 3 ] )>.
+Single-precision version of L</projected_load>. Use the same inputs, limits and return shape. The same errors apply. Example: C<projected_load_f32( -2.0, [ 0, 0 ], [ 4, 3 ] )>.
 
 =head2 released_local_stiffness
 
@@ -320,7 +318,7 @@ Call: C<released_local_stiffness( $e, $a, $i, $l, $release )>. Tells you how sti
 
 =head2 released_local_stiffness_f32
 
-Call: C<released_local_stiffness_f32( $e, $a, $i, $l, $release )>. Same inputs, limits, return shape and errors as L</released_local_stiffness>. It calculates in f32. With the example values above: C<released_local_stiffness_f32( 200000.0, 0.01, 0.0001, 4.0, 2 )>.
+Single-precision version of L</released_local_stiffness>. Use the same inputs, limits and return shape. The same errors apply. Example: C<released_local_stiffness_f32( 200000.0, 0.01, 0.0001, 4.0, 2 )>.
 
 =head2 timoshenko_local_stiffness
 
@@ -328,7 +326,7 @@ Call: C<timoshenko_local_stiffness( $e, $g, $a, $a_shear, $i, $l )>. Tells you h
 
 =head2 timoshenko_local_stiffness_f32
 
-Call: C<timoshenko_local_stiffness_f32( $e, $g, $a, $a_shear, $i, $l )>. Same inputs, limits, return shape and errors as L</timoshenko_local_stiffness>. It calculates in f32. With the example values above: C<timoshenko_local_stiffness_f32( 200000.0, 80000.0, 0.01, 0.005, 0.0001, 4.0 )>.
+Single-precision version of L</timoshenko_local_stiffness>. Use the same inputs, limits and return shape. The same errors apply. Example: C<timoshenko_local_stiffness_f32( 200000.0, 80000.0, 0.01, 0.005, 0.0001, 4.0 )>.
 
 =head2 timoshenko_global_stiffness
 
@@ -336,7 +334,7 @@ Call: C<timoshenko_global_stiffness( $e, $g, $a, $a_shear, $i, $start, $end )>. 
 
 =head2 timoshenko_global_stiffness_f32
 
-Call: C<timoshenko_global_stiffness_f32( $e, $g, $a, $a_shear, $i, $start, $end )>. Same inputs, limits, return shape and errors as L</timoshenko_global_stiffness>. It calculates in f32. With the example values above: C<timoshenko_global_stiffness_f32( 200000.0, 80000.0, 0.01, 0.005, 0.0001, [ 0, 0 ], [ 3, 4 ] )>.
+Single-precision version of L</timoshenko_global_stiffness>. Use the same inputs, limits and return shape. The same errors apply. Example: C<timoshenko_global_stiffness_f32( 200000.0, 80000.0, 0.01, 0.005, 0.0001, [ 0, 0 ], [ 3, 4 ] )>.
 
 =head2 released_fixed_end
 
@@ -344,7 +342,7 @@ Call: C<released_fixed_end( $l, $fef, $release )>. Changes the end forces of a l
 
 =head2 released_fixed_end_f32
 
-Call: C<released_fixed_end_f32( $l, $fef, $release )>. Same inputs, limits, return shape and errors as L</released_fixed_end>. It calculates in f32. With the example values above: C<released_fixed_end_f32( 4.0, $fef, 1 )>.
+Single-precision version of L</released_fixed_end>. Use the same inputs, limits and return shape. The same errors apply. Example: C<released_fixed_end_f32( 4.0, $fef, 1 )>.
 
 =head2 spring_local_stiffness
 
@@ -352,7 +350,7 @@ Call: C<spring_local_stiffness( $e, $a, $i, $l, $k1, $k2 )>. Tells you how stiff
 
 =head2 spring_local_stiffness_f32
 
-Call: C<spring_local_stiffness_f32( $e, $a, $i, $l, $k1, $k2 )>. Same inputs, limits, return shape and errors as L</spring_local_stiffness>. It calculates in f32. With the example values above: C<spring_local_stiffness_f32( 200000.0, 0.01, 0.0001, 4.0, 500.0, 800.0 )>.
+Single-precision version of L</spring_local_stiffness>. Use the same inputs, limits and return shape. The same errors apply. Example: C<spring_local_stiffness_f32( 200000.0, 0.01, 0.0001, 4.0, 500.0, 800.0 )>.
 
 =head2 spring_fixed_end
 
@@ -360,7 +358,7 @@ Call: C<spring_fixed_end( $e, $i, $l, $k1, $k2, $fef )>. Changes the end forces 
 
 =head2 spring_fixed_end_f32
 
-Call: C<spring_fixed_end_f32( $e, $i, $l, $k1, $k2, $fef )>. Same inputs, limits, return shape and errors as L</spring_fixed_end>. It calculates in f32. With the example values above: C<spring_fixed_end_f32( 200000.0, 0.0001, 4.0, 500.0, 800.0, $fef )>.
+Single-precision version of L</spring_fixed_end>. Use the same inputs, limits and return shape. The same errors apply. Example: C<spring_fixed_end_f32( 200000.0, 0.0001, 4.0, 500.0, 800.0, $fef )>.
 
 =head2 fef_thermal
 
@@ -368,7 +366,7 @@ Call: C<fef_thermal( $e, $a, $i, $alpha, $dt, $dt_grad, $depth )>. Tells you the
 
 =head2 fef_thermal_f32
 
-Call: C<fef_thermal_f32( $e, $a, $i, $alpha, $dt, $dt_grad, $depth )>. Same inputs, limits, return shape and errors as L</fef_thermal>. It calculates in f32. With the example values above: C<fef_thermal_f32( 200000.0, 0.01, 0.0001, 1.2e-05, 20.0, 5.0, 0.3 )>.
+Single-precision version of L</fef_thermal>. Use the same inputs, limits and return shape. The same errors apply. Example: C<fef_thermal_f32( 200000.0, 0.01, 0.0001, 1.2e-05, 20.0, 5.0, 0.3 )>.
 
 =head2 fef_linear
 
@@ -376,7 +374,7 @@ Call: C<fef_linear( $w1, $w2, $a, $b, $l )>. Tells you the end forces of a beam 
 
 =head2 fef_linear_f32
 
-Call: C<fef_linear_f32( $w1, $w2, $a, $b, $l )>. Same inputs, limits, return shape and errors as L</fef_linear>. It calculates in f32. With the example values above: C<fef_linear_f32( 0.0, -12.0, 0.0, 4.0, 4.0 )>.
+Single-precision version of L</fef_linear>. Use the same inputs, limits and return shape. The same errors apply. Example: C<fef_linear_f32( 0.0, -12.0, 0.0, 4.0, 4.0 )>.
 
 =head2 fef_axial_uniform
 
@@ -384,7 +382,7 @@ Call: C<fef_axial_uniform( $n, $l )>. Tells you the end forces of a beam that ca
 
 =head2 fef_axial_uniform_f32
 
-Call: C<fef_axial_uniform_f32( $n, $l )>. Same inputs, limits, return shape and errors as L</fef_axial_uniform>. It calculates in f32. With the example values above: C<fef_axial_uniform_f32( 2.0, 4.0 )>.
+Single-precision version of L</fef_axial_uniform>. Use the same inputs, limits and return shape. The same errors apply. Example: C<fef_axial_uniform_f32( 2.0, 4.0 )>.
 
 =head2 fef_axial_point
 
@@ -392,7 +390,7 @@ Call: C<fef_axial_point( $p, $a, $l )>. Tells you the end forces of a beam that 
 
 =head2 fef_axial_point_f32
 
-Call: C<fef_axial_point_f32( $p, $a, $l )>. Same inputs, limits, return shape and errors as L</fef_axial_point>. It calculates in f32. With the example values above: C<fef_axial_point_f32( 8.0, 1.0, 4.0 )>.
+Single-precision version of L</fef_axial_point>. Use the same inputs, limits and return shape. The same errors apply. Example: C<fef_axial_point_f32( 8.0, 1.0, 4.0 )>.
 
 =head2 frame_solve
 
@@ -400,7 +398,7 @@ Call: C<frame_solve( $frame, $work, $disp, $react )>. Tells you how a whole fram
 
 =head2 frame_solve_f32
 
-Call: C<frame_solve_f32( $frame, $work, $disp, $react )>. Same inputs, limits, return shape and errors as L</frame_solve>. It calculates in f32. With the example values above: C<frame_solve_f32( $model, \@work, \@disp, \@react )>.
+Single-precision version of L</frame_solve>. Use the same inputs, limits and return shape. The same errors apply. Example: C<frame_solve_f32( $model, \@work, \@disp, \@react )>.
 
 =head2 member_end_forces
 
@@ -408,7 +406,7 @@ Call: C<member_end_forces( $frame, $disp, $out )>. Tells you the forces at both 
 
 =head2 member_end_forces_f32
 
-Call: C<member_end_forces_f32( $frame, $disp, $out )>. Same inputs, limits, return shape and errors as L</member_end_forces>. It calculates in f32. With the example values above: C<member_end_forces_f32( $model, \@disp, \@out )>.
+Single-precision version of L</member_end_forces>. Use the same inputs, limits and return shape. The same errors apply. Example: C<member_end_forces_f32( $model, \@disp, \@out )>.
 
 =head2 frame_solve_with_axial
 
@@ -416,7 +414,7 @@ Call: C<frame_solve_with_axial( $frame, $axial, $work, $disp, $react )>. Tells y
 
 =head2 frame_solve_with_axial_f32
 
-Call: C<frame_solve_with_axial_f32( $frame, $axial, $work, $disp, $react )>. Same inputs, limits, return shape and errors as L</frame_solve_with_axial>. It calculates in f32. With the example values above: C<frame_solve_with_axial_f32( $model, \@axial, \@work, \@disp, \@react )>.
+Single-precision version of L</frame_solve_with_axial>. Use the same inputs, limits and return shape. The same errors apply. Example: C<frame_solve_with_axial_f32( $model, \@axial, \@work, \@disp, \@react )>.
 
 =head2 frame_solve_p_delta
 
@@ -424,7 +422,7 @@ Call: C<frame_solve_p_delta( $frame, $max_iter, $tol, $axial, $work, $disp, $rea
 
 =head2 frame_solve_p_delta_f32
 
-Call: C<frame_solve_p_delta_f32( $frame, $max_iter, $tol, $axial, $work, $disp, $react )>. Same inputs, limits, return shape and errors as L</frame_solve_p_delta>. It calculates in f32. With the example values above: C<frame_solve_p_delta_f32( $model, 20, 1e-9, \@axial, \@work, \@disp, \@react )>.
+Single-precision version of L</frame_solve_p_delta>. Use the same inputs, limits and return shape. The same errors apply. Example: C<frame_solve_p_delta_f32( $model, 20, 1e-9, \@axial, \@work, \@disp, \@react )>.
 
 =head2 frame_solve_prescribed
 
@@ -432,7 +430,7 @@ Call: C<frame_solve_prescribed( $frame, $prescribed, $work, $disp, $react )>. Te
 
 =head2 frame_solve_prescribed_f32
 
-Call: C<frame_solve_prescribed_f32( $frame, $prescribed, $work, $disp, $react )>. Same inputs, limits, return shape and errors as L</frame_solve_prescribed>. It calculates in f32. With the example values above: C<frame_solve_prescribed_f32( $model, \@prescribed, \@work, \@disp, \@react )>.
+Single-precision version of L</frame_solve_prescribed>. Use the same inputs, limits and return shape. The same errors apply. Example: C<frame_solve_prescribed_f32( $model, \@prescribed, \@work, \@disp, \@react )>.
 
 =head2 truss_solve
 
@@ -440,7 +438,7 @@ Call: C<truss_solve( $truss, $work, $disp, $react )>. Tells you how a whole trus
 
 =head2 truss_solve_f32
 
-Call: C<truss_solve_f32( $truss, $work, $disp, $react )>. Same inputs, limits, return shape and errors as L</truss_solve>. It calculates in f32. With the example values above: C<truss_solve_f32( $model, \@work, \@disp, \@react )>.
+Single-precision version of L</truss_solve>. Use the same inputs, limits and return shape. The same errors apply. Example: C<truss_solve_f32( $model, \@work, \@disp, \@react )>.
 
 =head2 bar_forces
 
@@ -448,7 +446,7 @@ Call: C<bar_forces( $truss, $disp, $out )>. Tells you the pull or push in each b
 
 =head2 bar_forces_f32
 
-Call: C<bar_forces_f32( $truss, $disp, $out )>. Same inputs, limits, return shape and errors as L</bar_forces>. It calculates in f32. With the example values above: C<bar_forces_f32( $model, \@disp, \@out )>.
+Single-precision version of L</bar_forces>. Use the same inputs, limits and return shape. The same errors apply. Example: C<bar_forces_f32( $model, \@disp, \@out )>.
 
 =head2 truss_solve_imposed
 
@@ -456,7 +454,7 @@ Call: C<truss_solve_imposed( $truss, $strain, $prescribed, $work, $disp, $react 
 
 =head2 truss_solve_imposed_f32
 
-Call: C<truss_solve_imposed_f32( $truss, $strain, $prescribed, $work, $disp, $react )>. Same inputs, limits, return shape and errors as L</truss_solve_imposed>. It calculates in f32. With the example values above: C<truss_solve_imposed_f32( $model, \@strain, \@prescribed, \@work, \@disp, \@react )>.
+Single-precision version of L</truss_solve_imposed>. Use the same inputs, limits and return shape. The same errors apply. Example: C<truss_solve_imposed_f32( $model, \@strain, \@prescribed, \@work, \@disp, \@react )>.
 
 =head2 bar_forces_imposed
 
@@ -464,7 +462,7 @@ Call: C<bar_forces_imposed( $truss, $strain, $disp, $out )>. Tells you the pull 
 
 =head2 bar_forces_imposed_f32
 
-Call: C<bar_forces_imposed_f32( $truss, $strain, $disp, $out )>. Same inputs, limits, return shape and errors as L</bar_forces_imposed>. It calculates in f32. With the example values above: C<bar_forces_imposed_f32( $model, \@strain, \@disp, \@out )>.
+Single-precision version of L</bar_forces_imposed>. Use the same inputs, limits and return shape. The same errors apply. Example: C<bar_forces_imposed_f32( $model, \@strain, \@disp, \@out )>.
 
 =head2 section_forces
 
@@ -472,7 +470,7 @@ Call: C<section_forces( $q, $w, $n, $l, $x )>. Tells you the axial force, shear 
 
 =head2 section_forces_f32
 
-Call: C<section_forces_f32( $q, $w, $n, $l, $x )>. Same inputs, limits, return shape and errors as L</section_forces>. It calculates in f32. With the example values above: C<section_forces_f32( [ 0, 20, 13.3333333333, 0, 20, -13.3333333333 ], -10.0, 0.0, 4.0, 2.0 )>.
+Single-precision version of L</section_forces>. Use the same inputs, limits and return shape. The same errors apply. Example: C<section_forces_f32( [ 0, 20, 13.3333333333, 0, 20, -13.3333333333 ], -10.0, 0.0, 4.0, 2.0 )>.
 
 =head2 section_deflection
 
@@ -480,7 +478,7 @@ Call: C<section_deflection( $d, $e, $i, $w, $l, $x )>. Tells you how far a membe
 
 =head2 section_deflection_f32
 
-Call: C<section_deflection_f32( $d, $e, $i, $w, $l, $x )>. Same inputs, limits, return shape and errors as L</section_deflection>. It calculates in f32. With the example values above: C<section_deflection_f32( [ 0, 0, 0, 0, -0.01, -0.004 ], 200000.0, 0.0001, -10.0, 4.0, 2.0 )>.
+Single-precision version of L</section_deflection>. Use the same inputs, limits and return shape. The same errors apply. Example: C<section_deflection_f32( [ 0, 0, 0, 0, -0.01, -0.004 ], 200000.0, 0.0001, -10.0, 4.0, 2.0 )>.
 
 =head2 section_forces_point
 
@@ -488,7 +486,7 @@ Call: C<section_forces_point( $q, $p, $a, $l, $x )>. Tells you the axial force, 
 
 =head2 section_forces_point_f32
 
-Call: C<section_forces_point_f32( $q, $p, $a, $l, $x )>. Same inputs, limits, return shape and errors as L</section_forces_point>. It calculates in f32. With the example values above: C<section_forces_point_f32( [ 0, 15, 10, 0, 5, -5 ], -20.0, 1.0, 4.0, 2.0 )>.
+Single-precision version of L</section_forces_point>. Use the same inputs, limits and return shape. The same errors apply. Example: C<section_forces_point_f32( [ 0, 15, 10, 0, 5, -5 ], -20.0, 1.0, 4.0, 2.0 )>.
 
 =head2 section_forces_linear
 
@@ -496,7 +494,7 @@ Call: C<section_forces_linear( $q, $w1, $w2, $a, $b, $l, $x )>. Tells you the ax
 
 =head2 section_forces_linear_f32
 
-Call: C<section_forces_linear_f32( $q, $w1, $w2, $a, $b, $l, $x )>. Same inputs, limits, return shape and errors as L</section_forces_linear>. It calculates in f32. With the example values above: C<section_forces_linear_f32( [ 0, 12, 8, 0, 12, -8 ], 0.0, -12.0, 0.0, 4.0, 4.0, 2.0 )>.
+Single-precision version of L</section_forces_linear>. Use the same inputs, limits and return shape. The same errors apply. Example: C<section_forces_linear_f32( [ 0, 12, 8, 0, 12, -8 ], 0.0, -12.0, 0.0, 4.0, 4.0, 2.0 )>.
 
 =head2 section_forces_couple
 
@@ -504,7 +502,7 @@ Call: C<section_forces_couple( $q, $m, $a, $l, $x )>. Tells you the axial force,
 
 =head2 section_forces_couple_f32
 
-Call: C<section_forces_couple_f32( $q, $m, $a, $l, $x )>. Same inputs, limits, return shape and errors as L</section_forces_couple>. It calculates in f32. With the example values above: C<section_forces_couple_f32( [ 0, 3, 2, 0, -3, 1 ], 15.0, 1.0, 4.0, 2.0 )>.
+Single-precision version of L</section_forces_couple>. Use the same inputs, limits and return shape. The same errors apply. Example: C<section_forces_couple_f32( [ 0, 3, 2, 0, -3, 1 ], 15.0, 1.0, 4.0, 2.0 )>.
 
 =head2 section_deflection_point
 
@@ -512,7 +510,7 @@ Call: C<section_deflection_point( $d, $e, $i, $p, $a, $l, $x )>. Tells you how f
 
 =head2 section_deflection_point_f32
 
-Call: C<section_deflection_point_f32( $d, $e, $i, $p, $a, $l, $x )>. Same inputs, limits, return shape and errors as L</section_deflection_point>. It calculates in f32. With the example values above: C<section_deflection_point_f32( [ 0, 0, 0, 0, -0.01, -0.004 ], 200000.0, 0.0001, -20.0, 1.0, 4.0, 2.0 )>.
+Single-precision version of L</section_deflection_point>. Use the same inputs, limits and return shape. The same errors apply. Example: C<section_deflection_point_f32( [ 0, 0, 0, 0, -0.01, -0.004 ], 200000.0, 0.0001, -20.0, 1.0, 4.0, 2.0 )>.
 
 =head2 section_deflection_couple
 
@@ -520,7 +518,7 @@ Call: C<section_deflection_couple( $d, $e, $i, $m, $a, $l, $x )>. Tells you how 
 
 =head2 section_deflection_couple_f32
 
-Call: C<section_deflection_couple_f32( $d, $e, $i, $m, $a, $l, $x )>. Same inputs, limits, return shape and errors as L</section_deflection_couple>. It calculates in f32. With the example values above: C<section_deflection_couple_f32( [ 0, 0, 0, 0, -0.01, -0.004 ], 200000.0, 0.0001, 15.0, 1.0, 4.0, 2.0 )>.
+Single-precision version of L</section_deflection_couple>. Use the same inputs, limits and return shape. The same errors apply. Example: C<section_deflection_couple_f32( [ 0, 0, 0, 0, -0.01, -0.004 ], 200000.0, 0.0001, 15.0, 1.0, 4.0, 2.0 )>.
 
 =head2 section_deflection_linear
 
@@ -528,7 +526,7 @@ Call: C<section_deflection_linear( $d, $e, $i, $load, $l, $x )>. Tells you how f
 
 =head2 section_deflection_linear_f32
 
-Call: C<section_deflection_linear_f32( $d, $e, $i, $load, $l, $x )>. Same inputs, limits, return shape and errors as L</section_deflection_linear>. It calculates in f32. With the example values above: C<section_deflection_linear_f32( [ 0, 0, 0, 0, -0.01, -0.004 ], 200000.0, 0.0001, [ 0, -12, 0, 4 ], 4.0, 2.0 )>.
+Single-precision version of L</section_deflection_linear>. Use the same inputs, limits and return shape. The same errors apply. Example: C<section_deflection_linear_f32( [ 0, 0, 0, 0, -0.01, -0.004 ], 200000.0, 0.0001, [ 0, -12, 0, 4 ], 4.0, 2.0 )>.
 
 =head1 ERRORS
 

@@ -5,8 +5,7 @@ use warnings;
 use autodie    qw(open close);
 use File::Find qw(find);
 use File::Spec;
-use File::Temp qw(tempfile);
-use FindBin    qw($Bin);
+use FindBin qw($Bin);
 use Pod::Checker;
 use Test2::V0;
 use Math::RiceMath::Frame;
@@ -27,11 +26,9 @@ find(
         wanted   => sub {
             return if !-f $_ || !/[.]pm\z/msx;
             my $checker = Pod::Checker->new( -warnings => 2 );
-            $checker->parse_from_file( $File::Find::name, File::Spec->devnull );
-            is( [ $checker->num_errors, $checker->num_warnings ],
-                [ 0,                    0 ],
-                "$File::Find::name POD"
-            );
+            my $file    = $File::Find::name;
+            $checker->parse_from_file( $file, File::Spec->devnull );
+            is( [ $checker->num_errors, $checker->num_warnings ], [ 0, 0 ], "$file POD" );
             return;
         }
     },
@@ -48,9 +45,8 @@ is( \@headings, \@required, '13 CPAN sections in order' );
 like( $pod, qr{https://justanyone[.]com}msx, 'author home page' );
 my %entries = $pod =~ /^=head2[ ](\w+)\n(.*?)(?=^=head[12][ ]|^=cut|\z)/msgx;
 
-for my $name (@Math::RiceMath::Frame::EXPORT_OK) {
-    like( $entries{$name} // q{}, qr/\S/msx, "$name has nonempty POD" );
-}
+my @missing = grep { ( $entries{$_} // q{} ) !~ /\S/msx } @Math::RiceMath::Frame::EXPORT_OK;
+is( \@missing, [], 'all exports have nonempty POD' );
 
 # Given the synopsis, when extracted and run, then it prints computed results.
 my ($synopsis) = $pod =~ /^=head1[ ]SYNOPSIS\n(.*?)(?=^=head1[ ]|\z)/msx;
@@ -66,10 +62,7 @@ SKIP: {
         && !length( $ENV{RICEMATH_FRAME_LIB} // q{} )
         && ref $missing
         && $missing->isa('Math::RiceMath::Frame::Error::LibraryNotFound');
-    my ( $script, $filename ) = tempfile( SUFFIX => '.pl', UNLINK => 1 );
-    print {$script} $code, "\n";
-    close $script;
-    open my $child, '-|', $^X, "-I$lib", $filename;
+    open my $child, '-|', $^X, "-I$lib", '-e', $code;
     my $output = do { local $/ = undef; <$child> };
     { no autodie qw(close); ok( close($child), 'synopsis exits zero' ); }
     like( $output // q{}, qr/\S/msx, 'synopsis prints results' );
@@ -78,10 +71,7 @@ SKIP: {
 # Given Changes, when read, then it exists and names the current version.
 my $version = $Math::RiceMath::Frame::VERSION;
 $version =~ s/\Av//msx;
-like(
-    slurp( File::Spec->catfile( $dist, 'Changes' ) ),
-    qr/(?<![\w.])v?\Q$version\E(?![\w.])/msx,
-    'Changes names this version'
-);
+my $changes = slurp( File::Spec->catfile( $dist, 'Changes' ) );
+like( $changes, qr/(?<![\w.])v?\Q$version\E(?![\w.])/msx, 'Changes names this version' );
 done_testing;
 1;
