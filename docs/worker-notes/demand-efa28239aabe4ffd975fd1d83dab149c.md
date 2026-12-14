@@ -19,3 +19,4 @@ The no_std test suite, Rust documentation, and embedded build passed. The gate h
 C smoke checks, the embedded C static library, and both checked C documentation examples passed. Set /MD on Windows smoke compiles to match Rust's MSVC runtime. Go validation is running.
 The gate stopped at Staticcheck because its default cache is outside writable roots. Rerun the unchanged gate with XDG_CACHE_HOME under target/; this is a process environment override, not a repository configuration change.
 The final workflow still passes all four focused checks. The full gate rerun uses a writable build cache and is progressing through the previously passed stages.
+The writable-cache gate rerun has passed formatting and Clippy and is replaying the workspace and no_std checks from warm build outputs. No implementation change is needed for the cache restriction.
