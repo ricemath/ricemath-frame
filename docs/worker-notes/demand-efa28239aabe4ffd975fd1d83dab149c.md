@@ -50,3 +50,4 @@ Direct Wine binary invocation also fails at the read-only server directory. Stop
 The last full run passed the Python binding and package suites again. Only the final Wine runtime restriction is unresolved; no task code or fixture change can correct that sandbox mount.
 The latest full run passed installed-wheel and Perl checks again and is on MATLAB validation. Let it reach the final status, then hand off the explicit Wine restriction without claiming GATE GREEN.
 The final run is replaying MATLAB fixtures. No task changes are pending; the remaining Wine failure requires a writable runtime filesystem on the validation runner.
+MATLAB fixture replay passed again with zero differences. The final run has reached Excel and XLL; report the final gate result accurately and do not publish anything.
