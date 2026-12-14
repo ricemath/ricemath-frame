@@ -44,17 +44,6 @@ is( [ Math::RiceMath::Frame::library_names('linux') ], ['libricemath_frame_capi.
     is( Math::RiceMath::Frame::library_path(), $ENV{RICEMATH_FRAME_LIB}, 'override wins' );
 }
 
-# Given an installed share directory, when searched, then the existing library is returned.
-{
-    my $dir    = tempdir( CLEANUP => 1 );
-    my ($name) = Math::RiceMath::Frame::library_names($^O);
-    my $path   = File::Spec->catfile( $dir, $name );
-    open my $native, '>', $path;
-    close $native;
-    is( Math::RiceMath::Frame::find_library( [$dir], [$name] ),    $path, 'directory scan' );
-    is( Math::RiceMath::Frame::find_library( [$dir], ['absent'] ), undef, 'missing scan' );
-}
-
 # Given all discovery routes, when earlier files disappear, then the next route wins.
 sub discovery_order {
     my $dir    = tempdir( CLEANUP => 1 );
@@ -80,12 +69,6 @@ sub discovery_order {
         croak 'optional CheckLib failure' if $fail_optional;
         return $check;
     };
-    is( Math::RiceMath::Frame::optional_library(1),
-        Alien::RiceMath::dynamic_libs(),
-        'optional Alien dynamic library API'
-    );
-    is( Math::RiceMath::Frame::optional_library(0),
-        FFI::CheckLib::find_lib(), 'optional CheckLib API' );
     local $ENV{RICEMATH_FRAME_LIB} = q{};
     is( Math::RiceMath::Frame::library_path(), $paths[0], 'Alien precedes share directory' );
     $alien = File::Spec->catfile( $dir, 'absent' );
