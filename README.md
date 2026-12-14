@@ -1186,6 +1186,8 @@ The newest release is first. This list shows what a Rust user can see. [The full
 
 If you find a fault or have a question, open an issue on [the issues page](https://github.com/ricemath/ricemath-frame/issues).
 
+The [guide index](https://github.com/ricemath/ricemath-frame/blob/main/docs/guide/index.md) maps usual questions to the guide pages: solve plane frames and trusses, element stiffness and end releases, fixed-end forces from member loads, and beam section forces and deflection. The Rust documentation of each function is on [docs.rs](https://docs.rs/ricemath-frame).
+
 ---
 
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
