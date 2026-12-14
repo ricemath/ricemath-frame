@@ -407,7 +407,6 @@ print(version)
 ADA_VERSION
 )
 
-# All Ada tools share an output root outside the source tree.
 export RICEMATH_ADA_BUILD="$PWD/target/ada"
 
 mkdir -p "$RICEMATH_ADA_BUILD"
@@ -416,7 +415,6 @@ with AUnit.Test_Fixtures;
 
 package Frame_Tests is
    type Test is new AUnit.Test_Fixtures.Test_Fixture with null record;
-   procedure Error_Text (Object : in out Test);
    procedure Constants_And_Types (Object : in out Test);
    procedure Run;
 end Frame_Tests;
@@ -436,28 +434,11 @@ package body Frame_Tests is
    use AUnit.Assertions;
    use Ricemath_Frame;
 
-   procedure Error_Text (Object : in out Test) is
-      pragma Unreferenced (Object);
+   procedure Check (Fault : Error; Text : String);
+   procedure Check (Fault : Error; Text : String) is
    begin
-      Assert (Version = Ada.Command_Line.Argument (1), "Cargo version");
-      Assert
-        (Display ((Invalid_Input, 1, 1, "l", "r")) = "invalid input l: r",
-         "InvalidInput Display");
-      Assert
-        (Display ((No_Value, 0, 1, "r")) = "no value: r", "NoValue Display");
-      Assert
-        (Display ((Unstable, 0, 0, 4))
-         = "unstable: the stiffness matrix is singular at dof 4",
-         "Unstable Display");
-      Assert
-        (Display ((Unstable, 0, 0, 0))
-         = "unstable: the stiffness matrix is singular at dof 0",
-         "zero dof");
-      Assert
-        (Display ((Invalid_Input, 0, 0, "", "")) = "invalid input : ",
-         "empty error fields");
-      Assert (Display ((Success, 0, 0)) = "", "success has no error");
-   end Error_Text;
+      Assert (Display (Fault) = Text, "Rust Display");
+   end Check;
 
    generic
       type Real is digits <>;
@@ -500,21 +481,30 @@ package body Frame_Tests is
       procedure Double is new
         Check_Numbers (Long_Float, Ricemath_Frame.Float64, 53, -1022);
    begin
+      Assert (Version = Ada.Command_Line.Argument (1), "Cargo version");
+      Check ((Invalid_Input, 1, 1, "l", "r"), "invalid input l: r");
+      Check ((No_Value, 0, 1, "r"), "no value: r");
+      Check
+        ((Unstable, 0, 0, 4),
+         "unstable: the stiffness matrix is singular at dof 4");
+      Check
+        ((Unstable, 0, 0, 0),
+         "unstable: the stiffness matrix is singular at dof 0");
+      Check ((Invalid_Input, 0, 0, "", ""), "invalid input : ");
+      Check ((Success, 0, 0), "");
       Single;
       Double;
    end Constants_And_Types;
    procedure Run is
       package Caller is new AUnit.Test_Caller (Frame_Tests.Test);
+      function Suite return AUnit.Test_Suites.Access_Test_Suite;
       function Suite return AUnit.Test_Suites.Access_Test_Suite is
          Result : constant AUnit.Test_Suites.Access_Test_Suite :=
            new AUnit.Test_Suites.Test_Suite;
       begin
          Result.Add_Test
            (Caller.Create
-              ("Given errors, When displayed, Then equal", Error_Text'Access));
-         Result.Add_Test
-           (Caller.Create
-              ("Given both reals, When read, Then Rust constants",
+              ("Given Rust values, When read in both reals, Then equal",
                Constants_And_Types'Access));
          return Result;
       end Suite;
@@ -530,7 +520,6 @@ package body Frame_Tests is
 end Frame_Tests;
 ADA_TEST_SOURCE
 
-# A missing build tool makes all downstream Ada checks unavailable.
 for tool in gprbuild gnatformat gnatcheck gnatprove; do
   step "Ada: $tool"
   if ! command -v gprbuild >/dev/null 2>&1 || ! command -v "$tool" >/dev/null 2>&1; then
@@ -617,7 +606,7 @@ test("Given GNAT and AUnit, When tests run, Then ada stays clean", context => {
   const result = run();
   assert.equal(result.status, 0, result.stdout + result.stderr);
   if (spawnSync("gprls", ["-P", "target/ada/aunit_probe.gpr"]).status === 0)
-    assert.match(result.stdout, /Successful Tests:\s+2/);
+    assert.match(result.stdout, /Successful Tests:\s+1/);
   assert.deepEqual(sources(), before);
 });
 ADA_GATE_TESTS
