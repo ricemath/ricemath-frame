@@ -87,12 +87,9 @@ fn isolated_errors<T: Float>() {
 }
 
 #[test]
-fn fixture_bits_and_isolated_errors_f64() {
+fn fixture_bits_and_isolated_errors() {
     fixtures::<f64>();
     isolated_errors::<f64>();
-}
-#[test]
-fn fixture_bits_and_isolated_errors_f32() {
     fixtures::<f32>();
     isolated_errors::<f32>();
 }
