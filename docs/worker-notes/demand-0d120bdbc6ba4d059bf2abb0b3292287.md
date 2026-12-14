@@ -9,3 +9,4 @@ The full gate rejected inline optional-tool skips. Keep the existing Ada gate sc
 The shared gate prerequisites now pass. The relocated AUnit probe needed an empty source directory list so generated test sources cannot affect dependency detection; added an assertion that installed AUnit actually runs all three tests.
 The final Ada layout meets six counted files including the note. The generated AUnit harness runs all three tests, all four gate regressions pass, and all 15 SPARK checks pass; gnatcheck is unavailable and prints its required skip.
 The full gate passed Rust, C and initial Go checks, then Staticcheck could not write its external cache. Rerun with XDG_CACHE_HOME inside target/gate-cache; no repository policy change is needed.
+The cache-adjusted full gate has passed prerequisite regressions and the Rust workspace tests. Waiting for the remaining language gates; no further source edits are planned.
