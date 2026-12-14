@@ -8,3 +8,5 @@ Focused checks now build and run the AUnit case, including both real types, and 
 The implementation now uses six logical source/configuration files (Ada spec/body counted together) and fewer than 400 lines; worker notes remain separate as required.
 The full gate requires optional-tool dispatch in a separate script. Restored ada/gate.sh without the duplicated checks; restarting the gate.
 Ada source/configuration files are within the six-new-file rule when the spec/body pair counts as one; mandatory worker notes are included separately.
+The restarted full gate passed all 73 prerequisite regressions, lint checks and the Rust tests reached so far. The Ada row is 397 lines, excluding mandatory worker notes.
+The full gate reached Go staticcheck, which could not write its cache outside the workspace. Rerunning with writable staticcheck and golangci-lint caches under target/.
