@@ -3,10 +3,94 @@ package Math::RiceMath::Frame;
 use 5.020;
 use strict;
 use warnings;
-our $VERSION = '0.1.1';
+our $VERSION = 'v0.1.1';
+use Carp           qw(croak);
+use Cwd            qw(abs_path);
+use File::Basename qw(dirname);
+use File::Spec;
 use Exporter 'import';
 use Math::RiceMath::Frame::FFI;
 our @EXPORT_OK;
+my $repository_root = dirname( abs_path(__FILE__) );
+$repository_root = dirname($repository_root) for 1 .. 4;
+
+# Discovery stays lazy so documentation tools need no native installation.
+sub library_names {
+    my ($platform) = @_;
+    return qw(ricemath_frame_capi.dll libricemath_frame_capi.dll) if $platform eq 'MSWin32';
+    return 'libricemath_frame_capi.dylib'                         if $platform eq 'darwin';
+    return 'libricemath_frame_capi.so';
+}
+
+sub find_library {
+    my ( $dirs, $names ) = @_;
+    for my $dir ( @{$dirs} ) {
+        next if ref $dir || !length $dir;
+        for my $name ( @{$names} ) {
+            my $path = File::Spec->catfile( $dir, $name );
+            return abs_path($path) if -f $path;
+        }
+    }
+    return;
+}
+
+sub optional_library {
+    my ($alien) = @_;
+    my @paths;
+    my $ok;
+    if ($alien) {
+        $ok = eval { require Alien::RiceMath; @paths = Alien::RiceMath->dynamic_libs; 1; };
+    }
+    else {
+        $ok = eval {
+            require FFI::CheckLib;
+            @paths = FFI::CheckLib::find_lib( lib => 'ricemath_frame_capi' );
+            1;
+        };
+    }
+    return if !$ok;
+    for my $path (@paths) {
+        return abs_path($path) if defined $path && -f $path;
+    }
+    return;
+}
+
+sub library_missing {
+    my ($names) = @_;
+    croak
+        bless { message => 'C library missing: RICEMATH_FRAME_LIB='
+            . ( $ENV{RICEMATH_FRAME_LIB} // q{} )
+            . '; expected '
+            . join( q{ or }, @{$names} )
+            . '; install https://github.com/ricemath/ricemath-frame/releases' },
+        'Math::RiceMath::Frame::Error::LibraryNotFound';
+}
+
+sub library_path {
+    my @names = library_names($^O);
+    if ( defined $ENV{RICEMATH_FRAME_LIB} && length $ENV{RICEMATH_FRAME_LIB} ) {
+        return abs_path( $ENV{RICEMATH_FRAME_LIB} ) if -f $ENV{RICEMATH_FRAME_LIB};
+        library_missing( \@names );
+    }
+    my @share = map { File::Spec->catdir( $_, qw(auto share dist Math-RiceMath-Frame) ) }
+        grep { !ref } @INC;
+    my $variable
+        = $^O eq 'MSWin32' ? 'PATH'
+        : $^O eq 'darwin'  ? 'DYLD_LIBRARY_PATH'
+        :                    'LD_LIBRARY_PATH';
+    my $separator = $^O eq 'MSWin32' ? qr/;/msx : qr/:/msx;
+    my @dirs      = (
+        split( $separator, $ENV{$variable} // q{} ),
+        qw(/usr/local/lib /usr/lib /opt/homebrew/lib)
+    );
+    my $path = optional_library(1) // find_library( \@share, \@names ) // optional_library(0)
+        // find_library( \@dirs,                                                          \@names )
+        // find_library( [ File::Spec->catdir( $repository_root, 'target', 'release' ) ], \@names );
+    return $path if defined $path;
+    library_missing( \@names );
+    return;
+}
+
 my @functions = (
     [ 'frame_local_stiffness',            'e a i l',                                  36 ],
     [ 'frame_global_stiffness',           'e a i start end',                          36 ],
@@ -150,7 +234,10 @@ Fixed-end functions return six entries; load projection returns two.
 
 Nonzero C status throws a Math::RiceMath::Frame::Error subclass. See that
 module for status, kind, field, reason, position and optional numeric details.
-LibraryNotFound names the environment path and the repository fallback.
+LibraryNotFound names RICEMATH_FRAME_LIB, the native filename and the archive URL.
+The loader checks an explicit override, optional Alien::RiceMath, installed share
+directories, optional FFI::CheckLib, system paths and the repository target/release
+directory, in that order. A missing explicit override fails immediately.
 
 =head1 LICENSE
 

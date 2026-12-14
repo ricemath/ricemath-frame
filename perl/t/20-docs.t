@@ -7,6 +7,9 @@ use File::Spec;
 use FindBin qw($Bin);
 use Test2::V0;
 
+plan( skip_all => 'repository checkout required' )
+    if !-e File::Spec->catfile( $Bin, '..', '..', '.git' );
+
 my $root = File::Spec->catdir( $Bin, '..', '..' );
 my $doc  = slurp( File::Spec->catfile( $root, 'docs', 'perl.md' ) );
 my $path = File::Spec->catfile( $root, 'perl', 'examples', 'example.pl' );
