@@ -25,3 +25,5 @@ The writable cache resolved Staticcheck; Go static analysis reports zero issues.
 Go race-test compilation is still running without error output. Keep the implementation unchanged while the required full gate completes.
 Go race tests and one-shot benchmarks passed. The gate is checking cross builds, then the standalone Go module and WebAssembly/binding steps.
 Cross-build validation continues without errors. All task-specific tests and the Linux archive smoke checks are green; waiting for the full gate's final result.
+Go cross builds passed, but the gate's git archive pipeline failed at the standalone Go module step. Investigating the launcher's Git shim using read-only archive commands; do not change the project gate or Git metadata.
+Confirmed the Git shim returns a corrupt 12,288-byte archive; /usr/bin/git returns a valid 1,136,640-byte archive with 56 entries. Rerun the unchanged gate with a shell-local Git function using the system binary for its read-only operations and the writable XDG cache.
