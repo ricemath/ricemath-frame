@@ -34,7 +34,9 @@ step "Ada: gnatcheck"
 if ! command -v gprbuild >/dev/null 2>&1; then
   echo "SKIPPED: gnatcheck (requires gprbuild)"
 elif command -v gnatcheck >/dev/null 2>&1; then
-  nice -n 10 gnatcheck -P ada/ada_tests.gpr -U -o "$RICEMATH_ADA_BUILD/gnatcheck.out" -rules -from=ada/gnatcheck.rules
+  nice -n 10 gnatcheck -P ada/ada_tests.gpr \
+    ada/src/*.ads ada/src/*.adb ada/tests/*.ads ada/tests/*.adb \
+    -o "$RICEMATH_ADA_BUILD/gnatcheck.out" -rules -from=ada/gnatcheck.rules
 else
   echo "SKIPPED: gnatcheck"
 fi
