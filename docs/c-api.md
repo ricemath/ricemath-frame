@@ -22,6 +22,42 @@ Build the library from a checkout of the repository with Cargo (the Rust build t
 - Include line: `#include "ricemath_frame.h"` with `-I capi/include`.
 - Platforms: the commands above are for Linux. The library has no state, so threads can call it at the same time with separate buffers.
 
+## Prebuilt archives
+
+Get the versioned C archives from <https://github.com/ricemath/ricemath-frame/releases>.
+Select the archive for your operating system and processor.
+The archive name is `ricemath-frame-capi-<version>-<target>.tar.gz`. Windows uses `ricemath-frame-capi-<version>-<target>.zip`.
+
+| Target | System | Processor |
+| --- | --- | --- |
+| `x86_64-unknown-linux-gnu` | Linux with glibc | x86-64 |
+| `aarch64-unknown-linux-gnu` | Linux with glibc | ARM64 |
+| `x86_64-apple-darwin` | macOS | Intel |
+| `aarch64-apple-darwin` | macOS | Apple silicon |
+| `x86_64-pc-windows-msvc` | Windows with MSVC | x86-64 |
+
+Each archive contains `include/ricemath_frame.h` and the shared and static libraries in `lib/`.
+On Windows, it also contains the DLL import library.
+The archive includes `LICENSE-MIT`, `LICENSE-APACHE`, and `NOTICE`.
+
+Download `SHA256SUMS.txt` and all five archives from the same release.
+Put these files in one folder.
+Run this command in that folder:
+
+```sh
+sha256sum -c SHA256SUMS.txt
+```
+
+Each archive must show `OK` before you extract it.
+Add the extracted `include/` folder to your compiler's header search path.
+Add the extracted `lib/` folder to your linker's library search path.
+For a shared library, also add `lib/` to the runtime library search path.
+On Windows, link with `ricemath_frame_capi.dll.lib` for the DLL.
+Use `ricemath_frame_capi.lib` for static linking.
+
+The C release workflow builds archives on `v*` and `c-v*` tag pushes. The tag version must match both Cargo package versions.
+A manual workflow run builds and tests the archives. It does not attach files to a release.
+
 ## Quick start
 
 A complete program that gets a result: the end forces of a beam of length 4 with an even load of 10 for each length.
