@@ -6,3 +6,4 @@ Consolidated test helpers and matrix entries; adjusted the target assertion for 
 All four focused workflow tests pass in 0.64 s; the gate has passed formatting, Clippy, and workflow checks.
 Gate reached Go lint, then staticcheck failed on a read-only external cache. Rerun with XDG_CACHE_HOME in writable /tmp.
 Writable cache resolved Go lint; staticcheck and golangci-lint pass. Gate continues through binding checks.
+Gate wrapper truncated git archive output. System Git yields a valid 56-entry archive; rerun using it for the read-only archive command.
