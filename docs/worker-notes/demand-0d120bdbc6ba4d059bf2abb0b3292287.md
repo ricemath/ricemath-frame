@@ -16,3 +16,5 @@ Ada gate regression passed in about five seconds, including all skip lines, buil
 Perl checks and standalone package tests passed. MATLAB lint passed and Octave tests are running; no further code changes were needed.
 Octave replay and all 63 Excel custom-function tests passed. The gate has reached XLL cross-build and lint checks.
 The gate reached the XLL Wine harness, then Wine could not create its runtime directory under /run/user/1000. Retrying with XDG_RUNTIME_DIR under target/.
+Finished: Ada implementation is 397 lines excluding required worker notes, with six logical new files when the spec/body pair counts as one. Ada build, formatting, AUnit, gate regression and all 15 SPARK checks passed; gnatcheck is unavailable.
+Final gate limitation: every stage through XLL build and lint passed. The XLL Wine harness cannot start because Wine creates /run/user/1000/wine on a read-only filesystem; setting XDG_RUNTIME_DIR did not change that path. No GATE GREEN is claimed.
