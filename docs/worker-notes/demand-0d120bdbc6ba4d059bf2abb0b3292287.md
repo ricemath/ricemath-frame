@@ -15,3 +15,4 @@ Writable lint caches resolved the environment failure. The full gate passed Go c
 Ada gate regression passed in about five seconds, including all skip lines, build failure propagation and unchanged ada/ contents. WebAssembly and Python checks also passed; remaining binding checks continue.
 Perl checks and standalone package tests passed. MATLAB lint passed and Octave tests are running; no further code changes were needed.
 Octave replay and all 63 Excel custom-function tests passed. The gate has reached XLL cross-build and lint checks.
+The gate reached the XLL Wine harness, then Wine could not create its runtime directory under /run/user/1000. Retrying with XDG_RUNTIME_DIR under target/.
