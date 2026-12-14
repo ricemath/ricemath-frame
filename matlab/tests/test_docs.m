@@ -4,12 +4,12 @@ function test_docs()
 end
 
 %!function check_document(doc, script, output)
-%! code = regexp(doc, '```matlab\n([^`]*ricemath.frame[^`]*)```', 'tokens');
-%! assert(~isempty(code), 'missing example MATLAB block');
-%! assert(code{end}{1}, script);
 %! marker = '<!-- expected output of matlab/examples/example.m -->';
 %! at = strfind(doc, marker);
 %! assert(numel(at), 1);
+%! code = regexp(doc(1:at - 1), '```matlab\n([^`]*ricemath.frame[^`]*)```', 'tokens');
+%! assert(~isempty(code), 'missing example MATLAB block');
+%! assert(code{end}{1}, script);
 %! block = regexp(doc(at:end), '```text\n([^`]*)```', 'tokens', 'once');
 %! assert(~isempty(block), 'missing example output block');
 %! want = strsplit(block{1}, '\n');
