@@ -11,6 +11,7 @@ use File::Spec;
 use File::Temp qw(tempdir);
 use FindBin    qw($Bin);
 use Test2::V0;
+use Archive::Tar;
 use CPAN::Meta;
 use CPAN::Meta::Validator;
 
@@ -81,6 +82,19 @@ my @tar = glob File::Spec->catfile( $dir, '*.tar.gz' );
 is( scalar @tar, 1, 'make dist made one tarball' );
 ok( -f File::Spec->catfile( $dir, 'Math-RiceMath-Frame-v0.1.1.tar.gz' ),
     'strict version tarball name' );
+
+# Given an unpacked tarball, when it runs outside the checkout, then its tests pass.
+# Retain supplied native results to also exercise replay without repository-only probes.
+{
+    my $tarball = Archive::Tar->new( $tar[0] );
+    my $cwd     = File::Spec->rel2abs( File::Spec->curdir );
+    chdir $tmp or croak "cannot enter temporary directory: $!";
+    ok( $tarball->extract, 'tarball extracts outside the checkout' );
+    chdir $cwd or croak "cannot restore directory: $!";
+    $dir = File::Spec->catdir( $tmp, 'Math-RiceMath-Frame-v0.1.1' );
+    is( run_in( $^X, 'Makefile.PL' ), 0, 'standalone configuration works' );
+    is( run_in(qw(make test)),        0, 'standalone tests pass with supplied native inputs' );
+}
 done_testing;
 
 1;
