@@ -5,6 +5,7 @@ use warnings;
 use autodie qw(open close);
 use Test2::V0;
 use File::Spec;
+use File::Path qw(make_path);
 use File::Temp qw(tempdir);
 use version;
 use Math::RiceMath::Frame qw(work_len fef_uniform local_load);
@@ -52,6 +53,40 @@ is( [ Math::RiceMath::Frame::library_names('linux') ], ['libricemath_frame_capi.
     is( Math::RiceMath::Frame::find_library( [$dir], [$name] ),    $path, 'directory scan' );
     is( Math::RiceMath::Frame::find_library( [$dir], ['absent'] ), undef, 'missing scan' );
 }
+
+# Given all discovery routes, when earlier files disappear, then the next route wins.
+sub discovery_order {
+    my $dir    = tempdir( CLEANUP => 1 );
+    my ($name) = Math::RiceMath::Frame::library_names($^O);
+    my $share  = File::Spec->catdir( $dir, qw(auto share dist Math-RiceMath-Frame) );
+    make_path($share);
+    my @paths = map { File::Spec->catfile( $_, $name ) } ( $dir, $share );
+    for my $path (@paths) {
+        open my $native, '>', $path;
+        close $native;
+    }
+    local @INC = ( $dir, @INC );
+    local %INC = %INC;
+    $INC{'Alien/RiceMath.pm'} = __FILE__;
+    $INC{'FFI/CheckLib.pm'}   = __FILE__;
+    my $alien = $paths[0];
+    my $check = $paths[0];
+    local *Alien::RiceMath::dynamic_libs = sub { return $alien };
+    local *FFI::CheckLib::find_lib       = sub { return $check };
+    local $ENV{RICEMATH_FRAME_LIB}       = q{};
+    is( Math::RiceMath::Frame::library_path(), $paths[0], 'Alien precedes share directory' );
+    $alien = File::Spec->catfile( $dir, 'absent' );
+    is( Math::RiceMath::Frame::library_path(), $paths[1], 'share precedes CheckLib' );
+    unlink $paths[1] or die "cannot unlink test library: $!";
+    is( Math::RiceMath::Frame::library_path(), $paths[0], 'optional CheckLib result' );
+    $check = $alien;
+    local $ENV{LD_LIBRARY_PATH}   = $dir;
+    local $ENV{DYLD_LIBRARY_PATH} = $dir;
+    local $ENV{PATH}              = $dir;
+    is( Math::RiceMath::Frame::library_path(), $paths[0], 'core environment path scan' );
+    return;
+}
+discovery_order();
 
 # Given a native installation, when public functions run, then core results are returned.
 my $path = eval { Math::RiceMath::Frame::library_path() };

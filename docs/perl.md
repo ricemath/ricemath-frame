@@ -17,12 +17,28 @@ The library only calculates forces and movements. It does not say if a design is
 
 - The module is in no package registry. Build it from a checkout.
 - You need Perl 5.20 or later, the Perl module FFI::Platypus (version 2.00 or later), and a Rust toolchain to build the C library. The tests also need Test2::V0.
-- It runs on Linux and macOS (the C library is `.so` on Linux and `.dylib` on macOS).
+- Native library discovery supports Linux `.so`, macOS `.dylib`, and Windows `.dll`.
 
 1. Get the code: `git clone https://github.com/ricemath/ricemath-frame` and `cd ricemath-frame`.
 2. Build the C library: `cargo build --release -p ricemath-frame-capi`.
-3. Tell the module where the library is: `export RICEMATH_FRAME_LIB=$PWD/target/release/libricemath_frame_capi.so`. Without it, the module looks in `target/release/` of the repository. If it finds no file, it throws `Math::RiceMath::Frame::Error::LibraryNotFound`.
+3. Tell the module where the library is: `export RICEMATH_FRAME_LIB=$PWD/target/release/libricemath_frame_capi.so`. Without it, the module checks optional `Alien::RiceMath`, installed share directories, optional `FFI::CheckLib`, system paths, and `target/release/` of the repository, in that order. If it finds no file, it throws `Math::RiceMath::Frame::Error::LibraryNotFound`.
 4. Run a program with `perl -Iperl/lib program.pl`.
+
+Prebuilt C archives are at <https://github.com/ricemath/ricemath-frame/releases>.
+Select the archive for your system. Extract it.
+Set `RICEMATH_FRAME_LIB` to the full path of the shared library.
+A missing explicit path fails immediately.
+The Windows names are `ricemath_frame_capi.dll` and `libricemath_frame_capi.dll`.
+The share directory is `auto/share/dist/Math-RiceMath-Frame/` under a Perl include directory.
+System paths include `LD_LIBRARY_PATH` on Linux, `DYLD_LIBRARY_PATH` on macOS,
+and `PATH` on Windows. Standard library directories are also checked.
+The optional discovery modules add no required dependencies.
+
+The local CPAN tarball is `Math-RiceMath-Frame-v0.1.1.tar.gz`.
+Build it from `perl/` with `perl Makefile.PL`, then `make distcheck`, then `make dist`.
+Install it with `cpanm ./Math-RiceMath-Frame-v0.1.1.tar.gz`.
+When the distribution is on CPAN, use `cpanm Math::RiceMath::Frame`.
+Set `RICEMATH_FRAME_LIB` before you run a program.
 
 The library loads on the first call. So you can load the module without FFI::Platypus.
 

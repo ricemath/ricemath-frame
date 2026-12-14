@@ -62,6 +62,7 @@ my $validator = CPAN::Meta::Validator->new($data);
 ok( $validator->is_valid, 'CPAN metadata validates' );
 is( $data->{'meta-spec'}{version}, 2,                                     'meta-spec 2' );
 is( $data->{author},               ['Kevin J. Rice <info@ricemath.com>'], 'author' );
+
 # MakeMaker appends META_MERGE licenses to LICENSE. Check the license set.
 my %licenses = map { ( $_ => 1 ) } @{ $data->{license} };
 is( [ sort keys %licenses ], [qw(apache_2_0 mit)], 'dual license' );
