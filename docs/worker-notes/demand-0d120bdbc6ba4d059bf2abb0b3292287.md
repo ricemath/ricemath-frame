@@ -19,3 +19,4 @@ The wheel install/replay tests passed. The full gate is now checking Perl format
 Perl passed 2,229 repository tests and its standalone package smoke test. MATLAB style, lint and metrics pass; Octave tests are running.
 Octave replay passed all 8,158 reference lines with zero differences, and its shape tests passed. The full gate has reached the Excel checks.
 All 63 Excel tests and the add-in build passed. The full gate is cross-building the XLL with warnings as errors.
+The full gate reached the XLL Wine harness, then Wine could not write its server directory under the external runtime path. Set XDG_RUNTIME_DIR under target as well as XDG_CACHE_HOME, verify Wine, then rerun the gate.
