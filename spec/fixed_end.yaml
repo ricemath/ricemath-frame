@@ -46,13 +46,7 @@ batch_api:
       locator: missing
       read: none
   validation:
-    - route: O
-      what: "Replay existing scalar fixture rows through the batch calls with tests/common; no validation route calls the library to generate expected values."
-      test: tests/batch.rs
-    - route: X
-      what: "Use the existing independent x column through tests/common."
-      test: tests/batch.rs
-    - route: P
-      what: "Compare each lane's bits or error against scalar calls for both types, counts 0,1,63,64,65,200 and isolated invalid lanes. Length errors write nothing."
-      test: tests/batch.rs
+    O: {test: tests/batch.rs, what: "Replay the scalar fixture oracle values through tests/common."}
+    X: {test: tests/batch.rs, what: "Replay the independent scalar fixture x column through tests/common."}
+    P: {test: tests/batch.rs, what: "Scalar bit and error equality for both types, counts 0,1,63,64,65,200, isolated errors and unchanged output on length errors."}
   types: [f32, f64]

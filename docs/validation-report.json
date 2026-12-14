@@ -40,5 +40,9 @@
 {"function": "fef_axial_uniform", "type": "f64", "rows": 19, "error_rows": 1, "x_rows": 18, "worst": 0.000e0},
 {"function": "fef_axial_uniform", "type": "f32", "rows": 19, "error_rows": 1, "x_rows": 18, "worst": 3.179e-1},
 {"function": "fef_axial_point", "type": "f64", "rows": 43, "error_rows": 1, "x_rows": 36, "worst": 0.000e0},
-{"function": "fef_axial_point", "type": "f32", "rows": 43, "error_rows": 1, "x_rows": 36, "worst": 0.000e0}
+{"function": "fef_axial_point", "type": "f32", "rows": 43, "error_rows": 1, "x_rows": 36, "worst": 0.000e0},
+{"function": "fef_uniform_batch", "type": "f64", "rows": 32, "error_rows": 2, "x_rows": 30, "worst": 9.375e-1},
+{"function": "fef_point_batch", "type": "f64", "rows": 44, "error_rows": 2, "x_rows": 40, "worst": 8.640e-1},
+{"function": "fef_uniform_batch", "type": "f32", "rows": 27, "error_rows": 3, "x_rows": 24, "worst": 3.984e-1},
+{"function": "fef_point_batch", "type": "f32", "rows": 44, "error_rows": 2, "x_rows": 40, "worst": 8.320e-1}
 ]
