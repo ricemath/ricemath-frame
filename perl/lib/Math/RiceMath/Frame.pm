@@ -209,7 +209,7 @@ Import each function that you use:
 
 =head1 FUNCTIONS
 
-Plain function names use f64. Each C<_f32> twin uses f32.
+Plain function names use f64. Each C<_f32> twin uses f32 for floating-point values. Counts stay integers.
 All calls can throw the loading and binding errors in L</ERRORS>.
 The entries below name the core errors for each function.
 Numeric inputs must be finite. Points and vectors are array references. Matrices are flat arrays in row order.
@@ -367,7 +367,7 @@ Call: C<fef_couple_f32( $m, $a, $l )>. Same inputs, limits, return shape and err
 
 =head2 ldlt_solve
 
-Call: C<ldlt_solve( $a, $b )>. Solves a small system of equations C<A x = b> for the symmetric matrix C<A>. The solvers use the same method.
+Call: C<ldlt_solve( $a, $b )>. Solves a small system of equations C<A x = b> for the symmetric matrix C<A>. The solvers use the same method. The lower triangle must define a positive definite matrix.
 B<Inputs:> C<$a>: the matrix, row by row (only the lower part is read) (array reference of numbers; as the system); n * n numbers. C<$b>: right-hand side; the input array stays unchanged (array reference of numbers; as the system); n numbers.
 B<Returns:> Hash reference with keys C<a> (factored matrix) and C<b> (solution). Both are copies. The input arrays stay unchanged. B<Errors:> C<InvalidInput> for inputs outside these limits; C<Unstable> for a failed pivot or a mechanism.
 
@@ -387,7 +387,7 @@ B<Returns:> integer. The number C<n * (n + 1)>. B<Errors:> C<InvalidInput> if th
 
 =head2 work_len_f32
 
-Call: C<work_len_f32( $n )>. Same inputs, limits, return shape and errors as L</work_len>. It calculates in f32. With the example values above: C<work_len_f32(6)>.
+Call: C<work_len_f32( $n )>. Same inputs, limits, return shape and errors as L</work_len>. It returns an integer count. It uses the same native function as C<work_len>. Example: C<work_len_f32(6)>.
 
 =head2 check_slices
 
@@ -399,7 +399,7 @@ B<Returns:> Integer C<n> on success. It does not change the arrays. B<Errors:> C
 
 =head2 check_slices_f32
 
-Call: C<check_slices_f32( $n, $work, $disp, $react )>. Same inputs, limits, return shape and errors as L</check_slices>. It calculates in f32. With the example values above: C<check_slices_f32( 6, [ (0) x 42 ], [ (0) x 6 ], [ (0) x 6 ] )>.
+Call: C<check_slices_f32( $n, $work, $disp, $react )>. Same inputs, limits, return shape and errors as L</check_slices>. It checks lengths only. Array values stay unchanged. With the example values above: C<check_slices_f32( 6, [ (0) x 42 ], [ (0) x 6 ], [ (0) x 6 ] )>.
 
 =head2 local_load
 
