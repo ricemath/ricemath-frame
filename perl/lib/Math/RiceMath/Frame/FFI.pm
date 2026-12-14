@@ -37,7 +37,7 @@ sub ffi {
     return $ffi if $ffi;
     require FFI::Platypus;
     FFI::Platypus->VERSION('2.00');
-    my $path = Math::RiceMath::Frame::_library_path();
+    my $path = Math::RiceMath::Frame::library_path();
     $ffi = FFI::Platypus->new( api => 2 );
     $ffi->lib($path);
     return $ffi;

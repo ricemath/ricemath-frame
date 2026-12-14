@@ -12,14 +12,14 @@ use Math::RiceMath::Frame::FFI;
 our @EXPORT_OK;
 
 # Discovery stays lazy so documentation tools need no native installation.
-sub _library_names {
+sub library_names {
     my ($platform) = @_;
     return qw(ricemath_frame_capi.dll libricemath_frame_capi.dll) if $platform eq 'MSWin32';
     return 'libricemath_frame_capi.dylib'                         if $platform eq 'darwin';
     return 'libricemath_frame_capi.so';
 }
 
-sub _find_library {
+sub find_library {
     my ( $dirs, $names ) = @_;
     for my $dir ( @{$dirs} ) {
         next if ref $dir || !length $dir;
@@ -31,26 +31,28 @@ sub _find_library {
     return;
 }
 
-sub _optional_library {
+sub optional_library {
     my ($alien) = @_;
     my @paths;
+    my $ok;
     if ($alien) {
-        eval { require Alien::RiceMath; @paths = Alien::RiceMath->dynamic_libs; 1; };
+        $ok = eval { require Alien::RiceMath; @paths = Alien::RiceMath->dynamic_libs; 1; };
     }
     else {
-        eval {
+        $ok = eval {
             require FFI::CheckLib;
             @paths = FFI::CheckLib::find_lib( lib => 'ricemath_frame_capi' );
             1;
         };
     }
+    return if !$ok;
     for my $path (@paths) {
         return $path if defined $path && -f $path;
     }
     return;
 }
 
-sub _library_missing {
+sub library_missing {
     my ($names) = @_;
     croak
         bless { message => 'C library missing: RICEMATH_FRAME_LIB='
@@ -61,19 +63,19 @@ sub _library_missing {
         'Math::RiceMath::Frame::Error::LibraryNotFound';
 }
 
-sub _library_path {
-    my @names = _library_names($^O);
+sub library_path {
+    my @names = library_names($^O);
     if ( defined $ENV{RICEMATH_FRAME_LIB} && length $ENV{RICEMATH_FRAME_LIB} ) {
         return $ENV{RICEMATH_FRAME_LIB} if -f $ENV{RICEMATH_FRAME_LIB};
-        _library_missing( \@names );
+        library_missing( \@names );
     }
-    my $path = _optional_library(1);
+    my $path = optional_library(1);
     return $path if defined $path;
     my @share = map { File::Spec->catdir( $_, qw(auto share dist Math-RiceMath-Frame) ) }
         grep { !ref } @INC;
-    $path = _find_library( \@share, \@names );
+    $path = find_library( \@share, \@names );
     return $path if defined $path;
-    $path = _optional_library(0);
+    $path = optional_library(0);
     return $path if defined $path;
     my $variable
         = $^O eq 'MSWin32' ? 'PATH'
@@ -84,13 +86,13 @@ sub _library_path {
         split( $separator, $ENV{$variable} // q{} ),
         qw(/usr/local/lib /usr/lib /opt/homebrew/lib)
     );
-    $path = _find_library( \@dirs, \@names );
+    $path = find_library( \@dirs, \@names );
     return $path if defined $path;
     my $root = File::Spec->rel2abs( dirname(__FILE__) );
     $root = dirname($root) for 1 .. 4;
-    $path = _find_library( [ File::Spec->catdir( $root, 'target', 'release' ) ], \@names );
+    $path = find_library( [ File::Spec->catdir( $root, 'target', 'release' ) ], \@names );
     return $path if defined $path;
-    _library_missing( \@names );
+    library_missing( \@names );
     return;
 }
 

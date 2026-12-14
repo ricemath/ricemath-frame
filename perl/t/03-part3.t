@@ -8,9 +8,13 @@ use File::Spec;
 use FindBin qw($Bin);
 use Math::RiceMath::Frame;
 
-plan( skip_all => 'repository results required' )
-    if !-e File::Spec->catfile( $Bin, '..', '..', '.git' )
-    && !length( $ENV{RICEMATH_FRAME_RESULTS} // q{} );
+sub check_environment {
+    plan( skip_all => 'repository results required' )
+        if !-e File::Spec->catfile( $Bin, '..', '..', '.git' )
+        && !length( $ENV{RICEMATH_FRAME_RESULTS} // q{} );
+    return;
+}
+check_environment();
 
 my %functions = (
     11 => 'fef_linear',
