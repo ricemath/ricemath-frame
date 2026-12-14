@@ -39,3 +39,4 @@ Installed-wheel checks passed all eight tests. Perl syntax and static checks pas
 All 2,195 Perl tests passed. MATLAB generated-header consistency and style/lint/metric checks passed. Waiting for MATLAB runtime and Excel checks.
 Initial MATLAB runtime tests passed; fixture replay continues with no error output. System Git confirms a clean working tree after launcher snapshots and no whitespace errors.
 Octave replay passed all 8,158 lines with zero differences, and its runtime suite passed. The gate has reached Excel TypeScript, lint, formatting, and XLL checks.
+All 63 Excel custom-function tests passed, along with formatting, TypeScript, and manifest checks. The gate is on its final Windows XLL build, lint, and runtime checks.
