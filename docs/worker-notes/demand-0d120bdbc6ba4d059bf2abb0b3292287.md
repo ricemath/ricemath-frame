@@ -1,0 +1,3 @@
+Inspect the existing Ada implementation and its gate steps.
+Consolidate the Ada file layout to satisfy the six-file budget while keeping the public API and AUnit coverage.
+Run the focused Ada checks and the repository gate, then record the outcome.
