@@ -44,3 +44,4 @@ The Windows GNU C library and XLL cross build passed with warnings as errors. Th
 The gate reached its final Wine harness, then failed because /run/user/1000 is read-only. The XLL build and static analysis passed. Rerun unchanged with XDG_RUNTIME_DIR under target/, plus the previous cache and read-only Git workarounds.
 The final full gate rerun is underway. Also testing the previously blocked Wine command directly with the writable runtime directory so any remaining environment issue is found before the gate reaches it again.
 Wine still selects /run/user/1000 despite writable XDG_RUNTIME_DIR and TMPDIR overrides. Investigating its executable setup without changing project files; the other gate checks remain green.
+Both wine and wine64 ignore the supplied writable runtime directory and fail at the same read-only /run/user path. All other gate stages passed on the previous run. Do not change system files or weaken the gate to hide this restriction.
