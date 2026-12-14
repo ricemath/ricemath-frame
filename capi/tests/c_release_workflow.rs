@@ -126,4 +126,83 @@ mod tests {
             assert!(docs.contains(target), "missing {target}");
         }
     }
+
+    #[cfg(unix)]
+    #[test]
+    fn given_archives_when_release_validation_runs_then_versions_and_checksums_are_checked() {
+        use std::{fs, process::Command};
+
+        let text = workflow();
+        let block = text
+            .split_once("      - name: Check tag versions and the complete archive set\n")
+            .unwrap()
+            .1
+            .split("      - name:")
+            .next()
+            .unwrap();
+        let script = block
+            .split_once("        run: |\n")
+            .unwrap()
+            .1
+            .lines()
+            .map(|line| line.strip_prefix("          ").unwrap_or(line))
+            .collect::<Vec<_>>()
+            .join("\n");
+        let root = std::env::temp_dir().join(format!("c-release-check-{}", std::process::id()));
+        fs::create_dir_all(root.join("capi")).unwrap();
+        fs::create_dir_all(root.join("dist")).unwrap();
+        let repo = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+        fs::copy(repo.join("../Cargo.toml"), root.join("Cargo.toml")).unwrap();
+        fs::copy(repo.join("Cargo.toml"), root.join("capi/Cargo.toml")).unwrap();
+        let mut archives = Vec::new();
+        for target in TARGETS {
+            let extension = if target.ends_with("msvc") {
+                "zip"
+            } else {
+                "tar.gz"
+            };
+            let archive = root.join("dist").join(format!(
+                "ricemath-frame-capi-{}-{target}.{extension}",
+                env!("CARGO_PKG_VERSION")
+            ));
+            fs::write(&archive, target).unwrap();
+            archives.push(archive);
+        }
+        for prefix in ["v", "c-v"] {
+            // Only validation runs here. The test never executes a release command.
+            let result = Command::new("bash")
+                .args(["-euo", "pipefail", "-c", &script])
+                .env(
+                    "GITHUB_REF_NAME",
+                    format!("{prefix}{}", env!("CARGO_PKG_VERSION")),
+                )
+                .current_dir(&root)
+                .output()
+                .unwrap();
+            assert!(
+                result.status.success(),
+                "{}",
+                String::from_utf8_lossy(&result.stderr)
+            );
+            let sums = root.join("dist/SHA256SUMS.txt");
+            assert_eq!(fs::read_to_string(&sums).unwrap().lines().count(), 5);
+            fs::remove_file(sums).unwrap();
+        }
+        let mismatch = Command::new("bash")
+            .args(["-euo", "pipefail", "-c", &script])
+            .env("GITHUB_REF_NAME", "v-invalid")
+            .current_dir(&root)
+            .output()
+            .unwrap();
+        assert!(!mismatch.status.success());
+        fs::remove_file(archives.first().unwrap()).unwrap();
+        let missing = Command::new("bash")
+            .args(["-euo", "pipefail", "-c", &script])
+            .env("GITHUB_REF_NAME", format!("v{}", env!("CARGO_PKG_VERSION")))
+            .current_dir(&root)
+            .output()
+            .unwrap();
+        assert!(!missing.status.success());
+        fs::remove_dir_all(root).unwrap();
+    }
 }
