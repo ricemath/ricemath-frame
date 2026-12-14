@@ -49,3 +49,4 @@ System-call tracing confirms Wine itself opens /run/user/1000 and fails to creat
 Direct Wine binary invocation also fails at the read-only server directory. Stop environment experiments; preserve the unchanged gate and report the final XLL harness as blocked by this machine while the already-started full run completes.
 The last full run passed the Python binding and package suites again. Only the final Wine runtime restriction is unresolved; no task code or fixture change can correct that sandbox mount.
 The latest full run passed installed-wheel and Perl checks again and is on MATLAB validation. Let it reach the final status, then hand off the explicit Wine restriction without claiming GATE GREEN.
+The final run is replaying MATLAB fixtures. No task changes are pending; the remaining Wine failure requires a writable runtime filesystem on the validation runner.
