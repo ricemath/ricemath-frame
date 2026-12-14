@@ -24,3 +24,4 @@ The writable-cache rerun passed workspace and no_std tests again. Waiting for Go
 The writable cache resolved Staticcheck; Go static analysis reports zero issues. The gate is running race tests and the remaining binding checks.
 Go race-test compilation is still running without error output. Keep the implementation unchanged while the required full gate completes.
 Go race tests and one-shot benchmarks passed. The gate is checking cross builds, then the standalone Go module and WebAssembly/binding steps.
+Cross-build validation continues without errors. All task-specific tests and the Linux archive smoke checks are green; waiting for the full gate's final result.
