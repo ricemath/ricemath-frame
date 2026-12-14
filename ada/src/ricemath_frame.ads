@@ -2,7 +2,6 @@ package Ricemath_Frame
   with SPARK_Mode => On
 is
    Version : constant String := "0.1.1";
-
    type Status_Kind is (Success, Invalid_Input, Unstable, No_Value);
    --  Length discriminants keep error text in the value without allocation.
    type Error
@@ -14,18 +13,14 @@ is
          when Invalid_Input =>
             Name   : String (1 .. Name_Length);
             Reason : String (1 .. Reason_Length);
-
          when Unstable =>
             Dof : Natural;
-
          when No_Value =>
             Cause : String (1 .. Reason_Length);
-
          when Success =>
             null;
       end case;
    end record;
-
    --  The complete Display text must fit in an Ada String.
    function Display (Fault : Error) return String
    with
@@ -37,7 +32,6 @@ is
                      <= Natural'Last - 16 - Fault.Name_Length,
           when No_Value      => Fault.Reason_Length <= Natural'Last - 10,
           when others        => True);
-
    generic
       type Value_Type is private;
    package Value_Results is
@@ -49,7 +43,6 @@ is
          case Kind is
             when Success =>
                Value : Value_Type;
-
             when others =>
                Fault : Error (Kind, Name_Length, Reason_Length);
          end case;
@@ -73,7 +66,6 @@ is
       Min_Positive    : constant Real := Two**(Real'Machine_Emin - 1);
       Mantissa_Digits : constant Positive := Real'Machine_Mantissa;
       Pivot_Ulps      : constant Real := Real (C64_Pivot_Ulps);
-
       --  Node and component indices start at zero, as in Rust.
       type Vector_2 is array (Natural range 0 .. 1) of Real;
       type Vector_3 is array (Natural range 0 .. 2) of Real;
@@ -105,7 +97,6 @@ is
       type Linear_Load is record
          W1, W2, A, B : Real;
       end record;
-
       type Node_Array is array (Natural range <>) of Vector_2;
       type Bar_Array is array (Natural range <>) of Bar;
       type Member_Array is array (Natural range <>) of Member;
@@ -133,7 +124,6 @@ is
          Member_Loads : not null Member_Load_View;
       end record;
    end Numerics;
-
    package Float32 is new Numerics (Float);
    package Float64 is new Numerics (Long_Float);
 end Ricemath_Frame;

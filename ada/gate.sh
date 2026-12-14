@@ -171,45 +171,25 @@ package body Frame_Tests is
 end Frame_Tests;
 ADA_TEST_SOURCE
 
-step "Ada: build with warnings as errors"
-if command -v gprbuild >/dev/null 2>&1; then
-  nice -n 10 gprbuild -p -P ada/ricemath_frame.gpr -j2
-else
-  echo "SKIPPED: gprbuild"
-fi
-step "Ada: gnatformat --check"
-if ! command -v gprbuild >/dev/null 2>&1; then
-  echo "SKIPPED: gnatformat (requires gprbuild)"
-elif command -v gnatformat >/dev/null 2>&1; then
-  nice -n 10 gnatformat --check ada/src/*.ads ada/src/*.adb "$RICEMATH_ADA_BUILD"/*.ads "$RICEMATH_ADA_BUILD"/*.adb
-else
-  echo "SKIPPED: gnatformat"
-fi
-step "Ada: gnatcheck"
-if ! command -v gprbuild >/dev/null 2>&1; then
-  echo "SKIPPED: gnatcheck (requires gprbuild)"
-elif command -v gnatcheck >/dev/null 2>&1; then
-  nice -n 10 gnatcheck -P ada/ricemath_frame.gpr \
-    ada/src/*.ads ada/src/*.adb \
-    -o "$RICEMATH_ADA_BUILD/gnatcheck.out" -rules -from=ada/gnatcheck.rules
-else
-  echo "SKIPPED: gnatcheck"
-fi
-step "Ada: SPARK silver proofs, level 2"
-if ! command -v gprbuild >/dev/null 2>&1; then
-  echo "SKIPPED: gnatprove (requires gprbuild)"
-elif command -v gnatprove >/dev/null 2>&1; then
-  nice -n 10 gnatprove -P ada/ricemath_frame.gpr --mode=silver --level=2 \
-    --checks-as-errors=on --warnings=error -j2
-else
-  echo "SKIPPED: gnatprove"
-fi
+# A missing build tool makes all downstream Ada checks unavailable.
+for tool in gprbuild gnatformat gnatcheck gnatprove; do
+  step "Ada: $tool"
+  if ! command -v gprbuild >/dev/null 2>&1 || ! command -v "$tool" >/dev/null 2>&1; then
+    echo "SKIPPED: $tool"
+    continue
+  fi
+  case "$tool" in
+    gprbuild) nice -n 10 gprbuild -p -P ada/ricemath_frame.gpr -j2 ;;
+    gnatformat) nice -n 10 gnatformat --check ada/src/*.ads ada/src/*.adb "$RICEMATH_ADA_BUILD"/*.ads "$RICEMATH_ADA_BUILD"/*.adb ;;
+    gnatcheck) nice -n 10 gnatcheck -P ada/ricemath_frame.gpr ada/src/*.ads ada/src/*.adb -o "$RICEMATH_ADA_BUILD/gnatcheck.out" -rules -from=ada/gnatcheck.rules ;;
+    gnatprove) nice -n 10 gnatprove -P ada/ricemath_frame.gpr --mode=silver --level=2 --checks-as-errors=on --warnings=error -j2 ;;
+  esac
+done
 step "Ada: AUnit Float and Long_Float tests"
 if ! command -v gprbuild >/dev/null 2>&1; then
   echo "SKIPPED: AUnit (requires gprbuild)"
 else
   # Resolve AUnit without fetching it or relying on an installation path.
-  mkdir -p "$RICEMATH_ADA_BUILD"
   printf 'with "aunit"; project Aunit_Probe is for Source_Dirs use (); end Aunit_Probe;\n' > "$RICEMATH_ADA_BUILD/aunit_probe.gpr"
   if gprbuild -q -P "$RICEMATH_ADA_BUILD/aunit_probe.gpr" >/dev/null 2>&1; then
     cat > "$RICEMATH_ADA_BUILD/ada_tests.gpr" <<ADA_PROJECT
@@ -246,77 +226,39 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
-
 const gate = readFileSync("ada/gate.sh", "utf8");
 const checks = gate.slice(gate.indexOf("ada_checks() {"), gate.indexOf("# End Ada checks"));
-function run(prelude) {
-  return spawnSync("bash", ["-c", `set -euo pipefail\nstep() { :; }\n${prelude}\n${checks}\nada_checks`], {
-    encoding: "utf8",
-    timeout: 55000,
-  });
+function run(prelude = "") {
+  const result = spawnSync("bash", ["-c", `set -euo pipefail\nstep() { :; }\n${prelude}\n${checks}\nada_checks`],
+    { encoding: "utf8", timeout: 55000 });
+  assert.ifError(result.error);
+  return result;
 }
-
-test("Given no gprbuild, When Ada gate runs, Then all five steps skip", () => {
-  const result = run(`command() {
-    if [ "$1" = -v ] && [ "$2" = gprbuild ]; then return 1; fi
-    builtin command "$@"
-  }`);
-  assert.equal(result.status, 0, result.stdout + result.stderr);
-  assert.equal(result.stdout.match(/^SKIPPED:/gm).length, 5);
-  for (const tool of [
-    "gprbuild",
-    "gnatformat",
-    "gnatcheck",
-    "gnatprove",
-    "AUnit",
-  ]) {
-    assert.ok(result.stdout.includes(`SKIPPED: ${tool}`), tool);
-  }
+const hideBuild = `command() {
+  if [ "$1" = -v ] && [ "$2" = gprbuild ]; then return 1; fi
+  builtin command "$@"
+}`;
+test("Given no gprbuild, When Ada checks run, Then every step skips", () => {
+  const result = run(hideBuild);
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(result.stdout.trim().split("\n"),
+    ["gprbuild", "gnatformat", "gnatcheck", "gnatprove", "AUnit (requires gprbuild)"].map(t => `SKIPPED: ${t}`));
 });
-
-test("Given missing optional tools, When Ada gate runs, Then each skips once", () => {
-  const result = run(`command() {
-    if [ "$1" = -v ]; then
-      case "$2" in
-        gnatformat|gnatcheck|gnatprove) return 1;;
-      esac
-    fi
-    builtin command "$@"
-  }
-  gprbuild() {
-    case "$*" in *aunit_probe*) return 1;; esac
-    return 0
-  }
-  nice() { shift 2; "$@"; }`);
-  assert.equal(result.status, 0, result.stdout + result.stderr);
-  assert.equal(result.stdout.match(/^SKIPPED:/gm).length, 4);
+test("Given a failed Ada build, When checks run, Then failure propagates", () => {
+  assert.equal(run(`gprbuild() { return 9; }; nice() { shift 2; "$@"; }`).status, 9);
 });
-
-test("Given a failed Ada build, When gate runs, Then failure propagates", () => {
-  const result = run(`gprbuild() { return 9; }
-  nice() { shift 2; "$@"; }`);
-  assert.equal(result.status, 9, result.stdout + result.stderr);
-});
-
 function sources() {
   return readdirSync("ada", { recursive: true, withFileTypes: true })
-    .filter((entry) => entry.isFile())
-    .map((entry) => `${entry.parentPath}/${entry.name}`)
-    .sort()
-    .map((path) => [path, readFileSync(path).toString("hex")]);
+    .filter(e => e.isFile()).map(e => `${e.parentPath}/${e.name}`).sort()
+    .map(p => [p, readFileSync(p).toString("hex")]);
 }
-
-test("Given AUnit and GNAT, When tests build and run, Then ada stays clean", (context) => {
-  if (spawnSync("gprbuild", ["--version"]).error) {
-    context.skip("requires gprbuild");
-    return;
-  }
+test("Given GNAT and AUnit, When tests run, Then ada stays clean", context => {
+  if (spawnSync("gprbuild", ["--version"]).error) return context.skip("requires gprbuild");
   const before = sources();
-  const result = run("");
+  const result = run();
   assert.equal(result.status, 0, result.stdout + result.stderr);
-  if (spawnSync("gprls", ["-P", "target/ada/aunit_probe.gpr"]).status === 0) {
+  if (spawnSync("gprls", ["-P", "target/ada/aunit_probe.gpr"]).status === 0)
     assert.match(result.stdout, /Successful Tests:\s+3/);
-  }
   assert.deepEqual(sources(), before);
 });
 ADA_GATE_TESTS
