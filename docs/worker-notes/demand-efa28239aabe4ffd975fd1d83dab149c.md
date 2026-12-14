@@ -37,3 +37,4 @@ The pyo3 build and its 24 tests passed. The gate is running the ctypes package r
 All 211 ctypes tests passed. The gate is building and validating the installed wheel; no new implementation work is needed.
 Installed-wheel checks passed all eight tests. Perl syntax and static checks passed; the gate is continuing through Perl runtime checks and the final bindings.
 All 2,195 Perl tests passed. MATLAB generated-header consistency and style/lint/metric checks passed. Waiting for MATLAB runtime and Excel checks.
+Initial MATLAB runtime tests passed; fixture replay continues with no error output. System Git confirms a clean working tree after launcher snapshots and no whitespace errors.
