@@ -72,14 +72,8 @@ sub library_path {
         return $ENV{RICEMATH_FRAME_LIB} if -f $ENV{RICEMATH_FRAME_LIB};
         library_missing( \@names );
     }
-    my $path = optional_library(1);
-    return $path if defined $path;
     my @share = map { File::Spec->catdir( $_, qw(auto share dist Math-RiceMath-Frame) ) }
         grep { !ref } @INC;
-    $path = find_library( \@share, \@names );
-    return $path if defined $path;
-    $path = optional_library(0);
-    return $path if defined $path;
     my $variable
         = $^O eq 'MSWin32' ? 'PATH'
         : $^O eq 'darwin'  ? 'DYLD_LIBRARY_PATH'
@@ -89,10 +83,9 @@ sub library_path {
         split( $separator, $ENV{$variable} // q{} ),
         qw(/usr/local/lib /usr/lib /opt/homebrew/lib)
     );
-    $path = find_library( \@dirs, \@names );
-    return $path if defined $path;
-    $path
-        = find_library( [ File::Spec->catdir( $repository_root, 'target', 'release' ) ], \@names );
+    my $path = optional_library(1) // find_library( \@share, \@names ) // optional_library(0)
+        // find_library( \@dirs,                                                          \@names )
+        // find_library( [ File::Spec->catdir( $repository_root, 'target', 'release' ) ], \@names );
     return $path if defined $path;
     library_missing( \@names );
     return;

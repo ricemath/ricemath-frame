@@ -11,16 +11,14 @@ use File::Temp            qw(tempdir);
 use Math::RiceMath::Frame qw(work_len fef_uniform local_load);
 
 # Given each platform, when names are selected, then native suffixes and order agree.
-is( [ Math::RiceMath::Frame::library_names('MSWin32') ],
-    [qw(ricemath_frame_capi.dll libricemath_frame_capi.dll)],
-    'Windows names'
-);
-is( [ Math::RiceMath::Frame::library_names('darwin') ],
-    ['libricemath_frame_capi.dylib'],
-    'macOS name'
-);
-is( [ Math::RiceMath::Frame::library_names('linux') ], ['libricemath_frame_capi.so'],
-    'Linux name' );
+for my $case (
+    [ 'MSWin32', [qw(ricemath_frame_capi.dll libricemath_frame_capi.dll)] ],
+    [ 'darwin',  ['libricemath_frame_capi.dylib'] ],
+    [ 'linux',   ['libricemath_frame_capi.so'] ]
+    )
+{
+    is( [ Math::RiceMath::Frame::library_names( $case->[0] ) ], $case->[1], $case->[0] );
+}
 
 # Given an explicit override, when discovery runs, then it wins or fails immediately.
 {
