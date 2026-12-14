@@ -1115,6 +1115,10 @@ fef_uniform_f32 0 -20 -13.3333 0 -20 13.3333
 unsupported 2 2 unstable index 3
 ```
 
+The batch functions are available in the Rust library only.
+
+Not in this language: fef_uniform_batch, fef_point_batch, batch_kernel.
+
 ---
 
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

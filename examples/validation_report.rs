@@ -180,6 +180,36 @@ fn other_functions(lines: &mut Vec<String>) {
     });
 }
 
+/// Replay the scalar fixture routes through the batch API.
+fn batch_functions<T: Float>(lines: &mut Vec<String>, kind: &str) {
+    for (scalar, name) in [
+        ("fef_uniform", "fef_uniform_batch"),
+        ("fef_point", "fef_point_batch"),
+    ] {
+        let report = common::replay::<T, _>(scalar, |a| {
+            let [entry, load, second] = *arguments(a)?;
+            let mut out = [Ok([T::ZERO; 6])];
+            let result = if scalar == "fef_uniform" {
+                ricemath_frame::fef_uniform_batch(&[load], &[second], &mut out)
+            } else {
+                let [_, _, _, l] = *arguments(a)?;
+                ricemath_frame::fef_point_batch(&[load], &[second], &[l], &mut out)
+            };
+            result.map_err(|_| Error::InvalidInput {
+                name: "batch",
+                reason: "fixture length mismatch",
+            })?;
+            out.first()
+                .copied()
+                .unwrap_or(Err(Error::NoValue {
+                    reason: "missing lane",
+                }))
+                .map(|v| common::at(v, entry))
+        });
+        lines.push(line(name, kind, report));
+    }
+}
+
 fn main() -> io::Result<()> {
     let path = env::args_os().nth(1).ok_or_else(|| {
         io::Error::new(
@@ -190,6 +220,8 @@ fn main() -> io::Result<()> {
     let mut lines = Vec::new();
     member_functions(&mut lines);
     other_functions(&mut lines);
+    batch_functions::<f64>(&mut lines, "f64");
+    batch_functions::<f32>(&mut lines, "f32");
     fs::write(path, format!("[\n{}\n]\n", lines.join(",\n")))
 }
 

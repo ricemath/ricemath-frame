@@ -1,5 +1,7 @@
 # Release notes
 
+- Add Rust batch calls for uniform and point transverse loads, with scalar bits and per-lane errors.
+
 This file lists what is new for a user of `ricemath-frame`, release by release. The newest release is first.
 ## Unreleased
 These parts are in the repository. They are in no package registry yet. Build them from a checkout.

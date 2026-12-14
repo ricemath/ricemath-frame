@@ -788,6 +788,10 @@ Open an issue at https://github.com/ricemath/ricemath-frame/issues for a questio
 - How the binding is made, the call numbers of the module and the build steps are in [docs/wasm.md](https://github.com/ricemath/ricemath-frame/blob/main/docs/wasm.md).
 - The package has the files `frame.js`, `frame.d.ts`, `package.json` and `ricemath_frame_wasm.wasm`. The licence files are in the package.
 
+The batch functions are available in the Rust library only.
+
+Not in this language: fef_uniform_batch, fef_point_batch, batch_kernel.
+
 ---
 
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

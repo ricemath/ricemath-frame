@@ -202,6 +202,26 @@ Each function in this group gives six fixed-end forces in local axes. The order 
 - **It fails when:** a value of `d` or `w` is not finite, `e`, `i` or `l` is not finite or not more than 0, `x` is outside 0 to `l`, or a result is not finite.
 - **Method:** It mixes the end movements with the beam shape functions and adds the extra sag from the even load.
 
+## Batch loads in Rust
+
+### fef_uniform_batch
+
+**In plain words:** Gives the end forces for a list of uniform transverse loads.
+
+Give `w`, `l` and `out` slices of equal length. Each output is the result or error from `fef_uniform` for that lane, with the same bits. Empty slices are valid.
+
+### fef_point_batch
+
+**In plain words:** Gives the end forces for a list of transverse point loads.
+
+Give `p`, `a`, `l` and `out` slices of equal length. Each output is the result or error from `fef_point` for that lane, with the same bits. Empty slices are valid.
+
+### batch_kernel
+
+**In plain words:** Tells you which batch arithmetic kernel is in use.
+
+Returns `"scalar"`. Batch calls use at most 64 lanes of stack work and allocate nothing. A `BatchError` names the first slice with a wrong length and gives its expected and actual lengths. A length error leaves all output unchanged. Errors inside a lane do not stop other lanes.
+
 ---
 
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

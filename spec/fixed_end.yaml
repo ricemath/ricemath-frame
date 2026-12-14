@@ -28,3 +28,31 @@ validation:
     what: "equilibrium: V1 + V2 = -total load, M1 + M2 + l V2 + moment of the load about the start = 0; a point load at the start or the end gives only that end; the partial load over [0, l] equals fef_uniform; the expanded shape function is rejected near the end"
     test: tests/fixed_end.rs
 types: [f32, f64]
+
+# Batch wrappers reuse these scalar formulas and fixtures; no new oracle values.
+batch_api:
+  module: batch
+  status: implemented
+  row: FRAME-SIMD-1-BATCH-API-SCALAR-KERNELS
+  functions: [fef_uniform_batch, fef_point_batch, batch_kernel]
+  signatures: |
+    pub fn fef_uniform_batch<T: Float>(w: &[T], l: &[T], out: &mut [Result<[T; 6], Error>]) -> Result<(), BatchError>
+    pub fn fef_point_batch<T: Float>(p: &[T], a: &[T], l: &[T], out: &mut [Result<[T; 6], Error>]) -> Result<(), BatchError>
+    pub const fn batch_kernel() -> &'static str
+  formula: "Each lane calls its scalar function with unchanged arithmetic order; batch_kernel returns scalar."
+  range_note: "Each slice has the first input's length, including zero. Check l,out for uniform and a,l,out for point, before any write. BatchError has name, expected and actual. Scalar errors stay in their lanes; all lanes run. At most 64 lanes of stack work, no allocation."
+  citations:
+    - source: "The scalar formulas and citations in this specification"
+      locator: missing
+      read: none
+  validation:
+    - route: O
+      what: "Replay existing scalar fixture rows through the batch calls with tests/common; no validation route calls the library to generate expected values."
+      test: tests/batch.rs
+    - route: X
+      what: "Use the existing independent x column through tests/common."
+      test: tests/batch.rs
+    - route: P
+      what: "Compare each lane's bits or error against scalar calls for both types, counts 0,1,63,64,65,200 and isolated invalid lanes. Length errors write nothing."
+      test: tests/batch.rs
+  types: [f32, f64]

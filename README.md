@@ -1188,6 +1188,26 @@ If you find a fault or have a question, open an issue on [the issues page](https
 
 The [guide index](https://github.com/ricemath/ricemath-frame/blob/main/docs/guide/index.md) maps usual questions to the guide pages: solve plane frames and trusses, element stiffness and end releases, fixed-end forces from member loads, and beam section forces and deflection. The Rust documentation of each function is on [docs.rs](https://docs.rs/ricemath-frame).
 
+## Batch loads in Rust
+
+### fef_uniform_batch
+
+**In plain words:** Gives the end forces for a list of uniform transverse loads.
+
+Give `w`, `l` and `out` slices of equal length. Each output is the result or error from `fef_uniform` for that lane, with the same bits. Empty slices are valid.
+
+### fef_point_batch
+
+**In plain words:** Gives the end forces for a list of transverse point loads.
+
+Give `p`, `a`, `l` and `out` slices of equal length. Each output is the result or error from `fef_point` for that lane, with the same bits. Empty slices are valid.
+
+### batch_kernel
+
+**In plain words:** Tells you which batch arithmetic kernel is in use.
+
+Returns `"scalar"`. Batch calls use at most 64 lanes of stack work and allocate nothing. A `BatchError` names the first slice with a wrong length and gives its expected and actual lengths. A length error leaves all output unchanged. Errors inside a lane do not stop other lanes.
+
 ---
 
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
