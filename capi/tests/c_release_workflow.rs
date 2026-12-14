@@ -8,7 +8,6 @@ const TARGETS: [&str; 5] = [
     "aarch64-apple-darwin",
     "x86_64-pc-windows-msvc",
 ];
-
 const WORKFLOW: &str = include_str!("../../.github/workflows/c-release.yml");
 
 fn pinned_actions(text: &str) -> bool {
@@ -115,8 +114,7 @@ fn given_c_docs_when_read_then_prebuilt_names_targets_and_verification_are_docum
 fn given_archives_when_release_validation_runs_then_versions_and_checksums_are_checked() {
     use std::{fs, process::Command};
 
-    let text = WORKFLOW;
-    let script = text
+    let script = WORKFLOW
         .split_once("      - name: Check tag versions and the complete archive set\n")
         .unwrap()
         .1
