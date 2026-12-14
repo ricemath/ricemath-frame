@@ -9,7 +9,7 @@ jobs:
   test:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Build the C library
         run: cargo build --locked --release -p ricemath-frame-capi
       - name: Install Perl test modules
@@ -29,7 +29,7 @@ jobs:
           cd "$unpack/$(basename "$tarball" .tar.gz)"
           perl Makefile.PL
           RICEMATH_FRAME_LIB="$GITHUB_WORKSPACE/target/release/libricemath_frame_capi.so" make test
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: cpan-dist
           path: perl/Math-RiceMath-Frame-*.tar.gz
@@ -41,7 +41,7 @@ jobs:
     runs-on: ubuntu-24.04
     environment: cpan
     steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v7.0.3
         with:
           name: cpan-dist
           path: dist

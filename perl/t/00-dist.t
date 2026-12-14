@@ -78,7 +78,7 @@ like( $workflow_text, qr/^\s*workflow_dispatch\s*:/msx, 'workflow supports manua
 like( $workflow_text, qr/^\s*environment:\s*cpan\s*$/msx, 'publish uses the cpan environment' );
 like( $workflow_text, qr/fastapi[.]metacpan[.]org/msx, 'workflow checks MetaCPAN for duplicates' );
 like( $workflow_text,
-    qr/^\s*if: github[.]event_name == 'push'.*refs\/tags\/perl-v/msx,
+    qr/^\s+if: github[.]event_name == 'push'.*refs\/tags\/perl-v/msx,
     'publish is restricted to tag pushes' );
 like( $workflow_text, qr/^\s*run: cpan-upload .*PAUSE_USER.*PAUSE_PASSWORD/msx,
     'workflow uploads the tarball with cpan-upload' );
