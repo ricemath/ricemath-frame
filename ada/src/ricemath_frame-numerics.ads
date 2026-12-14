@@ -2,20 +2,20 @@ generic
    type Real is digits <>;
 package Ricemath_Frame.Numerics with SPARK_Mode => Off is
    --  Floating-point values must retain the Rust operation order and bits.
-   C64_Zero : constant Long_Float := 0.0;
-   C64_One : constant Long_Float := 1.0;
-   C64_Two : constant Long_Float := 2.0;
-   C64_Half : constant Long_Float := 0.5;
-   C64_Pivot_Ulps : constant Long_Float := 1024.0;
-   Zero : constant Real := Real (C64_Zero);
-   One : constant Real := Real (C64_One);
-   Two : constant Real := Real (C64_Two);
-   Half : constant Real := Real (C64_Half);
-   Epsilon : constant Real := Real'Model_Epsilon;
-   Max : constant Real := Real'Last;
-   Min_Positive : constant Real := Real'Model_Small;
+   C64_Zero        : constant Long_Float := 0.0;
+   C64_One         : constant Long_Float := 1.0;
+   C64_Two         : constant Long_Float := 2.0;
+   C64_Half        : constant Long_Float := 0.5;
+   C64_Pivot_Ulps  : constant Long_Float := 1024.0;
+   Zero            : constant Real := Real (C64_Zero);
+   One             : constant Real := Real (C64_One);
+   Two             : constant Real := Real (C64_Two);
+   Half            : constant Real := Real (C64_Half);
+   Epsilon         : constant Real := Real'Model_Epsilon;
+   Max             : constant Real := Real'Last;
+   Min_Positive    : constant Real := Two**(Real'Machine_Emin - 1);
    Mantissa_Digits : constant Positive := Real'Machine_Mantissa;
-   Pivot_Ulps : constant Real := Real (C64_Pivot_Ulps);
+   Pivot_Ulps      : constant Real := Real (C64_Pivot_Ulps);
 
    --  Node and component indices start at zero, as in Rust.
    type Vector_2 is array (Natural range 0 .. 1) of Real;
@@ -25,28 +25,28 @@ package Ricemath_Frame.Numerics with SPARK_Mode => Off is
    type Release is (Neither, Start, End_Release, Both);
    type Bar is record
       Start, Finish : Natural;
-      E, Area : Real;
+      E, Area       : Real;
    end record;
    type Member is record
-      Start, Finish : Natural;
+      Start, Finish    : Natural;
       E, Area, Inertia : Real;
-      End_Releases : Release := Neither;
+      End_Releases     : Release := Neither;
    end record;
    type Support is record
-      Node : Natural;
-      Fix : Fix_3;
+      Node   : Natural;
+      Fix    : Fix_3;
       Spring : Vector_3;
    end record;
    type Nodal_Load is record
-      Node : Natural;
+      Node  : Natural;
       Force : Vector_3;
    end record;
    type Member_Load is record
       Member_Index : Natural;
-      Fef : Vector_6;
+      Fef          : Vector_6;
    end record;
    type Linear_Load is record
-      Q_Start, Q_End, X_Start, X_End : Real;
+      W1, W2, A, B : Real;
    end record;
 
    type Node_Array is array (Natural range <>) of Vector_2;
@@ -63,16 +63,16 @@ package Ricemath_Frame.Numerics with SPARK_Mode => Off is
    type Nodal_Load_View is access constant Nodal_Load_Array;
    type Member_Load_View is access constant Member_Load_Array;
    type Truss is record
-      Nodes : not null Node_View;
-      Bars : not null Bar_View;
+      Nodes    : not null Node_View;
+      Bars     : not null Bar_View;
       Supports : not null Support_View;
-      Loads : not null Nodal_Load_View;
+      Loads    : not null Nodal_Load_View;
    end record;
    type Frame is record
-      Nodes : not null Node_View;
-      Members : not null Member_View;
-      Supports : not null Support_View;
-      Loads : not null Nodal_Load_View;
+      Nodes        : not null Node_View;
+      Members      : not null Member_View;
+      Supports     : not null Support_View;
+      Loads        : not null Nodal_Load_View;
       Member_Loads : not null Member_Load_View;
    end record;
 end Ricemath_Frame.Numerics;

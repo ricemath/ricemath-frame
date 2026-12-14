@@ -5,6 +5,7 @@ with AUnit.Run;
 with AUnit.Test_Caller;
 with AUnit.Test_Suites;
 with Frame_Tests;
+
 procedure Run_Tests is
    package Caller is new AUnit.Test_Caller (Frame_Tests.Test);
    function Suite return AUnit.Test_Suites.Access_Test_Suite;
@@ -28,7 +29,7 @@ procedure Run_Tests is
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
    Reporter : AUnit.Reporter.Text.Text_Reporter;
-   Status : AUnit.Status;
+   Status   : AUnit.Status;
    use type AUnit.Status;
 begin
    Status := Run (Reporter);
