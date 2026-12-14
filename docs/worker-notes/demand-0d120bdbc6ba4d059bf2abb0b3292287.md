@@ -24,3 +24,4 @@ Rechecked the final Ada helper after separating library lint from AUnit availabi
 Perl repository and standalone tests passed. MATLAB lint and Octave tests are running; the final Ada helper and its four regression tests passed again with no generated source-tree files.
 Octave replay passed all 8158 lines with zero differences. The full gate has reached Excel and XLL checks; all requested Ada implementation and verification work is complete.
 The full gate reached its last XLL Wine harness but Wine could not create a server directory in read-only /run/user/1000. Rerun with XDG_RUNTIME_DIR under target as well as writable tool caches; all prior checks passed.
+The final full-gate rerun uses target/gate-runtime for Wine and target/gate-cache for caches. No source change was needed for either sandbox limitation.
