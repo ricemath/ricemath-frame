@@ -154,7 +154,8 @@ for my $row (@functions) {
 1;
 
 __END__
- =encoding UTF-8
+
+=encoding UTF-8
 
 =head1 NAME
 
@@ -183,38 +184,23 @@ This library calculates displacements, reactions and member forces of plane fram
 
 Use Perl 5.20 or later and FFI::Platypus 2.00 or later. Install the prebuilt C<ricemath-frame-capi> shared library for your platform from L<https://github.com/ricemath/ricemath-frame/releases>. Set C<RICEMATH_FRAME_LIB> to the path of the shared library. Then install the Perl distribution:
 
-    cpanm Math::RiceMath::Frame
-
-Native discovery supports Linux C<.so>, macOS C<.dylib> and Windows C<.dll>. An explicit C<RICEMATH_FRAME_LIB> takes priority. A missing explicit path fails. Without it, discovery checks optional Alien::RiceMath, installed share directories, optional FFI::CheckLib, system paths, then the repository release directory. The native library loads on the first function call.
+    cpanm Math::RiceMath::Frame Native discovery supports Linux C<.so>, macOS C<.dylib> and Windows C<.dll>. An explicit C<RICEMATH_FRAME_LIB> takes priority. A missing explicit path fails. Without it, discovery checks optional Alien::RiceMath, installed share directories, optional FFI::CheckLib, system paths, then the repository release directory. The native library loads on the first function call.
 
 =head1 EXPORTS
 
-Nothing is exported by default. C<@EXPORT_OK> lists the optional imports. Import each function that you use:
-
-    use Math::RiceMath::Frame qw(fef_uniform fef_uniform_f32);
+Nothing is exported by default. C<@EXPORT_OK> lists the optional imports. Import each function that you use, as in the SYNOPSIS.
 
 =head1 FUNCTIONS
 
 Plain function names use f64. Each C<_f32> twin uses f32 for floating-point values. Counts stay integers. All calls can throw the loading and binding errors in L</ERRORS>. The entries below name the core errors for each function. Numeric inputs must be finite. Points and vectors are array references. Matrices are flat arrays in row order. End forces use C<[N1, V1, M1, N2, V2, M2]>. End movements use C<[u1, v1, theta1, u2, v2, theta2]>. Local x goes from start to end. Local y is x turned by +90 degrees. Global X points right. Global Y points up. Counterclockwise turns are positive. Rotations are in radians. Release codes are 0 neither, 1 start, 2 end, 3 both.
 
-Models are hash references. Their fields contain arrays of record arrays:
-
-    nodes        => [[x, y], ...]
-    bars         => [[start, end, e, area], ...]          # truss only
-    members      => [[start, end, e, area, inertia, release], ...]
-    supports     => [[node, fix_x, fix_y, fix_r, kx, ky, kr], ...]
-    loads        => [[node, fx, fy, moment], ...]
-    member_loads => [[member, N1, V1, M1, N2, V2, M2], ...] # frame only
-
-Missing groups are empty. Indices start at zero and must name existing records. Coordinates and loads must be finite. Modulus, area and inertia must be positive. Member endpoints must differ. Fix flags are 0 or 1. Springs are finite and nonnegative. A component cannot be both fixed and on a spring. Supports at the same node combine. Truss rotational fields must be zero. Member loads add. The frame solver applies the member releases to those loads. For a frame, C<n = 3 * number_of_nodes>. For a truss, C<n = 2 * number_of_nodes>. Work needs at least C<n * (n + 1)> entries. Displacement and reaction arrays need exactly n entries. Frame entries are C<[ux, uy, rz]> per node. Truss entries are C<[ux, uy]> per node. Use distinct arrays for distinct arguments. Solver buffers can change on error. Do not use a partial result as a successful solve.
+Models are hash references of record arrays: C<nodes =E<gt> [[x, y], ...]>, C<bars =E<gt> [[start, end, e, area], ...]> (truss), C<members =E<gt> [[start, end, e, area, inertia, release], ...]> (frame), C<supports =E<gt> [[node, fix_x, fix_y, fix_r, kx, ky, kr], ...]>, C<loads =E<gt> [[node, fx, fy, moment], ...]>, C<member_loads =E<gt> [[member, N1, V1, M1, N2, V2, M2], ...]> (frame). Missing groups are empty. Indices start at zero and must name existing records. Coordinates and loads must be finite. Modulus, area and inertia must be positive. Member endpoints must differ. Fix flags are 0 or 1. Springs are finite and nonnegative. A component cannot be both fixed and on a spring. Supports at the same node combine. Truss rotational fields must be zero. Member loads add. The frame solver applies the member releases to those loads. For a frame, C<n = 3 * number_of_nodes>. For a truss, C<n = 2 * number_of_nodes>. Work needs at least C<n * (n + 1)> entries. Displacement and reaction arrays need exactly n entries. Frame entries are C<[ux, uy, rz]> per node. Truss entries are C<[ux, uy]> per node. Use distinct arrays for distinct arguments. Solver buffers can change on error. Do not use a partial result as a successful solve.
 
 Model examples below use this setup. Import the functions named in each example.
 
     my $frame = { nodes => [[0, 0], [4, 0]], members => [[0, 1, 200000000, 0.004, 8e-05, 0]], supports => [[0, 1, 1, 1, 0, 0, 0]], loads => [[1, 0, -10, 5]], };
     my $truss = { nodes => [[0, 0], [3, 0], [3, 4]], bars => [[0, 1, 200000000, 0.002], [1, 2, 200000000, 0.002], [0, 2, 200000000, 0.002]], supports => [[0, 1, 1, 0, 0, 0, 0], [1, 0, 1, 0, 0, 0, 0]], loads => [[2, 10, 0, 0]], };
-    my @disp = (0) x 6;
-    my @react = (0) x 6;
-    my @work = (0) x 42;
+    my @disp = (0) x 6; my @react = (0) x 6; my @work = (0) x 42;
 
 =head2 frame_local_stiffness
 
@@ -546,22 +532,11 @@ Call: C<section_deflection_linear_f32( $d, $e, $i, $load, $l, $x )>. Same inputs
 
 =head1 ERRORS
 
-Catch errors with C<eval>. A nonzero C status throws an object derived from L<Math::RiceMath::Frame::Error>. Test its class with C<isa>. The subclasses are C<Math::RiceMath::Frame::Error::InvalidInput> (invalid input), C<Math::RiceMath::Frame::Error::Unstable> (a failed pivot or a mechanism), C<Math::RiceMath::Frame::Error::NoValue> (no finite result or no convergence), C<Math::RiceMath::Frame::Error::NullPointer> (a required C pointer is null), C<Math::RiceMath::Frame::Error::Panic> (a caught Rust panic), and C<Math::RiceMath::Frame::Error::UnknownError> (an unrecognized C status kind).
-
-Each native error owns its detail. C<status> gives the C status number. C<kind> and C<kind_name> give its numeric kind and name. C<field> names the input. C<reason> explains the failure. C<position> gives the zero-based C argument position, or C<undef>. C<expected> and C<found> give lengths. C<index> gives an index, such as the failed degree of freedom. C<expected_value> and C<found_value> give values. Unset numeric details are C<undef>. C<message> gives the printable message. The object also converts to that message when printed.
-
-C<Math::RiceMath::Frame::Error::LibraryNotFound> is thrown when discovery fails. Its C<message> names C<RICEMATH_FRAME_LIB>, the filenames and the release URL. Its native detail accessors return C<undef>. Wrong argument counts, record widths and reference types can throw plain Perl messages from the binding. FFI::Platypus can also report loading errors.
-
-    my $ok = eval { fef_uniform(10, -4); 1 };
-    if (!$ok && ref $@ && $@->isa('Math::RiceMath::Frame::Error')) {
-        print $@->message, "\n";
-    }
+Catch errors with C<eval>. A nonzero C status throws an object derived from L<Math::RiceMath::Frame::Error>. Test its class with C<isa>. The subclasses are C<Math::RiceMath::Frame::Error::InvalidInput> (invalid input), C<Math::RiceMath::Frame::Error::Unstable> (a failed pivot or a mechanism), C<Math::RiceMath::Frame::Error::NoValue> (no finite result or no convergence), C<Math::RiceMath::Frame::Error::NullPointer> (a required C pointer is null), C<Math::RiceMath::Frame::Error::Panic> (a caught Rust panic), and C<Math::RiceMath::Frame::Error::UnknownError> (an unrecognized C status kind). Each native error owns its detail. C<status> gives the C status number. C<kind> and C<kind_name> give its numeric kind and name. C<field> names the input. C<reason> explains the failure. C<position> gives the zero-based C argument position, or C<undef>. C<expected> and C<found> give lengths. C<index> gives an index, such as the failed degree of freedom. C<expected_value> and C<found_value> give values. Unset numeric details are C<undef>. C<message> gives the printable message. The object also converts to that message when printed. C<Math::RiceMath::Frame::Error::LibraryNotFound> is thrown when discovery fails. Its C<message> names C<RICEMATH_FRAME_LIB>, the filenames and the release URL. Its native detail accessors return C<undef>. Wrong argument counts, record widths and reference types can throw plain Perl messages from the binding. FFI::Platypus can also report loading errors.
 
 =head1 NUMBER TYPES AND ACCURACY
 
-Plain calls use f64. The C<_f32> twins convert inputs and results through f32. Both accept and return Perl numbers. An f32 result is rounded to f32 before it becomes a Perl number. Counts and indices use native C<size_t> integers. Flags and release codes use C<int32_t>. Use exact nonnegative integers for counts and indices. Their arithmetic must fit the native integer type. The binding supplies no decimal-string or arbitrary-precision interface. Perl and FFI::Platypus perform scalar conversion. Use numeric values rather than depend on conversion of nonnumeric strings. No additional integer or string validation is promised by this wrapper.
-
-Results have the same bits as the Rust core for the same converted inputs. The Rust validation report compares 21 functions in both precisions against a 60-digit reference: 42 report lines and 4802 compared results. The largest measured error is 6578 for C<truss_solve>. Its unit is C<eps * scale + tiny>. Each fixture has its own bound. These are measured errors, not a universal accuracy guarantee.
+Plain calls use f64. The C<_f32> twins convert inputs and results through f32. Both accept and return Perl numbers. An f32 result is rounded to f32 before it becomes a Perl number. Counts and indices use native C<size_t> integers. Flags and release codes use C<int32_t>. Use exact nonnegative integers for counts and indices. Their arithmetic must fit the native integer type. The binding supplies no decimal-string or arbitrary-precision interface. Perl and FFI::Platypus perform scalar conversion. Use numeric values rather than depend on conversion of nonnumeric strings. No additional integer or string validation is promised by this wrapper. Results have the same bits as the Rust core for the same converted inputs. The Rust validation report compares 21 functions in both precisions against a 60-digit reference: 42 report lines and 4802 compared results. The largest measured error is 6578 for C<truss_solve>. Its unit is C<eps * scale + tiny>. Each fixture has its own bound. These are measured errors, not a universal accuracy guarantee.
 
 =head1 SEE ALSO
 
