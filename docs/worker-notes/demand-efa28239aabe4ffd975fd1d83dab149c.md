@@ -11,3 +11,4 @@ Gate wrapper truncated git archive output. System Git yields a valid 56-entry ar
 - 2026-12-14T19:05:12Z launcher: no commit for 60 s; 393 s elapsed. Files changed so far: .github/workflows/c-release.yml, capi/tests/c_release_workflow.rs, docs/c-api.md, docs/worker-notes/demand-efa28239aabe4ffd975fd1d83dab149c.md.
 - 2026-12-14T19:06:13Z launcher: no commit for 60 s; 454 s elapsed. Files changed so far: .github/workflows/c-release.yml, capi/tests/c_release_workflow.rs, docs/c-api.md, docs/worker-notes/demand-efa28239aabe4ffd975fd1d83dab149c.md.
 - 2026-12-14T19:07:13Z launcher: no commit for 60 s; 514 s elapsed. Files changed so far: .github/workflows/c-release.yml, capi/tests/c_release_workflow.rs, docs/c-api.md, docs/worker-notes/demand-efa28239aabe4ffd975fd1d83dab149c.md.
+Rust, C, Go, wasm, Python, Perl, MATLAB, and Excel checks passed. XLL Wine cannot write /run/user/1000; use a writable runtime directory next.
