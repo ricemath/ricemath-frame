@@ -99,6 +99,17 @@ sub discovery_order {
     is( Math::RiceMath::Frame::library_path(), $paths[0], 'core environment path scan' );
     $fail_optional = 1;
     is( Math::RiceMath::Frame::library_path(), $paths[0], 'optional failures use core scan' );
+    {
+        local *Math::RiceMath::Frame::find_library = sub { return; };
+        my $error = dies { Math::RiceMath::Frame::library_path() };
+        isa_ok( $error, ['Math::RiceMath::Frame::Error::LibraryNotFound'] );
+        like( "$error", qr/\Q$name\E/msx, 'exhausted search names native filename' );
+        like(
+            "$error",
+            qr{https://github[.]com/ricemath/ricemath-frame/releases}msx,
+            'exhausted search names archive URL'
+        );
+    }
     return;
 }
 discovery_order();
