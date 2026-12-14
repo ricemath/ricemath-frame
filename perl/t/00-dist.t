@@ -32,9 +32,9 @@ find(
             if ( -d $File::Find::name && $rel =~ /\A(?:blib|_build)\z/msx ) {
                 $File::Find::prune = 1;
             }
-            return
-                if $rel
-                =~ /\A(?:META[.](?:yml|json)|MYMETA[.].*|Makefile(?:[.]old)?|pm_to_blib)\z/msx;
+            return if $rel =~ /\A(?:META|MYMETA)[.](?:yml|json)\z/msx;
+            return if $rel =~ /\AMakefile(?:[.]old)?\z/msx;
+            return if $rel eq 'pm_to_blib';
             if ( -f $File::Find::name ) {
                 push @actual, File::Spec->abs2rel( $File::Find::name, $dist );
             }
