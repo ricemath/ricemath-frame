@@ -100,7 +100,13 @@ def test_every_public_function_has_a_full_section() -> None:
 
 def test_examples_exist() -> None:
     """Given the page, when the examples are counted, then there is one for each function."""
-    assert len(examples()) >= 45
+    stub = ast.parse((ROOT / "python/pyrmathframe/__init__.pyi").read_text(encoding="utf-8"))
+    count = sum(
+        1
+        for n in stub.body
+        if isinstance(n, ast.FunctionDef) and not n.name.endswith("_f32")
+    )
+    assert len(examples()) >= count + 3
 
 
 @pytest.mark.parametrize(("code", "output"), examples())
