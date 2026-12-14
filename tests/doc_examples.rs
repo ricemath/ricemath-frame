@@ -2,7 +2,7 @@
 
 /// Examples of README.md: each one runs here and prints into a buffer.
 mod readme_examples {
-    use std::cell::RefCell;
+    use core::cell::RefCell;
 
     thread_local! { static OUT: RefCell<String> = const { RefCell::new(String::new()) }; }
 
