@@ -18,3 +18,4 @@ Python binding build and its 24 parity tests passed. The remaining package and l
 The wheel install/replay tests passed. The full gate is now checking Perl formatting and tests, with no new failures.
 Perl passed 2,229 repository tests and its standalone package smoke test. MATLAB style, lint and metrics pass; Octave tests are running.
 Octave replay passed all 8,158 reference lines with zero differences, and its shape tests passed. The full gate has reached the Excel checks.
+All 63 Excel tests and the add-in build passed. The full gate is cross-building the XLL with warnings as errors.
