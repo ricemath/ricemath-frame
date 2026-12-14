@@ -18,31 +18,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - target: x86_64-unknown-linux-gnu
-            os: ubuntu-24.04
-            shared: libricemath_frame_capi.so
-            static: libricemath_frame_capi.a
-            extension: tar.gz
-          - target: aarch64-unknown-linux-gnu
-            os: ubuntu-24.04-arm
-            shared: libricemath_frame_capi.so
-            static: libricemath_frame_capi.a
-            extension: tar.gz
-          - target: x86_64-apple-darwin
-            os: macos-15-intel
-            shared: libricemath_frame_capi.dylib
-            static: libricemath_frame_capi.a
-            extension: tar.gz
-          - target: aarch64-apple-darwin
-            os: macos-15
-            shared: libricemath_frame_capi.dylib
-            static: libricemath_frame_capi.a
-            extension: tar.gz
-          - target: x86_64-pc-windows-msvc
-            os: windows-latest
-            shared: ricemath_frame_capi.dll
-            static: ricemath_frame_capi.dll.lib
-            extension: zip
+          - { target: x86_64-unknown-linux-gnu, os: ubuntu-24.04, shared: libricemath_frame_capi.so, static: libricemath_frame_capi.a, extension: tar.gz }
+          - { target: aarch64-unknown-linux-gnu, os: ubuntu-24.04-arm, shared: libricemath_frame_capi.so, static: libricemath_frame_capi.a, extension: tar.gz }
+          - { target: x86_64-apple-darwin, os: macos-15-intel, shared: libricemath_frame_capi.dylib, static: libricemath_frame_capi.a, extension: tar.gz }
+          - { target: aarch64-apple-darwin, os: macos-15, shared: libricemath_frame_capi.dylib, static: libricemath_frame_capi.a, extension: tar.gz }
+          - { target: x86_64-pc-windows-msvc, os: windows-latest, shared: ricemath_frame_capi.dll, static: ricemath_frame_capi.dll.lib, extension: zip }
     defaults:
       run:
         shell: bash
