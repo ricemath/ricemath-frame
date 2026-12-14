@@ -69,11 +69,24 @@ sub discovery_order {
     local @INC                      = ( $dir, @INC );
     local $INC{'Alien/RiceMath.pm'} = __FILE__;
     local $INC{'FFI/CheckLib.pm'}   = __FILE__;
-    my $alien = $paths[0];
-    my $check = $paths[0];
-    local *Alien::RiceMath::dynamic_libs = sub { return $alien };
-    local *FFI::CheckLib::find_lib       = sub { return $check };
-    local $ENV{RICEMATH_FRAME_LIB}       = q{};
+    my $fail_optional = 0;
+    my $alien         = $paths[0];
+    my $check         = $paths[0];
+    local *Alien::RiceMath::dynamic_libs = sub {
+        croak 'optional Alien failure' if $fail_optional;
+        return $alien;
+    };
+    local *FFI::CheckLib::find_lib = sub {
+        croak 'optional CheckLib failure' if $fail_optional;
+        return $check;
+    };
+    is( Math::RiceMath::Frame::optional_library(1),
+        Alien::RiceMath::dynamic_libs(),
+        'optional Alien dynamic library API'
+    );
+    is( Math::RiceMath::Frame::optional_library(0),
+        FFI::CheckLib::find_lib(), 'optional CheckLib API' );
+    local $ENV{RICEMATH_FRAME_LIB} = q{};
     is( Math::RiceMath::Frame::library_path(), $paths[0], 'Alien precedes share directory' );
     $alien = File::Spec->catfile( $dir, 'absent' );
     is( Math::RiceMath::Frame::library_path(), $paths[1], 'share precedes CheckLib' );
@@ -84,8 +97,7 @@ sub discovery_order {
     local $ENV{DYLD_LIBRARY_PATH} = $dir;
     local $ENV{PATH}              = $dir;
     is( Math::RiceMath::Frame::library_path(), $paths[0], 'core environment path scan' );
-    *Alien::RiceMath::dynamic_libs = sub { croak 'optional Alien failure' };
-    *FFI::CheckLib::find_lib       = sub { croak 'optional CheckLib failure' };
+    $fail_optional = 1;
     is( Math::RiceMath::Frame::library_path(), $paths[0], 'optional failures use core scan' );
     return;
 }
