@@ -211,6 +211,9 @@ func TestDocumentLinks(t *testing.T) {
 				continue
 			}
 			target, _, _ = strings.Cut(target, "#")
+			if target == "" {
+				continue
+			}
 			if _, err := os.Stat(filepath.FromSlash(target)); err != nil {
 				t.Errorf("%s: link %q: %v", name, target, err)
 			}
