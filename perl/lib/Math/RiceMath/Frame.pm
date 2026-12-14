@@ -5,11 +5,14 @@ use strict;
 use warnings;
 our $VERSION = 'v0.1.1';
 use Carp           qw(croak);
+use Cwd            qw(abs_path);
 use File::Basename qw(dirname);
 use File::Spec;
 use Exporter 'import';
 use Math::RiceMath::Frame::FFI;
 our @EXPORT_OK;
+my $repository_root = dirname( abs_path(__FILE__) );
+$repository_root = dirname($repository_root) for 1 .. 4;
 
 # Discovery stays lazy so documentation tools need no native installation.
 sub library_names {
@@ -88,9 +91,8 @@ sub library_path {
     );
     $path = find_library( \@dirs, \@names );
     return $path if defined $path;
-    my $root = File::Spec->rel2abs( dirname(__FILE__) );
-    $root = dirname($root) for 1 .. 4;
-    $path = find_library( [ File::Spec->catdir( $root, 'target', 'release' ) ], \@names );
+    $path
+        = find_library( [ File::Spec->catdir( $repository_root, 'target', 'release' ) ], \@names );
     return $path if defined $path;
     library_missing( \@names );
     return;
