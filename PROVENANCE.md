@@ -26,3 +26,15 @@ library, or any GPL, LGPL or AGPL library, while writing this repository, and di
 standard. Nothing was downloaded.
 
 Microsoft Excel C API reference (public documentation on Microsoft Learn): used for interoperability facts only (XLOPER12 type layout, xltype* and xlf*/xlc* constants, Excel12/Excel12v and xlAutoOpen/xlAutoClose/xlAutoFree12 signatures, calling convention). No documentation text, SDK header (xlcall.h) or sample code is copied; the Excel XLL SDK files are not used. Owner-approved 2026-12-04.
+
+## Citations
+
+Each method of the crate and the source that names it. The column Read says if an author read the source: `direct`, `via` or `none`. In this repository every row is `none`: no source text was read, and no locator (equation, page, section, table) was read, so each locator is `missing`.
+
+| Method | Source | Locator | Read |
+|---|---|---|---|
+| Direct stiffness method, beam and truss element matrices, rotation to global axes | McGuire, Gallagher and Ziemian, *Matrix Structural Analysis* | missing | none |
+| Hermite work-equivalent loads and interpolation | McGuire, Gallagher and Ziemian, *Matrix Structural Analysis* | missing | none |
+| Rotation and projected-load geometry | McGuire, Gallagher and Ziemian, *Matrix Structural Analysis* | missing | none |
+| Restrained thermal strain and curvature | McGuire, Gallagher and Ziemian, *Matrix Structural Analysis* | missing | none |
+| Static condensation of hinges, LDLᵀ factorization | general method, written new from the mathematics | missing | none |
