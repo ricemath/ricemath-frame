@@ -16,19 +16,34 @@ ITEMS = (
 LINKS = []
 for item in ITEMS.split(","):
     name, to = item.split("|")
-    LINKS.append(f"[{name} (under construction)]({U}{to[1:]})" if to[0] == "#" else f"[{name}]({B}{to})")
+    if to[0] == "#":
+        LINKS.append(f"[{name} (under construction)]({U}{to[1:]})")
+    else:
+        LINKS.append(f"[{name}]({B}{to})")
 LANGUAGES = "**Languages:** " + " | ".join(LINKS)
 MARKER = "<!-- user-page -->"
 LIC = f"[MIT licence]({B}LICENSE-MIT) or the [Apache Licence 2.0]({B}LICENSE-APACHE)"
 FOOTER = [
     "---",
-    "**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, "
-    "who makes this library.",
+    (
+        "**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, "
+        "who makes this library."
+    ),
     "Copyright (c) 2026 Kevin J. Rice. Licensed under the " + LIC + ", at your option.",
     MARKER,
 ]
-BANNED = "factory-progress|dev-0|PLAN.md|mutants|lint standard|fixture|route O|route X".split("|")
-BANNED += ["not yet published", "names no overlap"]
+BANNED = [
+    "factory-progress",
+    "dev-0",
+    "PLAN.md",
+    "mutants",
+    "lint standard",
+    "fixture",
+    "route O",
+    "route X",
+    "not yet published",
+    "names no overlap",
+]
 PLAIN = "**In plain words:**"
 TECH = "## Technical notes"
 FN = "docs/pages/functions.md"
