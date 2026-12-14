@@ -24,12 +24,6 @@ The library only calculates forces and movements. It does not say if a design is
 3. Tell the module where the library is: `export RICEMATH_FRAME_LIB=$PWD/target/release/libricemath_frame_capi.so`. Without it, the module checks optional `Alien::RiceMath`, installed share directories, optional `FFI::CheckLib`, system paths, and `target/release/` of the repository, in that order. If it finds no file, it throws `Math::RiceMath::Frame::Error::LibraryNotFound`.
 4. Run a program with `perl -Iperl/lib program.pl`.
 
-Get prebuilt C archives from <https://github.com/ricemath/ricemath-frame/releases>.
-Set `RICEMATH_FRAME_LIB` to the full path of the extracted shared library.
-Build `Math-RiceMath-Frame-v0.1.1.tar.gz` in `perl/` with `perl Makefile.PL`,
-then `make distcheck`, then `make dist`.
-Install it with `cpanm ./Math-RiceMath-Frame-v0.1.1.tar.gz`.
-
 The library loads on the first call. So you can load the module without FFI::Platypus.
 
 Import line:

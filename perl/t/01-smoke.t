@@ -27,11 +27,7 @@ for my $case (
     my $error = dies { Math::RiceMath::Frame::library_path() };
     isa_ok( $error, ['Math::RiceMath::Frame::Error::LibraryNotFound'] );
     like( "$error", qr/RICEMATH_FRAME_LIB/msx, 'override named' );
-    like(
-        "$error",
-        qr{https://github[.]com/ricemath/ricemath-frame/releases}msx,
-        'prebuilt archives named'
-    );
+    like( "$error", qr{https://github[.]com/ricemath/ricemath-frame/releases}msx, 'archives' );
     open my $native, '>', $ENV{RICEMATH_FRAME_LIB};
     close $native;
     is( Math::RiceMath::Frame::library_path(), $ENV{RICEMATH_FRAME_LIB}, 'override wins' );
