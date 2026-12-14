@@ -3,3 +3,4 @@ Read repository rules and existing workflows before choosing packaging details.
 Start with Rust workflow checks, then add native smoke checks and checksum verification.
 Run focused tests and the declared gate offline; do not publish or change git metadata.
 Read the gate and existing workflows; use current macOS runners because the gate explicitly rejects retired macos-14. Added the failing Rust contract tests first.
+- 2026-12-14T18:30:28Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: capi/tests/c_release_workflow.rs, docs/worker-notes/demand-efa28239aabe4ffd975fd1d83dab149c.md.
