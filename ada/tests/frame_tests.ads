@@ -5,4 +5,5 @@ package Frame_Tests is
    procedure Version_Matches_Cargo (Object : in out Test);
    procedure Error_Text (Object : in out Test);
    procedure Constants_And_Types (Object : in out Test);
+   procedure Run;
 end Frame_Tests;
