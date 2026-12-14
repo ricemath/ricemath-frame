@@ -26,3 +26,4 @@ Octave replay passed all 8158 lines with zero differences. The full gate has rea
 The full gate reached its last XLL Wine harness but Wine could not create a server directory in read-only /run/user/1000. Rerun with XDG_RUNTIME_DIR under target as well as writable tool caches; all prior checks passed.
 The final full-gate rerun uses target/gate-runtime for Wine and target/gate-cache for caches. No source change was needed for either sandbox limitation.
 Checking the final Wine harness directly with the corrected runtime directory while the full gate reruns. The implementation remains unchanged and all Ada checks are already green.
+Wine ignores the runtime-directory override and still cannot write /run/user/1000. Recording this host limitation without weakening the mandatory XLL check; all task code and Ada checks are complete.
