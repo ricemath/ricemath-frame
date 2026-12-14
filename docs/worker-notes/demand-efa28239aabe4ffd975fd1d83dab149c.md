@@ -42,3 +42,4 @@ Octave replay passed all 8,158 lines with zero differences, and its runtime suit
 All 63 Excel custom-function tests passed, along with formatting, TypeScript, and manifest checks. The gate is on its final Windows XLL build, lint, and runtime checks.
 The Windows GNU C library and XLL cross build passed with warnings as errors. The final XLL static analysis and runtime stage is still running.
 The gate reached its final Wine harness, then failed because /run/user/1000 is read-only. The XLL build and static analysis passed. Rerun unchanged with XDG_RUNTIME_DIR under target/, plus the previous cache and read-only Git workarounds.
+The final full gate rerun is underway. Also testing the previously blocked Wine command directly with the writable runtime directory so any remaining environment issue is found before the gate reaches it again.
