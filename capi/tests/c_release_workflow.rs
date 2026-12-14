@@ -11,28 +11,15 @@ mod tests {
         "x86_64-pc-windows-msvc",
     ];
 
-    fn workflow() -> String {
-        std::fs::read_to_string(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../.github/workflows/c-release.yml"
-        ))
-        .unwrap()
-    }
+    const WORKFLOW: &str = include_str!("../../.github/workflows/c-release.yml");
 
     fn pinned_actions(text: &str) -> bool {
         let actions: Vec<_> = text
             .lines()
-            .filter_map(|line| {
-                let trimmed = line.trim();
-                trimmed
-                    .strip_prefix("- ")
-                    .unwrap_or(trimmed)
-                    .strip_prefix("uses:")
-                    .map(str::trim)
-            })
+            .filter_map(|line| line.split_once("uses:"))
             .collect();
         !actions.is_empty()
-            && actions.iter().all(|action| {
+            && actions.iter().all(|(_, action)| {
                 action.split_once('@').is_some_and(|(_, rest)| {
                     rest.split_whitespace().next().is_some_and(|sha| {
                         sha.len() == 40 && sha.bytes().all(|byte| byte.is_ascii_hexdigit())
@@ -58,7 +45,7 @@ mod tests {
 
     #[test]
     fn given_workflow_when_checked_then_targets_pins_and_tag_only_release_are_present() {
-        let text = workflow();
+        let text = WORKFLOW;
         assert!(text.contains("    tags: ['v*', 'c-v*']\n"));
         assert!(text.contains("  workflow_dispatch:\n"));
         assert!(text.contains("permissions:\n  contents: read\n"));
@@ -66,8 +53,8 @@ mod tests {
         for target in TARGETS {
             assert!(text.contains(&format!("target: {target}\n")), "{target}");
         }
-        assert!(pinned_actions(&text));
-        assert!(release_is_guarded(&text));
+        assert!(pinned_actions(text));
+        assert!(release_is_guarded(text));
         for required in [
             "cargo build --locked --release --target",
             "capi/include/ricemath_frame.h",
@@ -91,8 +78,8 @@ mod tests {
 
     #[test]
     fn given_manual_release_or_missing_pin_when_checked_then_regressions_are_rejected() {
-        let text = workflow();
-        assert!(release_is_guarded(&text));
+        let text = WORKFLOW;
+        assert!(release_is_guarded(text));
         for bad_guard in [
             "    if: startsWith(github.ref, 'refs/tags/v')",
             "    if: github.event_name == 'workflow_dispatch'",
@@ -109,9 +96,7 @@ mod tests {
 
     #[test]
     fn given_c_docs_when_read_then_prebuilt_names_targets_and_verification_are_documented() {
-        let docs =
-            std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../docs/c-api.md"))
-                .unwrap();
+        let docs = include_str!("../../docs/c-api.md");
         for required in [
             "## Prebuilt archives",
             "https://github.com/ricemath/ricemath-frame/releases",
@@ -132,7 +117,7 @@ mod tests {
     fn given_archives_when_release_validation_runs_then_versions_and_checksums_are_checked() {
         use std::{fs, process::Command};
 
-        let text = workflow();
+        let text = WORKFLOW;
         let block = text
             .split_once("      - name: Check tag versions and the complete archive set\n")
             .unwrap()
@@ -154,7 +139,6 @@ mod tests {
         let repo = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
         fs::copy(repo.join("../Cargo.toml"), root.join("Cargo.toml")).unwrap();
         fs::copy(repo.join("Cargo.toml"), root.join("capi/Cargo.toml")).unwrap();
-        let mut archives = Vec::new();
         for target in TARGETS {
             let extension = if target.ends_with("msvc") {
                 "zip"
@@ -166,19 +150,18 @@ mod tests {
                 env!("CARGO_PKG_VERSION")
             ));
             fs::write(&archive, target).unwrap();
-            archives.push(archive);
         }
-        for prefix in ["v", "c-v"] {
-            // Only validation runs here. The test never executes a release command.
-            let result = Command::new("bash")
+        // Run validation only. Never execute a release command.
+        let validate = |tag: &str| {
+            Command::new("bash")
                 .args(["-euo", "pipefail", "-c", &script])
-                .env(
-                    "GITHUB_REF_NAME",
-                    format!("{prefix}{}", env!("CARGO_PKG_VERSION")),
-                )
+                .env("GITHUB_REF_NAME", tag)
                 .current_dir(&root)
                 .output()
-                .unwrap();
+                .unwrap()
+        };
+        for prefix in ["v", "c-v"] {
+            let result = validate(&format!("{prefix}{}", env!("CARGO_PKG_VERSION")));
             assert!(
                 result.status.success(),
                 "{}",
@@ -188,21 +171,18 @@ mod tests {
             assert_eq!(fs::read_to_string(&sums).unwrap().lines().count(), 5);
             fs::remove_file(sums).unwrap();
         }
-        let mismatch = Command::new("bash")
-            .args(["-euo", "pipefail", "-c", &script])
-            .env("GITHUB_REF_NAME", "v-invalid")
-            .current_dir(&root)
-            .output()
-            .unwrap();
-        assert!(!mismatch.status.success());
-        fs::remove_file(archives.first().unwrap()).unwrap();
-        let missing = Command::new("bash")
-            .args(["-euo", "pipefail", "-c", &script])
-            .env("GITHUB_REF_NAME", format!("v{}", env!("CARGO_PKG_VERSION")))
-            .current_dir(&root)
-            .output()
-            .unwrap();
-        assert!(!missing.status.success());
+        assert!(!validate("v-invalid").status.success());
+        let archive = root.join("dist").join(format!(
+            "ricemath-frame-capi-{}-{}.tar.gz",
+            env!("CARGO_PKG_VERSION"),
+            TARGETS[0]
+        ));
+        fs::remove_file(archive).unwrap();
+        assert!(
+            !validate(&format!("v{}", env!("CARGO_PKG_VERSION")))
+                .status
+                .success()
+        );
         fs::remove_dir_all(root).unwrap();
     }
 }
