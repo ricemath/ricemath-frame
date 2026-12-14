@@ -1,7 +1,0 @@
-FRAME-PAGES-4-JS-AND-C: user pages for JavaScript and C, with example tests
-
-Rewrite wasm/js/README.md and docs/c-api.md as user pages: install, quick start,
-a section for each function, errors, number types, accuracy, release notes, help.
-Examples come from real runs; wasm/tests/readme.mjs runs each one.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
