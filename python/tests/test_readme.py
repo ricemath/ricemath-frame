@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 import ast
+import contextlib
+import io
 import os
 import re
-import subprocess
+import runpy
 import sys
+import tempfile
 from pathlib import Path
 
 import pytest
@@ -35,23 +38,19 @@ def examples() -> list[tuple[str, str]]:
 
 
 def run(code: str) -> str:
-    """Run one example in a new interpreter and return what it prints."""
-    env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
-    env["PYTHONPATH"] = os.pathsep.join([str(ROOT / "python"), env.get("PYTHONPATH", "")])
+    """Run one example in a fresh namespace and return what it prints."""
     library = ROOT / "target/release/libricemath_frame_capi.so"
-    if "RICEMATH_FRAME_LIB" not in env and library.is_file():
-        env["RICEMATH_FRAME_LIB"] = str(library)
-    done = subprocess.run(
-        [sys.executable, "-c", code],
-        capture_output=True,
-        text=True,
-        timeout=30,
-        check=False,
-        env=env,
-        cwd=ROOT,
-    )
-    assert done.returncode == 0, f"{code}\n{done.stderr}"
-    return done.stdout
+    if "RICEMATH_FRAME_LIB" not in os.environ and library.is_file():
+        os.environ["RICEMATH_FRAME_LIB"] = str(library)
+    if str(ROOT / "python") not in sys.path:
+        sys.path.insert(0, str(ROOT / "python"))
+    out = io.StringIO()
+    with tempfile.TemporaryDirectory() as folder:
+        script = Path(folder) / "example.py"
+        script.write_text(code, encoding="utf-8")
+        with contextlib.redirect_stdout(out):
+            runpy.run_path(str(script), run_name="__main__")
+    return out.getvalue()
 
 
 def test_sections_in_order() -> None:
@@ -102,9 +101,7 @@ def test_examples_exist() -> None:
     """Given the page, when the examples are counted, then there is one for each function."""
     stub = ast.parse((ROOT / "python/pyrmathframe/__init__.pyi").read_text(encoding="utf-8"))
     count = sum(
-        1
-        for n in stub.body
-        if isinstance(n, ast.FunctionDef) and not n.name.endswith("_f32")
+        1 for n in stub.body if isinstance(n, ast.FunctionDef) and not n.name.endswith("_f32")
     )
     assert len(examples()) >= count + 3
 

@@ -293,7 +293,9 @@ Output:
 ```python
 import pyrmathframe as pf
 
-print([round(v, 3) for v in pf.frame_global_stiffness(2.0e8, 0.01, 8.0e-5, [0.0, 0.0], [3.0, 4.0])[0]])
+print(
+    [round(v, 3) for v in pf.frame_global_stiffness(2.0e8, 0.01, 8.0e-5, [0.0, 0.0], [3.0, 4.0])[0]]
+)
 ```
 
 Output:
@@ -365,7 +367,9 @@ Output:
 ```python
 import pyrmathframe as pf
 
-print([round(v, 3) for v in pf.released_local_stiffness(2.0e8, 0.01, 8.0e-5, 4.0, pf.Release.BOTH)[1]])
+print(
+    [round(v, 3) for v in pf.released_local_stiffness(2.0e8, 0.01, 8.0e-5, 4.0, pf.Release.BOTH)[1]]
+)
 ```
 
 Output:
@@ -439,7 +443,9 @@ Output:
 ```python
 import pyrmathframe as pf
 
-print([round(v, 3) for v in pf.timoshenko_local_stiffness(2.0e8, 8.0e7, 0.01, 0.005, 8.0e-5, 4.0)[1]])
+print(
+    [round(v, 3) for v in pf.timoshenko_local_stiffness(2.0e8, 8.0e7, 0.01, 0.005, 8.0e-5, 4.0)[1]]
+)
 ```
 
 Output:
@@ -478,7 +484,14 @@ Output:
 ```python
 import pyrmathframe as pf
 
-print([round(v, 3) for v in pf.timoshenko_global_stiffness(2.0e8, 8.0e7, 0.01, 0.005, 8.0e-5, [0.0, 0.0], [4.0, 0.0])[0]])
+print(
+    [
+        round(v, 3)
+        for v in pf.timoshenko_global_stiffness(
+            2.0e8, 8.0e7, 0.01, 0.005, 8.0e-5, [0.0, 0.0], [4.0, 0.0]
+        )[0]
+    ]
+)
 ```
 
 Output:
@@ -858,7 +871,9 @@ Output:
 ```python
 import pyrmathframe as pf
 
-print([round(v, 3) for v in pf.released_fixed_end(4.0, pf.fef_uniform(-10.0, 4.0), pf.Release.START)])
+print(
+    [round(v, 3) for v in pf.released_fixed_end(4.0, pf.fef_uniform(-10.0, 4.0), pf.Release.START)]
+)
 ```
 
 Output:
@@ -896,7 +911,12 @@ Output:
 ```python
 import pyrmathframe as pf
 
-print([round(v, 3) for v in pf.spring_fixed_end(2.0e8, 8.0e-5, 4.0, 1.0e4, 1.0e4, pf.fef_uniform(-10.0, 4.0))])
+print(
+    [
+        round(v, 3)
+        for v in pf.spring_fixed_end(2.0e8, 8.0e-5, 4.0, 1.0e4, 1.0e4, pf.fef_uniform(-10.0, 4.0))
+    ]
+)
 ```
 
 Output:
@@ -1704,7 +1724,12 @@ Output:
 import pyrmathframe as pf
 
 d = [0.0, 0.0, 0.0, 0.0, -0.001, -0.0005]
-print([round(v, 3) for v in pf.section_deflection_linear(d, 2.0e8, 8.0e-5, [0.0, -12.0, 0.0, 4.0], 4.0, 2.0)])
+print(
+    [
+        round(v, 3)
+        for v in pf.section_deflection_linear(d, 2.0e8, 8.0e-5, [0.0, -12.0, 0.0, 4.0], 4.0, 2.0)
+    ]
+)
 ```
 
 Output:
