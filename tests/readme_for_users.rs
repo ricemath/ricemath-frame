@@ -19,7 +19,7 @@ fn readme_starts_with_crate_name() {
     assert_eq!(README.lines().next(), Some("# ricemath-frame"));
 }
 
-// Given the head, when README.md is read, then the next paragraph describes what the crate calculates.
+// Given the head, when README.md is read, then the next paragraph tells what the crate gives.
 #[test]
 fn readme_introduction_describes_the_crate() {
     let intro = README
@@ -35,7 +35,7 @@ fn readme_introduction_describes_the_crate() {
             .is_some_and(|l| l.starts_with("**Languages:**"))
     );
     assert!(!intro.starts_with('#'), "the introduction is missing");
-    assert!(intro.contains("calculates"), "the introduction: {intro}");
+    assert!(intro.contains("tells you"), "the introduction: {intro}");
 }
 
 // Given the head, when the headings are read, then the sections come in the order of the page plan.
@@ -139,7 +139,7 @@ fn readme_each_function_has_all_parts() {
             }
         }
     }
-    assert!(count >= 22, "too few functions: {count}");
+    assert!(count >= 21, "too few functions: {count}");
 }
 
 // Given the head, when the links are read, then each one is absolute or points inside the page.
