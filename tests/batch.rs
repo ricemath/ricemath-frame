@@ -21,7 +21,9 @@ fn same<T: Float>(got: Result<[T; 6], Error>, expected: Result<[T; 6], Error>) {
 fn fixtures<T: Float>() {
     for name in ["fef_uniform", "fef_point"] {
         let rows: Vec<_> = common::rows::<T>()
-            .into_iter().filter(|r| r.function == name).collect();
+            .into_iter()
+            .filter(|r| r.function == name)
+            .collect();
         for n in [0, 1, 63, 64, 65, 200] {
             // Rotate the fixture start so every row occurs even for one lane.
             for start in 0..rows.len() {
@@ -41,7 +43,14 @@ fn fixtures<T: Float>() {
                     assert_eq!(fef_point_batch(&load, &position, &length, &mut out), Ok(()));
                 }
                 for (((got, q), a), l) in out.into_iter().zip(load).zip(position).zip(length) {
-                    same(got, if name == "fef_uniform" { fef_uniform(q, l) } else { fef_point(q, a, l) });
+                    same(
+                        got,
+                        if name == "fef_uniform" {
+                            fef_uniform(q, l)
+                        } else {
+                            fef_point(q, a, l)
+                        },
+                    );
                 }
             }
         }
@@ -68,7 +77,10 @@ fn isolated_errors<T: Float>() {
             for (got, length) in out.into_iter().zip(l) {
                 same(got, fef_uniform(T::TWO, length));
             }
-            assert_eq!(fef_point_batch(&[T::TWO; 200], &[T::ONE; 200], &l, &mut out), Ok(()));
+            assert_eq!(
+                fef_point_batch(&[T::TWO; 200], &[T::ONE; 200], &l, &mut out),
+                Ok(())
+            );
             for (got, length) in out.into_iter().zip(l) {
                 same(got, fef_point(T::TWO, T::ONE, length));
             }
@@ -77,9 +89,15 @@ fn isolated_errors<T: Float>() {
 }
 
 #[test]
-fn fixture_bits_and_isolated_errors_f64() { fixtures::<f64>(); isolated_errors::<f64>(); }
+fn fixture_bits_and_isolated_errors_f64() {
+    fixtures::<f64>();
+    isolated_errors::<f64>();
+}
 #[test]
-fn fixture_bits_and_isolated_errors_f32() { fixtures::<f32>(); isolated_errors::<f32>(); }
+fn fixture_bits_and_isolated_errors_f32() {
+    fixtures::<f32>();
+    isolated_errors::<f32>();
+}
 
 // Given any mismatched slice, when called, then the typed error leaves output intact.
 #[test]
@@ -92,7 +110,14 @@ fn lengths_are_checked_before_writes() {
             (fef_point_batch(&[1.0; 2], &v, &[2.0; 2], &mut out), "a"),
             (fef_point_batch(&[1.0; 2], &[1.0; 2], &v, &mut out), "l"),
         ] {
-            assert_eq!(result, Err(BatchError { name, expected: 2, actual: n }));
+            assert_eq!(
+                result,
+                Err(BatchError {
+                    name,
+                    expected: 2,
+                    actual: n
+                })
+            );
             assert_eq!(out, [Err(Error::NoValue); 2]);
         }
         let mut dst = vec![Err(Error::NoValue); n];
@@ -100,7 +125,14 @@ fn lengths_are_checked_before_writes() {
             fef_uniform_batch(&[1.0; 2], &[2.0; 2], &mut dst),
             fef_point_batch(&[1.0; 2], &[1.0; 2], &[2.0; 2], &mut dst),
         ] {
-            assert_eq!(result, Err(BatchError { name: "out", expected: 2, actual: n }));
+            assert_eq!(
+                result,
+                Err(BatchError {
+                    name: "out",
+                    expected: 2,
+                    actual: n
+                })
+            );
             assert!(dst.iter().all(|r| *r == Err(Error::NoValue)));
         }
     }
