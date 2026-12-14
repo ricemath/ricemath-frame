@@ -45,7 +45,7 @@ for my $file ( sort @modules ) {
 my $text = slurp( File::Spec->catfile( $lib, qw(Math RiceMath Frame.pm) ) );
 my ($pod) = $text =~ /__END__\n(.*)\z/msx;
 $pod //= q{};
-my @headings = $pod =~ /^=head1[ ]([^\n]+)$/mg;
+my @headings = $pod =~ /^=head1[ ]([^\n]+)$/mgx;
 is( \@headings,
     [   'NAME',                      'VERSION',  'SYNOPSIS',  'DESCRIPTION',
         'INSTALLATION',              'EXPORTS',  'FUNCTIONS', 'ERRORS',
@@ -57,14 +57,14 @@ is( \@headings,
 like( $pod, qr{https://justanyone[.]com}msx, 'author home page is present' );
 
 # Given exports, when function entries are read, then each has nonempty POD.
-my %entries = $pod =~ /^=head2[ ](\w+)\n(.*?)(?=^=head[12][ ]|^=cut|\z)/msg;
+my %entries = $pod =~ /^=head2[ ](\w+)\n(.*?)(?=^=head[12][ ]|^=cut|\z)/msgx;
 for my $name (@Math::RiceMath::Frame::EXPORT_OK) {
     like( $entries{$name} // q{}, qr/\S/msx, "$name has a documented head2 entry" );
 }
 
 # Given the synopsis, when extracted and run, then it prints computed results.
 my ($synopsis) = $pod =~ /^=head1[ ]SYNOPSIS\n(.*?)(?=^=head1[ ]|\z)/msx;
-my @code       = ( $synopsis // q{} ) =~ /^(?:[ ]{4}|\t)(.*)$/mg;
+my @code       = ( $synopsis // q{} ) =~ /^(?:[ ]{4}|\t)(.*)$/mgx;
 my $code       = join "\n", @code;
 like( $code, qr/use[ ]strict;/msx,   'synopsis enables strict' );
 like( $code, qr/use[ ]warnings;/msx, 'synopsis enables warnings' );
