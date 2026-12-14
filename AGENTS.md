@@ -101,6 +101,14 @@ rows).
 
 11. The XLL `excel-xll/` is C over the static library of `capi/` with its own Excel C API declarations (`excel-xll/src/xll_abi.h`); never add, read or copy a Microsoft SDK file; XLL rows edit only `excel-xll/` (the document row also `docs/excel-xll.md` and `README.md`), add at most 6 new files, keep the XLL steps of `tools/gate.sh` green, and write a lint exception only as `// NOLINT(<check>): <reason>` or `// cppcheck-suppress <id> ; <reason>`.
 
+12. Ada rows edit only `ada/` (the crate row also `tools/gate.sh` and this file; the document
+    row also `docs/ada.md` and `README.md`). Use Ada 2022 with no library dependency and AUnit
+    only for tests. Keep all Ada gate steps green. Put build output in `target/ada/` through
+    `RICEMATH_ADA_BUILD`. Use `SPARK_Mode => Off` for float arithmetic with a one-line reason.
+    A lint exception is `pragma Annotate (GNATcheck, Exempt_On, "rule", "reason");`
+    followed by `pragma Annotate (GNATcheck, Exempt_Off, "rule");` around the smallest scope.
+    Each subprogram has at most 80 lines. Ada crate rows may add up to 800 lines.
+
 ## 7. Where things are
 
 | Path | Content |
