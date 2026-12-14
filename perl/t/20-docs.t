@@ -19,6 +19,9 @@ sub slurp {
     return $text;
 }
 
+plan( skip_all => 'repository checkout required' )
+    if !-e File::Spec->catfile( $Bin, '..', '..', '.git' );
+
 # Given the example, when it runs, then its output equals the text block after the marker.
 my $marker = '<!-- expected output of perl/examples/example.pl -->';
 my ($block) = $doc =~ /^\Q$marker\E\n```text\n(.*?)^```$/msx;

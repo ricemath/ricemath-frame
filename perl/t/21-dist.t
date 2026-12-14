@@ -12,6 +12,9 @@ use File::Temp qw(tempdir);
 use FindBin    qw($Bin);
 use Test2::V0;
 
+plan( skip_all => 'repository checkout required' )
+    if !-e File::Spec->catfile( $Bin, '..', '..', '.git' );
+
 # Given a copy of the distribution outside the tree, when it is built, then distcheck and dist work.
 my @found = grep { -x File::Spec->catfile( $_, q{make} ) } File::Spec->path;
 skip_all(q{make is not installed}) if !@found;

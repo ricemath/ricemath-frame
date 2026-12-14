@@ -7,6 +7,7 @@ use autodie qw(open close);
 
 use File::Find qw(find);
 use File::Spec;
+use version;
 use FindBin qw($Bin);
 
 BEGIN {
@@ -27,6 +28,11 @@ my @actual;
 find(
     {   no_chdir => 1,
         wanted   => sub {
+            my $rel = File::Spec->abs2rel( $File::Find::name, $dist );
+            if ( -d $File::Find::name && $rel =~ /\A(?:blib|_build)\z/msx ) {
+                $File::Find::prune = 1;
+            }
+            return if $rel =~ /\A(?:META[.](?:yml|json)|MYMETA[.].*|Makefile(?:[.]old)?|pm_to_blib)\z/msx;
             if ( -f $File::Find::name ) {
                 push @actual, File::Spec->abs2rel( $File::Find::name, $dist );
             }
@@ -42,11 +48,17 @@ for my $file (@listed) {
 
 # Given Cargo.toml, when the module loads, then the distribution version matches the crate.
 require Math::RiceMath::Frame;
-open my $cargo, '<', File::Spec->catfile( $dist, '..', 'Cargo.toml' );
-my ($version) = map { /^version\s*=\s*"([^"]+)"/msx ? $1 : () } <$cargo>;
-close $cargo;
-ok( defined $version, 'Cargo.toml declares a version' );
-is( $Math::RiceMath::Frame::VERSION,          $version, 'Perl and Cargo versions match' );
+ok( version::is_strict($Math::RiceMath::Frame::VERSION), 'strict CPAN version' );
+my $cargo_path = File::Spec->catfile( $dist, '..', 'Cargo.toml' );
+if ( -f $cargo_path ) {
+    open my $cargo, '<', $cargo_path;
+    my ($version) = map { /^version\s*=\s*"([^"]+)"/msx ? $1 : () } <$cargo>;
+    close $cargo;
+    ok( defined $version, 'Cargo.toml declares a version' );
+    my $perl_version = $Math::RiceMath::Frame::VERSION;
+    $perl_version =~ s/\Av//msx;
+    is( $perl_version, $version, 'Perl and Cargo versions match' );
+}
 is( scalar @Math::RiceMath::Frame::EXPORT_OK, 82,       'part three exports both precisions' );
 done_testing;
 

@@ -24,8 +24,6 @@ use warnings;
 
 }
 use Carp           qw(croak);
-use File::Basename qw(dirname);
-use File::Spec;
 use Math::RiceMath::Frame::Error;
 my $ffi;
 my %arguments;
@@ -39,15 +37,7 @@ sub ffi {
     return $ffi if $ffi;
     require FFI::Platypus;
     FFI::Platypus->VERSION('2.00');
-    my $root = File::Spec->rel2abs( dirname(__FILE__) );
-    $root = dirname($root) for 1 .. 5;
-    my $default = File::Spec->catfile( $root, 'target', 'release',
-        'libricemath_frame_capi.' . ( $^O eq 'darwin' ? 'dylib' : 'so' ) );
-    my $path = $ENV{RICEMATH_FRAME_LIB} // $default;
-    if ( !-f $path ) {
-        croak bless { message => "C library missing: RICEMATH_FRAME_LIB=$path; default=$default" },
-            'Math::RiceMath::Frame::Error::LibraryNotFound';
-    }
+    my $path = Math::RiceMath::Frame::_library_path();
     $ffi = FFI::Platypus->new( api => 2 );
     $ffi->lib($path);
     return $ffi;
@@ -187,7 +177,6 @@ Math::RiceMath::Frame::FFI - Internal stateless C binding factory
 
 =head1 DESCRIPTION
 
-Uses RICEMATH_FRAME_LIB when set, otherwise the repository target/release shared
-library. Each invocation owns its output buffers and C error detail record.
+Uses the lazy native library discovery in Math::RiceMath::Frame. Each invocation owns its output buffers and C error detail record.
 
 =cut

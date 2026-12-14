@@ -4,7 +4,13 @@ use strict;
 use warnings;
 use autodie qw(open close);
 use Test2::V0;
+use File::Spec;
+use FindBin qw($Bin);
 use Math::RiceMath::Frame;
+
+plan( skip_all => 'repository results required' )
+    if !-e File::Spec->catfile( $Bin, '..', '..', '.git' )
+    && !length( $ENV{RICEMATH_FRAME_RESULTS} // q{} );
 
 my %functions = (
     11 => 'fef_linear',
@@ -179,7 +185,7 @@ for my $suffix ( q{}, '_f32' ) {
 }
 
 # Given every export, when POD is read, then each public name is documented.
-open my $pod, '<', 'perl/lib/Math/RiceMath/Frame.pm';
+open my $pod, '<', File::Spec->catfile( $Bin, qw(.. lib Math RiceMath Frame.pm) );
 my $text = do { local $/ = undef; <$pod> };
 close $pod;
 $text =~ s/\A.*?__END__//msx;
