@@ -2,7 +2,7 @@ package main;
 use 5.020;
 use strict;
 use warnings;
-use Carp    qw(croak);
+use Carp qw(croak);
 use File::Spec;
 use FindBin qw($Bin);
 use lib "$Bin/lib";
@@ -17,7 +17,6 @@ plan( skip_all => 'repository results required' )
 croak 'RICEMATH_FRAME_RESULTS must name the Rust fixture results file'
     if !defined $ENV{RICEMATH_FRAME_RESULTS} || !length $ENV{RICEMATH_FRAME_RESULTS};
 require Replay;
-
 
 # Given an unset environment variable, when the test starts, then it names the missing input.
 {

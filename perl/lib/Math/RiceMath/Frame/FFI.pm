@@ -23,7 +23,7 @@ use warnings;
     }
 
 }
-use Carp           qw(croak);
+use Carp qw(croak);
 use Math::RiceMath::Frame::Error;
 my $ffi;
 my %arguments;

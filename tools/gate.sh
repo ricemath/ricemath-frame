@@ -495,6 +495,26 @@ mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-frame-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_FRAME_LIB="$PWD/target/release/libricemath_frame_capi.so" RICEMATH_FRAME_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 
+step "Perl: standalone CPAN tarball smoke test"
+(
+  PERL_DIST_TMP=$(mktemp -d)
+  PERL_UNPACK_TMP=$(mktemp -d)
+  cp -R perl "$PERL_DIST_TMP/perl"
+  case "$(uname -s)" in
+    Darwin) PERL_NATIVE="$PWD/target/release/libricemath_frame_capi.dylib" ;;
+    MINGW*|MSYS*|CYGWIN*) PERL_NATIVE="$PWD/target/release/ricemath_frame_capi.dll" ;;
+    *) PERL_NATIVE="$PWD/target/release/libricemath_frame_capi.so" ;;
+  esac
+  cd "$PERL_DIST_TMP/perl"
+  perl Makefile.PL
+  make -j 2 distcheck
+  make -j 2 dist
+  tar -xzf Math-RiceMath-Frame-v0.1.1.tar.gz -C "$PERL_UNPACK_TMP"
+  cd "$PERL_UNPACK_TMP/Math-RiceMath-Frame-v0.1.1"
+  perl Makefile.PL
+  env -u RICEMATH_FRAME_RESULTS RICEMATH_FRAME_LIB="$PERL_NATIVE" make -j 2 test
+)
+
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
 step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"

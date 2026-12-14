@@ -32,7 +32,9 @@ find(
             if ( -d $File::Find::name && $rel =~ /\A(?:blib|_build)\z/msx ) {
                 $File::Find::prune = 1;
             }
-            return if $rel =~ /\A(?:META[.](?:yml|json)|MYMETA[.].*|Makefile(?:[.]old)?|pm_to_blib)\z/msx;
+            return
+                if $rel
+                =~ /\A(?:META[.](?:yml|json)|MYMETA[.].*|Makefile(?:[.]old)?|pm_to_blib)\z/msx;
             if ( -f $File::Find::name ) {
                 push @actual, File::Spec->abs2rel( $File::Find::name, $dist );
             }
@@ -59,7 +61,7 @@ if ( -f $cargo_path ) {
     $perl_version =~ s/\Av//msx;
     is( $perl_version, $version, 'Perl and Cargo versions match' );
 }
-is( scalar @Math::RiceMath::Frame::EXPORT_OK, 82,       'part three exports both precisions' );
+is( scalar @Math::RiceMath::Frame::EXPORT_OK, 82, 'part three exports both precisions' );
 done_testing;
 
 1;

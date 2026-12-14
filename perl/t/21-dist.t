@@ -11,6 +11,8 @@ use File::Spec;
 use File::Temp qw(tempdir);
 use FindBin    qw($Bin);
 use Test2::V0;
+use CPAN::Meta;
+use CPAN::Meta::Validator;
 
 plan( skip_all => 'repository checkout required' )
     if !-e File::Spec->catfile( $Bin, '..', '..', '.git' );
@@ -50,8 +52,32 @@ sub run_in {
 is( run_in( $^X, 'Makefile.PL' ), 0, 'perl Makefile.PL works' );
 is( run_in(qw(make distcheck)),   0, 'make distcheck works' );
 is( run_in(qw(make dist)),        0, 'make dist works' );
+is( run_in(qw(make distmeta)),    0, 'make distmeta works' );
+
+# Given generated metadata, when validated, then meta-spec 2 and release resources agree.
+my $meta = CPAN::Meta->load_file(
+    File::Spec->catfile( $dir, 'Math-RiceMath-Frame-v0.1.1', 'META.json' ) );
+my $data      = $meta->as_struct;
+my $validator = CPAN::Meta::Validator->new($data);
+ok( $validator->is_valid, 'CPAN metadata validates' );
+is( $data->{'meta-spec'}{version}, 2,                                     'meta-spec 2' );
+is( $data->{author},               ['Kevin J. Rice <info@ricemath.com>'], 'author' );
+is( $data->{license},              [qw(mit apache_2_0)],                  'dual license' );
+is( $data->{resources},
+    {   homepage   => 'https://github.com/ricemath/ricemath-frame/blob/HEAD/docs/perl.md',
+        repository => {
+            type => 'git',
+            url  => 'https://github.com/ricemath/ricemath-frame.git',
+            web  => 'https://github.com/ricemath/ricemath-frame'
+        },
+        bugtracker => { web => 'https://github.com/ricemath/ricemath-frame/issues' },
+    },
+    'release resources'
+);
 my @tar = glob File::Spec->catfile( $dir, '*.tar.gz' );
 is( scalar @tar, 1, 'make dist made one tarball' );
+ok( -f File::Spec->catfile( $dir, 'Math-RiceMath-Frame-v0.1.1.tar.gz' ),
+    'strict version tarball name' );
 done_testing;
 
 1;

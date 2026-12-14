@@ -5,7 +5,7 @@ use warnings;
 use autodie qw(open close);
 use Test2::V0;
 use File::Spec;
-use FindBin qw($Bin);
+use FindBin               qw($Bin);
 use Math::RiceMath::Frame qw(fef_uniform);
 
 plan( skip_all => 'repository results required' )
@@ -143,8 +143,8 @@ for my $case (
         'eval {Math::RiceMath::Frame::fef_uniform(1,1)}; print ref($@), qq{\n}, $@; delete $ENV{RICEMATH_FRAME_LIB}; print Math::RiceMath::Frame::work_len(0);';
     my $message = do { local $/ = undef; <$child> };
     close $child;
-    like( $message, qr/LibraryNotFound.*releases/msx, 'search paths' );
-    like( $message, qr/\Q$ENV{RICEMATH_FRAME_LIB}\E/msx,      'override named' );
+    like( $message, qr/LibraryNotFound.*releases/msx,    'search paths' );
+    like( $message, qr/\Q$ENV{RICEMATH_FRAME_LIB}\E/msx, 'override named' );
     like( $message, qr/0\z/msx, 'repository fallback loads after missing override' );
 }
 

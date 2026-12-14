@@ -4,17 +4,18 @@ use 5.020;
 use strict;
 use warnings;
 our $VERSION = 'v0.1.1';
-use Carp qw(croak);
+use Carp           qw(croak);
 use File::Basename qw(dirname);
 use File::Spec;
 use Exporter 'import';
 use Math::RiceMath::Frame::FFI;
 our @EXPORT_OK;
+
 # Discovery stays lazy so documentation tools need no native installation.
 sub _library_names {
     my ($platform) = @_;
     return qw(ricemath_frame_capi.dll libricemath_frame_capi.dll) if $platform eq 'MSWin32';
-    return 'libricemath_frame_capi.dylib' if $platform eq 'darwin';
+    return 'libricemath_frame_capi.dylib'                         if $platform eq 'darwin';
     return 'libricemath_frame_capi.so';
 }
 
@@ -51,19 +52,20 @@ sub _optional_library {
 
 sub _library_missing {
     my ($names) = @_;
-    croak bless {
-        message => 'C library missing: RICEMATH_FRAME_LIB='
+    croak
+        bless { message => 'C library missing: RICEMATH_FRAME_LIB='
             . ( $ENV{RICEMATH_FRAME_LIB} // q{} )
-            . '; expected ' . join( q{ or }, @{$names} )
-            . '; install https://github.com/ricemath/ricemath-frame/releases'
-    }, 'Math::RiceMath::Frame::Error::LibraryNotFound';
+            . '; expected '
+            . join( q{ or }, @{$names} )
+            . '; install https://github.com/ricemath/ricemath-frame/releases' },
+        'Math::RiceMath::Frame::Error::LibraryNotFound';
 }
 
 sub _library_path {
     my @names = _library_names($^O);
     if ( defined $ENV{RICEMATH_FRAME_LIB} && length $ENV{RICEMATH_FRAME_LIB} ) {
         return $ENV{RICEMATH_FRAME_LIB} if -f $ENV{RICEMATH_FRAME_LIB};
-        _library_missing(\@names);
+        _library_missing( \@names );
     }
     my $path = _optional_library(1);
     return $path if defined $path;
@@ -73,18 +75,22 @@ sub _library_path {
     return $path if defined $path;
     $path = _optional_library(0);
     return $path if defined $path;
-    my $variable = $^O eq 'MSWin32' ? 'PATH'
-        : $^O eq 'darwin' ? 'DYLD_LIBRARY_PATH' : 'LD_LIBRARY_PATH';
+    my $variable
+        = $^O eq 'MSWin32' ? 'PATH'
+        : $^O eq 'darwin'  ? 'DYLD_LIBRARY_PATH'
+        :                    'LD_LIBRARY_PATH';
     my $separator = $^O eq 'MSWin32' ? qr/;/msx : qr/:/msx;
-    my @dirs = ( split( $separator, $ENV{$variable} // q{} ),
-        qw(/usr/local/lib /usr/lib /opt/homebrew/lib) );
+    my @dirs      = (
+        split( $separator, $ENV{$variable} // q{} ),
+        qw(/usr/local/lib /usr/lib /opt/homebrew/lib)
+    );
     $path = _find_library( \@dirs, \@names );
     return $path if defined $path;
     my $root = File::Spec->rel2abs( dirname(__FILE__) );
     $root = dirname($root) for 1 .. 4;
     $path = _find_library( [ File::Spec->catdir( $root, 'target', 'release' ) ], \@names );
     return $path if defined $path;
-    _library_missing(\@names);
+    _library_missing( \@names );
     return;
 }
 
