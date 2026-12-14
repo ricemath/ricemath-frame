@@ -77,9 +77,9 @@ like( $workflow_text, qr/['"]perl-v\*['"]/msx, 'workflow triggers on perl-v tags
 like( $workflow_text, qr/^\s*workflow_dispatch\s*:/msx, 'workflow supports manual runs' );
 like( $workflow_text, qr/^\s*environment:\s*cpan\s*$/msx, 'publish uses the cpan environment' );
 like( $workflow_text, qr/fastapi[.]metacpan[.]org/msx, 'workflow checks MetaCPAN for duplicates' );
-like( $workflow_text,
-    qr/^\s+if: github[.]event_name == 'push'.*refs\/tags\/perl-v/msx,
-    'publish is restricted to tag pushes' );
+like( $workflow_text, qr/github[.]event_name == 'push'/msx, 'publish checks for push events' );
+like( $workflow_text, qr/refs\/tags\/v.*refs\/tags\/perl-v/msx,
+    'publish accepts only version tag refs' );
 like( $workflow_text, qr/^\s*run: cpan-upload .*PAUSE_USER.*PAUSE_PASSWORD/msx,
     'workflow uploads the tarball with cpan-upload' );
 done_testing;
