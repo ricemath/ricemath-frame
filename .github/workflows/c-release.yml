@@ -124,7 +124,7 @@ jobs:
         if: runner.os != 'Windows'
         run: |
           extra=()
-          if [ "$RUNNER_OS" = Linux ]; then extra=(-ldl -lpthread -lm); fi
+          if [ "$RUNNER_OS" = Linux ]; then extra=(-ldl -lpthread -lm); else extra=(-liconv -lresolv); fi
           cc -std=c99 -Wall -Wextra -Werror -pedantic -I "$SMOKE_ROOT/include" capi/tests/smoke.c "$SMOKE_ROOT/lib/$STATIC" "${extra[@]}" -o smoke-static
           ./smoke-static
           cc -std=c99 -Wall -Wextra -Werror -pedantic -I "$SMOKE_ROOT/include" capi/tests/smoke.c "$SMOKE_ROOT/lib/$SHARED" "${extra[@]}" -o smoke-shared

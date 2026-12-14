@@ -20,7 +20,14 @@ fn workflow() -> String {
 fn pinned_actions(text: &str) -> bool {
     let actions: Vec<_> = text
         .lines()
-        .filter_map(|line| line.trim().strip_prefix("- uses: "))
+        .filter_map(|line| {
+            let trimmed = line.trim();
+            trimmed
+                .strip_prefix("- ")
+                .unwrap_or(trimmed)
+                .strip_prefix("uses:")
+                .map(str::trim)
+        })
         .collect();
     !actions.is_empty()
         && actions.iter().all(|action| {
@@ -100,8 +107,8 @@ fn given_manual_release_or_missing_pin_when_checked_then_regressions_are_rejecte
 
 #[test]
 fn given_c_docs_when_read_then_prebuilt_names_targets_and_verification_are_documented() {
-    let docs = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../docs/c-api.md"))
-        .unwrap();
+    let docs =
+        std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../docs/c-api.md")).unwrap();
     for required in [
         "## Prebuilt archives",
         "https://github.com/ricemath/ricemath-frame/releases",
