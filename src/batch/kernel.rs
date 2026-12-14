@@ -11,8 +11,6 @@ pub(super) fn run<T: Float>(
         for (slot, value) in buffer.iter_mut().zip(lanes.by_ref().take(chunk.len())) {
             *slot = value;
         }
-        for (slot, value) in chunk.iter_mut().zip(buffer) {
-            *slot = value;
-        }
+        chunk.copy_from_slice(&buffer[..chunk.len()]);
     }
 }

@@ -11,15 +11,9 @@ const UNWRITTEN: Error = Error::NoValue {
 };
 
 fn same<T: Float>(got: Result<[T; 6], Error>, expected: Result<[T; 6], Error>) {
-    match (got, expected) {
-        (Ok(got), Ok(expected)) => {
-            for (g, e) in got.into_iter().zip(expected) {
-                // Conversion is exact for f32 and preserves the sign of zero.
-                assert_eq!(g.to_f64().to_bits(), e.to_f64().to_bits());
-            }
-        }
-        (got, expected) => assert_eq!(got, expected),
-    }
+    // Conversion is exact for f32 and preserves the sign of zero.
+    let bits = |v: [T; 6]| v.map(|x| x.to_f64().to_bits());
+    assert_eq!(got.map(bits), expected.map(bits));
 }
 
 fn fixtures<T: Float>() {
@@ -107,13 +101,12 @@ fn fixture_bits_and_isolated_errors_f32() {
 #[test]
 fn lengths_are_checked_before_writes() {
     for n in [0, 1, 3] {
-        let expected = |name| {
-            Err(BatchError {
-                name,
-                expected: 2,
-                actual: n,
-            })
+        let mismatch = BatchError {
+            name: "",
+            expected: 2,
+            actual: n,
         };
+        let expected = |name| Err(BatchError { name, ..mismatch });
         let v = vec![1.0_f64; n];
         let mut out = [Err(UNWRITTEN); 2];
         for (result, name) in [

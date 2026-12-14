@@ -31,15 +31,11 @@ impl fmt::Display for BatchError {
 impl core::error::Error for BatchError {}
 
 fn length(name: &'static str, expected: usize, actual: usize) -> Result<(), BatchError> {
-    if expected == actual {
-        Ok(())
-    } else {
-        Err(BatchError {
-            name,
-            expected,
-            actual,
-        })
-    }
+    (expected == actual).then_some(()).ok_or(BatchError {
+        name,
+        expected,
+        actual,
+    })
 }
 
 /// Returns the active batch kernel name.
