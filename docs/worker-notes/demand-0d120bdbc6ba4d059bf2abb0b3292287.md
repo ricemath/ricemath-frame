@@ -28,3 +28,4 @@ The final full-gate rerun uses target/gate-runtime for Wine and target/gate-cach
 Checking the final Wine harness directly with the corrected runtime directory while the full gate reruns. The implementation remains unchanged and all Ada checks are already green.
 Wine ignores the runtime-directory override and still cannot write /run/user/1000. Recording this host limitation without weakening the mandatory XLL check; all task code and Ada checks are complete.
 The remaining verification issue is environmental: Wine requires a writable /run/user/1000 directory, which this checkout cannot provide. The required XLL step remains enabled; no check has been weakened or skipped to hide this failure.
+The last run passed Python and Perl again and is finishing Octave and Excel. The verified Wine host limitation will be reported explicitly; no GATE GREEN result is claimed.
