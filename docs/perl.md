@@ -188,7 +188,8 @@ Counting starts at 0. A group that you leave out is empty. A solver fills the ar
 | `$a` | number | length squared | cross-section area | finite, more than 0 |
 | `$i` | number | length to the 4th power | second moment of area | finite, more than 0 |
 | `$l` | number | length | member length | finite, more than 0 |
-- **Result:** array reference of 36 numbers, row by row. a 6 by 6 table in the order `[u1, v1, turn1, u2, v2, turn2]`: along, across and turn at the start, then at the end.
+
+- **Result:** array reference of 36 numbers, row by row. A 6 by 6 table in the order `[u1, v1, turn1, u2, v2, turn2]`: along, across and turn at the start, then at the end.
 - **Errors:**
   - `Math::RiceMath::Frame::Error::InvalidInput`: It fails when `e`, `a`, `i` or `l` is not finite or not more than 0, or a result is not finite (error `NoValue`). The methods `field` and `reason` name the input and say why. Correct that input.
   - `Math::RiceMath::Frame::Error::NoValue`: the input is valid, but a result is too large to hold. Use smaller values or other units.
@@ -224,7 +225,8 @@ row 0: 500.0000 0.0000 0.0000 -500.0000 0.0000 0.0000
 | `$i` | number | length to the 4th power | second moment of area | finite, more than 0 |
 | `$start` | array reference of 2 numbers | length | start point [x, y] | finite, not the same as end |
 | `$end` | array reference of 2 numbers | length | end point [x, y] | finite, not the same as start |
-- **Result:** array reference of 36 numbers, row by row. a 6 by 6 table in global axes, in the order `[x1, y1, turn1, x2, y2, turn2]`.
+
+- **Result:** array reference of 36 numbers, row by row. A 6 by 6 table in global axes, in the order `[x1, y1, turn1, x2, y2, turn2]`.
 - **Errors:**
   - `Math::RiceMath::Frame::Error::InvalidInput`: It fails when `e`, `a` or `i` is not finite or not more than 0, a point is not finite, the two points are the same, or a result is not finite. The methods `field` and `reason` name the input and say why. Correct that input.
   - `Math::RiceMath::Frame::Error::NoValue`: the input is valid, but a result is too large to hold. Use smaller values or other units.
@@ -259,7 +261,8 @@ row 0: 145.2288 191.0784 -3.8400 -145.2288 -191.0784 -3.8400
 | `$a` | number | length squared | cross-section area | finite, more than 0 |
 | `$start` | array reference of 2 numbers | length | start point [x, y] | finite, not the same as end |
 | `$end` | array reference of 2 numbers | length | end point [x, y] | finite, not the same as start |
-- **Result:** array reference of 16 numbers, row by row. a 4 by 4 table in the order `[x1, y1, x2, y2]`.
+
+- **Result:** array reference of 16 numbers, row by row. A 4 by 4 table in the order `[x1, y1, x2, y2]`.
 - **Errors:**
   - `Math::RiceMath::Frame::Error::InvalidInput`: It fails when `e` or `a` is not finite or not more than 0, a point is not finite, the two points are the same, or a result is not finite. The methods `field` and `reason` name the input and say why. Correct that input.
   - `Math::RiceMath::Frame::Error::NoValue`: the input is valid, but a result is too large to hold. Use smaller values or other units.
@@ -292,7 +295,8 @@ row 0: 144.0000 192.0000 -144.0000 -192.0000
 |---|---|---|---|---|
 | `$n` | number | force | axial force of the member (a pull is positive) | finite |
 | `$l` | number | length | member length | finite, more than 0 |
-- **Result:** array reference of 36 numbers, row by row. a 6 by 6 table in the order `[u1, v1, turn1, u2, v2, turn2]`.
+
+- **Result:** array reference of 36 numbers, row by row. A 6 by 6 table in the order `[u1, v1, turn1, u2, v2, turn2]`.
 - **Errors:**
   - `Math::RiceMath::Frame::Error::InvalidInput`: It fails when `n` is not finite, `l` is not finite or not more than 0, or a result is not finite. The methods `field` and `reason` name the input and say why. Correct that input.
   - `Math::RiceMath::Frame::Error::NoValue`: the input is valid, but a result is too large to hold. Use smaller values or other units.
@@ -326,7 +330,8 @@ row 0: 0.0000 0.0000 0.0000 0.0000 0.0000 0.0000
 | `$n` | number | force | axial force of the member (a pull is positive) | finite |
 | `$start` | array reference of 2 numbers | length | start point [x, y] | finite, not the same as end |
 | `$end` | array reference of 2 numbers | length | end point [x, y] | finite, not the same as start |
-- **Result:** array reference of 36 numbers, row by row. a 6 by 6 table in global axes, in the order `[x1, y1, turn1, x2, y2, turn2]`.
+
+- **Result:** array reference of 36 numbers, row by row. A 6 by 6 table in global axes, in the order `[x1, y1, turn1, x2, y2, turn2]`.
 - **Errors:**
   - `Math::RiceMath::Frame::Error::InvalidInput`: It fails when `n` is not finite, a point is not finite, the two points are the same, or a result is not finite. The methods `field` and `reason` name the input and say why. Correct that input.
   - `Math::RiceMath::Frame::Error::NoValue`: the input is valid, but a result is too large to hold. Use smaller values or other units.
@@ -359,7 +364,8 @@ row 0: 15.3600 -11.5200 -8.0000 -15.3600 11.5200 -8.0000
 |---|---|---|---|---|
 | `$w` | number | force per length | even transverse load | finite |
 | `$l` | number | length | member length | finite, more than 0 |
-- **Result:** array reference of 6 numbers. six end forces. The shear is `-w·l/2` at each end. The moments are `-w·l²/12` at the start and `w·l²/12` at the end.
+
+- **Result:** array reference of 6 numbers. Six end forces. The shear is `-w·l/2` at each end. The moments are `-w·l²/12` at the start and `w·l²/12` at the end.
 - **Errors:**
   - `Math::RiceMath::Frame::Error::InvalidInput`: It fails when `w` is not finite, `l` is not finite or not more than 0, or a result is not finite. The methods `field` and `reason` name the input and say why. Correct that input.
   - `Math::RiceMath::Frame::Error::NoValue`: the input is valid, but a result is too large to hold. Use smaller values or other units.
@@ -394,7 +400,8 @@ end forces: 0.0000 20.0000 13.3333 0.0000 20.0000 -13.3333
 | `$a` | number | length | place (or start of the load), measured from the start node | finite, from 0 to l |
 | `$b` | number | length | end of the load, measured from the start node | more than a, up to l |
 | `$l` | number | length | member length | finite, more than 0 |
-- **Result:** array reference of 6 numbers. six end forces.
+
+- **Result:** array reference of 6 numbers. Six end forces.
 - **Errors:**
   - `Math::RiceMath::Frame::Error::InvalidInput`: It fails when `w` is not finite, `l` is not finite or not more than 0, `a` is outside 0 to `l`, `b` is not more than `a` or is more than `l`, or a result is not finite. The methods `field` and `reason` name the input and say why. Correct that input.
   - `Math::RiceMath::Frame::Error::NoValue`: the input is valid, but a result is too large to hold. Use smaller values or other units.
@@ -428,7 +435,8 @@ end forces: 0.0000 10.0000 9.1667 0.0000 10.0000 -9.1667
 | `$p` | number | force | force across the member | finite |
 | `$a` | number | length | place (or start of the load), measured from the start node | finite, from 0 to l |
 | `$l` | number | length | member length | finite, more than 0 |
-- **Result:** array reference of 6 numbers. six end forces.
+
+- **Result:** array reference of 6 numbers. Six end forces.
 - **Errors:**
   - `Math::RiceMath::Frame::Error::InvalidInput`: It fails when `p` is not finite, `l` is not finite or not more than 0, `a` is outside 0 to `l`, or a result is not finite. The methods `field` and `reason` name the input and say why. Correct that input.
   - `Math::RiceMath::Frame::Error::NoValue`: the input is valid, but a result is too large to hold. Use smaller values or other units.
@@ -462,7 +470,8 @@ end forces: 0.0000 16.8750 11.2500 0.0000 3.1250 -3.7500
 | `$m` | number | force times length | moment | finite |
 | `$a` | number | length | place (or start of the load), measured from the start node | finite, from 0 to l |
 | `$l` | number | length | member length | finite, more than 0 |
-- **Result:** array reference of 6 numbers. six end forces.
+
+- **Result:** array reference of 6 numbers. Six end forces.
 - **Errors:**
   - `Math::RiceMath::Frame::Error::InvalidInput`: It fails when `m` is not finite, `l` is not finite or not more than 0, `a` is outside 0 to `l`, or a result is not finite. The methods `field` and `reason` name the input and say why. Correct that input.
   - `Math::RiceMath::Frame::Error::NoValue`: the input is valid, but a result is too large to hold. Use smaller values or other units.
@@ -495,7 +504,8 @@ end forces: 0.0000 4.2188 -2.8125 0.0000 -4.2188 4.6875
 |---|---|---|---|---|
 | `$a` | array reference of numbers | as the system | the matrix, row by row (only the lower part is read) | n * n numbers |
 | `$b` | array reference of numbers | as the system | the right-hand side; the function replaces it with the answer | n numbers |
-- **Result:** hash reference with the keys `a` and `b`. the answer replaces `b`. The matrix `a` holds the factors afterwards.
+
+- **Result:** hash reference with the keys `a` and `b`. The answer replaces `b`. The matrix `a` holds the factors afterwards.
 - **Errors:**
   - `Math::RiceMath::Frame::Error::InvalidInput`: It fails when the lists are too short, or a pivot is too small (error `Unstable`). The methods `field` and `reason` name the input and say why. Correct that input.
   - `Math::RiceMath::Frame::Error::Unstable`: the model is a mechanism. The method `index` gives the degree of freedom that failed. Add supports or members.
@@ -529,7 +539,8 @@ x: 0.0909 0.6364
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `$n` | integer | count | number of degrees of freedom | 0 or more; n * (n + 1) must fit the integer type |
-- **Result:** integer. the number `n * (n + 1)`.
+
+- **Result:** integer. The number `n * (n + 1)`.
 - **Errors:**
   - None. The function gives no error.
 - **Single precision:** call `work_len_f32` with the same arguments. It works in `f32`.
@@ -563,7 +574,8 @@ work numbers: 42
 | `$work` | array reference of numbers | as the system | work list that the solver uses | at least n * (n + 1) numbers |
 | `$disp` | array reference of numbers | length and radian | movement of each degree of freedom | one number for each degree of freedom |
 | `$react` | array reference of numbers | force and moment | support force at each degree of freedom (the function fills it) | one number for each degree of freedom |
-- **Result:** integer: `n`. nothing when the lists fit.
+
+- **Result:** integer: `n`. Nothing when the lists fit.
 - **Errors:**
   - `Math::RiceMath::Frame::Error::InvalidInput`: It fails when `work` has fewer than `n * (n + 1)` numbers, or `disp` or `react` does not have exactly `n` numbers. The methods `field` and `reason` name the input and say why. Correct that input.
 - **Single precision:** call `check_slices_f32` with the same arguments. It works in `f32`.
@@ -597,7 +609,8 @@ lists fit: true
 | `$qy` | number | force per length | load in global Y | finite |
 | `$start` | array reference of 2 numbers | length | start point [x, y] | finite, not the same as end |
 | `$end` | array reference of 2 numbers | length | end point [x, y] | finite, not the same as start |
-- **Result:** array reference of 2 numbers. two numbers `[along, across]`, the load for each length in local axes.
+
+- **Result:** array reference of 2 numbers. Two numbers `[along, across]`, the load for each length in local axes.
 - **Errors:**
   - `Math::RiceMath::Frame::Error::InvalidInput`: It fails when `qx` or `qy` is not finite, a point is not finite, the two points are the same, or a result is not finite. The methods `field` and `reason` name the input and say why. Correct that input.
   - `Math::RiceMath::Frame::Error::NoValue`: the input is valid, but a result is too large to hold. Use smaller values or other units.
@@ -631,7 +644,8 @@ along, across: 3.0000 -10.0000
 | `$qy` | number | force per length | load in global Y | finite |
 | `$start` | array reference of 2 numbers | length | start point [x, y] | finite, not the same as end |
 | `$end` | array reference of 2 numbers | length | end point [x, y] | finite, not the same as start |
-- **Result:** array reference of 2 numbers. two numbers `[along, across]`, the load for each member length in local axes.
+
+- **Result:** array reference of 2 numbers. Two numbers `[along, across]`, the load for each member length in local axes.
 - **Errors:**
   - `Math::RiceMath::Frame::Error::InvalidInput`: It fails when `qy` is not finite, a point is not finite, the two points are the same, or a result is not finite. The methods `field` and `reason` name the input and say why. Correct that input.
   - `Math::RiceMath::Frame::Error::NoValue`: the input is valid, but a result is too large to hold. Use smaller values or other units.
@@ -667,7 +681,8 @@ along, across: -0.9600 -1.2800
 | `$i` | number | length to the 4th power | second moment of area | finite, more than 0 |
 | `$l` | number | length | member length | finite, more than 0 |
 | `$release` | integer: 0 Neither, 1 Start, 2 End, 3 Both | none | which member ends are hinges | 0, 1, 2 or 3 |
-- **Result:** array reference of 36 numbers, row by row. a 6 by 6 table in local axes. A hinged end carries no moment.
+
+- **Result:** array reference of 36 numbers, row by row. A 6 by 6 table in local axes. A hinged end carries no moment.
 - **Errors:**
   - `Math::RiceMath::Frame::Error::InvalidInput`: It fails when `e`, `a`, `i` or `l` is not finite or not more than 0, or a result is not finite. The methods `field` and `reason` name the input and say why. Correct that input.
   - `Math::RiceMath::Frame::Error::NoValue`: the input is valid, but a result is too large to hold. Use smaller values or other units.
@@ -704,7 +719,8 @@ row 1: 0.0000 0.9375 3.7500 0.0000 -0.9375 0.0000
 | `$a_shear` | number | length squared | shear area of the cross-section | finite, more than 0 |
 | `$i` | number | length to the 4th power | second moment of area | finite, more than 0 |
 | `$l` | number | length | member length | finite, more than 0 |
-- **Result:** array reference of 36 numbers, row by row. a 6 by 6 table in local axes, in the order `[u1, v1, turn1, u2, v2, turn2]`.
+
+- **Result:** array reference of 36 numbers, row by row. A 6 by 6 table in local axes, in the order `[u1, v1, turn1, u2, v2, turn2]`.
 - **Errors:**
   - `Math::RiceMath::Frame::Error::InvalidInput`: It fails when `e`, `g`, `a`, `a_shear`, `i` or `l` is not finite or not more than 0, or a result is not finite. The methods `field` and `reason` name the input and say why. Correct that input.
   - `Math::RiceMath::Frame::Error::NoValue`: the input is valid, but a result is too large to hold. Use smaller values or other units.
@@ -742,7 +758,8 @@ row 1: 0.0000 3.6145 7.2289 0.0000 -3.6145 7.2289
 | `$i` | number | length to the 4th power | second moment of area | finite, more than 0 |
 | `$start` | array reference of 2 numbers | length | start point [x, y] | finite, not the same as end |
 | `$end` | array reference of 2 numbers | length | end point [x, y] | finite, not the same as start |
-- **Result:** array reference of 36 numbers, row by row. a 6 by 6 table in global axes, in the order `[x1, y1, turn1, x2, y2, turn2]`.
+
+- **Result:** array reference of 36 numbers, row by row. A 6 by 6 table in global axes, in the order `[x1, y1, turn1, x2, y2, turn2]`.
 - **Errors:**
   - `Math::RiceMath::Frame::Error::InvalidInput`: It fails when `e`, `g`, `a`, `a_shear` or `i` is not finite or not more than 0, a point is not finite, the two points are the same, or a result is not finite. The methods `field` and `reason` name the input and say why. Correct that input.
   - `Math::RiceMath::Frame::Error::NoValue`: the input is valid, but a result is too large to hold. Use smaller values or other units.
@@ -776,7 +793,8 @@ row 1: 191.1000 256.6750 2.8125 -191.1000 -256.6750 2.8125
 | `$l` | number | length | member length | finite, more than 0 |
 | `$fef` | array reference of 6 numbers | force and moment | six end forces from a fef function | all finite |
 | `$release` | integer: 0 Neither, 1 Start, 2 End, 3 Both | none | which member ends are hinges | 0, 1, 2 or 3 |
-- **Result:** array reference of 6 numbers. six end forces for the member with the hinge.
+
+- **Result:** array reference of 6 numbers. Six end forces for the member with the hinge.
 - **Errors:**
   - `Math::RiceMath::Frame::Error::InvalidInput`: It fails when `l` is not finite or not more than 0, a value of `fef` is not finite, or a result is not finite. The methods `field` and `reason` name the input and say why. Correct that input.
   - `Math::RiceMath::Frame::Error::NoValue`: the input is valid, but a result is too large to hold. Use smaller values or other units.
@@ -814,7 +832,8 @@ end forces: 0.0000 15.0000 0.0000 0.0000 25.0000 -20.0000
 | `$l` | number | length | member length | finite, more than 0 |
 | `$k1` | number | moment per radian | spring stiffness of the start end | finite, 0 or more |
 | `$k2` | number | moment per radian | spring stiffness of the end end | finite, 0 or more |
-- **Result:** array reference of 36 numbers, row by row. a 6 by 6 table in local axes.
+
+- **Result:** array reference of 36 numbers, row by row. A 6 by 6 table in local axes.
 - **Errors:**
   - `Math::RiceMath::Frame::Error::InvalidInput`: It fails when `e`, `a`, `i` or `l` is not finite or not more than 0, `k1` or `k2` is not finite or is negative, or a result is not finite. The methods `field` and `reason` name the input and say why. Correct that input.
   - `Math::RiceMath::Frame::Error::NoValue`: the input is valid, but a result is too large to hold. Use smaller values or other units.
@@ -851,7 +870,8 @@ row 1: 0.0000 3.5758 7.1253 0.0000 -3.5758 7.1780
 | `$k1` | number | moment per radian | spring stiffness of the start end | finite, 0 or more |
 | `$k2` | number | moment per radian | spring stiffness of the end end | finite, 0 or more |
 | `$fef` | array reference of 6 numbers | force and moment | six end forces from a fef function | all finite |
-- **Result:** array reference of 6 numbers. six end forces for the member with springs.
+
+- **Result:** array reference of 6 numbers. Six end forces for the member with springs.
 - **Errors:**
   - `Math::RiceMath::Frame::Error::InvalidInput`: It fails when `e`, `i` or `l` is not finite or not more than 0, `k1` or `k2` is not finite or is negative, a value of `fef` is not finite, or a result is not finite. The methods `field` and `reason` name the input and say why. Correct that input.
   - `Math::RiceMath::Frame::Error::NoValue`: the input is valid, but a result is too large to hold. Use smaller values or other units.
@@ -890,7 +910,8 @@ end forces: 0.0000 19.9296 12.9799 0.0000 20.0704 -13.2614
 | `$dt` | number | degrees of temperature | change of temperature of the whole member | finite |
 | `$dt_grad` | number | degrees of temperature | top temperature minus bottom temperature | finite |
 | `$depth` | number | length | height of the cross-section | finite, more than 0 |
-- **Result:** array reference of 6 numbers. six end forces in local axes: an axial pair and a moment pair.
+
+- **Result:** array reference of 6 numbers. Six end forces in local axes: an axial pair and a moment pair.
 - **Errors:**
   - `Math::RiceMath::Frame::Error::InvalidInput`: It fails when `e`, `a`, `i` or `depth` is not finite or not more than 0, `alpha`, `dt` or `dt_grad` is not finite, or a result is not finite. The methods `field` and `reason` name the input and say why. Correct that input.
   - `Math::RiceMath::Frame::Error::NoValue`: the input is valid, but a result is too large to hold. Use smaller values or other units.
@@ -926,7 +947,8 @@ end forces: 0.4800 0.0000 -0.0040 -0.4800 0.0000 0.0040
 | `$a` | number | length | place (or start of the load), measured from the start node | finite, from 0 to l |
 | `$b` | number | length | end of the load, measured from the start node | more than a, up to l |
 | `$l` | number | length | member length | finite, more than 0 |
-- **Result:** array reference of 6 numbers. six end forces.
+
+- **Result:** array reference of 6 numbers. Six end forces.
 - **Errors:**
   - `Math::RiceMath::Frame::Error::InvalidInput`: It fails when `w1` or `w2` is not finite, `l` is not finite or not more than 0, `a` is not finite or is negative, `b` is not more than `a` or is more than `l`, or a result is not finite. The methods `field` and `reason` name the input and say why. Correct that input.
   - `Math::RiceMath::Frame::Error::NoValue`: the input is valid, but a result is too large to hold. Use smaller values or other units.
@@ -959,7 +981,8 @@ end forces: 0.0000 7.2000 6.4000 0.0000 16.8000 -9.6000
 |---|---|---|---|---|
 | `$n` | number | force per length | even load along the member axis | finite |
 | `$l` | number | length | member length | finite, more than 0 |
-- **Result:** array reference of 6 numbers. six end forces. Only the two axial values are not zero. Each is half of the total load, with a minus sign.
+
+- **Result:** array reference of 6 numbers. Six end forces. Only the two axial values are not zero. Each is half of the total load, with a minus sign.
 - **Errors:**
   - `Math::RiceMath::Frame::Error::InvalidInput`: It fails when `n` is not finite, `l` is not finite or not more than 0, or a result is not finite. The methods `field` and `reason` name the input and say why. Correct that input.
   - `Math::RiceMath::Frame::Error::NoValue`: the input is valid, but a result is too large to hold. Use smaller values or other units.
@@ -993,7 +1016,8 @@ end forces: -4.0000 0.0000 0.0000 -4.0000 0.0000 0.0000
 | `$p` | number | force | force along the member | finite |
 | `$a` | number | length | place (or start of the load), measured from the start node | finite, from 0 to l |
 | `$l` | number | length | member length | finite, more than 0 |
-- **Result:** array reference of 6 numbers. six end forces. Only the two axial values are not zero.
+
+- **Result:** array reference of 6 numbers. Six end forces. Only the two axial values are not zero.
 - **Errors:**
   - `Math::RiceMath::Frame::Error::InvalidInput`: It fails when `p` is not finite, `l` is not finite or not more than 0, `a` is outside 0 to `l`, or a result is not finite. The methods `field` and `reason` name the input and say why. Correct that input.
   - `Math::RiceMath::Frame::Error::NoValue`: the input is valid, but a result is too large to hold. Use smaller values or other units.
@@ -1028,6 +1052,7 @@ end forces: -6.0000 0.0000 0.0000 -2.0000 0.0000 0.0000
 | `$work` | array reference of numbers | as the system | work list that the solver uses | at least n * (n + 1) numbers |
 | `$disp` | array reference of numbers | length and radian | movement of each degree of freedom | one number for each degree of freedom |
 | `$react` | array reference of numbers | force and moment | support force at each degree of freedom (the function fills it) | one number for each degree of freedom |
+
 - **Result:** nothing (`undef`). `disp` holds the movement and turn of each node. `react` holds the support force or moment at each degree of freedom.
 - **Errors:**
   - `Math::RiceMath::Frame::Error::InvalidInput`: It fails when the model is not valid, a list has the wrong length, the frame is a mechanism (error `Unstable`), or a result is not finite. The methods `field` and `reason` name the input and say why. Correct that input.
@@ -1074,7 +1099,8 @@ reactions: 0.0000 10.0000 35.0000 0.0000 0.0000 0.0000
 | `$frame` | hash reference (the model) | model | the frame model | must pass the model check |
 | `$disp` | array reference of numbers | length and radian | movement of each degree of freedom | one number for each degree of freedom |
 | `$out` | array reference of numbers | force | list that the function fills | one number (or row) for each bar or member |
-- **Result:** nothing (`undef`). each row holds `[N1, V1, M1, N2, V2, M2]` in local axes: axial force, shear force and moment at the start and at the end.
+
+- **Result:** nothing (`undef`). Each row holds `[N1, V1, M1, N2, V2, M2]` in local axes: axial force, shear force and moment at the start and at the end.
 - **Errors:**
   - `Math::RiceMath::Frame::Error::InvalidInput`: It fails when the model is not valid, `disp` or `out` has the wrong length, or a result is not finite. The methods `field` and `reason` name the input and say why. Correct that input.
   - `Math::RiceMath::Frame::Error::NoValue`: the input is valid, but a result is too large to hold. Use smaller values or other units.
@@ -1121,6 +1147,7 @@ N1 V1 M1 N2 V2 M2: 0.0000 10.0000 35.0000 0.0000 -10.0000 5.0000
 | `$work` | array reference of numbers | as the system | work list that the solver uses | at least n * (n + 1) numbers |
 | `$disp` | array reference of numbers | length and radian | movement of each degree of freedom | one number for each degree of freedom |
 | `$react` | array reference of numbers | force and moment | support force at each degree of freedom (the function fills it) | one number for each degree of freedom |
+
 - **Result:** nothing (`undef`). `disp` holds the movement and turn of each node. `react` holds the support force or moment at each degree of freedom.
 - **Errors:**
   - `Math::RiceMath::Frame::Error::InvalidInput`: It fails when the model is not valid, a list has the wrong length, an axial force is not finite, the frame is a mechanism (error `Unstable`), or a result is not finite. The methods `field` and `reason` name the input and say why. Correct that input.
@@ -1172,7 +1199,8 @@ reactions: 0.0000 10.0000 34.4689 0.0000 0.0000 0.0000
 | `$work` | array reference of numbers | as the system | work list that the solver uses | at least n * (n + 1) numbers |
 | `$disp` | array reference of numbers | length and radian | movement of each degree of freedom | one number for each degree of freedom |
 | `$react` | array reference of numbers | force and moment | support force at each degree of freedom (the function fills it) | one number for each degree of freedom |
-- **Result:** integer (the number of rounds). the number of rounds that it used. `axial` holds the final axial force of each member. `disp` and `react` hold the answer.
+
+- **Result:** integer (the number of rounds). The number of rounds that it used. `axial` holds the final axial force of each member. `disp` and `react` hold the answer.
 - **Errors:**
   - `Math::RiceMath::Frame::Error::InvalidInput`: It fails when the model is not valid, a list has the wrong length, `max_iter` is not more than 0, `tol` is not finite or not more than 0, the frame is a mechanism (error `Unstable`), or a result is not finite. The methods `field` and `reason` name the input and say why. Correct that input.
   - `Math::RiceMath::Frame::Error::NoValue`: the input is valid, but a result is too large to hold. Use smaller values or other units.
@@ -1221,6 +1249,7 @@ displacements: 0.0000 0.0000 0.0000 0.0000 -0.0108 -0.0037
 | `$work` | array reference of numbers | as the system | work list that the solver uses | at least n * (n + 1) numbers |
 | `$disp` | array reference of numbers | length and radian | movement of each degree of freedom | one number for each degree of freedom |
 | `$react` | array reference of numbers | force and moment | support force at each degree of freedom (the function fills it) | one number for each degree of freedom |
+
 - **Result:** nothing (`undef`). `disp` holds the movement and turn of each node. `react` holds the support force or moment at each degree of freedom.
 - **Errors:**
   - `Math::RiceMath::Frame::Error::InvalidInput`: It fails when the model is not valid, a list has the wrong length, a value is not finite, a value is not zero at a component that is not fixed, the frame is a mechanism (error `Unstable`), or a result is not finite. The methods `field` and `reason` name the input and say why. Correct that input.
@@ -1269,6 +1298,7 @@ reactions: 0.0000 10.0000 35.0000 0.0000 0.0000 0.0000
 | `$work` | array reference of numbers | as the system | work list that the solver uses | at least n * (n + 1) numbers |
 | `$disp` | array reference of numbers | length and radian | movement of each degree of freedom | one number for each degree of freedom |
 | `$react` | array reference of numbers | force and moment | support force at each degree of freedom (the function fills it) | one number for each degree of freedom |
+
 - **Result:** nothing (`undef`). `disp` holds the movement of each node. `react` holds the support force at each degree of freedom.
 - **Errors:**
   - `Math::RiceMath::Frame::Error::InvalidInput`: It fails when the model is not valid, a list has the wrong length, the truss is a mechanism (error `Unstable`, with the degree of freedom that failed), or a result is not finite. The methods `field` and `reason` name the input and say why. Correct that input.
@@ -1315,6 +1345,7 @@ reactions: -10.0000 -13.3333 0.0000 13.3333 0.0000 0.0000
 | `$truss` | hash reference (the model) | model | the truss model | must pass the model check |
 | `$disp` | array reference of numbers | length and radian | movement of each degree of freedom | one number for each degree of freedom |
 | `$out` | array reference of numbers | force | list that the function fills | one number (or row) for each bar or member |
+
 - **Result:** nothing (`undef`). `out` holds the axial force of each bar. A pull is positive.
 - **Errors:**
   - `Math::RiceMath::Frame::Error::InvalidInput`: It fails when the model is not valid, `disp` or `out` has the wrong length, or a result is not finite. It does not check that the truss is stable. The methods `field` and `reason` name the input and say why. Correct that input.
@@ -1363,6 +1394,7 @@ bar forces: 0.0000 -13.3333 16.6667
 | `$work` | array reference of numbers | as the system | work list that the solver uses | at least n * (n + 1) numbers |
 | `$disp` | array reference of numbers | length and radian | movement of each degree of freedom | one number for each degree of freedom |
 | `$react` | array reference of numbers | force and moment | support force at each degree of freedom (the function fills it) | one number for each degree of freedom |
+
 - **Result:** nothing (`undef`). `disp` holds the movement of each node. `react` holds the support force at each degree of freedom.
 - **Errors:**
   - `Math::RiceMath::Frame::Error::InvalidInput`: It fails when the model is not valid, a list has the wrong length, a value is not finite, a movement is not zero at a component that is not fixed, the truss is a mechanism (error `Unstable`), or a result is not finite. The methods `field` and `reason` name the input and say why. Correct that input.
@@ -1412,6 +1444,7 @@ reactions: -10.0000 -13.3333 0.0000 13.3333 0.0000 0.0000
 | `$strain` | array reference of numbers | none | imposed strain of each bar (a longer bar is positive) | one finite number for each bar |
 | `$disp` | array reference of numbers | length and radian | movement of each degree of freedom | one number for each degree of freedom |
 | `$out` | array reference of numbers | force | list that the function fills | one number (or row) for each bar or member |
+
 - **Result:** nothing (`undef`). `out` holds the axial force of each bar. A pull is positive.
 - **Errors:**
   - `Math::RiceMath::Frame::Error::InvalidInput`: It fails when the model is not valid, a list has the wrong length, a value is not finite, or a result is not finite. The methods `field` and `reason` name the input and say why. Correct that input.
@@ -1460,7 +1493,8 @@ bar forces: 0.0000 -13.3333 16.6667
 | `$n` | number | force per length | even load along the member axis | finite |
 | `$l` | number | length | member length | finite, more than 0 |
 | `$x` | number | length | place along the member, measured from the start node | finite, from 0 to l |
-- **Result:** array reference of 3 numbers. three numbers `[N, V, M]` at `x`.
+
+- **Result:** array reference of 3 numbers. Three numbers `[N, V, M]` at `x`.
 - **Errors:**
   - `Math::RiceMath::Frame::Error::InvalidInput`: It fails when a value of `q`, `w` or `n` is not finite, `l` is not finite or not more than 0, `x` is outside 0 to `l`, or a result is not finite. The methods `field` and `reason` name the input and say why. Correct that input.
   - `Math::RiceMath::Frame::Error::NoValue`: the input is valid, but a result is too large to hold. Use smaller values or other units.
@@ -1497,7 +1531,8 @@ N, V, M: 0.0000 0.0000 6.6667
 | `$w` | number | force per length | even transverse load | finite |
 | `$l` | number | length | member length | finite, more than 0 |
 | `$x` | number | length | place along the member, measured from the start node | finite, from 0 to l |
-- **Result:** array reference of 2 numbers. two numbers `[u, v]`: the movement along the member and across it at `x`.
+
+- **Result:** array reference of 2 numbers. Two numbers `[u, v]`: the movement along the member and across it at `x`.
 - **Errors:**
   - `Math::RiceMath::Frame::Error::InvalidInput`: It fails when a value of `d` or `w` is not finite, `e`, `i` or `l` is not finite or not more than 0, `x` is outside 0 to `l`, or a result is not finite. The methods `field` and `reason` name the input and say why. Correct that input.
   - `Math::RiceMath::Frame::Error::NoValue`: the input is valid, but a result is too large to hold. Use smaller values or other units.
@@ -1533,7 +1568,8 @@ u, v: 0.0000 -0.3363
 | `$a` | number | length | place (or start of the load), measured from the start node | finite, from 0 to l |
 | `$l` | number | length | member length | finite, more than 0 |
 | `$x` | number | length | place along the member, measured from the start node | finite, from 0 to l |
-- **Result:** array reference of 3 numbers. three numbers `[N, V, M]` at `x`.
+
+- **Result:** array reference of 3 numbers. Three numbers `[N, V, M]` at `x`.
 - **Errors:**
   - `Math::RiceMath::Frame::Error::InvalidInput`: It fails when a value of `q` or `p` is not finite, `l` is not finite or not more than 0, `a` or `x` is outside 0 to `l`, or a result is not finite. The methods `field` and `reason` name the input and say why. Correct that input.
   - `Math::RiceMath::Frame::Error::NoValue`: the input is valid, but a result is too large to hold. Use smaller values or other units.
@@ -1571,7 +1607,8 @@ N, V, M: 0.0000 -5.0000 0.0000
 | `$b` | number | length | end of the load, measured from the start node | more than a, up to l |
 | `$l` | number | length | member length | finite, more than 0 |
 | `$x` | number | length | place along the member, measured from the start node | finite, from 0 to l |
-- **Result:** array reference of 3 numbers. three numbers `[N, V, M]` at `x`.
+
+- **Result:** array reference of 3 numbers. Three numbers `[N, V, M]` at `x`.
 - **Errors:**
   - `Math::RiceMath::Frame::Error::InvalidInput`: It fails when a value of `q`, `w1` or `w2` is not finite, `l` is not finite or not more than 0, `a` or `b` does not fit 0 <= a < b <= l, `x` is outside 0 to `l`, or a result is not finite. The methods `field` and `reason` name the input and say why. Correct that input.
   - `Math::RiceMath::Frame::Error::NoValue`: the input is valid, but a result is too large to hold. Use smaller values or other units.
@@ -1607,7 +1644,8 @@ N, V, M: 0.0000 6.0000 12.0000
 | `$a` | number | length | place (or start of the load), measured from the start node | finite, from 0 to l |
 | `$l` | number | length | member length | finite, more than 0 |
 | `$x` | number | length | place along the member, measured from the start node | finite, from 0 to l |
-- **Result:** array reference of 3 numbers. three numbers `[N, V, M]` at `x`.
+
+- **Result:** array reference of 3 numbers. Three numbers `[N, V, M]` at `x`.
 - **Errors:**
   - `Math::RiceMath::Frame::Error::InvalidInput`: It fails when a value of `q` or `m` is not finite, `l` is not finite or not more than 0, `a` or `x` is outside 0 to `l`, or a result is not finite. The methods `field` and `reason` name the input and say why. Correct that input.
   - `Math::RiceMath::Frame::Error::NoValue`: the input is valid, but a result is too large to hold. Use smaller values or other units.
@@ -1645,7 +1683,8 @@ N, V, M: 0.0000 3.0000 -11.0000
 | `$a` | number | length | place (or start of the load), measured from the start node | finite, from 0 to l |
 | `$l` | number | length | member length | finite, more than 0 |
 | `$x` | number | length | place along the member, measured from the start node | finite, from 0 to l |
-- **Result:** array reference of 2 numbers. two numbers `[u, v]`: the movement along the member and across it at `x`.
+
+- **Result:** array reference of 2 numbers. Two numbers `[u, v]`: the movement along the member and across it at `x`.
 - **Errors:**
   - `Math::RiceMath::Frame::Error::InvalidInput`: It fails when a value of `d` or `p` is not finite, `e`, `i` or `l` is not finite or not more than 0, `a` or `x` is outside 0 to `l`, or a result is not finite. The methods `field` and `reason` name the input and say why. Correct that input.
   - `Math::RiceMath::Frame::Error::NoValue`: the input is valid, but a result is too large to hold. Use smaller values or other units.
@@ -1683,7 +1722,8 @@ u, v: 0.0000 -0.1697
 | `$a` | number | length | place (or start of the load), measured from the start node | finite, from 0 to l |
 | `$l` | number | length | member length | finite, more than 0 |
 | `$x` | number | length | place along the member, measured from the start node | finite, from 0 to l |
-- **Result:** array reference of 2 numbers. two numbers `[u, v]`: the movement along the member and across it at `x`.
+
+- **Result:** array reference of 2 numbers. Two numbers `[u, v]`: the movement along the member and across it at `x`.
 - **Errors:**
   - `Math::RiceMath::Frame::Error::InvalidInput`: It fails when a value of `d` or `m` is not finite, `e`, `i` or `l` is not finite or not more than 0, `a` or `x` is outside 0 to `l`, or a result is not finite. The methods `field` and `reason` name the input and say why. Correct that input.
   - `Math::RiceMath::Frame::Error::NoValue`: the input is valid, but a result is too large to hold. Use smaller values or other units.
@@ -1720,7 +1760,8 @@ u, v: 0.0000 0.1845
 | `$load` | array reference `[w1, w2, a, b]` | force per length and length | linear load: w1 at a, w2 at b | 0 <= a < b <= l |
 | `$l` | number | length | member length | finite, more than 0 |
 | `$x` | number | length | place along the member, measured from the start node | finite, from 0 to l |
-- **Result:** array reference of 2 numbers. two numbers `[u, v]`: the movement along the member and across it at `x`.
+
+- **Result:** array reference of 2 numbers. Two numbers `[u, v]`: the movement along the member and across it at `x`.
 - **Errors:**
   - `Math::RiceMath::Frame::Error::InvalidInput`: It fails when a value of `d` or of the load is not finite, `e`, `i` or `l` is not finite or not more than 0, the load does not fit 0 <= a < b <= l, `x` is outside 0 to `l`, or a result is not finite. The methods `field` and `reason` name the input and say why. Correct that input.
   - `Math::RiceMath::Frame::Error::NoValue`: the input is valid, but a result is too large to hold. Use smaller values or other units.

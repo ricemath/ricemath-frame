@@ -159,7 +159,8 @@ Each function works with `float64` and `float32`. The examples below assume `imp
 | `a` | `T` | length squared | cross-section area | finite, more than 0 |
 | `i` | `T` | length to the 4th power | second moment of area | finite, more than 0 |
 | `l` | `T` | length | member length | finite, more than 0 |
-- **Result:** `[6][6]T`. a 6 by 6 table in the order `[u1, v1, turn1, u2, v2, turn2]`: along, across and turn at the start, then at the end.
+
+- **Result:** `[6][6]T`. A 6 by 6 table in the order `[u1, v1, turn1, u2, v2, turn2]`: along, across and turn at the start, then at the end.
 - **Errors:**
   - `*InvalidInputError` (test: `errors.Is(err, frame.ErrInvalidInput)`): It fails when `e`, `a`, `i` or `l` is not finite or not more than 0, or a result is not finite (error `NoValue`). The field `Name` names the input. Correct that input.
   - `*NoValueError` (test: `errors.Is(err, frame.ErrNoValue)`): the input is valid, but a result is too large to hold. Use smaller values or other units.
@@ -196,7 +197,8 @@ row 0: [500 0 0 -500 0 0]
 | `i` | `T` | length to the 4th power | second moment of area | finite, more than 0 |
 | `start` | `[2]T` | length | start point [x, y] | finite, not the same as end |
 | `end` | `[2]T` | length | end point [x, y] | finite, not the same as start |
-- **Result:** `[6][6]T`. a 6 by 6 table in global axes, in the order `[x1, y1, turn1, x2, y2, turn2]`.
+
+- **Result:** `[6][6]T`. A 6 by 6 table in global axes, in the order `[x1, y1, turn1, x2, y2, turn2]`.
 - **Errors:**
   - `*InvalidInputError` (test: `errors.Is(err, frame.ErrInvalidInput)`): It fails when `e`, `a` or `i` is not finite or not more than 0, a point is not finite, the two points are the same, or a result is not finite. The field `Name` names the input. Correct that input.
   - `*NoValueError` (test: `errors.Is(err, frame.ErrNoValue)`): the input is valid, but a result is too large to hold. Use smaller values or other units.
@@ -232,7 +234,8 @@ row 0: [145.2288 191.0784 -3.84 -145.2288 -191.0784 -3.84]
 | `a` | `T` | length squared | cross-section area | finite, more than 0 |
 | `start` | `[2]T` | length | start point [x, y] | finite, not the same as end |
 | `end` | `[2]T` | length | end point [x, y] | finite, not the same as start |
-- **Result:** `[4][4]T`. a 4 by 4 table in the order `[x1, y1, x2, y2]`.
+
+- **Result:** `[4][4]T`. A 4 by 4 table in the order `[x1, y1, x2, y2]`.
 - **Errors:**
   - `*InvalidInputError` (test: `errors.Is(err, frame.ErrInvalidInput)`): It fails when `e` or `a` is not finite or not more than 0, a point is not finite, the two points are the same, or a result is not finite. The field `Name` names the input. Correct that input.
   - `*NoValueError` (test: `errors.Is(err, frame.ErrNoValue)`): the input is valid, but a result is too large to hold. Use smaller values or other units.
@@ -264,7 +267,8 @@ row 0: [144 192 -144 -192]
 |---|---|---|---|---|
 | `n` | `T` | force | axial force of the member (a pull is positive) | finite |
 | `l` | `T` | length | member length | finite, more than 0 |
-- **Result:** `[6][6]T`. a 6 by 6 table in the order `[u1, v1, turn1, u2, v2, turn2]`.
+
+- **Result:** `[6][6]T`. A 6 by 6 table in the order `[u1, v1, turn1, u2, v2, turn2]`.
 - **Errors:**
   - `*InvalidInputError` (test: `errors.Is(err, frame.ErrInvalidInput)`): It fails when `n` is not finite, `l` is not finite or not more than 0, or a result is not finite. The field `Name` names the input. Correct that input.
   - `*NoValueError` (test: `errors.Is(err, frame.ErrNoValue)`): the input is valid, but a result is too large to hold. Use smaller values or other units.
@@ -297,7 +301,8 @@ row 0: [0 0 0 -0 0 0]
 | `n` | `T` | force | axial force of the member (a pull is positive) | finite |
 | `start` | `[2]T` | length | start point [x, y] | finite, not the same as end |
 | `end` | `[2]T` | length | end point [x, y] | finite, not the same as start |
-- **Result:** `[6][6]T`. a 6 by 6 table in global axes, in the order `[x1, y1, turn1, x2, y2, turn2]`.
+
+- **Result:** `[6][6]T`. A 6 by 6 table in global axes, in the order `[x1, y1, turn1, x2, y2, turn2]`.
 - **Errors:**
   - `*InvalidInputError` (test: `errors.Is(err, frame.ErrInvalidInput)`): It fails when `n` is not finite, a point is not finite, the two points are the same, or a result is not finite. The field `Name` names the input. Correct that input.
   - `*NoValueError` (test: `errors.Is(err, frame.ErrNoValue)`): the input is valid, but a result is too large to hold. Use smaller values or other units.
@@ -329,7 +334,8 @@ row 0: [15.36 -11.52 -8 -15.36 11.52 -8]
 |---|---|---|---|---|
 | `w` | `T` | force per length | even transverse load | finite |
 | `l` | `T` | length | member length | finite, more than 0 |
-- **Result:** `[6]T`. six end forces. The shear is `-w·l/2` at each end. The moments are `-w·l²/12` at the start and `w·l²/12` at the end.
+
+- **Result:** `[6]T`. Six end forces. The shear is `-w·l/2` at each end. The moments are `-w·l²/12` at the start and `w·l²/12` at the end.
 - **Errors:**
   - `*InvalidInputError` (test: `errors.Is(err, frame.ErrInvalidInput)`): It fails when `w` is not finite, `l` is not finite or not more than 0, or a result is not finite. The field `Name` names the input. Correct that input.
   - `*NoValueError` (test: `errors.Is(err, frame.ErrNoValue)`): the input is valid, but a result is too large to hold. Use smaller values or other units.
@@ -363,7 +369,8 @@ end forces: [0 20 13.33333333 0 20 -13.33333333]
 | `a` | `T` | length | place (or start of the load), measured from the start node | finite, from 0 to l |
 | `b` | `T` | length | end of the load, measured from the start node | more than a, up to l |
 | `l` | `T` | length | member length | finite, more than 0 |
-- **Result:** `[6]T`. six end forces.
+
+- **Result:** `[6]T`. Six end forces.
 - **Errors:**
   - `*InvalidInputError` (test: `errors.Is(err, frame.ErrInvalidInput)`): It fails when `w` is not finite, `l` is not finite or not more than 0, `a` is outside 0 to `l`, `b` is not more than `a` or is more than `l`, or a result is not finite. The field `Name` names the input. Correct that input.
   - `*NoValueError` (test: `errors.Is(err, frame.ErrNoValue)`): the input is valid, but a result is too large to hold. Use smaller values or other units.
@@ -396,7 +403,8 @@ end forces: [0 10 9.166666667 0 10 -9.166666667]
 | `p` | `T` | force | force across the member | finite |
 | `a` | `T` | length | place (or start of the load), measured from the start node | finite, from 0 to l |
 | `l` | `T` | length | member length | finite, more than 0 |
-- **Result:** `[6]T`. six end forces.
+
+- **Result:** `[6]T`. Six end forces.
 - **Errors:**
   - `*InvalidInputError` (test: `errors.Is(err, frame.ErrInvalidInput)`): It fails when `p` is not finite, `l` is not finite or not more than 0, `a` is outside 0 to `l`, or a result is not finite. The field `Name` names the input. Correct that input.
   - `*NoValueError` (test: `errors.Is(err, frame.ErrNoValue)`): the input is valid, but a result is too large to hold. Use smaller values or other units.
@@ -429,7 +437,8 @@ end forces: [0 16.875 11.25 0 3.125 -3.75]
 | `m` | `T` | force times length | moment | finite |
 | `a` | `T` | length | place (or start of the load), measured from the start node | finite, from 0 to l |
 | `l` | `T` | length | member length | finite, more than 0 |
-- **Result:** `[6]T`. six end forces.
+
+- **Result:** `[6]T`. Six end forces.
 - **Errors:**
   - `*InvalidInputError` (test: `errors.Is(err, frame.ErrInvalidInput)`): It fails when `m` is not finite, `l` is not finite or not more than 0, `a` is outside 0 to `l`, or a result is not finite. The field `Name` names the input. Correct that input.
   - `*NoValueError` (test: `errors.Is(err, frame.ErrNoValue)`): the input is valid, but a result is too large to hold. Use smaller values or other units.
@@ -461,7 +470,8 @@ end forces: [0 4.21875 -2.8125 0 -4.21875 4.6875]
 |---|---|---|---|---|
 | `a` | `[]T` | as the system | the matrix, row by row (only the lower part is read) | n * n numbers |
 | `b` | `[]T` | as the system | the right-hand side; the function replaces it with the answer | n numbers |
-- **Result:** nothing (only `error`). the answer replaces `b`. The matrix `a` holds the factors afterwards.
+
+- **Result:** nothing (only `error`). The answer replaces `b`. The matrix `a` holds the factors afterwards.
 - **Errors:**
   - `*InvalidInputError` (test: `errors.Is(err, frame.ErrInvalidInput)`): It fails when the lists are too short, or a pivot is too small (error `Unstable`). The field `Name` names the input. Correct that input.
   - `*UnstableError` (test: `errors.Is(err, frame.ErrUnstable)`): the model is a mechanism. The field `Dof` gives the degree of freedom that failed. Add supports or members.
@@ -493,7 +503,8 @@ x: [0.09090909091 0.6363636364]
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `n` | `int` | count | number of degrees of freedom | 0 or more; n * (n + 1) must fit the integer type |
-- **Result:** `int`. the number `n * (n + 1)`.
+
+- **Result:** `int`. The number `n * (n + 1)`.
 - **Errors:**
   - None. The function gives no error.
 - **Single precision:** call `WorkLen[float32](...)` with `float32` values. The result type then uses `float32`.
@@ -523,7 +534,8 @@ work numbers: 42
 | `work` | `[]T` | as the system | work list that the solver uses | at least n * (n + 1) numbers |
 | `disp` | `[]T` | length and radian | movement of each degree of freedom | one number for each degree of freedom |
 | `react` | `[]T` | force and moment | support force at each degree of freedom (the function fills it) | one number for each degree of freedom |
-- **Result:** nothing (only `error`). nothing when the lists fit.
+
+- **Result:** nothing (only `error`). Nothing when the lists fit.
 - **Errors:**
   - `*InvalidInputError` (test: `errors.Is(err, frame.ErrInvalidInput)`): It fails when `work` has fewer than `n * (n + 1)` numbers, or `disp` or `react` does not have exactly `n` numbers. The field `Name` names the input. Correct that input.
 - **Single precision:** call `CheckSlices[float32](...)` with `float32` values. The result type then uses `float32`.
@@ -553,7 +565,8 @@ lists fit: true
 | `qy` | `T` | force per length | load in global Y | finite |
 | `start` | `[2]T` | length | start point [x, y] | finite, not the same as end |
 | `end` | `[2]T` | length | end point [x, y] | finite, not the same as start |
-- **Result:** `[2]T`. two numbers `[along, across]`, the load for each length in local axes.
+
+- **Result:** `[2]T`. Two numbers `[along, across]`, the load for each length in local axes.
 - **Errors:**
   - `*InvalidInputError` (test: `errors.Is(err, frame.ErrInvalidInput)`): It fails when `qx` or `qy` is not finite, a point is not finite, the two points are the same, or a result is not finite. The field `Name` names the input. Correct that input.
   - `*NoValueError` (test: `errors.Is(err, frame.ErrNoValue)`): the input is valid, but a result is too large to hold. Use smaller values or other units.
@@ -586,7 +599,8 @@ along, across: [3 -10]
 | `qy` | `T` | force per length | load in global Y | finite |
 | `start` | `[2]T` | length | start point [x, y] | finite, not the same as end |
 | `end` | `[2]T` | length | end point [x, y] | finite, not the same as start |
-- **Result:** `[2]T`. two numbers `[along, across]`, the load for each member length in local axes.
+
+- **Result:** `[2]T`. Two numbers `[along, across]`, the load for each member length in local axes.
 - **Errors:**
   - `*InvalidInputError` (test: `errors.Is(err, frame.ErrInvalidInput)`): It fails when `qy` is not finite, a point is not finite, the two points are the same, or a result is not finite. The field `Name` names the input. Correct that input.
   - `*NoValueError` (test: `errors.Is(err, frame.ErrNoValue)`): the input is valid, but a result is too large to hold. Use smaller values or other units.
@@ -621,7 +635,8 @@ along, across: [-0.96 -1.28]
 | `i` | `T` | length to the 4th power | second moment of area | finite, more than 0 |
 | `l` | `T` | length | member length | finite, more than 0 |
 | `release` | `Release` | none | which member ends are hinges | `ReleaseNeither`, `ReleaseStart`, `ReleaseEnd` or `ReleaseBoth` |
-- **Result:** `[6][6]T`. a 6 by 6 table in local axes. A hinged end carries no moment.
+
+- **Result:** `[6][6]T`. A 6 by 6 table in local axes. A hinged end carries no moment.
 - **Errors:**
   - `*InvalidInputError` (test: `errors.Is(err, frame.ErrInvalidInput)`): It fails when `e`, `a`, `i` or `l` is not finite or not more than 0, or a result is not finite. The field `Name` names the input. Correct that input.
   - `*NoValueError` (test: `errors.Is(err, frame.ErrNoValue)`): the input is valid, but a result is too large to hold. Use smaller values or other units.
@@ -657,7 +672,8 @@ row 1: [0 0.9375 3.75 0 -0.9375 0]
 | `aShear` | `T` | length squared | shear area of the cross-section | finite, more than 0 |
 | `i` | `T` | length to the 4th power | second moment of area | finite, more than 0 |
 | `l` | `T` | length | member length | finite, more than 0 |
-- **Result:** `[6][6]T`. a 6 by 6 table in local axes, in the order `[u1, v1, turn1, u2, v2, turn2]`.
+
+- **Result:** `[6][6]T`. A 6 by 6 table in local axes, in the order `[u1, v1, turn1, u2, v2, turn2]`.
 - **Errors:**
   - `*InvalidInputError` (test: `errors.Is(err, frame.ErrInvalidInput)`): It fails when `e`, `g`, `a`, `a_shear`, `i` or `l` is not finite or not more than 0, or a result is not finite. The field `Name` names the input. Correct that input.
   - `*NoValueError` (test: `errors.Is(err, frame.ErrNoValue)`): the input is valid, but a result is too large to hold. Use smaller values or other units.
@@ -694,7 +710,8 @@ row 1: [0 3.614457831 7.228915663 0 -3.614457831 7.228915663]
 | `i` | `T` | length to the 4th power | second moment of area | finite, more than 0 |
 | `start` | `[2]T` | length | start point [x, y] | finite, not the same as end |
 | `end` | `[2]T` | length | end point [x, y] | finite, not the same as start |
-- **Result:** `[6][6]T`. a 6 by 6 table in global axes, in the order `[x1, y1, turn1, x2, y2, turn2]`.
+
+- **Result:** `[6][6]T`. A 6 by 6 table in global axes, in the order `[x1, y1, turn1, x2, y2, turn2]`.
 - **Errors:**
   - `*InvalidInputError` (test: `errors.Is(err, frame.ErrInvalidInput)`): It fails when `e`, `g`, `a`, `a_shear` or `i` is not finite or not more than 0, a point is not finite, the two points are the same, or a result is not finite. The field `Name` names the input. Correct that input.
   - `*NoValueError` (test: `errors.Is(err, frame.ErrNoValue)`): the input is valid, but a result is too large to hold. Use smaller values or other units.
@@ -727,7 +744,8 @@ row 1: [191.1 256.675 2.8125 -191.1 -256.675 2.8125]
 | `l` | `T` | length | member length | finite, more than 0 |
 | `fef` | `[6]T` | force and moment | six end forces from a fef function | all finite |
 | `release` | `Release` | none | which member ends are hinges | `ReleaseNeither`, `ReleaseStart`, `ReleaseEnd` or `ReleaseBoth` |
-- **Result:** `[6]T`. six end forces for the member with the hinge.
+
+- **Result:** `[6]T`. Six end forces for the member with the hinge.
 - **Errors:**
   - `*InvalidInputError` (test: `errors.Is(err, frame.ErrInvalidInput)`): It fails when `l` is not finite or not more than 0, a value of `fef` is not finite, or a result is not finite. The field `Name` names the input. Correct that input.
   - `*NoValueError` (test: `errors.Is(err, frame.ErrNoValue)`): the input is valid, but a result is too large to hold. Use smaller values or other units.
@@ -767,7 +785,8 @@ end forces: [0 15 0 0 25 -20]
 | `l` | `T` | length | member length | finite, more than 0 |
 | `k1` | `T` | moment per radian | spring stiffness of the start end | finite, 0 or more |
 | `k2` | `T` | moment per radian | spring stiffness of the end end | finite, 0 or more |
-- **Result:** `[6][6]T`. a 6 by 6 table in local axes.
+
+- **Result:** `[6][6]T`. A 6 by 6 table in local axes.
 - **Errors:**
   - `*InvalidInputError` (test: `errors.Is(err, frame.ErrInvalidInput)`): It fails when `e`, `a`, `i` or `l` is not finite or not more than 0, `k1` or `k2` is not finite or is negative, or a result is not finite. The field `Name` names the input. Correct that input.
   - `*NoValueError` (test: `errors.Is(err, frame.ErrNoValue)`): the input is valid, but a result is too large to hold. Use smaller values or other units.
@@ -803,7 +822,8 @@ row 1: [0 3.575826882 7.125263899 0 -3.575826882 7.178043631]
 | `k1` | `T` | moment per radian | spring stiffness of the start end | finite, 0 or more |
 | `k2` | `T` | moment per radian | spring stiffness of the end end | finite, 0 or more |
 | `fef` | `[6]T` | force and moment | six end forces from a fef function | all finite |
-- **Result:** `[6]T`. six end forces for the member with springs.
+
+- **Result:** `[6]T`. Six end forces for the member with springs.
 - **Errors:**
   - `*InvalidInputError` (test: `errors.Is(err, frame.ErrInvalidInput)`): It fails when `e`, `i` or `l` is not finite or not more than 0, `k1` or `k2` is not finite or is negative, a value of `fef` is not finite, or a result is not finite. The field `Name` names the input. Correct that input.
   - `*NoValueError` (test: `errors.Is(err, frame.ErrNoValue)`): the input is valid, but a result is too large to hold. Use smaller values or other units.
@@ -844,7 +864,8 @@ end forces: [0 19.92962702 12.97990461 0 20.07037298 -13.26139651]
 | `dt` | `T` | degrees of temperature | change of temperature of the whole member | finite |
 | `dtGrad` | `T` | degrees of temperature | top temperature minus bottom temperature | finite |
 | `depth` | `T` | length | height of the cross-section | finite, more than 0 |
-- **Result:** `[6]T`. six end forces in local axes: an axial pair and a moment pair.
+
+- **Result:** `[6]T`. Six end forces in local axes: an axial pair and a moment pair.
 - **Errors:**
   - `*InvalidInputError` (test: `errors.Is(err, frame.ErrInvalidInput)`): It fails when `e`, `a`, `i` or `depth` is not finite or not more than 0, `alpha`, `dt` or `dt_grad` is not finite, or a result is not finite. The field `Name` names the input. Correct that input.
   - `*NoValueError` (test: `errors.Is(err, frame.ErrNoValue)`): the input is valid, but a result is too large to hold. Use smaller values or other units.
@@ -879,7 +900,8 @@ end forces: [0.48 0 -0.004 -0.48 0 0.004]
 | `a` | `T` | length | place (or start of the load), measured from the start node | finite, from 0 to l |
 | `b` | `T` | length | end of the load, measured from the start node | more than a, up to l |
 | `l` | `T` | length | member length | finite, more than 0 |
-- **Result:** `[6]T`. six end forces.
+
+- **Result:** `[6]T`. Six end forces.
 - **Errors:**
   - `*InvalidInputError` (test: `errors.Is(err, frame.ErrInvalidInput)`): It fails when `w1` or `w2` is not finite, `l` is not finite or not more than 0, `a` is not finite or is negative, `b` is not more than `a` or is more than `l`, or a result is not finite. The field `Name` names the input. Correct that input.
   - `*NoValueError` (test: `errors.Is(err, frame.ErrNoValue)`): the input is valid, but a result is too large to hold. Use smaller values or other units.
@@ -911,7 +933,8 @@ end forces: [0 7.2 6.4 0 16.8 -9.6]
 |---|---|---|---|---|
 | `n` | `T` | force per length | even load along the member axis | finite |
 | `l` | `T` | length | member length | finite, more than 0 |
-- **Result:** `[6]T`. six end forces. Only the two axial values are not zero. Each is half of the total load, with a minus sign.
+
+- **Result:** `[6]T`. Six end forces. Only the two axial values are not zero. Each is half of the total load, with a minus sign.
 - **Errors:**
   - `*InvalidInputError` (test: `errors.Is(err, frame.ErrInvalidInput)`): It fails when `n` is not finite, `l` is not finite or not more than 0, or a result is not finite. The field `Name` names the input. Correct that input.
   - `*NoValueError` (test: `errors.Is(err, frame.ErrNoValue)`): the input is valid, but a result is too large to hold. Use smaller values or other units.
@@ -944,7 +967,8 @@ end forces: [-4 0 0 -4 0 0]
 | `p` | `T` | force | force along the member | finite |
 | `a` | `T` | length | place (or start of the load), measured from the start node | finite, from 0 to l |
 | `l` | `T` | length | member length | finite, more than 0 |
-- **Result:** `[6]T`. six end forces. Only the two axial values are not zero.
+
+- **Result:** `[6]T`. Six end forces. Only the two axial values are not zero.
 - **Errors:**
   - `*InvalidInputError` (test: `errors.Is(err, frame.ErrInvalidInput)`): It fails when `p` is not finite, `l` is not finite or not more than 0, `a` is outside 0 to `l`, or a result is not finite. The field `Name` names the input. Correct that input.
   - `*NoValueError` (test: `errors.Is(err, frame.ErrNoValue)`): the input is valid, but a result is too large to hold. Use smaller values or other units.
@@ -978,6 +1002,7 @@ end forces: [-6 0 0 -2 0 0]
 | `work` | `[]T` | as the system | work list that the solver uses | at least n * (n + 1) numbers |
 | `disp` | `[]T` | length and radian | movement of each degree of freedom | one number for each degree of freedom |
 | `react` | `[]T` | force and moment | support force at each degree of freedom (the function fills it) | one number for each degree of freedom |
+
 - **Result:** nothing (only `error`). `disp` holds the movement and turn of each node. `react` holds the support force or moment at each degree of freedom.
 - **Errors:**
   - `*InvalidInputError` (test: `errors.Is(err, frame.ErrInvalidInput)`): It fails when the model is not valid, a list has the wrong length, the frame is a mechanism (error `Unstable`), or a result is not finite. The field `Name` names the input. Correct that input.
@@ -1023,7 +1048,8 @@ reactions: [0 10 35 -0 0 0]
 | `frame` | `*Frame[T]` | model | the frame model | must pass the model check |
 | `disp` | `[]T` | length and radian | movement of each degree of freedom | one number for each degree of freedom |
 | `out` | `[][6]T` | force | list that the function fills | one number (or row) for each bar or member |
-- **Result:** nothing (only `error`). each row holds `[N1, V1, M1, N2, V2, M2]` in local axes: axial force, shear force and moment at the start and at the end.
+
+- **Result:** nothing (only `error`). Each row holds `[N1, V1, M1, N2, V2, M2]` in local axes: axial force, shear force and moment at the start and at the end.
 - **Errors:**
   - `*InvalidInputError` (test: `errors.Is(err, frame.ErrInvalidInput)`): It fails when the model is not valid, `disp` or `out` has the wrong length, or a result is not finite. The field `Name` names the input. Correct that input.
   - `*NoValueError` (test: `errors.Is(err, frame.ErrNoValue)`): the input is valid, but a result is too large to hold. Use smaller values or other units.
@@ -1069,6 +1095,7 @@ N1 V1 M1 N2 V2 M2: [0 10 35 0 -10 5]
 | `work` | `[]T` | as the system | work list that the solver uses | at least n * (n + 1) numbers |
 | `disp` | `[]T` | length and radian | movement of each degree of freedom | one number for each degree of freedom |
 | `react` | `[]T` | force and moment | support force at each degree of freedom (the function fills it) | one number for each degree of freedom |
+
 - **Result:** nothing (only `error`). `disp` holds the movement and turn of each node. `react` holds the support force or moment at each degree of freedom.
 - **Errors:**
   - `*InvalidInputError` (test: `errors.Is(err, frame.ErrInvalidInput)`): It fails when the model is not valid, a list has the wrong length, an axial force is not finite, the frame is a mechanism (error `Unstable`), or a result is not finite. The field `Name` names the input. Correct that input.
@@ -1117,7 +1144,8 @@ reactions: [0 10 34.46885121 -0 0 0]
 | `work` | `[]T` | as the system | work list that the solver uses | at least n * (n + 1) numbers |
 | `disp` | `[]T` | length and radian | movement of each degree of freedom | one number for each degree of freedom |
 | `react` | `[]T` | force and moment | support force at each degree of freedom (the function fills it) | one number for each degree of freedom |
-- **Result:** `int` (the number of rounds). the number of rounds that it used. `axial` holds the final axial force of each member. `disp` and `react` hold the answer.
+
+- **Result:** `int` (the number of rounds). The number of rounds that it used. `axial` holds the final axial force of each member. `disp` and `react` hold the answer.
 - **Errors:**
   - `*InvalidInputError` (test: `errors.Is(err, frame.ErrInvalidInput)`): It fails when the model is not valid, a list has the wrong length, `max_iter` is not more than 0, `tol` is not finite or not more than 0, the frame is a mechanism (error `Unstable`), or a result is not finite. The field `Name` names the input. Correct that input.
   - `*NoValueError` (test: `errors.Is(err, frame.ErrNoValue)`): the input is valid, but a result is too large to hold. Use smaller values or other units.
@@ -1164,6 +1192,7 @@ displacements: [0 0 0 0 -0.01083333333 -0.00375]
 | `work` | `[]T` | as the system | work list that the solver uses | at least n * (n + 1) numbers |
 | `disp` | `[]T` | length and radian | movement of each degree of freedom | one number for each degree of freedom |
 | `react` | `[]T` | force and moment | support force at each degree of freedom (the function fills it) | one number for each degree of freedom |
+
 - **Result:** nothing (only `error`). `disp` holds the movement and turn of each node. `react` holds the support force or moment at each degree of freedom.
 - **Errors:**
   - `*InvalidInputError` (test: `errors.Is(err, frame.ErrInvalidInput)`): It fails when the model is not valid, a list has the wrong length, a value is not finite, a value is not zero at a component that is not fixed, the frame is a mechanism (error `Unstable`), or a result is not finite. The field `Name` names the input. Correct that input.
@@ -1209,6 +1238,7 @@ reactions: [0 10 35 -0 0 0]
 | `work` | `[]T` | as the system | work list that the solver uses | at least n * (n + 1) numbers |
 | `disp` | `[]T` | length and radian | movement of each degree of freedom | one number for each degree of freedom |
 | `react` | `[]T` | force and moment | support force at each degree of freedom (the function fills it) | one number for each degree of freedom |
+
 - **Result:** nothing (only `error`). `disp` holds the movement of each node. `react` holds the support force at each degree of freedom.
 - **Errors:**
   - `*InvalidInputError` (test: `errors.Is(err, frame.ErrInvalidInput)`): It fails when the model is not valid, a list has the wrong length, the truss is a mechanism (error `Unstable`, with the degree of freedom that failed), or a result is not finite. The field `Name` names the input. Correct that input.
@@ -1252,6 +1282,7 @@ reactions: [-10 -13.33333333 -0 13.33333333 -0 0]
 | `truss` | `*Truss[T]` | model | the truss model | must pass the model check |
 | `disp` | `[]T` | length and radian | movement of each degree of freedom | one number for each degree of freedom |
 | `out` | `[]T` | force | list that the function fills | one number (or row) for each bar or member |
+
 - **Result:** nothing (only `error`). `out` holds the axial force of each bar. A pull is positive.
 - **Errors:**
   - `*InvalidInputError` (test: `errors.Is(err, frame.ErrInvalidInput)`): It fails when the model is not valid, `disp` or `out` has the wrong length, or a result is not finite. It does not check that the truss is stable. The field `Name` names the input. Correct that input.
@@ -1299,6 +1330,7 @@ bar forces: [0 -13.33333333 16.66666667]
 | `work` | `[]T` | as the system | work list that the solver uses | at least n * (n + 1) numbers |
 | `disp` | `[]T` | length and radian | movement of each degree of freedom | one number for each degree of freedom |
 | `react` | `[]T` | force and moment | support force at each degree of freedom (the function fills it) | one number for each degree of freedom |
+
 - **Result:** nothing (only `error`). `disp` holds the movement of each node. `react` holds the support force at each degree of freedom.
 - **Errors:**
   - `*InvalidInputError` (test: `errors.Is(err, frame.ErrInvalidInput)`): It fails when the model is not valid, a list has the wrong length, a value is not finite, a movement is not zero at a component that is not fixed, the truss is a mechanism (error `Unstable`), or a result is not finite. The field `Name` names the input. Correct that input.
@@ -1345,6 +1377,7 @@ reactions: [-10 -13.33333333 -0 13.33333333 -0 0]
 | `strain` | `[]T` | none | imposed strain of each bar (a longer bar is positive) | one finite number for each bar |
 | `disp` | `[]T` | length and radian | movement of each degree of freedom | one number for each degree of freedom |
 | `out` | `[]T` | force | list that the function fills | one number (or row) for each bar or member |
+
 - **Result:** nothing (only `error`). `out` holds the axial force of each bar. A pull is positive.
 - **Errors:**
   - `*InvalidInputError` (test: `errors.Is(err, frame.ErrInvalidInput)`): It fails when the model is not valid, a list has the wrong length, a value is not finite, or a result is not finite. The field `Name` names the input. Correct that input.
@@ -1392,7 +1425,8 @@ bar forces: [0 -13.33333333 16.66666667]
 | `n` | `T` | force per length | even load along the member axis | finite |
 | `l` | `T` | length | member length | finite, more than 0 |
 | `x` | `T` | length | place along the member, measured from the start node | finite, from 0 to l |
-- **Result:** `[3]T`. three numbers `[N, V, M]` at `x`.
+
+- **Result:** `[3]T`. Three numbers `[N, V, M]` at `x`.
 - **Errors:**
   - `*InvalidInputError` (test: `errors.Is(err, frame.ErrInvalidInput)`): It fails when a value of `q`, `w` or `n` is not finite, `l` is not finite or not more than 0, `x` is outside 0 to `l`, or a result is not finite. The field `Name` names the input. Correct that input.
   - `*NoValueError` (test: `errors.Is(err, frame.ErrNoValue)`): the input is valid, but a result is too large to hold. Use smaller values or other units.
@@ -1428,7 +1462,8 @@ N, V, M: [-0 0 6.666666667]
 | `w` | `T` | force per length | even transverse load | finite |
 | `l` | `T` | length | member length | finite, more than 0 |
 | `x` | `T` | length | place along the member, measured from the start node | finite, from 0 to l |
-- **Result:** `[2]T`. two numbers `[u, v]`: the movement along the member and across it at `x`.
+
+- **Result:** `[2]T`. Two numbers `[u, v]`: the movement along the member and across it at `x`.
 - **Errors:**
   - `*InvalidInputError` (test: `errors.Is(err, frame.ErrInvalidInput)`): It fails when a value of `d` or `w` is not finite, `e`, `i` or `l` is not finite or not more than 0, `x` is outside 0 to `l`, or a result is not finite. The field `Name` names the input. Correct that input.
   - `*NoValueError` (test: `errors.Is(err, frame.ErrNoValue)`): the input is valid, but a result is too large to hold. Use smaller values or other units.
@@ -1463,7 +1498,8 @@ u, v: [0 -0.3363333333]
 | `a` | `T` | length | place (or start of the load), measured from the start node | finite, from 0 to l |
 | `l` | `T` | length | member length | finite, more than 0 |
 | `x` | `T` | length | place along the member, measured from the start node | finite, from 0 to l |
-- **Result:** `[3]T`. three numbers `[N, V, M]` at `x`.
+
+- **Result:** `[3]T`. Three numbers `[N, V, M]` at `x`.
 - **Errors:**
   - `*InvalidInputError` (test: `errors.Is(err, frame.ErrInvalidInput)`): It fails when a value of `q` or `p` is not finite, `l` is not finite or not more than 0, `a` or `x` is outside 0 to `l`, or a result is not finite. The field `Name` names the input. Correct that input.
   - `*NoValueError` (test: `errors.Is(err, frame.ErrNoValue)`): the input is valid, but a result is too large to hold. Use smaller values or other units.
@@ -1500,7 +1536,8 @@ N, V, M: [-0 -5 0]
 | `b` | `T` | length | end of the load, measured from the start node | more than a, up to l |
 | `l` | `T` | length | member length | finite, more than 0 |
 | `x` | `T` | length | place along the member, measured from the start node | finite, from 0 to l |
-- **Result:** `[3]T`. three numbers `[N, V, M]` at `x`.
+
+- **Result:** `[3]T`. Three numbers `[N, V, M]` at `x`.
 - **Errors:**
   - `*InvalidInputError` (test: `errors.Is(err, frame.ErrInvalidInput)`): It fails when a value of `q`, `w1` or `w2` is not finite, `l` is not finite or not more than 0, `a` or `b` does not fit 0 <= a < b <= l, `x` is outside 0 to `l`, or a result is not finite. The field `Name` names the input. Correct that input.
   - `*NoValueError` (test: `errors.Is(err, frame.ErrNoValue)`): the input is valid, but a result is too large to hold. Use smaller values or other units.
@@ -1535,7 +1572,8 @@ N, V, M: [-0 6 12]
 | `a` | `T` | length | place (or start of the load), measured from the start node | finite, from 0 to l |
 | `l` | `T` | length | member length | finite, more than 0 |
 | `x` | `T` | length | place along the member, measured from the start node | finite, from 0 to l |
-- **Result:** `[3]T`. three numbers `[N, V, M]` at `x`.
+
+- **Result:** `[3]T`. Three numbers `[N, V, M]` at `x`.
 - **Errors:**
   - `*InvalidInputError` (test: `errors.Is(err, frame.ErrInvalidInput)`): It fails when a value of `q` or `m` is not finite, `l` is not finite or not more than 0, `a` or `x` is outside 0 to `l`, or a result is not finite. The field `Name` names the input. Correct that input.
   - `*NoValueError` (test: `errors.Is(err, frame.ErrNoValue)`): the input is valid, but a result is too large to hold. Use smaller values or other units.
@@ -1572,7 +1610,8 @@ N, V, M: [-0 3 -11]
 | `a` | `T` | length | place (or start of the load), measured from the start node | finite, from 0 to l |
 | `l` | `T` | length | member length | finite, more than 0 |
 | `x` | `T` | length | place along the member, measured from the start node | finite, from 0 to l |
-- **Result:** `[2]T`. two numbers `[u, v]`: the movement along the member and across it at `x`.
+
+- **Result:** `[2]T`. Two numbers `[u, v]`: the movement along the member and across it at `x`.
 - **Errors:**
   - `*InvalidInputError` (test: `errors.Is(err, frame.ErrInvalidInput)`): It fails when a value of `d` or `p` is not finite, `e`, `i` or `l` is not finite or not more than 0, `a` or `x` is outside 0 to `l`, or a result is not finite. The field `Name` names the input. Correct that input.
   - `*NoValueError` (test: `errors.Is(err, frame.ErrNoValue)`): the input is valid, but a result is too large to hold. Use smaller values or other units.
@@ -1609,7 +1648,8 @@ u, v: [0 -0.1696666667]
 | `a` | `T` | length | place (or start of the load), measured from the start node | finite, from 0 to l |
 | `l` | `T` | length | member length | finite, more than 0 |
 | `x` | `T` | length | place along the member, measured from the start node | finite, from 0 to l |
-- **Result:** `[2]T`. two numbers `[u, v]`: the movement along the member and across it at `x`.
+
+- **Result:** `[2]T`. Two numbers `[u, v]`: the movement along the member and across it at `x`.
 - **Errors:**
   - `*InvalidInputError` (test: `errors.Is(err, frame.ErrInvalidInput)`): It fails when a value of `d` or `m` is not finite, `e`, `i` or `l` is not finite or not more than 0, `a` or `x` is outside 0 to `l`, or a result is not finite. The field `Name` names the input. Correct that input.
   - `*NoValueError` (test: `errors.Is(err, frame.ErrNoValue)`): the input is valid, but a result is too large to hold. Use smaller values or other units.
@@ -1645,7 +1685,8 @@ u, v: [0 0.1845]
 | `load` | `LinearLoad[T]` | force per length and length | linear load with the fields `W1`, `W2`, `A` and `B` | 0 <= a < b <= l |
 | `l` | `T` | length | member length | finite, more than 0 |
 | `x` | `T` | length | place along the member, measured from the start node | finite, from 0 to l |
-- **Result:** `[2]T`. two numbers `[u, v]`: the movement along the member and across it at `x`.
+
+- **Result:** `[2]T`. Two numbers `[u, v]`: the movement along the member and across it at `x`.
 - **Errors:**
   - `*InvalidInputError` (test: `errors.Is(err, frame.ErrInvalidInput)`): It fails when a value of `d` or of the load is not finite, `e`, `i` or `l` is not finite or not more than 0, the load does not fit 0 <= a < b <= l, `x` is outside 0 to `l`, or a result is not finite. The field `Name` names the input. Correct that input.
   - `*NoValueError` (test: `errors.Is(err, frame.ErrNoValue)`): the input is valid, but a result is too large to hold. Use smaller values or other units.
