@@ -32,8 +32,8 @@ go test ./...
 To use the package in your own program, point your module at the checkout:
 
 ```sh
-go mod edit -replace ricemath.com/frame=/path/to/ricemath-frame/go
-go mod tidy
+go work init
+go work use . /path/to/ricemath-frame/go
 ```
 
 Import line:

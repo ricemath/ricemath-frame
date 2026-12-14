@@ -199,8 +199,9 @@ func TestReadmeHoldsTheExample(t *testing.T) {
 
 func TestDocumentLinks(t *testing.T) {
 	link := regexp.MustCompile(`\]\(([^)\s]+)\)`)
+	codeSpan := regexp.MustCompile("`[^`\n]*`")
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md", "CHANGELOG.md"} {
-		for _, match := range link.FindAllStringSubmatch(readGoFile(t, name), -1) {
+		for _, match := range link.FindAllStringSubmatch(codeSpan.ReplaceAllString(readGoFile(t, name), ""), -1) {
 			target := match[1]
 			if strings.HasPrefix(target, "https://") {
 				continue
