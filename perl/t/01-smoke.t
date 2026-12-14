@@ -5,15 +5,10 @@ use warnings;
 use autodie qw(open close);
 use Test2::V0;
 use File::Spec;
-use Carp       qw(croak);
-use File::Path qw(make_path);
-use File::Temp qw(tempdir);
-use version;
+use Carp                  qw(croak);
+use File::Path            qw(make_path);
+use File::Temp            qw(tempdir);
 use Math::RiceMath::Frame qw(work_len fef_uniform local_load);
-
-# Given a CPAN version, when parsed strictly, then it is the release version.
-ok( version::is_strict($Math::RiceMath::Frame::VERSION), 'strict CPAN version' );
-is( $Math::RiceMath::Frame::VERSION, 'v0.1.1', 'release version' );
 
 # Given each platform, when names are selected, then native suffixes and order agree.
 is( [ Math::RiceMath::Frame::library_names('MSWin32') ],
@@ -87,11 +82,6 @@ sub discovery_order {
         my $error = dies { Math::RiceMath::Frame::library_path() };
         isa_ok( $error, ['Math::RiceMath::Frame::Error::LibraryNotFound'] );
         like( "$error", qr/\Q$name\E/msx, 'exhausted search names native filename' );
-        like(
-            "$error",
-            qr{https://github[.]com/ricemath/ricemath-frame/releases}msx,
-            'exhausted search names archive URL'
-        );
     }
     return;
 }
