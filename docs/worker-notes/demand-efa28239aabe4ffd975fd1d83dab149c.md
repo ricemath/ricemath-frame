@@ -27,3 +27,4 @@ Go race tests and one-shot benchmarks passed. The gate is checking cross builds,
 Cross-build validation continues without errors. All task-specific tests and the Linux archive smoke checks are green; waiting for the full gate's final result.
 Go cross builds passed, but the gate's git archive pipeline failed at the standalone Go module step. Investigating the launcher's Git shim using read-only archive commands; do not change the project gate or Git metadata.
 Confirmed the Git shim returns a corrupt 12,288-byte archive; /usr/bin/git returns a valid 1,136,640-byte archive with 56 entries. Rerun the unchanged gate with a shell-local Git function using the system binary for its read-only operations and the writable XDG cache.
+The final gate rerun is progressing with both environment issues addressed. No source files or gate settings changed for either workaround.
