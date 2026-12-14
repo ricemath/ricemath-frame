@@ -21,6 +21,8 @@ The library only calculates forces and movements. It does not say if a design is
 
 ## Install
 
+- Perl: install `Math::RiceMath::Frame` with `cpanm Math::RiceMath::Frame`. See the [Perl install guide](docs/perl.md).
+
 Run this command in your project:
 
 ```sh

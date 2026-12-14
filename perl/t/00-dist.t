@@ -7,6 +7,7 @@ use autodie qw(open close);
 
 use File::Find qw(find);
 use File::Spec;
+use File::Basename qw(dirname);
 use version;
 use FindBin qw($Bin);
 
@@ -64,6 +65,24 @@ if ( -f $cargo_path ) {
     is( $perl_version, $version, 'Perl and Cargo versions match' );
 }
 is( scalar @Math::RiceMath::Frame::EXPORT_OK, 82, 'part three exports both precisions' );
+
+# Given the repository, when the CPAN workflow is read, then releases test before tag-only upload.
+my $root = File::Spec->catdir( $dist, '..' );
+my $workflow = File::Spec->catfile( $root, '.github', 'workflows', 'cpan.yml' );
+ok( -f $workflow, 'CPAN workflow exists' );
+open my $workflow_handle, '<', $workflow;
+my $workflow_text = do { local $/ = undef; <$workflow_handle> };
+close $workflow_handle;
+like( $workflow_text, qr/['"]v\*['"]/msx, 'workflow triggers on v tags' );
+like( $workflow_text, qr/['"]perl-v\*['"]/msx, 'workflow triggers on perl-v tags' );
+like( $workflow_text, qr/^\s*workflow_dispatch\s*:/msx, 'workflow supports manual runs' );
+like( $workflow_text, qr/^\s*environment:\s*cpan\s*$/msx, 'publish uses the cpan environment' );
+like( $workflow_text, qr/fastapi[.]metacpan[.]org/msx, 'workflow checks MetaCPAN for duplicates' );
+like(
+    $workflow_text,
+    qr/cpan-upload(?:(?!\n\s*- name:).)*?startsWith\(github[.]ref,\s*'refs\/tags\/v'\)/msx,
+    'cpan-upload is restricted to tag pushes'
+);
 done_testing;
 
 1;

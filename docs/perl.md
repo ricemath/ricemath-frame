@@ -15,8 +15,11 @@ The library only calculates forces and movements. It does not say if a design is
 
 ## Install
 
-- The module is in no package registry. Build it from a checkout.
-- You need Perl 5.20 or later, the Perl module FFI::Platypus (version 2.00 or later), and a Rust toolchain to build the C library. The tests also need Test2::V0.
+Install the prebuilt C library from the [project releases](https://github.com/ricemath/ricemath-frame/releases). Set `RICEMATH_FRAME_LIB` to its path. You can also install the library in a system library path.
+
+Install the Perl module from CPAN with `cpanm Math::RiceMath::Frame`. Read the [Math::RiceMath::Frame module page](https://metacpan.org/pod/Math::RiceMath::Frame).
+
+- You need Perl 5.20 or later and FFI::Platypus version 2.00 or later. The tests also need Test2::V0.
 - Native library discovery supports Linux `.so`, macOS `.dylib`, and Windows `.dll`.
 
 1. Get the code: `git clone https://github.com/ricemath/ricemath-frame` and `cd ricemath-frame`.
