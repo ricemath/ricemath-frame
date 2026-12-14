@@ -392,8 +392,7 @@ tar -xf "$tmp/go.tar" -C "$tmp"
 rm -rf "$tmp"
 
 step "Ada: crate, lint, SPARK and AUnit"
-ada_checks
-
+bash ada/gate.sh
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 cargo build --offline --locked $J --release -p ricemath-frame-wasm --target wasm32-unknown-unknown
