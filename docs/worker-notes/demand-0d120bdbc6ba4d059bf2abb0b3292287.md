@@ -3,3 +3,4 @@ Reduce the implementation to at most six logical Ada files and 400 changed lines
 Preserve the error API, constants, AUnit coverage, and optional gate steps.
 Run focused checks and the project gate; record unavailable tools.
 Consolidated repeated tool dispatch and gate regression setup. The focused run caught Ada formatting after declaration edits; restored formatting and reran.
+Moved Ada checks into tools/gate.sh and retained the Rust constants and error assertions in one AUnit case. SPARK proved all 15 checks; gnatcheck is unavailable.
