@@ -11,3 +11,5 @@ The final Ada layout meets six counted files including the note. The generated A
 The full gate passed Rust, C and initial Go checks, then Staticcheck could not write its external cache. Rerun with XDG_CACHE_HOME inside target/gate-cache; no repository policy change is needed.
 The cache-adjusted full gate has passed prerequisite regressions and the Rust workspace tests. Waiting for the remaining language gates; no further source edits are planned.
 Staticcheck and golangci-lint now pass with the writable cache. The full gate has reached Go race tests; file-budget and whitespace checks remain clean.
+The full gate passed the final Ada layout: formatting, 15 SPARK proofs, all three AUnit tests and all four Node regressions. Continue waiting for the downstream bindings and reports.
+WebAssembly fixture replay and documentation checks passed. The full gate is rebuilding the Python binding with the writable cache environment.
