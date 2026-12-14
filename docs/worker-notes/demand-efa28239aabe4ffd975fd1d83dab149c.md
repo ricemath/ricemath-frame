@@ -5,3 +5,4 @@ Found repeated Bash invocation and contract assertions in the release test; cons
 Consolidated test helpers and matrix entries; adjusted the target assertion for YAML flow mappings. Running focused tests and the full gate.
 All four focused workflow tests pass in 0.64 s; the gate has passed formatting, Clippy, and workflow checks.
 Gate reached Go lint, then staticcheck failed on a read-only external cache. Rerun with XDG_CACHE_HOME in writable /tmp.
+Writable cache resolved Go lint; staticcheck and golangci-lint pass. Gate continues through binding checks.
