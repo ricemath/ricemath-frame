@@ -29,3 +29,4 @@ Go cross builds passed, but the gate's git archive pipeline failed at the standa
 Confirmed the Git shim returns a corrupt 12,288-byte archive; /usr/bin/git returns a valid 1,136,640-byte archive with 56 entries. Rerun the unchanged gate with a shell-local Git function using the system binary for its read-only operations and the writable XDG cache.
 The final gate rerun is progressing with both environment issues addressed. No source files or gate settings changed for either workaround.
 The final gate rerun has passed the task checks and workspace tests again. Continuing through the warm no_std, C, and Go stages with the system Git archive workaround active.
+The final rerun has passed the C and Go analysis stages. Waiting for the standalone archive check and remaining language bindings to finish.
