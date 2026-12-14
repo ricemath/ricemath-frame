@@ -63,7 +63,7 @@ function sources() {
 test("Given AUnit and GNAT, When tests build and run, Then ada stays clean", (context) => {
   if (
     spawnSync("gprbuild", ["--version"]).error ||
-    spawnSync("gprls", ["-P", "aunit"]).status !== 0
+    spawnSync("gprls", ["-P", "ada/ada_tests.gpr"]).status !== 0
   ) {
     context.skip("requires gprbuild and AUnit");
     return;
