@@ -30,3 +30,4 @@ Confirmed the Git shim returns a corrupt 12,288-byte archive; /usr/bin/git retur
 The final gate rerun is progressing with both environment issues addressed. No source files or gate settings changed for either workaround.
 The final gate rerun has passed the task checks and workspace tests again. Continuing through the warm no_std, C, and Go stages with the system Git archive workaround active.
 The final rerun has passed the C and Go analysis stages. Waiting for the standalone archive check and remaining language bindings to finish.
+The standalone Go module check passed with system Git. The gate is now building WebAssembly and will continue through Python, Perl, MATLAB, and Excel checks.
