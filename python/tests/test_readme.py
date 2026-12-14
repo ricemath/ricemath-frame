@@ -14,8 +14,8 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 README = (ROOT / "python/README.md").read_text(encoding="utf-8")
 EXAMPLE = re.compile(
-    r"^```python\n(?P<code>.*?)^```\n\nOutput:\n\n```text\n(?P<out>.*?)^```$",
-    re.MULTILINE | re.DOTALL,
+    r"^```python\n(?P<code>(?:(?!```).*\n)*)```\n\nOutput:\n\n```text\n(?P<out>(?:(?!```).*\n)*)```$",
+    re.MULTILINE,
 )
 SECTIONS = [
     "## Install",
