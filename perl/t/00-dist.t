@@ -66,37 +66,47 @@ if ( -f $cargo_path ) {
 is( scalar @Math::RiceMath::Frame::EXPORT_OK, 82, 'part three exports both precisions' );
 
 # Given the repository, when the CPAN workflow is read, then releases test before tag-only upload.
-my $root     = File::Spec->catdir( $dist, '..' );
-my $workflow = File::Spec->catfile( $root, '.github', 'workflows', 'cpan.yml' );
-ok( -f $workflow, 'CPAN workflow exists' );
-open my $workflow_handle, '<', $workflow;
-my $workflow_text = do { local $/ = undef; <$workflow_handle> };
-close $workflow_handle;
-like( $workflow_text, qr/['"]v\*['"]/msx,               'workflow triggers on v tags' );
-like( $workflow_text, qr/['"]perl-v\*['"]/msx,          'workflow triggers on perl-v tags' );
-like( $workflow_text, qr/^\s*workflow_dispatch\s*:/msx, 'workflow supports manual runs' );
-ok( index( $workflow_text, 'cargo build --locked --release -p ricemath-frame-capi' ) >= 0,
-    'workflow builds the C library' );
-ok( index( $workflow_text, 'tar -xzf "$tarball" -C "$unpack"' ) >= 0,
-    'workflow unpacks the distribution tarball' );
-ok( index( $workflow_text,
-        'RICEMATH_FRAME_LIB="$GITHUB_WORKSPACE/target/release/libricemath_frame_capi.so" make test'
-    ) >= 0,
-    'workflow tests the unpacked tarball against the built C library'
-);
-like( $workflow_text, qr/^\s*environment:\s*cpan\s*$/msx, 'publish uses the cpan environment' );
-like( $workflow_text, qr/fastapi[.]metacpan[.]org/msx, 'workflow checks MetaCPAN for duplicates' );
-like( $workflow_text, qr/github[.]event_name\s+==\s+'push'/msx, 'publish checks for push events' );
-like(
-    $workflow_text,
-    qr/refs\/tags\/v.*refs\/tags\/perl-v/msx,
-    'publish accepts only version tag refs'
-);
-like(
-    $workflow_text,
-    qr/^\s*run:.*cpan-upload.*PAUSE_USER.*PAUSE_PASSWORD/msx,
-    'workflow uploads the tarball with cpan-upload'
-);
+my $root = File::Spec->catdir( $dist, '..' );
+if ( -e File::Spec->catfile( $root, '.git' ) ) {
+    my $workflow = File::Spec->catfile( $root, '.github', 'workflows', 'cpan.yml' );
+    ok( -f $workflow, 'CPAN workflow exists' );
+    open my $workflow_handle, '<', $workflow;
+    my $workflow_text = do { local $/ = undef; <$workflow_handle> };
+    close $workflow_handle;
+    like( $workflow_text, qr/['"]v\*['"]/msx,               'workflow triggers on v tags' );
+    like( $workflow_text, qr/['"]perl-v\*['"]/msx,          'workflow triggers on perl-v tags' );
+    like( $workflow_text, qr/^\s*workflow_dispatch\s*:/msx, 'workflow supports manual runs' );
+    ok( index( $workflow_text, 'cargo build --locked --release -p ricemath-frame-capi' ) >= 0,
+        'workflow builds the C library' );
+    ok( index( $workflow_text, 'tar -xzf "$tarball" -C "$unpack"' ) >= 0,
+        'workflow unpacks the distribution tarball' );
+    ok( index( $workflow_text,
+            'RICEMATH_FRAME_LIB="$GITHUB_WORKSPACE/target/release/libricemath_frame_capi.so" make test'
+        ) >= 0,
+        'workflow tests the unpacked tarball against the built C library'
+    );
+    like( $workflow_text, qr/^\s*environment:\s*cpan\s*$/msx, 'publish uses the cpan environment' );
+    like(
+        $workflow_text,
+        qr/fastapi[.]metacpan[.]org/msx,
+        'workflow checks MetaCPAN for duplicates'
+    );
+    like(
+        $workflow_text,
+        qr/github[.]event_name\s+==\s+'push'/msx,
+        'publish checks for push events'
+    );
+    like(
+        $workflow_text,
+        qr/refs\/tags\/v.*refs\/tags\/perl-v/msx,
+        'publish accepts only version tag refs'
+    );
+    like(
+        $workflow_text,
+        qr/^\s*run:.*cpan-upload.*PAUSE_USER.*PAUSE_PASSWORD/msx,
+        'workflow uploads the tarball with cpan-upload'
+    );
+}
 done_testing;
 
 1;
