@@ -38,3 +38,4 @@ All 211 ctypes tests passed. The gate is building and validating the installed w
 Installed-wheel checks passed all eight tests. Perl syntax and static checks passed; the gate is continuing through Perl runtime checks and the final bindings.
 All 2,195 Perl tests passed. MATLAB generated-header consistency and style/lint/metric checks passed. Waiting for MATLAB runtime and Excel checks.
 Initial MATLAB runtime tests passed; fixture replay continues with no error output. System Git confirms a clean working tree after launcher snapshots and no whitespace errors.
+Octave replay passed all 8,158 lines with zero differences, and its runtime suite passed. The gate has reached Excel TypeScript, lint, formatting, and XLL checks.
