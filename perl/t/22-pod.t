@@ -57,6 +57,8 @@ unlike( $code, qr/\$VERSION/msx, 'synopsis computes results' );
 my $path    = eval { Math::RiceMath::Frame::library_path() };
 my $missing = $@;
 SKIP: {
+    skip 'FFI::Platypus is not installed', 2
+        if !eval { require FFI::Platypus; 1 };
     skip 'native C library is not installed', 2
         if !defined $path
         && !length( $ENV{RICEMATH_FRAME_LIB} // q{} )
