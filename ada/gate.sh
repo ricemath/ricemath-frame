@@ -210,7 +210,7 @@ if ! command -v gprbuild >/dev/null 2>&1; then
 else
   # Resolve AUnit without fetching it or relying on an installation path.
   mkdir -p "$RICEMATH_ADA_BUILD"
-  printf 'with "aunit"; project Aunit_Probe is end Aunit_Probe;\n' > "$RICEMATH_ADA_BUILD/aunit_probe.gpr"
+  printf 'with "aunit"; project Aunit_Probe is for Source_Dirs use (); end Aunit_Probe;\n' > "$RICEMATH_ADA_BUILD/aunit_probe.gpr"
   if gprbuild -q -P "$RICEMATH_ADA_BUILD/aunit_probe.gpr" >/dev/null 2>&1; then
     cat > "$RICEMATH_ADA_BUILD/ada_tests.gpr" <<ADA_PROJECT
 with "aunit";
@@ -314,6 +314,9 @@ test("Given AUnit and GNAT, When tests build and run, Then ada stays clean", (co
   const before = sources();
   const result = run("");
   assert.equal(result.status, 0, result.stdout + result.stderr);
+  if (spawnSync("gprls", ["-P", "target/ada/aunit_probe.gpr"]).status === 0) {
+    assert.match(result.stdout, /Successful Tests:\s+3/);
+  }
   assert.deepEqual(sources(), before);
 });
 ADA_GATE_TESTS
