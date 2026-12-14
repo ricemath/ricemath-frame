@@ -9,3 +9,4 @@ Moved the optional Ada checks into ada/gate.sh, invoked after Go. This keeps the
 Silver level-2 proof now proves all 15 checks after specifying the String result length precondition. The Ada gate passes; gnatcheck alone is skipped because it is unavailable.
 All four Ada gate regression scenarios pass, including the real AUnit build and byte-for-byte source-tree comparison. Added them to the full gate; each completes well below one minute.
 The AUnit availability probe must resolve an importing project, rather than use aunit as a top-level project name. Corrected the portable regression check and reran it.
+Rust workspace tests and doctests passed in the full gate. All Ada-focused tests pass, formatting is clean, and proof artifacts are confined to target/ada.
