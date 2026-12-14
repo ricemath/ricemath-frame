@@ -13,3 +13,4 @@ The cache-adjusted full gate has passed prerequisite regressions and the Rust wo
 Staticcheck and golangci-lint now pass with the writable cache. The full gate has reached Go race tests; file-budget and whitespace checks remain clean.
 The full gate passed the final Ada layout: formatting, 15 SPARK proofs, all three AUnit tests and all four Node regressions. Continue waiting for the downstream bindings and reports.
 WebAssembly fixture replay and documentation checks passed. The full gate is rebuilding the Python binding with the writable cache environment.
+Python binding build and its 24 parity tests passed. The remaining package and language checks are still running; no additional code changes are needed.
