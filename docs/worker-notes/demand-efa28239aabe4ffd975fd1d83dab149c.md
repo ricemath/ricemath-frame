@@ -8,3 +8,4 @@ Confirmed all three new contract tests fail before implementation. Added five-ta
 The focused contract tests pass in under one second. Formatting is corrected, and the full project gate is running. Next verify the actual Linux packaging and smoke scripts offline.
 The first gate run found that the workflow-reading helper must be inside a cfg(test) module for the repository lint rules. Corrected that structure without adding a lint exception; rerunning focused checks and gate.
 The gate has passed workflow pins, runner policy, documentation checks, formatting, and workspace Clippy. Waiting for the remaining language checks; no release, tag, or remote operation was performed.
+The gate is compiling the workspace test targets. Focused runtime checks are queued behind Cargo's build lock; the native Linux archive and smoke checks already passed.
