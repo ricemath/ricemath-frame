@@ -69,7 +69,7 @@ pub const fn batch_kernel() -> &'static str {
 /// # Examples
 /// ```
 /// use ricemath_frame::{Error, fef_uniform, fef_uniform_batch};
-/// let mut out = [Err(Error::NoValue); 2];
+/// let mut out = [Err(Error::NoValue { reason: "unwritten lane" }); 2];
 /// fef_uniform_batch(&[-10.0_f64, 2.0], &[4.0, 0.0], &mut out).unwrap();
 /// assert_eq!(out[0], fef_uniform(-10.0, 4.0));
 /// assert!(out[1].is_err());
@@ -99,7 +99,7 @@ pub fn fef_uniform_batch<T: Float>(
 /// # Examples
 /// ```
 /// use ricemath_frame::{Error, fef_point, fef_point_batch};
-/// let mut out = [Err(Error::NoValue)];
+/// let mut out = [Err(Error::NoValue { reason: "unwritten lane" })];
 /// fef_point_batch(&[-8.0_f32], &[2.0], &[4.0], &mut out).unwrap();
 /// assert_eq!(out[0], fef_point(-8.0, 2.0, 4.0));
 /// ```
