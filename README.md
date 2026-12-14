@@ -113,6 +113,9 @@ Counterclockwise rotations and moments are positive.
 
 | Function | Returns, with units | Main inputs, with units | Note |
 |---|---|---|---|
+| [`fef_uniform_batch`](#fef_uniform_batch) | Per-lane fixed-end forces (F, F·L) or errors | w (F/L) and l (L) slices, out | Same bits as fef_uniform; equal slice lengths. |
+| [`fef_point_batch`](#fef_point_batch) | Per-lane fixed-end forces (F, F·L) or errors | p (F), a (L), l (L) slices, out | Same bits as fef_point; equal slice lengths. |
+| [`batch_kernel`](#batch_kernel) | Kernel name | None | Returns scalar. |
 | [`work_len`](#work_len) | Work slice length, dimensionless count | Total degrees of freedom n, count | n(n + 1); use sizes whose arithmetic fits usize. |
 | [`frame_local_stiffness`](#frame_local_stiffness) | Local 6×6 stiffness, F/L, F, F·L | E (F/L²), A (L²), I (L⁴), l (L) | Euler-Bernoulli element; no shear deformation. |
 | [`frame_global_stiffness`](#frame_global_stiffness) | Global 6×6 stiffness, F/L, F, F·L | E (F/L²), A (L²), I (L⁴), endpoints (L) | Rotates local stiffness to global axes. |
@@ -1188,7 +1191,7 @@ If you find a fault or have a question, open an issue on [the issues page](https
 
 The [guide index](https://github.com/ricemath/ricemath-frame/blob/main/docs/guide/index.md) maps usual questions to the guide pages: solve plane frames and trusses, element stiffness and end releases, fixed-end forces from member loads, and beam section forces and deflection. The Rust documentation of each function is on [docs.rs](https://docs.rs/ricemath-frame).
 
-## Batch loads in Rust
+### Batch loads in Rust
 
 ### fef_uniform_batch
 
