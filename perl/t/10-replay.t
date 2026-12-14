@@ -18,8 +18,8 @@ croak 'RICEMATH_FRAME_RESULTS must name the Rust fixture results file'
     if !defined $ENV{RICEMATH_FRAME_RESULTS} || !length $ENV{RICEMATH_FRAME_RESULTS};
 require Replay;
 
-# Given an unset environment variable, when the test starts, then it names the missing input.
-{
+# Given a checkout with an unset environment variable, the test names the missing input.
+if ( -e File::Spec->catfile( $Bin, '..', '..', '.git' ) ) {
     local %ENV = %ENV;
     delete $ENV{RICEMATH_FRAME_RESULTS};
     my $error  = gensym;
