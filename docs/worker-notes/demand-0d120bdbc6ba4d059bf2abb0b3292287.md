@@ -11,3 +11,4 @@ Ada source/configuration files are within the six-new-file rule when the spec/bo
 The restarted full gate passed all 73 prerequisite regressions, lint checks and the Rust tests reached so far. The Ada row is 397 lines, excluding mandatory worker notes.
 The full gate reached Go staticcheck, which could not write its cache outside the workspace. Rerunning with writable staticcheck and golangci-lint caches under target/.
 - 2026-12-14T23:22:03Z launcher: no commit for 60 s; 424 s elapsed. Files changed so far: AGENTS.md, ada/alire.toml, ada/gate.sh, ada/gnatcheck.rules, ada/ricemath_frame.gpr, ada/src/ricemath_frame.adb, ada/src/ricemath_frame.ads, docs/worker-notes/demand-0d120bdbc6ba4d059bf2abb0b3292287.md, tools/gate.sh.
+Writable lint caches resolved the environment failure. The full gate passed Go checks and the Ada AUnit case; SPARK proved all 15 checks and gnatcheck skipped as expected.
