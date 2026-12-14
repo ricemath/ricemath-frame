@@ -13,10 +13,13 @@ is
          when Invalid_Input =>
             Name   : String (1 .. Name_Length);
             Reason : String (1 .. Reason_Length);
+
          when Unstable =>
             Dof : Natural;
+
          when No_Value =>
             Cause : String (1 .. Reason_Length);
+
          when Success =>
             null;
       end case;
@@ -43,6 +46,7 @@ is
          case Kind is
             when Success =>
                Value : Value_Type;
+
             when others =>
                Fault : Error (Kind, Name_Length, Reason_Length);
          end case;

@@ -4,7 +4,7 @@ set -euo pipefail
 step() { printf '\n== %s\n' "$*"; }
 ada_checks() {
 step "Ada: version matches Cargo.toml and Alire"
-python3 -I - <<'ADA_VERSION'
+ada_version=$(python3 -I - <<'ADA_VERSION'
 import re
 import tomllib
 from pathlib import Path
@@ -13,7 +13,9 @@ version = tomllib.loads(Path("Cargo.toml").read_text())["package"]["version"]
 assert tomllib.loads(Path("ada/alire.toml").read_text())["version"] == version
 source = Path("ada/src/ricemath_frame.ads").read_text()
 assert re.search(r'Version\s*: constant String := "' + re.escape(version) + r'";', source)
+print(version)
 ADA_VERSION
+)
 
 # All Ada tools share an output root outside the source tree.
 export RICEMATH_ADA_BUILD="$PWD/target/ada"
@@ -38,7 +40,6 @@ with AUnit.Run;
 with AUnit.Test_Caller;
 with AUnit.Test_Suites;
 
-with Ada.Text_IO;
 with AUnit.Assertions;
 with Ricemath_Frame;
 
@@ -48,24 +49,8 @@ package body Frame_Tests is
 
    procedure Version_Matches_Cargo (Object : in out Test) is
       pragma Unreferenced (Object);
-      File  : Ada.Text_IO.File_Type;
-      Found : Boolean := False;
    begin
-      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, "Cargo.toml");
-      while not Ada.Text_IO.End_Of_File (File) loop
-         declare
-            Line : constant String := Ada.Text_IO.Get_Line (File);
-         begin
-            if Line'Length >= 8 and then Line (1 .. 8) = "version " then
-               Assert
-                 (Line = "version = """ & Version & """", "Cargo version");
-               Found := True;
-               exit;
-            end if;
-         end;
-      end loop;
-      Ada.Text_IO.Close (File);
-      Assert (Found, "Cargo version must exist");
+      Assert (Version = Ada.Command_Line.Argument (1), "Cargo version");
    end Version_Matches_Cargo;
 
    procedure Error_Text (Object : in out Test) is
@@ -145,16 +130,16 @@ package body Frame_Tests is
       begin
          Result.Add_Test
            (Caller.Create
-              ("Given Cargo version, When read, Then equal",
-               Frame_Tests.Version_Matches_Cargo'Access));
+              ("Given Cargo, When read, Then equal",
+               Version_Matches_Cargo'Access));
          Result.Add_Test
            (Caller.Create
-              ("Given Rust errors, When displayed, Then equal",
-               Frame_Tests.Error_Text'Access));
+              ("Given errors, When displayed, Then equal",
+               Error_Text'Access));
          Result.Add_Test
            (Caller.Create
-              ("Given both real types, When instantiated, Then Rust constants",
-               Frame_Tests.Constants_And_Types'Access));
+              ("Given both reals, When read, Then Rust constants",
+               Constants_And_Types'Access));
          return Result;
       end Suite;
       function Execute is new AUnit.Run.Test_Runner_With_Status (Suite);
@@ -212,7 +197,7 @@ begin
 end Run_Tests;
 ADA_DRIVER
     nice -n 10 gprbuild -p -P "$RICEMATH_ADA_BUILD/ada_tests.gpr" -j2
-    "$RICEMATH_ADA_BUILD/bin/run_tests"
+    "$RICEMATH_ADA_BUILD/bin/run_tests" "$ada_version"
   else
     echo "SKIPPED: AUnit"
   fi
