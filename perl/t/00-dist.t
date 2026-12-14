@@ -82,10 +82,10 @@ like( $workflow_text, qr/RICEMATH_FRAME_LIB=.*make\s+test/msx,
     'workflow tests the unpacked tarball against the built C library' );
 like( $workflow_text, qr/^\s*environment:\s*cpan\s*$/msx, 'publish uses the cpan environment' );
 like( $workflow_text, qr/fastapi[.]metacpan[.]org/msx, 'workflow checks MetaCPAN for duplicates' );
-like( $workflow_text, qr/github[.]event_name == 'push'/msx, 'publish checks for push events' );
+like( $workflow_text, qr/github[.]event_name\s+==\s+'push'/msx, 'publish checks for push events' );
 like( $workflow_text, qr/refs\/tags\/v.*refs\/tags\/perl-v/msx,
     'publish accepts only version tag refs' );
-like( $workflow_text, qr/^\s*run: cpan-upload .*PAUSE_USER.*PAUSE_PASSWORD/msx,
+like( $workflow_text, qr/^\s*run:\s+cpan-upload .*PAUSE_USER.*PAUSE_PASSWORD/msx,
     'workflow uploads the tarball with cpan-upload' );
 done_testing;
 
