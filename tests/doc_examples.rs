@@ -17,7 +17,11 @@ mod readme_examples {
     }
 
     fn compact(text: &str) -> String {
-        text.chars().filter(|c| !c.is_whitespace()).collect()
+        // A comma before a closing bracket is a style choice of the formatter: drop it.
+        let flat: String = text.chars().filter(|c| !c.is_whitespace()).collect();
+        flat.replace(",}", "}")
+            .replace(",]", "]")
+            .replace(",)", ")")
     }
 
     // Returns the code and the printed text of one example block of README.md.

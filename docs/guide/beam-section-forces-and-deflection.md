@@ -50,4 +50,4 @@ Use full-span uniform loads only; point, partial, varying and thermal-load secti
 
 ## Related
 
-[Solve frames and obtain end forces](solve-plane-frames-and-trusses.md), [compute member loads](fixed-end-forces-from-member-loads.md), [compute stiffness and releases](element-stiffness-and-end-releases.md). [Section spec](../../spec/diagram.yaml) gives equilibrium and interpolation formulas; [function index](../../README.md#function-index) lists root exports.
+[Solve frames and obtain end forces](solve-plane-frames-and-trusses.md), [compute member loads](fixed-end-forces-from-member-loads.md), [compute stiffness and releases](element-stiffness-and-end-releases.md). [Section spec](../../spec/diagram.yaml) gives equilibrium and interpolation formulas; [function index](../../README.md#functions) lists root exports.
