@@ -12,3 +12,4 @@ The gate is compiling the workspace test targets. Focused runtime checks are que
 Executed the workflow's Linux packaging and both extracted-library smoke scripts offline: checksum verified and 556 C checks passed for each link mode. Added runtime coverage of the release validation script for both tag prefixes, mismatched versions, and a missing archive.
 The focused suite now includes four tests. The static contracts and mutation cases pass; the release-script behavior test is running. Gate workspace tests are still in progress.
 All four focused tests pass (1.40 seconds total), including execution of the release validation script. Focused Clippy passes without exceptions. The gate workspace test run continues with no failures reported.
+Workspace tests and documentation tests passed. The gate is now checking no_std behavior and the remaining bindings. No changes to tools/gate.sh are needed because it discovers the new capi integration test.
