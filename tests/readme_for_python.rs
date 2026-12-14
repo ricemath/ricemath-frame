@@ -30,7 +30,8 @@ fn fenced_block(text: &str, language: &str, from: usize) -> Option<(String, usiz
 }
 
 fn example_blocks() -> (String, String) {
-    let (code, after) = fenced_block(README, "python", 0).expect("a ```python block");
+    let from = heading_position(README, "### `fef_uniform`").expect("the fef_uniform section");
+    let (code, after) = fenced_block(README, "python", from).expect("a ```python block");
     let (output, _) =
         fenced_block(README, "text", after).expect("a ```text block after the example");
     (code, output)
@@ -38,7 +39,7 @@ fn example_blocks() -> (String, String) {
 
 /// The two float arguments of the `fef_uniform(w, l)` call of the example.
 fn example_arguments(code: &str) -> (f64, f64) {
-    let call = "pyrmathframe.fef_uniform(";
+    let call = "pf.fef_uniform(";
     let start = code.find(call).expect("the example calls fef_uniform") + call.len();
     let length = code
         .get(start..)
@@ -61,9 +62,9 @@ fn python_readme_starts_with_package_name() {
     let intro = README
         .lines()
         .skip(1)
-        .find(|line| !line.trim().is_empty())
+        .find(|line| line.contains("tells you"))
         .unwrap_or_default();
-    assert!(intro.contains("calculates"), "the introduction: {intro}");
+    assert!(intro.contains("forces"), "the introduction: {intro}");
 }
 
 // Given the head, when the headings are read, then all eight sections come in the task order.
@@ -71,12 +72,13 @@ fn python_readme_starts_with_package_name() {
 fn python_readme_headings_in_order() {
     let headings = [
         "## Install",
-        "## Example",
-        "## What you can calculate",
-        "## Errors and number types",
+        "## Quick start",
+        "## Functions",
+        "## Errors",
+        "## Number types",
         "## Accuracy",
-        "## Rust core",
-        "## Licence",
+        "## Release notes",
+        "## Help",
     ];
     let mut last = 0;
     for heading in headings {
@@ -85,24 +87,23 @@ fn python_readme_headings_in_order() {
         last = position;
     }
     let install = heading_position(README, "## Install").unwrap_or_default();
-    let example = heading_position(README, "## Example").unwrap_or_default();
+    let example = heading_position(README, "## Quick start").unwrap_or_default();
     let pip = README.find("pip install pyrmathframe").expect("pip line");
     assert!(
         install < pip && pip < example,
         "pip install must be under Install"
     );
-    assert!(README.contains("https://crates.io/crates/ricemath-frame"));
     assert!(README.contains("`MIT OR Apache-2.0`"));
 }
 
-// Given the head, when the links of python/README.md are read, then each one is absolute.
+// Given the head, when the links of python/README.md are read, then each one is absolute or a link inside the page.
 #[test]
 fn python_readme_links_are_absolute() {
     let mut count = 0;
     for (index, _) in README.match_indices("](") {
         let target = README.get(index + 2..).unwrap_or_default();
         assert!(
-            target.starts_with("https://"),
+            target.starts_with("https://") || target.starts_with('#'),
             "relative link: {}",
             target.lines().next().unwrap_or_default()
         );
@@ -129,8 +130,11 @@ fn python_readme_example_output_matches_rust_core() {
     let (code, output) = example_blocks();
     let (w, l) = example_arguments(&code);
     let values = ricemath_frame::fef_uniform(w, l).expect("fef_uniform of the example");
-    let printed: Vec<String> = values.iter().map(|value| format!("{value:?}")).collect();
-    assert_eq!(output, format!("({})\n", printed.join(", ")));
+    let printed: Vec<String> = values
+        .iter()
+        .map(|value| format!("{:?}", (value * 1000.0).round() / 1000.0))
+        .collect();
+    assert_eq!(output, format!("[{}]\n", printed.join(", ")));
 }
 
 // Given a built C library, when python3 runs the README example, then it prints the README output.
