@@ -133,7 +133,7 @@ const C_MODEL = {
 // ---------- header ----------
 const header = read('capi/include/ricemath_frame.h');
 function cDecl(name) {
-  const m = new RegExp(`int32_t rm_frame_${name}\\(([^)]*)\\);`).exec(header);
+  const m = new RegExp(`int32_t rm_frame_${name}\\((.*)\\);`).exec(header);
   if (!m) throw new Error(`no declaration of ${name}`);
   return { text: m[0], params: m[1].split(', ') };
 }
@@ -453,7 +453,7 @@ ${footer}
 `;
 
 // ---------- C page ----------
-const oldC = read('docs/c-api.md');
+const oldC = execFileSync('git', ['show', 'HEAD:docs/c-api.md'], { encoding: 'utf8' });
 const cut = (a, b) => oldC.slice(oldC.indexOf(a), b ? oldC.indexOf(b) : undefined).trim();
 const buildPart = cut('## Build and link', '## Names, arrays and signs');
 const namesPart = cut('## Names, arrays and signs', '## Models and buffer lengths').replace('## Names, arrays and signs', '### Names, arrays and signs');
@@ -498,7 +498,7 @@ The C library is a thin layer over the Rust crate. It has no formulas of its own
 
 ## Install
 
-Build the library from a checkout with Cargo (Rust 1.85 or later is not checked here: use the Rust that the repository needs). The commands below are for Linux.
+Build the library from a checkout of the repository with Cargo (the Rust build tool). You need a Rust toolchain and a C compiler. The commands below are for Linux.
 
 ${buildPart.replace('## Build and link\n\n', '').replace(/The header `capi\/include\/ricemath_frame.h` is generated[\s\S]*$/, '').trim()}
 
