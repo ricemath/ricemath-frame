@@ -112,7 +112,7 @@ is
       type Support_Array is array (Natural range <>) of Support;
       type Nodal_Load_Array is array (Natural range <>) of Nodal_Load;
       type Member_Load_Array is array (Natural range <>) of Member_Load;
-      --  Views borrow caller arrays. The library does not allocate their storage.
+      --  Views borrow caller arrays without allocation.
       type Node_View is access constant Node_Array;
       type Bar_View is access constant Bar_Array;
       type Member_View is access constant Member_Array;

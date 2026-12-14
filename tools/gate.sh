@@ -25,6 +25,94 @@ require_target() {
   esac
 }
 
+ada_checks() {
+step "Ada: version matches Cargo.toml and Alire"
+python3 -I - <<'ADA_VERSION'
+import re
+import tomllib
+from pathlib import Path
+
+version = tomllib.loads(Path("Cargo.toml").read_text())["package"]["version"]
+assert tomllib.loads(Path("ada/alire.toml").read_text())["version"] == version
+source = Path("ada/src/ricemath_frame.ads").read_text()
+assert re.search(r'Version\s*: constant String := "' + re.escape(version) + r'";', source)
+ADA_VERSION
+
+# All Ada tools share an output root outside the source tree.
+export RICEMATH_ADA_BUILD="$PWD/target/ada"
+step "Ada: build with warnings as errors"
+if command -v gprbuild >/dev/null 2>&1; then
+  nice -n 10 gprbuild -p -P ada/ricemath_frame.gpr -j2
+else
+  echo "SKIPPED: gprbuild"
+fi
+step "Ada: gnatformat --check"
+if ! command -v gprbuild >/dev/null 2>&1; then
+  echo "SKIPPED: gnatformat (requires gprbuild)"
+elif command -v gnatformat >/dev/null 2>&1; then
+  nice -n 10 gnatformat --check ada/src/*.ads ada/src/*.adb ada/tests/*.ads ada/tests/*.adb
+else
+  echo "SKIPPED: gnatformat"
+fi
+step "Ada: gnatcheck"
+if ! command -v gprbuild >/dev/null 2>&1; then
+  echo "SKIPPED: gnatcheck (requires gprbuild)"
+elif command -v gnatcheck >/dev/null 2>&1; then
+  nice -n 10 gnatcheck -P ada/ricemath_frame.gpr \
+    ada/src/*.ads ada/src/*.adb \
+    -o "$RICEMATH_ADA_BUILD/gnatcheck.out" -rules -from=ada/gnatcheck.rules
+else
+  echo "SKIPPED: gnatcheck"
+fi
+step "Ada: SPARK silver proofs, level 2"
+if ! command -v gprbuild >/dev/null 2>&1; then
+  echo "SKIPPED: gnatprove (requires gprbuild)"
+elif command -v gnatprove >/dev/null 2>&1; then
+  nice -n 10 gnatprove -P ada/ricemath_frame.gpr --mode=silver --level=2 \
+    --checks-as-errors=on --warnings=error -j2
+else
+  echo "SKIPPED: gnatprove"
+fi
+step "Ada: AUnit Float and Long_Float tests"
+if ! command -v gprbuild >/dev/null 2>&1; then
+  echo "SKIPPED: AUnit (requires gprbuild)"
+else
+  # Resolve AUnit without fetching it or relying on an installation path.
+  mkdir -p "$RICEMATH_ADA_BUILD"
+  printf 'with "aunit"; project Aunit_Probe is end Aunit_Probe;\n' > "$RICEMATH_ADA_BUILD/aunit_probe.gpr"
+  if gprbuild -q -P "$RICEMATH_ADA_BUILD/aunit_probe.gpr" >/dev/null 2>&1; then
+    cat > "$RICEMATH_ADA_BUILD/ada_tests.gpr" <<ADA_PROJECT
+with "aunit";
+with "$PWD/ada/ricemath_frame.gpr";
+project Ada_Tests is
+   for Source_Dirs use ("$PWD/ada/tests", ".");
+   for Object_Dir use "tests";
+   for Exec_Dir use "bin";
+   for Main use ("run_tests.adb");
+   package Compiler renames Ricemath_Frame.Compiler;
+end Ada_Tests;
+ADA_PROJECT
+    cat > "$RICEMATH_ADA_BUILD/run_tests.adb" <<'ADA_DRIVER'
+with Frame_Tests;
+procedure Run_Tests is
+begin
+   Frame_Tests.Run;
+end Run_Tests;
+ADA_DRIVER
+    nice -n 10 gprbuild -p -P "$RICEMATH_ADA_BUILD/ada_tests.gpr" -j2
+    "$RICEMATH_ADA_BUILD/bin/run_tests"
+  else
+    echo "SKIPPED: AUnit"
+  fi
+fi
+}
+# End Ada checks
+
+if [ "${1:-}" = --ada-only ]; then
+  ada_checks
+  exit
+fi
+
 for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove \
   python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc eslint prettier; do
@@ -392,9 +480,83 @@ tar -xf "$tmp/go.tar" -C "$tmp"
 rm -rf "$tmp"
 
 step "Ada: crate, lint, SPARK and AUnit"
-bash ada/gate.sh
-node --test ada/tests/gate.mjs
-prettier --check ada/tests/gate.mjs
+ada_checks
+node --input-type=module <<'ADA_GATE_TESTS'
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { readdirSync, readFileSync } from "node:fs";
+import test from "node:test";
+
+const gate = readFileSync("tools/gate.sh", "utf8");
+const checks = gate.slice(gate.indexOf("ada_checks() {"), gate.indexOf("# End Ada checks"));
+function run(prelude) {
+  return spawnSync("bash", ["-c", `set -euo pipefail\nstep() { :; }\n${prelude}\n${checks}\nada_checks`], {
+    encoding: "utf8",
+    timeout: 55000,
+  });
+}
+
+test("Given no gprbuild, When Ada gate runs, Then all five steps skip", () => {
+  const result = run(`command() {
+    if [ "$1" = -v ] && [ "$2" = gprbuild ]; then return 1; fi
+    builtin command "$@"
+  }`);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.equal(result.stdout.match(/^SKIPPED:/gm).length, 5);
+  for (const tool of [
+    "gprbuild",
+    "gnatformat",
+    "gnatcheck",
+    "gnatprove",
+    "AUnit",
+  ]) {
+    assert.ok(result.stdout.includes(`SKIPPED: ${tool}`), tool);
+  }
+});
+
+test("Given missing optional tools, When Ada gate runs, Then each skips once", () => {
+  const result = run(`command() {
+    if [ "$1" = -v ]; then
+      case "$2" in
+        gnatformat|gnatcheck|gnatprove) return 1;;
+      esac
+    fi
+    builtin command "$@"
+  }
+  gprbuild() {
+    case "$*" in *aunit_probe*) return 1;; esac
+    return 0
+  }
+  nice() { shift 2; "$@"; }`);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.equal(result.stdout.match(/^SKIPPED:/gm).length, 4);
+});
+
+test("Given a failed Ada build, When gate runs, Then failure propagates", () => {
+  const result = run(`gprbuild() { return 9; }
+  nice() { shift 2; "$@"; }`);
+  assert.equal(result.status, 9, result.stdout + result.stderr);
+});
+
+function sources() {
+  return readdirSync("ada", { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) => `${entry.parentPath}/${entry.name}`)
+    .sort()
+    .map((path) => [path, readFileSync(path).toString("hex")]);
+}
+
+test("Given AUnit and GNAT, When tests build and run, Then ada stays clean", (context) => {
+  if (spawnSync("gprbuild", ["--version"]).error) {
+    context.skip("requires gprbuild");
+    return;
+  }
+  const before = sources();
+  const result = run("");
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.deepEqual(sources(), before);
+});
+ADA_GATE_TESTS
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 cargo build --offline --locked $J --release -p ricemath-frame-wasm --target wasm32-unknown-unknown
