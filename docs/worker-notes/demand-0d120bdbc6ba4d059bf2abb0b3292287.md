@@ -17,3 +17,4 @@ The cache-adjusted full gate is running with all final changes. Source formattin
 The cache-adjusted run has reached Go lint again. Ada code and tests are final; continuing the required full gate without relaxing any check.
 Go lint and race tests passed with writable caches. The full gate is now completing cross builds and binding checks; no additional implementation changes are planned.
 The full gate passed every Ada step available here: 15 proof checks, three AUnit scenarios, four Node regressions, and formatting. GNATcheck was skipped as required; wasm replay also passed.
+GNATcheck uses the library project so that an absent AUnit installation can skip tests without blocking library lint. The AUnit harness still uses every strict compiler flag and the format check.
