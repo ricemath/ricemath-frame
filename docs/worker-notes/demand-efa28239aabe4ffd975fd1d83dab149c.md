@@ -43,3 +43,4 @@ All 63 Excel custom-function tests passed, along with formatting, TypeScript, an
 The Windows GNU C library and XLL cross build passed with warnings as errors. The final XLL static analysis and runtime stage is still running.
 The gate reached its final Wine harness, then failed because /run/user/1000 is read-only. The XLL build and static analysis passed. Rerun unchanged with XDG_RUNTIME_DIR under target/, plus the previous cache and read-only Git workarounds.
 The final full gate rerun is underway. Also testing the previously blocked Wine command directly with the writable runtime directory so any remaining environment issue is found before the gate reaches it again.
+Wine still selects /run/user/1000 despite writable XDG_RUNTIME_DIR and TMPDIR overrides. Investigating its executable setup without changing project files; the other gate checks remain green.
