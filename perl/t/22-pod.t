@@ -2,16 +2,16 @@ package main;
 use 5.020;
 use strict;
 use warnings;
-use autodie qw(open close);
+use autodie    qw(open close);
 use File::Find qw(find);
 use File::Spec;
 use File::Temp qw(tempfile);
-use FindBin qw($Bin);
+use FindBin    qw($Bin);
 use Pod::Checker;
 use Test2::V0;
 use Math::RiceMath::Frame;
 
-my $dist = File::Spec->catdir( $Bin, '..' );
+my $dist = File::Spec->catdir( $Bin,  '..' );
 my $lib  = File::Spec->catdir( $dist, 'lib' );
 
 sub slurp {
@@ -46,11 +46,11 @@ my $text = slurp( File::Spec->catfile( $lib, qw(Math RiceMath Frame.pm) ) );
 my ($pod) = $text =~ /__END__\n(.*)\z/msx;
 $pod //= q{};
 my @headings = $pod =~ /^=head1[ ]([^\n]+)$/mg;
-is(
-    \@headings,
-    [   'NAME', 'VERSION', 'SYNOPSIS', 'DESCRIPTION', 'INSTALLATION', 'EXPORTS',
-        'FUNCTIONS', 'ERRORS', 'NUMBER TYPES AND ACCURACY', 'SEE ALSO', 'SUPPORT',
-        'AUTHOR', 'COPYRIGHT AND LICENSE'
+is( \@headings,
+    [   'NAME',                      'VERSION',  'SYNOPSIS',  'DESCRIPTION',
+        'INSTALLATION',              'EXPORTS',  'FUNCTIONS', 'ERRORS',
+        'NUMBER TYPES AND ACCURACY', 'SEE ALSO', 'SUPPORT',   'AUTHOR',
+        'COPYRIGHT AND LICENSE'
     ],
     'the 13 required sections appear in order'
 );
@@ -64,19 +64,21 @@ for my $name (@Math::RiceMath::Frame::EXPORT_OK) {
 
 # Given the synopsis, when extracted and run, then it prints computed results.
 my ($synopsis) = $pod =~ /^=head1[ ]SYNOPSIS\n(.*?)(?=^=head1[ ]|\z)/msx;
-my @code = ( $synopsis // q{} ) =~ /^(?:[ ]{4}|\t)(.*)$/mg;
-my $code = join "\n", @code;
+my @code       = ( $synopsis // q{} ) =~ /^(?:[ ]{4}|\t)(.*)$/mg;
+my $code       = join "\n", @code;
 like( $code, qr/use[ ]strict;/msx,   'synopsis enables strict' );
 like( $code, qr/use[ ]warnings;/msx, 'synopsis enables warnings' );
 my @calls = grep { $code =~ /\b\Q$_\E[ ]*\(/msx } @Math::RiceMath::Frame::EXPORT_OK;
 ok( scalar @calls >= 2, 'synopsis calls at least two public functions' );
 unlike( $code, qr/\$VERSION/msx, 'synopsis does not just print VERSION' );
-my $path = eval { Math::RiceMath::Frame::library_path() };
+my $path    = eval { Math::RiceMath::Frame::library_path() };
 my $missing = $@;
 SKIP: {
     skip 'native C library is not installed', 2
-        if !defined $path && !length( $ENV{RICEMATH_FRAME_LIB} // q{} )
-        && ref $missing && $missing->isa('Math::RiceMath::Frame::Error::LibraryNotFound');
+        if !defined $path
+        && !length( $ENV{RICEMATH_FRAME_LIB} // q{} )
+        && ref $missing
+        && $missing->isa('Math::RiceMath::Frame::Error::LibraryNotFound');
     my ( $script, $filename ) = tempfile( SUFFIX => '.pl', UNLINK => 1 );
     print {$script} $code, "\n";
     close $script;
