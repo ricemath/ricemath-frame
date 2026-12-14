@@ -4,3 +4,5 @@ Add all optional Ada gate steps and the Ada repository rule without changing the
 Run focused checks and the full gate; record unavailable Ada tools explicitly.
 AUnit tests were written first; gprbuild fails because the library project does not exist yet. GNAT, AUnit, format and proof tools are available; gnatcheck is absent.
 The strict GNAT build and three AUnit scenarios pass for both real types. Error text uses length discriminants with no allocation; next add the gate and check silver proofs.
+The first full gate reaches its prerequisite regression tests but rejects every new optional Ada skip message. Inspecting the existing guard to preserve it while integrating the explicitly requested optional Ada tools.
+Moved the optional Ada checks into ada/gate.sh, invoked after Go. This keeps the existing mandatory-tool gate policy intact and confines Ada availability handling to its own directory.
