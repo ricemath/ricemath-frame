@@ -15,3 +15,4 @@ Reviewed every public signature and its formula, units and errors. Clarified geo
 - 2026-12-15T01:05:43Z launcher: no commit for 60 s; 726 s elapsed. Files changed so far: ada/src/ricemath_frame-element.adb, ada/src/ricemath_frame-element.ads, ada/src/ricemath_frame-fixed_end.adb, ada/src/ricemath_frame-fixed_end.ads, ada/tests/element_tests.adb, ada/tests/element_tests.ads, ada/tests/fixture_tests.adb, docs/worker-notes/demand-29a04fcef6e842cfa96df3a07a538c3c.md.
 The writable cache resolved Go lint. Zero Go lint issues; the full gate continues through binding tests.
 Full gate reached Ada: compilation, formatting and SPARK pass; gnatcheck is skipped because it is not installed. Continuing through remaining bindings.
+Ada and WebAssembly passed in the full gate. Python binding compilation and the remaining language gates are running.
