@@ -12,6 +12,20 @@ pub(crate) const LANES: usize = 64;
 pub type Lane<T> = Result<[T; 6], Error>;
 
 /// The name of the kernel that the batch functions use.
+///
+/// # Usage
+///
+/// Call to identify the batch kernel. This release returns `"scalar"` on every platform.
+///
+/// # Examples
+///
+/// ```
+/// assert_eq!(ricemath_frame::batch_kernel(), "scalar");
+/// ```
+///
+/// # See also
+///
+/// [`fef_uniform_batch`](crate::fef_uniform_batch).
 #[must_use]
 pub const fn batch_kernel() -> &'static str {
     "scalar"

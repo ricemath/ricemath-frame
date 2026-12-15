@@ -54,6 +54,11 @@ fn same(expected: usize, got: usize) -> Result<(), BatchError> {
 
 /// [`fef_uniform`] for many members.
 ///
+/// # Usage
+///
+/// Supply one load and length per member, with one output lane per member.
+/// Each lane uses the units and sign convention of [`fef_uniform`].
+///
 /// # Errors
 ///
 /// [`BatchError::LengthMismatch`] when `w` or `l` is not as long as `out`; nothing is written.
@@ -68,6 +73,10 @@ fn same(expected: usize, got: usize) -> Result<(), BatchError> {
 /// fef_uniform_batch(&w, &l, &mut out).unwrap();
 /// assert_eq!(out[1], fef_uniform(-5.0, 6.0));
 /// ```
+///
+/// # See also
+///
+/// [`fef_uniform`], [`fef_point_batch`], [`batch_kernel`].
 pub fn fef_uniform_batch<T: Float>(
     w: &[T],
     l: &[T],
@@ -87,6 +96,11 @@ pub fn fef_uniform_batch<T: Float>(
 
 /// [`fef_point`] for many members.
 ///
+/// # Usage
+///
+/// Supply one load, start distance and length per member, with one output lane per member.
+/// Each lane uses the units and sign convention of [`fef_point`].
+///
 /// # Errors
 ///
 /// [`BatchError::LengthMismatch`] when `p`, `a` or `l` is not as long as `out`; nothing is
@@ -100,6 +114,10 @@ pub fn fef_uniform_batch<T: Float>(
 /// fef_point_batch(&[-12.0_f64], &[1.0], &[4.0], &mut out).unwrap();
 /// assert_eq!(out[0], fef_point(-12.0, 1.0, 4.0));
 /// ```
+///
+/// # See also
+///
+/// [`fef_point`], [`fef_couple_batch`], [`batch_kernel`].
 pub fn fef_point_batch<T: Float>(
     p: &[T],
     a: &[T],
@@ -118,6 +136,11 @@ pub fn fef_point_batch<T: Float>(
 
 /// [`fef_couple`] for many members.
 ///
+/// # Usage
+///
+/// Supply one couple, start distance and length per member, with one output lane per member.
+/// Each lane uses the units and sign convention of [`fef_couple`].
+///
 /// # Errors
 ///
 /// [`BatchError::LengthMismatch`] when `m`, `a` or `l` is not as long as `out`; nothing is
@@ -131,6 +154,10 @@ pub fn fef_point_batch<T: Float>(
 /// fef_couple_batch(&[10.0_f64], &[1.0], &[4.0], &mut out).unwrap();
 /// assert_eq!(out[0], fef_couple(10.0, 1.0, 4.0));
 /// ```
+///
+/// # See also
+///
+/// [`fef_couple`], [`fef_point_batch`], [`batch_kernel`].
 pub fn fef_couple_batch<T: Float>(
     m: &[T],
     a: &[T],

@@ -10,7 +10,7 @@ fn same<T: Float>(a: &Lane<T>, b: &Lane<T>) {
     match (a, b) {
         (Ok(x), Ok(y)) => {
             for (u, v) in x.iter().zip(y) {
-                assert_eq!(format!("{u:?}"), format!("{v:?}"));
+                assert_eq!(u.to_f64().to_bits(), v.to_f64().to_bits());
             }
         }
         (Err(x), Err(y)) => assert_eq!(x, y),
