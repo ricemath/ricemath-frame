@@ -3,7 +3,6 @@ with Ricemath_Frame.Float_Helpers;
 package body Ricemath_Frame.Model
   with SPARK_Mode => Off
 is
-   --  Float checks reject NaN and infinity outside SPARK.
    use N;
    package H is new Float_Helpers (Real);
    function Invalid (Name, Reason : String) return Error

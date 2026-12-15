@@ -1,7 +1,6 @@
 package body Ricemath_Frame.Linalg
   with SPARK_Mode => Off
 is
-   --  Float arithmetic retains the Rust operation order.
    function Ldlt_Solve (A, B : in out N.Real_Array) return Error is
       Count   : constant Natural := B'Length;
       Limit   : constant Real := N.Pivot_Ulps * N.Epsilon;
