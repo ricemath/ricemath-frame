@@ -1,8 +1,10 @@
-package body Ricemath_Frame.Linalg with SPARK_Mode => Off is
+package body Ricemath_Frame.Linalg
+  with SPARK_Mode => Off
+is
    --  Float arithmetic retains the Rust operation order.
    function Ldlt_Solve (A, B : in out N.Real_Array) return Error is
-      Count : constant Natural := B'Length;
-      Limit : constant Real := N.Pivot_Ulps * N.Epsilon;
+      Count   : constant Natural := B'Length;
+      Limit   : constant Real := N.Pivot_Ulps * N.Epsilon;
       D, S, V : Real;
    begin
       if Count > 0 and then Count > A'Length / Count then
@@ -11,8 +13,7 @@ package body Ricemath_Frame.Linalg with SPARK_Mode => Off is
       for J in 0 .. Integer (Count) - 1 loop
          D := A (A'First + J * Count + J);
          for K in 0 .. J - 1 loop
-            V := A (A'First + J * Count + K)
-              * A (A'First + K * Count + K);
+            V := A (A'First + J * Count + K) * A (A'First + K * Count + K);
             A (A'First + K * Count + J) := V;
             D := D - A (A'First + J * Count + K) * V;
          end loop;
@@ -23,8 +24,8 @@ package body Ricemath_Frame.Linalg with SPARK_Mode => Off is
          for I in J + 1 .. Integer (Count) - 1 loop
             S := A (A'First + I * Count + J);
             for K in 0 .. J - 1 loop
-               S := S - A (A'First + I * Count + K)
-                 * A (A'First + K * Count + J);
+               S :=
+                 S - A (A'First + I * Count + K) * A (A'First + K * Count + J);
             end loop;
             A (A'First + I * Count + J) := S / D;
          end loop;

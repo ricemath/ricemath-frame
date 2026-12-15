@@ -1,8 +1,7 @@
-with Ada.Strings.Fixed;
 with AUnit.Assertions; use AUnit.Assertions;
 with Fixture_Tests;
-with Fixture_Reader; use Fixture_Reader;
-with Ricemath_Frame; use Ricemath_Frame;
+with Fixture_Reader;   use Fixture_Reader;
+with Ricemath_Frame;   use Ricemath_Frame;
 with Ricemath_Frame.Model;
 with Ricemath_Frame.Linalg;
 
@@ -18,6 +17,11 @@ procedure Model_Tests (Object : in out Fixture_Tests.Test) is
       package L is new Ricemath_Frame.Linalg (Real, N);
       Nan : constant Real := Real (To_Float ("nan"));
       Inf : constant Real := Real (To_Float ("inf"));
+      procedure Expect (Fault : Error; Name : String := "");
+      procedure Solver;
+      procedure Pivots;
+      procedure Models;
+      procedure Slices;
       procedure Expect (Fault : Error; Name : String := "") is
       begin
          if Name = "" then
@@ -28,10 +32,10 @@ procedure Model_Tests (Object : in out Fixture_Tests.Test) is
          end if;
       end Expect;
       procedure Solver is
-         A : Real_Array := [4.0, 2.0, 0.0, 2.0, 5.0, 1.0, 0.0, 1.0, 3.0];
-         B : Real_Array := [0.0, -5.0, 7.0];
-         C : Real_Array (7 .. 11) := [2.0, Nan, 1.0, 2.0, 123.0];
-         D : Real_Array (4 .. 5) := [3.0, 3.0];
+         A     : Real_Array := [4.0, 2.0, 0.0, 2.0, 5.0, 1.0, 0.0, 1.0, 3.0];
+         B     : Real_Array := [0.0, -5.0, 7.0];
+         C     : Real_Array (7 .. 11) := [2.0, Nan, 1.0, 2.0, 123.0];
+         D     : Real_Array (4 .. 5) := [3.0, 3.0];
          Empty : Real_Array (1 .. 0);
          Short : Real_Array := [1.0, 1.0, 1.0];
       begin
@@ -46,17 +50,18 @@ procedure Model_Tests (Object : in out Fixture_Tests.Test) is
       end Solver;
       procedure Pivots is
          Limit : constant Real := Pivot_Ulps * Epsilon;
-         A : Real_Array (0 .. 3);
-         B : Real_Array (0 .. 1) := [others => 0.0];
-         S : Real_Array (0 .. 0);
-         T : Real_Array (0 .. 0) := [1.0];
+         A     : Real_Array (0 .. 3);
+         B     : Real_Array (0 .. 1) := [others => 0.0];
+         S     : Real_Array (0 .. 0);
+         T     : Real_Array (0 .. 0) := [1.0];
       begin
          for J in 0 .. 3 loop
-            A := (case J is
-                    when 0 => [1.0, 1.0, 1.0, 1.0],
-                    when 1 => [4.0, 4.0, 4.0, 4.0 + 2.0 * Limit],
-                    when 2 => [1.0 + Limit, 0.0, 1.0, 1.0],
-                    when others => [4.0, 0.0, 2.0, 1.0 + 2.0 * Limit]);
+            A :=
+              (case J is
+                 when 0      => [1.0, 1.0, 1.0, 1.0],
+                 when 1      => [4.0, 4.0, 4.0, 4.0 + 2.0 * Limit],
+                 when 2      => [1.0 + Limit, 0.0, 1.0, 1.0],
+                 when others => [4.0, 0.0, 2.0, 1.0 + 2.0 * Limit]);
             declare
                F : constant Error := L.Ldlt_Solve (A, B);
             begin
@@ -64,15 +69,18 @@ procedure Model_Tests (Object : in out Fixture_Tests.Test) is
                   Expect (F);
                   Assert (B = [0.0, 0.0], "exact zero RHS");
                else
-                  Assert (F.Kind = Unstable and then F.Dof = 1,
-                          "scaled pivot");
+                  Assert
+                    (F.Kind = Unstable and then F.Dof = 1, "scaled pivot");
                end if;
             end;
          end loop;
          for J in 0 .. 3 loop
-            S (0) := (case J is
-                        when 0 => -1.0, when 1 => 0.0,
-                        when 2 => Nan, when others => Inf);
+            S (0) :=
+              (case J is
+                 when 0      => -1.0,
+                 when 1      => 0.0,
+                 when 2      => Nan,
+                 when others => Inf);
             declare
                F : constant Error := L.Ldlt_Solve (S, T);
             begin
@@ -81,23 +89,32 @@ procedure Model_Tests (Object : in out Fixture_Tests.Test) is
          end loop;
       end Pivots;
       procedure Models is
-         Nodes : aliased Node_Array := [[0.0, 0.0], [4.0, 0.0]];
-         Bars : aliased Bar_Array := [(0, 1, 2.0, 3.0)];
-         Members : aliased Member_Array := [(0, 1, 2.0, 3.0, 4.0, Neither)];
+         Nodes    : aliased Node_Array := [[0.0, 0.0], [4.0, 0.0]];
+         Bars     : aliased Bar_Array := [(0, 1, 2.0, 3.0)];
+         Members  : aliased Member_Array := [(0, 1, 2.0, 3.0, 4.0, Neither)];
          Supports : aliased Support_Array :=
            [(0, [others => False], [others => 0.0])];
-         Loads : aliased Nodal_Load_Array := [(0, [others => 0.0])];
-         Ml : aliased Member_Load_Array := [(0, [others => 0.0])];
-         Tr : constant Truss := (Nodes'Access, Bars'Access,
-                                 Supports'Access, Loads'Access);
-         Fr : constant Frame := (Nodes'Access, Members'Access,
-                                 Supports'Access, Loads'Access, Ml'Access);
+         Loads    : aliased Nodal_Load_Array := [(0, [others => 0.0])];
+         Ml       : aliased Member_Load_Array := [(0, [others => 0.0])];
+         Tr       : constant Truss :=
+           (Nodes'Access, Bars'Access, Supports'Access, Loads'Access);
+         Fr       : constant Frame :=
+           (Nodes'Access,
+            Members'Access,
+            Supports'Access,
+            Loads'Access,
+            Ml'Access);
+         procedure Both (Name : String := "");
          procedure Both (Name : String := "") is
          begin
             Expect (M.Check (Fr), Name);
-            Expect (M.Check (Tr),
-                    (if Name = "members" then "bars"
-                     elsif Name = "member_loads" then "" else Name));
+            Expect
+              (M.Check (Tr),
+               (if Name = "members"
+                then "bars"
+                elsif Name = "member_loads"
+                then ""
+                else Name));
          end Both;
       begin
          Both;
@@ -109,28 +126,70 @@ procedure Model_Tests (Object : in out Fixture_Tests.Test) is
             Loads := [(0, [others => 0.0])];
             Ml := [(0, [others => 0.0])];
             case J is
-               when 0 => Nodes (0) (0) := Nan; Members (0).Finish := 9;
-               when 1 => Members (0).Finish := 2;
-               when 2 => Members (0).Start := 2;
-               when 3 => Members (0).Finish := 0;
-               when 4 => Nodes (1) := Nodes (0);
-               when 5 => Members (0).E := Inf;
-               when 6 => Members (0).Area := -1.0;
-               when 7 => Supports (0).Node := 2; Loads (0).Node := 2;
-               when 8 => Supports (0).Spring (0) := -1.0;
-               when 9 => Supports (0).Spring (0) := Nan;
-               when 10 => Supports (0).Fix (0) := True;
-                          Supports (0).Spring (0) := 1.0;
-               when 11 => Loads (0).Node := 2; Ml (0).Member_Index := 1;
-               when 12 => Loads (0).Force (0) := Inf;
-               when 13 => Ml (0).Member_Index := 1;
-               when others => Ml (0).Fef (1) := Inf;
+               when 0      =>
+                  Nodes (0) (0) := Nan;
+                  Members (0).Finish := 9;
+
+               when 1      =>
+                  Members (0).Finish := 2;
+
+               when 2      =>
+                  Members (0).Start := 2;
+
+               when 3      =>
+                  Members (0).Finish := 0;
+
+               when 4      =>
+                  Nodes (1) := Nodes (0);
+
+               when 5      =>
+                  Members (0).E := Inf;
+
+               when 6      =>
+                  Members (0).Area := -1.0;
+
+               when 7      =>
+                  Supports (0).Node := 2;
+                  Loads (0).Node := 2;
+
+               when 8      =>
+                  Supports (0).Spring (0) := -1.0;
+
+               when 9      =>
+                  Supports (0).Spring (0) := Nan;
+
+               when 10     =>
+                  Supports (0).Fix (0) := True;
+                  Supports (0).Spring (0) := 1.0;
+
+               when 11     =>
+                  Loads (0).Node := 2;
+                  Ml (0).Member_Index := 1;
+
+               when 12     =>
+                  Loads (0).Force (0) := Inf;
+
+               when 13     =>
+                  Ml (0).Member_Index := 1;
+
+               when others =>
+                  Ml (0).Fef (1) := Inf;
             end case;
-            Bars := [(Members (0).Start, Members (0).Finish,
-                      Members (0).E, Members (0).Area)];
-            Both ((if J = 0 then "nodes" elsif J <= 6 then "members"
-                   elsif J <= 10 then "supports" elsif J <= 12 then "loads"
-                   else "member_loads"));
+            Bars :=
+              [(Members (0).Start,
+                Members (0).Finish,
+                Members (0).E,
+                Members (0).Area)];
+            Both
+              ((if J = 0
+                then "nodes"
+                elsif J <= 6
+                then "members"
+                elsif J <= 10
+                then "supports"
+                elsif J <= 12
+                then "loads"
+                else "member_loads"));
          end loop;
          Ml := [(0, [others => 0.0])];
          Members (0).Inertia := 0.0;
