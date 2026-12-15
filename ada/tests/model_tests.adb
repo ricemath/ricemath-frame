@@ -16,10 +16,10 @@ package body Model_Tests is
       package M is new Ricemath_Frame.Model (Real, N);
       package L is new Ricemath_Frame.Linalg (Real, N);
       function Decode
-        (Text : String; Framed : Boolean; Trussed : Boolean := False)
+        (Text : String; Framed : Boolean; Trussed : Boolean := False; At : Natural := 0; Value : Real := 0.0)
          return Error;
       function Decode
-        (Text : String; Framed : Boolean; Trussed : Boolean := False)
+        (Text : String; Framed : Boolean; Trussed : Boolean := False; At : Natural := 0; Value : Real := 0.0)
          return Error
       is
          package R is new Numerics (Real);
@@ -33,7 +33,7 @@ package body Model_Tests is
                   (Text, Ada.Strings.Maps.To_Mapping (",", ASCII.LF & "")),
               "m");
          function V (J : Positive) return Real
-         is (Real (To_Float (Field (Data, J, 1))));
+         is (if J = At then Value else Real (To_Float (Field (Data, J, 1))));
          function I (J : Positive) return Natural
          is (Natural (V (J)));
          Nn   : constant Natural := I (3);
@@ -104,67 +104,21 @@ package body Model_Tests is
              else F.Kind = Invalid_Input and then F.Name = Name),
             Display (F));
       end Expect;
-      --  Given valid models, When fields change, Then name the bad slice.
-      procedure Model_Checks;
-      procedure Model_Checks is
-         procedure Check
-           (Name       : String := "";
-            Ps         : String := "0,0,4,0";
-            El         : String := "0,1,2,3,4,0";
-            S          : String := "0,0,0,0,0,0,0";
-            L          : String := "0,1,-2,0";
-            F          : String := "0,0,0,0,0,0,0";
-            Truss_Name : String := "same");
-         procedure Check
-           (Name       : String := "";
-            Ps         : String := "0,0,4,0";
-            El         : String := "0,1,2,3,4,0";
-            S          : String := "0,0,0,0,0,0,0";
-            L          : String := "0,1,-2,0";
-            F          : String := "0,0,0,0,0,0,0";
-            Truss_Name : String := "same")
-         is
-            Text : constant String :=
-              "0,0,2,1,1,1,1," & Ps & "," & El & "," & S & "," & L & "," & F;
-         begin
-            Expect (Decode (Text, True), Name);
-            Expect
-              (Decode (Text, True, True),
-               (if Truss_Name /= "same"
-                then Truss_Name
-                elsif Name = "members"
-                then "bars"
-                elsif Name = "member_loads"
-                then ""
-                else Name));
-         end Check;
+      --  Mutate one field of a valid frame; also check its truss projection.
+      procedure Bad (Name : String; At : Natural; Value : Real;
+                     Truss_Name : String := "same");
+      procedure Bad (Name : String; At : Natural; Value : Real;
+                     Truss_Name : String := "same") is
+         Text : constant String :=
+           "0,0,2,1,1,1,1,0,0,4,0,0,1,2,3,4,0,"
+           & "0,0,0,0,0,0,0,0,1,-2,0,0,0,0,0,0,0,0";
       begin
-         Check;
-         Check ("nodes", Ps => "0,nan,4,0", El => "0,9,2,3,4,0");
-         Check ("nodes", Ps => "-inf,0,4,0");
-         Check ("members", El => "2,1,2,3,4,0");
-         Check ("members", El => "0,2,2,3,4,0");
-         Check ("members", El => "0,0,2,3,4,0");
-         Check ("members", Ps => "0,0,0,0");
-         Check ("members", El => "0,1,inf,3,4,0");
-         Check ("members", El => "0,1,0,3,4,0");
-         Check ("members", El => "0,1,2,-1,4,0");
-         Check ("members", El => "0,1,2,3,0,0", Truss_Name => "");
-         Check ("supports", S => "2,0,0,0,0,0,0", L => "2,0,0,0");
-         Check ("supports", S => "0,0,0,0,-1,0,0");
-         Check ("supports", S => "0,0,0,0,nan,0,0");
-         Check ("supports", S => "0,0,0,0,0,inf,0");
-         Check ("supports", S => "0,1,0,0,1,0,0");
-         Check (S => "0,0,0,1,0,0,0", Truss_Name => "supports");
-         Check (S => "0,0,0,0,0,0,3", Truss_Name => "supports");
-         Check (L => "0,0,0,1", Truss_Name => "loads");
-         Check ("loads", L => "2,0,0,0", F => "1,0,0,0,0,0,0");
-         Check ("loads", L => "0,inf,0,0");
-         Check ("member_loads", F => "1,0,0,0,0,0,0");
-         Check ("member_loads", F => "0,0,inf,0,0,0,0");
-         Expect (Decode ("0,0,0,0,0,0", False));
-         Expect (Decode ("0,0,0,0,0,0,0", True));
-      end Model_Checks;
+         Expect (Decode (Text, True, False, At, Value), Name);
+         Expect (Decode (Text, True, True, At, Value),
+                 (if Truss_Name /= "same" then Truss_Name
+                  elsif Name = "members" then "bars"
+                  elsif Name = "member_loads" then "" else Name));
+      end Bad;
       procedure Slice_Checks;
       procedure Slice_Checks is
          W     : constant Real_Array (4 .. 46) :=
@@ -211,7 +165,31 @@ package body Model_Tests is
            else "tests/fixtures/values.tsv");
       Count  : Natural := 0;
    begin
-      Model_Checks;
+      Bad ("", 0, 0.0);
+      Bad ("nodes", 9, Nan);
+      Bad ("nodes", 8, -Inf);
+      Bad ("members", 12, 2.0);
+      Bad ("members", 13, 2.0);
+      Bad ("members", 13, 0.0);
+      Bad ("members", 10, 0.0);
+      Bad ("members", 14, Inf);
+      Bad ("members", 14, 0.0);
+      Bad ("members", 15, -1.0);
+      Bad ("members", 16, 0.0, "");
+      Bad ("supports", 18, 2.0);
+      Bad ("supports", 22, -1.0);
+      Bad ("supports", 22, Nan);
+      Bad ("supports", 23, Inf);
+      Expect (Decode ("0,0,1,0,1,0,0,0,0,0,1,0,0,1,0,0", True), "supports");
+      Bad ("", 21, 1.0, "supports");
+      Bad ("", 24, 3.0, "supports");
+      Bad ("", 28, 1.0, "loads");
+      Bad ("loads", 25, 2.0);
+      Bad ("loads", 26, Inf);
+      Bad ("member_loads", 29, 1.0);
+      Bad ("member_loads", 31, Inf);
+      Expect (Decode ("0,0,0,0,0,0", False));
+      Expect (Decode ("0,0,0,0,0,0,0", True));
       Slice_Checks;
       System
         ([4.0, 2.0, 0.0, 2.0, 5.0, 1.0, 0.0, 1.0, 3.0],

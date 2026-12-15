@@ -9,10 +9,10 @@ is
    is (Invalid_Input, Name'Length, Reason'Length, Name, Reason);
    function Work_Len (Count : Natural) return Natural
    is (Count * (Count + 1));
-   function Dofs (Mdl : Truss) return Natural
-   is (2 * Mdl.Nodes'Length);
-   function Dofs (Mdl : Frame) return Natural
-   is (3 * Mdl.Nodes'Length);
+   function Dofs (Item : Truss) return Natural
+   is (2 * Item.Nodes'Length);
+   function Dofs (Item : Frame) return Natural
+   is (3 * Item.Nodes'Length);
    function Elem
      (Name        : String;
       Nodes       : Node_Array;
@@ -68,34 +68,34 @@ is
    end Tail;
    function Check_Nodes (Nodes : Node_Array) return Boolean
    is (for all P of Nodes => (for all V of P => H.Is_Finite (V)));
-   function Check (Mdl : Truss) return Error is
+   function Check (Item : Truss) return Error is
    begin
-      if not Check_Nodes (Mdl.Nodes.all) then
+      if not Check_Nodes (Item.Nodes.all) then
          return Invalid ("nodes", "every coordinate must be finite");
       end if;
-      for B of Mdl.Bars.all loop
+      for B of Item.Bars.all loop
          declare
             F : constant Error :=
-              Elem ("bars", Mdl.Nodes.all, B.Start, B.Finish, [B.E, B.Area]);
+              Elem ("bars", Item.Nodes.all, B.Start, B.Finish, [B.E, B.Area]);
          begin
             if F.Kind /= Success then
                return F;
             end if;
          end;
       end loop;
-      return Tail (Mdl.Nodes'Length, 2, Mdl.Supports.all, Mdl.Loads.all);
+      return Tail (Item.Nodes'Length, 2, Item.Supports.all, Item.Loads.all);
    end Check;
-   function Check (Mdl : Frame) return Error is
+   function Check (Item : Frame) return Error is
    begin
-      if not Check_Nodes (Mdl.Nodes.all) then
+      if not Check_Nodes (Item.Nodes.all) then
          return Invalid ("nodes", "every coordinate must be finite");
       end if;
-      for M of Mdl.Members.all loop
+      for M of Item.Members.all loop
          declare
             F : constant Error :=
               Elem
                 ("members",
-                 Mdl.Nodes.all,
+                 Item.Nodes.all,
                  M.Start,
                  M.Finish,
                  [M.E, M.Area, M.Inertia]);
@@ -106,15 +106,15 @@ is
          end;
       end loop;
       declare
-         Tail : constant Error :=
-           Tail (Mdl.Nodes'Length, 3, Mdl.Supports.all, Mdl.Loads.all);
+         F : constant Error :=
+           Tail (Item.Nodes'Length, 3, Item.Supports.all, Item.Loads.all);
       begin
-         if Tail.Kind /= Success then
-            return Tail;
+         if F.Kind /= Success then
+            return F;
          end if;
       end;
-      for L of Mdl.Member_Loads.all loop
-         if L.Member_Index >= Mdl.Members'Length then
+      for L of Item.Member_Loads.all loop
+         if L.Member_Index >= Item.Members'Length then
             return Invalid ("member_loads", "a member index is out of range");
          elsif (for some V of L.Fef => not H.Is_Finite (V)) then
             return Invalid ("member_loads", "must be finite");
