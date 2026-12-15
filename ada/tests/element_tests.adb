@@ -44,9 +44,9 @@ package body Element_Tests is
          Ada.Text_IO.Close (File);
          return Parse (To_String (Text), Path);
       end Load;
-      package E is new Ricemath_Frame.Element (Real, N);
       package F is new Ricemath_Frame.Fixed_End (Real, N);
-      package R is new Ricemath_Frame.Releases (Real, N);
+      package Rel is new Ricemath_Frame.Releases (Real, N);
+      package E renames Rel.El;
       package P is new Ricemath_Frame.Projection (Real, N);
       package Scalar is new Value_Results (Real);
       Source        : constant Table := Load;
@@ -69,102 +69,22 @@ package body Element_Tests is
       Counts        : Count_Array := [others => 0];
       Expected_Rows : constant Count_Array :=
         (if Real'Machine_Mantissa = 24
-         then [331, 401, 132, 27, 39, 44, 31, 0, 0, 9, 11, 578, 122, 0, 0, 0, 0]
-         else [366, 436, 132, 32, 39, 44, 31, 0, 0, 9, 11, 578, 122, 0, 0, 0, 0]);
+         then [331, 401, 132, 27, 39, 44, 31, 0, 0,
+               9, 11, 578, 122, 0, 0, 0, 0]
+         else [366, 436, 132, 32, 39, 44, 31, 0, 0,
+               9, 11, 578, 122, 0, 0, 0, 0]);
       function Name (Kind : Operation) return String
       is (Ada.Characters.Handling.To_Lower (Kind'Image));
       function Failure (F : Error) return Scalar.Result
       is (if F.Kind = Invalid_Input
           then (Invalid_Input, F.Name_Length, F.Reason_Length, F)
           else (No_Value, 0, F.Reason_Length, F));
-      function Evaluate_Release (Kind : Operation; Text : String) return Scalar.Result;
-      function Evaluate_Release (Kind : Operation; Text : String) return Scalar.Result
-      is
-         A         : array (0 .. 11) of Real := [others => 0.0];
-         Separator : constant String :=
-           (if Ada.Strings.Fixed.Index (Text, ",") > 0 then "," else " ");
-         First     : Positive := Text'First;
-         Last      : Natural;
-         Entry_No  : Natural;
-         function Pick (R : R.El.Matrix_6_Results.Result) return Scalar.Result
-         is (if R.Kind /= Success
-             then Failure (R.Fault)
-             else (Success, 0, 0, R.Value (Entry_No / 6, Entry_No mod 6)));
-         function Pick (R : P.Results.Result) return Scalar.Result
-         is (if R.Kind /= Success
-             then Failure (R.Fault)
-             else (Success, 0, 0, R.Value (Entry_No)));
-         function Pick (R : R.Results.Result) return Scalar.Result
-         is (if R.Kind /= Success
-             then Failure (R.Fault)
-             else (Success, 0, 0, R.Value (Entry_No)));
-      begin
-         for J in A'Range loop
-            Last := Ada.Strings.Fixed.Index (Text, Separator, First);
-            if Last = 0 then
-               Last := Text'Last + 1;
-            end if;
-            A (J) := Real (To_Float (Text (First .. Last - 1)));
-            exit when Last > Text'Last;
-            First := Last + 1;
-         end loop;
-         Entry_No := Natural (A (0));
-         return
-           (case Kind is
-              when Local_Load                  =>
-                Pick
-                  (P.Local_Load
-                     (A (1), A (2), [A (3), A (4)], [A (5), A (6)])),
-              when Projected_Load              =>
-                Pick
-                  (P.Projected_Load (A (1), [A (2), A (3)], [A (4), A (5)])),
-              when Released_Local_Stiffness    =>
-                Pick
-                  (R.Released_Local_Stiffness
-                     (A (1),
-                      A (2),
-                      A (3),
-                      A (4),
-                      N.Release'Val (Integer (A (5))))),
-              when Released_Fixed_End          =>
-                Pick
-                  (R.Released_Fixed_End
-                     (A (1),
-                      [A (3), A (4), A (5), A (6), A (7), A (8)],
-                      N.Release'Val (Integer (A (2))))),
-              when Timoshenko_Local_Stiffness  =>
-                Pick
-                  (R.Timoshenko_Local_Stiffness
-                     (A (1), A (2), A (3), A (4), A (5), A (6))),
-              when Timoshenko_Global_Stiffness =>
-                Pick
-                  (R.Timoshenko_Global_Stiffness
-                     (A (1),
-                      A (2),
-                      A (3),
-                      A (4),
-                      A (5),
-                      [A (6), A (7)],
-                      [A (8), A (9)])),
-              when Spring_Local_Stiffness      =>
-                Pick
-                  (R.Spring_Local_Stiffness
-                     (A (1), A (2), A (3), A (4), A (5), A (6))),
-              when Spring_Fixed_End            =>
-                Pick
-                  (R.Spring_Fixed_End
-                     (A (1),
-                      A (2),
-                      A (3),
-                      A (4),
-                      A (5),
-                      [A (6), A (7), A (8), A (9), A (10), A (11)])),
-              when others => raise Program_Error);
-      end Evaluate_Release;
       function Evaluate (Kind : Operation; Text : String) return Scalar.Result;
       function Evaluate (Kind : Operation; Text : String) return Scalar.Result
       is
-         A        : array (0 .. 7) of Real := [others => 0.0];
+         A        : array (0 .. 11) of Real := [others => 0.0];
+         Separator : constant String :=
+           (if Ada.Strings.Fixed.Index (Text, ",") > 0 then "," else " ");
          First    : Positive := Text'First;
          Last     : Natural;
          Entry_No : Natural;
@@ -180,12 +100,15 @@ package body Element_Tests is
          is (if R.Kind /= Success
              then Failure (R.Fault)
              else (Success, 0, 0, R.Value (Entry_No)));
+         function Pick (R : P.Results.Result) return Scalar.Result
+         is (if R.Kind /= Success then Failure (R.Fault)
+             else (Success, 0, 0, R.Value (Entry_No)));
+         function Pick (R : Rel.Results.Result) return Scalar.Result
+         is (if R.Kind /= Success then Failure (R.Fault)
+             else (Success, 0, 0, R.Value (Entry_No)));
       begin
-         if Kind >= Local_Load then
-            return Evaluate_Release (Kind, Text);
-         end if;
          for J in A'Range loop
-            Last := Ada.Strings.Fixed.Index (Text, ",", First);
+            Last := Ada.Strings.Fixed.Index (Text, Separator, First);
             if Last = 0 then
                Last := Text'Last + 1;
             end if;
@@ -220,7 +143,28 @@ package body Element_Tests is
                 Pick
                   (E.Frame_Global_Geometric_Stiffness
                      (A (1), [A (2), A (3)], [A (4), A (5)])),
-              when others => raise Program_Error);
+              when Local_Load => Pick (P.Local_Load
+                (A (1), A (2), [A (3), A (4)], [A (5), A (6)])),
+              when Projected_Load => Pick (P.Projected_Load
+                (A (1), [A (2), A (3)], [A (4), A (5)])),
+              when Released_Local_Stiffness =>
+                Pick (Rel.Released_Local_Stiffness (A (1), A (2), A (3),
+                  A (4), N.Release'Val (Integer (A (5))))),
+              when Released_Fixed_End => Pick (Rel.Released_Fixed_End
+                (A (1), [A (3), A (4), A (5), A (6), A (7), A (8)],
+                 N.Release'Val (Integer (A (2))))),
+              when Timoshenko_Local_Stiffness =>
+                Pick (Rel.Timoshenko_Local_Stiffness
+                  (A (1), A (2), A (3), A (4), A (5), A (6))),
+              when Timoshenko_Global_Stiffness =>
+                Pick (Rel.Timoshenko_Global_Stiffness (A (1), A (2), A (3),
+                  A (4), A (5), [A (6), A (7)], [A (8), A (9)])),
+              when Spring_Local_Stiffness => Pick (Rel.Spring_Local_Stiffness
+                (A (1), A (2), A (3), A (4), A (5), A (6))),
+              when Spring_Fixed_End => Pick (Rel.Spring_Fixed_End
+                (A (1), A (2), A (3), A (4), A (5),
+                 [A (6), A (7), A (8), A (9), A (10), A (11)])));
+
       end Evaluate;
       procedure Check_Row (Row : Natural; Kind : Operation);
       procedure Check_Row (Row : Natural; Kind : Operation) is
@@ -451,7 +395,6 @@ package body Element_Tests is
       with package N is new Numerics (Real);
    procedure Geometric_Properties;
    procedure Geometric_Properties is
-      package E is new Ricemath_Frame.Element (Real, N);
       Forces : constant array (1 .. 2) of Real := [-1000.0, 25000.0];
       function Matrix (Force : Real; Rotated : Boolean) return E.Matrix_6
       is (if Rotated
