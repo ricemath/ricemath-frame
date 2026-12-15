@@ -66,7 +66,9 @@ package body Element_Tests is
       function Name (Kind : Function_Kind) return String
       is (Ada.Characters.Handling.To_Lower (Kind'Image));
       function Failure (F : Error) return Scalar.Result
-      is ((F.Kind, F.Name_Length, F.Reason_Length, F));
+      is (if F.Kind = Invalid_Input
+          then (Invalid_Input, F.Name_Length, F.Reason_Length, F)
+          else (No_Value, 0, F.Reason_Length, F));
       function Evaluate
         (Kind : Function_Kind; Text : String) return Scalar.Result;
       function Evaluate
