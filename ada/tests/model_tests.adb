@@ -91,6 +91,29 @@ package body Model_Tests is
          end case;
       end Change;
       procedure Models;
+      procedure Empty_Models;
+      procedure Empty_Models is
+         package R is new Numerics (Real);
+         package RM is new Ricemath_Frame.Model (Real, R);
+         Points : aliased R.Node_Array := [1 .. 0 => [others => 0.0]];
+         Bs     : aliased R.Bar_Array := [1 .. 0 => (0, 0, 0.0, 0.0)];
+         Ms     : aliased R.Member_Array :=
+           [1 .. 0 => (0, 0, 0.0, 0.0, 0.0, R.Neither)];
+         Ss     : aliased R.Support_Array :=
+           [1 .. 0 => (0, [others => False], [others => 0.0])];
+         Ls     : aliased R.Nodal_Load_Array :=
+           [1 .. 0 => (0, [others => 0.0])];
+         Mls    : aliased R.Member_Load_Array :=
+           [1 .. 0 => (0, [others => 0.0])];
+         T      : constant R.Truss :=
+           (Points'Access, Bs'Access, Ss'Access, Ls'Access);
+         F      : constant R.Frame :=
+           (Points'Access, Ms'Access, Ss'Access, Ls'Access, Mls'Access);
+      begin
+         Expect (RM.Check (T));
+         Expect (RM.Check (F));
+         Assert (RM.Dofs (T) = 0 and RM.Dofs (F) = 0, "empty model counts");
+      end Empty_Models;
       procedure Slices;
       procedure Expect (Fault : Error; Name : String := "") is
       begin
@@ -111,6 +134,9 @@ package body Model_Tests is
          Short   : Real_Array := [1.0, 1.0, 1.0];
       begin
          Expect (L.Ldlt_Solve (A, B));
+         Assert
+           (A = [4.0, 2.0, 0.0, 0.5, 4.0, 1.0, 0.0, 0.25, 2.75],
+            "L, D and upper products");
          Assert (abs (B (0) - 1.0) <= 64.0 * Epsilon, "SPD x");
          Assert (abs (B (1) + 2.0) <= 64.0 * Epsilon, "SPD y");
          Assert (abs (B (2) - 3.0) <= 64.0 * Epsilon, "SPD z");
@@ -372,6 +398,7 @@ package body Model_Tests is
          Solver;
          Pivots;
          Models;
+         Empty_Models;
          Slices;
          Replay;
       end Run;
