@@ -9,6 +9,7 @@ with Ricemath_Frame.Element;
 with Ricemath_Frame.Fixed_End;
 with Ricemath_Frame.Releases;
 with Ricemath_Frame.Projection;
+with Ricemath_Frame.Thermal;
 
 package body Element_Tests is
    use Ricemath_Frame;
@@ -48,6 +49,7 @@ package body Element_Tests is
       package Rel is new Ricemath_Frame.Releases (Real, N);
       package E renames Rel.El;
       package P is new Ricemath_Frame.Projection (Real, N);
+      package Th is new Ricemath_Frame.Thermal (Real, N);
       package Scalar is new Value_Results (Real);
       Source        : constant Table := Load;
       Ys, Bounds    : array (1 .. Row_Count (Source)) of Long_Float :=
@@ -64,15 +66,15 @@ package body Element_Tests is
          Frame_Global_Geometric_Stiffness, Local_Load, Projected_Load,
          Released_Local_Stiffness, Released_Fixed_End,
          Timoshenko_Local_Stiffness, Timoshenko_Global_Stiffness,
-         Spring_Local_Stiffness, Spring_Fixed_End);
+         Spring_Local_Stiffness, Spring_Fixed_End, Fef_Thermal);
       type Count_Array is array (Operation) of Natural;
       Counts        : Count_Array := [others => 0];
       Expected_Rows : constant Count_Array :=
         (if Real'Machine_Mantissa = 24
          then [331, 401, 132, 27, 39, 44, 31, 0, 0,
-               9, 11, 578, 122, 0, 0, 0, 0]
+               9, 11, 578, 122, 0, 0, 0, 0, 26]
          else [366, 436, 132, 32, 39, 44, 31, 0, 0,
-               9, 11, 578, 122, 0, 0, 0, 0]);
+               9, 11, 578, 122, 0, 0, 0, 0, 26]);
       function Name (Kind : Operation) return String
       is (Ada.Characters.Handling.To_Lower (Kind'Image));
       function Failure (F : Error) return Scalar.Result
@@ -88,6 +90,9 @@ package body Element_Tests is
       function Release_Value
         (Kind : Operation; A : N.Real_Array) return Scalar.Result
       is
+         function Pick (R : Th.Results.Result) return Scalar.Result
+         is (if R.Kind /= Success then Failure (R.Fault)
+             else (Success, 0, 0, R.Value (Entry_No)));
          function Pick (R : P.Results.Result) return Scalar.Result
          is (if R.Kind /= Success then Failure (R.Fault)
              else (Success, 0, 0, R.Value (Entry_No)));
@@ -96,6 +101,8 @@ package body Element_Tests is
              else (Success, 0, 0, R.Value (Entry_No)));
       begin
          return (case Kind is
+              when Fef_Thermal => Pick (Th.Fef_Thermal
+                (A (1), A (2), A (3), A (4), A (5), A (6), A (7))),
               when Local_Load => Pick (P.Local_Load
                 (A (1), A (2), [A (3), A (4)], [A (5), A (6)])),
               when Projected_Load => Pick (P.Projected_Load
