@@ -16,13 +16,86 @@ package body Model_Tests is
       procedure Expect (F : Error; Name : String := "");
       procedure Expect (F : Error; Name : String := "") is
       begin
-         Assert ((if Name = "" then F.Kind = Success else
-                  F.Kind = Invalid_Input and then F.Name = Name), Display (F));
+         Assert
+           ((if Name = ""
+             then F.Kind = Success
+             else F.Kind = Invalid_Input and then F.Name = Name),
+            Display (F));
       end Expect;
-      generic
-         type Real is digits <>;
-      procedure Check_All;
-      procedure Check_All is
+      --  Given valid models, When fields change, Then report the first bad slice.
+      procedure Model_Checks;
+      procedure Model_Checks is
+         package R is new Numerics (Real);
+         package RM is new Ricemath_Frame.Model (Real, R);
+         Nan : constant Real := Real (To_Float ("nan"));
+         Inf : constant Real := Real (To_Float ("inf"));
+         Ps  : aliased R.Node_Array (7 .. 8);
+         Bs  : aliased R.Bar_Array (3 .. 3);
+         Ms  : aliased R.Member_Array (4 .. 4);
+         Ss  : aliased R.Support_Array (5 .. 5);
+         Ls  : aliased R.Nodal_Load_Array (6 .. 6);
+         Fs  : aliased R.Member_Load_Array (9 .. 9);
+         T   : constant R.Truss :=
+           (Ps'Access, Bs'Access, Ss'Access, Ls'Access);
+         F   : constant R.Frame :=
+           (Ps'Access, Ms'Access, Ss'Access, Ls'Access, Fs'Access);
+         function Name (J : Natural) return String
+         is (case J is
+               when 1 | 21                  => "nodes",
+               when 2 .. 7 | 16 | 20        => "members",
+               when 8 .. 11 | 17 .. 18 | 22 => "supports",
+               when 12 .. 13 | 19           => "loads",
+               when 14 .. 15                => "member_loads",
+               when others                  => "");
+      begin
+         Assert (RM.Dofs (T) = 4 and RM.Dofs (F) = 6, "dofs");
+         for J in 0 .. 22 loop
+            Ps :=
+              [[(if J = 21 then -Inf else 0.0), (if J = 1 then Nan else 0.0)],
+               [(if J = 5 then 0.0 else 4.0), 0.0]];
+            Ms (4) :=
+              ((if J = 2 then 2 else 0),
+               (case J is
+                  when 1      => 9,
+                  when 3      => 2,
+                  when 4      => 0,
+                  when others => 1),
+               (case J is
+                  when 6      => Inf,
+                  when 20     => 0.0,
+                  when others => 2.0),
+               (if J = 7 then -1.0 else 3.0),
+               (if J = 16 then 0.0 else 4.0),
+               R.Neither);
+            Bs (3) := (Ms (4).Start, Ms (4).Finish, Ms (4).E, Ms (4).Area);
+            Ss (5) :=
+              ((if J = 8 then 2 else 0),
+               [J = 11, False, J = 17],
+               [(case J is
+                   when 9      => -1.0,
+                   when 10     => Nan,
+                   when 11     => 1.0,
+                   when others => 0.0),
+                (if J = 22 then Inf else 0.0),
+                (if J = 18 then 3.0 else 0.0)]);
+            Ls (6) :=
+              ((if J in 8 | 12 then 2 else 0),
+               [(if J = 13 then Inf else 1.0),
+                -2.0,
+                (if J = 19 then 1.0 else 0.0)]);
+            Fs (9) :=
+              ((if J in 12 | 14 then 1 else 0),
+               [1 => (if J = 15 then Inf else 0.0), others => 0.0]);
+            Expect (RM.Check (F), (if J in 17 .. 19 then "" else Name (J)));
+            Expect
+              (RM.Check (T),
+               (if Name (J) = "members"
+                then (if J = 16 then "" else "bars")
+                elsif Name (J) = "member_loads"
+                then ""
+                else Name (J)));
+         end loop;
+      end Model_Checks;
       procedure Slice_Checks;
       procedure Slice_Checks is
          W     : constant Real_Array (4 .. 46) :=
@@ -91,10 +164,16 @@ package body Model_Tests is
       Assert (M.Work_Len (6) = 42 and M.Work_Len (0) = 0, "work count");
       for Row in 1 .. Row_Count (Source) loop
          declare
-            Fn     : constant String := Field (Source, Row, 1);
+            Fn : constant String := Field (Source, Row, 1);
          begin
-            Assert (Fn not in "ldlt_solve" | "work_len" | "check_slices"
-                    | "truss_check" | "frame_check", "direct fixture needs replay");
+            Assert
+              (Fn
+               not in "ldlt_solve"
+                    | "work_len"
+                    | "check_slices"
+                    | "truss_check"
+                    | "frame_check",
+               "direct fixture needs replay");
          end;
       end loop;
    end Check_All;
