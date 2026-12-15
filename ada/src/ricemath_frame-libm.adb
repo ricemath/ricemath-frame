@@ -42,6 +42,7 @@ is
    function Mulh32 (A, B : Unsigned_32) return Unsigned_32
    is (Unsigned_32 (Shift_Right (Unsigned_64 (A) * Unsigned_64 (B), 32)));
 
+   function Mulh64 (A, B : Unsigned_64) return Unsigned_64;
    function Mulh64 (A, B : Unsigned_64) return Unsigned_64 is
       Mask : constant Unsigned_64 := 16#FFFF_FFFF#;
       Al   : constant Unsigned_64 := A and Mask;
@@ -157,8 +158,8 @@ is
          M0   : constant Unsigned_32 :=
            Shift_Left (Ix, 7) and not 16#8000_0000#;
          M_U2 : constant Unsigned_32 := (if Even then M0 else M1);
-         R    : Unsigned_32 :=
-           Shift_Left (Rsqrt_Tab (Natural (Shift_Right (Ix, 17) and 16#7F#)), 16);
+         I    : constant Natural := Natural (Shift_Right (Ix, 17) and 16#7F#);
+         R    : Unsigned_32 := Shift_Left (Rsqrt_Tab (I), 16);
          S    : Unsigned_32 := M_U2;
          M    : Unsigned_32;
          D0   : Unsigned_32;
@@ -174,6 +175,7 @@ is
       end;
    end Sqrtf;
 
+   procedure Sq (V : Long_Float; Hi, Lo : out Long_Float);
    procedure Sq (V : Long_Float; Hi, Lo : out Long_Float) is
       Split : constant Long_Float := 134_217_728.0 + 1.0;
       Vc    : constant Long_Float := V * Split;
