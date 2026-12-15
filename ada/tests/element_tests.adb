@@ -333,43 +333,35 @@ package body Element_Tests is
          end;
       end loop;
    end Loads;
-   procedure Errors (Object : in out Fixture_Tests.Test) is
-      pragma Unreferenced (Object);
-      package E is new Ricemath_Frame.Element (Long_Float, Float64);
-      package S is new Ricemath_Frame.Element (Float, Float32);
-      package F is new Ricemath_Frame.Fixed_End (Long_Float, Float64);
+   package E64 is new Ricemath_Frame.Element (Long_Float, Float64);
+   package E32 is new Ricemath_Frame.Element (Float, Float32);
+   package F64 is new Ricemath_Frame.Fixed_End (Long_Float, Float64);
+   procedure Check (Fault : Error; Name, Reason : String);
+   procedure Check (Fault : Error; Name, Reason : String) is
+   begin
+      Assert (Fault.Kind = Invalid_Input, "invalid input kind");
+      Assert
+        (Display (Fault) = "invalid input " & Name & ": " & Reason,
+         "ordered error text");
+   end Check;
+   procedure Positive_Error (Fault : Error; Name : String);
+   procedure Positive_Error (Fault : Error; Name : String) is
+   begin
+      Check (Fault, Name, "must be finite and greater than 0");
+   end Positive_Error;
+   procedure Element_Errors;
+   procedure Element_Errors is
+      package E renames E64;
+      package S renames E32;
       Nan : constant Long_Float := To_Float ("nan");
       Inf : constant Long_Float := To_Float ("inf");
-      procedure Check (Fault : Error; Name, Reason : String);
-      procedure Check (Fault : Error; Name, Reason : String) is
-      begin
-         Assert (Fault.Kind = Invalid_Input, "invalid input kind");
-         Assert
-           (Display (Fault) = "invalid input " & Name & ": " & Reason,
-            "ordered error text");
-      end Check;
-      procedure Position (Fault : Error);
-      procedure Position (Fault : Error) is
-      begin
-         Check (Fault, "a", "must be finite and between 0 and l");
-      end Position;
    begin
-      Check
-        (E.Frame_Local_Stiffness (0.0, 0.0, 0.0, 0.0).Fault,
-         "e",
-         "must be finite and greater than 0");
-      Check
-        (E.Frame_Local_Stiffness (1.0, Nan, -1.0, 0.0).Fault,
-         "a",
-         "must be finite and greater than 0");
-      Check
-        (E.Frame_Local_Stiffness (1.0, 1.0, -1.0, 0.0).Fault,
-         "i",
-         "must be finite and greater than 0");
-      Check
-        (E.Frame_Local_Stiffness (1.0, 1.0, 1.0, 0.0).Fault,
-         "l",
-         "must be finite and greater than 0");
+      Positive_Error (E.Frame_Local_Stiffness (0.0, 0.0, 0.0, 0.0).Fault, "e");
+      Positive_Error
+        (E.Frame_Local_Stiffness (1.0, Nan, -1.0, 0.0).Fault, "a");
+      Positive_Error
+        (E.Frame_Local_Stiffness (1.0, 1.0, -1.0, 0.0).Fault, "i");
+      Positive_Error (E.Frame_Local_Stiffness (1.0, 1.0, 1.0, 0.0).Fault, "l");
       Check
         (E.Frame_Global_Stiffness (1.0, 1.0, 1.0, [Inf, 0.0], [Nan, 0.0])
            .Fault,
@@ -399,6 +391,18 @@ package body Element_Tests is
            .Kind
          = No_Value,
          "truss overflow");
+   end Element_Errors;
+   procedure Load_Errors;
+   procedure Load_Errors is
+      package F renames F64;
+      Nan : constant Long_Float := To_Float ("nan");
+      Inf : constant Long_Float := To_Float ("inf");
+      procedure Position (Fault : Error);
+      procedure Position (Fault : Error) is
+      begin
+         Check (Fault, "a", "must be finite and between 0 and l");
+      end Position;
+   begin
       for A of Long_Float_Array'([-1.0, Nan, Inf, 3.0]) loop
          Position (F.Fef_Point (1.0, A, 2.0).Fault);
          Position (F.Fef_Couple (1.0, A, 2.0).Fault);
@@ -417,21 +421,15 @@ package body Element_Tests is
          "must be finite");
       Check (F.Fef_Point (Inf, -1.0, 0.0).Fault, "p", "must be finite");
       Check (F.Fef_Couple (Nan, -1.0, 0.0).Fault, "m", "must be finite");
-      Check
-        (F.Fef_Uniform (1.0, 0.0).Fault,
-         "l",
-         "must be finite and greater than 0");
-      Check
-        (F.Fef_Point (1.0, Nan, 0.0).Fault,
-         "l",
-         "must be finite and greater than 0");
-      Check
-        (F.Fef_Couple (1.0, -1.0, 0.0).Fault,
-         "l",
-         "must be finite and greater than 0");
-      Check
-        (F.Fef_Partial_Uniform (1.0, -1.0, 0.0, 0.0).Fault,
-         "l",
-         "must be finite and greater than 0");
+      Positive_Error (F.Fef_Uniform (1.0, 0.0).Fault, "l");
+      Positive_Error (F.Fef_Point (1.0, Nan, 0.0).Fault, "l");
+      Positive_Error (F.Fef_Couple (1.0, -1.0, 0.0).Fault, "l");
+      Positive_Error (F.Fef_Partial_Uniform (1.0, -1.0, 0.0, 0.0).Fault, "l");
+   end Load_Errors;
+   procedure Errors (Object : in out Fixture_Tests.Test) is
+      pragma Unreferenced (Object);
+   begin
+      Element_Errors;
+      Load_Errors;
    end Errors;
 end Element_Tests;
