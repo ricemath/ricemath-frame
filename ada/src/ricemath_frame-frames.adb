@@ -201,7 +201,10 @@ package body Ricemath_Frame.Frames is
          Q := P.Fef;
       end if;
       Q := Rotate (Q, P.C, -P.S);
-      Kg := (if Recover then [others => [others => Zero]] else Global (P));
+      Kg :=
+        (if Recover or M.End_Releases = Neither
+         then [others => [others => Zero]]
+         else Global (P));
       if not Recover and M.End_Releases = Neither then
          declare
             K : constant El.Matrix_6_Results.Result :=
