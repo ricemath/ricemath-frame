@@ -1,4 +1,5 @@
 with Ada.Strings.Fixed;
+with Ada.Strings.Maps;
 with AUnit.Assertions; use AUnit.Assertions;
 with Fixture_Reader;   use Fixture_Reader;
 with Ricemath_Frame;   use Ricemath_Frame;
@@ -19,86 +20,68 @@ package body Model_Tests is
       function Decode (Text : String; Framed : Boolean) return Error;
       function Decode (Text : String; Framed : Boolean) return Error is
          package R is new Numerics (Real);
-         use R;
          package RM is new Ricemath_Frame.Model (Real, R);
-         Cursor     : Positive := Text'First;
-         function Next return Real;
-         function Next return Real is
-            Last  : Natural := Ada.Strings.Fixed.Index (Text, ",", Cursor);
-            First : constant Positive := Cursor;
-         begin
-            if Last = 0 then
-               Last := Text'Last + 1;
-            end if;
-            Cursor := Last + 1;
-            return Real (To_Float (Text (First .. Last - 1)));
-         end Next;
-         function Index return Natural
-         is (Natural (Next));
-         Kind       : constant Natural := Index;
-         Entry_No   : constant Natural := Index;
-         pragma Unreferenced (Kind, Entry_No);
-         Nn         : constant Natural := Index;
-         Ne         : constant Natural := Index;
-         Ns         : constant Natural := Index;
-         Nl         : constant Natural := Index;
-         Nm         : constant Natural := (if Framed then Index else 0);
-         Points     : aliased R.Node_Array := [1 .. Nn => [others => 0.0]];
-         Bs         : aliased R.Bar_Array := [1 .. Ne => (0, 0, 0.0, 0.0)];
-         Ms         : aliased R.Member_Array :=
-           [1 .. Ne => (0, 0, 0.0, 0.0, 0.0, R.Neither)];
-         Ss         : aliased R.Support_Array :=
-           [1 .. Ns => (0, [others => False], [others => 0.0])];
-         Ls         : aliased R.Nodal_Load_Array :=
-           [1 .. Nl => (0, [others => 0.0])];
-         Mls        : aliased R.Member_Load_Array :=
-           [1 .. Nm => (0, [others => 0.0])];
-         Components : constant Natural := (if Framed then 3 else 2);
+         Data   : constant Table :=
+           Parse
+             ("v"
+              & ASCII.LF
+              & Ada.Strings.Fixed.Translate
+                  (Text, Ada.Strings.Maps.To_Mapping (",", [1 => ASCII.LF])),
+              "model");
+         function V (J : Positive) return Real
+         is (Real (To_Float (Field (Data, J, 1))));
+         function Id (J : Positive) return Natural
+         is (Natural (V (J)));
+         Nn     : constant Natural := Id (3);
+         Ne     : constant Natural := Id (4);
+         Ns     : constant Natural := Id (5);
+         Nl     : constant Natural := Id (6);
+         Nm     : constant Natural := (if Framed then Id (7) else 0);
+         C      : constant Positive := (if Framed then 3 else 2);
+         P      : constant Positive := (if Framed then 8 else 7);
+         E      : constant Positive := P + 2 * Nn;
+         S      : constant Positive := E + (if Framed then 6 else 4) * Ne;
+         Ld     : constant Positive := S + (1 + 2 * C) * Ns;
+         Ml     : constant Positive := Ld + (1 + C) * Nl;
+         function At_E (J : Positive) return Positive
+         is (E + (J - 1) * (if Framed then 6 else 4));
+         function At_S (J : Positive) return Positive
+         is (S + (J - 1) * (1 + 2 * C));
+         function At_L (J : Positive) return Positive
+         is (Ld + (J - 1) * (1 + C));
+         Points : aliased R.Node_Array :=
+           [for J in 1 .. Nn => [V (P + 2 * J - 2), V (P + 2 * J - 1)]];
+         Bs     : aliased R.Bar_Array :=
+           [for J in 1 .. Ne =>
+              (Id (At_E (J)),
+               Id (At_E (J) + 1),
+               V (At_E (J) + 2),
+               V (At_E (J) + 3))];
+         Ms     : aliased R.Member_Array :=
+           [for J in 1 .. (if Framed then Ne else 0) =>
+              (Id (At_E (J)),
+               Id (At_E (J) + 1),
+               V (At_E (J) + 2),
+               V (At_E (J) + 3),
+               V (At_E (J) + 4),
+               R.Release'Val (Id (At_E (J) + 5)))];
+         Ss     : aliased R.Support_Array :=
+           [for J in 1 .. Ns =>
+              (Id (At_S (J)),
+               [for K in 0 .. 2 => K < C and then V (At_S (J) + 1 + K) /= 0.0],
+               [for K in 0 .. 2 =>
+                  (if K < C then V (At_S (J) + 1 + C + K) else 0.0)])];
+         Ls     : aliased R.Nodal_Load_Array :=
+           [for J in 1 .. Nl =>
+              (Id (At_L (J)),
+               [for K in 0 .. 2 =>
+                  (if K < C then V (At_L (J) + 1 + K) else 0.0)])];
+         Mls    : aliased R.Member_Load_Array :=
+           [for J in 1 .. Nm =>
+              (Id (Ml + 7 * J - 7),
+               [for K in 0 .. 5 => V (Ml + 7 * J - 6 + K)])];
       begin
-         for P of Points loop
-            for V of P loop
-               V := Next;
-            end loop;
-         end loop;
-         for J in Bs'Range loop
-            Bs (J).Start := Index;
-            Bs (J).Finish := Index;
-            Bs (J).E := Next;
-            Bs (J).Area := Next;
-            Ms (J) :=
-              (Bs (J).Start,
-               Bs (J).Finish,
-               Bs (J).E,
-               Bs (J).Area,
-               1.0,
-               R.Neither);
-            if Framed then
-               Ms (J).Inertia := Next;
-               Ms (J).End_Releases := R.Release'Val (Index);
-            end if;
-         end loop;
-         for S of Ss loop
-            S := (Index, [others => False], [others => 0.0]);
-            for J in 0 .. Components - 1 loop
-               S.Fix (J) := Next /= 0.0;
-            end loop;
-            for J in 0 .. Components - 1 loop
-               S.Spring (J) := Next;
-            end loop;
-         end loop;
-         for Load of Ls loop
-            Load := (Index, [others => 0.0]);
-            for J in 0 .. Components - 1 loop
-               Load.Force (J) := Next;
-            end loop;
-         end loop;
-         for Load of Mls loop
-            Load.Member_Index := Index;
-            for V of Load.Fef loop
-               V := Next;
-            end loop;
-         end loop;
-         Assert (Cursor = Text'Last + 2, "decoded all fields");
+         Assert (Row_Count (Data) = Ml - 1 + 7 * Nm, "decoded all fields");
          if Framed then
             return
               RM.Check
