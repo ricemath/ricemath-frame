@@ -1,5 +1,6 @@
 with AUnit.Assertions; use AUnit.Assertions;
 with Fixture_Reader;
+with Ada.Characters.Handling;
 with Ricemath_Frame.Thermal;
 with Ricemath_Frame.Trusses;
 with Ricemath_Frame.Element;
@@ -72,15 +73,12 @@ package body Thermal_Truss_Tests is
          A   : Real_Array (0 .. 6) := [others => 1.0];
          Nan : constant Real :=
            El.Helpers.From_F64 (Fixture_Reader.To_Float ("nan"));
+         type Input is (E, Area, I, Alpha, Dt, Dt_Grad, Depth);
          function Name (J : Natural) return String
-         is (case J is
-               when 0      => "e",
-               when 1      => "a",
-               when 2      => "i",
-               when 3      => "alpha",
-               when 4      => "dt",
-               when 5      => "dt_grad",
-               when others => "depth");
+         is (if J = 1
+             then "a"
+             else
+               Ada.Characters.Handling.To_Lower (Input'Image (Input'Val (J))));
       begin
          for J in A'Range loop
             A (J .. A'Last) := [others => Nan];
