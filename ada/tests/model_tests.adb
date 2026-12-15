@@ -209,6 +209,8 @@ package body Model_Tests is
          Supports (0).Spring (2) := 0.0;
          Loads (0).Force (2) := 1.0;
          Expect (M.Check (Tr), "loads");
+         Members (0).Inertia := 4.0;
+         Expect (M.Check (Fr));
       end Models;
       procedure Slices is
          W : constant Real_Array (5 .. 47) := [others => 0.0];
@@ -223,8 +225,13 @@ package body Model_Tests is
          Expect (M.Check_Slices (6, W, D (2 .. 7), D (2 .. 6)), "react");
          Expect (M.Check_Slices (0, W (1 .. 0), D (1 .. 0), D (1 .. 0)));
       end Slices;
-      function Decode (Text : String; Framed : Boolean) return Error;
-      function Decode (Text : String; Framed : Boolean) return Error is
+      generic
+         Text : String;
+         Framed : Boolean;
+      package Decoded is
+         function Check return Error;
+      end Decoded;
+      package body Decoded is
          package R is new Numerics (Real);
          package RM is new Ricemath_Frame.Model (Real, R);
          Cursor     : Positive := Text'First;
@@ -263,51 +270,63 @@ package body Model_Tests is
          Mls        : aliased R.Member_Load_Array :=
            [1 .. Nm => (0, [others => 0.0])];
          Components : constant Natural := (if Framed then 3 else 2);
-      begin
-         for P of Points loop
-            P := [Next, Next];
-         end loop;
-         for B of Bs loop
-            B := (Index, Index, Next, Next);
-         end loop;
-         for Mbr of Ms loop
-            Mbr := (Index, Index, Next, Next, Next, R.Release'Val (Index));
-         end loop;
-         for Sup of Ss loop
-            Sup := (Index, [others => False], [others => 0.0]);
-            for J in 0 .. Components - 1 loop
-               Sup.Fix (J) := Next /= 0.0;
+         function Check return Error is
+         begin
+            for P of Points loop
+               P (0) := Next;
+               P (1) := Next;
             end loop;
-            for J in 0 .. Components - 1 loop
-               Sup.Spring (J) := Next;
+            for B of Bs loop
+               B.Start := Index;
+               B.Finish := Index;
+               B.E := Next;
+               B.Area := Next;
             end loop;
-         end loop;
-         for Load of Ls loop
-            Load := (Index, [others => 0.0]);
-            for J in 0 .. Components - 1 loop
-               Load.Force (J) := Next;
+            for Mbr of Ms loop
+               Mbr.Start := Index;
+               Mbr.Finish := Index;
+               Mbr.E := Next;
+               Mbr.Area := Next;
+               Mbr.Inertia := Next;
+               Mbr.End_Releases := R.Release'Val (Index);
             end loop;
-         end loop;
-         for Load of Mls loop
-            Load.Member_Index := Index;
-            for V of Load.Fef loop
-               V := Next;
+            for Sup of Ss loop
+               Sup := (Index, [others => False], [others => 0.0]);
+               for J in 0 .. Components - 1 loop
+                  Sup.Fix (J) := Next /= 0.0;
+               end loop;
+               for J in 0 .. Components - 1 loop
+                  Sup.Spring (J) := Next;
+               end loop;
             end loop;
-         end loop;
-         Assert (Cursor = Text'Last + 2, "decoded all model fields");
-         if Framed then
+            for Load of Ls loop
+               Load := (Index, [others => 0.0]);
+               for J in 0 .. Components - 1 loop
+                  Load.Force (J) := Next;
+               end loop;
+            end loop;
+            for Load of Mls loop
+               Load.Member_Index := Index;
+               for V of Load.Fef loop
+                  V := Next;
+               end loop;
+            end loop;
+            Assert (Cursor = Text'Last + 2, "decoded all model fields");
+            if Framed then
+               return
+                 RM.Check
+                   (R.Frame'
+                      (Points'Access,
+                       Ms'Access,
+                       Ss'Access,
+                       Ls'Access,
+                       Mls'Access));
+            end if;
             return
               RM.Check
-                (R.Frame'
-                   (Points'Access,
-                    Ms'Access,
-                    Ss'Access,
-                    Ls'Access,
-                    Mls'Access));
-         end if;
-         return
-           RM.Check (R.Truss'(Points'Access, Bs'Access, Ss'Access, Ls'Access));
-      end Decode;
+                (R.Truss'(Points'Access, Bs'Access, Ss'Access, Ls'Access));
+         end Check;
+      end Decoded;
       procedure Replay;
       procedure Replay is
          Source  : constant Table :=
@@ -325,8 +344,9 @@ package body Model_Tests is
             begin
                if Framed or Fn = "truss_solve" or Fn = "bar_forces" then
                   declare
-                     F      : constant Error :=
-                       Decode (Field (Source, Row, 2), Framed);
+                     package Item is new
+                       Decoded (Field (Source, Row, 2), Framed);
+                     F      : constant Error := Item.Check;
                      Wanted : constant String := Field (Source, Row, 3);
                   begin
                      if Wanted'Length > 13
