@@ -18,27 +18,17 @@ is
      (Name        : String;
       Nodes       : Node_Array;
       First, Last : Natural;
-      Properties  : Real_Array) return Error;
-   function Check_Element
-     (Name        : String;
-      Nodes       : Node_Array;
-      First, Last : Natural;
-      Properties  : Real_Array) return Error is
-   begin
-      if First >= Nodes'Length
-        or else Last >= Nodes'Length
-        or else First = Last
-      then
-         return
-           Invalid (Name, "a node index is out of range, or start equals end");
-      elsif (for some V of Properties => not H.Is_Finite (V) or else V <= Zero)
-      then
-         return Invalid (Name, "a value must be finite and greater than 0");
-      elsif Nodes (Nodes'First + First) = Nodes (Nodes'First + Last) then
-         return Invalid (Name, "the two end nodes are at one point");
-      end if;
-      return (Success, 0, 0);
-   end Check_Element;
+      Properties  : Real_Array) return Error
+   is (if First >= Nodes'Length
+         or else Last >= Nodes'Length
+         or else First = Last
+       then Invalid (Name, "a node index is out of range, or start equals end")
+       elsif (for some V of Properties =>
+                not H.Is_Finite (V) or else V <= Zero)
+       then Invalid (Name, "a value must be finite and greater than 0")
+       elsif Nodes (Nodes'First + First) = Nodes (Nodes'First + Last)
+       then Invalid (Name, "the two end nodes are at one point")
+       else (Success, 0, 0));
    function Check_Tail
      (Nodes, Components : Natural;
       Supports          : Support_Array;

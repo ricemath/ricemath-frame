@@ -18,6 +18,9 @@ package body Model_Tests is
       package L is new Ricemath_Frame.Linalg (Real, N);
       function Decode (Text : String; Framed : Boolean) return Error;
       function Decode (Text : String; Framed : Boolean) return Error is
+         package N is new Numerics (Real);
+         use N;
+         package M is new Ricemath_Frame.Model (Real, N);
          Cursor     : Positive := Text'First;
          function Next return Real;
          function Next return Real is
@@ -40,12 +43,16 @@ package body Model_Tests is
          Ns         : constant Natural := Index;
          Nl         : constant Natural := Index;
          Nm         : constant Natural := (if Framed then Index else 0);
-         Points     : aliased Node_Array (1 .. Nn);
-         Bs         : aliased Bar_Array (1 .. Ne);
-         Ms         : aliased Member_Array (1 .. Ne);
-         Ss         : aliased Support_Array (1 .. Ns);
-         Ls         : aliased Nodal_Load_Array (1 .. Nl);
-         Mls        : aliased Member_Load_Array (1 .. Nm);
+         Points     : aliased Node_Array := [1 .. Nn => [others => 0.0]];
+         Bs         : aliased Bar_Array := [1 .. Ne => (0, 0, 0.0, 0.0)];
+         Ms         : aliased Member_Array :=
+           [1 .. Ne => (0, 0, 0.0, 0.0, 0.0, Neither)];
+         Ss         : aliased Support_Array :=
+           [1 .. Ns => (0, [others => False], [others => 0.0])];
+         Ls         : aliased Nodal_Load_Array :=
+           [1 .. Nl => (0, [others => 0.0])];
+         Mls        : aliased Member_Load_Array :=
+           [1 .. Nm => (0, [others => 0.0])];
          Components : constant Natural := (if Framed then 3 else 2);
       begin
          for P of Points loop
@@ -190,6 +197,8 @@ package body Model_Tests is
          Expect (Decode ("0,0,0,0,0,0", False));
          Expect (Decode ("0,0,0,0,0,0,0", True));
       end Models;
+      Nan : constant Real := Real (To_Float ("nan"));
+      Inf : constant Real := Real (To_Float ("inf"));
       procedure Solver;
       procedure Pivots;
       procedure Solver is
