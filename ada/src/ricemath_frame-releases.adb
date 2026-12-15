@@ -4,20 +4,21 @@ is
    --  Float arithmetic retains the Rust operation order.
    use type N.Release;
    use El;
-   function C (C64 : Long_Float) return Real
-   is (Real (C64));
    function Failure (F : Error) return Vector_Result
-   is (if F.Kind = Invalid_Input
-       then (Invalid_Input, F.Name_Length, F.Reason_Length, F)
-       else (No_Value, 0, F.Reason_Length, F));
+   is ((F.Kind, F.Name_Length, F.Reason_Length, F));
    function Checked (V : N.Vector_6) return Vector_Result
    is (if (for all X of V => El.Helpers.Is_Finite (X))
        then (Success, 0, 0, V)
        else Failure (El.Overflow));
-   function Section (E, A, I, L : Real) return Error
-   is (if El.Section (E, A, I).Kind /= Success
-       then El.Section (E, A, I)
-       else El.Positive_Value ("l", L));
+   function Section (E, A, I, L : Real; K1, K2 : Real := 0.0) return Error
+   is (if El.Section (E, A, I).Kind /= Success then El.Section (E, A, I)
+       elsif El.Positive_Value ("l", L).Kind /= Success
+       then El.Positive_Value ("l", L)
+       elsif not El.Helpers.Is_Finite (K1) or else K1 < 0.0
+       then El.Invalid ("k1", "must be finite and nonnegative")
+       elsif not El.Helpers.Is_Finite (K2) or else K2 < 0.0
+       then El.Invalid ("k2", "must be finite and nonnegative")
+       else (Success, 0, 0));
    procedure Condense (K : in out El.Matrix_6; R : Natural);
    procedure Condense (K : in out El.Matrix_6; R : Natural) is
       Old : constant El.Matrix_6 := K;
@@ -63,60 +64,28 @@ is
       if (for some X of Fef => not El.Helpers.Is_Finite (X)) then
          return Failure (El.Invalid ("fef", "must be finite"));
       end if;
-      declare
-         H     : constant Real := C (3.0) / (2.0 * L);
-         Inv   : constant Real := 1.0 / L;
-         Ratio : N.Vector_6;
-         Fr    : Real;
-      begin
-         if Ends in N.Start | N.Both then
-            Ratio := [0.0, H, 1.0, 0.0, -H, 0.5];
-            Fr := V (2);
-            for J in V'Range loop
-               V (J) := V (J) - Ratio (J) * Fr;
-            end loop;
-            V (2) := 0.0;
+      for R of N.Real_Array'([2.0, 5.0]) loop
+         if (R = 2.0 and Ends in N.Start | N.Both)
+           or (R = 5.0 and Ends in N.End_Release | N.Both)
+         then
+            declare
+               H : constant Real := Real (Long_Float'(3.0)) / (2.0 * L);
+               Ratio : constant N.Vector_6 :=
+                 (if R = 2.0 then [0.0, H, 1.0, 0.0, -H, 0.5]
+                  elsif Ends = N.Both
+                  then [0.0, 1.0 / L, 0.0, 0.0, -(1.0 / L), 1.0]
+                  else [0.0, H, 0.5, 0.0, -H, 1.0]);
+               Fr : constant Real := V (Natural (R));
+            begin
+               for J in V'Range loop
+                  V (J) := V (J) - Ratio (J) * Fr;
+               end loop;
+               V (Natural (R)) := 0.0;
+            end;
          end if;
-         if Ends in N.End_Release | N.Both then
-            Ratio :=
-              (if Ends = N.Both
-               then [0.0, Inv, 0.0, 0.0, -Inv, 1.0]
-               else [0.0, H, 0.5, 0.0, -H, 1.0]);
-            Fr := V (5);
-            for J in V'Range loop
-               V (J) := V (J) - Ratio (J) * Fr;
-            end loop;
-            V (5) := 0.0;
-         end if;
-         return Checked (V);
-      end;
+      end loop;
+      return Checked (V);
    end Released_Fixed_End;
-   function Timoshenko_Local_Stiffness
-     (E, G, A, A_Shear, I, L : Real) return Matrix_Result
-   is (El.Build
-         (E,
-          A,
-          I,
-          0.0,
-          L,
-          [0.0, 0.0],
-          [0.0, 0.0],
-          False,
-          False,
-          True,
-          G,
-          A_Shear));
-   function Timoshenko_Global_Stiffness
-     (E, G, A, A_Shear, I : Real; Start, Finish : N.Vector_2)
-      return Matrix_Result
-   is (El.Build
-         (E, A, I, 0.0, 1.0, Start, Finish, False, True, True, G, A_Shear));
-   function Springs (K1, K2 : Real) return Error
-   is (if not El.Helpers.Is_Finite (K1) or else K1 < 0.0
-       then El.Invalid ("k1", "must be finite and nonnegative")
-       elsif not El.Helpers.Is_Finite (K2) or else K2 < 0.0
-       then El.Invalid ("k2", "must be finite and nonnegative")
-       else (Success, 0, 0));
    function Inverse (Base, K1, K2 : Real) return N.Vector_3;
    function Inverse (Base, K1, K2 : Real) return N.Vector_3 is
       H : constant Real := 2.0 * Base;
@@ -126,16 +95,17 @@ is
    begin
       return [(1.0 / A) / T, -((H / A) / D) / T, (1.0 / D) / T];
    end Inverse;
+   function Dot (Inv : N.Vector_3; X, Y : Real; Tail : Boolean := False)
+      return Real
+   is (if Tail then Inv (1) * X + Inv (2) * Y
+       else Inv (0) * X + Inv (1) * Y);
    function Spring_Local_Stiffness
      (E, A, I, L, K1, K2 : Real) return Matrix_Result
    is
-      F : constant Error := Section (E, A, I, L);
+      F : constant Error := Section (E, A, I, L, K1, K2);
    begin
       if F.Kind /= Success then
          return Failure (F);
-      end if;
-      if Springs (K1, K2).Kind /= Success then
-         return Failure (Springs (K1, K2));
       end if;
       declare
          Inv  : constant N.Vector_3 := Inverse (E * (I / L), K1, K2);
@@ -150,10 +120,8 @@ is
                D := Natural'Max (X, Y);
                K (X, Y) :=
                  Old (X, Y)
-                 - (Old (B, 2)
-                    * (Inv (0) * Old (D, 2) + Inv (1) * Old (D, 5))
-                    + Old (B, 5)
-                      * (Inv (1) * Old (D, 2) + Inv (2) * Old (D, 5)));
+                 - (Old (B, 2) * Dot (Inv, Old (D, 2), Old (D, 5))
+                    + Old (B, 5) * Dot (Inv, Old (D, 2), Old (D, 5), True));
             end loop;
          end loop;
          return Checked (K);
@@ -162,21 +130,18 @@ is
    function Spring_Fixed_End
      (E, I, L, K1, K2 : Real; Fef : N.Vector_6) return Vector_Result
    is
-      F : constant Error := Section (E, 1.0, I, L);
+      F : constant Error := Section (E, 1.0, I, L, K1, K2);
    begin
       if F.Kind /= Success then
          return Failure (F);
-      end if;
-      if Springs (K1, K2).Kind /= Success then
-         return Failure (Springs (K1, K2));
       end if;
       if (for some X of Fef => not El.Helpers.Is_Finite (X)) then
          return Failure (El.Invalid ("fef", "must be finite"));
       end if;
       declare
          Inv   : constant N.Vector_3 := Inverse (E * (I / L), K1, K2);
-         U     : constant Real := Inv (0) * Fef (2) + Inv (1) * Fef (5);
-         V     : constant Real := Inv (1) * Fef (2) + Inv (2) * Fef (5);
+         U     : constant Real := Dot (Inv, Fef (2), Fef (5));
+         V     : constant Real := Dot (Inv, Fef (2), Fef (5), True);
          K     : constant El.Matrix_6 :=
            El.Local_Matrix (El.Parts (E, 1.0, I, L));
          Out_F : N.Vector_6 := Fef;
