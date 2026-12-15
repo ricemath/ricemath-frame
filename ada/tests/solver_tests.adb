@@ -1,0 +1,192 @@
+with Ada.Text_IO;
+with Ada.Strings.Fixed;
+with Ada.Strings.Unbounded;
+with AUnit.Assertions; use AUnit.Assertions;
+with Fixture_Reader; use Fixture_Reader;
+with Replay_Rules;
+with Ricemath_Frame.Frames;
+package body Solver_Tests is
+   use Ricemath_Frame;
+   type Wide_Array is array (Natural range <>) of Long_Float;
+   function Numbers (Text : String) return Wide_Array is
+      Count : Natural := 1;
+      First : Positive := Text'First;
+      Last : Natural;
+   begin
+      for C of Text loop
+         if C = ',' then Count := Count + 1; end if;
+      end loop;
+      return A : Wide_Array (0 .. Count - 1) do
+         for V of A loop
+            Last := Ada.Strings.Fixed.Index (Text, ",", First);
+            if Last = 0 then Last := Text'Last + 1; end if;
+            V := To_Float (Text (First .. Last - 1));
+            First := Last + 1;
+         end loop;
+      end return;
+   end Numbers;
+   function Load (Path : String) return Table is
+      use Ada.Strings.Unbounded;
+      File : Ada.Text_IO.File_Type;
+      Text : Unbounded_String := To_Unbounded_String
+        ("function" & ASCII.HT & "args" & ASCII.HT & "error" & ASCII.HT &
+         "o" & ASCII.HT & "scale" & ASCII.HT & "k" & ASCII.HT & "x" & ASCII.LF);
+   begin
+      if Ada.Strings.Fixed.Index (Path, "fixtures") > 0 then
+         return Read (Path);
+      end if;
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
+      while not Ada.Text_IO.End_Of_File (File) loop
+         Append (Text, Ada.Text_IO.Get_Line (File) & ASCII.LF);
+      end loop;
+      Ada.Text_IO.Close (File);
+      return Parse (To_String (Text), Path);
+   end Load;
+   generic
+      type Real is digits <>;
+      with package N is new Numerics (Real);
+   package Cases is
+      procedure Run (Path : String);
+   end Cases;
+   package body Cases is
+      use N;
+      package F is new Ricemath_Frame.Frames (Real, N);
+      procedure Row (Source : Table; R : Positive);
+      procedure Row (Source : Table; R : Positive) is
+         Name : constant String := Field (Source, R, 1);
+         Text : constant String := Field (Source, R, 2);
+         Sep : constant Natural := Ada.Strings.Fixed.Index (Text, ";");
+         A : constant Wide_Array := Numbers
+           (Text (Text'First .. (if Sep = 0 then Text'Last else Sep - 1)));
+         P : constant Wide_Array := Numbers
+           ((if Sep = 0 then "0" else Text (Sep + 1 .. Text'Last)));
+         Pos : Natural := 7;
+         function Next return Real is
+            V : constant Real := Real (A (Pos));
+         begin Pos := Pos + 1; return V; end Next;
+         function Index return Natural is (Natural (Next));
+         Ns : aliased Node_Array (1 .. Natural (A (2)));
+         Ms : aliased Member_Array (1 .. Natural (A (3)));
+         Ss : aliased Support_Array (1 .. Natural (A (4)));
+         Ls : aliased Nodal_Load_Array (1 .. Natural (A (5)));
+         Fs : aliased Member_Load_Array (1 .. Natural (A (6)));
+         Item : constant Frame := (Ns'Unchecked_Access, Ms'Unchecked_Access,
+           Ss'Unchecked_Access, Ls'Unchecked_Access, Fs'Unchecked_Access);
+         Count : constant Natural := 3 * Ns'Length;
+         W : Real_Array (1 .. Count * (Count + 1)) := [others => Zero];
+         U, V : Real_Array (1 .. Count) := [others => Zero];
+         Ax : Real_Array (1 .. Ms'Length);
+         Pr : Real_Array (P'Range);
+         Q : F.Force_Array (1 .. Ms'Length);
+         Y : Wide_Array (0 .. 2 * Count + 6 * Ms'Length - 1);
+         Iterations : Natural;
+         Fault : Error := (Success, 0, 0);
+         Expected : constant String := Field (Source, R, 3);
+      begin
+         for Node of Ns loop Node := [Next, Next]; end loop;
+         for M of Ms loop
+            M := (Index, Index, Next, Next, Next, Release'Val (Index));
+         end loop;
+         for S of Ss loop
+            S.Node := Index;
+            for B of S.Fix loop B := Next /= Zero; end loop;
+            for K of S.Spring loop K := Next; end loop;
+         end loop;
+         for L of Ls loop
+            L.Node := Index;
+            for X of L.Force loop X := Next; end loop;
+         end loop;
+         for L of Fs loop
+            L.Member_Index := Index;
+            for X of L.Fef loop X := Next; end loop;
+         end loop;
+         for X of Ax loop X := (if Pos <= A'Last then Next else Zero); end loop;
+         for J in Pr'Range loop Pr (J) := Real (P (J)); end loop;
+         if Name = "frame_solve_with_axial" then
+            Fault := F.Frame_Solve_With_Axial (Item, Ax, W, U, V);
+         elsif Name = "frame_solve_p_delta" then
+            Fault := F.Frame_Solve_P_Delta (Item, 200,
+              (if Real'Machine_Mantissa = 24 then Real (1.0E-5)
+               else Real (1.0E-12)), Ax, W, U, V, Iterations);
+         elsif Sep /= 0 then
+            Fault := F.Frame_Solve_Prescribed (Item, Pr, W, U, V);
+         else
+            Fault := F.Frame_Solve (Item, W, U, V);
+         end if;
+         if Fault.Kind = Success then
+            Fault := F.Member_End_Forces (Item, U, Q);
+         end if;
+         if Expected /= "-" then
+            Assert ((if Expected = "Unstable" then Fault.Kind = Unstable
+              elsif Expected = "NoValue" then Fault.Kind = No_Value
+              else Fault.Kind = Invalid_Input and then
+                (Expected = Fault.Name or Expected = "InvalidInput:" &
+                 Fault.Name)), Name & R'Image & " error " & Display (Fault));
+            return;
+         end if;
+         Assert (Fault.Kind = Success, Name & R'Image & Display (Fault));
+         for J in 0 .. Integer (Count) - 1 loop
+            Y (J) := Long_Float (U (U'First + J));
+            Y (Count + J) := Long_Float (V (V'First + J));
+         end loop;
+         for J in 0 .. Integer (Ms'Length) - 1 loop
+            for K in 0 .. 5 loop
+               Y (2 * Count + 6 * J + K) := Long_Float (Q (Q'First + J) (K));
+            end loop;
+         end loop;
+         declare
+            O : constant Wide_Array := Numbers (Field (Source, R, 4));
+            Sc : constant Wide_Array := Numbers (Field (Source, R, 5));
+            X : constant Wide_Array := Numbers (Field (Source, R, 7));
+            K : constant Long_Float := To_Float (Field (Source, R, 6));
+            Pick : constant Natural := Natural (A (0)) * Count + Natural (A (1));
+            Value, Bnd : Long_Float;
+         begin
+            for J in O'Range loop
+               Value := Y ((if Sep = 0 and Name in "frame_solve" |
+                 "member_end_forces" then
+                   (if Name = "member_end_forces" then 2 * Count +
+                    Natural (A (1)) else Pick) else J));
+               Bnd := Replay_Rules.Bound (K, Long_Float (Epsilon), Sc (J),
+                 (if O'Length = 1 then Long_Float (Min_Positive) else 0.0));
+               Assert (Replay_Rules.Route_O_Ok (Value, O (J), Bnd),
+                 Name & R'Image & J'Image & " O");
+               Assert (Replay_Rules.Route_X_Ok (Value, X (J), O (J), Bnd),
+                 Name & R'Image & J'Image & " X");
+            end loop;
+         end;
+      end Row;
+      procedure Run (Path : String) is
+         Source : constant Table := Load (Path);
+         Count : Natural := 0;
+      begin
+         for R in 1 .. Row_Count (Source) loop
+            if Field (Source, R, 1) in "frame_solve" | "member_end_forces" |
+              "frame_solve_with_axial" | "frame_solve_p_delta" |
+              "frame_solve_prescribed" then
+               Row (Source, R); Count := Count + 1;
+            end if;
+         end loop;
+         Assert (Count = (if Ada.Strings.Fixed.Index (Path, "fixtures") > 0
+           then 282 elsif Ada.Strings.Fixed.Index (Path, "p_delta") > 0
+           then 26 else 9), "all frame rows " & Path & Count'Image);
+      end Run;
+   end Cases;
+   procedure Replay (Object : in out Fixture_Tests.Test) is
+      pragma Unreferenced (Object);
+      package Single is new Cases (Float, Float32);
+      package Double is new Cases (Long_Float, Float64);
+   begin
+      Single.Run ("tests/fixtures/values_f32.tsv");
+      Double.Run ("tests/fixtures/values.tsv");
+      Single.Run ("tests/data/p_delta_f32.tsv");
+      Double.Run ("tests/data/p_delta.tsv");
+      Single.Run ("tests/data/frame_prescribed_f32.tsv");
+      Double.Run ("tests/data/frame_prescribed.tsv");
+   end Replay;
+   procedure Properties (Object : in out Fixture_Tests.Test) is
+      pragma Unreferenced (Object);
+   begin
+      Assert (False, "frame properties await implementation");
+   end Properties;
+end Solver_Tests;
