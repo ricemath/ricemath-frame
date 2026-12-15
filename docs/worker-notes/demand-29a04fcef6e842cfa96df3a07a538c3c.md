@@ -16,3 +16,4 @@ Reviewed every public signature and its formula, units and errors. Clarified geo
 The writable cache resolved Go lint. Zero Go lint issues; the full gate continues through binding tests.
 Full gate reached Ada: compilation, formatting and SPARK pass; gnatcheck is skipped because it is not installed. Continuing through remaining bindings.
 Ada and WebAssembly passed in the full gate. Python binding compilation and the remaining language gates are running.
+Python binding tests passed (211 tests); the full gate continues through packaging and later language checks.
