@@ -1,10 +1,19 @@
 with Ada.Characters.Handling;
+with Ada.Containers;
 with Ada.Direct_IO;
 with Ada.IO_Exceptions;
 with Ada.Strings.Fixed;
+with Ada.Unchecked_Conversion;
 
 package body Fixture_Reader is
    use Strings;
+   use type Ada.Containers.Count_Type;
+
+   function From_Bits is new
+     Ada.Unchecked_Conversion (Interfaces.Unsigned_64, Long_Float);
+
+   Not_A_Number : constant Long_Float := From_Bits (16#7FF8_0000_0000_0000#);
+   Infinity     : constant Long_Float := From_Bits (16#7FF0_0000_0000_0000#);
 
    function Fail (Name : String; Line : Positive; Why : String) return String
    is (Name
@@ -112,17 +121,16 @@ package body Fixture_Reader is
 
    function To_Float (Value : String) return Long_Float is
       Lower : constant String := Ada.Characters.Handling.To_Lower (Value);
-      Zero  : constant Long_Float := 0.0;
       Mark  : Natural := 0;
    begin
       if Value'Length = 0 then
          raise Fixture_Error with "empty fixture float";
       elsif Lower = "nan" then
-         return Zero / Zero;
+         return Not_A_Number;
       elsif Lower = "inf" or else Lower = "+inf" then
-         return Long_Float'Last * 2.0;
+         return Infinity;
       elsif Lower = "-inf" then
-         return -Long_Float'Last * 2.0;
+         return -Infinity;
       end if;
       --  Ada needs a point before the exponent of a real number.
       for Index in Lower'Range loop

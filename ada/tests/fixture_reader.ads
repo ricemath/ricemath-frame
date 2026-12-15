@@ -35,4 +35,7 @@ private
       Columns : Field_Vectors.Vector;
       Rows    : Row_Vectors.Vector;
    end record;
+
+   function Fail (Name : String; Line : Positive; Why : String) return String;
+   function Split (Line : String) return Field_Vectors.Vector;
 end Fixture_Reader;
