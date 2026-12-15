@@ -172,20 +172,22 @@ package body Model_Tests is
                when others                  => "must be finite");
          procedure Empty_Models;
          procedure Empty_Models is
-            Ps  : aliased R.Node_Array := [];
-            Bs  : aliased R.Bar_Array := [];
-            Ms  : aliased R.Member_Array := [];
-            Ss  : aliased R.Support_Array := [];
-            Ls  : aliased R.Nodal_Load_Array := [];
-            Mls : aliased R.Member_Load_Array := [];
-            T   : constant R.Truss :=
+            package E is new Numerics (Real);
+            package EM is new Ricemath_Frame.Model (Real, E);
+            Ps  : aliased E.Node_Array := [];
+            Bs  : aliased E.Bar_Array := [];
+            Ms  : aliased E.Member_Array := [];
+            Ss  : aliased E.Support_Array := [];
+            Ls  : aliased E.Nodal_Load_Array := [];
+            Mls : aliased E.Member_Load_Array := [];
+            T   : constant E.Truss :=
               (Ps'Access, Bs'Access, Ss'Access, Ls'Access);
-            F   : constant R.Frame :=
+            F   : constant E.Frame :=
               (Ps'Access, Ms'Access, Ss'Access, Ls'Access, Mls'Access);
          begin
-            Expect (RM.Check (T));
-            Expect (RM.Check (F));
-            Assert (RM.Dofs (T) = 0 and RM.Dofs (F) = 0, "empty dofs");
+            Expect (EM.Check (T));
+            Expect (EM.Check (F));
+            Assert (EM.Dofs (T) = 0 and EM.Dofs (F) = 0, "empty dofs");
          end Empty_Models;
          procedure Change_First (Test : Positive);
          procedure Change_First (Test : Positive) is
