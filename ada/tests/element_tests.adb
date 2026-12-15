@@ -66,15 +66,17 @@ package body Element_Tests is
          Frame_Global_Geometric_Stiffness, Local_Load, Projected_Load,
          Released_Local_Stiffness, Released_Fixed_End,
          Timoshenko_Local_Stiffness, Timoshenko_Global_Stiffness,
-         Spring_Local_Stiffness, Spring_Fixed_End, Fef_Thermal);
+         Spring_Local_Stiffness, Spring_Fixed_End, Fef_Thermal,
+         Fef_Linear, Fef_Axial_Uniform, Fef_Axial_Point, Section_Forces,
+         Section_Deflection);
       type Count_Array is array (Operation) of Natural;
       Counts        : Count_Array := [others => 0];
       Expected_Rows : constant Count_Array :=
         (if Real'Machine_Mantissa = 24
          then [331, 401, 132, 27, 39, 44, 31, 0, 0,
-               9, 11, 578, 122, 0, 0, 0, 0, 26]
+               9, 11, 578, 122, 0, 0, 0, 0, 26, 38, 19, 43, 63, 38]
          else [366, 436, 132, 32, 39, 44, 31, 0, 0,
-               9, 11, 578, 122, 0, 0, 0, 0, 26]);
+               9, 11, 578, 122, 0, 0, 0, 0, 26, 38, 19, 43, 63, 38]);
       function Name (Kind : Operation) return String
       is (Ada.Characters.Handling.To_Lower (Kind'Image));
       function Failure (F : Error) return Scalar.Result
@@ -99,8 +101,31 @@ package body Element_Tests is
          function Pick (R : Rel.Results.Result) return Scalar.Result
          is (if R.Kind /= Success then Failure (R.Fault)
              else (Success, 0, 0, R.Value (Entry_No)));
+         function Pick (R : Vr.Results.Result) return Scalar.Result
+         is (if R.Kind /= Success then Failure (R.Fault)
+             else (Success, 0, 0, R.Value (Entry_No)));
+         function Pick (R : Dg.Forces_Results.Result) return Scalar.Result
+         is (if R.Kind /= Success then Failure (R.Fault)
+             else (Success, 0, 0, R.Value (Entry_No)));
+         function Pick (R : Dg.Deflection_Results.Result)
+            return Scalar.Result
+         is (if R.Kind /= Success then Failure (R.Fault)
+             else (Success, 0, 0, R.Value (Entry_No)));
+         function Six (First : Natural) return N.Vector_6
+         is ([A (First), A (First + 1), A (First + 2), A (First + 3),
+              A (First + 4), A (First + 5)]);
       begin
          return (case Kind is
+              when Fef_Linear => Pick (Vr.Fef_Linear
+                (A (1), A (2), A (3), A (4), A (5))),
+              when Fef_Axial_Uniform => Pick (Vr.Fef_Axial_Uniform
+                (A (1), A (2))),
+              when Fef_Axial_Point => Pick (Vr.Fef_Axial_Point
+                (A (1), A (2), A (3))),
+              when Section_Forces => Pick (Dg.Section_Forces
+                (Six (1), A (7), A (8), A (9), A (10))),
+              when Section_Deflection => Pick (Dg.Section_Deflection
+                (Six (1), A (7), A (8), A (9), A (10), A (11))),
               when Fef_Thermal => Pick (Th.Fef_Thermal
                 (A (1), A (2), A (3), A (4), A (5), A (6), A (7))),
               when Local_Load => Pick (P.Local_Load
