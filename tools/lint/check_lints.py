@@ -230,7 +230,10 @@ SIMD_MODULE = (
 def check_simd_policy(root: Path, lib: str) -> list[str]:
     """Permit the sole unsafe exception only on the feature-gated SIMD module."""
     faults = []
-    if SIMD_POLICY not in lib or SIMD_MODULE not in lib:
+    if any(
+        re.search(r"(?m)^" + re.escape(block) + r"$", lib) is None
+        for block in (SIMD_POLICY, SIMD_MODULE)
+    ):
         faults.append("check_lints: src/lib.rs: expected conditional SIMD unsafe policy")
     for path in (root / "src").rglob("*.rs"):
         text = path.read_text(encoding="utf-8")
