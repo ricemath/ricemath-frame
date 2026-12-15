@@ -128,6 +128,25 @@ package body Thermal_Truss_Tests is
          Named (Tr.Bar_Forces (Item, U, Empty), "out");
          Named (Tr.Bar_Forces_Imposed (Item, Empty, Empty, Empty), "strain");
          Named (Tr.Bar_Forces_Imposed (Item, [Nan], Empty, Empty), "strain");
+         Ns (1) := [3.0, 4.0];
+         U := [0.0, 0.0, 3.0, 4.0];
+         Assert
+           (Tr.Bar_Forces (Item, U, Q).Kind = Success
+            and abs (Q (3) - 16.0) <= 16.0 * Epsilon,
+            "inclined tension");
+         U := [3.0, 4.0, 0.0, 0.0];
+         Assert
+           (Tr.Bar_Forces (Item, U, Q).Kind = Success
+            and abs (Q (3) + 16.0) <= 16.0 * Epsilon,
+            "inclined compression");
+         U := [2.0, 3.0, 2.0, 3.0];
+         Assert
+           (Tr.Bar_Forces (Item, U, Q).Kind = Success and Q (3) = 0.0,
+            "rigid translation");
+         Assert
+           (Tr.Bar_Forces_Imposed (Item, [Real'Last], U, Q).Kind = No_Value
+            and Q (3) = 0.0,
+            "strain overflow leaves base output");
          U (2) := Nan;
          Assert
            (Tr.Bar_Forces (Item, U, Q).Kind = No_Value, "nonfinite force");

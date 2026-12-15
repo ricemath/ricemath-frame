@@ -89,12 +89,13 @@ package body Ricemath_Frame.Trusses is
          if Get (Strain, J) /= Zero then
             declare
                B : constant Bar := Item.Bars (Item.Bars'First + J);
-               V : Real renames Output (Output'First + J);
+               V : constant Real :=
+                 Output (Output'First + J) - B.E * B.Area * Get (Strain, J);
             begin
-               V := V - B.E * B.Area * Get (Strain, J);
                if not El.Helpers.Is_Finite (V) then
                   return El.Overflow;
                end if;
+               Output (Output'First + J) := V;
             end;
          end if;
       end loop;
