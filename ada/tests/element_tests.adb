@@ -14,8 +14,10 @@ package body Element_Tests is
       type Real is digits <>;
       with package N is new Numerics (Real);
       Path : String;
-   procedure Replay_Cases;
-   procedure Replay_Cases is
+   package Replay_Cases is
+      procedure Run;
+   end Replay_Cases;
+   package body Replay_Cases is
       function Load return Table;
       function Load return Table is
          use Ada.Strings.Unbounded;
@@ -180,40 +182,42 @@ package body Element_Tests is
             end if;
          end if;
       end Check_Row;
-   begin
-      for Row in 1 .. Row_Count (Source) loop
-         for K in Operation loop
-            if Field (Source, Row, 1) = Name (K) then
-               Counts (K) := Counts (K) + 1;
-               Check_Row (Row, K);
-            end if;
+      procedure Run is
+      begin
+         for Row in 1 .. Row_Count (Source) loop
+            for K in Operation loop
+               if Field (Source, Row, 1) = Name (K) then
+                  Counts (K) := Counts (K) + 1;
+                  Check_Row (Row, K);
+               end if;
+            end loop;
          end loop;
-      end loop;
-      if Counts (Frame_Local_Geometric_Stiffness) > 0 then
-         Assert
-           (Counts (Frame_Local_Geometric_Stiffness)
-            + Counts (Frame_Global_Geometric_Stiffness)
-            = 45,
-            "geometric rows");
-         return;
-      end if;
-      Assert (Counts = Expected_Rows, "fixture counts");
+         if Counts (Frame_Local_Geometric_Stiffness) > 0 then
+            Assert
+              (Counts (Frame_Local_Geometric_Stiffness)
+               + Counts (Frame_Global_Geometric_Stiffness)
+               = 45,
+               "geometric rows");
+            return;
+         end if;
+         Assert (Counts = Expected_Rows, "fixture counts");
+      end Run;
    end Replay_Cases;
    procedure Replay (Object : in out Fixture_Tests.Test) is
       pragma Unreferenced (Object);
-      procedure Single is new
+      package Single is new
         Replay_Cases (Float, Float32, "tests/fixtures/values_f32.tsv");
-      procedure Double is new
+      package Double is new
         Replay_Cases (Long_Float, Float64, "tests/fixtures/values.tsv");
-      procedure Geo32 is new
+      package Geo32 is new
         Replay_Cases (Float, Float32, "tests/data/geometric_f32.tsv");
-      procedure Geo64 is new
+      package Geo64 is new
         Replay_Cases (Long_Float, Float64, "tests/data/geometric.tsv");
    begin
-      Single;
-      Double;
-      Geo32;
-      Geo64;
+      Single.Run;
+      Double.Run;
+      Geo32.Run;
+      Geo64.Run;
    end Replay;
    procedure Properties (Object : in out Fixture_Tests.Test) is
       pragma Unreferenced (Object);
@@ -227,12 +231,12 @@ package body Element_Tests is
         E.Frame_Local_Stiffness (3.0E4, 0.09, 6.75E-4, 3.0).Value;
       B          : constant E.Matrix_6 :=
         E.Frame_Local_Stiffness (3.0E4, 0.09, 6.75E-4, 6.0).Value;
-      H          : constant E.Matrix_6 :=
+      Horizontal : constant E.Matrix_6 :=
         E.Frame_Global_Stiffness (3.0E4, 0.09, 6.75E-4, [5.0, 1.0], [8.0, 1.0])
           .Value;
-      Left_Load  : constant Float64.Vector_6 :=
+      Left       : constant Float64.Vector_6 :=
         F.Fef_Partial_Uniform (3.0, 0.0, 1.0, 2.0).Value;
-      Right_Load : constant Float64.Vector_6 :=
+      Right      : constant Float64.Vector_6 :=
         F.Fef_Partial_Uniform (3.0, 1.0, 2.0, 2.0).Value;
       Point      : constant Float64.Vector_6 :=
         F.Fef_Point (3.0, 0.2, 2.0).Value;
@@ -245,7 +249,7 @@ package body Element_Tests is
       for R in 0 .. 5 loop
          for C in 0 .. 5 loop
             Assert (K (R, C) = K (C, R), "symmetry");
-            Assert (A (R, C) = H (R, C), "horizontal axes");
+            Assert (A (R, C) = Horizontal (R, C), "horizontal axes");
          end loop;
          Assert
            (abs (K (R, 0) + K (R, 1) + K (R, 3) + K (R, 4)) < 1.0E-4,
@@ -255,9 +259,7 @@ package body Element_Tests is
             < 1.0E-4,
             "rotation");
          Assert (abs (P (R) - U (R)) < 1.0E-14, "full partial load");
-         Assert
-           (abs (Left_Load (R) + Right_Load (R) - U (R)) < 1.0E-14,
-            "split load");
+         Assert (abs (Left (R) + Right (R) - U (R)) < 1.0E-14, "split load");
       end loop;
       Assert
         (A (0, 0) = 2.0 * B (0, 0)

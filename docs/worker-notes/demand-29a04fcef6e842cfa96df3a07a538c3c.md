@@ -7,3 +7,5 @@ The launcher snapshots change HEAD during the run; restored the experiment from 
 - 2026-12-15T01:39:40Z launcher: no commit for 60 s; 212 s elapsed. Files changed so far: ada/src/ricemath_frame-element.adb, ada/src/ricemath_frame-element.ads, ada/src/ricemath_frame-fixed_end.adb, ada/src/ricemath_frame-fixed_end.ads, ada/tests/element_tests.adb, ada/tests/element_tests.ads, ada/tests/fixture_tests.adb, docs/worker-notes/demand-29a04fcef6e842cfa96df3a07a538c3c.md.
 Converted fixture replay to a generic procedure and shared row field access; all fixture routes and property assertions remain.
 Started the full repository gate after the focused replay refactor; checking the cumulative task size against the dependency revision.
+Focused AUnit tests passed. Kept replay in a generic package to respect the 80-line subprogram rule; shared field access remains.
+The first full gate exited successfully. Running it directly to retain the terminal GATE GREEN evidence after the final replay edits.
