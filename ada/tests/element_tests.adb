@@ -313,11 +313,11 @@ package body Element_Tests is
       function Evaluate (Kind : Operation; Text : String) return Scalar.Result;
       function Evaluate (Kind : Operation; Text : String) return Scalar.Result
       is
-         A         : N.Real_Array (0 .. 14) := [others => 0.0];
+         A        : N.Real_Array (0 .. 14) := [others => 0.0];
          Separator : constant String :=
            (if Ada.Strings.Fixed.Index (Text, ",") > 0 then "," else " ");
-         First     : Positive := Text'First;
-         Last      : Natural;
+         First    : Positive := Text'First;
+         Last     : Natural;
          function Pick (R : E.Matrix_4_Results.Result) return Scalar.Result
          is (if R.Kind /= Success
              then Failure (R.Fault)
@@ -363,8 +363,7 @@ package body Element_Tests is
                 Pick
                   (E.Frame_Global_Geometric_Stiffness
                      (A (1), [A (2), A (3)], [A (4), A (5)])),
-              when others                           =>
-                Release_Value (Kind, A));
+              when others => Release_Value (Kind, A));
       end Evaluate;
       procedure Check_Row (Row : Natural; Kind : Operation);
       procedure Check_Row (Row : Natural; Kind : Operation) is
