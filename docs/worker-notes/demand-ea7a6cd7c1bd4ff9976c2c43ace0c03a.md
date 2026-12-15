@@ -16,3 +16,4 @@ The full gate continues; workspace tests passed. Waiting for the remaining gate 
 The full gate continues; workspace tests passed. Waiting for the remaining gate checks and ARM64 configurations.
 All ARM64 configurations passed, including optimized, forced scalar and no_std. The full gate stopped at staticcheck because its default cache is read-only; rerun with XDG_CACHE_HOME under target/.
 - 2026-12-15T06:55:50Z launcher: no commit for 60 s; 701 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, CHANGELOG.md, docs/worker-notes/demand-ea7a6cd7c1bd4ff9976c2c43ace0c03a.md, src/batch.rs, src/batch/kernel.rs, src/simd/aarch64.rs, src/simd/mod.rs, tests/batch.rs, tools/gate.sh.
+The gate rerun continues with a writable cache under target/. No source change was needed for the cache error.
