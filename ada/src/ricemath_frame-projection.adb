@@ -22,25 +22,22 @@ is
          then E.Finite ("qx", Qx)
          else E.Finite ("qy", Qy));
       C, S, W : Real;
+      D       : constant E.Directions.Result :=
+        (if F.Kind = Success
+         then E.Direction (Start, Finish)
+         else (Invalid_Input, F.Name_Length, F.Reason_Length, F));
    begin
-      if F.Kind /= Success then
-         return Failure (F);
+      if D.Kind /= Success then
+         return Failure (D.Fault);
       end if;
-      declare
-         D : constant E.Directions.Result := E.Direction (Start, Finish);
-      begin
-         if D.Kind /= Success then
-            return Failure (D.Fault);
-         end if;
-         C := D.Value (0);
-         S := D.Value (1);
-         W := Qy * abs C;
-         return
-           Checked
-             (if Project
-              then [S * W, C * W]
-              else [C * Qx + S * Qy, C * Qy - S * Qx]);
-      end;
+      C := D.Value (0);
+      S := D.Value (1);
+      W := Qy * abs C;
+      return
+        Checked
+          (if Project
+           then [S * W, C * W]
+           else [C * Qx + S * Qy, C * Qy - S * Qx]);
    end Load;
    function Local_Load
      (Qx, Qy : Real; Start, Finish : N.Vector_2) return Vector_Result

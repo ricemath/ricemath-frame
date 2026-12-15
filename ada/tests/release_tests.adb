@@ -26,19 +26,17 @@ package body Release_Tests is
         F.El.Frame_Local_Stiffness (2.0E8, 0.004, 8.0E-5, L).Value;
       Out_F : constant Vector_6 := F.Released_Fixed_End (L, V, Ends).Value;
    begin
+      Assert ((for all R in 0 .. 5 => (for all C in 0 .. 5 =>
+        (if Ends = Neither then Replay_Rules.Same_Bits (K (R, C), Raw (R, C))
+         else True))), "unreleased bits");
+      Assert ((for all R in 0 .. 5 => (for all C in 0 .. 5 =>
+        (if ((Ends in Start | Both) and (R = 2 or C = 2))
+          or ((Ends in End_Release | Both) and (R = 5 or C = 5))
+         then Replay_Rules.Same_Bits (K (R, C), 0.0) else True))), "zero");
       for R in 0 .. 5 loop
          for C in 0 .. 5 loop
-            if Ends = Neither then
-               Assert (Replay_Rules.Same_Bits (K (R, C), Raw (R, C)),
-                 "unreleased bits");
-            end if;
-            if ((Ends in Start | Both) and (R = 2 or C = 2))
-              or ((Ends in End_Release | Both) and (R = 5 or C = 5))
-            then
-               Assert (Replay_Rules.Same_Bits (K (R, C), 0.0), "zero");
-            end if;
-            Close (K (R, C), K (C, R), Long_Float'Max (abs K (R, C), abs K (C,
-              R)));
+            Close (K (R, C), K (C, R),
+              Long_Float'Max (abs K (R, C), abs K (C, R)));
          end loop;
       end loop;
       Close (Out_F (1) + Out_F (4), V (1) + V (4), Long_Float'Max (abs Out_F

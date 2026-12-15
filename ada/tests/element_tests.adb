@@ -79,16 +79,15 @@ package body Element_Tests is
       is (if F.Kind = Invalid_Input
           then (Invalid_Input, F.Name_Length, F.Reason_Length, F)
           else (No_Value, 0, F.Reason_Length, F));
+      Entry_No : Natural;
+      function Pick (R : E.Matrix_6_Results.Result) return Scalar.Result
+      is (if R.Kind /= Success then Failure (R.Fault)
+          else (Success, 0, 0, R.Value (Entry_No / 6, Entry_No mod 6)));
       function Release_Value
         (Kind : Operation; A : N.Real_Array) return Scalar.Result;
       function Release_Value
         (Kind : Operation; A : N.Real_Array) return Scalar.Result
       is
-         Entry_No : constant Natural := Natural (A (0));
-         function Pick (R : E.Matrix_6_Results.Result) return Scalar.Result
-         is (if R.Kind /= Success
-             then Failure (R.Fault)
-             else (Success, 0, 0, R.Value (Entry_No / 6, Entry_No mod 6)));
          function Pick (R : P.Results.Result) return Scalar.Result
          is (if R.Kind /= Success then Failure (R.Fault)
              else (Success, 0, 0, R.Value (Entry_No)));
@@ -128,11 +127,6 @@ package body Element_Tests is
            (if Ada.Strings.Fixed.Index (Text, ",") > 0 then "," else " ");
          First    : Positive := Text'First;
          Last     : Natural;
-         Entry_No : Natural;
-         function Pick (R : E.Matrix_6_Results.Result) return Scalar.Result
-         is (if R.Kind /= Success
-             then Failure (R.Fault)
-             else (Success, 0, 0, R.Value (Entry_No / 6, Entry_No mod 6)));
          function Pick (R : E.Matrix_4_Results.Result) return Scalar.Result
          is (if R.Kind /= Success
              then Failure (R.Fault)
