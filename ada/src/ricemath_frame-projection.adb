@@ -2,20 +2,20 @@ package body Ricemath_Frame.Projection
   with SPARK_Mode => Off
 is
    --  Float arithmetic retains the Rust operation order.
-   function Failure (F : Error) return Results.Result
+   function Failure (F : Error) return Vector_Result
    is (if F.Kind = Invalid_Input
        then (Invalid_Input, F.Name_Length, F.Reason_Length, F)
        else (No_Value, 0, F.Reason_Length, F));
-   function Checked (V : N.Vector_2) return Results.Result
+   function Checked (V : N.Vector_2) return Vector_Result
    is (if (for all X of V => E.Helpers.Is_Finite (X))
        then (Success, 0, 0, V)
        else Failure (E.Overflow));
    function Load
      (Qx, Qy : Real; Start, Finish : N.Vector_2; Project : Boolean)
-      return Results.Result;
+      return Vector_Result;
    function Load
      (Qx, Qy : Real; Start, Finish : N.Vector_2; Project : Boolean)
-      return Results.Result
+      return Vector_Result
    is
       F : constant Error :=
         (if Project then E.Finite ("qy", Qy) else E.Finite ("qx", Qx));
@@ -46,9 +46,9 @@ is
       end;
    end Load;
    function Local_Load
-     (Qx, Qy : Real; Start, Finish : N.Vector_2) return Results.Result
+     (Qx, Qy : Real; Start, Finish : N.Vector_2) return Vector_Result
    is (Load (Qx, Qy, Start, Finish, False));
    function Projected_Load
-     (Qy : Real; Start, Finish : N.Vector_2) return Results.Result
+     (Qy : Real; Start, Finish : N.Vector_2) return Vector_Result
    is (Load (0.0, Qy, Start, Finish, True));
 end Ricemath_Frame.Projection;

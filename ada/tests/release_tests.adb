@@ -15,11 +15,8 @@ package body Release_Tests is
    procedure Close (A, B, Scale : Long_Float);
    procedure Close (A, B, Scale : Long_Float) is
    begin
-      Assert
-        (abs (A - B)
-         <= 8.0
-            * (Long_Float'Adjacent (abs Scale, Long_Float'Last) - abs Scale),
-         "property tolerance");
+      Assert (abs (A - B) <= 8.0 * (Long_Float'Adjacent (abs Scale,
+        Long_Float'Last) - abs Scale), "property tolerance");
    end Close;
    procedure Matrices (L : Long_Float; Ends : Float64.Release);
    procedure Matrices (L : Long_Float; Ends : Float64.Release) is
@@ -32,30 +29,23 @@ package body Release_Tests is
       for R in 0 .. 5 loop
          for C in 0 .. 5 loop
             if Ends = Neither then
-               Assert
-                 (Replay_Rules.Same_Bits (K (R, C), Raw (R, C)),
-                  "unreleased bits");
+               Assert (Replay_Rules.Same_Bits (K (R, C), Raw (R, C)),
+                 "unreleased bits");
             end if;
             if ((Ends in Start | Both) and (R = 2 or C = 2))
               or ((Ends in End_Release | Both) and (R = 5 or C = 5))
             then
-               Assert
-                 (Replay_Rules.Same_Bits (K (R, C), 0.0), "released zero");
+               Assert (Replay_Rules.Same_Bits (K (R, C), 0.0), "released
+                 zero");
             end if;
-            Close
-              (K (R, C),
-               K (C, R),
-               Long_Float'Max (abs K (R, C), abs K (C, R)));
+            Close (K (R, C), K (C, R), Long_Float'Max (abs K (R, C), abs K (C,
+              R)));
          end loop;
       end loop;
-      Close
-        (Out_F (1) + Out_F (4),
-         V (1) + V (4),
-         Long_Float'Max (abs Out_F (1), abs Out_F (4)));
-      Close
-        (Out_F (2) + Out_F (5) + L * Out_F (4),
-         V (2) + V (5) + L * V (4),
-         Long_Float'Max (23.0, abs (L * V (4))));
+      Close (Out_F (1) + Out_F (4), V (1) + V (4), Long_Float'Max (abs Out_F
+        (1), abs Out_F (4)));
+      Close (Out_F (2) + Out_F (5) + L * Out_F (4), V (2) + V (5) + L * V (4),
+        Long_Float'Max (23.0, abs (L * V (4))));
       Assert (Out_F (0) = V (0) and Out_F (3) = V (3), "axial unchanged");
       if Ends in Start | Both then
          Assert (Replay_Rules.Same_Bits (Out_F (2), 0.0), "start moment");
@@ -94,9 +84,8 @@ package body Release_Tests is
                  P.Projected_Load (-10.0, [0.0, 0.0], [X, Y]).Value;
             begin
                Close ((Y / 5.0 * W (0) + X / 5.0 * W (1)) * 5.0, -30.0, 30.0);
-               Assert
-                 (abs (X / 5.0 * W (0) - Y / 5.0 * W (1)) <= 80.0 * Epsilon,
-                  "vertical direction");
+               Assert (abs (X / 5.0 * W (0) - Y / 5.0 * W (1)) <= 80.0 *
+                 Epsilon, "vertical direction");
             end;
          end loop;
       end loop;
@@ -108,8 +97,6 @@ package body Release_Tests is
    end Properties;
    procedure Limits (Object : in out Fixture_Tests.Test) is
       pragma Unreferenced (Object);
-      package F is new Ricemath_Frame.Releases (Long_Float, Float64);
-      package P is new Ricemath_Frame.Projection (Long_Float, Float64);
       Nan    : constant Long_Float := To_Float ("nan");
       V      : constant Vector_6 := [-0.0, 2.5, -7.0, 3.0, -11.0, 13.0];
       Raw    : constant F.El.Matrix_6 :=
@@ -124,49 +111,36 @@ package body Release_Tests is
         F.Spring_Fixed_End (8.0, 1.0, 4.0, 0.0, 0.0, V).Value;
       Target : constant Vector_6 := F.Released_Fixed_End (4.0, V, Both).Value;
    begin
-      Assert
-        (P.Local_Load (Nan, Nan, [Nan, Nan], [Nan, Nan]).Fault.Name = "qx",
-         "load check order");
-      Assert
-        (P.Local_Load (1.0, Nan, [Nan, Nan], [Nan, Nan]).Fault.Name = "qy",
-         "load check order");
-      Assert
-        (P.Projected_Load (Nan, [Nan, Nan], [Nan, Nan]).Fault.Name = "qy",
-         "projected check order");
-      Assert
-        (F.Released_Fixed_End (0.0, [others => Nan], Both).Fault.Name = "l",
-         "length before vector");
+      Assert (P.Local_Load (Nan, Nan, [Nan, Nan], [Nan, Nan]).Fault.Name =
+        "qx", "load check order");
+      Assert (P.Local_Load (1.0, Nan, [Nan, Nan], [Nan, Nan]).Fault.Name =
+        "qy", "load check order");
+      Assert (P.Projected_Load (Nan, [Nan, Nan], [Nan, Nan]).Fault.Name = "qy",
+        "projected check order");
+      Assert (F.Released_Fixed_End (0.0, [others => Nan], Both).Fault.Name =
+        "l", "length before vector");
       for J in V'Range loop
          declare
             Bad : Vector_6 := V;
          begin
             Bad (J) := Nan;
-            Assert
-              (F.Released_Fixed_End (1.0, Bad, Both).Fault.Name = "fef",
-               "every vector entry");
+            Assert (F.Released_Fixed_End (1.0, Bad, Both).Fault.Name = "fef",
+              "every vector entry");
          end;
-         Assert
-           (Replay_Rules.Same_Bits
-              (F.Released_Fixed_End (4.0, V, Neither).Value (J), V (J)),
-            "unreleased signed zero");
-         Assert
-           (abs (Load (J) - Target (J)) <= 8.0 * Epsilon * 23.0,
-            "spring load hinge limit");
+         Assert (Replay_Rules.Same_Bits (F.Released_Fixed_End (4.0, V,
+           Neither).Value (J), V (J)), "unreleased signed zero");
+         Assert (abs (Load (J) - Target (J)) <= 8.0 * Epsilon * 23.0, "spring
+           load hinge limit");
          for K in V'Range loop
-            Assert
-              (abs (Rigid (J, K) - Raw (J, K)) < 1.0E-10, "shear rigid limit");
-            Assert
-              (abs (Spring (J, K) - Hinge (J, K)) <= 8.0 * Epsilon,
-               "spring hinge limit");
+            Assert (abs (Rigid (J, K) - Raw (J, K)) < 1.0E-10, "shear rigid
+              limit");
+            Assert (abs (Spring (J, K) - Hinge (J, K)) <= 8.0 * Epsilon,
+              "spring hinge limit");
          end loop;
       end loop;
-      Assert
-        (F.Released_Local_Stiffness (1.0E300, 1.0E10, 1.0, 1.0, Neither).Kind
-         = No_Value,
-         "overflow");
-      Assert
-        (F.Released_Fixed_End (0.25, [others => Long_Float'Last], Start).Kind
-         = No_Value,
-         "overflow");
+      Assert (F.Released_Local_Stiffness (1.0E300, 1.0E10, 1.0, 1.0,
+        Neither).Kind = No_Value, "overflow");
+      Assert (F.Released_Fixed_End (0.25, [others => Long_Float'Last],
+        Start).Kind = No_Value, "overflow");
    end Limits;
 end Release_Tests;

@@ -6,11 +6,11 @@ is
    use El;
    function C (C64 : Long_Float) return Real
    is (Real (C64));
-   function Failure (F : Error) return Results.Result
+   function Failure (F : Error) return Vector_Result
    is (if F.Kind = Invalid_Input
        then (Invalid_Input, F.Name_Length, F.Reason_Length, F)
        else (No_Value, 0, F.Reason_Length, F));
-   function Checked (V : N.Vector_6) return Results.Result
+   function Checked (V : N.Vector_6) return Vector_Result
    is (if (for all X of V => El.Helpers.Is_Finite (X))
        then (Success, 0, 0, V)
        else Failure (El.Overflow));
@@ -32,7 +32,7 @@ is
       end loop;
    end Condense;
    function Released_Local_Stiffness
-     (E, A, I, L : Real; Ends : N.Release) return El.Matrix_6_Results.Result
+     (E, A, I, L : Real; Ends : N.Release) return Matrix_Result
    is
       F : constant Error := Section (E, A, I, L);
    begin
@@ -52,7 +52,7 @@ is
       end;
    end Released_Local_Stiffness;
    function Released_Fixed_End
-     (L : Real; Fef : N.Vector_6; Ends : N.Release) return Results.Result
+     (L : Real; Fef : N.Vector_6; Ends : N.Release) return Vector_Result
    is
       F : constant Error := El.Positive_Value ("l", L);
       V : N.Vector_6 := Fef;
@@ -117,7 +117,7 @@ is
          (2.0 - Phi) * Ei * D];
    end Shear_Parts;
    function Timoshenko_Local_Stiffness
-     (E, G, A, A_Shear, I, L : Real) return El.Matrix_6_Results.Result
+     (E, G, A, A_Shear, I, L : Real) return Matrix_Result
    is
       F : constant Error := Shear_Check (E, G, A, A_Shear, I);
    begin
@@ -131,7 +131,7 @@ is
    end Timoshenko_Local_Stiffness;
    function Timoshenko_Global_Stiffness
      (E, G, A, A_Shear, I : Real; Start, Finish : N.Vector_2)
-      return El.Matrix_6_Results.Result
+      return Matrix_Result
    is
       F : constant Error := Shear_Check (E, G, A, A_Shear, I);
    begin
@@ -179,7 +179,7 @@ is
       return [(1.0 / A) / T, -((H / A) / D) / T, (1.0 / D) / T];
    end Inverse;
    function Spring_Local_Stiffness
-     (E, A, I, L, K1, K2 : Real) return El.Matrix_6_Results.Result
+     (E, A, I, L, K1, K2 : Real) return Matrix_Result
    is
       F : constant Error := Section (E, A, I, L);
    begin
@@ -212,7 +212,7 @@ is
       end;
    end Spring_Local_Stiffness;
    function Spring_Fixed_End
-     (E, I, L, K1, K2 : Real; Fef : N.Vector_6) return Results.Result
+     (E, I, L, K1, K2 : Real; Fef : N.Vector_6) return Vector_Result
    is
       F : constant Error := Section (E, 1.0, I, L);
    begin
