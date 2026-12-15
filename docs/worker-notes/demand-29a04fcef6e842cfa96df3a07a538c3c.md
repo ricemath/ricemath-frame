@@ -15,3 +15,4 @@ The direct full gate passed Rust tests in both feature modes so far; the Ada rep
 Full gate reached Go lint and failed on its read-only default cache. Retrying with XDG, staticcheck and golangci caches under target/.
 Waiting for the gate with writable caches. The code reduction is limited to shared replay field access; the aggregate budget still needs further work.
 The gate rerun remains in progress with writable caches; all original fixture and property assertions are retained.
+The full gate is still running. No further code changes; the remaining work is the 400-line budget and final gate result.
