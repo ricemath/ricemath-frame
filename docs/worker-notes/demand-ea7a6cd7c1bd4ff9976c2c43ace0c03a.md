@@ -6,3 +6,4 @@ The three AVX2 batch kernels exist; ARM64 tools and target are installed. R9 req
 The new ARM64 dispatch test failed with scalar instead of NEON before implementation. Added NEON arithmetic with the same expression order and gate prerequisites.
 Cross compilation required unsafe blocks for NEON arithmetic calls; these stay in src/simd under the existing exception. Updated prerequisite install expectations and provider entries for the new tools.
 ARM64 clippy passed and all 11 batch tests passed under QEMU in 3.68 seconds. The gate prerequisite tests now pass all 77 checks; the full gate is running.
+- 2026-12-15T06:48:11Z launcher: no commit for 60 s; 242 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, CHANGELOG.md, docs/worker-notes/demand-ea7a6cd7c1bd4ff9976c2c43ace0c03a.md, src/batch.rs, src/batch/kernel.rs, src/simd/aarch64.rs, src/simd/mod.rs, tests/batch.rs, tools/gate.sh.
