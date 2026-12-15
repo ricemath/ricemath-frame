@@ -4,3 +4,4 @@ Keep scalar operation order and require the ARM64 tools in the gate.
 Run focused tests and the project gate, and record any limitation.
 The three AVX2 batch kernels exist; ARM64 tools and target are installed. R9 requires missing tools to fail, overriding the older skip criterion.
 The new ARM64 dispatch test failed with scalar instead of NEON before implementation. Added NEON arithmetic with the same expression order and gate prerequisites.
+Cross compilation required unsafe blocks for NEON arithmetic calls; these stay in src/simd under the existing exception. Updated prerequisite install expectations and provider entries for the new tools.

@@ -549,6 +549,8 @@ test("gate-setup.sh names the prerequisite installs", () => {
   const apt = setup.split("sudo apt-get install -y")[1].split("\n\n")[0].replace(/\\/g, "").split(/\s+/).filter(Boolean);
   assert.deepEqual(apt, [
     "build-essential",
+    "gcc-aarch64-linux-gnu",
+    "qemu-user",
     "clang-tidy",
     "cppcheck",
     "gcc-mingw-w64-x86-64",
@@ -564,7 +566,7 @@ test("gate-setup.sh names the prerequisite installs", () => {
     "wine64",
   ]);
   for (const text of [
-    "rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu",
+    "rustup target add aarch64-unknown-linux-gnu thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu",
     "sudo npm install --global typescript@5.9.3",
     "ruff==0.17.6",
     "pytest==9.2.0",
@@ -600,6 +602,8 @@ test("gate-setup.sh provides every tool that tools/gate.sh requires", () => {
   const required = [...new Set([...loop, "maturin"])];
   const image = new Set(["cargo", "rustup", "node", "go", "python3", "c++", "cc", "g++", "gcc", "perl", "prove"]);
   const provider = {
+    "aarch64-linux-gnu-gcc": "gcc-aarch64-linux-gnu",
+    "qemu-aarch64": "qemu-user",
     "clang-tidy": "clang-tidy",
     cppcheck: "cppcheck",
     gofumpt: "mvdan.cc/gofumpt@",
