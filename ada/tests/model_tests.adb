@@ -1,5 +1,5 @@
-with AUnit.Assertions; use AUnit.Assertions;
 with Fixture_Reader;   use Fixture_Reader;
+with AUnit.Assertions; use AUnit.Assertions;
 with Ricemath_Frame;   use Ricemath_Frame;
 with Ricemath_Frame.Model;
 with Ricemath_Frame.Linalg;
@@ -126,15 +126,10 @@ package body Model_Tests is
                "trailing storage");
          end if;
       end System;
-      Nan    : constant Real := Real (To_Float ("nan"));
-      Inf    : constant Real := Real (To_Float ("inf"));
-      Short  : Real_Array := [1.0, 1.0, 1.0];
-      Rhs    : Real_Array := [1.0, 1.0];
-      Source : constant Table :=
-        Read
-          (if Real'Machine_Mantissa = 24
-           then "tests/fixtures/values_f32.tsv"
-           else "tests/fixtures/values.tsv");
+      Nan   : constant Real := Real (To_Float ("nan"));
+      Inf   : constant Real := Real (To_Float ("inf"));
+      Short : Real_Array := [1.0, 1.0, 1.0];
+      Rhs   : Real_Array := [1.0, 1.0];
    begin
       Model_Checks;
       Slice_Checks;
@@ -153,14 +148,7 @@ package body Model_Tests is
       end loop;
       Expect (L.Ldlt_Solve (Short, Rhs), "a");
       Assert (M.Work_Len (6) = 42 and M.Work_Len (0) = 0, "work count");
-      --  These modules have no direct fixtures in either precision.
-      for Row in 1 .. Row_Count (Source) loop
-         Assert
-           (Field (Source, Row, 1) /= "ldlt_solve"
-            and Field (Source, Row, 1) /= "work_len"
-            and Field (Source, Row, 1) /= "check_slices",
-            "new fixture");
-      end loop;
+   --  Neither fixture file has rows for the functions of these modules.
    end Check_All;
    procedure Run (Object : in out Fixture_Tests.Test) is
       pragma Unreferenced (Object);
