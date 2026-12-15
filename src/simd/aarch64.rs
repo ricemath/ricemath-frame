@@ -33,7 +33,8 @@ macro_rules! kernel {
                     impl core::ops::$trait for V {
                         type Output = Self;
                         fn $method(self, rhs: Self) -> Self {
-                            Self($op(self.0, rhs.0))
+                            // SAFETY: NEON is part of the ARM64 baseline.
+                            Self(unsafe { $op(self.0, rhs.0) })
                         }
                     }
                 };
@@ -45,7 +46,8 @@ macro_rules! kernel {
             impl core::ops::Neg for V {
                 type Output = Self;
                 fn neg(self) -> Self {
-                    Self($neg(self.0))
+                    // SAFETY: NEON is part of the ARM64 baseline. Negation flips the sign.
+                    Self(unsafe { $neg(self.0) })
                 }
             }
             pub(super) fn run<T: Float>(
