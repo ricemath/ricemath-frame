@@ -269,7 +269,7 @@ package body Solver_Tests is
          Assert
            (Count
             = (if Ada.Strings.Fixed.Index (Path, "fixtures") > 0
-               then 282
+               then 270
                elsif Ada.Strings.Fixed.Index (Path, "p_delta") > 0
                then 26
                else 9),
