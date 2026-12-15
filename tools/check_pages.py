@@ -10,7 +10,7 @@ U = B + "docs/pages/under-construction.md#"
 ITEMS = (
     "Rust|README.md,Go|go/README.md,Python|python/README.md,"
     "JavaScript and TypeScript|wasm/js/README.md,C|docs/c-api.md,R|#r,Perl|docs/perl.md,"
-    "Java|#java,Ada|#ada,Kotlin|#kotlin,Fortran|#fortran,MATLAB and Octave|docs/matlab.md,"
+    "Java|#java,Ada|docs/ada.md,Kotlin|#kotlin,Fortran|#fortran,MATLAB and Octave|docs/matlab.md,"
     "C# and .NET|#csharp,Excel|docs/excel.md,PHP|#php,Swift|#swift,Visual Basic|#vb"
 )
 LINKS = []
