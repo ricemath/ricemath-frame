@@ -1,8 +1,6 @@
 with Ricemath_Frame.Float_Helpers;
 
-package body Ricemath_Frame.Model
-  with SPARK_Mode => Off
-is
+package body Ricemath_Frame.Model is
    use N;
    package H is new Float_Helpers (Real);
    function Invalid (Name, Reason : String) return Error

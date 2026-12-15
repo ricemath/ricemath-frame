@@ -9,14 +9,12 @@ package Ricemath_Frame.Model with SPARK_Mode => Off is
    function Dofs (Item : N.Truss) return Natural;
    --  3*nodes for [ux,uy,rz]. Unit: count. No error; must fit Natural.
    function Dofs (Item : N.Frame) return Natural;
-   --  Check finite nodes, bar indices, E>0, area>0, distinct ends,
-   --  supports, loads. Invalid_Input names the first bad slice.
-   --  Units: length, force. Springs >=0, finite, never fixed.
-   --  No truss rotation or moment. Stability requires a solve.
+   --  Check finite nodes, valid bar ends, E>0, area>0; supports then loads.
+   --  Units: length, force. Finite springs >=0, never fixed; no rotation.
+   --  No truss moment. Invalid_Input: first bad slice. No stability test.
    function Check (Item : N.Truss) return Error;
-   --  As above; members also need inertia>0 (length**4). Then check
-   --  member_loads: valid member indices and finite fixed-end forces.
-   --  Units: moments and rotation springs force*length. No stability test.
+   --  As above, with inertia>0; check valid, finite member_loads last.
+   --  Units: inertia length**4; moments and rotation springs force*length.
    --  Invalid_Input: nodes, members, supports, loads, member_loads in order.
    function Check (Item : N.Frame) return Error;
    --  work>=n*(n+1), disp=react=n. Unit: count; n*(n+1) must fit Natural.
