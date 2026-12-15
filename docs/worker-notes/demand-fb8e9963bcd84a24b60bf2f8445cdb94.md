@@ -15,3 +15,4 @@ Ada gate now passes: 17 AUnit tests, SPARK proof, and the optional-tool gate reg
 Restored unchanged test sections after formatting; retained only replay extensions and the new property tests. Full gate passed repository metadata, fixture integrity, Rust formatting and clippy so far.
 git show returned abbreviated source text, so it could not restore unchanged declarations. Used the raw Git blob instead to avoid that display truncation.
 Restored the unchanged Evaluate dispatch from the available base prefix and kept the larger argument buffer. This removes unrelated formatter churn while preserving every new replay.
+Kept the compact original row-count table layout; total added lines are now within the task limit. Full Rust tests and doctests have passed; no_std and the remaining language checks are in progress.
