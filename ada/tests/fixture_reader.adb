@@ -6,10 +6,12 @@ with Ada.Strings.Fixed;
 package body Fixture_Reader is
    use Strings;
 
-   function Fail (Name : String; Line : Positive; Why : String)
-      return String
-   is (Name & ":" & Ada.Strings.Fixed.Trim (Line'Image, Ada.Strings.Both)
-       & ": " & Why);
+   function Fail (Name : String; Line : Positive; Why : String) return String
+   is (Name
+       & ":"
+       & Ada.Strings.Fixed.Trim (Line'Image, Ada.Strings.Both)
+       & ": "
+       & Why);
 
    function Split (Line : String) return Field_Vectors.Vector is
       Result : Field_Vectors.Vector;
@@ -42,10 +44,14 @@ package body Fixture_Reader is
             Result.Columns := Fields;
          elsif Fields.Length /= Result.Columns.Length then
             raise Fixture_Error
-              with Fail
-                     (Name, Number,
-                      "row has" & Fields.Length'Image & " fields, want"
-                      & Result.Columns.Length'Image);
+              with
+                Fail
+                  (Name,
+                   Number,
+                   "row has"
+                   & Fields.Length'Image
+                   & " fields, want"
+                   & Result.Columns.Length'Image);
          else
             Result.Rows.Append (Fields);
          end if;
@@ -126,8 +132,11 @@ package body Fixture_Reader is
          end if;
       end loop;
       if Mark /= 0 and then Lower (Mark) = 'e' then
-         return Long_Float'Value
-           (Lower (Lower'First .. Mark - 1) & ".0" & Lower (Mark .. Lower'Last));
+         return
+           Long_Float'Value
+             (Lower (Lower'First .. Mark - 1)
+              & ".0"
+              & Lower (Mark .. Lower'Last));
       end if;
       return Long_Float'Value (Lower);
    exception
@@ -135,9 +144,9 @@ package body Fixture_Reader is
          raise Fixture_Error with "bad fixture float """ & Value & """";
    end To_Float;
 
-   function Hex_Bits (Value : String) return Long_Long_Unsigned is
+   function Hex_Bits (Value : String) return Interfaces.Unsigned_64 is
    begin
-      return Long_Long_Unsigned'Value ("16#" & Value & "#");
+      return Interfaces.Unsigned_64'Value ("16#" & Value & "#");
    exception
       when Constraint_Error =>
          raise Fixture_Error with "bad hex bits """ & Value & """";

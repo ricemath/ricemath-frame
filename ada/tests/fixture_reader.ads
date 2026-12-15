@@ -3,6 +3,7 @@
 --  names. A dash marks an absent field.
 with Ada.Containers.Vectors;
 with Ada.Strings.Unbounded;
+with Interfaces;
 
 package Fixture_Reader is
    Fixture_Error : exception;
@@ -19,7 +20,7 @@ package Fixture_Reader is
    function Is_Absent (Value : String) return Boolean;
    --  Decimal text, nan, inf and -inf. An empty field is an error.
    function To_Float (Value : String) return Long_Float;
-   function Hex_Bits (Value : String) return Long_Long_Unsigned;
+   function Hex_Bits (Value : String) return Interfaces.Unsigned_64;
 
 private
    package Strings renames Ada.Strings.Unbounded;
@@ -27,7 +28,9 @@ private
      Ada.Containers.Vectors (Positive, Strings.Unbounded_String, Strings."=");
    package Row_Vectors is new
      Ada.Containers.Vectors
-       (Positive, Field_Vectors.Vector, Field_Vectors."=");
+       (Positive,
+        Field_Vectors.Vector,
+        Field_Vectors."=");
    type Table is record
       Columns : Field_Vectors.Vector;
       Rows    : Row_Vectors.Vector;

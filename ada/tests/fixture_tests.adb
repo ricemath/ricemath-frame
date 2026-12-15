@@ -1,6 +1,8 @@
 with Ada.Command_Line;
 with Ada.Exceptions;
 with Ada.Strings.Fixed;
+with Ada.Unchecked_Conversion;
+with Interfaces;
 with AUnit;
 with AUnit.Assertions;
 with AUnit.Reporter.Text;
@@ -15,7 +17,6 @@ with Ricemath_Frame.Libm;
 package body Fixture_Tests is
    use AUnit.Assertions;
    use Fixture_Reader;
-   use type Interfaces.Unsigned_64;
 
    --  The row counts of the Go reader (go test, TestFixtureRows).
    F64_Rows : constant := 2449;
@@ -42,8 +43,17 @@ package body Fixture_Tests is
    begin
       begin
          declare
-            Dummy : constant Table := Parse ("a" & ASCII.HT & "b" & ASCII.LF
-              & "# note" & ASCII.LF & "1" & ASCII.LF, "sample");
+            Dummy : constant Table :=
+              Parse
+                ("a"
+                 & ASCII.HT
+                 & "b"
+                 & ASCII.LF
+                 & "# note"
+                 & ASCII.LF
+                 & "1"
+                 & ASCII.LF,
+                 "sample");
          begin
             Assert (Row_Count (Dummy) = 0, "unreachable");
          end;
@@ -52,7 +62,8 @@ package body Fixture_Tests is
             Seen := True;
             Assert
               (Ada.Strings.Fixed.Index
-                 (Ada.Exceptions.Exception_Message (Error), "sample:3:") = 1,
+                 (Ada.Exceptions.Exception_Message (Error), "sample:3:")
+               = 1,
                "the error names the line");
       end;
       Assert (Seen, "a short row raises");
@@ -79,7 +90,7 @@ package body Fixture_Tests is
    begin
       Assert (To_Float ("2.4e-27") = 2.4E-27, "exponent without point");
       Assert (To_Float ("-0.5") = -0.5, "negative");
-      Assert (not Is_Finite (To_Float ("inf")), "inf");
+      Assert (not Double.Is_Finite (To_Float ("inf")), "inf");
       Assert (To_Float ("-inf") < 0.0, "-inf");
       Assert (Nan /= Nan, "nan");
       Assert (Is_Absent ("-") and not Is_Absent ("0"), "absent");
@@ -90,36 +101,65 @@ package body Fixture_Tests is
       Assert (Mono_Ok ("up", 1.0, 0.0, 1.0, 0.0), "flat is monotonic");
       Assert (not Mono_Ok ("down", 1.0, 0.0, 2.0, 0.0), "step against");
       Assert (Same_Bits (Nan, Nan) and not Same_Bits (0.0, -0.0), "bits");
-      Assert (Double.Abs_Of (-3.0) = 3.0 and Single.Abs_Of (-3.0) = 3.0,
-              "abs");
+      Assert
+        (Double.Abs_Of (-3.0) = 3.0 and Single.Abs_Of (-3.0) = 3.0, "abs");
       Assert (Double.Hypot (3.0, 4.0) = 5.0, "hypot");
       Assert (Single.Sqrt (4.0) = 2.0 and Double.Sqrt (9.0) = 3.0, "sqrt");
-      Assert (Single.Is_Finite (1.0) and not Double.Is_Finite (Nan),
-              "finite");
+      Assert (Single.Is_Finite (1.0) and not Double.Is_Finite (Nan), "finite");
    end Values_And_Rules;
-
-   function Is_Finite (X : Long_Float) return Boolean
-   is (X = X and then abs X <= Long_Float'Last);
 
    procedure Libm_Bits (Object : in out Test) is
       pragma Unreferenced (Object);
-      use Ricemath_Frame;
-      Source : constant Table := Read ("ada/tests/libm_vectors.tsv");
+      use Interfaces;
+      function Wide is new Ada.Unchecked_Conversion (Unsigned_64, Long_Float);
+      function Bits is new Ada.Unchecked_Conversion (Long_Float, Unsigned_64);
+      function Narrow is new Ada.Unchecked_Conversion (Unsigned_32, Float);
+      function Bits32 is new Ada.Unchecked_Conversion (Float, Unsigned_32);
+      Source  : constant Table := Read ("ada/tests/libm_vectors.tsv");
       Checked : Natural := 0;
+
+      function Run_64 (Kind : String; X, Y : Unsigned_64) return Unsigned_64
+      is (Bits
+            (if Kind = "sqrt64"
+             then Ricemath_Frame.Libm.Sqrt (Wide (X))
+             else Ricemath_Frame.Libm.Hypot (Wide (X), Wide (Y))));
+
+      function Run_32 (Kind : String; X, Y : Unsigned_32) return Unsigned_32
+      is (Bits32
+            (if Kind = "sqrt32"
+             then Ricemath_Frame.Libm.Sqrtf (Narrow (X))
+             else Ricemath_Frame.Libm.Hypotf (Narrow (X), Narrow (Y))));
+
+      --  Equal bits, or both NaN (the sign of a NaN is not a result).
+      function Same_64 (A, B : Unsigned_64) return Boolean
+      is (A = B or else (Wide (A) /= Wide (A) and then Wide (B) /= Wide (B)));
+
+      function Same_32 (A, B : Unsigned_32) return Boolean
+      is (A = B
+          or else (Narrow (A) /= Narrow (A)
+                   and then Narrow (B) /= Narrow (B)));
    begin
       Assert (Row_Count (Source) > 1000, "vector rows");
       for Row in 1 .. Row_Count (Source) loop
          declare
             Kind : constant String := Field (Source, Row, 1);
-            Xb   : constant Long_Long_Unsigned := Hex_Bits (Field (Source, Row, 2));
-            Yb   : constant Long_Long_Unsigned := Hex_Bits (Field (Source, Row, 3));
-            Want : constant Long_Long_Unsigned := Hex_Bits (Field (Source, Row, 4));
-            Got  : Long_Long_Unsigned;
+            Xb   : constant Interfaces.Unsigned_64 :=
+              Hex_Bits (Field (Source, Row, 2));
+            Yb   : constant Interfaces.Unsigned_64 :=
+              Hex_Bits (Field (Source, Row, 3));
+            Want : constant Interfaces.Unsigned_64 :=
+              Hex_Bits (Field (Source, Row, 4));
+            Good : Boolean;
          begin
-            Got := Libm_Test_Support.Run (Kind, Xb, Yb);
-            Assert
-              (Libm_Test_Support.Same (Kind, Got, Want),
-               "row" & Row'Image & " " & Kind & ": bits differ");
+            if Kind (Kind'Last - 1 .. Kind'Last) = "64" then
+               Good := Same_64 (Run_64 (Kind, Xb, Yb), Want);
+            else
+               Good :=
+                 Same_32
+                   (Run_32 (Kind, Unsigned_32 (Xb), Unsigned_32 (Yb)),
+                    Unsigned_32 (Want));
+            end if;
+            Assert (Good, "row" & Row'Image & " " & Kind & ": bits differ");
             Checked := Checked + 1;
          end;
       end loop;

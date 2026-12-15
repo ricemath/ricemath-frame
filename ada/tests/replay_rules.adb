@@ -15,8 +15,8 @@ package body Replay_Rules is
    is (Within (abs (Y - X), Bound + abs (X - O)));
 
    function Mono_Ok
-     (Direction                   : String;
-      Prev_Y, Prev_Bound, Y, Bnd : Long_Float) return Boolean
+     (Direction : String; Prev_Y, Prev_Bound, Y, Bnd : Long_Float)
+      return Boolean
    is (Within
          (-(if Direction = "up" then Y - Prev_Y else Prev_Y - Y),
           2.0 * Long_Float'Max (Bnd, Prev_Bound)));

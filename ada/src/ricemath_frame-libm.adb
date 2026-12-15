@@ -12,7 +12,7 @@ is
    function To_Bits32 is new Ada.Unchecked_Conversion (Float, Unsigned_32);
    function From_Bits32 is new Ada.Unchecked_Conversion (Unsigned_32, Float);
 
-   Quiet_Nan : constant Long_Float := From_Bits (16#7FF8_0000_0000_0000#);
+   Quiet_Nan   : constant Long_Float := From_Bits (16#7FF8_0000_0000_0000#);
    Quiet_Nan32 : constant Float := From_Bits32 (16#7FC0_0000#);
 
    function Sqrt (X : Long_Float) return Long_Float is
@@ -44,16 +44,18 @@ is
    end Square;
 
    function Hypot (X, Y : Long_Float) return Long_Float is
-      X1p700  : constant Long_Float := From_Bits (16#6BB0_0000_0000_0000#);
-      X1p_700 : constant Long_Float := From_Bits (16#1430_0000_0000_0000#);
-      Mask    : constant Unsigned_64 := 16#7FFF_FFFF_FFFF_FFFF#;
-      Uxi     : Unsigned_64 := To_Bits (X) and Mask;
-      Uyi     : Unsigned_64 := To_Bits (Y) and Mask;
-      Ux, Uy  : Long_Float;
-      Ex, Ey  : Integer;
-      Z       : Long_Float := 1.0;
+      X1p700         : constant Long_Float :=
+        From_Bits (16#6BB0_0000_0000_0000#);
+      X1p_700        : constant Long_Float :=
+        From_Bits (16#1430_0000_0000_0000#);
+      Mask           : constant Unsigned_64 := 16#7FFF_FFFF_FFFF_FFFF#;
+      Uxi            : Unsigned_64 := To_Bits (X) and Mask;
+      Uyi            : Unsigned_64 := To_Bits (Y) and Mask;
+      Ux, Uy         : Long_Float;
+      Ex, Ey         : Integer;
+      Z              : Long_Float := 1.0;
       Hx, Lx, Hy, Ly : Long_Float;
-      Tmp     : Unsigned_64;
+      Tmp            : Unsigned_64;
    begin
       --  Arrange |x| >= |y|.
       if Uxi < Uyi then
@@ -122,8 +124,8 @@ is
          Ux := Ux * X1p90;
          Uy := Uy * X1p90;
       end if;
-      Wide := Long_Float (Ux) * Long_Float (Ux)
-        + Long_Float (Uy) * Long_Float (Uy);
+      Wide :=
+        Long_Float (Ux) * Long_Float (Ux) + Long_Float (Uy) * Long_Float (Uy);
       return Z * Sqrtf (Float (Wide));
    end Hypotf;
 end Ricemath_Frame.Libm;

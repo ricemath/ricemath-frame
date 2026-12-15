@@ -1,4 +1,5 @@
 --  The comparison rules of the Rust replay helper (tests/common/mod.rs).
+
 package Replay_Rules is
    --  Err <= Bound, false for NaN.
    function Within (Err, Bound : Long_Float) return Boolean;
@@ -11,8 +12,8 @@ package Replay_Rules is
    --  Route P: no step against the direction, "up" or "down", larger than
    --  twice the larger bound of the two rows.
    function Mono_Ok
-     (Direction                   : String;
-      Prev_Y, Prev_Bound, Y, Bnd : Long_Float) return Boolean;
+     (Direction : String; Prev_Y, Prev_Bound, Y, Bnd : Long_Float)
+      return Boolean;
    --  Equal bits, or both NaN.
    function Same_Bits (A, B : Long_Float) return Boolean;
 end Replay_Rules;

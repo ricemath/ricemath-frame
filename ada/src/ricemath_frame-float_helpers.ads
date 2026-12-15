@@ -1,9 +1,10 @@
 --  The helpers of the Rust Float trait that the functions use.
+
 generic
    type Real is digits <>;
-package Ricemath_Frame.Float_Helpers
-  with SPARK_Mode => Off
-  --  Float arithmetic and bit conversion are outside SPARK.
+package Ricemath_Frame.Float_Helpers with
+    SPARK_Mode => Off
+    --  Float arithmetic and bit conversion are outside SPARK.
 is
    function From_F64 (V : Long_Float) return Real;
    function To_F64 (X : Real) return Long_Float;
