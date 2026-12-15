@@ -9,3 +9,4 @@ Fixed Ada line-length errors and split the new tests into short subprograms. The
 Ada compilation found null-array access constraints and output alias warnings in the tests. Correcting those test declarations and adding inclined bars, rigid translation, and strain-overflow output checks.
 Ada gate passed: 16 AUnit cases, dual-precision thermal fixture rows, recovery edge cases, formatting, and SPARK checks; gnatcheck is unavailable. Running the full repository gate next.
 Full gate has passed fixture integrity, specs, page checks, and started Rust checks. No fixtures, core Rust, or gate configuration changed.
+The change is under 400 added lines. Full-gate lint stages passed; waiting for Rust tests and binding checks.
