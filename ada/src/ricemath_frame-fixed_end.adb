@@ -80,20 +80,12 @@ is
          return Pack (-Acc (0), -Acc (1), -Acc (2), -Acc (3));
       end;
    end Fef_Partial_Uniform;
-   function Fef_Point (P, A, L : Real) return Results.Result is
-      F : constant Error := Check ("p", P, A, L);
-   begin
-      if F.Kind /= Success then
-         return Failure (F);
-      end if;
-      declare
-         S : constant Four := Shape (A / L, (L - A) / L, L);
-      begin
-         return Pack (-(P * S (0)), -(P * S (1)), -(P * S (2)), -(P * S (3)));
-      end;
-   end Fef_Point;
-   function Fef_Couple (M, A, L : Real) return Results.Result is
-      F : constant Error := Check ("m", M, A, L);
+   function Concentrated
+     (Load, A, L : Real; Couple : Boolean) return Results.Result;
+   function Concentrated
+     (Load, A, L : Real; Couple : Boolean) return Results.Result
+   is
+      F : constant Error := Check ((if Couple then "m" else "p"), Load, A, L);
    begin
       if F.Kind /= Success then
          return Failure (F);
@@ -101,12 +93,25 @@ is
       declare
          Xi  : constant Real := A / L;
          Eta : constant Real := (L - A) / L;
-         D1  : constant Real := -(C (6.0) * (Xi * Eta)) / L;
-         D2  : constant Real := Eta * (((L - 2.0 * A) - A) / L);
-         D3  : constant Real := C (6.0) * (Xi * Eta) / L;
-         D4  : constant Real := Xi * (((2.0 * A - L) + (A - L)) / L);
+         S   : constant Four :=
+           (if Couple
+            then
+              [-(C (6.0) * (Xi * Eta)) / L,
+               Eta * (((L - 2.0 * A) - A) / L),
+               C (6.0) * (Xi * Eta) / L,
+               Xi * (((2.0 * A - L) + (A - L)) / L)]
+            else Shape (Xi, Eta, L));
       begin
-         return Pack (-(M * D1), -(M * D2), -(M * D3), -(M * D4));
+         return
+           Pack
+             (-(Load * S (0)),
+              -(Load * S (1)),
+              -(Load * S (2)),
+              -(Load * S (3)));
       end;
-   end Fef_Couple;
+   end Concentrated;
+   function Fef_Point (P, A, L : Real) return Results.Result
+   is (Concentrated (P, A, L, False));
+   function Fef_Couple (M, A, L : Real) return Results.Result
+   is (Concentrated (M, A, L, True));
 end Ricemath_Frame.Fixed_End;
