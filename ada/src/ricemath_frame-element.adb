@@ -47,16 +47,10 @@ is
         [-Xx, -Xy, Sg, Xx, Xy, Sg],
         [-Xy, -Yy, -Cg, Xy, Yy, -Cg],
         [-Sg, Cg, H2, Sg, -Cg, H]]);
-   function Checked (K : Matrix_6) return Matrix_6_Results.Result;
-   function Checked (K : Matrix_6) return Matrix_6_Results.Result is
-   begin
-      for V of K loop
-         if not Helpers.Is_Finite (V) then
-            return (No_Value, 0, 42, Overflow);
-         end if;
-      end loop;
-      return (Success, 0, 0, K);
-   end Checked;
+   function Checked (K : Matrix_6) return Matrix_6_Results.Result
+   is (if (for all V of K => Helpers.Is_Finite (V))
+       then (Success, 0, 0, K)
+       else (No_Value, 0, 42, Overflow));
    function Section (E, A, I : Real) return Error
    is (if Positive_Value ("e", E).Kind /= Success
        then Positive_Value ("e", E)
@@ -68,16 +62,12 @@ is
    function Direction (Start, Finish : N.Vector_2) return Directions.Result is
       Dx, Dy, L : Real;
    begin
-      for V of Start loop
-         if not Helpers.Is_Finite (V) then
-            return (Invalid_Input, 5, 14, Invalid ("start", "must be finite"));
-         end if;
-      end loop;
-      for V of Finish loop
-         if not Helpers.Is_Finite (V) then
-            return (Invalid_Input, 3, 14, Invalid ("end", "must be finite"));
-         end if;
-      end loop;
+      if (for some V of Start => not Helpers.Is_Finite (V)) then
+         return (Invalid_Input, 5, 14, Invalid ("start", "must be finite"));
+      end if;
+      if (for some V of Finish => not Helpers.Is_Finite (V)) then
+         return (Invalid_Input, 3, 14, Invalid ("end", "must be finite"));
+      end if;
       Dx := Finish (0) - Start (0);
       Dy := Finish (1) - Start (1);
       L := Helpers.Hypot (Dx, Dy);
@@ -122,11 +112,9 @@ is
             return Failure (D.Fault);
          end if;
          if Geometric then
-            for V of D.Value loop
-               if not Helpers.Is_Finite (V) then
-                  return (No_Value, 0, 42, Overflow);
-               end if;
-            end loop;
+            if (for some V of D.Value => not Helpers.Is_Finite (V)) then
+               return (No_Value, 0, 42, Overflow);
+            end if;
             declare
                K : constant Matrix_6_Results.Result :=
                  Frame_Local_Geometric_Stiffness (Force, D.Value (2));
@@ -177,14 +165,10 @@ is
    function Truss_Global_Stiffness
      (E, A : Real; Start, Finish : N.Vector_2) return Matrix_4_Results.Result
    is
-      Fe : constant Error := Positive_Value ("e", E);
-      Fa : constant Error := Positive_Value ("a", A);
+      F : constant Error := Section (E, A, 1.0);
    begin
-      if Fe.Kind /= Success then
-         return Failure_4 (Fe);
-      end if;
-      if Fa.Kind /= Success then
-         return Failure_4 (Fa);
+      if F.Kind /= Success then
+         return Failure_4 (F);
       end if;
       declare
          D : constant Directions.Result := Direction (Start, Finish);
@@ -205,12 +189,10 @@ is
                [-Xx, -Xy, Xx, Xy],
                [-Xy, -Yy, Xy, Yy]];
          begin
-            for V of K loop
-               if not Helpers.Is_Finite (V) then
-                  return (No_Value, 0, 42, Overflow);
-               end if;
-            end loop;
-            return (Success, 0, 0, K);
+            return
+              (if (for all V of K => Helpers.Is_Finite (V))
+               then (Success, 0, 0, K)
+               else (No_Value, 0, 42, Overflow));
          end;
       end;
    end Truss_Global_Stiffness;

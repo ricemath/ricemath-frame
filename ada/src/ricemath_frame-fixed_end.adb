@@ -24,17 +24,13 @@ is
          and then (not E.Helpers.Is_Finite (A) or else A < 0.0 or else A > L)
        then E.Invalid ("a", "must be finite and between 0 and l")
        else (Success, 0, 0));
-   function Pack (V1, M1, V2, M2 : Real) return Results.Result;
-   function Pack (V1, M1, V2, M2 : Real) return Results.Result is
-      V : constant N.Vector_6 := [0.0, V1, M1, 0.0, V2, M2];
-   begin
-      for X of V loop
-         if not E.Helpers.Is_Finite (X) then
-            return (No_Value, 0, 42, E.Overflow);
-         end if;
-      end loop;
-      return (Success, 0, 0, V);
-   end Pack;
+   function Pack (V1, M1, V2, M2 : Real) return Results.Result
+   is (if E.Helpers.Is_Finite (V1)
+         and then E.Helpers.Is_Finite (M1)
+         and then E.Helpers.Is_Finite (V2)
+         and then E.Helpers.Is_Finite (M2)
+       then (Success, 0, 0, [0.0, V1, M1, 0.0, V2, M2])
+       else (No_Value, 0, 42, E.Overflow));
    function Fef_Uniform (W, L : Real) return Results.Result is
       F : constant Error := Check ("w", W, 0.0, L, False);
    begin
