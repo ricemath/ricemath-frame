@@ -92,8 +92,6 @@ is
         Check_Tail (Item.Nodes'Length, 2, Item.Supports.all, Item.Loads.all);
    end Check;
    function Check (Item : Frame) return Error is
-      Tail : constant Error :=
-        Check_Tail (Item.Nodes'Length, 3, Item.Supports.all, Item.Loads.all);
    begin
       if not Check_Nodes (Item.Nodes.all) then
          return Invalid ("nodes", "every coordinate must be finite");
@@ -113,9 +111,15 @@ is
             end if;
          end;
       end loop;
-      if Tail.Kind /= Success then
-         return Tail;
-      end if;
+      declare
+         Tail : constant Error :=
+           Check_Tail
+             (Item.Nodes'Length, 3, Item.Supports.all, Item.Loads.all);
+      begin
+         if Tail.Kind /= Success then
+            return Tail;
+         end if;
+      end;
       for L of Item.Member_Loads.all loop
          if L.Member_Index >= Item.Members'Length then
             return Invalid ("member_loads", "a member index is out of range");

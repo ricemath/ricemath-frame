@@ -9,10 +9,8 @@ with Ricemath_Frame.Linalg;
 package body Model_Tests is
    generic
       type Real is digits <>;
-   package Cases is
-      procedure Run;
-   end Cases;
-   package body Cases is
+   procedure Cases;
+   procedure Cases is
       package N is new Numerics (Real);
       use N;
       package M is new Ricemath_Frame.Model (Real, N);
@@ -22,10 +20,7 @@ package body Model_Tests is
          package R is new Numerics (Real);
          package RM is new Ricemath_Frame.Model (Real, R);
          Data   : constant Table :=
-           Parse
-             ("v"
-              & ASCII.LF
-              & Ada.Strings.Fixed.Translate
+           Parse ("v" & ASCII.LF & Ada.Strings.Fixed.Translate
                   (Text, Ada.Strings.Maps.To_Mapping (",", [1 => ASCII.LF])),
               "model");
          function V (J : Positive) return Real
@@ -52,44 +47,28 @@ package body Model_Tests is
          Points : aliased R.Node_Array :=
            [for J in 1 .. Nn => [V (P + 2 * J - 2), V (P + 2 * J - 1)]];
          Bs     : aliased R.Bar_Array :=
-           [for J in 1 .. Ne =>
-              (Id (At_E (J)),
-               Id (At_E (J) + 1),
-               V (At_E (J) + 2),
-               V (At_E (J) + 3))];
+           [for J in 1 .. Ne => (Id (At_E (J)), Id (At_E (J) + 1),
+               V (At_E (J) + 2), V (At_E (J) + 3))];
          Ms     : aliased R.Member_Array :=
-           [for J in 1 .. (if Framed then Ne else 0) =>
-              (Id (At_E (J)),
-               Id (At_E (J) + 1),
-               V (At_E (J) + 2),
-               V (At_E (J) + 3),
-               V (At_E (J) + 4),
-               R.Release'Val (Id (At_E (J) + 5)))];
+           [for J in 1 .. (if Framed then Ne else 0) => (Id (At_E (J)),
+               Id (At_E (J) + 1), V (At_E (J) + 2), V (At_E (J) + 3),
+               V (At_E (J) + 4), R.Release'Val (Id (At_E (J) + 5)))];
          Ss     : aliased R.Support_Array :=
-           [for J in 1 .. Ns =>
-              (Id (At_S (J)),
+           [for J in 1 .. Ns => (Id (At_S (J)),
                [for K in 0 .. 2 => K < C and then V (At_S (J) + 1 + K) /= 0.0],
                [for K in 0 .. 2 =>
                   (if K < C then V (At_S (J) + 1 + C + K) else 0.0)])];
          Ls     : aliased R.Nodal_Load_Array :=
-           [for J in 1 .. Nl =>
-              (Id (At_L (J)),
-               [for K in 0 .. 2 =>
+           [for J in 1 .. Nl => (Id (At_L (J)), [for K in 0 .. 2 =>
                   (if K < C then V (At_L (J) + 1 + K) else 0.0)])];
          Mls    : aliased R.Member_Load_Array :=
-           [for J in 1 .. Nm =>
-              (Id (Ml + 7 * J - 7),
+           [for J in 1 .. Nm => (Id (Ml + 7 * J - 7),
                [for K in 0 .. 5 => V (Ml + 7 * J - 6 + K)])];
       begin
          Assert (Row_Count (Data) = Ml - 1 + 7 * Nm, "decoded all fields");
          if Framed then
-            return
-              RM.Check
-                (R.Frame'
-                   (Points'Access,
-                    Ms'Access,
-                    Ss'Access,
-                    Ls'Access,
+            return RM.Check
+                (R.Frame' (Points'Access, Ms'Access, Ss'Access, Ls'Access,
                     Mls'Access));
          end if;
          return
@@ -98,8 +77,7 @@ package body Model_Tests is
       procedure Expect (Fault : Error; Name : String := "");
       procedure Expect (Fault : Error; Name : String := "") is
       begin
-         Assert
-           (Fault.Kind = (if Name = "" then Success else Invalid_Input),
+         Assert (Fault.Kind = (if Name = "" then Success else Invalid_Input),
             Display (Fault) & " expected " & Name);
          if Name /= "" then
             Assert (Fault.Name = Name, Display (Fault));
@@ -132,8 +110,7 @@ package body Model_Tests is
          Short   : Real_Array := [1.0, 1.0, 1.0];
       begin
          Expect (L.Ldlt_Solve (A, B));
-         Assert
-           (A = [4.0, 2.0, 0.0, 0.5, 4.0, 1.0, 0.0, 0.25, 2.75],
+         Assert (A = [4.0, 2.0, 0.0, 0.5, 4.0, 1.0, 0.0, 0.25, 2.75],
             "L, D and upper products");
          Assert (abs (B (0) - 1.0) <= 64.0 * Epsilon, "SPD x");
          Assert (abs (B (1) + 2.0) <= 64.0 * Epsilon, "SPD y");
@@ -194,36 +171,30 @@ package body Model_Tests is
                  or Fn = "truss_solve"
                  or Fn = "bar_forces"
                then
-                  Expect
-                    (Decode
-                       (Field (Source, Row, 2),
+                  Expect (Decode (Field (Source, Row, 2),
                         Fn = "frame_solve" or Fn = "member_end_forces"),
-                     (if Wanted'Length > 13
-                      then Wanted (14 .. Wanted'Last)
+                     (if Wanted'Length > 13 then Wanted (14 .. Wanted'Last)
                       else ""));
                   Count := Count + 1;
                end if;
             end;
          end loop;
-         Assert
-           (Count = (if Real'Machine_Mantissa = 24 then 401 else 422),
+         Assert (Count = (if Real'Machine_Mantissa = 24 then 401 else 422),
             "every model fixture row");
       end Replay;
-      procedure Run is
-      begin
-         Solver;
-         Pivots;
-         Models;
-         Slices;
-         Replay;
-      end Run;
+   begin
+      Solver;
+      Pivots;
+      Models;
+      Slices;
+      Replay;
    end Cases;
    procedure Run (Object : in out Fixture_Tests.Test) is
       pragma Unreferenced (Object);
-      package Single is new Cases (Float);
-      package Double is new Cases (Long_Float);
+      procedure Single is new Cases (Float);
+      procedure Double is new Cases (Long_Float);
    begin
-      Single.Run;
-      Double.Run;
+      Single;
+      Double;
    end Run;
 end Model_Tests;
