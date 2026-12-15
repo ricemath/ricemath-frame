@@ -35,8 +35,7 @@ package body Release_Tests is
             if ((Ends in Start | Both) and (R = 2 or C = 2))
               or ((Ends in End_Release | Both) and (R = 5 or C = 5))
             then
-               Assert (Replay_Rules.Same_Bits (K (R, C), 0.0), "released
-                 zero");
+               Assert (Replay_Rules.Same_Bits (K (R, C), 0.0), "zero");
             end if;
             Close (K (R, C), K (C, R), Long_Float'Max (abs K (R, C), abs K (C,
               R)));
@@ -129,11 +128,9 @@ package body Release_Tests is
          end;
          Assert (Replay_Rules.Same_Bits (F.Released_Fixed_End (4.0, V,
            Neither).Value (J), V (J)), "unreleased signed zero");
-         Assert (abs (Load (J) - Target (J)) <= 8.0 * Epsilon * 23.0, "spring
-           load hinge limit");
+         Assert (abs (Load (J) - Target (J)) <= 8.0 * Epsilon * 23.0, "hinge load");
          for K in V'Range loop
-            Assert (abs (Rigid (J, K) - Raw (J, K)) < 1.0E-10, "shear rigid
-              limit");
+            Assert (abs (Rigid (J, K) - Raw (J, K)) < 1.0E-10, "rigid");
             Assert (abs (Spring (J, K) - Hinge (J, K)) <= 8.0 * Epsilon,
               "spring hinge limit");
          end loop;

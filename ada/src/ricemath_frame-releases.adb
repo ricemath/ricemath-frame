@@ -91,78 +91,26 @@ is
          return Checked (V);
       end;
    end Released_Fixed_End;
-   function Shear_Check (E, G, A, A_Shear, I : Real) return Error
-   is (if El.Positive_Value ("e", E).Kind /= Success
-       then El.Positive_Value ("e", E)
-       elsif El.Positive_Value ("g", G).Kind /= Success
-       then El.Positive_Value ("g", G)
-       elsif El.Positive_Value ("a", A).Kind /= Success
-       then El.Positive_Value ("a", A)
-       elsif El.Positive_Value ("a_shear", A_Shear).Kind /= Success
-       then El.Positive_Value ("a_shear", A_Shear)
-       else El.Positive_Value ("i", I));
-   function Shear_Parts (E, G, A, A_Shear, I, L : Real) return El.Parts_Array;
-   function Shear_Parts (E, G, A, A_Shear, I, L : Real) return El.Parts_Array
-   is
-      Axial : constant Real := E * (A / L);
-      Phi   : constant Real := (C (12.0) * E * I / G) / A_Shear / L / L;
-      D     : constant Real := 1.0 / (1.0 + Phi);
-      Ei    : constant Real := E * (I / L);
-   begin
-      return
-        [Axial,
-         C (12.0) * Ei / L / L * D,
-         C (6.0) * Ei / L * D,
-         (C (4.0) + Phi) * Ei * D,
-         (2.0 - Phi) * Ei * D];
-   end Shear_Parts;
    function Timoshenko_Local_Stiffness
      (E, G, A, A_Shear, I, L : Real) return Matrix_Result
-   is
-      F : constant Error := Shear_Check (E, G, A, A_Shear, I);
-   begin
-      if F.Kind /= Success then
-         return Failure (F);
-      end if;
-      if El.Positive_Value ("l", L).Kind /= Success then
-         return Failure (El.Positive_Value ("l", L));
-      end if;
-      return Checked (El.Local_Matrix (Shear_Parts (E, G, A, A_Shear, I, L)));
-   end Timoshenko_Local_Stiffness;
+   is (El.Build
+         (E,
+          A,
+          I,
+          0.0,
+          L,
+          [0.0, 0.0],
+          [0.0, 0.0],
+          False,
+          False,
+          True,
+          G,
+          A_Shear));
    function Timoshenko_Global_Stiffness
      (E, G, A, A_Shear, I : Real; Start, Finish : N.Vector_2)
       return Matrix_Result
-   is
-      F : constant Error := Shear_Check (E, G, A, A_Shear, I);
-   begin
-      if F.Kind /= Success then
-         return Failure (F);
-      end if;
-      declare
-         Dir : constant El.Directions.Result := El.Direction (Start, Finish);
-      begin
-         if Dir.Kind /= Success then
-            return Failure (Dir.Fault);
-         end if;
-         declare
-            P  : constant El.Parts_Array :=
-              Shear_Parts (E, G, A, A_Shear, I, Dir.Value (2));
-            Cc : constant Real := Dir.Value (0);
-            S  : constant Real := Dir.Value (1);
-         begin
-            return
-              Checked
-                (El.Global_Matrix
-                   (Cc * Cc * P (0) + S * S * P (1),
-                    (Cc * S) * (P (0) - P (1)),
-                    S * S * P (0) + Cc * Cc * P (1),
-                    S * P (2),
-                    Cc * P (2),
-                    P (3),
-                    P (4)));
-         end;
-      end;
-   end Timoshenko_Global_Stiffness;
+   is (El.Build
+         (E, A, I, 0.0, 1.0, Start, Finish, False, True, True, G, A_Shear));
    function Springs (K1, K2 : Real) return Error
    is (if not El.Helpers.Is_Finite (K1) or else K1 < 0.0
        then El.Invalid ("k1", "must be finite and nonnegative")

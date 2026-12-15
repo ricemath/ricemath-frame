@@ -45,5 +45,11 @@ package Ricemath_Frame.Element with SPARK_Mode => Off is
    function Failure (F : Error) return Matrix_6_Results.Result;
    function Checked (K : Matrix_6) return Matrix_6_Results.Result;
    function Section (E, A, I : Real) return Error;
-   function Global_Matrix (Xx, Xy, Yy, Sg, Cg, H, H2 : Real) return Matrix_6;
+   function Build
+     (E, A, I, Force, L : Real;
+      Start, Finish     : N.Vector_2;
+      Geometric, Global : Boolean;
+      Shear             : Boolean := False;
+      G                 : Real := 1.0;
+      A_Shear           : Real := 1.0) return Matrix_6_Results.Result;
 end Ricemath_Frame.Element;
