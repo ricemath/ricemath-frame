@@ -72,15 +72,17 @@ package body Element_Tests is
          Timoshenko_Local_Stiffness, Timoshenko_Global_Stiffness,
          Spring_Local_Stiffness, Spring_Fixed_End, Fef_Thermal,
          Fef_Linear, Fef_Axial_Uniform, Fef_Axial_Point, Section_Forces,
-         Section_Deflection);
+         Section_Deflection, Section_Forces_Point, Section_Forces_Linear,
+         Section_Forces_Couple, Section_Deflection_Point,
+         Section_Deflection_Couple, Section_Deflection_Linear);
       type Count_Array is array (Operation) of Natural;
       Counts        : Count_Array := [others => 0];
       Expected_Rows : constant Count_Array :=
         (if Real'Machine_Mantissa = 24
          then [331, 401, 132, 27, 39, 44, 31, 0, 0,
-               9, 11, 578, 122, 0, 0, 0, 0, 26, 38, 19, 43, 63, 38]
+               9, 11, 578, 122, 0, 0, 0, 0, 26, 38, 19, 43, 63, 38, 0, 0, 0, 0, 0, 0]
          else [366, 436, 132, 32, 39, 44, 31, 0, 0,
-               9, 11, 578, 122, 0, 0, 0, 0, 26, 38, 19, 43, 63, 38]);
+               9, 11, 578, 122, 0, 0, 0, 0, 26, 38, 19, 43, 63, 38, 0, 0, 0, 0, 0, 0]);
       function Name (Kind : Operation) return String
       is (Ada.Characters.Handling.To_Lower (Kind'Image));
       function Failure (F : Error) return Scalar.Result
@@ -120,6 +122,19 @@ package body Element_Tests is
               A (First + 4), A (First + 5)]);
       begin
          return (case Kind is
+              when Section_Forces_Point => Pick (Dg.Section_Forces_Point
+                (Six (1), A (7), A (8), A (9), A (10))),
+              when Section_Forces_Linear => Pick (Dg.Section_Forces_Linear
+                (Six (1), A (7), A (8), A (9), A (10), A (11), A (12))),
+              when Section_Forces_Couple => Pick (Dg.Section_Forces_Couple
+                (Six (1), A (7), A (8), A (9), A (10))),
+              when Section_Deflection_Point => Pick (Dg.Section_Deflection_Point
+                (Six (1), A (7), A (8), A (9), A (10), A (11), A (12))),
+              when Section_Deflection_Couple => Pick (Dg.Section_Deflection_Couple
+                (Six (1), A (7), A (8), A (9), A (10), A (11), A (12))),
+              when Section_Deflection_Linear => Pick (Dg.Section_Deflection_Linear
+                (Six (1), A (7), A (8),
+                 (A (9), A (10), A (11), A (12)), A (13), A (14))),
               when Fef_Linear => Pick (Vr.Fef_Linear
                 (A (1), A (2), A (3), A (4), A (5))),
               when Fef_Axial_Uniform => Pick (Vr.Fef_Axial_Uniform
@@ -158,7 +173,7 @@ package body Element_Tests is
       function Evaluate (Kind : Operation; Text : String) return Scalar.Result;
       function Evaluate (Kind : Operation; Text : String) return Scalar.Result
       is
-         A        : N.Real_Array (0 .. 12) := [others => 0.0];
+         A        : N.Real_Array (0 .. 14) := [others => 0.0];
          Separator : constant String :=
            (if Ada.Strings.Fixed.Index (Text, ",") > 0 then "," else " ");
          First    : Positive := Text'First;
@@ -284,7 +299,17 @@ package body Element_Tests is
                "geometric rows");
             return;
          end if;
-         if Ada.Strings.Fixed.Index (Path, "semi_rigid") > 0 then
+         if Ada.Strings.Fixed.Index (Path, "diagram_") > 0 then
+            declare
+               Total : Natural := 0;
+            begin
+               for Count of Counts loop
+                  Total := Total + Count;
+               end loop;
+               Assert (Total = Row_Count (Source) and Total > 60,
+                       "every diagram row replayed");
+            end;
+         elsif Ada.Strings.Fixed.Index (Path, "semi_rigid") > 0 then
             Assert (Counts (Spring_Local_Stiffness) = 48
                     and Counts (Spring_Fixed_End) = 12, "spring rows");
          elsif Ada.Strings.Fixed.Index (Path, "timoshenko") > 0 then
@@ -314,7 +339,16 @@ package body Element_Tests is
         Replay_Cases (Float, Float32, "tests/data/timoshenko_f32.tsv");
       package Shear64 is new
         Replay_Cases (Long_Float, Float64, "tests/data/timoshenko.tsv");
+      package Loads32 is new
+        Replay_Cases (Float, Float32, "tests/data/diagram_loads_f32.tsv");
+      package Loads64 is new
+        Replay_Cases (Long_Float, Float64, "tests/data/diagram_loads.tsv");
+      package Deflect32 is new
+        Replay_Cases (Float, Float32, "tests/data/diagram_deflection_f32.tsv");
+      package Deflect64 is new
+        Replay_Cases (Long_Float, Float64, "tests/data/diagram_deflection.tsv");
    begin
+      Loads32.Run; Loads64.Run; Deflect32.Run; Deflect64.Run;
       Spring32.Run; Spring64.Run; Shear32.Run; Shear64.Run;
       Single.Run;
       Double.Run;
