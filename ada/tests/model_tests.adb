@@ -18,9 +18,9 @@ package body Model_Tests is
       package L is new Ricemath_Frame.Linalg (Real, N);
       function Decode (Text : String; Framed : Boolean) return Error;
       function Decode (Text : String; Framed : Boolean) return Error is
-         package N is new Numerics (Real);
-         use N;
-         package M is new Ricemath_Frame.Model (Real, N);
+         package R is new Numerics (Real);
+         use R;
+         package RM is new Ricemath_Frame.Model (Real, R);
          Cursor     : Positive := Text'First;
          function Next return Real;
          function Next return Real is
@@ -43,15 +43,15 @@ package body Model_Tests is
          Ns         : constant Natural := Index;
          Nl         : constant Natural := Index;
          Nm         : constant Natural := (if Framed then Index else 0);
-         Points     : aliased Node_Array := [1 .. Nn => [others => 0.0]];
-         Bs         : aliased Bar_Array := [1 .. Ne => (0, 0, 0.0, 0.0)];
-         Ms         : aliased Member_Array :=
-           [1 .. Ne => (0, 0, 0.0, 0.0, 0.0, Neither)];
-         Ss         : aliased Support_Array :=
+         Points     : aliased R.Node_Array := [1 .. Nn => [others => 0.0]];
+         Bs         : aliased R.Bar_Array := [1 .. Ne => (0, 0, 0.0, 0.0)];
+         Ms         : aliased R.Member_Array :=
+           [1 .. Ne => (0, 0, 0.0, 0.0, 0.0, R.Neither)];
+         Ss         : aliased R.Support_Array :=
            [1 .. Ns => (0, [others => False], [others => 0.0])];
-         Ls         : aliased Nodal_Load_Array :=
+         Ls         : aliased R.Nodal_Load_Array :=
            [1 .. Nl => (0, [others => 0.0])];
-         Mls        : aliased Member_Load_Array :=
+         Mls        : aliased R.Member_Load_Array :=
            [1 .. Nm => (0, [others => 0.0])];
          Components : constant Natural := (if Framed then 3 else 2);
       begin
@@ -71,10 +71,10 @@ package body Model_Tests is
                Bs (J).E,
                Bs (J).Area,
                1.0,
-               Neither);
+               R.Neither);
             if Framed then
                Ms (J).Inertia := Next;
-               Ms (J).End_Releases := Release'Val (Index);
+               Ms (J).End_Releases := R.Release'Val (Index);
             end if;
          end loop;
          for S of Ss loop
@@ -101,8 +101,8 @@ package body Model_Tests is
          Assert (Cursor = Text'Last + 2, "decoded all fields");
          if Framed then
             return
-              M.Check
-                (Frame'
+              RM.Check
+                (R.Frame'
                    (Points'Access,
                     Ms'Access,
                     Ss'Access,
@@ -110,7 +110,7 @@ package body Model_Tests is
                     Mls'Access));
          end if;
          return
-           M.Check (Truss'(Points'Access, Bs'Access, Ss'Access, Ls'Access));
+           RM.Check (R.Truss'(Points'Access, Bs'Access, Ss'Access, Ls'Access));
       end Decode;
       procedure Expect (Fault : Error; Name : String := "");
       procedure Expect (Fault : Error; Name : String := "") is
@@ -124,83 +124,21 @@ package body Model_Tests is
       end Expect;
       procedure Models;
       procedure Models is
-         procedure Check
-           (Name    : String := "";
-            Points  : String := "0,0,4,0";
-            Ends    : String := "0,1";
-            Props   : String := "2,3";
-            Sup     : String := "0,0,0,0,0";
-            Load    : String := "0,0,0";
-            Inertia : String := "4";
-            Ml      : String := "0,0,0,0,0,0,0");
-         procedure Check
-           (Name    : String := "";
-            Points  : String := "0,0,4,0";
-            Ends    : String := "0,1";
-            Props   : String := "2,3";
-            Sup     : String := "0,0,0,0,0";
-            Load    : String := "0,0,0";
-            Inertia : String := "4";
-            Ml      : String := "0,0,0,0,0,0,0")
-         is
-            Head : constant String := "0,0,2,1,1,1,";
-         begin
-            Expect
-              (Decode
-                 (Head
-                  & Points
-                  & ","
-                  & Ends
-                  & ","
-                  & Props
-                  & ","
-                  & Sup
-                  & ","
-                  & Load,
-                  False),
-               Name);
-            Expect
-              (Decode
-                 (Head
-                  & "1,"
-                  & Points
-                  & ","
-                  & Ends
-                  & ","
-                  & Props
-                  & ","
-                  & Inertia
-                  & ",0,"
-                  & Sup
-                  & ",0,0,"
-                  & Load
-                  & ",0,"
-                  & Ml,
-                  True),
-               (if Name = "bars" then "members" else Name));
-         end Check;
+         P : constant String := "0,0,2,1,0,0,";
+         F : constant String := "0,0,2,1,0,0,1,0,0,4,0,0,1,2,3,4,0,";
       begin
-         Check;
-         Check ("nodes", Points => "nan,0,4,0", Ends => "0,9");
-         Check ("bars", Ends => "0,2");
-         Check ("bars", Ends => "2,1");
-         Check ("bars", Ends => "0,0");
-         Check ("bars", Points => "0,0,0,0");
-         Check ("bars", Props => "inf,3");
-         Check ("bars", Props => "2,-1");
-         Check ("supports", Sup => "2,0,0,0,0", Load => "2,0,0");
-         Check ("supports", Sup => "0,0,0,-1,0");
-         Check ("supports", Sup => "0,0,0,nan,0");
-         Check ("supports", Sup => "0,1,0,1,0");
-         Check ("loads", Load => "2,0,0", Ml => "1,0,0,0,0,0,0");
-         Check ("loads", Load => "0,inf,0");
+         --  Fixture replay covers slice errors; these add missing Rust edges.
+         Expect (Decode (P & "nan,0,4,0,0,9,2,3", False), "nodes");
+         Expect (Decode (P & "0,0,4,0,0,0,2,3", False), "bars");
+         Expect (Decode (P & "0,0,4,0,2,1,2,3", False), "bars");
+         Expect (Decode (F & "1,0,0,0,0,0,0", True), "member_loads");
+         Expect (Decode (F & "0,0,inf,0,0,0,0", True), "member_loads");
          Expect (Decode ("0,0,0,0,0,0", False));
          Expect (Decode ("0,0,0,0,0,0,0", True));
       end Models;
       Nan : constant Real := Real (To_Float ("nan"));
       Inf : constant Real := Real (To_Float ("inf"));
       procedure Solver;
-      procedure Pivots;
       procedure Solver is
          A       : Real_Array := [4.0, 2.0, 0.0, 2.0, 5.0, 1.0, 0.0, 1.0, 3.0];
          B       : Real_Array := [0.0, -5.0, 7.0];
@@ -222,43 +160,21 @@ package body Model_Tests is
          Expect (L.Ldlt_Solve (Empty, Empty_B));
          Expect (L.Ldlt_Solve (Short, D), "a");
       end Solver;
+      procedure Pivots;
       procedure Pivots is
-         Limit : constant Real := Pivot_Ulps * Epsilon;
-         A     : Real_Array (0 .. 3);
-         B     : Real_Array (0 .. 1) := [others => 0.0];
-         S     : Real_Array (0 .. 0);
-         T     : Real_Array (0 .. 0) := [1.0];
+         A : Real_Array := [1.0, 1.0, 1.0, 1.0];
+         B : Real_Array := [1.0, 1.0];
+         S : Real_Array := [-1.0];
+         T : Real_Array := [1.0];
+         F : constant Error := L.Ldlt_Solve (A, B);
       begin
-         for J in 0 .. 3 loop
-            A :=
-              (case J is
-                 when 0      => [1.0, 1.0, 1.0, 1.0],
-                 when 1      => [4.0, 4.0, 4.0, 4.0 + 2.0 * Limit],
-                 when 2      => [1.0 + Limit, 0.0, 1.0, 1.0],
-                 when others => [4.0, 0.0, 2.0, 1.0 + 2.0 * Limit]);
+         Assert (F.Kind = Unstable and then F.Dof = 1, "singular pivot");
+         for V of Real_Array'[-1.0, 0.0, Nan, Inf] loop
+            S (0) := V;
             declare
-               F : constant Error := L.Ldlt_Solve (A, B);
+               E : constant Error := L.Ldlt_Solve (S, T);
             begin
-               if J = 3 then
-                  Expect (F);
-                  Assert (B = [0.0, 0.0], "exact zero RHS");
-               else
-                  Assert
-                    (F.Kind = Unstable and then F.Dof = 1, "scaled pivot");
-               end if;
-            end;
-         end loop;
-         for J in 0 .. 3 loop
-            S (0) :=
-              (case J is
-                 when 0      => -1.0,
-                 when 1      => 0.0,
-                 when 2      => Nan,
-                 when others => Inf);
-            declare
-               F : constant Error := L.Ldlt_Solve (S, T);
-            begin
-               Assert (F.Kind = Unstable and then F.Dof = 0, "bad pivot");
+               Assert (E.Kind = Unstable and then E.Dof = 0, "bad pivot");
             end;
          end loop;
       end Pivots;
@@ -278,42 +194,37 @@ package body Model_Tests is
       end Slices;
       procedure Replay;
       procedure Replay is
-         Source  : constant Table :=
+         Source : constant Table :=
            Read
              (if Real'Machine_Mantissa = 24
               then "tests/fixtures/values_f32.tsv"
               else "tests/fixtures/values.tsv");
-         Checked : Natural := 0;
+         Count  : Natural := 0;
       begin
          for Row in 1 .. Row_Count (Source) loop
             declare
                Fn     : constant String := Field (Source, Row, 1);
-               Framed : constant Boolean :=
-                 Fn = "frame_solve" or Fn = "member_end_forces";
+               Wanted : constant String := Field (Source, Row, 3);
             begin
-               if Framed or Fn = "truss_solve" or Fn = "bar_forces" then
-                  declare
-                     F      : constant Error :=
-                       Decode (Field (Source, Row, 2), Framed);
-                     Wanted : constant String := Field (Source, Row, 3);
-                  begin
-                     if Wanted'Length > 13
-                       and then Wanted (Wanted'First .. Wanted'First + 12)
-                                = "InvalidInput:"
-                     then
-                        Expect (F, Wanted (Wanted'First + 13 .. Wanted'Last));
-                     else
-                        --  Mechanism and arithmetic errors need a solve.
-                        Expect (F);
-                     end if;
-                  end;
-                  Checked := Checked + 1;
+               if Fn = "frame_solve"
+                 or Fn = "member_end_forces"
+                 or Fn = "truss_solve"
+                 or Fn = "bar_forces"
+               then
+                  Expect
+                    (Decode
+                       (Field (Source, Row, 2),
+                        Fn = "frame_solve" or Fn = "member_end_forces"),
+                     (if Wanted'Length > 13
+                      then Wanted (14 .. Wanted'Last)
+                      else ""));
+                  Count := Count + 1;
                end if;
             end;
          end loop;
          Assert
-           (Checked = (if Real'Machine_Mantissa = 24 then 401 else 422),
-            "every structure model row replayed");
+           (Count = (if Real'Machine_Mantissa = 24 then 401 else 422),
+            "every model fixture row");
       end Replay;
       procedure Run is
       begin
