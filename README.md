@@ -396,6 +396,28 @@ println!("{:.3?}", fef_uniform(-10.0_f64, 6.0).unwrap());
 pub fn fef_uniform_batch<T: Float>(w: &[T], l: &[T], out: &mut [Lane<T>]) -> Result<(), BatchError>
 ```
 
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `w` | `&[T]` | F/L | Uniform loads. | finite per lane |
+| `l` | `&[T]` | L | Member lengths. | positive and finite per lane |
+| `out` | `&mut [Lane<T>]` | F, F·L | One result per member. | same length as every input |
+
+- **Result:** Writes six end forces or a scalar error to each lane. Returns `Ok(())` when the lengths match.
+- **Example:**
+
+```rust
+let mut out = [Ok([0.0; 6]); 1];
+ricemath_frame::fef_uniform_batch(&[-10.0_f64], &[4.0], &mut out).unwrap();
+println!("{}", out.len());
+```
+
+```text
+1
+```
+
+- **Method:** Calls the scalar function for each member, in chunks of at most 64 lanes.
 - **Errors:** `BatchError::LengthMismatch` when a slice is not as long as `out`; nothing is written. Each lane holds the error of `fef_uniform` for its inputs.
 - **Note:** This function is in the Rust library only.
 
@@ -408,6 +430,29 @@ pub fn fef_uniform_batch<T: Float>(w: &[T], l: &[T], out: &mut [Lane<T>]) -> Res
 pub fn fef_point_batch<T: Float>(p: &[T], a: &[T], l: &[T], out: &mut [Lane<T>]) -> Result<(), BatchError>
 ```
 
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | `&[T]` | F | Point loads. | finite per lane |
+| `a` | `&[T]` | L | Distances from the start. | 0 to `l` per lane |
+| `l` | `&[T]` | L | Member lengths. | positive and finite per lane |
+| `out` | `&mut [Lane<T>]` | F, F·L | One result per member. | same length as every input |
+
+- **Result:** Writes six end forces or a scalar error to each lane. Returns `Ok(())` when the lengths match.
+- **Example:**
+
+```rust
+let mut out = [Ok([0.0; 6]); 1];
+ricemath_frame::fef_point_batch(&[-12.0_f64], &[1.0], &[4.0], &mut out).unwrap();
+println!("{}", out.len());
+```
+
+```text
+1
+```
+
+- **Method:** Calls the scalar function for each member, in chunks of at most 64 lanes.
 - **Errors:** `BatchError::LengthMismatch` when a slice is not as long as `out`; nothing is written. Each lane holds the error of `fef_point` for its inputs.
 - **Note:** This function is in the Rust library only.
 
@@ -420,6 +465,29 @@ pub fn fef_point_batch<T: Float>(p: &[T], a: &[T], l: &[T], out: &mut [Lane<T>])
 pub fn fef_couple_batch<T: Float>(m: &[T], a: &[T], l: &[T], out: &mut [Lane<T>]) -> Result<(), BatchError>
 ```
 
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `m` | `&[T]` | F·L | Couples. | finite per lane |
+| `a` | `&[T]` | L | Distances from the start. | 0 to `l` per lane |
+| `l` | `&[T]` | L | Member lengths. | positive and finite per lane |
+| `out` | `&mut [Lane<T>]` | F, F·L | One result per member. | same length as every input |
+
+- **Result:** Writes six end forces or a scalar error to each lane. Returns `Ok(())` when the lengths match.
+- **Example:**
+
+```rust
+let mut out = [Ok([0.0; 6]); 1];
+ricemath_frame::fef_couple_batch(&[10.0_f64], &[1.0], &[4.0], &mut out).unwrap();
+println!("{}", out.len());
+```
+
+```text
+1
+```
+
+- **Method:** Calls the scalar function for each member, in chunks of at most 64 lanes.
 - **Errors:** `BatchError::LengthMismatch` when a slice is not as long as `out`; nothing is written. Each lane holds the error of `fef_couple` for its inputs.
 - **Note:** This function is in the Rust library only.
 
@@ -431,6 +499,26 @@ pub fn fef_couple_batch<T: Float>(m: &[T], a: &[T], l: &[T], out: &mut [Lane<T>]
 ```rust
 pub const fn batch_kernel() -> &'static str
 ```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| none | — | — | No arguments. | — |
+
+- **Result:** The kernel name as a static string: `"scalar"`.
+- **Errors:** None.
+- **Example:**
+
+```rust
+println!("{}", ricemath_frame::batch_kernel());
+```
+
+```text
+scalar
+```
+
+- **Method:** Returns the name of the scalar kernel. This function is in the Rust library only.
 
 ### `fef_partial_uniform`
 
