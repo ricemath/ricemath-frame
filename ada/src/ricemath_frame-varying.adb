@@ -9,6 +9,8 @@ package body Ricemath_Frame.Varying is
         L * (Xi * (Eta * Eta)),
         Xi * Xi * (Real (Long_Float'(3.0)) - N.Two * Xi),
         -(L * (Xi * Xi * Eta))]);
+   function Pack (V : N.Vector_6) return Results.Result;
+   function Check_Linear (W1, W2, A, B, L : Real) return Error;
    function Pack (V : N.Vector_6) return Results.Result is
    begin
       for X of V loop
