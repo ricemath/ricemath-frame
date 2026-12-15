@@ -100,6 +100,18 @@ is
          (C (4.0) + Phi) * Ei * D,
          (2.0 - Phi) * Ei * D];
    end Shear_Parts;
+   function Material
+     (E, G, A, A_Shear, I, Force : Real; Geometric, Shear : Boolean)
+      return Error
+   is (if Geometric
+       then Finite ("n", Force)
+       elsif not Shear
+       then Section (E, A, I)
+       elsif Positive_Value ("e", E).Kind /= Success
+       then Positive_Value ("e", E)
+       elsif Positive_Value ("g", G).Kind /= Success
+       then Positive_Value ("g", G)
+       else Shear_Section (A, A_Shear, I));
    function Build
      (E, A, I, Force, L : Real;
       Start, Finish     : N.Vector_2;
@@ -109,15 +121,7 @@ is
       A_Shear           : Real := 1.0) return Matrix_6_Results.Result
    is
       F : constant Error :=
-        (if Geometric
-         then Finite ("n", Force)
-         elsif not Shear
-         then Section (E, A, I)
-         elsif Positive_Value ("e", E).Kind /= Success
-         then Positive_Value ("e", E)
-         elsif Positive_Value ("g", G).Kind /= Success
-         then Positive_Value ("g", G)
-         else Shear_Section (A, A_Shear, I));
+        Material (E, G, A, A_Shear, I, Force, Geometric, Shear);
    begin
       if F.Kind /= Success then
          return Failure (F);
