@@ -7,3 +7,4 @@ Baseline Ada gate passed. Consolidated global frame assembly and simplified repe
 Replaced duplicate matrix finite checks with quantified checks and used typed fixture dispatch without heap-allocated names; focused AUnit build passes.
 Consolidated local and global frame construction behind the same ordered checks; retaining fixture and property coverage while measuring the remaining budget.
 The first full gate reached Go linting and failed because staticcheck tried to write outside the checkout. Rerun with XDG_CACHE_HOME under target; no gate change is needed.
+Focused AUnit tests pass after the shared Build refactor. The six module/test files now total 678 lines, down from 788; the requested 400-line total is not yet met.
