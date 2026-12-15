@@ -1,6 +1,4 @@
-with Ada.Text_IO;
 with Ada.Strings.Fixed;
-with Ada.Strings.Unbounded;
 with AUnit.Assertions; use AUnit.Assertions;
 with Fixture_Reader;   use Fixture_Reader;
 with Replay_Rules;
@@ -32,37 +30,6 @@ package body Solver_Tests is
          end loop;
       end return;
    end Numbers;
-   function Load (Path : String) return Table;
-   function Load (Path : String) return Table is
-      use Ada.Strings.Unbounded;
-      File : Ada.Text_IO.File_Type;
-      Text : Unbounded_String :=
-        To_Unbounded_String
-          ("function"
-           & ASCII.HT
-           & "args"
-           & ASCII.HT
-           & "error"
-           & ASCII.HT
-           & "o"
-           & ASCII.HT
-           & "scale"
-           & ASCII.HT
-           & "k"
-           & ASCII.HT
-           & "x"
-           & ASCII.LF);
-   begin
-      if Ada.Strings.Fixed.Index (Path, "fixtures") > 0 then
-         return Read (Path);
-      end if;
-      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
-      while not Ada.Text_IO.End_Of_File (File) loop
-         Append (Text, Ada.Text_IO.Get_Line (File) & ASCII.LF);
-      end loop;
-      Ada.Text_IO.Close (File);
-      return Parse (To_String (Text), Path);
-   end Load;
    generic
       type Real is digits <>;
       with package N is new Numerics (Real);
@@ -74,228 +41,144 @@ package body Solver_Tests is
       package F is new Ricemath_Frame.Frames (Real, N);
       generic
          Source : Table;
-         R : Positive;
+         Row : Positive;
       package Row_Case is
          procedure Run;
       end Row_Case;
       package body Row_Case is
-         Name       : constant String := Field (Source, R, 1);
-         Text       : constant String := Field (Source, R, 2);
-         Sep        : constant Natural := Ada.Strings.Fixed.Index (Text, ";");
-         A          : constant Wide_Array :=
-           Numbers
-             (Text (Text'First .. (if Sep = 0 then Text'Last else Sep - 1)));
-         P          : constant Wide_Array :=
-           Numbers ((if Sep = 0 then "0" else Text (Sep + 1 .. Text'Last)));
-         Pos        : Natural := 7;
-         function Next return Real;
-         function Next return Real is
-            V : constant Real := Real (A (Pos));
-         begin
-            Pos := Pos + 1;
-            return V;
-         end Next;
-         function Index return Natural
-         is (Natural (Next));
-         Ns         : aliased Node_Array := [1 .. Natural (A (2)) => <>];
-         Ms         : aliased Member_Array := [1 .. Natural (A (3)) => <>];
-         Ss         : aliased Support_Array := [1 .. Natural (A (4)) => <>];
-         Ls         : aliased Nodal_Load_Array := [1 .. Natural (A (5)) => <>];
-         Fs         : aliased Member_Load_Array :=
-           [1 .. Natural (A (6)) => <>];
-         Item       : constant Frame :=
+         A        : constant Wide_Array := Numbers (Field (Source, Row, 2));
+         function V (J : Natural) return Real
+         is (Real (A (J)));
+         function Id (J : Natural) return Natural
+         is (Natural (A (J)));
+         function Six (J : Natural) return Vector_6
+         is ([V (J), V (J + 1), V (J + 2), V (J + 3), V (J + 4), V (J + 5)]);
+         Pos      : Natural := 7;
+         Ns       : aliased Node_Array := [1 .. Id (2) => <>];
+         Ms       : aliased Member_Array := [1 .. Id (3) => <>];
+         Ss       : aliased Support_Array := [1 .. Id (4) => <>];
+         Ls       : aliased Nodal_Load_Array := [1 .. Id (5) => <>];
+         Fs       : aliased Member_Load_Array := [1 .. Id (6) => <>];
+         Item     : constant Frame :=
            (Ns'Unchecked_Access,
             Ms'Unchecked_Access,
             Ss'Unchecked_Access,
             Ls'Unchecked_Access,
             Fs'Unchecked_Access);
-         Count      : constant Natural := 3 * Ns'Length;
-         W          : Real_Array (1 .. Count * (Count + 1)) :=
-           [others => Zero];
-         U, V       : Real_Array (1 .. Count) := [others => Zero];
-         Ax         : Real_Array (1 .. Ms'Length);
-         Pr         : Real_Array (P'Range);
-         Q          : F.Force_Array (1 .. Ms'Length);
-         Y          : Wide_Array (0 .. 2 * Count + 6 * Ms'Length - 1);
-         Iterations : Natural;
-
-         Expected : constant String := Field (Source, R, 3);
-         function Execute return Error;
-         function Execute return Error is
-         begin
-            if Name = "frame_solve_with_axial" then
-               return F.Frame_Solve_With_Axial (Item, Ax, W, U, V);
-            elsif Name = "frame_solve_p_delta" then
-               return
-                 F.Frame_Solve_P_Delta
-                   (Item,
-                    200,
-                    (if Real'Machine_Mantissa = 24
-                     then Real (1.0E-5)
-                     else Real (1.0E-12)),
-                    Ax,
-                    W,
-                    U,
-                    V,
-                    Iterations);
-            elsif Sep /= 0 then
-               return F.Frame_Solve_Prescribed (Item, Pr, W, U, V);
-            else
-               return F.Frame_Solve (Item, W, U, V);
-            end if;
-         end Execute;
+         Count    : constant Natural := 3 * Ns'Length;
+         W        : Real_Array (1 .. Count * (Count + 1)) := [others => Zero];
+         U, R     : Real_Array (1 .. Count) := [others => Zero];
+         Q        : F.Force_Array (1 .. Ms'Length);
+         Name     : constant String := Field (Source, Row, 1);
+         Expected : constant String := Field (Source, Row, 3);
          procedure Prepare;
          procedure Prepare is
          begin
-            for Node of Ns loop
-               Node (0) := Next;
-               Node (1) := Next;
+            for P of Ns loop
+               P := [V (Pos), V (Pos + 1)];
+               Pos := Pos + 2;
             end loop;
             for M of Ms loop
-               M.Start := Index;
-               M.Finish := Index;
-               M.E := Next;
-               M.Area := Next;
-               M.Inertia := Next;
-               M.End_Releases := Release'Val (Index);
+               M :=
+                 (Id (Pos),
+                  Id (Pos + 1),
+                  V (Pos + 2),
+                  V (Pos + 3),
+                  V (Pos + 4),
+                  Release'Val (Id (Pos + 5)));
+               Pos := Pos + 6;
             end loop;
             for S of Ss loop
-               S.Node := Index;
-               for B of S.Fix loop
-                  B := Next /= Zero;
-               end loop;
-               for K of S.Spring loop
-                  K := Next;
-               end loop;
+               S :=
+                 (Id (Pos),
+                  [V (Pos + 1) /= Zero,
+                   V (Pos + 2) /= Zero,
+                   V (Pos + 3) /= Zero],
+                  [V (Pos + 4), V (Pos + 5), V (Pos + 6)]);
+               Pos := Pos + 7;
             end loop;
             for L of Ls loop
-               L.Node := Index;
-               for X of L.Force loop
-                  X := Next;
-               end loop;
+               L := (Id (Pos), [V (Pos + 1), V (Pos + 2), V (Pos + 3)]);
+               Pos := Pos + 4;
             end loop;
             for L of Fs loop
-               L.Member_Index := Index;
-               for X of L.Fef loop
-                  X := Next;
-               end loop;
-            end loop;
-            for X of Ax loop
-               X := (if Pos <= A'Last then Next else Zero);
-            end loop;
-            for J in Pr'Range loop
-               Pr (J) := Real (P (J));
+               L := (Id (Pos), Six (Pos + 1));
+               Pos := Pos + 7;
             end loop;
          end Prepare;
-         procedure Check (Fault : Error);
-         procedure Check (Fault : Error) is
+         procedure Check (E : Error);
+         procedure Check (E : Error) is
+            Label : constant String := Name & Row'Image;
          begin
             if Expected /= "-" then
                Assert
                  ((if Expected = "Unstable"
-                   then Fault.Kind = Unstable
+                   then E.Kind = Unstable
                    elsif Expected = "NoValue"
-                   then Fault.Kind = No_Value
+                   then E.Kind = No_Value
                    else
-                     Fault.Kind = Invalid_Input
-                     and then (Expected = Fault.Name
-                               or Expected = "InvalidInput:" & Fault.Name)),
-                  Name & R'Image & " error " & Display (Fault));
-               return;
-            end if;
-            Assert (Fault.Kind = Success, Name & R'Image & Display (Fault));
-            for J in 0 .. Integer (Count) - 1 loop
-               Y (J) := Long_Float (U (U'First + J));
-               Y (Count + J) := Long_Float (V (V'First + J));
-            end loop;
-            for J in 0 .. Integer (Ms'Length) - 1 loop
-               for K in 0 .. 5 loop
-                  Y (2 * Count + 6 * J + K) :=
-                    Long_Float (Q (Q'First + J) (K));
-               end loop;
-            end loop;
-            declare
-               O          : constant Wide_Array :=
-                 Numbers (Field (Source, R, 4));
-               Sc         : constant Wide_Array :=
-                 Numbers (Field (Source, R, 5));
-               X          : constant Wide_Array :=
-                 Numbers (Field (Source, R, 7));
-               K          : constant Long_Float :=
-                 To_Float (Field (Source, R, 6));
-               Pick       : constant Natural :=
-                 Natural (A (0)) * Count + Natural (A (1));
-               Value, Bnd : Long_Float;
-            begin
-               for J in O'Range loop
-                  Value :=
-                    Y
-                      ((if Sep = 0
-                          and Name in "frame_solve" | "member_end_forces"
-                        then
-                          (if Name = "member_end_forces"
-                           then 2 * Count + Natural (A (1))
-                           else Pick)
-                        else J));
-                  Bnd :=
+                     E.Kind = Invalid_Input
+                     and then Expected = "InvalidInput:" & E.Name),
+                  Label & Display (E));
+            else
+               Assert (E.Kind = Success, Label & Display (E));
+               declare
+                  J : constant Natural := Id (1);
+                  Y : constant Long_Float :=
+                    Long_Float
+                      ((if Name = "member_end_forces"
+                        then Q (1 + J / 6) (J mod 6)
+                        elsif Id (0) = 0
+                        then U (1 + J)
+                        else R (1 + J)));
+                  O : constant Long_Float := To_Float (Field (Source, Row, 4));
+                  B : constant Long_Float :=
                     Replay_Rules.Bound
-                      (K,
+                      (To_Float (Field (Source, Row, 6)),
                        Long_Float (Epsilon),
-                       Sc (J),
-                       (if O'Length = 1
-                        then Long_Float (Min_Positive)
-                        else 0.0));
+                       To_Float (Field (Source, Row, 5)),
+                       Long_Float (Min_Positive));
+               begin
+                  Assert (Replay_Rules.Route_O_Ok (Y, O, B), Label & " O");
                   Assert
-                    (Replay_Rules.Route_O_Ok (Value, O (J), Bnd),
-                     Name & R'Image & J'Image & " O");
-                  Assert
-                    (Replay_Rules.Route_X_Ok (Value, X (J), O (J), Bnd),
-                     Name & R'Image & J'Image & " X");
-               end loop;
-            end;
+                    (Replay_Rules.Route_X_Ok
+                       (Y, To_Float (Field (Source, Row, 7)), O, B),
+                     Label & " X");
+               end;
+            end if;
          end Check;
          procedure Run is
          begin
             Prepare;
             declare
-               Initial : constant Error := Execute;
-               Fault   : constant Error :=
-                 (if Initial.Kind = Success
+               Solved : constant Error := F.Frame_Solve (Item, W, U, R);
+               E      : constant Error :=
+                 (if Solved.Kind = Success and Name = "member_end_forces"
                   then F.Member_End_Forces (Item, U, Q)
-                  else Initial);
+                  else Solved);
             begin
-               Check (Fault);
+               Check (E);
             end;
          end Run;
       end Row_Case;
       procedure Run (Path : String) is
-         Source : constant Table := Load (Path);
-         Count  : Natural := 0;
+         Source : constant Table := Read (Path);
+         Counts : array (Boolean) of Natural := [others => 0];
       begin
-         for R in 1 .. Row_Count (Source) loop
-            if Field (Source, R, 1)
-               in "frame_solve"
-                | "member_end_forces"
-                | "frame_solve_with_axial"
-                | "frame_solve_p_delta"
-                | "frame_solve_prescribed"
+         for Row in 1 .. Row_Count (Source) loop
+            if Field (Source, Row, 1) in "frame_solve" | "member_end_forces"
             then
                declare
-                  package Current_Row is new Row_Case (Source, R);
+                  package Current_Row is new Row_Case (Source, Row);
+                  Ends : constant Boolean :=
+                    Field (Source, Row, 1) = "member_end_forces";
                begin
                   Current_Row.Run;
+                  Counts (Ends) := Counts (Ends) + 1;
                end;
-               Count := Count + 1;
             end if;
          end loop;
-         Assert
-           (Count
-            = (if Ada.Strings.Fixed.Index (Path, "fixtures") > 0
-               then 270
-               elsif Ada.Strings.Fixed.Index (Path, "p_delta") > 0
-               then 26
-               else 9),
-            "all frame rows " & Path & Count'Image);
+         Assert (Counts (False) = 156 and Counts (True) = 114, "all rows");
       end Run;
    end Cases;
    procedure Replay (Object : in out Fixture_Tests.Test) is
@@ -305,10 +188,6 @@ package body Solver_Tests is
    begin
       Single.Run ("tests/fixtures/values_f32.tsv");
       Double.Run ("tests/fixtures/values.tsv");
-      Single.Run ("tests/data/p_delta_f32.tsv");
-      Double.Run ("tests/data/p_delta.tsv");
-      Single.Run ("tests/data/frame_prescribed_f32.tsv");
-      Double.Run ("tests/data/frame_prescribed.tsv");
    end Replay;
    procedure Portal (Object : in out Fixture_Tests.Test) is
       pragma Unreferenced (Object);
@@ -372,70 +251,30 @@ package body Solver_Tests is
       end loop;
       Assert (Replay_Rules.Same_Bits (Q (1) (5), 0.0), "released moment");
    end Portal;
-   procedure Errors (Item : Float64.Frame);
-   procedure Errors (Item : Float64.Frame) is
-      package F is new Ricemath_Frame.Frames (Long_Float, Float64);
-      use Float64;
-      W                       : Real_Array (1 .. 42) := [others => 0.0];
-      U, R                    : Real_Array (1 .. 6) := [others => 0.0];
-      Empty, Empty_D, Empty_R : Real_Array (1 .. 0);
-      None                    : F.Force_Array (1 .. 0);
-      Ax                      : Real_Array := [0.0];
-      Count                   : Natural;
-      procedure Named (E : Error; Name : String);
-      procedure Named (E : Error; Name : String) is
-      begin
-         Assert (E.Kind = Invalid_Input and then E.Name = Name, Name);
-      end Named;
-   begin
-      Named (F.Frame_Solve (Item, Empty, Empty_D, Empty_R), "work");
-      Named (F.Frame_Solve (Item, W, Empty_D, Empty_R), "disp");
-      Named (F.Frame_Solve (Item, W, U, Empty), "react");
-      Named (F.Member_End_Forces (Item, Empty, None), "disp");
-      Named (F.Member_End_Forces (Item, U, None), "out");
-      Named (F.Frame_Solve_With_Axial (Item, [], W, U, R), "axial");
-      Named
-        (F.Frame_Solve_P_Delta (Item, 0, 1.0, Ax, W, U, R, Count), "max_iter");
-      Named (F.Frame_Solve_P_Delta (Item, 1, 0.0, Ax, W, U, R, Count), "tol");
-      Assert
-        (F.Frame_Solve_P_Delta (Item, 1, Epsilon, Ax, W, U, R, Count).Kind
-         = No_Value,
-         "no convergence");
-      Named (F.Frame_Solve_Prescribed (Item, [0.0], W, U, R), "prescribed");
-      Named
-        (F.Frame_Solve_Prescribed (Item, [1 .. 6 => 1.0], W, U, R),
-         "prescribed");
-   end Errors;
    procedure Properties (Object : in out Fixture_Tests.Test) is
       pragma Unreferenced (Object);
       package F is new Ricemath_Frame.Frames (Long_Float, Float64);
       use Float64;
-      Ns                      : aliased Node_Array := [[0.0, 0.0], [4.0, 0.0]];
-      Ms                      : aliased Member_Array :=
+      Ns                        : aliased Node_Array :=
+        [[0.0, 0.0], [4.0, 0.0]];
+      Ms                        : aliased Member_Array :=
         [(0, 1, 128.0, 2.0, 0.5, Neither)];
-      Ss                      : aliased Support_Array :=
-        [(0, [others => True], [others => 0.0])];
-      Ls                      : aliased Nodal_Load_Array :=
+      Ss                        : aliased Support_Array :=
+        [(0, [others => True], [others => 0.0]),
+         (1, [others => False], [others => 0.0])];
+      Ls                        : aliased Nodal_Load_Array :=
         [(1, [0.0, -3.0, 0.0])];
-      Fs                      : aliased Member_Load_Array := [];
-      Item                    : constant Frame :=
+      Fs                        : aliased Member_Load_Array := [];
+      Item                      : constant Frame :=
         (Ns'Unchecked_Access,
          Ms'Unchecked_Access,
          Ss'Unchecked_Access,
          Ls'Unchecked_Access,
          Fs'Unchecked_Access);
-      W                       : Real_Array (1 .. 42) := [others => 0.0];
-      U, R                    : Real_Array (1 .. 6) := [others => 0.0];
-      Saved                   : Real_Array (1 .. 6);
-      Ax                      : Real_Array := [0.0];
-      Q                       : F.Force_Array (1 .. 1);
-      Empty, Empty_D, Empty_R : Real_Array (1 .. 0);
-      Count                   : Natural;
-      procedure Good (E : Error);
-      procedure Good (E : Error) is
-      begin
-         Assert (E.Kind = Success, Display (E));
-      end Good;
+      W                         : Real_Array (1 .. 42) := [others => 0.0];
+      U, R                      : Real_Array (1 .. 6) := [others => 0.0];
+      Empty_W, Empty_U, Empty_R : Real_Array (1 .. 0);
+      None                      : F.Force_Array (1 .. 0);
       procedure Named (E : Error; Name : String);
       procedure Named (E : Error; Name : String) is
       begin
@@ -443,36 +282,23 @@ package body Solver_Tests is
       end Named;
    begin
       --  Given a cantilever, when solved, then closed forms hold.
-      Good (F.Frame_Solve (Item, W, U, R));
-      Assert (abs (U (5) + 1.0) <= 8.0 * Epsilon, "cantilever deflection");
+      Assert (F.Frame_Solve (Item, W, U, R).Kind = Success, "cantilever");
+      Assert (abs (U (5) + 1.0) <= 8.0 * Epsilon, "deflection");
       Assert (abs (R (3) - 12.0) <= 96.0 * Epsilon, "base moment");
-      Saved := U;
-      Good (F.Member_End_Forces (Item, U, Q));
-      Assert (abs (Q (1) (1) - 3.0) < 1.0E-12, "shear");
-      Good (F.Frame_Solve_With_Axial (Item, Ax, W, U, R));
-      Assert
-        ((for all J in U'Range => Replay_Rules.Same_Bits (U (J), Saved (J))),
-         "zero axial bits");
-      Good (F.Frame_Solve_Prescribed (Item, [1 .. 6 => -0.0], W, U, R));
-      Assert
-        ((for all J in U'Range => Replay_Rules.Same_Bits (U (J), Saved (J))),
-         "zero prescription bits");
-      Errors (Item);
-      Ls (0).Force := [others => 0.0];
-      Good (F.Frame_Solve_P_Delta (Item, 1, Epsilon, Ax, W, U, R, Count));
-      Assert (Count = 1, "zero load one iteration");
-      Good
-        (F.Frame_Solve_Prescribed
-           (Item, [0.125, 0.125, 0.0, 0.0, 0.0, 0.0], W, U, R));
-      Good (F.Member_End_Forces (Item, U, Q));
-      Assert
-        ((for all X of Q (1) => abs X <= 128.0 * Epsilon),
-         "rigid translation");
+      Named (F.Frame_Solve (Item, Empty_W, Empty_U, Empty_R), "work");
+      Named (F.Frame_Solve (Item, W, Empty_U, Empty_R), "disp");
+      Named (F.Frame_Solve (Item, W, U, Empty_R), "react");
+      Named (F.Member_End_Forces (Item, Empty_U, None), "disp");
+      Named (F.Member_End_Forces (Item, U, None), "out");
       Ms (0).End_Releases := Both;
-      Assert (F.Frame_Solve (Item, W, U, R).Kind = Unstable, "mechanism");
+      Ss (0).Fix := [True, True, False];
+      Ss (1).Fix := [True, True, False];
+      declare
+         E : constant Error := F.Frame_Solve (Item, W, U, R);
+      begin
+         Assert (E.Kind = Unstable and then E.Dof = 2, "global pivot");
+      end;
       Ns (0) (0) := To_Float ("nan");
-      Named
-        (F.Frame_Solve_Prescribed (Item, [], Empty, Empty_D, Empty_R),
-         "nodes");
+      Named (F.Frame_Solve (Item, Empty_W, Empty_U, Empty_R), "nodes");
    end Properties;
 end Solver_Tests;

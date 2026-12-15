@@ -319,8 +319,6 @@ package body Ricemath_Frame.Frames is
    is
       Nf : Natural := 0;
    begin
-      Change := Zero;
-      Norm := Zero;
       for D in 0 .. Integer (U'Length) - 1 loop
          if not Fixed (Item, D) then
             Nf := Nf + 1;
@@ -354,12 +352,6 @@ package body Ricemath_Frame.Frames is
                V : constant Real :=
                  (if A < 0 then Zero else Rhs (Rhs'First + A));
             begin
-               if abs (V - U (U'First + D)) > Change then
-                  Change := abs (V - U (U'First + D));
-               end if;
-               if abs V > Norm then
-                  Norm := abs V;
-               end if;
                U (U'First + D) := V;
                if not Is_Finite (V) then
                   return El.Overflow;
@@ -409,8 +401,7 @@ package body Ricemath_Frame.Frames is
    function Frame_Solve
      (Item : Frame; W, U, Rct : in out Real_Array) return Error
    is
-      E            : constant Error := Modl.Check (Item);
-      Change, Norm : Real;
+      E : constant Error := Modl.Check (Item);
    begin
       if E.Kind /= Success then
          return E;
@@ -422,6 +413,6 @@ package body Ricemath_Frame.Frames is
             return F;
          end if;
       end;
-      return Solve (Item, W, U, Rct, Change, Norm);
+      return Solve (Item, W, U, Rct);
    end Frame_Solve;
 end Ricemath_Frame.Frames;
