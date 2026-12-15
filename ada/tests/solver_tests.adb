@@ -5,6 +5,7 @@ with AUnit.Assertions; use AUnit.Assertions;
 with Fixture_Reader;   use Fixture_Reader;
 with Replay_Rules;
 with Ricemath_Frame.Frames;
+with Ricemath_Frame.Float_Helpers;
 
 package body Solver_Tests is
    use Ricemath_Frame;
@@ -309,6 +310,102 @@ package body Solver_Tests is
       Single.Run ("tests/data/frame_prescribed_f32.tsv");
       Double.Run ("tests/data/frame_prescribed.tsv");
    end Replay;
+   procedure Portal (Object : in out Fixture_Tests.Test) is
+      pragma Unreferenced (Object);
+      package F is new Ricemath_Frame.Frames (Long_Float, Float64);
+      use Float64;
+      Ns    : aliased Node_Array :=
+        [[0.0, 0.0], [0.0, 3.0], [4.0, 3.0], [4.0, 0.0]];
+      Ms    : aliased Member_Array :=
+        [(0, 1, 128.0, 2.0, 0.5, Neither),
+         (1, 2, 128.0, 2.0, 0.5, End_Release),
+         (3, 2, 128.0, 2.0, 0.5, Neither)];
+      Ss    : aliased Support_Array :=
+        [(0, [others => True], [others => 0.0]),
+         (3, [others => True], [others => 0.0])];
+      Ls    : aliased Nodal_Load_Array := [(1, [5.0, -2.0, 1.0])];
+      Fs    : aliased Member_Load_Array :=
+        [(1, [0.0, 6.0, 4.0, 0.0, 6.0, -4.0])];
+      Item  : constant Frame :=
+        (Ns'Unchecked_Access,
+         Ms'Unchecked_Access,
+         Ss'Unchecked_Access,
+         Ls'Unchecked_Access,
+         Fs'Unchecked_Access);
+      W     : Real_Array (1 .. 156) := [others => 0.0];
+      U, R  : Real_Array (0 .. 11) := [others => 0.0];
+      Q     : F.Force_Array (0 .. 2);
+      Total : Vector_3 := [5.0, -14.0, -38.0];
+      package H is new Ricemath_Frame.Float_Helpers (Long_Float);
+   begin
+      --  Given a loaded portal, when solved, then forces balance.
+      Assert (F.Frame_Solve (Item, W, U, R).Kind = Success, "portal");
+      Assert (F.Member_End_Forces (Item, U, Q).Kind = Success, "ends");
+      for J in Ns'Range loop
+         Total (0) := Total (0) + R (3 * J);
+         Total (1) := Total (1) + R (3 * J + 1);
+         Total (2) :=
+           Total (2)
+           + R (3 * J + 2)
+           + Ns (J) (0) * R (3 * J + 1)
+           - Ns (J) (1) * R (3 * J);
+      end loop;
+      Assert ((for all V of Total => abs V <= 1.0E-9), "global balance");
+      for J in Ms'Range loop
+         declare
+            M : constant Member := Ms (J);
+            V : constant Vector_6 := Q (J);
+            L : constant Long_Float :=
+              H.Hypot
+                (Ns (M.Finish) (0) - Ns (M.Start) (0),
+                 Ns (M.Finish) (1) - Ns (M.Start) (1));
+         begin
+            Assert (abs (V (0) + V (3)) <= 1.0E-9, "axial balance");
+            Assert
+              (abs (V (1) + V (4) - (if J = 1 then 12.0 else 0.0)) <= 1.0E-9,
+               "shear balance");
+            Assert
+              (abs (V (2) + V (5) + L * V (4) - (if J = 1 then 24.0 else 0.0))
+               <= 1.0E-9,
+               "moment balance");
+         end;
+      end loop;
+      Assert (Replay_Rules.Same_Bits (Q (1) (5), 0.0), "released moment");
+   end Portal;
+   procedure Errors (Item : Float64.Frame);
+   procedure Errors (Item : Float64.Frame) is
+      package F is new Ricemath_Frame.Frames (Long_Float, Float64);
+      use Float64;
+      W                       : Real_Array (1 .. 42) := [others => 0.0];
+      U, R                    : Real_Array (1 .. 6) := [others => 0.0];
+      Empty, Empty_D, Empty_R : Real_Array (1 .. 0);
+      None                    : F.Force_Array (1 .. 0);
+      Ax                      : Real_Array := [0.0];
+      Count                   : Natural;
+      procedure Named (E : Error; Name : String);
+      procedure Named (E : Error; Name : String) is
+      begin
+         Assert (E.Kind = Invalid_Input and then E.Name = Name, Name);
+      end Named;
+   begin
+      Named (F.Frame_Solve (Item, Empty, Empty_D, Empty_R), "work");
+      Named (F.Frame_Solve (Item, W, Empty_D, Empty_R), "disp");
+      Named (F.Frame_Solve (Item, W, U, Empty), "react");
+      Named (F.Member_End_Forces (Item, Empty, None), "disp");
+      Named (F.Member_End_Forces (Item, U, None), "out");
+      Named (F.Frame_Solve_With_Axial (Item, [], W, U, R), "axial");
+      Named
+        (F.Frame_Solve_P_Delta (Item, 0, 1.0, Ax, W, U, R, Count), "max_iter");
+      Named (F.Frame_Solve_P_Delta (Item, 1, 0.0, Ax, W, U, R, Count), "tol");
+      Assert
+        (F.Frame_Solve_P_Delta (Item, 1, Epsilon, Ax, W, U, R, Count).Kind
+         = No_Value,
+         "no convergence");
+      Named (F.Frame_Solve_Prescribed (Item, [0.0], W, U, R), "prescribed");
+      Named
+        (F.Frame_Solve_Prescribed (Item, [1 .. 6 => 1.0], W, U, R),
+         "prescribed");
+   end Errors;
    procedure Properties (Object : in out Fixture_Tests.Test) is
       pragma Unreferenced (Object);
       package F is new Ricemath_Frame.Frames (Long_Float, Float64);
@@ -333,7 +430,6 @@ package body Solver_Tests is
       Ax                      : Real_Array := [0.0];
       Q                       : F.Force_Array (1 .. 1);
       Empty, Empty_D, Empty_R : Real_Array (1 .. 0);
-      None                    : F.Force_Array (1 .. 0);
       Count                   : Natural;
       procedure Good (E : Error);
       procedure Good (E : Error) is
@@ -361,23 +457,7 @@ package body Solver_Tests is
       Assert
         ((for all J in U'Range => Replay_Rules.Same_Bits (U (J), Saved (J))),
          "zero prescription bits");
-      Named (F.Frame_Solve (Item, Empty, Empty_D, Empty_R), "work");
-      Named (F.Frame_Solve (Item, W, Empty_D, Empty_R), "disp");
-      Named (F.Frame_Solve (Item, W, U, Empty), "react");
-      Named (F.Member_End_Forces (Item, Empty, None), "disp");
-      Named (F.Member_End_Forces (Item, U, None), "out");
-      Named (F.Frame_Solve_With_Axial (Item, [], W, U, R), "axial");
-      Named
-        (F.Frame_Solve_P_Delta (Item, 0, 1.0, Ax, W, U, R, Count), "max_iter");
-      Named (F.Frame_Solve_P_Delta (Item, 1, 0.0, Ax, W, U, R, Count), "tol");
-      Assert
-        (F.Frame_Solve_P_Delta (Item, 1, Epsilon, Ax, W, U, R, Count).Kind
-         = No_Value,
-         "no convergence");
-      Named (F.Frame_Solve_Prescribed (Item, [0.0], W, U, R), "prescribed");
-      Named
-        (F.Frame_Solve_Prescribed (Item, [1 .. 6 => 1.0], W, U, R),
-         "prescribed");
+      Errors (Item);
       Ls (0).Force := [others => 0.0];
       Good (F.Frame_Solve_P_Delta (Item, 1, Epsilon, Ax, W, U, R, Count));
       Assert (Count = 1, "zero load one iteration");
