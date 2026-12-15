@@ -5,7 +5,6 @@ with Fixture_Reader;   use Fixture_Reader;
 with Ricemath_Frame;   use Ricemath_Frame;
 with Ricemath_Frame.Model;
 with Ricemath_Frame.Linalg;
-
 package body Model_Tests is
    generic
       type Real is digits <>;
@@ -83,11 +82,31 @@ package body Model_Tests is
             Assert (Fault.Name = Name, Display (Fault));
          end if;
       end Expect;
-      procedure Models;
-      procedure Models is
+      Nan : constant Real := Real (To_Float ("nan"));
+      Inf : constant Real := Real (To_Float ("inf"));
          P : constant String := "0,0,2,1,0,0,";
          F : constant String := "0,0,2,1,0,0,1,0,0,4,0,0,1,2,3,4,0,";
-      begin
+         A       : Real_Array := [4.0, 2.0, 0.0, 2.0, 5.0, 1.0, 0.0, 1.0, 3.0];
+         B       : Real_Array := [0.0, -5.0, 7.0];
+         C       : Real_Array (7 .. 11) := [2.0, Nan, 1.0, 2.0, 123.0];
+         D       : Real_Array (4 .. 5) := [3.0, 3.0];
+         Empty   : Real_Array (1 .. 0);
+         Empty_B : Real_Array (1 .. 0);
+         Short   : Real_Array := [1.0, 1.0, 1.0];
+         Singular : Real_Array := [1.0, 1.0, 1.0, 1.0];
+         Rhs : Real_Array := [1.0, 1.0];
+         S : Real_Array := [-1.0];
+         T : Real_Array := [1.0];
+         F : constant Error := L.Ldlt_Solve (Singular, Rhs);
+         W : constant Real_Array (5 .. 47) := [others => 0.0];
+         Disp : constant Real_Array (2 .. 8) := [others => 0.0];
+         Source : constant Table :=
+           Read
+             (if Real'Machine_Mantissa = 24
+              then "tests/fixtures/values_f32.tsv"
+              else "tests/fixtures/values.tsv");
+         Count  : Natural := 0;
+   begin
          --  Fixture replay covers slice errors; these add missing Rust edges.
          Expect (Decode (P & "nan,0,4,0,0,9,2,3", False), "nodes");
          Expect (Decode (P & "0,0,4,0,0,0,2,3", False), "bars");
@@ -96,19 +115,6 @@ package body Model_Tests is
          Expect (Decode (F & "0,0,inf,0,0,0,0", True), "member_loads");
          Expect (Decode ("0,0,0,0,0,0", False));
          Expect (Decode ("0,0,0,0,0,0,0", True));
-      end Models;
-      Nan : constant Real := Real (To_Float ("nan"));
-      Inf : constant Real := Real (To_Float ("inf"));
-      procedure Solver;
-      procedure Solver is
-         A       : Real_Array := [4.0, 2.0, 0.0, 2.0, 5.0, 1.0, 0.0, 1.0, 3.0];
-         B       : Real_Array := [0.0, -5.0, 7.0];
-         C       : Real_Array (7 .. 11) := [2.0, Nan, 1.0, 2.0, 123.0];
-         D       : Real_Array (4 .. 5) := [3.0, 3.0];
-         Empty   : Real_Array (1 .. 0);
-         Empty_B : Real_Array (1 .. 0);
-         Short   : Real_Array := [1.0, 1.0, 1.0];
-      begin
          Expect (L.Ldlt_Solve (A, B));
          Assert (A = [4.0, 2.0, 0.0, 0.5, 4.0, 1.0, 0.0, 0.25, 2.75],
             "L, D and upper products");
@@ -119,15 +125,6 @@ package body Model_Tests is
          Assert (D = [1.0, 1.0] and C (11) = 123.0, "lower only");
          Expect (L.Ldlt_Solve (Empty, Empty_B));
          Expect (L.Ldlt_Solve (Short, D), "a");
-      end Solver;
-      procedure Pivots;
-      procedure Pivots is
-         A : Real_Array := [1.0, 1.0, 1.0, 1.0];
-         B : Real_Array := [1.0, 1.0];
-         S : Real_Array := [-1.0];
-         T : Real_Array := [1.0];
-         F : constant Error := L.Ldlt_Solve (A, B);
-      begin
          Assert (F.Kind = Unstable and then F.Dof = 1, "singular pivot");
          for V of Real_Array'[-1.0, 0.0, Nan, Inf] loop
             S (0) := V;
@@ -137,30 +134,14 @@ package body Model_Tests is
                Assert (E.Kind = Unstable and then E.Dof = 0, "bad pivot");
             end;
          end loop;
-      end Pivots;
-      procedure Slices;
-      procedure Slices is
-         W : constant Real_Array (5 .. 47) := [others => 0.0];
-         D : constant Real_Array (2 .. 8) := [others => 0.0];
-      begin
          Assert (M.Work_Len (6) = 42 and M.Work_Len (0) = 0, "work count");
-         Expect (M.Check_Slices (6, W, D (2 .. 7), D (2 .. 7)));
-         Expect (M.Check_Slices (6, W (5 .. 45), D, D), "work");
-         Expect (M.Check_Slices (6, W, D (2 .. 6), D), "disp");
-         Expect (M.Check_Slices (6, W, D, D), "disp");
-         Expect (M.Check_Slices (6, W, D (2 .. 7), D), "react");
-         Expect (M.Check_Slices (6, W, D (2 .. 7), D (2 .. 6)), "react");
-         Expect (M.Check_Slices (0, W (1 .. 0), D (1 .. 0), D (1 .. 0)));
-      end Slices;
-      procedure Replay;
-      procedure Replay is
-         Source : constant Table :=
-           Read
-             (if Real'Machine_Mantissa = 24
-              then "tests/fixtures/values_f32.tsv"
-              else "tests/fixtures/values.tsv");
-         Count  : Natural := 0;
-      begin
+         Expect (M.Check_Slices (6, W, Disp (2 .. 7), Disp (2 .. 7)));
+         Expect (M.Check_Slices (6, W (5 .. 45), Disp, Disp), "work");
+         Expect (M.Check_Slices (6, W, Disp (2 .. 6), Disp), "disp");
+         Expect (M.Check_Slices (6, W, Disp, Disp), "disp");
+         Expect (M.Check_Slices (6, W, Disp (2 .. 7), Disp), "react");
+         Expect (M.Check_Slices (6, W, Disp (2 .. 7), Disp (2 .. 6)), "react");
+         Expect (M.Check_Slices (0, W (1 .. 0), Disp (1 .. 0), Disp (1 .. 0)));
          for Row in 1 .. Row_Count (Source) loop
             declare
                Fn     : constant String := Field (Source, Row, 1);
@@ -181,13 +162,6 @@ package body Model_Tests is
          end loop;
          Assert (Count = (if Real'Machine_Mantissa = 24 then 401 else 422),
             "every model fixture row");
-      end Replay;
-   begin
-      Solver;
-      Pivots;
-      Models;
-      Slices;
-      Replay;
    end Cases;
    procedure Run (Object : in out Fixture_Tests.Test) is
       pragma Unreferenced (Object);

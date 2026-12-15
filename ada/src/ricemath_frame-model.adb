@@ -14,7 +14,7 @@ is
    is (2 * Item.Nodes'Length);
    function Dofs (Item : Frame) return Natural
    is (3 * Item.Nodes'Length);
-   function Check_Element
+   function Element
      (Name        : String;
       Nodes       : Node_Array;
       First, Last : Natural;
@@ -29,11 +29,11 @@ is
        elsif Nodes (Nodes'First + First) = Nodes (Nodes'First + Last)
        then Invalid (Name, "the two end nodes are at one point")
        else (Success, 0, 0));
-   function Check_Tail
+   function Remainder
      (Nodes, Components : Natural;
       Supports          : Support_Array;
       Loads             : Nodal_Load_Array) return Error;
-   function Check_Tail
+   function Remainder
      (Nodes, Components : Natural;
       Supports          : Support_Array;
       Loads             : Nodal_Load_Array) return Error is
@@ -69,7 +69,7 @@ is
          end if;
       end loop;
       return (Success, 0, 0);
-   end Check_Tail;
+   end Remainder;
    function Check_Nodes (Nodes : Node_Array) return Boolean
    is (for all P of Nodes => (for all V of P => H.Is_Finite (V)));
    function Check (Item : Truss) return Error is
@@ -80,7 +80,7 @@ is
       for B of Item.Bars.all loop
          declare
             F : constant Error :=
-              Check_Element
+              Element
                 ("bars", Item.Nodes.all, B.Start, B.Finish, [B.E, B.Area]);
          begin
             if F.Kind /= Success then
@@ -89,7 +89,7 @@ is
          end;
       end loop;
       return
-        Check_Tail (Item.Nodes'Length, 2, Item.Supports.all, Item.Loads.all);
+        Remainder (Item.Nodes'Length, 2, Item.Supports.all, Item.Loads.all);
    end Check;
    function Check (Item : Frame) return Error is
    begin
@@ -99,7 +99,7 @@ is
       for M of Item.Members.all loop
          declare
             F : constant Error :=
-              Check_Element
+              Element
                 ("members",
                  Item.Nodes.all,
                  M.Start,
@@ -113,8 +113,7 @@ is
       end loop;
       declare
          Tail : constant Error :=
-           Check_Tail
-             (Item.Nodes'Length, 3, Item.Supports.all, Item.Loads.all);
+           Remainder (Item.Nodes'Length, 3, Item.Supports.all, Item.Loads.all);
       begin
          if Tail.Kind /= Success then
             return Tail;
@@ -130,15 +129,12 @@ is
       return (Success, 0, 0);
    end Check;
    function Check_Slices
-     (Count : Natural; Work, Disp, React : Real_Array) return Error is
-   begin
-      if Work'Length < Work_Len (Count) then
-         return Invalid ("work", "must hold at least n * (n + 1) values");
-      elsif Disp'Length /= Count then
-         return Invalid ("disp", "must hold one value per degree of freedom");
-      elsif React'Length /= Count then
-         return Invalid ("react", "must hold one value per degree of freedom");
-      end if;
-      return (Success, 0, 0);
-   end Check_Slices;
+     (Count : Natural; Work, Disp, React : Real_Array) return Error
+   is (if Work'Length < Work_Len (Count)
+       then Invalid ("work", "must hold at least n * (n + 1) values")
+       elsif Disp'Length /= Count
+       then Invalid ("disp", "must hold one value per degree of freedom")
+       elsif React'Length /= Count
+       then Invalid ("react", "must hold one value per degree of freedom")
+       else (Success, 0, 0));
 end Ricemath_Frame.Model;
