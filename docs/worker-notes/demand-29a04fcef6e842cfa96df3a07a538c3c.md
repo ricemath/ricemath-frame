@@ -6,3 +6,4 @@ Run the focused Ada tests and the repository gate; record any unavailable tools.
 Tests written first; added both packages, including geometric stiffness. Next compile and replay.
 Confirmed the initial tests fail without the packages. Resolving Ada aggregate syntax and result discriminants before numerical replay.
 The Ada packages compile with warnings treated as errors; fixture replay is now running. Next add equilibrium, scaling, endpoint and check-order properties.
+Both precisions pass all target fixture rows, including geometric data and O/X/P checks. Started the full project gate; expanding independent mechanics checks within the row limit.

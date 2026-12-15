@@ -1,8 +1,6 @@
-with AUnit.Test_Fixtures;
+with Fixture_Tests;
 
 package Element_Tests is
-   type Test is new AUnit.Test_Fixtures.Test_Fixture with null record;
-   procedure Replay (Object : in out Test);
-   procedure Properties (Object : in out Test);
-   procedure Run;
+   procedure Replay (Object : in out Fixture_Tests.Test);
+   procedure Properties (Object : in out Fixture_Tests.Test);
 end Element_Tests;

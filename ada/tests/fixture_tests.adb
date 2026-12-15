@@ -190,13 +190,20 @@ package body Fixture_Tests is
            (Caller.Create
               ("Given libm vectors, When ported code runs, Then Rust bits",
                Libm_Bits'Access));
+         Result.Add_Test
+           (Caller.Create
+              ("Given fixtures, When replayed, Then values and errors pass",
+               Element_Tests.Replay'Access));
+         Result.Add_Test
+           (Caller.Create
+              ("Given mechanics, When transformed, Then properties hold",
+               Element_Tests.Properties'Access));
          return Result;
       end Suite;
       function Execute is new AUnit.Run.Test_Runner_With_Status (Suite);
       Reporter : AUnit.Reporter.Text.Text_Reporter;
       use type AUnit.Status;
    begin
-      Element_Tests.Run;
       if Execute (Reporter) /= AUnit.Success then
          Ada.Command_Line.Set_Exit_Status (Ada.Command_Line.Failure);
       end if;

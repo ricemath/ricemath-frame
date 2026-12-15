@@ -1,13 +1,7 @@
-with Ada.Command_Line;
 with Ada.Text_IO;
 with Ada.Strings.Unbounded;
 with Ada.Strings.Fixed;
-with AUnit;
 with AUnit.Assertions; use AUnit.Assertions;
-with AUnit.Reporter.Text;
-with AUnit.Run;
-with AUnit.Test_Caller;
-with AUnit.Test_Suites;
 with Fixture_Reader;   use Fixture_Reader;
 with Replay_Rules;
 with Ricemath_Frame.Element;
@@ -254,7 +248,7 @@ package body Element_Tests is
             "uniform count");
       end Run;
    end Replay_Cases;
-   procedure Replay (Object : in out Test) is
+   procedure Replay (Object : in out Fixture_Tests.Test) is
       pragma Unreferenced (Object);
       package Single is new
         Replay_Cases (Float, Float32, "tests/fixtures/values_f32.tsv");
@@ -270,7 +264,7 @@ package body Element_Tests is
       Geo32.Run;
       Geo64.Run;
    end Replay;
-   procedure Properties (Object : in out Test) is
+   procedure Properties (Object : in out Fixture_Tests.Test) is
       pragma Unreferenced (Object);
       package E is new Ricemath_Frame.Element (Long_Float, Float64);
       package F is new Ricemath_Frame.Fixed_End (Long_Float, Float64);
@@ -296,29 +290,4 @@ package body Element_Tests is
          Assert (abs (P (R) - U (R)) < 1.0E-14, "full partial load");
       end loop;
    end Properties;
-   procedure Run is
-      package Caller is new AUnit.Test_Caller (Test);
-      function Suite return AUnit.Test_Suites.Access_Test_Suite;
-      function Suite return AUnit.Test_Suites.Access_Test_Suite is
-         S : constant AUnit.Test_Suites.Access_Test_Suite :=
-           new AUnit.Test_Suites.Test_Suite;
-      begin
-         S.Add_Test
-           (Caller.Create
-              ("Given fixtures, When replayed, Then values and errors pass",
-               Replay'Access));
-         S.Add_Test
-           (Caller.Create
-              ("Given mechanics, When transformed, Then properties hold",
-               Properties'Access));
-         return S;
-      end Suite;
-      function Execute is new AUnit.Run.Test_Runner_With_Status (Suite);
-      Reporter : AUnit.Reporter.Text.Text_Reporter;
-      use type AUnit.Status;
-   begin
-      if Execute (Reporter) /= AUnit.Success then
-         Ada.Command_Line.Set_Exit_Status (Ada.Command_Line.Failure);
-      end if;
-   end Run;
 end Element_Tests;
