@@ -462,35 +462,55 @@ test("crates.io package: failing cargo fails", () => {
   assert.match(result.stderr, /cargo package --list failed \(exit 1\)/);
 });
 
-// Given release.yml, when read, then it publishes only from a tag with trusted publishing.
-test("release.yml: tag trigger, scoped id-token, pinned actions, no secrets", () => {
-  const release = readFileSync(join(root, ".github/workflows/release.yml"), "utf8");
+// The release workflow check; it takes the workflow text so a test can feed a changed copy.
+function checkRelease(release) {
   assert.match(release, /^name: release$/m);
   assert.match(release, /^on:\n {2}push:\n {4}tags: \["v\*"\]\npermissions:\n {2}contents: read\n/m);
   assert.doesNotMatch(release, /pull_request|workflow_dispatch|schedule/);
-  assert.doesNotMatch(release, /secrets\./);
+  assert.doesNotMatch(release, /id-token/);
+  assert.doesNotMatch(release, /crates-io-auth-action/);
+  assert.equal(release.match(/secrets\./g).length, 1);
   const publish = release.slice(release.indexOf("\n  publish-crate:\n"));
   const check = release.slice(release.indexOf("\n  check:\n"), release.indexOf("\n  publish-crate:\n"));
-  assert.equal(release.match(/id-token: write/g).length, 1);
-  assert.match(publish, /id-token: write/);
+  assert.match(
+    publish,
+    /^ {6}- name: publish\n {8}if: steps\.exists\.outputs\.found == 'false'\n {8}run: cargo publish --locked\n {8}env:\n {10}CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}\s*$/m,
+  );
   assert.match(publish, /^ {4}needs: check$/m);
   assert.match(publish, /^ {4}environment: crates-io$/m);
-  assert.match(publish, /^ {4}permissions:\n {6}contents: read\n {6}id-token: write$/m);
+  assert.match(publish, /^ {4}permissions:\n {6}contents: read\n {4}env:/m);
   assert.match(check, /bash \.github\/workflows\/gate-setup\.sh/);
   assert.match(check, /nice -n 10 tools\/gate\.sh/);
   assert.match(check, /test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"/);
   assert.match(check, /cargo publish --dry-run --locked/);
   assert.match(publish, /^ {8}id: exists$/m);
   assert.match(publish, /https:\/\/index\.crates\.io\/ri\/ce\/ricemath-frame/);
-  assert.match(publish, /rust-lang\/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1\.0\.6/);
-  assert.match(publish, /CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}/);
-  assert.equal(publish.match(/if: steps\.exists\.outputs\.found == 'false'/g).length, 2);
+  assert.equal(publish.match(/if: steps\.exists\.outputs\.found == 'false'/g).length, 1);
   const uses = release.match(/uses: .*/g);
-  assert.ok(uses.length >= 5);
+  assert.ok(uses.length >= 4);
   for (const line of uses) assert.match(line, /^uses: [\w.-]+\/[\w.-]+@[0-9a-f]{40} # v\d/);
   const ci = readFileSync(join(root, ".github/workflows/ci.yml"), "utf8");
-  for (const line of uses) assert.ok(ci.includes(line) || line.includes("crates-io-auth-action"), line);
-  assert.match(release.split("\n")[0], /^# This file has never run\./);
+  for (const line of uses) assert.ok(ci.includes(line), line);
+  assert.match(release.split("\n")[0], /^# Publishes to crates\.io when a v\* tag is pushed\./);
+}
+
+// Given release.yml, when read, then it publishes only from a tag with the organisation token.
+test("release.yml: tag trigger, no id-token, one secret in the publish step, pinned actions", () => {
+  checkRelease(readFileSync(join(root, ".github/workflows/release.yml"), "utf8"));
+});
+
+// Given a copy with the token at job level or in a second step, when checked, then it fails.
+test("release.yml: token at job level or in a second step fails", () => {
+  const release = readFileSync(join(root, ".github/workflows/release.yml"), "utf8");
+  const token = "CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}";
+  const jobLevel = release.replace(
+    '    environment: crates-io\n',
+    "    environment: crates-io\n    env:\n      " + token + "\n",
+  );
+  assert.notEqual(jobLevel, release);
+  assert.throws(() => checkRelease(jobLevel));
+  const secondStep = release + "      - name: other\n        run: echo\n        env:\n          " + token + "\n";
+  assert.throws(() => checkRelease(secondStep));
 });
 
 // Given ci.yml, when read, then it runs the setup, the tests and the gate.
