@@ -311,7 +311,6 @@ package body Solver_Tests is
          Zero_6 : constant Real_Array (1 .. 6) := [others => 0.0];
          Axial  : Real_Array (1 .. 1) := [others => 1.0];
          Count  : Natural;
-         E      : Error;
       begin
          Assert (F.Frame_Solve (Item, W, U, R).Kind = Success, "plain");
          Assert
@@ -324,19 +323,25 @@ package body Solver_Tests is
             "prescribed");
          Assert (U2 = U and then R2 = R, "prescribed zero same bits");
          Named (F.Frame_Solve_With_Axial (Item, Empty_U, W, U2, R2), "axial");
-         Named (F.Frame_Solve_Prescribed (Item, Empty_U, W, U2, R2),
-                "prescribed");
          Named
-           (F.Frame_Solve_Prescribed (Item, [0.0, 0.0, 0.0, 0.0, 1.0, 0.0],
-              W, U2, R2), "prescribed");
+           (F.Frame_Solve_Prescribed (Item, Empty_U, W, U2, R2), "prescribed");
+         Named
+           (F.Frame_Solve_Prescribed
+              (Item, [0.0, 0.0, 0.0, 0.0, 1.0, 0.0], W, U2, R2),
+            "prescribed");
          Named
            (F.Frame_Solve_P_Delta (Item, 0, 1.0E-6, Axial, W, U2, R2, Count),
             "max_iter");
          Named
            (F.Frame_Solve_P_Delta (Item, 5, 0.0, Axial, W, U2, R2, Count),
             "tol");
-         E := F.Frame_Solve_P_Delta (Item, 50, 1.0E-9, Axial, W, U2, R2, Count);
-         Assert (E.Kind = Success and then Count >= 1, "p-delta");
+         declare
+            E : constant Error :=
+              F.Frame_Solve_P_Delta
+                (Item, 50, 1.0E-9, Axial, W, U2, R2, Count);
+         begin
+            Assert (E.Kind = Success and then Count >= 1, "p-delta");
+         end;
       end;
       --  Given a settlement of the fixed base, when solved, then the tip
       --  moves with the base.
@@ -345,7 +350,8 @@ package body Solver_Tests is
       begin
          Assert
            (F.Frame_Solve_Prescribed
-              (Item, [0.0, 0.5, 0.0, 0.0, 0.0, 0.0], W, U2, R2).Kind
+              (Item, [0.0, 0.5, 0.0, 0.0, 0.0, 0.0], W, U2, R2)
+              .Kind
             = Success,
             "settlement");
          Assert (abs (U2 (2) - 0.5) <= 8.0 * Epsilon, "base value");
