@@ -124,6 +124,10 @@ Counterclockwise rotations and moments are positive.
 | [`fef_partial_uniform`](#fef_partial_uniform) | Fixed-end forces (F, F·L) | w (F/L), l, a, b (L) | Uniform transverse load on [a, b]. |
 | [`fef_point`](#fef_point) | Fixed-end forces (F, F·L) | p (F), l, a (L) | Transverse point load at a. |
 | [`fef_couple`](#fef_couple) | Fixed-end forces (F, F·L) | m (F·L), l, a (L) | Applied couple at a. |
+| [`fef_uniform_batch`](#fef_uniform_batch) | Fixed-end forces (F, F·L) | w (F/L), l (L), as slices | `fef_uniform` for many members. |
+| [`fef_point_batch`](#fef_point_batch) | Fixed-end forces (F, F·L) | p (F), a, l (L), as slices | `fef_point` for many members. |
+| [`fef_couple_batch`](#fef_couple_batch) | Fixed-end forces (F, F·L) | m (F·L), a, l (L), as slices | `fef_couple` for many members. |
+| [`batch_kernel`](#batch_kernel) | Name of the kernel | none | Gives `"scalar"`. |
 | [`fef_linear`](#fef_linear) | Fixed-end forces (F, F·L) | w1, w2 (F/L), l, a, b (L) | Linearly varying transverse load on [a, b]. |
 | [`fef_axial_uniform`](#fef_axial_uniform) | Fixed-end forces (F, F·L) | n (F/L), l (L) | Full-span axial uniform load. |
 | [`fef_axial_point`](#fef_axial_point) | Fixed-end forces (F, F·L) | p (F), l, a (L) | Axial point load at a. |
@@ -382,6 +386,51 @@ println!("{:.3?}", fef_uniform(-10.0_f64, 6.0).unwrap());
 ```
 
 - **Method:** The closed formula for a beam with both ends fixed: shear `-w·l/2` at each end, moment `-w·l²/12` at the start and `w·l²/12` at the end.
+
+### `fef_uniform_batch`
+
+**In plain words:** Does the work of `fef_uniform` for many members in one call. Each result has the same bits as the single call.
+- **Call:**
+
+```rust
+pub fn fef_uniform_batch<T: Float>(w: &[T], l: &[T], out: &mut [Lane<T>]) -> Result<(), BatchError>
+```
+
+- **Errors:** `BatchError::LengthMismatch` when a slice is not as long as `out`; nothing is written. Each lane holds the error of `fef_uniform` for its inputs.
+- **Note:** This function is in the Rust library only.
+
+### `fef_point_batch`
+
+**In plain words:** Does the work of `fef_point` for many members in one call. Each result has the same bits as the single call.
+- **Call:**
+
+```rust
+pub fn fef_point_batch<T: Float>(p: &[T], a: &[T], l: &[T], out: &mut [Lane<T>]) -> Result<(), BatchError>
+```
+
+- **Errors:** `BatchError::LengthMismatch` when a slice is not as long as `out`; nothing is written. Each lane holds the error of `fef_point` for its inputs.
+- **Note:** This function is in the Rust library only.
+
+### `fef_couple_batch`
+
+**In plain words:** Does the work of `fef_couple` for many members in one call. Each result has the same bits as the single call.
+- **Call:**
+
+```rust
+pub fn fef_couple_batch<T: Float>(m: &[T], a: &[T], l: &[T], out: &mut [Lane<T>]) -> Result<(), BatchError>
+```
+
+- **Errors:** `BatchError::LengthMismatch` when a slice is not as long as `out`; nothing is written. Each lane holds the error of `fef_couple` for its inputs.
+- **Note:** This function is in the Rust library only.
+
+### `batch_kernel`
+
+**In plain words:** Tells you which kernel the batch functions use. It gives `"scalar"`.
+- **Call:**
+
+```rust
+pub const fn batch_kernel() -> &'static str
+```
 
 ### `fef_partial_uniform`
 
