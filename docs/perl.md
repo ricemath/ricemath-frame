@@ -1841,3 +1841,7 @@ To report a fault or ask a question, use the [issues page](https://github.com/ri
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-frame/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-frame/blob/main/LICENSE-APACHE), at your option.
 <!-- user-page -->
+
+The batch functions are in the Rust library only.
+
+Not in this language: fef_uniform_batch, fef_point_batch, fef_couple_batch, batch_kernel
