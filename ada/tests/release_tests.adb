@@ -5,7 +5,7 @@ with Ada.Strings.Fixed;
 with AUnit.Assertions; use AUnit.Assertions;
 with Fixture_Reader;   use Fixture_Reader;
 with Replay_Rules;
-with Ricemath_Frame.Release;
+with Ricemath_Frame.Releases;
 with Ricemath_Frame.Projection;
 
 package body Release_Tests is
@@ -41,7 +41,7 @@ package body Release_Tests is
          Ada.Text_IO.Close (File);
          return Parse (To_String (Text), Path);
       end Load;
-      package F is new Ricemath_Frame.Release (Real, N);
+      package F is new Ricemath_Frame.Releases (Real, N);
       package P is new Ricemath_Frame.Projection (Real, N);
       package Scalar is new Value_Results (Real);
       Source        : constant Table := Load;

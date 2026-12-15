@@ -2,7 +2,7 @@ with Ricemath_Frame.Element;
 generic
    type Real is digits <>;
    with package N is new Numerics (Real);
-package Ricemath_Frame.Release with SPARK_Mode => Off is
+package Ricemath_Frame.Releases with SPARK_Mode => Off is
    --  Float arithmetic retains the Rust operation order.
    package El is new Element (Real, N);
    package Results is new Value_Results (N.Vector_6);
@@ -32,4 +32,4 @@ package Ricemath_Frame.Release with SPARK_Mode => Off is
    --  Errors: e,i,l positive; k1,k2 nonnegative; fef finite; overflow.
    function Spring_Fixed_End (E, I, L, K1, K2 : Real; Fef : N.Vector_6)
       return Results.Result;
-end Ricemath_Frame.Release;
+end Ricemath_Frame.Releases;

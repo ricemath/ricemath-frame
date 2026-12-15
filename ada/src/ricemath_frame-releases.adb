@@ -1,4 +1,4 @@
-package body Ricemath_Frame.Release with SPARK_Mode => Off is
+package body Ricemath_Frame.Releases with SPARK_Mode => Off is
    --  Float arithmetic retains the Rust operation order.
    use type N.Release;
    function C (C64 : Long_Float) return Real is (Real (C64));
@@ -242,4 +242,4 @@ package body Ricemath_Frame.Release with SPARK_Mode => Off is
          return Checked (Out_F);
       end;
    end Spring_Fixed_End;
-end Ricemath_Frame.Release;
+end Ricemath_Frame.Releases;
