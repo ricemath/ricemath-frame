@@ -112,7 +112,7 @@ is
             return Failure (D.Fault);
          end if;
          if Geometric
-           and Global
+           and then Global
            and then (for some V of D.Value => not Helpers.Is_Finite (V))
          then
             return (No_Value, 0, 42, Overflow);
