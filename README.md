@@ -14,7 +14,7 @@ The library only calculates forces and movements. It does not say if a design is
 - Rust crate for plane frames and trusses: linear elastic, small displacement, 2-D.
 - It uses the direct stiffness method with Euler-Bernoulli beam elements.
 - `no_std` with no allocation: all work memory is in slices that the caller owns.
-- No unsafe code: the crate has `#![forbid(unsafe_code)]`.
+- Without `simd`, the crate has `#![forbid(unsafe_code)]`. The optional SIMD kernels use unsafe intrinsics.
 - `f32` and `f64`: both types implement the sealed `Float` trait.
 - One dependency: `libm`, for transcendental math.
 - Pure mechanics: the crate makes no design check against a standard.
@@ -37,8 +37,21 @@ ricemath-frame = "0.1"
 ```
 
 - **Versions:** the releases are 0.1.0 and 0.1.1 (both 2026-12-08). The minimum Rust version that the crate declares is 1.85. This version is declared, not tested.
-- **Platforms:** the crate has no code for one platform. It builds for each target that Rust supports, with or without `std`.
+- **Platforms:** it builds for each target that Rust supports, with or without `std`. Optional SIMD kernels support x86-64 and ARM64.
 - **`no_std`:** set `default-features = false` on the dependency to remove the `std` feature.
+
+The `simd` feature is off by default. To turn it on, use:
+
+```toml
+[dependencies]
+ricemath-frame = { version = "0.1", features = ["simd"] }
+```
+
+It processes lanes together in `fef_uniform_batch`, `fef_point_batch` and `fef_couple_batch`.
+ARM64 uses NEON. With `std`, x86-64 uses AVX2 when the processor supports it.
+Other builds use scalar lanes. Each result has the same bits as its scalar function.
+The kernels keep the scalar operation order and do not use fused multiply-add.
+See [measured batch timings](https://github.com/ricemath/ricemath-frame/blob/main/docs/benchmarks.md) for the speed and commands to repeat the test.
 
 Import what you need:
 
@@ -127,7 +140,7 @@ Counterclockwise rotations and moments are positive.
 | [`fef_uniform_batch`](#fef_uniform_batch) | Fixed-end forces (F, F·L) | w (F/L), l (L), as slices | `fef_uniform` for many members. |
 | [`fef_point_batch`](#fef_point_batch) | Fixed-end forces (F, F·L) | p (F), a, l (L), as slices | `fef_point` for many members. |
 | [`fef_couple_batch`](#fef_couple_batch) | Fixed-end forces (F, F·L) | m (F·L), a, l (L), as slices | `fef_couple` for many members. |
-| [`batch_kernel`](#batch_kernel) | Name of the kernel | none | Gives `"scalar"`. |
+| [`batch_kernel`](#batch_kernel) | Name of the kernel | none | Gives `"scalar"`, `"avx2"` or `"neon"`. |
 | [`fef_linear`](#fef_linear) | Fixed-end forces (F, F·L) | w1, w2 (F/L), l, a, b (L) | Linearly varying transverse load on [a, b]. |
 | [`fef_axial_uniform`](#fef_axial_uniform) | Fixed-end forces (F, F·L) | n (F/L), l (L) | Full-span axial uniform load. |
 | [`fef_axial_point`](#fef_axial_point) | Fixed-end forces (F, F·L) | p (F), l, a (L) | Axial point load at a. |
@@ -417,7 +430,7 @@ println!("{}", out.len());
 1
 ```
 
-- **Method:** Calls the scalar function for each member, in chunks of at most 64 lanes.
+- **Method:** Uses the selected kernel in chunks of at most 64 lanes. Each lane keeps the scalar result bits.
 - **Errors:** `BatchError::LengthMismatch` when a slice is not as long as `out`; nothing is written. Each lane holds the error of `fef_uniform` for its inputs.
 - **Note:** This function is in the Rust library only.
 
@@ -452,7 +465,7 @@ println!("{}", out.len());
 1
 ```
 
-- **Method:** Calls the scalar function for each member, in chunks of at most 64 lanes.
+- **Method:** Uses the selected kernel in chunks of at most 64 lanes. Each lane keeps the scalar result bits.
 - **Errors:** `BatchError::LengthMismatch` when a slice is not as long as `out`; nothing is written. Each lane holds the error of `fef_point` for its inputs.
 - **Note:** This function is in the Rust library only.
 
@@ -487,7 +500,7 @@ println!("{}", out.len());
 1
 ```
 
-- **Method:** Calls the scalar function for each member, in chunks of at most 64 lanes.
+- **Method:** Uses the selected kernel in chunks of at most 64 lanes. Each lane keeps the scalar result bits.
 - **Errors:** `BatchError::LengthMismatch` when a slice is not as long as `out`; nothing is written. Each lane holds the error of `fef_couple` for its inputs.
 - **Note:** This function is in the Rust library only.
 
@@ -497,7 +510,7 @@ println!("{}", out.len());
 - **Call:**
 
 ```rust
-pub const fn batch_kernel() -> &'static str
+pub fn batch_kernel() -> &'static str
 ```
 
 - **Inputs:**
@@ -506,7 +519,7 @@ pub const fn batch_kernel() -> &'static str
 |---|---|---|---|---|
 | none | — | — | No arguments. | — |
 
-- **Result:** The kernel name as a static string: `"scalar"`.
+- **Result:** The kernel name as a static string: `"scalar"`, `"avx2"` or `"neon"`.
 - **Errors:** None.
 - **Example:**
 
@@ -518,7 +531,7 @@ println!("{}", ricemath_frame::batch_kernel());
 scalar
 ```
 
-- **Method:** Returns the name of the scalar kernel. This function is in the Rust library only.
+- **Method:** Returns the name of the selected kernel. This function is in the Rust library only.
 
 ### `fef_partial_uniform`
 
