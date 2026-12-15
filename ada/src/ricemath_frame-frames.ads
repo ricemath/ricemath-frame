@@ -24,7 +24,7 @@ package Ricemath_Frame.Frames with SPARK_Mode => Off is
    --  solve count. Errors: model, max_iter, tol, axial, buffers;
    --  No_Value on overflow or no convergence.
    function Frame_Solve_P_Delta
-     (Item      : Frame;
+     (Item      : N.Frame;
       Max_Iter  : Natural;
       Tol       : Real;
       Axial     : in out N.Real_Array;
@@ -33,6 +33,6 @@ package Ricemath_Frame.Frames with SPARK_Mode => Off is
    --  Prescribed displacement at fixed components moves load to the rhs.
    --  Errors: model, length, finiteness, fixed components, buffers.
    function Frame_Solve_Prescribed
-     (Item : Frame; Presc : N.Real_Array; W, U, Rct : in out N.Real_Array)
+     (Item : N.Frame; Presc : N.Real_Array; W, U, Rct : in out N.Real_Array)
       return Error;
 end Ricemath_Frame.Frames;

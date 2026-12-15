@@ -313,7 +313,8 @@ package body Ricemath_Frame.Frames is
       Rhs := [others => Zero];
       for J in 0 .. Integer (Item.Members'Length) - 1 loop
          declare
-            E : constant Error := Response (Item, J, U, Axial, Recover, P, Kg, Q);
+            E : constant Error :=
+              Response (Item, J, U, Axial, Recover, P, Kg, Q);
          begin
             if E.Kind /= Success then
                return E;
@@ -373,7 +374,8 @@ package body Ricemath_Frame.Frames is
          Mat : Real_Array renames W (W'First .. W'First + Nf * Nf - 1);
          Rhs : Real_Array renames
            W (W'First + Nf * Nf .. W'First + Nf * Nf + Nf - 1);
-         E   : constant Error := Contribute (Item, [], Axial, Presc, False, Mat, Rhs);
+         E   : constant Error :=
+           Contribute (Item, [], Axial, Presc, False, Mat, Rhs);
       begin
          if E.Kind /= Success then
             return E;
@@ -470,6 +472,7 @@ package body Ricemath_Frame.Frames is
          return Solve (Item, [], [], W, U, Rct, Change, Norm);
       end;
    end Frame_Solve;
+   function Axial_Checks (Item : Frame; Axial : Real_Array) return Error;
    function Axial_Checks (Item : Frame; Axial : Real_Array) return Error is
       E : constant Error := Modl.Check (Item);
    begin
