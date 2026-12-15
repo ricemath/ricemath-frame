@@ -18,7 +18,7 @@ package Ricemath_Frame.Frames with SPARK_Mode => Off is
    --  Elastic plus geometric stiffness; axial is tension positive.
    --  Errors: model, axial length and finiteness, then buffers.
    function Frame_Solve_With_Axial
-     (Item : Frame; Axial : N.Real_Array; W, U, Rct : in out N.Real_Array)
+     (Item : N.Frame; Axial : N.Real_Array; W, U, Rct : in out N.Real_Array)
       return Error;
    --  Iterates axial=(N2-N1)/2 until change/tol <= norm; Count is the
    --  solve count. Errors: model, max_iter, tol, axial, buffers;
