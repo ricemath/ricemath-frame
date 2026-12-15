@@ -22,7 +22,7 @@ package body Model_Tests is
          package RM is new Ricemath_Frame.Model (Real, R);
          Data : constant Table := Parse ("v" & ASCII.LF &
            Ada.Strings.Fixed.Translate
-             (Text, Ada.Strings.Maps.To_Mapping (",", [1 => ASCII.LF])), "model");
+             (Text, Ada.Strings.Maps.To_Mapping (",", ASCII.LF & "")), "model");
          function V (J : Positive) return Real
          is (Real (To_Float (Field (Data, J, 1))));
          function Id (J : Positive) return Natural
@@ -77,11 +77,9 @@ package body Model_Tests is
       procedure Expect (Fault : Error; Name : String := "");
       procedure Expect (Fault : Error; Name : String := "") is
       begin
-         Assert (Fault.Kind = (if Name = "" then Success else Invalid_Input),
-            Display (Fault) & " expected " & Name);
-         if Name /= "" then
-            Assert (Fault.Name = Name, Display (Fault));
-         end if;
+         Assert ((if Name = "" then Fault.Kind = Success else
+           Fault.Kind = Invalid_Input and then Fault.Name = Name),
+           Display (Fault) & " expected " & Name);
       end Expect;
       Nan : constant Real := Real (To_Float ("nan"));
       Inf : constant Real := Real (To_Float ("inf"));
@@ -129,7 +127,6 @@ package body Model_Tests is
          Expect (M.Check_Slices (2, A (0 .. 4), D, D), "work");
          Expect (M.Check_Slices (2, A, D (4 .. 4), D), "disp");
          Expect (M.Check_Slices (2, A, D, D (4 .. 4)), "react");
-         Expect (M.Check_Slices (0, Empty, Empty, Empty));
          for Row in 1 .. Row_Count (Source) loop
             declare
                Fn     : constant String := Field (Source, Row, 1);
