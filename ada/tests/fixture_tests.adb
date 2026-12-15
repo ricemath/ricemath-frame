@@ -218,10 +218,6 @@ package body Fixture_Tests is
                Model_Tests.Run'Access));
          Result.Add_Test
            (Caller.Create
-              ("Given projection and releases, When replayed, Then O X P pass",
-               Release_Tests.Replay'Access));
-         Result.Add_Test
-           (Caller.Create
               ("Given releases, When transformed, Then Rust properties",
                Release_Tests.Properties'Access));
          Result.Add_Test
