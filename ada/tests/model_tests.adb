@@ -1,3 +1,4 @@
+with Ada.Strings.Fixed;
 with AUnit.Assertions; use AUnit.Assertions;
 with Fixture_Reader;   use Fixture_Reader;
 with Ricemath_Frame;   use Ricemath_Frame;
@@ -223,12 +224,131 @@ procedure Model_Tests (Object : in out Fixture_Tests.Test) is
          Expect (M.Check_Slices (6, W, D (2 .. 7), D (2 .. 6)), "react");
          Expect (M.Check_Slices (0, W (1 .. 0), D (1 .. 0), D (1 .. 0)));
       end Slices;
+      function Decode (Text : String; Framed : Boolean) return Error;
+      function Decode (Text : String; Framed : Boolean) return Error is
+         package R is new Numerics (Real);
+         package RM is new Ricemath_Frame.Model (Real, R);
+         Cursor     : Positive := Text'First;
+         function Next return Real;
+         function Next return Real is
+            Last  : Natural := Ada.Strings.Fixed.Index (Text, ",", Cursor);
+            First : constant Positive := Cursor;
+         begin
+            if Last = 0 then
+               Last := Text'Last + 1;
+            end if;
+            Cursor := Last + 1;
+            return Real (To_Float (Text (First .. Last - 1)));
+         end Next;
+         function Index return Natural;
+         function Index return Natural
+         is (Natural (Next));
+         Kind       : constant Natural := Index;
+         Entry_No   : constant Natural := Index;
+         pragma Unreferenced (Kind, Entry_No);
+         Nn         : constant Natural := Index;
+         Ne         : constant Natural := Index;
+         Ns         : constant Natural := Index;
+         Nl         : constant Natural := Index;
+         Nm         : constant Natural := (if Framed then Index else 0);
+         Points     : aliased R.Node_Array (1 .. Nn);
+         Bs         : aliased R.Bar_Array (1 .. (if Framed then 0 else Ne));
+         Ms         : aliased R.Member_Array (1 .. (if Framed then Ne else 0));
+         Ss         : aliased R.Support_Array (1 .. Ns);
+         Ls         : aliased R.Nodal_Load_Array (1 .. Nl);
+         Mls        : aliased R.Member_Load_Array (1 .. Nm);
+         Components : constant Natural := (if Framed then 3 else 2);
+      begin
+         for P of Points loop
+            P := [Next, Next];
+         end loop;
+         for B of Bs loop
+            B := (Index, Index, Next, Next);
+         end loop;
+         for Mbr of Ms loop
+            Mbr := (Index, Index, Next, Next, Next, R.Release'Val (Index));
+         end loop;
+         for Sup of Ss loop
+            Sup := (Index, [others => False], [others => 0.0]);
+            for J in 0 .. Components - 1 loop
+               Sup.Fix (J) := Next /= 0.0;
+            end loop;
+            for J in 0 .. Components - 1 loop
+               Sup.Spring (J) := Next;
+            end loop;
+         end loop;
+         for Load of Ls loop
+            Load := (Index, [others => 0.0]);
+            for J in 0 .. Components - 1 loop
+               Load.Force (J) := Next;
+            end loop;
+         end loop;
+         for Load of Mls loop
+            Load.Member_Index := Index;
+            for V of Load.Fef loop
+               V := Next;
+            end loop;
+         end loop;
+         Assert (Cursor = Text'Last + 2, "decoded all model fields");
+         if Framed then
+            return
+              RM.Check
+                (R.Frame'
+                   (Points'Access,
+                    Ms'Access,
+                    Ss'Access,
+                    Ls'Access,
+                    Mls'Access));
+         end if;
+         return
+           RM.Check (R.Truss'(Points'Access, Bs'Access, Ss'Access, Ls'Access));
+      end Decode;
+      procedure Replay;
+      procedure Replay is
+         Source  : constant Table :=
+           Read
+             (if Real'Machine_Mantissa = 24
+              then "tests/fixtures/values_f32.tsv"
+              else "tests/fixtures/values.tsv");
+         Checked : Natural := 0;
+      begin
+         for Row in 1 .. Row_Count (Source) loop
+            declare
+               Fn     : constant String := Field (Source, Row, 1);
+               Framed : constant Boolean :=
+                 Fn = "frame_solve" or Fn = "member_end_forces";
+            begin
+               if Framed or Fn = "truss_solve" or Fn = "bar_forces" then
+                  declare
+                     F      : constant Error :=
+                       Decode (Field (Source, Row, 2), Framed);
+                     Wanted : constant String := Field (Source, Row, 3);
+                  begin
+                     if Wanted'Length > 13
+                       and then Wanted (Wanted'First .. Wanted'First + 12)
+                                = "InvalidInput:"
+                     then
+                        Expect (F, Wanted (Wanted'First + 13 .. Wanted'Last));
+                     else
+                        --  Mechanism and arithmetic errors need a solve.
+                        Expect (F);
+                     end if;
+                  end;
+                  Checked := Checked + 1;
+               end if;
+            end;
+         end loop;
+         Assert
+           (Checked = (if Real'Machine_Mantissa = 24 then 419 else 440),
+            "every structure model row replayed");
+      end Replay;
       procedure Run is
       begin
          Solver;
          Pivots;
          Models;
          Slices;
+         Replay;
       end Run;
    end Cases;
    package Single is new Cases (Float);
