@@ -8,3 +8,4 @@ Confirmed the initial tests fail without the packages. Resolving Ada aggregate s
 The Ada packages compile with warnings treated as errors; fixture replay is now running. Next add equilibrium, scaling, endpoint and check-order properties.
 Both precisions pass all target fixture rows, including geometric data and O/X/P checks. Started the full project gate; expanding independent mechanics checks within the row limit.
 All fixture routes pass; added Rust property ports for rotation, scaling, split loads, endpoint loads, force/moment balance and input order. Full gate remains in progress.
+The new mechanics assertions pass. A gate self-check detected my concurrent source edit; rerunning with Ada sources held fixed. All new subprograms are at most 80 lines.
