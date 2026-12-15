@@ -47,6 +47,7 @@
 mod error;
 mod float;
 
+pub mod batch;
 pub mod diagram;
 pub mod element;
 pub mod fixed_end;
@@ -64,6 +65,9 @@ pub use float::Float;
 pub use model::{Bar, Frame, Member, MemberLoad, NodalLoad, Release, Support, Truss, work_len};
 
 // Root-level re-exports of the functions.
+pub use batch::{
+    BatchError, Lane, batch_kernel, fef_couple_batch, fef_point_batch, fef_uniform_batch,
+};
 pub use diagram::{section_deflection, section_forces};
 pub use element::{frame_global_stiffness, frame_local_stiffness, truss_global_stiffness};
 pub use fixed_end::{fef_couple, fef_partial_uniform, fef_point, fef_uniform};

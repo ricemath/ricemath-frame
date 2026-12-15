@@ -1593,3 +1593,7 @@ or `% mh:ignore_style -- <reason>`. Gateway exceptions use `// NOLINT(<check>): 
 or `// cppcheck-suppress <id> ; <reason>`.
 
 Per-function examples: the page test runs each `matlab` block that a `text` block follows, and compares the printed output with the page.
+
+The batch functions are in the Rust library only.
+
+Not in this language: fef_uniform_batch, fef_point_batch, fef_couple_batch, batch_kernel

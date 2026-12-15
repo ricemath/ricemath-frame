@@ -1437,3 +1437,7 @@ The test `excel/tests/page.test.ts` runs each `excel` block of the function sect
 ### Quick start source
 
 `excel/examples/example.ts` takes the wasm path as its first argument. Run it with Node 22 and `--experimental-strip-types`. Results have 12 significant digits. Semicolons separate spill rows and commas separate columns.
+
+The batch functions are in the Rust library only.
+
+Not in this language: fef_uniform_batch, fef_point_batch, fef_couple_batch, batch_kernel

@@ -7,6 +7,7 @@ These parts are in the repository. They are in no package registry yet. Build th
 - C library: static, shared and `no_std` static library, with a generated header. Every function works in `f64` and `f32`, and the models are C structs.
 - Go package: build it from a checkout, as `docs/go.md` shows. `go get` does not work yet.
 - Perl, MATLAB and Octave, and Excel: each has a page in `docs/` that shows how to build it from a checkout.
+- Rust: batch functions `fef_uniform_batch`, `fef_point_batch` and `fef_couple_batch`. They take slices and give the same bits as the single call. They are in the Rust library only.
 ## Python 0.1.1 (2026-12-11)
 - First release of the Python package `pyrmathframe` on PyPI: `pip install pyrmathframe`.
 - It calls the C library with `ctypes`. Every function works in `f64` and `f32`, and gives the same bits as the native build.
