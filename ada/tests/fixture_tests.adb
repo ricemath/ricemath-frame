@@ -1,4 +1,5 @@
 with Element_Tests;
+with Release_Tests;
 with Model_Tests;
 with Ada.Command_Line;
 with Ada.Exceptions;
@@ -215,6 +216,10 @@ package body Fixture_Tests is
            (Caller.Create
               ("Given models and systems, When checked, Then Rust rules",
                Model_Tests.Run'Access));
+         Result.Add_Test
+           (Caller.Create
+              ("Given projection and releases, When replayed, Then O X P pass",
+               Release_Tests.Replay'Access));
          return Result;
       end Suite;
       function Execute is new AUnit.Run.Test_Runner_With_Status (Suite);
