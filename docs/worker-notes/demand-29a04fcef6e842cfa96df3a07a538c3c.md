@@ -17,3 +17,4 @@ Waiting for the gate with writable caches. The code reduction is limited to shar
 The gate rerun remains in progress with writable caches; all original fixture and property assertions are retained.
 The full gate is still running. No further code changes; the remaining work is the 400-line budget and final gate result.
 Gate rerun remains pending; no GATE GREEN result is claimed. Focused Ada checks passed; the line-budget post-check remains open.
+Validation remains pending for the complete gate; the focused Ada gate passed and the 400-line budget was not achieved in this attempt.
