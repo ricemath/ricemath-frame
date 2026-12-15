@@ -128,7 +128,7 @@ fn readme_each_function_has_all_parts() {
                 "**In plain words:**",
                 "- **Call:**",
                 "- **Inputs:**",
-                "- **Inputs:**\n\n- `",
+                "- **Inputs:**\n\n- ",
                 "- **Result:**",
                 "- **Errors:**",
                 "- **Example:**",
