@@ -1,10 +1,10 @@
 //! AVX2 arithmetic. No fused operation or sum reassociation is used.
-use core::arch::x86_64::{
-    _mm256_add_pd, _mm256_add_ps, _mm256_div_pd, _mm256_div_ps, _mm256_loadu_pd,
-    _mm256_loadu_ps, _mm256_mul_pd, _mm256_mul_ps, _mm256_storeu_pd, _mm256_storeu_ps,
-    _mm256_sub_pd, _mm256_sub_ps, _mm256_xor_pd, _mm256_xor_ps, __m256, __m256d,
-};
 use crate::{Float, Lane};
+use core::arch::x86_64::{
+    __m256, __m256d, _mm256_add_pd, _mm256_add_ps, _mm256_div_pd, _mm256_div_ps, _mm256_loadu_pd,
+    _mm256_loadu_ps, _mm256_mul_pd, _mm256_mul_ps, _mm256_storeu_pd, _mm256_storeu_ps,
+    _mm256_sub_pd, _mm256_sub_ps, _mm256_xor_pd, _mm256_xor_ps,
+};
 
 // V never leaves these private modules. It is constructed only after AVX2 detection.
 macro_rules! kernel {
@@ -19,7 +19,9 @@ macro_rules! kernel {
                     // SAFETY: AVX2 was detected; the array contains a full unaligned vector.
                     Self(unsafe { $load(values.as_ptr()) })
                 }
-                fn splat(value: $t) -> Self { Self::load(&[value; $n]) }
+                fn splat(value: $t) -> Self {
+                    Self::load(&[value; $n])
+                }
                 fn array(self) -> [$t; $n] {
                     let mut result = [0.0; $n];
                     // SAFETY: AVX2 was detected; the array has space for the full vector.
@@ -51,17 +53,27 @@ macro_rules! kernel {
                 }
             }
             pub(super) fn run<T: Float>(
-                p: &[T], a: &[T], l: &[T], out: &mut [Lane<T>], kind: u8,
+                p: &[T],
+                a: &[T],
+                l: &[T],
+                out: &mut [Lane<T>],
+                kind: u8,
             ) -> usize {
                 let count = out.len() / $n * $n;
                 let groups = p.chunks_exact($n).zip(a.chunks_exact($n));
-                for (((ps, positions), lengths), output) in groups
-                    .zip(l.chunks_exact($n)).zip(out.chunks_exact_mut($n)) {
+                for (((ps, positions), lengths), output) in
+                    groups.zip(l.chunks_exact($n)).zip(out.chunks_exact_mut($n))
+                {
                     // Invalid lanes use the scalar checks, including their argument order.
-                    if ps.iter().zip(positions).zip(lengths).any(|((&p, &a), &l)|
-                        !p.is_finite() || !l.is_finite() || l <= T::ZERO
-                        || (kind != 0 && (!a.is_finite() || a < T::ZERO || a > l))) {
-                        for (((o, &p), &a), &l) in output.iter_mut().zip(ps).zip(positions).zip(lengths) {
+                    if ps.iter().zip(positions).zip(lengths).any(|((&p, &a), &l)| {
+                        !p.is_finite()
+                            || !l.is_finite()
+                            || l <= T::ZERO
+                            || (kind != 0 && (!a.is_finite() || a < T::ZERO || a > l))
+                    }) {
+                        for (((o, &p), &a), &l) in
+                            output.iter_mut().zip(ps).zip(positions).zip(lengths)
+                        {
                             *o = match kind {
                                 0 => crate::fef_uniform(p, l),
                                 1 => crate::fef_point(p, a, l),
@@ -88,20 +100,35 @@ macro_rules! kernel {
                         let xi = a / l;
                         let eta = (l - a) / l;
                         let n = if kind == 1 {
-                            [eta * eta * (one + two * xi), l * (xi * (eta * eta)),
-                             xi * xi * (V::splat(3.0) - two * xi), -(l * (xi * xi * eta))]
+                            [
+                                eta * eta * (one + two * xi),
+                                l * (xi * (eta * eta)),
+                                xi * xi * (V::splat(3.0) - two * xi),
+                                -(l * (xi * xi * eta)),
+                            ]
                         } else {
                             let six = V::splat(6.0);
-                            [-(six * (xi * eta)) / l, eta * (((l - two * a) - a) / l),
-                             six * (xi * eta) / l, xi * (((two * a - l) + (a - l)) / l)]
+                            [
+                                -(six * (xi * eta)) / l,
+                                eta * (((l - two * a) - a) / l),
+                                six * (xi * eta) / l,
+                                xi * (((two * a - l) + (a - l)) / l),
+                            ]
                         };
                         n.map(|n| -(p * n))
                     };
                     let [v1, m1, v2, m2] = forces.map(V::array);
-                    for ((((o, v1), m1), v2), m2) in output.iter_mut().zip(v1).zip(m1).zip(v2).zip(m2) {
-                        *o = crate::error::values([T::ZERO, T::from_f64(f64::from(v1)),
-                            T::from_f64(f64::from(m1)), T::ZERO,
-                            T::from_f64(f64::from(v2)), T::from_f64(f64::from(m2))]);
+                    for ((((o, v1), m1), v2), m2) in
+                        output.iter_mut().zip(v1).zip(m1).zip(v2).zip(m2)
+                    {
+                        *o = crate::error::values([
+                            T::ZERO,
+                            T::from_f64(f64::from(v1)),
+                            T::from_f64(f64::from(m1)),
+                            T::ZERO,
+                            T::from_f64(f64::from(v2)),
+                            T::from_f64(f64::from(m2)),
+                        ]);
                     }
                 }
                 count
@@ -109,12 +136,37 @@ macro_rules! kernel {
         }
     };
 }
-kernel!(wide, f64, __m256d, 4, _mm256_loadu_pd, _mm256_storeu_pd,
-    _mm256_add_pd, _mm256_sub_pd, _mm256_mul_pd, _mm256_div_pd, _mm256_xor_pd);
-kernel!(narrow, f32, __m256, 8, _mm256_loadu_ps, _mm256_storeu_ps,
-    _mm256_add_ps, _mm256_sub_ps, _mm256_mul_ps, _mm256_div_ps, _mm256_xor_ps);
+kernel!(
+    wide,
+    f64,
+    __m256d,
+    4,
+    _mm256_loadu_pd,
+    _mm256_storeu_pd,
+    _mm256_add_pd,
+    _mm256_sub_pd,
+    _mm256_mul_pd,
+    _mm256_div_pd,
+    _mm256_xor_pd
+);
+kernel!(
+    narrow,
+    f32,
+    __m256,
+    8,
+    _mm256_loadu_ps,
+    _mm256_storeu_ps,
+    _mm256_add_ps,
+    _mm256_sub_ps,
+    _mm256_mul_ps,
+    _mm256_div_ps,
+    _mm256_xor_ps
+);
 
 pub(super) fn run<T: Float>(p: &[T], a: &[T], l: &[T], out: &mut [Lane<T>], kind: u8) -> usize {
-    if T::MANTISSA_DIGITS == 24 { narrow::run(p, a, l, out, kind) }
-    else { wide::run(p, a, l, out, kind) }
+    if T::MANTISSA_DIGITS == 24 {
+        narrow::run(p, a, l, out, kind)
+    } else {
+        wide::run(p, a, l, out, kind)
+    }
 }

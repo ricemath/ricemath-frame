@@ -5,14 +5,17 @@ mod x86_64;
 
 pub(crate) fn available() -> bool {
     #[cfg(all(target_arch = "x86_64", feature = "std"))]
-    return std::is_x86_feature_detected!("avx2")
-        && std::env::var_os("RICEMATH_FORCE_SCALAR").is_none();
+    return std::is_x86_feature_detected!("avx2") && option_env!("RICEMATH_FORCE_SCALAR").is_none();
     #[cfg(not(all(target_arch = "x86_64", feature = "std")))]
     false
 }
 
 pub(crate) fn run<T: crate::Float>(
-    p: &[T], a: &[T], l: &[T], out: &mut [crate::Lane<T>], kind: u8,
+    p: &[T],
+    a: &[T],
+    l: &[T],
+    out: &mut [crate::Lane<T>],
+    kind: u8,
 ) -> usize {
     #[cfg(all(target_arch = "x86_64", feature = "std"))]
     if available() {

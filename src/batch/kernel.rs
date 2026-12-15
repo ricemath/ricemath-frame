@@ -16,7 +16,7 @@ pub type Lane<T> = Result<[T; 6], Error>;
 /// # Usage
 ///
 /// Call to identify the kernel. `simd` with `std` selects AVX2 at run time.
-/// Set `RICEMATH_FORCE_SCALAR` to force scalar lanes for testing.
+/// Set `RICEMATH_FORCE_SCALAR` at build time to force scalar lanes for testing.
 ///
 /// # Examples
 ///
@@ -30,12 +30,15 @@ pub type Lane<T> = Result<[T; 6], Error>;
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     #[cfg(feature = "simd")]
-    if crate::simd::available() { return "avx2"; }
+    if crate::simd::available() {
+        return "avx2";
+    }
     "scalar"
 }
 
 /// Two inputs for each lane.
 pub(crate) fn run2<T: Float>(a: &[T], b: &[T], out: &mut [Lane<T>], f: fn(T, T) -> Lane<T>) {
+    #[cfg(not(feature = "simd"))]
     let done = 0;
     #[cfg(feature = "simd")]
     let done = crate::simd::run(a, b, b, out, 0);
@@ -54,6 +57,7 @@ pub(crate) fn run3<T: Float>(
     kind: u8,
 ) {
     let _ = kind;
+    #[cfg(not(feature = "simd"))]
     let done = 0;
     #[cfg(feature = "simd")]
     let done = crate::simd::run(a, b, c, out, kind);

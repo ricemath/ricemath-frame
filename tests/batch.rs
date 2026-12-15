@@ -141,7 +141,7 @@ fn wrong_lengths_write_nothing() {
 fn kernel_name_matches_dispatch() {
     let expected = "scalar";
     #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
-    if std::is_x86_feature_detected!("avx2") && std::env::var_os("RICEMATH_FORCE_SCALAR").is_none() {
+    if std::is_x86_feature_detected!("avx2") && option_env!("RICEMATH_FORCE_SCALAR").is_none() {
         assert_eq!(batch_kernel(), "avx2");
         return;
     }
@@ -178,9 +178,15 @@ fn edges<T: Float>(n: usize, p: f64, a: f64, l: f64) {
     let mut out = vec![Ok([T::ZERO; 6]); n];
     let (ps, positions, lengths) = (vec![p; n], vec![a; n], vec![l; n]);
     fef_uniform_batch(&ps, &lengths, &mut out).unwrap();
-    for lane in &out { same(lane, &fef_uniform(p, l)); }
+    for lane in &out {
+        same(lane, &fef_uniform(p, l));
+    }
     fef_point_batch(&ps, &positions, &lengths, &mut out).unwrap();
-    for lane in &out { same(lane, &fef_point(p, a, l)); }
+    for lane in &out {
+        same(lane, &fef_point(p, a, l));
+    }
     fef_couple_batch(&ps, &positions, &lengths, &mut out).unwrap();
-    for lane in &out { same(lane, &fef_couple(p, a, l)); }
+    for lane in &out {
+        same(lane, &fef_couple(p, a, l));
+    }
 }
