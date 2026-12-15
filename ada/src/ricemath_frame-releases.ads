@@ -22,15 +22,26 @@ package Ricemath_Frame.Releases with SPARK_Mode => Off is
    --  Errors: e,g,a,a_shear,i,l positive finite; nonfinite result.
    function Timoshenko_Local_Stiffness
      (E, G, A, A_Shear, I, L : Real) return Matrix_Result
-   is (El.Build (E, A, I, 0.0, L, [0.0, 0.0], [0.0, 0.0],
-                 False, False, True, G, A_Shear));
+   is (El.Build
+         (E,
+          A,
+          I,
+          0.0,
+          L,
+          [0.0, 0.0],
+          [0.0, 0.0],
+          False,
+          False,
+          True,
+          G,
+          A_Shear));
    --  T' k T for the local shear matrix. Same consistent units.
    --  Errors: e,g,a,a_shear,i,start,end in order; nonfinite result.
    function Timoshenko_Global_Stiffness
      (E, G, A, A_Shear, I : Real; Start, Finish : N.Vector_2)
       return Matrix_Result
-   is (El.Build (E, A, I, 0.0, 1.0, Start, Finish,
-                 False, True, True, G, A_Shear));
+   is (El.Build
+         (E, A, I, 0.0, 1.0, Start, Finish, False, True, True, G, A_Shear));
    --  K-B*(R+S)^-1*B'. Units: consistent force, length; k1,k2 moment/rad.
    --  Errors: e,a,i,l positive finite; k1,k2 nonnegative finite; overflow.
    function Spring_Local_Stiffness

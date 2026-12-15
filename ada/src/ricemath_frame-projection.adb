@@ -17,9 +17,11 @@ is
      (Qx, Qy : Real; Start, Finish : N.Vector_2; Project : Boolean)
       return Vector_Result
    is
-      F : constant Error :=
+      F       : constant Error :=
         (if not Project and E.Finite ("qx", Qx).Kind /= Success
-         then E.Finite ("qx", Qx) else E.Finite ("qy", Qy));
+         then E.Finite ("qx", Qx)
+         else E.Finite ("qy", Qy));
+      C, S, W : Real;
    begin
       if F.Kind /= Success then
          return Failure (F);
@@ -30,17 +32,14 @@ is
          if D.Kind /= Success then
             return Failure (D.Fault);
          end if;
-         declare
-            C : constant Real := D.Value (0);
-            S : constant Real := D.Value (1);
-            W : constant Real := Qy * abs C;
-         begin
-            return
-              Checked
-                (if Project
-                 then [S * W, C * W]
-                 else [C * Qx + S * Qy, C * Qy - S * Qx]);
-         end;
+         C := D.Value (0);
+         S := D.Value (1);
+         W := Qy * abs C;
+         return
+           Checked
+             (if Project
+              then [S * W, C * W]
+              else [C * Qx + S * Qy, C * Qy - S * Qx]);
       end;
    end Load;
    function Local_Load
