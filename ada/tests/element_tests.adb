@@ -1,4 +1,5 @@
 with Ada.Text_IO;
+with Ada.Characters.Handling;
 with Ada.Strings.Unbounded;
 with Ada.Strings.Fixed;
 with AUnit.Assertions; use AUnit.Assertions;
@@ -20,27 +21,19 @@ package body Element_Tests is
       function Load return Table;
       function Load return Table is
          use Ada.Strings.Unbounded;
-         File : Ada.Text_IO.File_Type;
-         Text : Unbounded_String :=
-           To_Unbounded_String
-             ("f"
-              & ASCII.HT
-              & "a"
-              & ASCII.HT
-              & "e"
-              & ASCII.HT
-              & "o"
-              & ASCII.HT
-              & "s"
-              & ASCII.HT
-              & "k"
-              & ASCII.HT
-              & "x"
-              & ASCII.LF);
+         File   : Ada.Text_IO.File_Type;
+         Header : String := "f a e o s k x" & ASCII.LF;
+         Text   : Unbounded_String;
       begin
          if Path (Path'First .. Path'First + 9) /= "tests/data" then
             return Read (Path);
          end if;
+         for C of Header loop
+            if C = ' ' then
+               C := ASCII.HT;
+            end if;
+         end loop;
+         Text := To_Unbounded_String (Header);
          Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
          while not Ada.Text_IO.End_Of_File (File) loop
             Append (Text, Ada.Text_IO.Get_Line (File) & ASCII.LF);
@@ -54,42 +47,51 @@ package body Element_Tests is
       Source          : constant Table := Load;
       Ys, Bounds      : array (1 .. Row_Count (Source)) of Long_Float :=
         [others => 0.0];
-      type Count_Array is array (0 .. 8) of Natural;
+      type Function_Kind is
+        (Frame_Local_Stiffness,
+         Frame_Global_Stiffness,
+         Truss_Global_Stiffness,
+         Fef_Uniform,
+         Fef_Partial_Uniform,
+         Fef_Point,
+         Fef_Couple,
+         Frame_Local_Geometric_Stiffness,
+         Frame_Global_Geometric_Stiffness);
+      type Count_Array is array (Function_Kind) of Natural;
       Counts          : Count_Array := [others => 0];
       Expected_Counts : constant Count_Array :=
         (if Real'Machine_Mantissa = 24
          then [331, 401, 132, 27, 39, 44, 31, 0, 0]
          else [366, 436, 132, 32, 39, 44, 31, 0, 0]);
-      type Name_Access is access constant String;
-      Names           : constant array (0 .. 8) of Name_Access :=
-        [new String'("frame_local_stiffness"),
-         new String'("frame_global_stiffness"),
-         new String'("truss_global_stiffness"),
-         new String'("fef_uniform"),
-         new String'("fef_partial_uniform"),
-         new String'("fef_point"),
-         new String'("fef_couple"),
-         new String'("frame_local_geometric_stiffness"),
-         new String'("frame_global_geometric_stiffness")];
+      function Name (Kind : Function_Kind) return String
+      is (Ada.Characters.Handling.To_Lower (Kind'Image));
       function Failure (F : Error) return Scalar.Result
       is (if F.Kind = Invalid_Input
           then (Invalid_Input, F.Name_Length, F.Reason_Length, F)
           else (No_Value, 0, F.Reason_Length, F));
-      function Evaluate (Kind : Natural; Text : String) return Scalar.Result;
-      function Evaluate (Kind : Natural; Text : String) return Scalar.Result is
+      function Evaluate
+        (Kind : Function_Kind; Text : String) return Scalar.Result;
+      function Evaluate
+        (Kind : Function_Kind; Text : String) return Scalar.Result
+      is
          A           : array (0 .. 7) of Real := [others => 0.0];
          First       : Positive := Text'First;
          Last        : Natural;
          Entry_Index : Natural;
-         function Pick (R : E.Matrix_6_Results.Result) return Scalar.Result;
-         function Pick (R : E.Matrix_6_Results.Result) return Scalar.Result is
-         begin
-            if R.Kind /= Success then
-               return Failure (R.Fault);
-            end if;
-            return
-              (Success, 0, 0, R.Value (Entry_Index / 6, Entry_Index mod 6));
-         end Pick;
+         function Pick (R : E.Matrix_6_Results.Result) return Scalar.Result
+         is (if R.Kind /= Success
+             then Failure (R.Fault)
+             else
+               (Success, 0, 0, R.Value (Entry_Index / 6, Entry_Index mod 6)));
+         function Pick (R : E.Matrix_4_Results.Result) return Scalar.Result
+         is (if R.Kind /= Success
+             then Failure (R.Fault)
+             else
+               (Success, 0, 0, R.Value (Entry_Index / 4, Entry_Index mod 4)));
+         function Pick (R : F.Results.Result) return Scalar.Result
+         is (if R.Kind /= Success
+             then Failure (R.Fault)
+             else (Success, 0, 0, R.Value (Entry_Index)));
       begin
          for J in A'Range loop
             Last := Ada.Strings.Fixed.Index (Text, ",", First);
@@ -101,68 +103,42 @@ package body Element_Tests is
             First := Last + 1;
          end loop;
          Entry_Index := Natural (A (0));
-         case Kind is
-            when 0      =>
-               return
-                 Pick (E.Frame_Local_Stiffness (A (1), A (2), A (3), A (4)));
-
-            when 1      =>
-               return
-                 Pick
-                   (E.Frame_Global_Stiffness
-                      (A (1), A (2), A (3), [A (4), A (5)], [A (6), A (7)]));
-
-            when 7      =>
-               return Pick (E.Frame_Local_Geometric_Stiffness (A (1), A (2)));
-
-            when 8      =>
-               return
-                 Pick
-                   (E.Frame_Global_Geometric_Stiffness
-                      (A (1), [A (2), A (3)], [A (4), A (5)]));
-
-            when 2      =>
-               declare
-                  R : constant E.Matrix_4_Results.Result :=
-                    E.Truss_Global_Stiffness
-                      (A (1), A (2), [A (3), A (4)], [A (5), A (6)]);
-               begin
-                  if R.Kind /= Success then
-                     return Failure (R.Fault);
-                  end if;
-                  return
-                    (Success,
-                     0,
-                     0,
-                     R.Value (Entry_Index / 4, Entry_Index mod 4));
-               end;
-
-            when others =>
-               declare
-                  R : constant F.Results.Result :=
-                    (case Kind is
-                       when 3      => F.Fef_Uniform (A (1), A (2)),
-                       when 4      =>
-                         F.Fef_Partial_Uniform (A (1), A (2), A (3), A (4)),
-                       when 5      => F.Fef_Point (A (1), A (2), A (3)),
-                       when others => F.Fef_Couple (A (1), A (2), A (3)));
-               begin
-                  if R.Kind /= Success then
-                     return Failure (R.Fault);
-                  end if;
-                  return (Success, 0, 0, R.Value (Entry_Index));
-               end;
-         end case;
+         return
+           (case Kind is
+              when Frame_Local_Stiffness            =>
+                Pick (E.Frame_Local_Stiffness (A (1), A (2), A (3), A (4))),
+              when Frame_Global_Stiffness           =>
+                Pick
+                  (E.Frame_Global_Stiffness
+                     (A (1), A (2), A (3), [A (4), A (5)], [A (6), A (7)])),
+              when Truss_Global_Stiffness           =>
+                Pick
+                  (E.Truss_Global_Stiffness
+                     (A (1), A (2), [A (3), A (4)], [A (5), A (6)])),
+              when Fef_Uniform                      =>
+                Pick (F.Fef_Uniform (A (1), A (2))),
+              when Fef_Partial_Uniform              =>
+                Pick (F.Fef_Partial_Uniform (A (1), A (2), A (3), A (4))),
+              when Fef_Point                        =>
+                Pick (F.Fef_Point (A (1), A (2), A (3))),
+              when Fef_Couple                       =>
+                Pick (F.Fef_Couple (A (1), A (2), A (3))),
+              when Frame_Local_Geometric_Stiffness  =>
+                Pick (E.Frame_Local_Geometric_Stiffness (A (1), A (2))),
+              when Frame_Global_Geometric_Stiffness =>
+                Pick
+                  (E.Frame_Global_Geometric_Stiffness
+                     (A (1), [A (2), A (3)], [A (4), A (5)])));
       end Evaluate;
-      procedure Check_Row (Row, Kind : Natural);
-      procedure Check_Row (Row, Kind : Natural) is
+      procedure Check_Row (Row : Natural; Kind : Function_Kind);
+      procedure Check_Row (Row : Natural; Kind : Function_Kind) is
          function Num (Col : Positive) return Long_Float
          is (To_Float (Field (Source, Row, Col)));
          R          : constant Scalar.Result :=
            Evaluate (Kind, Field (Source, Row, 2));
          Expected   : constant String := Field (Source, Row, 3);
          Label_Text : constant String :=
-           Path & Natural'Image (Row) & Names (Kind).all;
+           Path & Natural'Image (Row) & Name (Kind);
          Bnd        : constant Long_Float :=
            (if Expected /= "-"
             then 0.0
@@ -218,15 +194,19 @@ package body Element_Tests is
       procedure Run is
       begin
          for Row in 1 .. Row_Count (Source) loop
-            for K in Names'Range loop
-               if Field (Source, Row, 1) = Names (K).all then
+            for K in Function_Kind loop
+               if Field (Source, Row, 1) = Name (K) then
                   Counts (K) := Counts (K) + 1;
                   Check_Row (Row, K);
                end if;
             end loop;
          end loop;
-         if Counts (7) > 0 then
-            Assert (Counts (7) + Counts (8) = 45, "geometric rows");
+         if Counts (Frame_Local_Geometric_Stiffness) > 0 then
+            Assert
+              (Counts (Frame_Local_Geometric_Stiffness)
+               + Counts (Frame_Global_Geometric_Stiffness)
+               = 45,
+               "geometric rows");
             return;
          end if;
          Assert (Counts = Expected_Counts, "fixture counts");
