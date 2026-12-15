@@ -1,4 +1,5 @@
 with Element_Tests;
+with Model_Tests;
 with Ada.Command_Line;
 with Ada.Exceptions;
 with Ada.Strings.Fixed;
@@ -210,6 +211,10 @@ package body Fixture_Tests is
            (Caller.Create
               ("Given axial forces, When scaled, Then geometric properties",
                Element_Tests.Geometry'Access));
+         Result.Add_Test
+           (Caller.Create
+              ("Given models and systems, When checked, Then Rust rules",
+               Model_Tests.Run'Access));
          return Result;
       end Suite;
       function Execute is new AUnit.Run.Test_Runner_With_Status (Suite);
