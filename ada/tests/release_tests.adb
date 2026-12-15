@@ -190,6 +190,98 @@ package body Release_Tests is
          end if;
       end Run;
    end Replay_Cases;
+   procedure Properties (Object : in out Fixture_Tests.Test) is
+      pragma Unreferenced (Object);
+      package F is new Ricemath_Frame.Releases (Long_Float, Float64);
+      package P is new Ricemath_Frame.Projection (Long_Float, Float64);
+      use Float64;
+      type Lengths is array (Positive range <>) of Long_Float;
+      Ls : constant Lengths := [0.75, 3.0, 1.0E13];
+      V : constant Vector_6 := [7.0, -11.0, 13.0, -17.0, 19.0, -23.0];
+      procedure Close (A, B, Scale : Long_Float);
+      procedure Close (A, B, Scale : Long_Float) is
+      begin
+         Assert (abs (A - B) <= 8.0 *
+           (Long_Float'Adjacent (abs Scale, Long_Float'Last) - abs Scale),
+           "property tolerance");
+      end Close;
+      procedure Matrices (L : Long_Float; Ends : Float64.Release);
+      procedure Matrices (L : Long_Float; Ends : Float64.Release) is
+         K : constant F.El.Matrix_6 :=
+           F.Released_Local_Stiffness (2.0E8, 0.004, 8.0E-5, L, Ends).Value;
+         Raw : constant F.El.Matrix_6 :=
+           F.El.Frame_Local_Stiffness (2.0E8, 0.004, 8.0E-5, L).Value;
+         Out_F : constant Vector_6 := F.Released_Fixed_End (L, V, Ends).Value;
+      begin
+         for R in 0 .. 5 loop
+            for C in 0 .. 5 loop
+               if Ends = Neither then
+                  Assert (Replay_Rules.Same_Bits (K (R, C), Raw (R, C)),
+                          "unreleased bits");
+               end if;
+               if ((Ends in Start | Both) and (R = 2 or C = 2))
+                 or ((Ends in End_Release | Both) and (R = 5 or C = 5))
+               then
+                  Assert (Replay_Rules.Same_Bits (K (R, C), 0.0),
+                          "released zero");
+               end if;
+               Close (K (R, C), K (C, R),
+                      Long_Float'Max (abs K (R, C), abs K (C, R)));
+            end loop;
+         end loop;
+         Close (Out_F (1) + Out_F (4), V (1) + V (4),
+                Long_Float'Max (abs Out_F (1), abs Out_F (4)));
+         Close (Out_F (2) + Out_F (5) + L * Out_F (4),
+                V (2) + V (5) + L * V (4),
+                Long_Float'Max (23.0, abs (L * V (4))));
+         Assert (Out_F (0) = V (0) and Out_F (3) = V (3), "axial unchanged");
+         if Ends in Start | Both then
+            Assert (Replay_Rules.Same_Bits (Out_F (2), 0.0), "start moment");
+         end if;
+         if Ends in End_Release | Both then
+            Assert (Replay_Rules.Same_Bits (Out_F (5), 0.0), "end moment");
+         end if;
+      end Matrices;
+      Ends_List : constant Node_Array :=
+        [[3.0, 4.0], [-3.0, 4.0], [0.0, -5.0], [5.0, 0.0],
+         [1.0E20, 1.0E20]];
+      Loads : constant Node_Array := [[3.0, -7.0], [0.0, 0.0], [-11.0, 2.0]];
+   begin
+      for L of Ls loop
+         for Ends in Float64.Release loop
+            Matrices (L, Ends);
+         end loop;
+      end loop;
+      for Finish of Ends_List loop
+         for Q of Loads loop
+            declare
+               W : constant Vector_2 :=
+                 P.Local_Load (Q (0), Q (1), [0.0, 0.0], Finish).Value;
+               Norm : constant Long_Float := F.El.Helpers.Hypot (Q (0), Q (1));
+            begin
+               Close (F.El.Helpers.Hypot (W (0), W (1)), Norm, Norm);
+            end;
+         end loop;
+      end loop;
+      for X of Lengths'([-3.0, 3.0]) loop
+         for Y of Lengths'([-4.0, 4.0]) loop
+            declare
+               W : constant Vector_2 :=
+                 P.Projected_Load (-10.0, [0.0, 0.0], [X, Y]).Value;
+            begin
+               Close ((Y / 5.0 * W (0) + X / 5.0 * W (1)) * 5.0,
+                      -30.0, 30.0);
+               Assert (abs (X / 5.0 * W (0) - Y / 5.0 * W (1))
+                       <= 80.0 * Epsilon, "vertical direction");
+            end;
+         end loop;
+      end loop;
+      for Y of Lengths'([-5.0, 5.0]) loop
+         for W of P.Projected_Load (-10.0, [0.0, 0.0], [0.0, Y]).Value loop
+            Assert (W = 0.0, "vertical member");
+         end loop;
+      end loop;
+   end Properties;
    procedure Replay (Object : in out Fixture_Tests.Test) is
       pragma Unreferenced (Object);
       package Single is new

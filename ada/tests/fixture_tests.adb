@@ -220,6 +220,10 @@ package body Fixture_Tests is
            (Caller.Create
               ("Given projection and releases, When replayed, Then O X P pass",
                Release_Tests.Replay'Access));
+         Result.Add_Test
+           (Caller.Create
+              ("Given releases and loads, When transformed, Then Rust properties",
+               Release_Tests.Properties'Access));
          return Result;
       end Suite;
       function Execute is new AUnit.Run.Test_Runner_With_Status (Suite);
