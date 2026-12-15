@@ -21,12 +21,6 @@ package body Ricemath_Frame.Frames is
    function Fixed (Item : Frame; D : Natural) return Boolean
    is (for some S of Item.Supports.all =>
          S.Node = D / 3 and then S.Fix (D mod 3));
-   function Spring (Item : Frame; D : Natural) return Real;
-   function Get (A : Real_Array; J : Natural) return Real
-   is (if J < A'Length then A (A'First + J) else Zero);
-   function Fixed (Item : Frame; D : Natural) return Boolean
-   is (for some S of Item.Supports.all =>
-         S.Node = D / 3 and then S.Fix (D mod 3));
    function Spring (Item : Frame; D : Natural) return Real is
       K : Real := Zero;
    begin
@@ -51,19 +45,6 @@ package body Ricemath_Frame.Frames is
       end loop;
       return Count;
    end Free;
-   function Rotate (V : Vector_6; C, S : Real) return Vector_6
-   is ([C * V (0) + S * V (1),
-        C * V (1) - S * V (0),
-        V (2),
-        C * V (3) + S * V (4),
-        C * V (4) - S * V (3),
-        V (5)]);
-   function Values (V : Vector_6) return Error
-   is (if (for all X of V => Is_Finite (X))
-       then (Success, 0, 0)
-       else El.Overflow);
-   function Parts
-     (Item : Frame; J : Natural; P : out Member_Parts) return Error;
    function Rotate (V : Vector_6; C, S : Real) return Vector_6
    is ([C * V (0) + S * V (1),
         C * V (1) - S * V (0),
@@ -139,14 +120,6 @@ package body Ricemath_Frame.Frames is
       end loop;
       return Q;
    end Product;
-   function Vector (P : Member_Parts; U : Real_Array) return Vector_6
-   is ([Get (U, P.Ds (0)),
-        Get (U, P.Ds (1)),
-        Get (U, P.Ds (2)),
-        Get (U, P.Ds (3)),
-        Get (U, P.Ds (4)),
-        Get (U, P.Ds (5))]);
-   function Forces (P : Member_Parts; U : Real_Array) return Vector_6;
    function Vector (P : Member_Parts; U : Real_Array) return Vector_6
    is ([Get (U, P.Ds (0)),
         Get (U, P.Ds (1)),
