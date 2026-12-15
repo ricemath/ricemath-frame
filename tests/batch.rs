@@ -79,18 +79,18 @@ fn lane_at<T: Float>(out: &Lane<T>, want: &Lane<T>, index: T) -> Result<T, Error
 fn fixture_rows<T: Float>() {
     let none: Lane<T> = Err(Error::NoValue { reason: "unset" });
     let uniform = common::replay::<T, _>("fef_uniform", |a| {
-        let mut out = [none];
-        fef_uniform_batch(&a[1..2], &a[2..3], &mut out).unwrap();
+        let mut out = [none; 8];
+        fef_uniform_batch(&[a[1]; 8], &[a[2]; 8], &mut out).unwrap();
         lane_at(&out[0], &fef_uniform(a[1], a[2]), a[0])
     });
     let point = common::replay::<T, _>("fef_point", |a| {
-        let mut out = [none];
-        fef_point_batch(&a[1..2], &a[2..3], &a[3..4], &mut out).unwrap();
+        let mut out = [none; 8];
+        fef_point_batch(&[a[1]; 8], &[a[2]; 8], &[a[3]; 8], &mut out).unwrap();
         lane_at(&out[0], &fef_point(a[1], a[2], a[3]), a[0])
     });
     let couple = common::replay::<T, _>("fef_couple", |a| {
-        let mut out = [none];
-        fef_couple_batch(&a[1..2], &a[2..3], &a[3..4], &mut out).unwrap();
+        let mut out = [none; 8];
+        fef_couple_batch(&[a[1]; 8], &[a[2]; 8], &[a[3]; 8], &mut out).unwrap();
         lane_at(&out[0], &fef_couple(a[1], a[2], a[3]), a[0])
     });
     // The batch lane and the scalar function agree, so each report equals the scalar one.
@@ -138,8 +138,14 @@ fn wrong_lengths_write_nothing() {
 }
 
 #[test]
-fn kernel_name_is_scalar() {
-    assert_eq!(batch_kernel(), "scalar");
+fn kernel_name_matches_dispatch() {
+    let expected = "scalar";
+    #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
+    if std::is_x86_feature_detected!("avx2") && option_env!("RICEMATH_FORCE_SCALAR").is_none() {
+        assert_eq!(batch_kernel(), "avx2");
+        return;
+    }
+    assert_eq!(batch_kernel(), expected);
     assert_eq!(
         BatchError::LengthMismatch {
             expected: 2,
@@ -148,4 +154,39 @@ fn kernel_name_is_scalar() {
         .to_string(),
         "length mismatch: expected 2, got 1"
     );
+}
+
+// Given the feature and AVX2, when full vectors and tails run, then scalar bits match.
+#[test]
+fn vector_edges_match_scalar() {
+    for n in [3, 4, 5, 7, 8, 9, 15, 16, 17] {
+        let loads = [-0.0, 0.0, -1e-300, 1e300, -7.0, 3.25, f64::MAX, f64::NAN];
+        let lengths = [1.0, 3.0, 1e-200, 1e200, 0.0, -1.0, f64::INFINITY];
+        for load in loads {
+            for length in lengths {
+                for position in [-0.0, 0.0, length / 3.0, length, -1.0, f64::NAN] {
+                    edges::<f64>(n, load, position, length);
+                    edges::<f32>(n, load, position, length);
+                }
+            }
+        }
+    }
+}
+
+fn edges<T: Float>(n: usize, p: f64, a: f64, l: f64) {
+    let (p, a, l) = (T::from_f64(p), T::from_f64(a), T::from_f64(l));
+    let mut out = vec![Ok([T::ZERO; 6]); n];
+    let (ps, positions, lengths) = (vec![p; n], vec![a; n], vec![l; n]);
+    fef_uniform_batch(&ps, &lengths, &mut out).unwrap();
+    for lane in &out {
+        same(lane, &fef_uniform(p, l));
+    }
+    fef_point_batch(&ps, &positions, &lengths, &mut out).unwrap();
+    for lane in &out {
+        same(lane, &fef_point(p, a, l));
+    }
+    fef_couple_batch(&ps, &positions, &lengths, &mut out).unwrap();
+    for lane in &out {
+        same(lane, &fef_couple(p, a, l));
+    }
 }

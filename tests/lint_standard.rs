@@ -94,3 +94,23 @@ fn ignores_lint_words_inside_attribute_strings() {
             .contains("expect attribute needs a reason string")
     );
 }
+
+// Given commented policy guards, when checked, then source text alone cannot satisfy the policy.
+#[test]
+fn commented_simd_guards_do_not_satisfy_policy() {
+    let output = Command::new("python3")
+        .args(["-I", "-c"])
+        .arg(
+            "import runpy, sys\n\
+             from pathlib import Path\n\
+             root = Path(sys.argv[1])\n\
+             checker = runpy.run_path(str(root / 'tools/lint/check_lints.py'))\n\
+             lib = (root / 'src/lib.rs').read_text()\n\
+             assert all(checker['check_simd_policy'](root, lib.replace(guard, '//' + guard))\n\
+                        for guard in (checker['SIMD_POLICY'], checker['SIMD_MODULE']))\n",
+        )
+        .arg(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{output:?}");
+}

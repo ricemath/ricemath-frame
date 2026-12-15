@@ -1,5 +1,8 @@
 # Release notes
 
+The optional `simd` feature selects AVX2 batch arithmetic on supported x86-64 processors.
+Batch results keep the bits and errors of the scalar functions.
+
 This file lists what is new for a user of `ricemath-frame`, release by release. The newest release is first.
 ## Unreleased
 These parts are in the repository. They are in no package registry yet. Build them from a checkout.
