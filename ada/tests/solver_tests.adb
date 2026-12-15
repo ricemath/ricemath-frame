@@ -140,10 +140,16 @@ package body Solver_Tests is
          end Execute;
       begin
          for Node of Ns loop
-            Node := [Next, Next];
+            Node (0) := Next;
+            Node (1) := Next;
          end loop;
          for M of Ms loop
-            M := (Index, Index, Next, Next, Next, Release'Val (Index));
+            M.Start := Index;
+            M.Finish := Index;
+            M.E := Next;
+            M.Area := Next;
+            M.Inertia := Next;
+            M.End_Releases := Release'Val (Index);
          end loop;
          for S of Ss loop
             S.Node := Index;
@@ -284,7 +290,85 @@ package body Solver_Tests is
    end Replay;
    procedure Properties (Object : in out Fixture_Tests.Test) is
       pragma Unreferenced (Object);
+      package F is new Ricemath_Frame.Frames (Long_Float, Float64);
+      use Float64;
+      Ns    : aliased Node_Array := [[0.0, 0.0], [4.0, 0.0]];
+      Ms    : aliased Member_Array := [(0, 1, 128.0, 2.0, 0.5, Neither)];
+      Ss    : aliased Support_Array :=
+        [(0, [others => True], [others => 0.0])];
+      Ls    : aliased Nodal_Load_Array := [(1, [0.0, -3.0, 0.0])];
+      Fs    : aliased Member_Load_Array := [];
+      Item  : Frame :=
+        (Ns'Unchecked_Access,
+         Ms'Unchecked_Access,
+         Ss'Unchecked_Access,
+         Ls'Unchecked_Access,
+         Fs'Unchecked_Access);
+      W     : Real_Array (1 .. 42) := [others => 0.0];
+      U, R  : Real_Array (1 .. 6) := [others => 0.0];
+      Saved : Real_Array (1 .. 6);
+      Ax    : Real_Array := [0.0];
+      Q     : F.Force_Array (1 .. 1);
+      Empty : Real_Array (1 .. 0);
+      None  : F.Force_Array (1 .. 0);
+      Count : Natural;
+      procedure Good (E : Error);
+      procedure Good (E : Error) is
+      begin
+         Assert (E.Kind = Success, Display (E));
+      end Good;
+      procedure Named (E : Error; Name : String);
+      procedure Named (E : Error; Name : String) is
+      begin
+         Assert (E.Kind = Invalid_Input and then E.Name = Name, Name);
+      end Named;
    begin
-      Assert (False, "frame properties await implementation");
+      --  Given a cantilever, when solved, then closed forms hold.
+      Good (F.Frame_Solve (Item, W, U, R));
+      Assert (abs (U (5) + 1.0) <= 8.0 * Epsilon, "cantilever deflection");
+      Assert (abs (R (3) - 12.0) <= 96.0 * Epsilon, "base moment");
+      Saved := U;
+      Good (F.Member_End_Forces (Item, U, Q));
+      Assert (abs (Q (1) (1) - 3.0) < 1.0E-12, "shear");
+      Good (F.Frame_Solve_With_Axial (Item, Ax, W, U, R));
+      Assert
+        ((for all J in U'Range => Replay_Rules.Same_Bits (U (J), Saved (J))),
+         "zero axial bits");
+      Good (F.Frame_Solve_Prescribed (Item, [1 .. 6 => -0.0], W, U, R));
+      Assert
+        ((for all J in U'Range => Replay_Rules.Same_Bits (U (J), Saved (J))),
+         "zero prescription bits");
+      Named (F.Frame_Solve (Item, Empty, Empty, Empty), "work");
+      Named (F.Frame_Solve (Item, W, Empty, Empty), "disp");
+      Named (F.Frame_Solve (Item, W, U, Empty), "react");
+      Named (F.Member_End_Forces (Item, Empty, None), "disp");
+      Named (F.Member_End_Forces (Item, U, None), "out");
+      Named (F.Frame_Solve_With_Axial (Item, [], W, U, R), "axial");
+      Named
+        (F.Frame_Solve_P_Delta (Item, 0, 1.0, Ax, W, U, R, Count), "max_iter");
+      Named (F.Frame_Solve_P_Delta (Item, 1, 0.0, Ax, W, U, R, Count), "tol");
+      Assert
+        (F.Frame_Solve_P_Delta (Item, 1, Epsilon, Ax, W, U, R, Count).Kind
+         = No_Value,
+         "no convergence");
+      Named (F.Frame_Solve_Prescribed (Item, [0.0], W, U, R), "prescribed");
+      Named
+        (F.Frame_Solve_Prescribed (Item, [1 .. 6 => 1.0], W, U, R),
+         "prescribed");
+      Ls (0).Force := [others => 0.0];
+      Good (F.Frame_Solve_P_Delta (Item, 1, Epsilon, Ax, W, U, R, Count));
+      Assert (Count = 1, "zero load one iteration");
+      Good
+        (F.Frame_Solve_Prescribed
+           (Item, [0.125, 0.125, 0.0, 0.0, 0.0, 0.0], W, U, R));
+      Good (F.Member_End_Forces (Item, U, Q));
+      Assert
+        ((for all X of Q (1) => abs X <= 128.0 * Epsilon),
+         "rigid translation");
+      Ms (0).End_Releases := Both;
+      Assert (F.Frame_Solve (Item, W, U, R).Kind = Unstable, "mechanism");
+      Ns (0) (0) := To_Float ("nan");
+      Named
+        (F.Frame_Solve_Prescribed (Item, [], Empty, Empty, Empty), "nodes");
    end Properties;
 end Solver_Tests;
