@@ -1,3 +1,4 @@
+with Element_Tests;
 with Ada.Command_Line;
 with Ada.Exceptions;
 with Ada.Strings.Fixed;
@@ -195,6 +196,7 @@ package body Fixture_Tests is
       Reporter : AUnit.Reporter.Text.Text_Reporter;
       use type AUnit.Status;
    begin
+      Element_Tests.Run;
       if Execute (Reporter) /= AUnit.Success then
          Ada.Command_Line.Set_Exit_Status (Ada.Command_Line.Failure);
       end if;
