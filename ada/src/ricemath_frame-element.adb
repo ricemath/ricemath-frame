@@ -23,8 +23,6 @@ is
    is (if Helpers.Is_Finite (X) and then X > 0.0
        then (Success, 0, 0)
        else Invalid (Name, "must be finite and greater than 0"));
-   type Parts_Array is array (0 .. 4) of Real;
-   function Parts (E, A, I, L : Real) return Parts_Array;
    function Parts (E, A, I, L : Real) return Parts_Array is
       Axial : constant Real := E * (A / L);
       F1    : constant Real := E * (I / L);
@@ -57,8 +55,6 @@ is
        elsif Positive_Value ("a", A).Kind /= Success
        then Positive_Value ("a", A)
        else Positive_Value ("i", I));
-   package Directions is new Value_Results (N.Vector_3);
-   function Direction (Start, Finish : N.Vector_2) return Directions.Result;
    function Direction (Start, Finish : N.Vector_2) return Directions.Result is
       Dx, Dy, L : Real;
    begin

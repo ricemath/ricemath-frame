@@ -31,6 +31,12 @@ package Ricemath_Frame.Element with SPARK_Mode => Off is
    --  Errors: n,start,end; coincident end; nonfinite length or result.
    function Frame_Global_Geometric_Stiffness
      (Force : Real; Start, Finish : N.Vector_2) return Matrix_6_Results.Result;
+   --  Shared mechanics builders. Units and errors follow the checked callers.
+   type Parts_Array is array (0 .. 4) of Real;
+   function Parts (E, A, I, L : Real) return Parts_Array;
+   function Local_Matrix (P : Parts_Array) return Matrix_6;
+   package Directions is new Value_Results (N.Vector_3);
+   function Direction (Start, Finish : N.Vector_2) return Directions.Result;
    --  Shared ordered checks for subsequent mechanics packages.
    function Invalid (Name, Reason : String) return Error;
    function Finite (Name : String; X : Real) return Error;
