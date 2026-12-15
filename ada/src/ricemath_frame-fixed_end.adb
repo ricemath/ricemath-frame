@@ -1,6 +1,8 @@
 package body Ricemath_Frame.Fixed_End
   with SPARK_Mode => Off
 is
+   function C (C64 : Long_Float) return Real
+   is (Real (C64));
    function Failure (F : Error) return Results.Result;
    function Failure (F : Error) return Results.Result is
    begin
@@ -12,7 +14,7 @@ is
    function Shape (Xi, Eta, L : Real) return Four
    is ([Eta * Eta * (1.0 + 2.0 * Xi),
         L * (Xi * (Eta * Eta)),
-        Xi * Xi * (3.0 - 2.0 * Xi),
+        Xi * Xi * (C (3.0) - 2.0 * Xi),
         -(L * (Xi * Xi * Eta))]);
    function Check
      (Name : String; Load, A, L : Real; Position : Boolean := True)
@@ -21,7 +23,6 @@ is
      (Name : String; Load, A, L : Real; Position : Boolean := True)
       return Error
    is
-
       F  : constant Error := E.Finite (Name, Load);
       Fl : constant Error := E.Positive_Value ("l", L);
    begin
@@ -58,7 +59,7 @@ is
       declare
          Wl : constant Real := W * L;
          V  : constant Real := -Wl / 2.0;
-         M  : constant Real := Wl * L / 12.0;
+         M  : constant Real := Wl * L / C (12.0);
       begin
          return Pack (V, -M, V, M);
       end;
@@ -126,9 +127,9 @@ is
       declare
          Xi  : constant Real := A / L;
          Eta : constant Real := (L - A) / L;
-         D1  : constant Real := -(6.0 * (Xi * Eta)) / L;
+         D1  : constant Real := -(C (6.0) * (Xi * Eta)) / L;
          D2  : constant Real := Eta * (((L - 2.0 * A) - A) / L);
-         D3  : constant Real := 6.0 * (Xi * Eta) / L;
+         D3  : constant Real := C (6.0) * (Xi * Eta) / L;
          D4  : constant Real := Xi * (((2.0 * A - L) + (A - L)) / L);
       begin
          return Pack (-(M * D1), -(M * D2), -(M * D3), -(M * D4));

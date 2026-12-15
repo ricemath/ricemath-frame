@@ -7,3 +7,4 @@ Tests written first; added both packages, including geometric stiffness. Next co
 Confirmed the initial tests fail without the packages. Resolving Ada aggregate syntax and result discriminants before numerical replay.
 The Ada packages compile with warnings treated as errors; fixture replay is now running. Next add equilibrium, scaling, endpoint and check-order properties.
 Both precisions pass all target fixture rows, including geometric data and O/X/P checks. Started the full project gate; expanding independent mechanics checks within the row limit.
+All fixture routes pass; added Rust property ports for rotation, scaling, split loads, endpoint loads, force/moment balance and input order. Full gate remains in progress.

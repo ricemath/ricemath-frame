@@ -1,6 +1,8 @@
 package body Ricemath_Frame.Element
   with SPARK_Mode => Off
 is
+   function C (C64 : Long_Float) return Real
+   is (Real (C64));
    function Failure (F : Error) return Matrix_6_Results.Result;
    function Failure (F : Error) return Matrix_6_Results.Result is
    begin
@@ -10,7 +12,6 @@ is
          R.Fault := F;
       end return;
    end Failure;
-
    function Failure_4 (F : Error) return Matrix_4_Results.Result;
    function Failure_4 (F : Error) return Matrix_4_Results.Result is
    begin
@@ -35,12 +36,12 @@ is
    type Parts_Array is array (0 .. 4) of Real;
    function Parts (E, A, I, L : Real) return Parts_Array;
    function Parts (E, A, I, L : Real) return Parts_Array is
-
-      F1 : constant Real := E * (I / L);
-      F2 : constant Real := F1 / L;
-      F3 : constant Real := F2 / L;
+      Axial : constant Real := E * (A / L);
+      F1    : constant Real := E * (I / L);
+      F2    : constant Real := F1 / L;
+      F3    : constant Real := F2 / L;
    begin
-      return [E * (A / L), 12.0 * F3, 6.0 * F2, 4.0 * F1, 2.0 * F1];
+      return [Axial, C (12.0) * F3, C (6.0) * F2, C (4.0) * F1, 2.0 * F1];
    end Parts;
    function Local_Matrix (P : Parts_Array) return Matrix_6
    is ([[P (0), 0.0, 0.0, -P (0), 0.0, 0.0],
@@ -213,7 +214,11 @@ is
          return
            Checked
              (Local_Matrix
-                ([0.0, 36.0 * (Base / L), 3.0 * Base, -4.0 * H2, H2]));
+                ([0.0,
+                  C (36.0) * (Base / L),
+                  C (3.0) * Base,
+                  -C (4.0) * H2,
+                  H2]));
       end;
    end Frame_Local_Geometric_Stiffness;
    function Frame_Global_Geometric_Stiffness
