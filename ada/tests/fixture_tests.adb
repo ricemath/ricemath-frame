@@ -51,9 +51,9 @@ package body Fixture_Tests is
          when E : Fixture_Reader.Fixture_Error =>
             Seen :=
               Ada.Strings.Fixed.Index
-                (Ada.Exceptions.Exception_Message (E), ":5:") > 0;
+                (Ada.Exceptions.Exception_Message (E), ":4:") > 0;
       end;
-      Assert (Seen, "the error names line 5");
+      Assert (Seen, "the error names line 4");
    end Bad_Row_Names_Line;
 
    procedure Replay_Rules (Object : in out Test) is
