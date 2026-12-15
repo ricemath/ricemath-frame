@@ -1,3 +1,4 @@
+with Thermal_Truss_Tests;
 with Solver_Tests;
 with Element_Tests;
 with Release_Tests;
@@ -237,6 +238,9 @@ package body Fixture_Tests is
            (Caller.Create
               ("Given a loaded portal, When solved, Then equilibrium holds",
                Solver_Tests.Portal'Access));
+         Result.Add_Test (Caller.Create
+           ("Given thermal loads and truss strains, When recovered, Then mechanics and errors",
+            Thermal_Truss_Tests.Properties'Access));
          return Result;
       end Suite;
       function Execute is new AUnit.Run.Test_Runner_With_Status (Suite);
