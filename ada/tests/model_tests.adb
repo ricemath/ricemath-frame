@@ -27,19 +27,18 @@ package body Model_Tests is
       procedure Model_Checks is
          package R is new Numerics (Real);
          package RM is new Ricemath_Frame.Model (Real, R);
+         use R;
          Nan : constant Real := Real (To_Float ("nan"));
          Inf : constant Real := Real (To_Float ("inf"));
-         Ps  : aliased R.Node_Array := [7 => [0.0, 0.0], 8 => [4.0, 0.0]];
-         Bs  : aliased R.Bar_Array := [3 => (0, 1, 2.0, 3.0)];
-         Ms  : aliased R.Member_Array :=
-           [4 => (0, 1, 2.0, 3.0, 4.0, R.Neither)];
-         Ss  : aliased R.Support_Array :=
+         Ps  : aliased Node_Array := [7 => [0.0, 0.0], 8 => [4.0, 0.0]];
+         Bs  : aliased Bar_Array := [3 => (0, 1, 2.0, 3.0)];
+         Ms  : aliased Member_Array := [4 => (0, 1, 2.0, 3.0, 4.0, Neither)];
+         Ss  : aliased Support_Array :=
            [5 => (0, [others => False], [others => 0.0])];
-         Ls  : aliased R.Nodal_Load_Array := [6 => (0, [1.0, -2.0, 0.0])];
-         Fs  : aliased R.Member_Load_Array := [9 => (0, [others => 0.0])];
-         T   : constant R.Truss :=
-           (Ps'Access, Bs'Access, Ss'Access, Ls'Access);
-         F   : constant R.Frame :=
+         Ls  : aliased Nodal_Load_Array := [6 => (0, [1.0, -2.0, 0.0])];
+         Fs  : aliased Member_Load_Array := [9 => (0, [others => 0.0])];
+         T   : constant Truss := (Ps'Access, Bs'Access, Ss'Access, Ls'Access);
+         F   : constant Frame :=
            (Ps'Access, Ms'Access, Ss'Access, Ls'Access, Fs'Access);
          function Name (J : Natural) return String
          is (case J is
@@ -57,27 +56,22 @@ package body Model_Tests is
                [(if J = 5 then 0.0 else 4.0), 0.0]];
             Ms (4) :=
               ((if J = 2 then 2 else 0),
-               (case J is
-                  when 1      => 9,
-                  when 3      => 2,
-                  when 4      => 0,
-                  when others => 1),
-               (case J is
-                  when 6      => Inf,
-                  when 20     => 0.0,
-                  when others => 2.0),
+               (if J = 1 then 9 elsif J = 3 then 2 elsif J = 4 then 0 else 1),
+               (if J = 6 then Inf elsif J = 20 then 0.0 else 2.0),
                (if J = 7 then -1.0 else 3.0),
                (if J = 16 then 0.0 else 4.0),
-               R.Neither);
+               Neither);
             Bs (3) := (Ms (4).Start, Ms (4).Finish, Ms (4).E, Ms (4).Area);
             Ss (5) :=
               ((if J = 8 then 2 else 0),
                [J = 11, False, J = 17],
-               [(case J is
-                   when 9      => -1.0,
-                   when 10     => Nan,
-                   when 11     => 1.0,
-                   when others => 0.0),
+               [(if J = 9
+                 then -1.0
+                 elsif J = 10
+                 then Nan
+                 elsif J = 11
+                 then 1.0
+                 else 0.0),
                 (if J = 22 then Inf else 0.0),
                 (if J = 18 then 3.0 else 0.0)]);
             Ls (6) :=

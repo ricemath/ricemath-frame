@@ -14,18 +14,13 @@ is
    function Dofs (Item : Frame) return Natural
    is (3 * Item.Nodes'Length);
    function Elem
-     (Name        : String;
-      Nodes       : Node_Array;
-      First, Last : Natural;
-      Properties  : Real_Array) return Error
-   is (if First >= Nodes'Length
-         or else Last >= Nodes'Length
-         or else First = Last
+     (Name : String; Ns : Node_Array; A, B : Natural; Props : Real_Array)
+      return Error
+   is (if A >= Ns'Length or else B >= Ns'Length or else A = B
        then Invalid (Name, "a node index is out of range, or start equals end")
-       elsif (for some V of Properties =>
-                not H.Is_Finite (V) or else V <= Zero)
+       elsif (for some V of Props => not H.Is_Finite (V) or else V <= Zero)
        then Invalid (Name, "a value must be finite and greater than 0")
-       elsif Nodes (Nodes'First + First) = Nodes (Nodes'First + Last)
+       elsif Ns (Ns'First + A) = Ns (Ns'First + B)
        then Invalid (Name, "the two end nodes are at one point")
        else (Success, 0, 0));
    function Tail
