@@ -10,3 +10,4 @@ Started the full repository gate after the focused replay refactor; checking the
 Focused AUnit tests passed. Kept replay in a generic package to respect the 80-line subprogram rule; shared field access remains.
 The full gate is still running. Started direct terminal output for the final replay edits; checking for redundant processes.
 Cumulative task code is 678 lines before worker notes, down from 687; the requested 400-line aggregate budget remains unmet. No fixture or mechanics behavior was removed.
+The redirected full gate exited 1; waiting for the direct run to identify the failing check without reading a log file.
