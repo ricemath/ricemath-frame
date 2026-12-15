@@ -239,7 +239,7 @@ package body Fixture_Tests is
               ("Given a loaded portal, When solved, Then equilibrium holds",
                Solver_Tests.Portal'Access));
          Result.Add_Test (Caller.Create
-           ("Given thermal loads and truss strains, When recovered, Then mechanics and errors",
+           ("Given thermal loads and strains, When recovered, Then mechanics",
             Thermal_Truss_Tests.Properties'Access));
          return Result;
       end Suite;
