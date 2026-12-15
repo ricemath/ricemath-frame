@@ -310,13 +310,8 @@ package body Ricemath_Frame.Frames is
       end loop;
       return Tail (Item, U, Recover, Mat, Rhs);
    end Contribute;
-   function Solve
-     (Item : Frame; W, U, Rct : in out Real_Array; Change, Norm : out Real)
-      return Error;
-   function Solve
-     (Item : Frame; W, U, Rct : in out Real_Array; Change, Norm : out Real)
-      return Error
-   is
+   function Solve (Item : Frame; W, U, Rct : in out Real_Array) return Error;
+   function Solve (Item : Frame; W, U, Rct : in out Real_Array) return Error is
       Nf : Natural := 0;
    begin
       for D in 0 .. Integer (U'Length) - 1 loop
