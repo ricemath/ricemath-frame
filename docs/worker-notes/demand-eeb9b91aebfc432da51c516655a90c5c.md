@@ -1,10 +1,7 @@
 Port the thermal and truss functions to the existing Ada generic library.
 Read the plan, provenance, Rust definitions, and Ada test structure first.
-Write failing Ada tests, preserve the Rust checks and arithmetic, and replay fixtures.
-Keep the change within the row limit and run tools/gate.sh before handing it in.
-Read existing frame solver, model checks, fixture reader, and Rust thermal/truss APIs; the truss scope includes imposed strains, so the 400-line cap may require a continuation.
-Added thermal fixture replay and dual-precision thermal/recovery property tests first. Preparing the shared axial recovery boundary; solver and full truss replay will need continuation under the line cap.
-The test-first build failed because the new thermal package did not exist. Implemented thermal and both bar-force recovery functions, with a shared axial helper for the later solver; running Ada checks now.
+Write failing Ada tests, preserve the Rust checks and arithmetic, and replay fixtures. Keep the change within the row limit and run tools/gate.sh before handing it in.
+Read existing frame solver, model checks, fixture reader, and Rust thermal/truss APIs; the truss scope includes imposed strains, so the 400-line cap may require a continuation. Added thermal fixture replay and dual-precision thermal/recovery property tests first. Preparing the shared axial recovery boundary; solver and full truss replay will need continuation under the line cap. The test-first build failed because the new thermal package did not exist. Implemented thermal and both bar-force recovery functions, with a shared axial helper for the later solver; running Ada checks now.
 Fixed Ada line-length errors and split the new tests into short subprograms. The retained scope is thermal plus shared axial recovery and imposed-force recovery; continuation must add both truss solvers, solver fixture replay, and remaining Rust solver properties.
 Ada compilation found null-array access constraints and output alias warnings in the tests. Correcting those test declarations and adding inclined bars, rigid translation, and strain-overflow output checks.
 Ada gate passed: 16 AUnit cases, dual-precision thermal fixture rows, recovery edge cases, formatting, and SPARK checks; gnatcheck is unavailable. Running the full repository gate next.
@@ -29,3 +26,4 @@ Rerun uses writable caches and Wine runtime. Shortened only the test input-name 
 The shortened tests passed all 16 AUnit cases in the full gate. Go and wasm passed again; remaining bindings continue.
 Python tests and wheel checks passed on the rerun. Perl packaging and the remaining runtime checks continue.
 Perl packaging and Octave passed again, with zero fixture differences. Gate is back at Excel runtime tests before XLL.
+Stopped at the permitted shared-code boundary. Thermal and both bar-force functions pass dual-precision tests; continuation must implement Truss_Solve and Truss_Solve_Imposed, replay all truss fixtures, and port triangle/Pratt equilibrium, zero-load, mechanism-pivot, and solver slice-error tests. Full gate passed through Excel but cannot reach GATE GREEN: Wine still uses read-only /run/user/1000 despite XDG_RUNTIME_DIR; no system or gate files changed.
