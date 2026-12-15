@@ -11,3 +11,4 @@ Ada gate passed: 16 AUnit cases, dual-precision thermal fixture rows, recovery e
 Full gate has passed fixture integrity, specs, page checks, and started Rust checks. No fixtures, core Rust, or gate configuration changed.
 The change is under 400 added lines. Full-gate lint stages passed; waiting for Rust tests and binding checks.
 Rust tests and doctests passed, and the validation report matched. Full gate continues through no_std and bindings; the Ada subset is already green.
+The no_std suite passed. The gate is running SIMD checks; no failures so far.
