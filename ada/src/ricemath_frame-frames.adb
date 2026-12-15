@@ -181,10 +181,10 @@ package body Ricemath_Frame.Frames is
       Kg      : out El.Matrix_6;
       Q       : out Vector_6) return Error
    is
-      E : constant Error := Parts (Item, J, P);
-      M : constant Member := Item.Members (Item.Members'First + J);
-      A : constant Vector_2 := Item.Nodes (Item.Nodes'First + M.Start);
-      B : constant Vector_2 := Item.Nodes (Item.Nodes'First + M.Finish);
+      E   : constant Error := Parts (Item, J, P);
+      M   : constant Member := Item.Members (Item.Members'First + J);
+      A   : constant Vector_2 := Item.Nodes (Item.Nodes'First + M.Start);
+      B   : constant Vector_2 := Item.Nodes (Item.Nodes'First + M.Finish);
       Geo : El.Matrix_6 := [others => [others => Zero]];
    begin
       if E.Kind /= Success then
@@ -491,7 +491,7 @@ package body Ricemath_Frame.Frames is
      (Item : Frame; Axial : Real_Array; W, U, Rct : in out Real_Array)
       return Error
    is
-      E : constant Error := Axial_Checks (Item, Axial);
+      E            : constant Error := Axial_Checks (Item, Axial);
       Change, Norm : Real;
    begin
       if E.Kind /= Success then
@@ -530,8 +530,7 @@ package body Ricemath_Frame.Frames is
       end if;
       declare
          E : constant Error := Axial_Checks (Item, Axial);
-         F : constant Error :=
-           Modl.Check_Slices (Modl.Dofs (Item), W, U, Rct);
+         F : constant Error := Modl.Check_Slices (Modl.Dofs (Item), W, U, Rct);
       begin
          if E.Kind /= Success then
             return E;
@@ -578,7 +577,7 @@ package body Ricemath_Frame.Frames is
      (Item : Frame; Presc : Real_Array; W, U, Rct : in out Real_Array)
       return Error
    is
-      E : constant Error := Modl.Check (Item);
+      E            : constant Error := Modl.Check (Item);
       Change, Norm : Real;
    begin
       if E.Kind /= Success then
