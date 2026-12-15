@@ -33,3 +33,4 @@ The remaining binding checks continue. The source diff has 266 added lines and t
 The gate reached the final XLL harness after all earlier checks passed, but Wine could not write its runtime directory. Rerun with XDG_RUNTIME_DIR and XDG_CACHE_HOME under target/; no source fix is needed.
 - 2026-12-15T07:10:40Z launcher: no commit for 61 s; 1591 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, CHANGELOG.md, docs/worker-notes/demand-ea7a6cd7c1bd4ff9976c2c43ace0c03a.md, src/batch.rs, src/batch/kernel.rs, src/simd/aarch64.rs, src/simd/mod.rs, tests/batch.rs, tools/gate.sh.
 The gate rerun continues with writable cache and runtime directories under target/. All ARM64 configurations passed in the prior full runs.
+The gate rerun continues with writable cache and runtime directories under target/. All ARM64 configurations passed in the prior full runs.
