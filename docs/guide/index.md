@@ -23,6 +23,7 @@ Find the page for your plane frame or truss analysis task: displacements, reacti
 | Hinge, pin, moment release, static condensation | `released_local_stiffness`, `released_fixed_end` | [Stiffness](element-stiffness-and-end-releases.md) |
 | Fixed-end moment, uniformly distributed load (UDL), partial UDL | `fef_uniform`, `fef_partial_uniform` | [Member loads](fixed-end-forces-from-member-loads.md) |
 | Concentrated load, point load, applied moment or couple on a member | `fef_point`, `fef_couple` | [Member loads](fixed-end-forces-from-member-loads.md) |
+| Fixed-end forces of many members in one call (Rust only) | `fef_uniform_batch`, `fef_point_batch`, `fef_couple_batch`, `batch_kernel` | [Member loads](fixed-end-forces-from-member-loads.md) |
 | Triangular, trapezoidal or linearly varying load | `fef_linear` | [Member loads](fixed-end-forces-from-member-loads.md) |
 | Axial member load | `fef_axial_uniform`, `fef_axial_point` | [Member loads](fixed-end-forces-from-member-loads.md) |
 | Temperature change, thermal gradient across depth | `fef_thermal` | [Member loads](fixed-end-forces-from-member-loads.md) |

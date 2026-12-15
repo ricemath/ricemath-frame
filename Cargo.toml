@@ -26,6 +26,7 @@ name = "ricemath_frame"
 [features]
 default = ["std"]
 std = []
+simd = []
 
 # The only dependency (owner decision 2026-11-28: all transcendental math goes through libm, so
 # results are bit-identical on every platform). No dev-dependency.

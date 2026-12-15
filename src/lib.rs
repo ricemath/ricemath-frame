@@ -41,12 +41,24 @@
 //! let k = frame_local_stiffness(2.0e8_f64, 0.004, 8.0e-5, 4.0).unwrap();
 //! assert!((k[2][2] - 16_000.0).abs() < 1e-9); // 4 EI / l
 //! ```
-#![forbid(unsafe_code)]
+#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]
+#![cfg_attr(feature = "simd", deny(unsafe_code))]
 #![cfg_attr(not(feature = "std"), no_std)]
+
+#[cfg(feature = "simd")]
+#[cfg_attr(
+    any(target_arch = "x86_64", target_arch = "aarch64"),
+    expect(
+        unsafe_code,
+        reason = "SIMD kernels: std::arch intrinsics, scalar kernels are the reference"
+    )
+)]
+mod simd;
 
 mod error;
 mod float;
 
+pub mod batch;
 pub mod diagram;
 pub mod element;
 pub mod fixed_end;
@@ -64,6 +76,9 @@ pub use float::Float;
 pub use model::{Bar, Frame, Member, MemberLoad, NodalLoad, Release, Support, Truss, work_len};
 
 // Root-level re-exports of the functions.
+pub use batch::{
+    BatchError, Lane, batch_kernel, fef_couple_batch, fef_point_batch, fef_uniform_batch,
+};
 pub use diagram::{section_deflection, section_forces};
 pub use element::{frame_global_stiffness, frame_local_stiffness, truss_global_stiffness};
 pub use fixed_end::{fef_couple, fef_partial_uniform, fef_point, fef_uniform};

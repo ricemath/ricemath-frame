@@ -28,3 +28,12 @@ validation:
     what: "equilibrium: V1 + V2 = -total load, M1 + M2 + l V2 + moment of the load about the start = 0; a point load at the start or the end gives only that end; the partial load over [0, l] equals fef_uniform; the expanded shape function is rejected near the end"
     test: tests/fixed_end.rs
 types: [f32, f64]
+
+batch_dispatch: |
+  The batch functions use these scalar functions as their definitions.
+  The simd feature is off by default. With std, x86-64 checks AVX2 at run time.
+  Vectors have four f64 lanes or eight f32 lanes. Tails use scalar calls.
+  Operations keep scalar order. Negation flips the sign bit. No fused operations are used.
+  Invalid inputs use scalar checks. Result checks use error::values.
+  RICEMATH_FORCE_SCALAR at build time forces scalar calls for tests.
+  tests/batch.rs checks equal bits and errors, including full vectors of fixture inputs.

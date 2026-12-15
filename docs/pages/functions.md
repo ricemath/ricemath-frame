@@ -117,6 +117,28 @@ Each function in this group gives six fixed-end forces in local axes. The order 
 - **Result:** six end forces.
 - **It fails when:** `m` is not finite, `l` is not finite or not more than 0, `a` is outside 0 to `l`, or a result is not finite.
 - **Method:** It uses the slopes of the beam shape functions at the place of the moment.
+### fef_uniform_batch
+**In plain words:** Does the work of `fef_uniform` for many members in one call. Each result has the same bits as the single call.
+- **Inputs:** `w` and `l` are slices of the same length as the output slice.
+- **Result:** one result for each member: six end forces or the error of `fef_uniform`.
+- **It fails when:** a slice is not as long as the output slice. Nothing is written then.
+- **Method:** It calls the same arithmetic as `fef_uniform` for each member, in the same order.
+### fef_point_batch
+**In plain words:** Does the work of `fef_point` for many members in one call. Each result has the same bits as the single call.
+- **Inputs:** `p`, `a` and `l` are slices of the same length as the output slice.
+- **Result:** one result for each member: six end forces or the error of `fef_point`.
+- **It fails when:** a slice is not as long as the output slice. Nothing is written then.
+- **Method:** It calls the same arithmetic as `fef_point` for each member, in the same order.
+### fef_couple_batch
+**In plain words:** Does the work of `fef_couple` for many members in one call. Each result has the same bits as the single call.
+- **Inputs:** `m`, `a` and `l` are slices of the same length as the output slice.
+- **Result:** one result for each member: six end forces or the error of `fef_couple`.
+- **It fails when:** a slice is not as long as the output slice. Nothing is written then.
+- **Method:** It calls the same arithmetic as `fef_couple` for each member, in the same order.
+### batch_kernel
+**In plain words:** Tells you which kernel the batch functions use. It gives the text scalar.
+- **Result:** the text scalar.
+- **Method:** There is only the scalar kernel in this release.
 ### fef_linear
 **In plain words:** Tells you the end forces of a beam that carries a load that grows or falls in a straight line. Use it for the push of soil or water on a wall.
 - **Inputs:** `w1` is the load for each length at `a` (finite). `w2` is the load for each length at `b` (finite). `a` is the start of the load (from 0, less than `b`). `b` is the end of the load (more than `a`, up to `l`). `l` is the length (more than 0).
