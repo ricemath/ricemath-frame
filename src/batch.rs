@@ -7,7 +7,8 @@
 //! (a search over a matrix, not a fixed sequence), the section functions (a branch on the
 //! position) and the stiffness matrices (mostly one-time set-up) gain little.
 //!
-//! With `simd` and `std`, AVX2 processors use vector arithmetic. Other builds use scalar lanes.
+//! With `simd`, ARM64 uses NEON. With `std`, supported x86-64 processors use AVX2.
+//! Other builds use scalar lanes.
 
 use core::fmt;
 
