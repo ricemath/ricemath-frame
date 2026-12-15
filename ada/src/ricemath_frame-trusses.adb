@@ -37,7 +37,7 @@ package body Ricemath_Frame.Trusses is
       end;
    end Axial;
    function Bar_Forces
-     (Item : Truss; U : Real_Array; Output : out Real_Array) return Error
+     (Item : Truss; U : Real_Array; Output : in out Real_Array) return Error
    is
       Checked : constant Error := Modl.Check (Item);
    begin
@@ -63,7 +63,7 @@ package body Ricemath_Frame.Trusses is
       return (Success, 0, 0);
    end Bar_Forces;
    function Bar_Forces_Imposed
-     (Item : Truss; Strain, U : Real_Array; Output : out Real_Array)
+     (Item : Truss; Strain, U : Real_Array; Output : in out Real_Array)
       return Error
    is
       Checked : constant Error := Modl.Check (Item);

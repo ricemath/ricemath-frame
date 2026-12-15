@@ -8,13 +8,13 @@ package Ricemath_Frame.Trusses with SPARK_Mode => Off is
    --  N=E*(A/l)*(c*du+s*dv), tension positive. Units: force and length.
    --  Errors: model, disp length, out length; No_Value for nonfinite force.
    function Bar_Forces
-     (Item : N.Truss; U : N.Real_Array; Output : out N.Real_Array)
+     (Item : N.Truss; U : N.Real_Array; Output : in out N.Real_Array)
       return Error;
    --  N=Bar_Forces-E*A*strain; strain is dimensionless, elongation positive.
    --  Units: force and length. Errors: model, strain length and finiteness,
    --  disp length, out length, then nonfinite base or corrected forces.
    function Bar_Forces_Imposed
-     (Item : N.Truss; Strain, U : N.Real_Array; Output : out N.Real_Array)
+     (Item : N.Truss; Strain, U : N.Real_Array; Output : in out N.Real_Array)
       return Error;
 private
    package El is new Element (Real, N);

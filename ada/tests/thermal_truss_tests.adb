@@ -69,24 +69,25 @@ package body Thermal_Truss_Tests is
       end Thermal_Properties;
       procedure Errors;
       procedure Errors is
-         A     : Real_Array (0 .. 6) := [others => 1.0];
-         Nan   : constant Real :=
+         A   : Real_Array (0 .. 6) := [others => 1.0];
+         Nan : constant Real :=
            El.Helpers.From_F64 (Fixture_Reader.To_Float ("nan"));
-         Names : constant array (0 .. 6) of access constant String :=
-           [new String'("e"),
-            new String'("a"),
-            new String'("i"),
-            new String'("alpha"),
-            new String'("dt"),
-            new String'("dt_grad"),
-            new String'("depth")];
+         function Name (J : Natural) return String
+         is (case J is
+               when 0      => "e",
+               when 1      => "a",
+               when 2      => "i",
+               when 3      => "alpha",
+               when 4      => "dt",
+               when 5      => "dt_grad",
+               when others => "depth");
       begin
          for J in A'Range loop
             A (J .. A'Last) := [others => Nan];
             Named
               (Th.Fef_Thermal (A (0), A (1), A (2), A (3), A (4), A (5), A (6))
                  .Fault,
-               Names (J).all);
+               Name (J));
             A (J) := 1.0;
          end loop;
          Named
@@ -98,19 +99,20 @@ package body Thermal_Truss_Tests is
       end Errors;
       procedure Recovery;
       procedure Recovery is
-         Ns    : aliased Node_Array := [[0.0, 0.0], [4.0, 0.0]];
-         Bs    : aliased Bar_Array := [(0, 1, 8.0, 2.0)];
-         Ss    : aliased Support_Array (1 .. 0);
-         Ls    : aliased Nodal_Load_Array (1 .. 0);
-         Item  : constant Truss :=
+         Ns      : aliased Node_Array := [[0.0, 0.0], [4.0, 0.0]];
+         Bs      : aliased Bar_Array := [(0, 1, 8.0, 2.0)];
+         Ss      : aliased Support_Array := [1 .. 0 => <>];
+         Ls      : aliased Nodal_Load_Array := [1 .. 0 => <>];
+         Item    : constant Truss :=
            (Ns'Unchecked_Access,
             Bs'Unchecked_Access,
             Ss'Unchecked_Access,
             Ls'Unchecked_Access);
-         U     : Real_Array := [0.0, 0.0, 0.5, 0.0];
-         Q     : Real_Array (3 .. 3);
-         Empty : Real_Array (1 .. 0);
-         Nan   : constant Real :=
+         U       : Real_Array := [0.0, 0.0, 0.5, 0.0];
+         Q       : Real_Array (3 .. 3) := [others => 0.0];
+         Empty   : Real_Array (1 .. 0) := [others => 0.0];
+         Empty_U : constant Real_Array (1 .. 0) := [others => 0.0];
+         Nan     : constant Real :=
            El.Helpers.From_F64 (Fixture_Reader.To_Float ("nan"));
       begin
          Assert
@@ -124,10 +126,11 @@ package body Thermal_Truss_Tests is
            (Tr.Bar_Forces_Imposed (Item, [0.0], U, Q).Kind = Success
             and Q (3) = 2.0,
             "zero strain preserves force");
-         Named (Tr.Bar_Forces (Item, Empty, Empty), "disp");
+         Named (Tr.Bar_Forces (Item, Empty_U, Empty), "disp");
          Named (Tr.Bar_Forces (Item, U, Empty), "out");
-         Named (Tr.Bar_Forces_Imposed (Item, Empty, Empty, Empty), "strain");
-         Named (Tr.Bar_Forces_Imposed (Item, [Nan], Empty, Empty), "strain");
+         Named
+           (Tr.Bar_Forces_Imposed (Item, Empty_U, Empty_U, Empty), "strain");
+         Named (Tr.Bar_Forces_Imposed (Item, [Nan], Empty_U, Empty), "strain");
          Ns (1) := [3.0, 4.0];
          U := [0.0, 0.0, 3.0, 4.0];
          Assert
@@ -151,7 +154,8 @@ package body Thermal_Truss_Tests is
          Assert
            (Tr.Bar_Forces (Item, U, Q).Kind = No_Value, "nonfinite force");
          Ns (0) (0) := Nan;
-         Named (Tr.Bar_Forces_Imposed (Item, Empty, Empty, Empty), "nodes");
+         Named
+           (Tr.Bar_Forces_Imposed (Item, Empty_U, Empty_U, Empty), "nodes");
       end Recovery;
       procedure Run is
       begin
