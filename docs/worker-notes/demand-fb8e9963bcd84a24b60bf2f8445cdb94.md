@@ -34,3 +34,4 @@ Kept the replay operation list in its original compact layout to preserve the ro
 Direct Wine probe still fails on /run/user/1000 despite XDG_RUNTIME_DIR. Keeping gate unchanged; the current rerun will verify final Ada test formatting and record the environment blocker.
 Final gate rerun continues; Ada implementation and replay tests are complete. Wine runtime permissions remain the known environment limit.
 Final gate rerun continues; Ada implementation and replay tests are complete. Wine runtime permissions remain the known environment limit.
+Final gate rerun continues; Ada implementation and replay tests are complete. Wine runtime permissions remain the known environment limit.
