@@ -8,3 +8,4 @@ The test-first build failed because the new thermal package did not exist. Imple
 Fixed Ada line-length errors and split the new tests into short subprograms. The retained scope is thermal plus shared axial recovery and imposed-force recovery; continuation must add both truss solvers, solver fixture replay, and remaining Rust solver properties.
 Ada compilation found null-array access constraints and output alias warnings in the tests. Correcting those test declarations and adding inclined bars, rigid translation, and strain-overflow output checks.
 Ada gate passed: 16 AUnit cases, dual-precision thermal fixture rows, recovery edge cases, formatting, and SPARK checks; gnatcheck is unavailable. Running the full repository gate next.
+Full gate has passed fixture integrity, specs, page checks, and started Rust checks. No fixtures, core Rust, or gate configuration changed.
