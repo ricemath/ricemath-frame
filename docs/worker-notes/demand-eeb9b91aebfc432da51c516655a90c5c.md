@@ -16,3 +16,4 @@ The no_std suite passed. The gate is running SIMD checks; no failures so far.
 Full gate stopped at staticcheck because its default cache is read-only. Rerunning with XDG_CACHE_HOME and Go lint caches under target/; all earlier stages passed.
 The rerun passed Rust and no_std again with writable cache paths. Waiting for the remaining gate stages.
 Writable caches resolved the Go lint failure: zero issues. Go race tests and benchmarks are running.
+Go race tests, benchmarks, cross builds, and isolated-module tests passed. Full gate reached Ada; SPARK passed.
