@@ -77,26 +77,21 @@ is
       end if;
       return (Success, 0, 0, [Dx / L, Dy / L, L]);
    end Direction;
-   function Frame_Local_Stiffness
-     (E, A, I, L : Real) return Matrix_6_Results.Result
-   is
-      F  : constant Error := Section (E, A, I);
-      Fl : constant Error := Positive_Value ("l", L);
+   function Geometric_Parts (Force, L : Real) return Parts_Array;
+   function Geometric_Parts (Force, L : Real) return Parts_Array is
+      Base : constant Real := Force / C (30.0);
+      H2   : constant Real := -(L * Base);
    begin
-      if F.Kind /= Success then
-         return Failure (F);
-      end if;
-      if Fl.Kind /= Success then
-         return Failure (Fl);
-      end if;
-      return Checked (Local_Matrix (Parts (E, A, I, L)));
-   end Frame_Local_Stiffness;
-   function Global
-     (E, A, I, Force : Real; Start, Finish : N.Vector_2; Geometric : Boolean)
-      return Matrix_6_Results.Result;
-   function Global
-     (E, A, I, Force : Real; Start, Finish : N.Vector_2; Geometric : Boolean)
-      return Matrix_6_Results.Result
+      return [0.0, C (36.0) * (Base / L), C (3.0) * Base, -C (4.0) * H2, H2];
+   end Geometric_Parts;
+   function Build
+     (E, A, I, Force, L : Real;
+      Start, Finish     : N.Vector_2;
+      Geometric, Global : Boolean) return Matrix_6_Results.Result;
+   function Build
+     (E, A, I, Force, L : Real;
+      Start, Finish     : N.Vector_2;
+      Geometric, Global : Boolean) return Matrix_6_Results.Result
    is
       F : constant Error :=
         (if Geometric then Finite ("n", Force) else Section (E, A, I));
@@ -105,63 +100,71 @@ is
          return Failure (F);
       end if;
       declare
-         D : constant Directions.Result := Direction (Start, Finish);
-         P : Parts_Array;
+         Fl : constant Error := Positive_Value ("l", L);
+         D  : constant Directions.Result :=
+           (if Global
+            then Direction (Start, Finish)
+            elsif Fl.Kind /= Success
+            then (Invalid_Input, Fl.Name_Length, Fl.Reason_Length, Fl)
+            else (Success, 0, 0, [1.0, 0.0, L]));
       begin
          if D.Kind /= Success then
             return Failure (D.Fault);
          end if;
-         if Geometric then
-            if (for some V of D.Value => not Helpers.Is_Finite (V)) then
-               return (No_Value, 0, 42, Overflow);
-            end if;
-            declare
-               K : constant Matrix_6_Results.Result :=
-                 Frame_Local_Geometric_Stiffness (Force, D.Value (2));
-            begin
-               if K.Kind /= Success then
-                  return K;
-               end if;
-               P :=
-                 [0.0,
-                  K.Value (1, 1),
-                  K.Value (1, 2),
-                  K.Value (2, 2),
-                  K.Value (2, 5)];
-            end;
-         else
-            P := Parts (E, A, I, D.Value (2));
+         if Geometric
+           and Global
+           and then (for some V of D.Value => not Helpers.Is_Finite (V))
+         then
+            return (No_Value, 0, 42, Overflow);
          end if;
          declare
-            C  : constant Real := D.Value (0);
-            S  : constant Real := D.Value (1);
-            Xx : constant Real :=
+            P : constant Parts_Array :=
               (if Geometric
-               then S * S * P (1)
-               else C * C * P (0) + S * S * P (1));
-            Xy : constant Real :=
-              (if Geometric
-               then -(C * S * P (1))
-               else C * S * (P (0) - P (1)));
-            Yy : constant Real :=
-              (if Geometric
-               then C * C * P (1)
-               else S * S * P (0) + C * C * P (1));
+               then Geometric_Parts (Force, D.Value (2))
+               else Parts (E, A, I, D.Value (2)));
+            C : constant Real := D.Value (0);
+            S : constant Real := D.Value (1);
          begin
+            if not Global then
+               return Checked (Local_Matrix (P));
+            end if;
+            if Geometric
+              and then (for some V of P => not Helpers.Is_Finite (V))
+            then
+               return (No_Value, 0, 42, Overflow);
+            end if;
             return
               Checked
                 (Global_Matrix
-                   (Xx, Xy, Yy, S * P (2), C * P (2), P (3), P (4)));
+                   ((if Geometric
+                     then S * S * P (1)
+                     else C * C * P (0) + S * S * P (1)),
+                    (if Geometric
+                     then -(C * S * P (1))
+                     else C * S * (P (0) - P (1))),
+                    (if Geometric
+                     then C * C * P (1)
+                     else S * S * P (0) + C * C * P (1)),
+                    S * P (2),
+                    C * P (2),
+                    P (3),
+                    P (4)));
          end;
       end;
-   end Global;
+   end Build;
+   function Frame_Local_Stiffness
+     (E, A, I, L : Real) return Matrix_6_Results.Result
+   is (Build (E, A, I, 0.0, L, [0.0, 0.0], [0.0, 0.0], False, False));
+   function Frame_Local_Geometric_Stiffness
+     (Force, L : Real) return Matrix_6_Results.Result
+   is (Build (0.0, 0.0, 0.0, Force, L, [0.0, 0.0], [0.0, 0.0], True, False));
    function Frame_Global_Stiffness
      (E, A, I : Real; Start, Finish : N.Vector_2)
       return Matrix_6_Results.Result
-   is (Global (E, A, I, 0.0, Start, Finish, False));
+   is (Build (E, A, I, 0.0, 1.0, Start, Finish, False, True));
    function Frame_Global_Geometric_Stiffness
      (Force : Real; Start, Finish : N.Vector_2) return Matrix_6_Results.Result
-   is (Global (0.0, 0.0, 0.0, Force, Start, Finish, True));
+   is (Build (0.0, 0.0, 0.0, Force, 1.0, Start, Finish, True, True));
    function Truss_Global_Stiffness
      (E, A : Real; Start, Finish : N.Vector_2) return Matrix_4_Results.Result
    is
@@ -196,31 +199,4 @@ is
          end;
       end;
    end Truss_Global_Stiffness;
-   function Frame_Local_Geometric_Stiffness
-     (Force, L : Real) return Matrix_6_Results.Result
-   is
-      F   : constant Error := Finite ("n", Force);
-      Fl  : constant Error := Positive_Value ("l", L);
-      C30 : constant Long_Float := 30.0;
-   begin
-      if F.Kind /= Success then
-         return Failure (F);
-      end if;
-      if Fl.Kind /= Success then
-         return Failure (Fl);
-      end if;
-      declare
-         Base : constant Real := Force / Real (C30);
-         H2   : constant Real := -(L * Base);
-      begin
-         return
-           Checked
-             (Local_Matrix
-                ([0.0,
-                  C (36.0) * (Base / L),
-                  C (3.0) * Base,
-                  -C (4.0) * H2,
-                  H2]));
-      end;
-   end Frame_Local_Geometric_Stiffness;
 end Ricemath_Frame.Element;
