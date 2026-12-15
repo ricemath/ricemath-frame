@@ -10,6 +10,8 @@ with Ricemath_Frame.Fixed_End;
 with Ricemath_Frame.Releases;
 with Ricemath_Frame.Projection;
 with Ricemath_Frame.Thermal;
+with Ricemath_Frame.Varying;
+with Ricemath_Frame.Diagram;
 
 package body Element_Tests is
    use Ricemath_Frame;
@@ -50,6 +52,8 @@ package body Element_Tests is
       package E renames Rel.El;
       package P is new Ricemath_Frame.Projection (Real, N);
       package Th is new Ricemath_Frame.Thermal (Real, N);
+      package Vr is new Ricemath_Frame.Varying (Real, N);
+      package Dg is new Ricemath_Frame.Diagram (Real, N);
       package Scalar is new Value_Results (Real);
       Source        : constant Table := Load;
       Ys, Bounds    : array (1 .. Row_Count (Source)) of Long_Float :=
@@ -154,7 +158,7 @@ package body Element_Tests is
       function Evaluate (Kind : Operation; Text : String) return Scalar.Result;
       function Evaluate (Kind : Operation; Text : String) return Scalar.Result
       is
-         A        : N.Real_Array (0 .. 11) := [others => 0.0];
+         A        : N.Real_Array (0 .. 12) := [others => 0.0];
          Separator : constant String :=
            (if Ada.Strings.Fixed.Index (Text, ",") > 0 then "," else " ");
          First    : Positive := Text'First;
