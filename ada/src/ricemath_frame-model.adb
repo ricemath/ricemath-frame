@@ -159,12 +159,15 @@ is
       declare
          S : constant Error :=
            Check_Supports (Item.Supports.all, Item.Nodes'Length, 3);
-         L : constant Error :=
-           Check_Loads (Item.Loads.all, Item.Nodes'Length, 3);
       begin
          if S.Kind /= Success then
             return S;
          end if;
+      end;
+      declare
+         L : constant Error :=
+           Check_Loads (Item.Loads.all, Item.Nodes'Length, 3);
+      begin
          if L.Kind /= Success then
             return L;
          end if;

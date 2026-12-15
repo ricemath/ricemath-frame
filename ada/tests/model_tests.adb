@@ -1,5 +1,4 @@
 with AUnit.Assertions; use AUnit.Assertions;
-with Fixture_Tests;
 with Fixture_Reader;   use Fixture_Reader;
 with Ricemath_Frame;   use Ricemath_Frame;
 with Ricemath_Frame.Model;
@@ -9,11 +8,11 @@ procedure Model_Tests (Object : in out Fixture_Tests.Test) is
    pragma Unreferenced (Object);
    generic
       type Real is digits <>;
-      with package N is new Numerics (Real);
    package Cases is
       procedure Run;
    end Cases;
    package body Cases is
+      package N is new Numerics (Real);
       use N;
       package M is new Ricemath_Frame.Model (Real, N);
       package L is new Ricemath_Frame.Linalg (Real, N);
@@ -103,12 +102,13 @@ procedure Model_Tests (Object : in out Fixture_Tests.Test) is
          end if;
       end Expect;
       procedure Solver is
-         A     : Real_Array := [4.0, 2.0, 0.0, 2.0, 5.0, 1.0, 0.0, 1.0, 3.0];
-         B     : Real_Array := [0.0, -5.0, 7.0];
-         C     : Real_Array (7 .. 11) := [2.0, Nan, 1.0, 2.0, 123.0];
-         D     : Real_Array (4 .. 5) := [3.0, 3.0];
-         Empty : Real_Array (1 .. 0);
-         Short : Real_Array := [1.0, 1.0, 1.0];
+         A       : Real_Array := [4.0, 2.0, 0.0, 2.0, 5.0, 1.0, 0.0, 1.0, 3.0];
+         B       : Real_Array := [0.0, -5.0, 7.0];
+         C       : Real_Array (7 .. 11) := [2.0, Nan, 1.0, 2.0, 123.0];
+         D       : Real_Array (4 .. 5) := [3.0, 3.0];
+         Empty   : Real_Array (1 .. 0);
+         Empty_B : Real_Array (1 .. 0);
+         Short   : Real_Array := [1.0, 1.0, 1.0];
       begin
          Expect (L.Ldlt_Solve (A, B));
          Assert (abs (B (0) - 1.0) <= 64.0 * Epsilon, "SPD x");
@@ -116,7 +116,7 @@ procedure Model_Tests (Object : in out Fixture_Tests.Test) is
          Assert (abs (B (2) - 3.0) <= 64.0 * Epsilon, "SPD z");
          Expect (L.Ldlt_Solve (C, D));
          Assert (D = [1.0, 1.0] and C (11) = 123.0, "lower only");
-         Expect (L.Ldlt_Solve (Empty, Empty));
+         Expect (L.Ldlt_Solve (Empty, Empty_B));
          Expect (L.Ldlt_Solve (Short, D), "a");
       end Solver;
       procedure Pivots is
@@ -211,8 +211,8 @@ procedure Model_Tests (Object : in out Fixture_Tests.Test) is
          Expect (M.Check (Tr), "loads");
       end Models;
       procedure Slices is
-         W : Real_Array (5 .. 47) := [others => 0.0];
-         D : Real_Array (2 .. 8) := [others => 0.0];
+         W : constant Real_Array (5 .. 47) := [others => 0.0];
+         D : constant Real_Array (2 .. 8) := [others => 0.0];
       begin
          Assert (M.Work_Len (6) = 42 and M.Work_Len (0) = 0, "work count");
          Expect (M.Check_Slices (6, W, D (2 .. 7), D (2 .. 7)));
@@ -231,8 +231,8 @@ procedure Model_Tests (Object : in out Fixture_Tests.Test) is
          Slices;
       end Run;
    end Cases;
-   package Single is new Cases (Float, Float32);
-   package Double is new Cases (Long_Float, Float64);
+   package Single is new Cases (Float);
+   package Double is new Cases (Long_Float);
 begin
    Single.Run;
    Double.Run;

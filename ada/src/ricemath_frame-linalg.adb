@@ -6,9 +6,10 @@ is
       Count   : constant Natural := B'Length;
       Limit   : constant Real := N.Pivot_Ulps * N.Epsilon;
       D, S, V : Real;
+      Reason  : constant String := "must hold at least n * n values";
    begin
       if Count > 0 and then Count > A'Length / Count then
-         return (Invalid_Input, 1, 30, "a", "must hold at least n * n values");
+         return (Invalid_Input, 1, Reason'Length, "a", Reason);
       end if;
       for J in 0 .. Integer (Count) - 1 loop
          D := A (A'First + J * Count + J);
