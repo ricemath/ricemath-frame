@@ -11,3 +11,5 @@ Reviewed arithmetic against Rust; changed varying quadrature to Generic_Elementa
 Focused AUnit executable is now running the expanded replays and properties. Started the full declared tools/gate.sh check in parallel with the remaining documentation review.
 Expanded AUnit suite passed 17/17 tests, including both precisions and all additional diagram fixtures. Trimmed unrelated test formatting to keep the row within its 800-line limit.
 The first trim attempts did not match formatter-wrapped declarations; corrected the match and restored the unchanged portion successfully.
+Ada gate now passes: 17 AUnit tests, SPARK proof, and the optional-tool gate regression. All fixture and mechanics tests pass after the source updates.
+Restored unchanged test sections after formatting; retained only replay extensions and the new property tests. Full gate passed repository metadata, fixture integrity, Rust formatting and clippy so far.
