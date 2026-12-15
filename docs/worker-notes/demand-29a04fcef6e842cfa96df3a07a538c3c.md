@@ -8,4 +8,5 @@ The launcher snapshots change HEAD during the run; restored the experiment from 
 Converted fixture replay to a generic procedure and shared row field access; all fixture routes and property assertions remain.
 Started the full repository gate after the focused replay refactor; checking the cumulative task size against the dependency revision.
 Focused AUnit tests passed. Kept replay in a generic package to respect the 80-line subprogram rule; shared field access remains.
-The first full gate exited successfully. Running it directly to retain the terminal GATE GREEN evidence after the final replay edits.
+The full gate is still running. Started direct terminal output for the final replay edits; checking for redundant processes.
+Cumulative task code is 678 lines before worker notes, down from 687; the requested 400-line aggregate budget remains unmet. No fixture or mechanics behavior was removed.
