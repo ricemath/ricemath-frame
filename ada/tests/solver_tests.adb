@@ -111,8 +111,32 @@ package body Solver_Tests is
          Q          : F.Force_Array (1 .. Ms'Length);
          Y          : Wide_Array (0 .. 2 * Count + 6 * Ms'Length - 1);
          Iterations : Natural;
-         Fault      : Error := (Success, 0, 0);
-         Expected   : constant String := Field (Source, R, 3);
+
+         Expected : constant String := Field (Source, R, 3);
+         function Execute return Error;
+         function Execute return Error is
+         begin
+            if Name = "frame_solve_with_axial" then
+               return F.Frame_Solve_With_Axial (Item, Ax, W, U, V);
+            elsif Name = "frame_solve_p_delta" then
+               return
+                 F.Frame_Solve_P_Delta
+                   (Item,
+                    200,
+                    (if Real'Machine_Mantissa = 24
+                     then Real (1.0E-5)
+                     else Real (1.0E-12)),
+                    Ax,
+                    W,
+                    U,
+                    V,
+                    Iterations);
+            elsif Sep /= 0 then
+               return F.Frame_Solve_Prescribed (Item, Pr, W, U, V);
+            else
+               return F.Frame_Solve (Item, W, U, V);
+            end if;
+         end Execute;
       begin
          for Node of Ns loop
             Node := [Next, Next];
@@ -147,84 +171,76 @@ package body Solver_Tests is
          for J in Pr'Range loop
             Pr (J) := Real (P (J));
          end loop;
-         if Name = "frame_solve_with_axial" then
-            Fault := F.Frame_Solve_With_Axial (Item, Ax, W, U, V);
-         elsif Name = "frame_solve_p_delta" then
-            Fault :=
-              F.Frame_Solve_P_Delta
-                (Item,
-                 200,
-                 (if Real'Machine_Mantissa = 24
-                  then Real (1.0E-5)
-                  else Real (1.0E-12)),
-                 Ax,
-                 W,
-                 U,
-                 V,
-                 Iterations);
-         elsif Sep /= 0 then
-            Fault := F.Frame_Solve_Prescribed (Item, Pr, W, U, V);
-         else
-            Fault := F.Frame_Solve (Item, W, U, V);
-         end if;
-         if Fault.Kind = Success then
-            Fault := F.Member_End_Forces (Item, U, Q);
-         end if;
-         if Expected /= "-" then
-            Assert
-              ((if Expected = "Unstable"
-                then Fault.Kind = Unstable
-                elsif Expected = "NoValue"
-                then Fault.Kind = No_Value
-                else
-                  Fault.Kind = Invalid_Input
-                  and then (Expected = Fault.Name
-                            or Expected = "InvalidInput:" & Fault.Name)),
-               Name & R'Image & " error " & Display (Fault));
-            return;
-         end if;
-         Assert (Fault.Kind = Success, Name & R'Image & Display (Fault));
-         for J in 0 .. Integer (Count) - 1 loop
-            Y (J) := Long_Float (U (U'First + J));
-            Y (Count + J) := Long_Float (V (V'First + J));
-         end loop;
-         for J in 0 .. Integer (Ms'Length) - 1 loop
-            for K in 0 .. 5 loop
-               Y (2 * Count + 6 * J + K) := Long_Float (Q (Q'First + J) (K));
-            end loop;
-         end loop;
          declare
-            O          : constant Wide_Array := Numbers (Field (Source, R, 4));
-            Sc         : constant Wide_Array := Numbers (Field (Source, R, 5));
-            X          : constant Wide_Array := Numbers (Field (Source, R, 7));
-            K          : constant Long_Float :=
-              To_Float (Field (Source, R, 6));
-            Pick       : constant Natural :=
-              Natural (A (0)) * Count + Natural (A (1));
-            Value, Bnd : Long_Float;
+            Initial : constant Error := Execute;
+            Fault   : constant Error :=
+              (if Initial.Kind = Success
+               then F.Member_End_Forces (Item, U, Q)
+               else Initial);
          begin
-            for J in O'Range loop
-               Value :=
-                 Y
-                   ((if Sep = 0 and Name in "frame_solve" | "member_end_forces"
-                     then
-                       (if Name = "member_end_forces"
-                        then 2 * Count + Natural (A (1))
-                        else Pick)
-                     else J));
-               Bnd :=
-                 Replay_Rules.Bound
-                   (K,
-                    Long_Float (Epsilon),
-                    Sc (J),
-                    (if O'Length = 1 then Long_Float (Min_Positive) else 0.0));
+            if Expected /= "-" then
                Assert
-                 (Replay_Rules.Route_O_Ok (Value, O (J), Bnd),
-                  Name & R'Image & J'Image & " O");
-               Assert
-                 (Replay_Rules.Route_X_Ok (Value, X (J), O (J), Bnd),
-                  Name & R'Image & J'Image & " X");
+                 ((if Expected = "Unstable"
+                   then Fault.Kind = Unstable
+                   elsif Expected = "NoValue"
+                   then Fault.Kind = No_Value
+                   else
+                     Fault.Kind = Invalid_Input
+                     and then (Expected = Fault.Name
+                               or Expected = "InvalidInput:" & Fault.Name)),
+                  Name & R'Image & " error " & Display (Fault));
+               return;
+            end if;
+            Assert (Fault.Kind = Success, Name & R'Image & Display (Fault));
+            for J in 0 .. Integer (Count) - 1 loop
+               Y (J) := Long_Float (U (U'First + J));
+               Y (Count + J) := Long_Float (V (V'First + J));
             end loop;
+            for J in 0 .. Integer (Ms'Length) - 1 loop
+               for K in 0 .. 5 loop
+                  Y (2 * Count + 6 * J + K) :=
+                    Long_Float (Q (Q'First + J) (K));
+               end loop;
+            end loop;
+            declare
+               O          : constant Wide_Array :=
+                 Numbers (Field (Source, R, 4));
+               Sc         : constant Wide_Array :=
+                 Numbers (Field (Source, R, 5));
+               X          : constant Wide_Array :=
+                 Numbers (Field (Source, R, 7));
+               K          : constant Long_Float :=
+                 To_Float (Field (Source, R, 6));
+               Pick       : constant Natural :=
+                 Natural (A (0)) * Count + Natural (A (1));
+               Value, Bnd : Long_Float;
+            begin
+               for J in O'Range loop
+                  Value :=
+                    Y
+                      ((if Sep = 0
+                          and Name in "frame_solve" | "member_end_forces"
+                        then
+                          (if Name = "member_end_forces"
+                           then 2 * Count + Natural (A (1))
+                           else Pick)
+                        else J));
+                  Bnd :=
+                    Replay_Rules.Bound
+                      (K,
+                       Long_Float (Epsilon),
+                       Sc (J),
+                       (if O'Length = 1
+                        then Long_Float (Min_Positive)
+                        else 0.0));
+                  Assert
+                    (Replay_Rules.Route_O_Ok (Value, O (J), Bnd),
+                     Name & R'Image & J'Image & " O");
+                  Assert
+                    (Replay_Rules.Route_X_Ok (Value, X (J), O (J), Bnd),
+                     Name & R'Image & J'Image & " X");
+               end loop;
+            end;
          end;
       end Row;
       procedure Run (Path : String) is

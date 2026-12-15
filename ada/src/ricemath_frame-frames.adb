@@ -21,6 +21,7 @@ package body Ricemath_Frame.Frames is
    function Fixed (Item : Frame; D : Natural) return Boolean
    is (for some S of Item.Supports.all =>
          S.Node = D / 3 and then S.Fix (D mod 3));
+   function Spring (Item : Frame; D : Natural) return Real;
    function Spring (Item : Frame; D : Natural) return Real is
       K : Real := Zero;
    begin
@@ -56,6 +57,8 @@ package body Ricemath_Frame.Frames is
    is (if (for all X of V => Is_Finite (X))
        then (Success, 0, 0)
        else El.Overflow);
+   function Parts
+     (Item : Frame; J : Natural; P : out Member_Parts) return Error;
    function Parts
      (Item : Frame; J : Natural; P : out Member_Parts) return Error
    is
@@ -127,6 +130,7 @@ package body Ricemath_Frame.Frames is
         Get (U, P.Ds (3)),
         Get (U, P.Ds (4)),
         Get (U, P.Ds (5))]);
+   function Forces (P : Member_Parts; U : Real_Array) return Vector_6;
    function Forces (P : Member_Parts; U : Real_Array) return Vector_6 is
       Q : Vector_6 := Product (P.K, Rotate (Vector (P, U), P.C, P.S));
    begin
