@@ -58,7 +58,8 @@ Import what you need:
 
 ```rust
 use ricemath_frame::{
-    frame_solve, work_len, Frame, Member, NodalLoad, Release, Support,
+    Frame, Member, NodalLoad, Release, Support, frame_solve,
+    work_len,
 };
 ```
 
@@ -68,11 +69,12 @@ This program solves a cantilever. A cantilever is a beam that is fixed at one en
 
 ```rust
 use ricemath_frame::{
-    frame_solve, work_len, Frame, Member, NodalLoad, Release, Support,
+    Frame, Member, NodalLoad, Release, Support, frame_solve, work_len,
 };
 
 fn main() {
-    // A cantilever: one beam, fixed at node 0, with a downward load at node 1.
+    // A cantilever: one beam, fixed at node 0,
+    // with a downward load at node 1.
     let nodes = [[0.0_f64, 0.0], [2.0, 0.0]];
     let members = [Member {
         start: 0,
@@ -118,11 +120,12 @@ This program shows an error. The beam has no support, so it can move without ben
 
 ```rust
 use ricemath_frame::{
-    frame_solve, work_len, Frame, Member, NodalLoad, Release,
+    Frame, Member, NodalLoad, Release, frame_solve, work_len,
 };
 
 fn main() {
-    // The same beam with no support: it is a mechanism, so there is no answer.
+    // The same beam with no support: it is a mechanism,
+    // so there is no answer.
     let nodes = [[0.0_f64, 0.0], [2.0, 0.0]];
     let members = [Member {
         start: 0,
@@ -423,7 +426,7 @@ pub fn released_local_stiffness<T: Float>(
 - **Example:**
 
 ```rust
-use ricemath_frame::{released_local_stiffness, Release};
+use ricemath_frame::{Release, released_local_stiffness};
 let k = released_local_stiffness(
     200e6_f64,
     0.01,
@@ -785,7 +788,10 @@ pub fn fef_linear<T: Float>(
 
 ```rust
 use ricemath_frame::fef_linear;
-println!("{:.3?}", fef_linear(0.0_f64, -10.0, 0.0, 6.0, 6.0).unwrap());
+println!(
+    "{:.3?}",
+    fef_linear(0.0_f64, -10.0, 0.0, 6.0, 6.0).unwrap()
+);
 ```
 
 ```text
@@ -800,7 +806,10 @@ println!("{:.3?}", fef_linear(0.0_f64, -10.0, 0.0, 6.0, 6.0).unwrap());
 - **Call:**
 
 ```rust
-pub fn fef_axial_uniform<T: Float>(n: T, l: T) -> Result<[T; 6], Error>
+pub fn fef_axial_uniform<T: Float>(
+    n: T,
+    l: T,
+) -> Result<[T; 6], Error>
 ```
 
 - **Inputs:**
@@ -954,7 +963,7 @@ pub fn released_fixed_end<T: Float>(
 - **Example:**
 
 ```rust
-use ricemath_frame::{fef_uniform, released_fixed_end, Release};
+use ricemath_frame::{Release, fef_uniform, released_fixed_end};
 let fef = fef_uniform(-10.0_f64, 6.0).unwrap();
 println!(
     "{:.3?}",
@@ -1104,7 +1113,7 @@ Types for the model (a truss has 2 degrees of freedom for each node):
 
 ```rust
 use ricemath_frame::{
-    truss_solve, work_len, Bar, NodalLoad, Support, Truss,
+    Bar, NodalLoad, Support, Truss, truss_solve, work_len,
 };
 let nodes = [[0.0_f64, 0.0], [4.0, 0.0], [2.0, 3.0]];
 let bars = [
@@ -1195,8 +1204,8 @@ pub fn bar_forces<T: Float>(
 
 ```rust
 use ricemath_frame::{
-    bar_forces, truss_solve, work_len, Bar, NodalLoad, Support,
-    Truss,
+    Bar, NodalLoad, Support, Truss, bar_forces, truss_solve,
+    work_len,
 };
 let nodes = [[0.0_f64, 0.0], [4.0, 0.0], [2.0, 3.0]];
 let bars = [
@@ -1296,8 +1305,8 @@ Types for the model (a frame has 3 degrees of freedom for each node). `Support` 
 
 ```rust
 use ricemath_frame::{
-    frame_solve, work_len, Frame, Member, NodalLoad, Release,
-    Support,
+    Frame, Member, NodalLoad, Release, Support, frame_solve,
+    work_len,
 };
 let nodes = [[0.0_f64, 0.0], [2.0, 0.0]];
 let members = [Member {
@@ -1370,8 +1379,8 @@ pub fn member_end_forces<T: Float>(
 
 ```rust
 use ricemath_frame::{
-    frame_solve, member_end_forces, work_len, Frame, Member,
-    NodalLoad, Release, Support,
+    Frame, Member, NodalLoad, Release, Support, frame_solve,
+    member_end_forces, work_len,
 };
 let nodes = [[0.0_f64, 0.0], [2.0, 0.0]];
 let members = [Member {
