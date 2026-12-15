@@ -432,25 +432,6 @@ package body Ricemath_Frame.Frames is
       end;
       return Reactions (Item, Axial, Disp, React);
    end Solve;
-   function Frame_Solve
-     (Item : Frame; Work, Disp, React : in out Real_Array) return Error
-   is
-      E            : constant Error := Modl.Check (Item);
-      Change, Norm : Real;
-   begin
-      if E.Kind /= Success then
-         return E;
-      end if;
-      declare
-         F : constant Error :=
-           Modl.Check_Slices (Modl.Dofs (Item), Work, Disp, React);
-      begin
-         if F.Kind /= Success then
-            return F;
-         end if;
-      end;
-      return Solve (Item, [], [], Work, Disp, React, Change, Norm);
-   end Frame_Solve;
    function Member_End_Forces
      (Item : Frame; Disp : Real_Array; Output : out Force_Array) return Error
    is
@@ -485,39 +466,12 @@ package body Ricemath_Frame.Frames is
       return (Success, 0, 0);
    end Member_End_Forces;
    function Axial_Check
-     (Item : Frame; Axial, Work, Disp, React : Real_Array) return Error;
-   function Axial_Check
-     (Item : Frame; Axial, Work, Disp, React : Real_Array) return Error is
-   begin
-      if Axial'Length /= Item.Members'Length then
-         return El.Invalid ("axial", "must hold one finite value per member");
-      end if;
-      for X of Axial loop
-         if not Is_Finite (X) then
-            return El.Invalid ("axial", "must be finite");
-         end if;
-      end loop;
-      return Modl.Check_Slices (Modl.Dofs (Item), Work, Disp, React);
-   end Axial_Check;
-   function Frame_Solve_With_Axial
-     (Item : Frame; Axial : Real_Array; Work, Disp, React : in out Real_Array)
-      return Error
-   is
-      E            : constant Error := Modl.Check (Item);
-      Change, Norm : Real;
-   begin
-      if E.Kind /= Success then
-         return E;
-      end if;
-      declare
-         F : constant Error := Axial_Check (Item, Axial, Work, Disp, React);
-      begin
-         if F.Kind /= Success then
-            return F;
-         end if;
-      end;
-      return Solve (Item, Axial, [], Work, Disp, React, Change, Norm);
-   end Frame_Solve_With_Axial;
+     (Item : Frame; Axial, Work, Disp, React : Real_Array) return Error
+   is (if Axial'Length /= Item.Members'Length
+       then El.Invalid ("axial", "must hold one finite value per member")
+       elsif (for some X of Axial => not Is_Finite (X))
+       then El.Invalid ("axial", "must be finite")
+       else Modl.Check_Slices (Modl.Dofs (Item), Work, Disp, React));
    function Frame_Solve_P_Delta
      (Item                     : Frame;
       Max_Iter                 : Natural;
@@ -586,43 +540,69 @@ package body Ricemath_Frame.Frames is
             return (Success, 0, 0);
          end if;
       end loop;
-      return (No_Value, 0, 32, "P-Delta iteration did not converge");
+      return (No_Value, 0, 34, "P-Delta iteration did not converge");
    end Frame_Solve_P_Delta;
+   function Prescribed_Check (Item : Frame; P : Real_Array) return Error
+   is (if P'Length /= Modl.Dofs (Item)
+       then El.Invalid ("prescribed", "must hold one value per dof")
+       elsif (for some X of P => not Is_Finite (X))
+       then El.Invalid ("prescribed", "must be finite")
+       elsif (for some D in 0 .. Integer (P'Length) - 1 =>
+                Get (P, D) /= Zero and then not Fixed (Item, D))
+       then El.Invalid ("prescribed", "requires fixed components")
+       else (Success, 0, 0));
+   function Run
+     (Item              : Frame;
+      Extra             : Real_Array;
+      Mode              : Natural;
+      Work, Disp, React : in out Real_Array) return Error;
+   function Run
+     (Item              : Frame;
+      Extra             : Real_Array;
+      Mode              : Natural;
+      Work, Disp, React : in out Real_Array) return Error
+   is
+      E            : constant Error := Modl.Check (Item);
+      F            : constant Error :=
+        (if E.Kind /= Success
+         then E
+         elsif Mode = 1
+         then Axial_Check (Item, Extra, Work, Disp, React)
+         elsif Mode = 2
+         then Prescribed_Check (Item, Extra)
+         else E);
+      G            : constant Error :=
+        (if F.Kind /= Success
+         then F
+         else Modl.Check_Slices (Modl.Dofs (Item), Work, Disp, React));
+      Change, Norm : Real;
+   begin
+      if G.Kind /= Success then
+         return G;
+      end if;
+      return
+        Solve
+          (Item,
+           (if Mode = 1 then Extra else []),
+           (if Mode = 2 and then (for some X of Extra => X /= Zero)
+            then Extra
+            else []),
+           Work,
+           Disp,
+           React,
+           Change,
+           Norm);
+   end Run;
+   function Frame_Solve
+     (Item : Frame; Work, Disp, React : in out Real_Array) return Error
+   is (Run (Item, [], 0, Work, Disp, React));
+   function Frame_Solve_With_Axial
+     (Item : Frame; Axial : Real_Array; Work, Disp, React : in out Real_Array)
+      return Error
+   is (Run (Item, Axial, 1, Work, Disp, React));
    function Frame_Solve_Prescribed
      (Item              : Frame;
       Prescribed        : Real_Array;
       Work, Disp, React : in out Real_Array) return Error
-   is
-      E            : constant Error := Modl.Check (Item);
-      Change, Norm : Real;
-   begin
-      if E.Kind /= Success then
-         return E;
-      end if;
-      if Prescribed'Length /= Modl.Dofs (Item) then
-         return El.Invalid ("prescribed", "must hold one value per dof");
-      end if;
-      for X of Prescribed loop
-         if not Is_Finite (X) then
-            return El.Invalid ("prescribed", "must be finite");
-         end if;
-      end loop;
-      for D in 0 .. Integer (Prescribed'Length) - 1 loop
-         if Get (Prescribed, D) /= Zero and then not Fixed (Item, D) then
-            return El.Invalid ("prescribed", "requires fixed components");
-         end if;
-      end loop;
-      declare
-         F : constant Error :=
-           Modl.Check_Slices (Modl.Dofs (Item), Work, Disp, React);
-      begin
-         if F.Kind /= Success then
-            return F;
-         end if;
-      end;
-      if (for all X of Prescribed => X = Zero) then
-         return Frame_Solve (Item, Work, Disp, React);
-      end if;
-      return Solve (Item, [], Prescribed, Work, Disp, React, Change, Norm);
-   end Frame_Solve_Prescribed;
+   is (Run (Item, Prescribed, 2, Work, Disp, React));
 end Ricemath_Frame.Frames;
