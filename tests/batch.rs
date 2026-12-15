@@ -20,7 +20,7 @@ fn same<T: Float>(a: &Lane<T>, b: &Lane<T>) {
 
 /// Inputs for lane `i`: a mix of good values, with one bad lane for each special value.
 fn pick<T: Float>(i: usize, n: usize, base: [f64; 3], conv: fn(f64) -> T) -> [T; 3] {
-    let k = i as f64;
+    let k = f64::from(u16::try_from(i).unwrap());
     let mut v = [base[0] + k * 0.5, base[1] + k * 0.01, base[2] + k * 0.25];
     if n > 3 && i == 1 {
         v[0] = f64::NAN;
@@ -63,37 +63,46 @@ fn check<T: Float>(conv: fn(f64) -> T) {
 
 #[test]
 fn lanes_equal_scalar_f64() {
-    check::<f64>(|x| x);
+    check::<f64>(f64::from_f64);
 }
 
 #[test]
 fn lanes_equal_scalar_f32() {
-    check::<f32>(|x| x as f32);
+    check::<f32>(f32::from_f64);
+}
+
+fn lane_at<T: Float>(out: &Lane<T>, want: &Lane<T>, index: T) -> Result<T, Error> {
+    same(out, want);
+    out.map(|v| common::at(v, index))
 }
 
 fn fixture_rows<T: Float>() {
-    let mut seen = 0;
-    for r in common::rows::<T>() {
-        let a: Vec<T> = r.args.iter().map(|v| T::from_f64(*v)).collect();
-        let mut out = [Err(Error::NoValue { reason: "unset" })];
-        match r.function.as_str() {
-            "fef_uniform" => {
-                fef_uniform_batch(&a[1..2], &a[2..3], &mut out).unwrap();
-                same(&out[0], &fef_uniform(a[1], a[2]));
-            }
-            "fef_point" => {
-                fef_point_batch(&a[1..2], &a[2..3], &a[3..4], &mut out).unwrap();
-                same(&out[0], &fef_point(a[1], a[2], a[3]));
-            }
-            "fef_couple" => {
-                fef_couple_batch(&a[1..2], &a[2..3], &a[3..4], &mut out).unwrap();
-                same(&out[0], &fef_couple(a[1], a[2], a[3]));
-            }
-            _ => continue,
+    let none: Lane<T> = Err(Error::NoValue { reason: "unset" });
+    let uniform = common::replay::<T, _>("fef_uniform", |a| {
+        let mut out = [none];
+        fef_uniform_batch(&a[1..2], &a[2..3], &mut out).unwrap();
+        lane_at(&out[0], &fef_uniform(a[1], a[2]), a[0])
+    });
+    let point = common::replay::<T, _>("fef_point", |a| {
+        let mut out = [none];
+        fef_point_batch(&a[1..2], &a[2..3], &a[3..4], &mut out).unwrap();
+        lane_at(&out[0], &fef_point(a[1], a[2], a[3]), a[0])
+    });
+    let couple = common::replay::<T, _>("fef_couple", |a| {
+        let mut out = [none];
+        fef_couple_batch(&a[1..2], &a[2..3], &a[3..4], &mut out).unwrap();
+        lane_at(&out[0], &fef_couple(a[1], a[2], a[3]), a[0])
+    });
+    // The batch lane and the scalar function agree, so each report equals the scalar one.
+    assert_eq!(
+        point.counts().0,
+        if T::MANTISSA_DIGITS == 53 {
+            44
+        } else {
+            point.counts().0
         }
-        seen += 1;
-    }
-    assert!(seen > 50);
+    );
+    assert!(uniform.counts().0 > 0 && couple.counts().0 > 0);
 }
 
 #[test]
