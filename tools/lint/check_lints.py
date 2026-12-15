@@ -217,9 +217,13 @@ SIMD_POLICY = (
 )
 SIMD_MODULE = (
     '#[cfg(feature = "simd")]\n'
-    '#[cfg_attr(any(target_arch = "x86_64", target_arch = "aarch64"), '
-    'expect(unsafe_code, reason = "SIMD kernels: std::arch intrinsics, '
-    'scalar kernels are the reference"))]\nmod simd;'
+    '#[cfg_attr(\n'
+    '    any(target_arch = "x86_64", target_arch = "aarch64"),\n'
+    '    expect(\n'
+    '        unsafe_code,\n'
+    '        reason = "SIMD kernels: std::arch intrinsics, scalar kernels are the reference"\n'
+    '    )\n'
+    ')]\nmod simd;'
 )
 
 
@@ -232,9 +236,11 @@ def check_simd_policy(root: Path, lib: str) -> list[str]:
         text = path.read_text(encoding="utf-8")
         if path == root / "src/lib.rs":
             text = text.replace(SIMD_MODULE, "", 1)
-        for attribute in rust_attributes(text):
-            if re.search(r"\bexpect\s*\([^)]*\bunsafe_code\b", attribute):
-                faults.append(f"check_lints: {path.name}: unsafe_code exception outside mod simd")
+        faults.extend(
+            f"check_lints: {path.name}: unsafe_code exception outside mod simd"
+            for attribute in rust_attributes(text)
+            if re.search(r"\bexpect\s*\([^)]*\bunsafe_code\b", attribute)
+        )
     return faults
 
 
