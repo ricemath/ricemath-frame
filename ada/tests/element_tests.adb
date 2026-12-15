@@ -1,4 +1,6 @@
 with Ada.Command_Line;
+with Ada.Text_IO;
+with Ada.Strings.Unbounded;
 with Ada.Strings.Fixed;
 with AUnit;
 with AUnit.Assertions; use AUnit.Assertions;
@@ -17,15 +19,50 @@ package body Element_Tests is
       type Real is digits <>;
       with package N is new Numerics (Real);
       Path : String;
-   procedure Replay_Real;
-   procedure Replay_Real is
+   package Replay_Cases is
+      procedure Run;
+   end Replay_Cases;
+   package body Replay_Cases is
+      function Load return Table;
+      function Load return Table is
+         use Ada.Strings.Unbounded;
+         File : Ada.Text_IO.File_Type;
+         Text : Unbounded_String :=
+           To_Unbounded_String
+             ("f"
+              & ASCII.HT
+              & "a"
+              & ASCII.HT
+              & "e"
+              & ASCII.HT
+              & "o"
+              & ASCII.HT
+              & "s"
+              & ASCII.HT
+              & "k"
+              & ASCII.HT
+              & "x"
+              & ASCII.LF);
+      begin
+         if Path (Path'First .. Path'First + 9) /= "tests/data" then
+            return Read (Path);
+         end if;
+         Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
+         while not Ada.Text_IO.End_Of_File (File) loop
+            Append (Text, Ada.Text_IO.Get_Line (File) & ASCII.LF);
+         end loop;
+         Ada.Text_IO.Close (File);
+         return Parse (To_String (Text), Path);
+      end Load;
       package E is new Ricemath_Frame.Element (Real, N);
       package F is new Ricemath_Frame.Fixed_End (Real, N);
       package Scalar is new Value_Results (Real);
-      Source : constant Table := Read (Path);
-      Counts : array (0 .. 8) of Natural := [others => 0];
+      Source     : constant Table := Load;
+      Ys, Bounds : array (1 .. Row_Count (Source)) of Long_Float :=
+        [others => 0.0];
+      Counts     : array (0 .. 8) of Natural := [others => 0];
       type Name_Access is access constant String;
-      Names  : constant array (0 .. 8) of Name_Access :=
+      Names      : constant array (0 .. 8) of Name_Access :=
         [new String'("frame_local_stiffness"),
          new String'("frame_global_stiffness"),
          new String'("truss_global_stiffness"),
@@ -129,11 +166,14 @@ package body Element_Tests is
          Label_Text : constant String :=
            Path & Natural'Image (Row) & Names (Kind).all;
          Bnd        : constant Long_Float :=
-           Replay_Rules.Bound
-             (To_Float (Field (Source, Row, 6)),
-              Long_Float (N.Epsilon),
-              To_Float (Field (Source, Row, 5)),
-              Long_Float (N.Min_Positive));
+           (if Expected /= "-"
+            then 0.0
+            else
+              Replay_Rules.Bound
+                (To_Float (Field (Source, Row, 6)),
+                 Long_Float (N.Epsilon),
+                 To_Float (Field (Source, Row, 5)),
+                 Long_Float (N.Min_Positive)));
       begin
          if Expected /= "-" then
             if Expected = "NoValue" then
@@ -141,7 +181,8 @@ package body Element_Tests is
             else
                Assert (R.Kind = Invalid_Input, Label_Text);
                Assert
-                 (Expected = "InvalidInput:" & R.Fault.Name,
+                 (Expected = "InvalidInput:" & R.Fault.Name
+                  or else Expected = R.Fault.Name,
                   Label_Text & " name");
             end if;
          else
@@ -152,6 +193,25 @@ package body Element_Tests is
                   To_Float (Field (Source, Row, 4)),
                   Bnd),
                Label_Text & " O");
+            Ys (Row) := Long_Float (R.Value);
+            Bounds (Row) := Bnd;
+            if Column (Source, "mono") /= 0
+              and then Field (Source, Row, 8) /= "-"
+            then
+               for Prev in reverse 1 .. Row - 1 loop
+                  if Field (Source, Prev, 9) = Field (Source, Row, 9) then
+                     Assert
+                       (Replay_Rules.Mono_Ok
+                          (Field (Source, Row, 8),
+                           Ys (Prev),
+                           Bounds (Prev),
+                           Ys (Row),
+                           Bnd),
+                        Label_Text & " P");
+                     exit;
+                  end if;
+               end loop;
+            end if;
             if not Is_Absent (Field (Source, Row, 7)) then
                Assert
                  (Replay_Rules.Route_X_Ok
@@ -163,40 +223,52 @@ package body Element_Tests is
             end if;
          end if;
       end Check_Row;
-   begin
-      for Row in 1 .. Row_Count (Source) loop
-         for K in Names'Range loop
-            if Field (Source, Row, 1) = Names (K).all then
-               Counts (K) := Counts (K) + 1;
-               Check_Row (Row, K);
-            end if;
+      procedure Run is
+      begin
+         for Row in 1 .. Row_Count (Source) loop
+            for K in Names'Range loop
+               if Field (Source, Row, 1) = Names (K).all then
+                  Counts (K) := Counts (K) + 1;
+                  Check_Row (Row, K);
+               end if;
+            end loop;
          end loop;
-      end loop;
-      Assert
-        (Counts (0) = (if Real'Machine_Mantissa = 24 then 331 else 366),
-         "local count");
-      Assert
-        (Counts (1) = (if Real'Machine_Mantissa = 24 then 401 else 436),
-         "global count");
-      Assert
-        (Counts (2) = 132
-         and Counts (4) = 39
-         and Counts (5) = 44
-         and Counts (6) = 31,
-         "load and truss counts");
-      Assert
-        (Counts (3) = (if Real'Machine_Mantissa = 24 then 27 else 32),
-         "uniform count");
-   end Replay_Real;
+         if Counts (7) > 0 then
+            Assert (Counts (7) + Counts (8) = 45, "geometric rows");
+            return;
+         end if;
+         Assert
+           (Counts (0) = (if Real'Machine_Mantissa = 24 then 331 else 366),
+            "local count");
+         Assert
+           (Counts (1) = (if Real'Machine_Mantissa = 24 then 401 else 436),
+            "global count");
+         Assert
+           (Counts (2) = 132
+            and Counts (4) = 39
+            and Counts (5) = 44
+            and Counts (6) = 31,
+            "load and truss counts");
+         Assert
+           (Counts (3) = (if Real'Machine_Mantissa = 24 then 27 else 32),
+            "uniform count");
+      end Run;
+   end Replay_Cases;
    procedure Replay (Object : in out Test) is
       pragma Unreferenced (Object);
-      procedure Single is new
-        Replay_Real (Float, Float32, "tests/fixtures/values_f32.tsv");
-      procedure Double is new
-        Replay_Real (Long_Float, Float64, "tests/fixtures/values.tsv");
+      package Single is new
+        Replay_Cases (Float, Float32, "tests/fixtures/values_f32.tsv");
+      package Double is new
+        Replay_Cases (Long_Float, Float64, "tests/fixtures/values.tsv");
+      package Geo32 is new
+        Replay_Cases (Float, Float32, "tests/data/geometric_f32.tsv");
+      package Geo64 is new
+        Replay_Cases (Long_Float, Float64, "tests/data/geometric.tsv");
    begin
-      Single;
-      Double;
+      Single.Run;
+      Double.Run;
+      Geo32.Run;
+      Geo64.Run;
    end Replay;
    procedure Properties (Object : in out Test) is
       pragma Unreferenced (Object);
