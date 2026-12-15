@@ -167,24 +167,42 @@ package body Ricemath_Frame.Frames is
       end loop;
       return Kg;
    end Global;
-   function Stiffness
-     (Item  : Frame;
-      J     : Natural;
-      P     : Member_Parts;
-      Axial : Real_Array;
-      Kg    : out El.Matrix_6) return Error;
-   function Stiffness
-     (Item  : Frame;
-      J     : Natural;
-      P     : Member_Parts;
-      Axial : Real_Array;
-      Kg    : out El.Matrix_6) return Error
+   function Response
+     (Item        : Frame;
+      J           : Natural;
+      Axial, Disp : Real_Array;
+      Recover     : Boolean;
+      P           : out Member_Parts;
+      Kg          : out El.Matrix_6;
+      Q           : out Vector_6) return Error;
+   function Response
+     (Item        : Frame;
+      J           : Natural;
+      Axial, Disp : Real_Array;
+      Recover     : Boolean;
+      P           : out Member_Parts;
+      Kg          : out El.Matrix_6;
+      Q           : out Vector_6) return Error
    is
+      E : constant Error := Parts (Item, J, P);
       M : constant Member := Item.Members (Item.Members'First + J);
       A : constant Vector_2 := Item.Nodes (Item.Nodes'First + M.Start);
       B : constant Vector_2 := Item.Nodes (Item.Nodes'First + M.Finish);
    begin
-      if M.End_Releases = Neither then
+      if E.Kind /= Success then
+         return E;
+      end if;
+      if Recover then
+         Q := Forces (P, Disp);
+         if Values (Q).Kind /= Success then
+            return El.Overflow;
+         end if;
+      else
+         Q := P.Fef;
+      end if;
+      Q := Rotate (Q, P.C, -P.S);
+      Kg := Global (P);
+      if not Recover and M.End_Releases = Neither then
          declare
             K : constant El.Matrix_6_Results.Result :=
               El.Frame_Global_Stiffness (M.E, M.Area, M.Inertia, A, B);
@@ -194,8 +212,6 @@ package body Ricemath_Frame.Frames is
             end if;
             Kg := K.Value;
          end;
-      else
-         Kg := Global (P);
       end if;
       if Get (Axial, J) /= Zero then
          declare
@@ -205,78 +221,88 @@ package body Ricemath_Frame.Frames is
             if G.Kind /= Success then
                return G.Fault;
             end if;
-            for R in 0 .. 5 loop
-               for C in 0 .. 5 loop
-                  Kg (R, C) := Kg (R, C) + G.Value (R, C);
+            if Recover then
+               declare
+                  V : constant Vector_6 := Product (G.Value, Vector (P, Disp));
+               begin
+                  for R in 0 .. 5 loop
+                     Q (R) := Q (R) + V (R);
+                  end loop;
+               end;
+            else
+               for R in 0 .. 5 loop
+                  for C in 0 .. 5 loop
+                     Kg (R, C) := Kg (R, C) + G.Value (R, C);
+                  end loop;
                end loop;
-            end loop;
+            end if;
          end;
       end if;
       return (Success, 0, 0);
-   end Stiffness;
-   function Assemble
-     (Item              : Frame;
-      Axial, Prescribed : Real_Array;
-      Matrix, Rhs       : in out Real_Array) return Error;
-   function Assemble
-     (Item              : Frame;
-      Axial, Prescribed : Real_Array;
-      Matrix, Rhs       : in out Real_Array) return Error
+   end Response;
+   function Contribute
+     (Item                    : Frame;
+      Axial, Prescribed, Disp : Real_Array;
+      Recover                 : Boolean;
+      Matrix, Rhs             : in out Real_Array) return Error;
+   function Contribute
+     (Item                    : Frame;
+      Axial, Prescribed, Disp : Real_Array;
+      Recover                 : Boolean;
+      Matrix, Rhs             : in out Real_Array) return Error
    is
       P  : Member_Parts;
       Kg : El.Matrix_6;
+      Q  : Vector_6;
    begin
       Matrix := [others => Zero];
       Rhs := [others => Zero];
       for J in 0 .. Integer (Item.Members'Length) - 1 loop
          declare
-            E : constant Error := Parts (Item, J, P);
+            E : constant Error :=
+              Response (Item, J, Axial, Disp, Recover, P, Kg, Q);
          begin
             if E.Kind /= Success then
                return E;
             end if;
          end;
-         declare
-            E : constant Error := Stiffness (Item, J, P, Axial, Kg);
-            Q : constant Vector_6 := Rotate (P.Fef, P.C, -P.S);
-         begin
-            if E.Kind /= Success then
-               return E;
-            end if;
-            for R in 0 .. 5 loop
-               declare
-                  A : constant Integer := Free (Item, P.Ds (R));
-               begin
-                  if A >= 0 then
-                     Rhs (Rhs'First + A) := Rhs (Rhs'First + A) + (-Q (R));
-                     for C in 0 .. 5 loop
-                        declare
-                           B  : constant Integer := Free (Item, P.Ds (C));
-                           Id : constant Natural :=
-                             Matrix'First
-                             + A * Rhs'Length
-                             + Natural'Max (B, 0);
-                        begin
-                           if B >= 0 then
-                              Matrix (Id) := Matrix (Id) + Kg (R, C);
-                           elsif Get (Prescribed, P.Ds (C)) /= Zero then
-                              Rhs (Rhs'First + A) :=
-                                Rhs (Rhs'First + A)
-                                + (-(Kg (R, C) * Get (Prescribed, P.Ds (C))));
-                           end if;
-                        end;
-                     end loop;
-                  end if;
-               end;
-            end loop;
-         end;
+         for R in 0 .. 5 loop
+            declare
+               D : constant Natural := P.Ds (R);
+               A : constant Integer := Free (Item, D);
+            begin
+               if Recover and A < 0 then
+                  Rhs (Rhs'First + D) := Rhs (Rhs'First + D) + Q (R);
+               elsif not Recover and A >= 0 then
+                  Rhs (Rhs'First + A) := Rhs (Rhs'First + A) + (-Q (R));
+                  for C in 0 .. 5 loop
+                     declare
+                        B  : constant Integer := Free (Item, P.Ds (C));
+                        Id : constant Natural :=
+                          Matrix'First + A * Rhs'Length + Natural'Max (B, 0);
+                     begin
+                        if B >= 0 then
+                           Matrix (Id) := Matrix (Id) + Kg (R, C);
+                        elsif Get (Prescribed, P.Ds (C)) /= Zero then
+                           Rhs (Rhs'First + A) :=
+                             Rhs (Rhs'First + A)
+                             + (-(Kg (R, C) * Get (Prescribed, P.Ds (C))));
+                        end if;
+                     end;
+                  end loop;
+               end if;
+            end;
+         end loop;
       end loop;
       for L of Item.Loads.all loop
          for J in 0 .. 2 loop
             declare
-               A : constant Integer := Free (Item, 3 * L.Node + J);
+               D : constant Natural := 3 * L.Node + J;
+               A : constant Integer := Free (Item, D);
             begin
-               if A >= 0 then
+               if Recover and A < 0 then
+                  Rhs (Rhs'First + D) := Rhs (Rhs'First + D) + (-L.Force (J));
+               elsif not Recover and A >= 0 then
                   Rhs (Rhs'First + A) := Rhs (Rhs'First + A) + L.Force (J);
                end if;
             end;
@@ -287,86 +313,21 @@ package body Ricemath_Frame.Frames is
             A : constant Integer := Free (Item, D);
          begin
             if A >= 0 then
-               Matrix (Matrix'First + A * Rhs'Length + A) :=
-                 Matrix (Matrix'First + A * Rhs'Length + A) + Spring (Item, D);
+               if Recover then
+                  Rhs (Rhs'First + D) := -(Spring (Item, D) * Get (Disp, D));
+               else
+                  Matrix (Matrix'First + A * Rhs'Length + A) :=
+                    Matrix (Matrix'First + A * Rhs'Length + A)
+                    + Spring (Item, D);
+               end if;
             end if;
-         end;
-      end loop;
-      return (Success, 0, 0);
-   end Assemble;
-   function Reactions
-     (Item : Frame; Axial, Disp : Real_Array; React : in out Real_Array)
-      return Error;
-   function Reactions
-     (Item : Frame; Axial, Disp : Real_Array; React : in out Real_Array)
-      return Error
-   is
-      P : Member_Parts;
-   begin
-      React := [others => Zero];
-      for J in 0 .. Integer (Item.Members'Length) - 1 loop
-         declare
-            E : constant Error := Parts (Item, J, P);
-         begin
-            if E.Kind /= Success then
-               return E;
-            end if;
-         end;
-         declare
-            Local : constant Vector_6 := Forces (P, Disp);
-            Q     : Vector_6 := Rotate (Local, P.C, -P.S);
-            M     : constant Member := Item.Members (Item.Members'First + J);
-         begin
-            if Values (Local).Kind /= Success then
+            if Recover and then not Is_Finite (Rhs (Rhs'First + D)) then
                return El.Overflow;
             end if;
-            if Get (Axial, J) /= Zero then
-               declare
-                  G : constant El.Matrix_6_Results.Result :=
-                    El.Frame_Global_Geometric_Stiffness
-                      (Get (Axial, J),
-                       Item.Nodes (Item.Nodes'First + M.Start),
-                       Item.Nodes (Item.Nodes'First + M.Finish));
-               begin
-                  if G.Kind /= Success then
-                     return G.Fault;
-                  end if;
-                  declare
-                     V : constant Vector_6 :=
-                       Product (G.Value, Vector (P, Disp));
-                  begin
-                     for R in 0 .. 5 loop
-                        Q (R) := Q (R) + V (R);
-                     end loop;
-                  end;
-               end;
-            end if;
-            for R in 0 .. 5 loop
-               if Fixed (Item, P.Ds (R)) then
-                  React (React'First + P.Ds (R)) :=
-                    React (React'First + P.Ds (R)) + Q (R);
-               end if;
-            end loop;
          end;
       end loop;
-      for L of Item.Loads.all loop
-         for J in 0 .. 2 loop
-            if Fixed (Item, 3 * L.Node + J) then
-               React (React'First + 3 * L.Node + J) :=
-                 React (React'First + 3 * L.Node + J) + (-L.Force (J));
-            end if;
-         end loop;
-      end loop;
-      for D in 0 .. Integer (React'Length) - 1 loop
-         if not Fixed (Item, D) then
-            React (React'First + D) := -(Spring (Item, D) * Get (Disp, D));
-         end if;
-         if not Is_Finite (React (React'First + D)) then
-            return El.Overflow;
-         end if;
-      end loop;
       return (Success, 0, 0);
-   end Reactions;
+   end Contribute;
    function Solve
      (Item              : Frame;
       Axial, Prescribed : Real_Array;
@@ -393,7 +354,7 @@ package body Ricemath_Frame.Frames is
          Rhs    : Real_Array renames
            Work (Work'First + Nf * Nf .. Work'First + Nf * Nf + Nf - 1);
          E      : constant Error :=
-           Assemble (Item, Axial, Prescribed, Matrix, Rhs);
+           Contribute (Item, Axial, Prescribed, [], False, Matrix, Rhs);
       begin
          if E.Kind /= Success then
             return E;
@@ -430,7 +391,11 @@ package body Ricemath_Frame.Frames is
             end;
          end loop;
       end;
-      return Reactions (Item, Axial, Disp, React);
+      declare
+         Empty : Real_Array (1 .. 0);
+      begin
+         return Contribute (Item, Axial, [], Disp, True, Empty, React);
+      end;
    end Solve;
    function Member_End_Forces
      (Item : Frame; Disp : Real_Array; Output : out Force_Array) return Error
