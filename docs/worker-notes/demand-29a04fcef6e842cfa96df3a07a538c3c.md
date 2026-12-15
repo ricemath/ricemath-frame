@@ -13,3 +13,4 @@ Cumulative task code is 678 lines before worker notes, down from 687; the reques
 The redirected full gate exited 1; waiting for the direct run to identify the failing check without reading a log file.
 The direct full gate passed Rust tests in both feature modes so far; the Ada replay refactor preserves every original assertion.
 Full gate reached Go lint and failed on its read-only default cache. Retrying with XDG, staticcheck and golangci caches under target/.
+Waiting for the gate with writable caches. The code reduction is limited to shared replay field access; the aggregate budget still needs further work.
