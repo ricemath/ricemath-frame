@@ -15,6 +15,8 @@ package body Model_Tests is
       subtype Real_Array is N.Real_Array;
       package M is new Ricemath_Frame.Model (Real, N);
       package L is new Ricemath_Frame.Linalg (Real, N);
+      Nan   : constant Real := Real (To_Float ("nan"));
+      Inf   : constant Real := Real (To_Float ("inf"));
       procedure Expect (F : Error; Name : String := "");
       procedure Expect (F : Error; Name : String := "") is
       begin
