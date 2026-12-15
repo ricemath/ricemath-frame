@@ -106,9 +106,8 @@ fn commented_simd_guards_do_not_satisfy_policy() {
              root = Path(sys.argv[1])\n\
              checker = runpy.run_path(str(root / 'tools/lint/check_lints.py'))\n\
              lib = (root / 'src/lib.rs').read_text()\n\
-             for guard in (checker['SIMD_POLICY'], checker['SIMD_MODULE']):\n\
-                 changed = lib.replace(guard, '//' + guard)\n\
-                 assert checker['check_simd_policy'](root, changed), guard\n",
+             assert all(checker['check_simd_policy'](root, lib.replace(guard, '//' + guard))\n\
+                        for guard in (checker['SIMD_POLICY'], checker['SIMD_MODULE']))\n",
         )
         .arg(env!("CARGO_MANIFEST_DIR"))
         .output()
