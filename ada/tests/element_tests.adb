@@ -10,6 +10,7 @@ with Ricemath_Frame.Fixed_End;
 
 package body Element_Tests is
    use Ricemath_Frame;
+   type Long_Float_Array is array (Positive range <>) of Long_Float;
    generic
       type Real is digits <>;
       with package N is new Numerics (Real);
@@ -222,33 +223,26 @@ package body Element_Tests is
    procedure Properties (Object : in out Fixture_Tests.Test) is
       pragma Unreferenced (Object);
       package E is new Ricemath_Frame.Element (Long_Float, Float64);
-      package F is new Ricemath_Frame.Fixed_End (Long_Float, Float64);
+      package S is new Ricemath_Frame.Element (Float, Float32);
       K          : constant E.Matrix_6 :=
         E.Frame_Global_Stiffness
           (2.0E8, 4.0E-3, 8.0E-5, [0.0, 0.0], [3.0, 4.0])
           .Value;
       A          : constant E.Matrix_6 :=
-        E.Frame_Local_Stiffness (3.0E4, 0.09, 6.75E-4, 3.0).Value;
+        E.Frame_Local_Stiffness (2.0E8, 4.0E-3, 8.0E-5, 4.0).Value;
       B          : constant E.Matrix_6 :=
-        E.Frame_Local_Stiffness (3.0E4, 0.09, 6.75E-4, 6.0).Value;
+        E.Frame_Local_Stiffness (2.0E8, 4.0E-3, 8.0E-5, 8.0).Value;
       Horizontal : constant E.Matrix_6 :=
-        E.Frame_Global_Stiffness (3.0E4, 0.09, 6.75E-4, [5.0, 1.0], [8.0, 1.0])
+        E.Frame_Global_Stiffness
+          (2.0E8, 4.0E-3, 8.0E-5, [5.0, 1.0], [9.0, 1.0])
           .Value;
-      Left       : constant Float64.Vector_6 :=
-        F.Fef_Partial_Uniform (3.0, 0.0, 1.0, 2.0).Value;
-      Right      : constant Float64.Vector_6 :=
-        F.Fef_Partial_Uniform (3.0, 1.0, 2.0, 2.0).Value;
-      Point      : constant Float64.Vector_6 :=
-        F.Fef_Point (3.0, 0.2, 2.0).Value;
-      Couple     : constant Float64.Vector_6 :=
-        F.Fef_Couple (3.0, 0.2, 2.0).Value;
-      U          : constant Float64.Vector_6 := F.Fef_Uniform (3.0, 2.0).Value;
-      P          : constant Float64.Vector_6 :=
-        F.Fef_Partial_Uniform (3.0, 0.0, 2.0, 2.0).Value;
+      T          : constant S.Matrix_4 :=
+        S.Truss_Global_Stiffness (70.0E9, 1.5E-3, [0.0, 0.0], [3.0, 4.0])
+          .Value;
    begin
       for R in 0 .. 5 loop
          for C in 0 .. 5 loop
-            Assert (K (R, C) = K (C, R), "symmetry");
+            Assert (Replay_Rules.Same_Bits (K (R, C), K (C, R)), "symmetry");
             Assert (A (R, C) = Horizontal (R, C), "horizontal axes");
          end loop;
          Assert
@@ -258,28 +252,186 @@ package body Element_Tests is
            (abs (K (R, 2) - 4.0 * K (R, 3) + 3.0 * K (R, 4) + K (R, 5))
             < 1.0E-4,
             "rotation");
-         Assert (abs (P (R) - U (R)) < 1.0E-14, "full partial load");
-         Assert (abs (Left (R) + Right (R) - U (R)) < 1.0E-14, "split load");
+      end loop;
+      for R in 0 .. 3 loop
+         Assert
+           (abs (T (R, 0) + T (R, 2)) <= 1.0E-6 * T (0, 0),
+            "truss translation");
       end loop;
       Assert
         (A (0, 0) = 2.0 * B (0, 0)
          and A (1, 1) = 8.0 * B (1, 1)
-         and A (1, 2) = 4.0 * B (1, 2),
+         and A (1, 2) = 4.0 * B (1, 2)
+         and A (2, 2) = 2.0 * B (2, 2),
          "length scaling");
-      Assert
-        (abs (Point (1) + Point (4) + 3.0) < 1.0E-14
-         and abs (Point (2) + Point (5) + 2.0 * Point (4) + 0.6) < 1.0E-14,
-         "point balance");
-      Assert
-        (abs (Couple (1) + Couple (4)) < 1.0E-14
-         and abs (Couple (2) + Couple (5) + 2.0 * Couple (4) + 3.0) < 1.0E-14,
-         "couple balance");
-      Assert
-        (F.Fef_Point (3.0, 0.0, 2.0).Value (1) = -3.0
-         and F.Fef_Point (3.0, 2.0, 2.0).Value (4) = -3.0,
-         "endpoints");
-      Assert
-        (F.Fef_Point (1.0, -1.0, 0.0).Fault.Name = "l",
-         "length before position");
    end Properties;
+   function Ulp (X : Long_Float) return Long_Float
+   is (Long_Float'Adjacent (abs X, Long_Float'Last) - abs X);
+   procedure Balance (V : Float64.Vector_6; L, Load, Moment : Long_Float);
+   procedure Balance (V : Float64.Vector_6; L, Load, Moment : Long_Float) is
+      Force_Scale  : constant Long_Float :=
+        Long_Float'Max (abs V (1), Long_Float'Max (abs V (4), abs Load));
+      Moment_Scale : constant Long_Float :=
+        Long_Float'Max
+          (Long_Float'Max (abs V (2), abs V (5)),
+           Long_Float'Max (abs (L * V (4)), abs Moment));
+   begin
+      Assert
+        (Replay_Rules.Same_Bits (V (0), 0.0)
+         and Replay_Rules.Same_Bits (V (3), 0.0),
+         "axial zero bits");
+      Assert
+        (abs (V (1) + V (4) + Load) <= 16.0 * Ulp (Force_Scale),
+         "force balance");
+      Assert
+        (abs (V (2) + V (5) + L * V (4) + Moment) <= 16.0 * Ulp (Moment_Scale),
+         "moment balance");
+   end Balance;
+   procedure Loads (Object : in out Fixture_Tests.Test) is
+      pragma Unreferenced (Object);
+      package F is new Ricemath_Frame.Fixed_End (Long_Float, Float64);
+      Cases : constant array (1 .. 3, 1 .. 4) of Long_Float :=
+        [[3.0, 0.2, 1.7, 2.0], [-7.0, 2.0, 5.0, 8.0], [0.25, 0.0, 0.5, 0.5]];
+   begin
+      for J in Cases'Range (1) loop
+         declare
+            W     : constant Long_Float := Cases (J, 1);
+            A     : constant Long_Float := Cases (J, 2);
+            B     : constant Long_Float := Cases (J, 3);
+            L     : constant Long_Float := Cases (J, 4);
+            Total : constant Long_Float := W * (B - A);
+            U     : constant Float64.Vector_6 := F.Fef_Uniform (W, L).Value;
+            P     : constant Float64.Vector_6 :=
+              F.Fef_Partial_Uniform (W, 0.0, L, L).Value;
+            Left  : constant Float64.Vector_6 :=
+              F.Fef_Partial_Uniform (W, 0.0, L / 2.0, L).Value;
+            Right : constant Float64.Vector_6 :=
+              F.Fef_Partial_Uniform (W, L / 2.0, L, L).Value;
+         begin
+            Balance (U, L, W * L, W * L * L / 2.0);
+            Balance
+              (F.Fef_Partial_Uniform (W, A, B, L).Value,
+               L,
+               Total,
+               Total * (A + B) / 2.0);
+            Balance (F.Fef_Point (W, A, L).Value, L, W, W * A);
+            Balance (F.Fef_Couple (W, A, L).Value, L, 0.0, W);
+            for R in U'Range loop
+               Assert (abs (P (R) - U (R)) <= 8.0 * Ulp (U (R)), "cover");
+               Assert
+                 (abs (Left (R) + Right (R) - U (R)) <= 8.0 * Ulp (U (R)),
+                  "split");
+               Assert
+                 (F.Fef_Point (W, 0.0, L).Value (R)
+                  = (if R = 1 then -W else 0.0),
+                  "start load");
+               Assert
+                 (F.Fef_Point (W, L, L).Value (R)
+                  = (if R = 4 then -W else 0.0),
+                  "end load");
+            end loop;
+         end;
+      end loop;
+   end Loads;
+   procedure Errors (Object : in out Fixture_Tests.Test) is
+      pragma Unreferenced (Object);
+      package E is new Ricemath_Frame.Element (Long_Float, Float64);
+      package S is new Ricemath_Frame.Element (Float, Float32);
+      package F is new Ricemath_Frame.Fixed_End (Long_Float, Float64);
+      Nan : constant Long_Float := To_Float ("nan");
+      Inf : constant Long_Float := To_Float ("inf");
+      procedure Check (Fault : Error; Name, Reason : String);
+      procedure Check (Fault : Error; Name, Reason : String) is
+      begin
+         Assert (Fault.Kind = Invalid_Input, "invalid input kind");
+         Assert
+           (Display (Fault) = "invalid input " & Name & ": " & Reason,
+            "ordered error text");
+      end Check;
+      procedure Position (Fault : Error);
+      procedure Position (Fault : Error) is
+      begin
+         Check (Fault, "a", "must be finite and between 0 and l");
+      end Position;
+   begin
+      Check
+        (E.Frame_Local_Stiffness (0.0, 0.0, 0.0, 0.0).Fault,
+         "e",
+         "must be finite and greater than 0");
+      Check
+        (E.Frame_Local_Stiffness (1.0, Nan, -1.0, 0.0).Fault,
+         "a",
+         "must be finite and greater than 0");
+      Check
+        (E.Frame_Local_Stiffness (1.0, 1.0, -1.0, 0.0).Fault,
+         "i",
+         "must be finite and greater than 0");
+      Check
+        (E.Frame_Local_Stiffness (1.0, 1.0, 1.0, 0.0).Fault,
+         "l",
+         "must be finite and greater than 0");
+      Check
+        (E.Frame_Global_Stiffness (1.0, 1.0, 1.0, [Inf, 0.0], [Nan, 0.0])
+           .Fault,
+         "start",
+         "must be finite");
+      Check
+        (E.Frame_Global_Stiffness (1.0, 1.0, 1.0, [0.0, 0.0], [Inf, 0.0])
+           .Fault,
+         "end",
+         "must be finite");
+      Check
+        (E.Frame_Global_Stiffness (1.0, 1.0, 1.0, [1.0, 1.0], [1.0, 1.0])
+           .Fault,
+         "end",
+         "must differ from start");
+      Assert
+        (E.Frame_Local_Stiffness (1.0E300, 1.0, 1.0, 1.0E-10).Kind = No_Value,
+         "local overflow");
+      Assert
+        (S.Frame_Global_Stiffness
+           (1.0E38, 1.0E10, 1.0, [0.0, 0.0], [1.0E-10, 0.0])
+           .Kind
+         = No_Value,
+         "global overflow");
+      Assert
+        (E.Truss_Global_Stiffness (1.0E300, 1.0E10, [0.0, 0.0], [1.0E-10, 0.0])
+           .Kind
+         = No_Value,
+         "truss overflow");
+      for A of Long_Float_Array'([-1.0, Nan, Inf, 3.0]) loop
+         Position (F.Fef_Point (1.0, A, 2.0).Fault);
+         Position (F.Fef_Couple (1.0, A, 2.0).Fault);
+         Position (F.Fef_Partial_Uniform (1.0, A, 1.0, 2.0).Fault);
+      end loop;
+      for B of Long_Float_Array'([0.0, 1.0, 3.0, Nan]) loop
+         Check
+           (F.Fef_Partial_Uniform (1.0, 1.0, B, 2.0).Fault,
+            "b",
+            "must be finite with a < b <= l");
+      end loop;
+      Check (F.Fef_Uniform (Nan, 0.0).Fault, "w", "must be finite");
+      Check
+        (F.Fef_Partial_Uniform (Inf, -1.0, 0.0, 0.0).Fault,
+         "w",
+         "must be finite");
+      Check (F.Fef_Point (Inf, -1.0, 0.0).Fault, "p", "must be finite");
+      Check (F.Fef_Couple (Nan, -1.0, 0.0).Fault, "m", "must be finite");
+      Check
+        (F.Fef_Uniform (1.0, 0.0).Fault,
+         "l",
+         "must be finite and greater than 0");
+      Check
+        (F.Fef_Point (1.0, Nan, 0.0).Fault,
+         "l",
+         "must be finite and greater than 0");
+      Check
+        (F.Fef_Couple (1.0, -1.0, 0.0).Fault,
+         "l",
+         "must be finite and greater than 0");
+      Check
+        (F.Fef_Partial_Uniform (1.0, -1.0, 0.0, 0.0).Fault,
+         "l",
+         "must be finite and greater than 0");
+   end Errors;
 end Element_Tests;
