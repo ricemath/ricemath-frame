@@ -327,7 +327,7 @@ func TestReadmeFunctionExamplesRun(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = os.RemoveAll(dir) })
-	if err := os.WriteFile(filepath.Join(dir, "main.go"), []byte(exampleProgram(code)), 0o600); err != nil {
+	if err = os.WriteFile(filepath.Join(dir, "main.go"), []byte(exampleProgram(code)), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	goTool, err := exec.LookPath("go")
