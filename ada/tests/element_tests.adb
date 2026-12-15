@@ -7,6 +7,8 @@ with Fixture_Reader;   use Fixture_Reader;
 with Replay_Rules;
 with Ricemath_Frame.Element;
 with Ricemath_Frame.Fixed_End;
+with Ricemath_Frame.Releases;
+with Ricemath_Frame.Projection;
 
 package body Element_Tests is
    use Ricemath_Frame;
@@ -42,8 +44,10 @@ package body Element_Tests is
          Ada.Text_IO.Close (File);
          return Parse (To_String (Text), Path);
       end Load;
-      package E is new Ricemath_Frame.Element (Real, N);
       package F is new Ricemath_Frame.Fixed_End (Real, N);
+      package Rel is new Ricemath_Frame.Releases (Real, N);
+      package E renames Rel.El;
+      package P is new Ricemath_Frame.Projection (Real, N);
       package Scalar is new Value_Results (Real);
       Source        : constant Table := Load;
       Ys, Bounds    : array (1 .. Row_Count (Source)) of Long_Float :=
@@ -57,30 +61,72 @@ package body Element_Tests is
          Fef_Point,
          Fef_Couple,
          Frame_Local_Geometric_Stiffness,
-         Frame_Global_Geometric_Stiffness);
+         Frame_Global_Geometric_Stiffness, Local_Load, Projected_Load,
+         Released_Local_Stiffness, Released_Fixed_End,
+         Timoshenko_Local_Stiffness, Timoshenko_Global_Stiffness,
+         Spring_Local_Stiffness, Spring_Fixed_End);
       type Count_Array is array (Operation) of Natural;
       Counts        : Count_Array := [others => 0];
       Expected_Rows : constant Count_Array :=
         (if Real'Machine_Mantissa = 24
-         then [331, 401, 132, 27, 39, 44, 31, 0, 0]
-         else [366, 436, 132, 32, 39, 44, 31, 0, 0]);
+         then [331, 401, 132, 27, 39, 44, 31, 0, 0,
+               9, 11, 578, 122, 0, 0, 0, 0]
+         else [366, 436, 132, 32, 39, 44, 31, 0, 0,
+               9, 11, 578, 122, 0, 0, 0, 0]);
       function Name (Kind : Operation) return String
       is (Ada.Characters.Handling.To_Lower (Kind'Image));
       function Failure (F : Error) return Scalar.Result
       is (if F.Kind = Invalid_Input
           then (Invalid_Input, F.Name_Length, F.Reason_Length, F)
           else (No_Value, 0, F.Reason_Length, F));
+      Entry_No : Natural;
+      function Pick (R : E.Matrix_6_Results.Result) return Scalar.Result
+      is (if R.Kind /= Success then Failure (R.Fault)
+          else (Success, 0, 0, R.Value (Entry_No / 6, Entry_No mod 6)));
+      function Release_Value
+        (Kind : Operation; A : N.Real_Array) return Scalar.Result;
+      function Release_Value
+        (Kind : Operation; A : N.Real_Array) return Scalar.Result
+      is
+         function Pick (R : P.Results.Result) return Scalar.Result
+         is (if R.Kind /= Success then Failure (R.Fault)
+             else (Success, 0, 0, R.Value (Entry_No)));
+         function Pick (R : Rel.Results.Result) return Scalar.Result
+         is (if R.Kind /= Success then Failure (R.Fault)
+             else (Success, 0, 0, R.Value (Entry_No)));
+      begin
+         return (case Kind is
+              when Local_Load => Pick (P.Local_Load
+                (A (1), A (2), [A (3), A (4)], [A (5), A (6)])),
+              when Projected_Load => Pick (P.Projected_Load
+                (A (1), [A (2), A (3)], [A (4), A (5)])),
+              when Released_Local_Stiffness =>
+                Pick (Rel.Released_Local_Stiffness (A (1), A (2), A (3),
+                  A (4), N.Release'Val (Integer (A (5))))),
+              when Released_Fixed_End => Pick (Rel.Released_Fixed_End
+                (A (1), [A (3), A (4), A (5), A (6), A (7), A (8)],
+                 N.Release'Val (Integer (A (2))))),
+              when Timoshenko_Local_Stiffness =>
+                Pick (Rel.Timoshenko_Local_Stiffness
+                  (A (1), A (2), A (3), A (4), A (5), A (6))),
+              when Timoshenko_Global_Stiffness =>
+                Pick (Rel.Timoshenko_Global_Stiffness (A (1), A (2), A (3),
+                  A (4), A (5), [A (6), A (7)], [A (8), A (9)])),
+              when Spring_Local_Stiffness => Pick (Rel.Spring_Local_Stiffness
+                (A (1), A (2), A (3), A (4), A (5), A (6))),
+              when Spring_Fixed_End => Pick (Rel.Spring_Fixed_End
+                (A (1), A (2), A (3), A (4), A (5),
+                 [A (6), A (7), A (8), A (9), A (10), A (11)])),
+              when others => raise Program_Error);
+      end Release_Value;
       function Evaluate (Kind : Operation; Text : String) return Scalar.Result;
       function Evaluate (Kind : Operation; Text : String) return Scalar.Result
       is
-         A        : array (0 .. 7) of Real := [others => 0.0];
+         A        : N.Real_Array (0 .. 11) := [others => 0.0];
+         Separator : constant String :=
+           (if Ada.Strings.Fixed.Index (Text, ",") > 0 then "," else " ");
          First    : Positive := Text'First;
          Last     : Natural;
-         Entry_No : Natural;
-         function Pick (R : E.Matrix_6_Results.Result) return Scalar.Result
-         is (if R.Kind /= Success
-             then Failure (R.Fault)
-             else (Success, 0, 0, R.Value (Entry_No / 6, Entry_No mod 6)));
          function Pick (R : E.Matrix_4_Results.Result) return Scalar.Result
          is (if R.Kind /= Success
              then Failure (R.Fault)
@@ -91,7 +137,7 @@ package body Element_Tests is
              else (Success, 0, 0, R.Value (Entry_No)));
       begin
          for J in A'Range loop
-            Last := Ada.Strings.Fixed.Index (Text, ",", First);
+            Last := Ada.Strings.Fixed.Index (Text, Separator, First);
             if Last = 0 then
                Last := Text'Last + 1;
             end if;
@@ -125,7 +171,8 @@ package body Element_Tests is
               when Frame_Global_Geometric_Stiffness =>
                 Pick
                   (E.Frame_Global_Geometric_Stiffness
-                     (A (1), [A (2), A (3)], [A (4), A (5)])));
+                     (A (1), [A (2), A (3)], [A (4), A (5)])),
+              when others => Release_Value (Kind, A));
       end Evaluate;
       procedure Check_Row (Row : Natural; Kind : Operation);
       procedure Check_Row (Row : Natural; Kind : Operation) is
@@ -201,7 +248,16 @@ package body Element_Tests is
                "geometric rows");
             return;
          end if;
-         Assert (Counts = Expected_Rows, "fixture counts");
+         if Ada.Strings.Fixed.Index (Path, "semi_rigid") > 0 then
+            Assert (Counts (Spring_Local_Stiffness) = 48
+                    and Counts (Spring_Fixed_End) = 12, "spring rows");
+         elsif Ada.Strings.Fixed.Index (Path, "timoshenko") > 0 then
+            Assert (Counts (Timoshenko_Local_Stiffness) = 216
+                    and Counts (Timoshenko_Global_Stiffness) = 638,
+                    "shear rows");
+         else
+            Assert (Counts = Expected_Rows, "fixture counts");
+         end if;
       end Run;
    end Replay_Cases;
    procedure Replay (Object : in out Fixture_Tests.Test) is
@@ -214,7 +270,16 @@ package body Element_Tests is
         Replay_Cases (Float, Float32, "tests/data/geometric_f32.tsv");
       package Geo64 is new
         Replay_Cases (Long_Float, Float64, "tests/data/geometric.tsv");
+      package Spring32 is new
+        Replay_Cases (Float, Float32, "tests/data/semi_rigid_f32.tsv");
+      package Spring64 is new
+        Replay_Cases (Long_Float, Float64, "tests/data/semi_rigid.tsv");
+      package Shear32 is new
+        Replay_Cases (Float, Float32, "tests/data/timoshenko_f32.tsv");
+      package Shear64 is new
+        Replay_Cases (Long_Float, Float64, "tests/data/timoshenko.tsv");
    begin
+      Spring32.Run; Spring64.Run; Shear32.Run; Shear64.Run;
       Single.Run;
       Double.Run;
       Geo32.Run;
