@@ -15,26 +15,4 @@ package Ricemath_Frame.Frames with SPARK_Mode => Off is
    --  No_Value for nonfinite results.
    function Member_End_Forces
      (Item : N.Frame; U : N.Real_Array; Output : out Force_Array) return Error;
-   --  (K+Kg)*u=P-T'*fef; tension-positive axial force per member.
-   --  Units: force, length, rotation and moment. Errors: model, axial
-   --  length and finite values, buffers; Unstable or No_Value.
-   function Frame_Solve_With_Axial
-     (Item : N.Frame; Ax : N.Real_Array; W, U, Rct : in out N.Real_Array)
-      return Error;
-   --  Iterate axial=N2/2-N1/2 until max|du|/tol<=max|u|.
-   --  Units as above; tol is dimensionless. Iterations is solve count.
-   --  Errors: model, max_iter>=1, tol>0 finite, axial, buffers in order;
-   --  Unstable; No_Value for overflow or no convergence. Starts at zero.
-   function Frame_Solve_P_Delta
-     (Item          : N.Frame;
-      Max_Iter      : Natural;
-      Tol           : Real;
-      Ax, W, U, Rct : in out N.Real_Array;
-      Iterations    : out Natural) return Error;
-   --  Kff*uf=Pf-T'*fef-Kfc*uc for prescribed fixed displacements.
-   --  Units as above. Errors: model, prescribed length, finite, fixed
-   --  components, buffers in order; Unstable or No_Value.
-   function Frame_Solve_Prescribed
-     (Item : N.Frame; Pr : N.Real_Array; W, U, Rct : in out N.Real_Array)
-      return Error;
 end Ricemath_Frame.Frames;
