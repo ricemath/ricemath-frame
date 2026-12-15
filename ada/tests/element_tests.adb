@@ -79,10 +79,51 @@ package body Element_Tests is
       is (if F.Kind = Invalid_Input
           then (Invalid_Input, F.Name_Length, F.Reason_Length, F)
           else (No_Value, 0, F.Reason_Length, F));
+      function Release_Value
+        (Kind : Operation; A : N.Real_Array) return Scalar.Result;
+      function Release_Value
+        (Kind : Operation; A : N.Real_Array) return Scalar.Result
+      is
+         Entry_No : constant Natural := Natural (A (0));
+         function Pick (R : E.Matrix_6_Results.Result) return Scalar.Result
+         is (if R.Kind /= Success
+             then Failure (R.Fault)
+             else (Success, 0, 0, R.Value (Entry_No / 6, Entry_No mod 6)));
+         function Pick (R : P.Results.Result) return Scalar.Result
+         is (if R.Kind /= Success then Failure (R.Fault)
+             else (Success, 0, 0, R.Value (Entry_No)));
+         function Pick (R : Rel.Results.Result) return Scalar.Result
+         is (if R.Kind /= Success then Failure (R.Fault)
+             else (Success, 0, 0, R.Value (Entry_No)));
+      begin
+         return (case Kind is
+              when Local_Load => Pick (P.Local_Load
+                (A (1), A (2), [A (3), A (4)], [A (5), A (6)])),
+              when Projected_Load => Pick (P.Projected_Load
+                (A (1), [A (2), A (3)], [A (4), A (5)])),
+              when Released_Local_Stiffness =>
+                Pick (Rel.Released_Local_Stiffness (A (1), A (2), A (3),
+                  A (4), N.Release'Val (Integer (A (5))))),
+              when Released_Fixed_End => Pick (Rel.Released_Fixed_End
+                (A (1), [A (3), A (4), A (5), A (6), A (7), A (8)],
+                 N.Release'Val (Integer (A (2))))),
+              when Timoshenko_Local_Stiffness =>
+                Pick (Rel.Timoshenko_Local_Stiffness
+                  (A (1), A (2), A (3), A (4), A (5), A (6))),
+              when Timoshenko_Global_Stiffness =>
+                Pick (Rel.Timoshenko_Global_Stiffness (A (1), A (2), A (3),
+                  A (4), A (5), [A (6), A (7)], [A (8), A (9)])),
+              when Spring_Local_Stiffness => Pick (Rel.Spring_Local_Stiffness
+                (A (1), A (2), A (3), A (4), A (5), A (6))),
+              when Spring_Fixed_End => Pick (Rel.Spring_Fixed_End
+                (A (1), A (2), A (3), A (4), A (5),
+                 [A (6), A (7), A (8), A (9), A (10), A (11)])),
+              when others => raise Program_Error);
+      end Release_Value;
       function Evaluate (Kind : Operation; Text : String) return Scalar.Result;
       function Evaluate (Kind : Operation; Text : String) return Scalar.Result
       is
-         A        : array (0 .. 11) of Real := [others => 0.0];
+         A        : N.Real_Array (0 .. 11) := [others => 0.0];
          Separator : constant String :=
            (if Ada.Strings.Fixed.Index (Text, ",") > 0 then "," else " ");
          First    : Positive := Text'First;
@@ -99,12 +140,6 @@ package body Element_Tests is
          function Pick (R : F.Results.Result) return Scalar.Result
          is (if R.Kind /= Success
              then Failure (R.Fault)
-             else (Success, 0, 0, R.Value (Entry_No)));
-         function Pick (R : P.Results.Result) return Scalar.Result
-         is (if R.Kind /= Success then Failure (R.Fault)
-             else (Success, 0, 0, R.Value (Entry_No)));
-         function Pick (R : Rel.Results.Result) return Scalar.Result
-         is (if R.Kind /= Success then Failure (R.Fault)
              else (Success, 0, 0, R.Value (Entry_No)));
       begin
          for J in A'Range loop
@@ -143,28 +178,7 @@ package body Element_Tests is
                 Pick
                   (E.Frame_Global_Geometric_Stiffness
                      (A (1), [A (2), A (3)], [A (4), A (5)])),
-              when Local_Load => Pick (P.Local_Load
-                (A (1), A (2), [A (3), A (4)], [A (5), A (6)])),
-              when Projected_Load => Pick (P.Projected_Load
-                (A (1), [A (2), A (3)], [A (4), A (5)])),
-              when Released_Local_Stiffness =>
-                Pick (Rel.Released_Local_Stiffness (A (1), A (2), A (3),
-                  A (4), N.Release'Val (Integer (A (5))))),
-              when Released_Fixed_End => Pick (Rel.Released_Fixed_End
-                (A (1), [A (3), A (4), A (5), A (6), A (7), A (8)],
-                 N.Release'Val (Integer (A (2))))),
-              when Timoshenko_Local_Stiffness =>
-                Pick (Rel.Timoshenko_Local_Stiffness
-                  (A (1), A (2), A (3), A (4), A (5), A (6))),
-              when Timoshenko_Global_Stiffness =>
-                Pick (Rel.Timoshenko_Global_Stiffness (A (1), A (2), A (3),
-                  A (4), A (5), [A (6), A (7)], [A (8), A (9)])),
-              when Spring_Local_Stiffness => Pick (Rel.Spring_Local_Stiffness
-                (A (1), A (2), A (3), A (4), A (5), A (6))),
-              when Spring_Fixed_End => Pick (Rel.Spring_Fixed_End
-                (A (1), A (2), A (3), A (4), A (5),
-                 [A (6), A (7), A (8), A (9), A (10), A (11)])));
-
+              when others => Release_Value (Kind, A));
       end Evaluate;
       procedure Check_Row (Row : Natural; Kind : Operation);
       procedure Check_Row (Row : Natural; Kind : Operation) is
