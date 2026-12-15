@@ -42,4 +42,8 @@ package Ricemath_Frame.Element with SPARK_Mode => Off is
    function Finite (Name : String; X : Real) return Error;
    function Positive_Value (Name : String; X : Real) return Error;
    function Overflow return Error;
+   function Failure (F : Error) return Matrix_6_Results.Result;
+   function Checked (K : Matrix_6) return Matrix_6_Results.Result;
+   function Section (E, A, I : Real) return Error;
+   function Global_Matrix (Xx, Xy, Yy, Sg, Cg, H, H2 : Real) return Matrix_6;
 end Ricemath_Frame.Element;

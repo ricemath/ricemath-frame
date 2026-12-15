@@ -3,31 +3,20 @@ package body Ricemath_Frame.Releases
 is
    --  Float arithmetic retains the Rust operation order.
    use type N.Release;
+   use El;
    function C (C64 : Long_Float) return Real
    is (Real (C64));
-   function Failure (F : Error) return El.Matrix_6_Results.Result
-   is (if F.Kind = Invalid_Input
-       then (Invalid_Input, F.Name_Length, F.Reason_Length, F)
-       else (No_Value, 0, F.Reason_Length, F));
    function Failure (F : Error) return Results.Result
    is (if F.Kind = Invalid_Input
        then (Invalid_Input, F.Name_Length, F.Reason_Length, F)
        else (No_Value, 0, F.Reason_Length, F));
-   function Checked (K : El.Matrix_6) return El.Matrix_6_Results.Result
-   is (if (for all V of K => El.Helpers.Is_Finite (V))
-       then (Success, 0, 0, K)
-       else Failure (El.Overflow));
    function Checked (V : N.Vector_6) return Results.Result
    is (if (for all X of V => El.Helpers.Is_Finite (X))
        then (Success, 0, 0, V)
        else Failure (El.Overflow));
    function Section (E, A, I, L : Real) return Error
-   is (if El.Positive_Value ("e", E).Kind /= Success
-       then El.Positive_Value ("e", E)
-       elsif El.Positive_Value ("a", A).Kind /= Success
-       then El.Positive_Value ("a", A)
-       elsif El.Positive_Value ("i", I).Kind /= Success
-       then El.Positive_Value ("i", I)
+   is (if El.Section (E, A, I).Kind /= Success
+       then El.Section (E, A, I)
        else El.Positive_Value ("l", L));
    procedure Condense (K : in out El.Matrix_6; R : Natural);
    procedure Condense (K : in out El.Matrix_6; R : Natural) is
@@ -160,22 +149,17 @@ is
               Shear_Parts (E, G, A, A_Shear, I, Dir.Value (2));
             Cc : constant Real := Dir.Value (0);
             S  : constant Real := Dir.Value (1);
-            Xx : constant Real := Cc * Cc * P (0) + S * S * P (1);
-            Xy : constant Real := (Cc * S) * (P (0) - P (1));
-            Yy : constant Real := S * S * P (0) + Cc * Cc * P (1);
-            Sg : constant Real := S * P (2);
-            Cg : constant Real := Cc * P (2);
-            H  : constant Real := P (3);
-            H2 : constant Real := P (4);
          begin
             return
               Checked
-                ([[Xx, Xy, -Sg, -Xx, -Xy, -Sg],
-                  [Xy, Yy, Cg, -Xy, -Yy, Cg],
-                  [-Sg, Cg, H, Sg, -Cg, H2],
-                  [-Xx, -Xy, Sg, Xx, Xy, Sg],
-                  [-Xy, -Yy, -Cg, Xy, Yy, -Cg],
-                  [-Sg, Cg, H2, Sg, -Cg, H]]);
+                (El.Global_Matrix
+                   (Cc * Cc * P (0) + S * S * P (1),
+                    (Cc * S) * (P (0) - P (1)),
+                    S * S * P (0) + Cc * Cc * P (1),
+                    S * P (2),
+                    Cc * P (2),
+                    P (3),
+                    P (4)));
          end;
       end;
    end Timoshenko_Global_Stiffness;

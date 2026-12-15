@@ -395,6 +395,7 @@ package body Element_Tests is
       with package N is new Numerics (Real);
    procedure Geometric_Properties;
    procedure Geometric_Properties is
+      package E is new Ricemath_Frame.Element (Real, N);
       Forces : constant array (1 .. 2) of Real := [-1000.0, 25000.0];
       function Matrix (Force : Real; Rotated : Boolean) return E.Matrix_6
       is (if Rotated
