@@ -14,10 +14,8 @@ package body Element_Tests is
       type Real is digits <>;
       with package N is new Numerics (Real);
       Path : String;
-   package Replay_Cases is
-      procedure Run;
-   end Replay_Cases;
-   package body Replay_Cases is
+   procedure Replay_Cases;
+   procedure Replay_Cases is
       function Load return Table;
       function Load return Table is
          use Ada.Strings.Unbounded;
@@ -44,10 +42,10 @@ package body Element_Tests is
       package E is new Ricemath_Frame.Element (Real, N);
       package F is new Ricemath_Frame.Fixed_End (Real, N);
       package Scalar is new Value_Results (Real);
-      Source          : constant Table := Load;
-      Ys, Bounds      : array (1 .. Row_Count (Source)) of Long_Float :=
+      Source        : constant Table := Load;
+      Ys, Bounds    : array (1 .. Row_Count (Source)) of Long_Float :=
         [others => 0.0];
-      type Function_Kind is
+      type Operation is
         (Frame_Local_Stiffness,
          Frame_Global_Stiffness,
          Truss_Global_Stiffness,
@@ -57,41 +55,37 @@ package body Element_Tests is
          Fef_Couple,
          Frame_Local_Geometric_Stiffness,
          Frame_Global_Geometric_Stiffness);
-      type Count_Array is array (Function_Kind) of Natural;
-      Counts          : Count_Array := [others => 0];
-      Expected_Counts : constant Count_Array :=
+      type Count_Array is array (Operation) of Natural;
+      Counts        : Count_Array := [others => 0];
+      Expected_Rows : constant Count_Array :=
         (if Real'Machine_Mantissa = 24
          then [331, 401, 132, 27, 39, 44, 31, 0, 0]
          else [366, 436, 132, 32, 39, 44, 31, 0, 0]);
-      function Name (Kind : Function_Kind) return String
+      function Name (Kind : Operation) return String
       is (Ada.Characters.Handling.To_Lower (Kind'Image));
       function Failure (F : Error) return Scalar.Result
       is (if F.Kind = Invalid_Input
           then (Invalid_Input, F.Name_Length, F.Reason_Length, F)
           else (No_Value, 0, F.Reason_Length, F));
-      function Evaluate
-        (Kind : Function_Kind; Text : String) return Scalar.Result;
-      function Evaluate
-        (Kind : Function_Kind; Text : String) return Scalar.Result
+      function Evaluate (Kind : Operation; Text : String) return Scalar.Result;
+      function Evaluate (Kind : Operation; Text : String) return Scalar.Result
       is
-         A           : array (0 .. 7) of Real := [others => 0.0];
-         First       : Positive := Text'First;
-         Last        : Natural;
-         Entry_Index : Natural;
+         A        : array (0 .. 7) of Real := [others => 0.0];
+         First    : Positive := Text'First;
+         Last     : Natural;
+         Entry_No : Natural;
          function Pick (R : E.Matrix_6_Results.Result) return Scalar.Result
          is (if R.Kind /= Success
              then Failure (R.Fault)
-             else
-               (Success, 0, 0, R.Value (Entry_Index / 6, Entry_Index mod 6)));
+             else (Success, 0, 0, R.Value (Entry_No / 6, Entry_No mod 6)));
          function Pick (R : E.Matrix_4_Results.Result) return Scalar.Result
          is (if R.Kind /= Success
              then Failure (R.Fault)
-             else
-               (Success, 0, 0, R.Value (Entry_Index / 4, Entry_Index mod 4)));
+             else (Success, 0, 0, R.Value (Entry_No / 4, Entry_No mod 4)));
          function Pick (R : F.Results.Result) return Scalar.Result
          is (if R.Kind /= Success
              then Failure (R.Fault)
-             else (Success, 0, 0, R.Value (Entry_Index)));
+             else (Success, 0, 0, R.Value (Entry_No)));
       begin
          for J in A'Range loop
             Last := Ada.Strings.Fixed.Index (Text, ",", First);
@@ -102,7 +96,7 @@ package body Element_Tests is
             exit when Last > Text'Last;
             First := Last + 1;
          end loop;
-         Entry_Index := Natural (A (0));
+         Entry_No := Natural (A (0));
          return
            (case Kind is
               when Frame_Local_Stiffness            =>
@@ -130,16 +124,17 @@ package body Element_Tests is
                   (E.Frame_Global_Geometric_Stiffness
                      (A (1), [A (2), A (3)], [A (4), A (5)])));
       end Evaluate;
-      procedure Check_Row (Row : Natural; Kind : Function_Kind);
-      procedure Check_Row (Row : Natural; Kind : Function_Kind) is
-         function Num (Col : Positive) return Long_Float
-         is (To_Float (Field (Source, Row, Col)));
-         R          : constant Scalar.Result :=
-           Evaluate (Kind, Field (Source, Row, 2));
-         Expected   : constant String := Field (Source, Row, 3);
-         Label_Text : constant String :=
+      procedure Check_Row (Row : Natural; Kind : Operation);
+      procedure Check_Row (Row : Natural; Kind : Operation) is
+         function Col (J : Positive) return String
+         is (Field (Source, Row, J));
+         function Num (J : Positive) return Long_Float
+         is (To_Float (Col (J)));
+         R        : constant Scalar.Result := Evaluate (Kind, Col (2));
+         Expected : constant String := Col (3);
+         Label    : constant String :=
            Path & Natural'Image (Row) & Name (Kind);
-         Bnd        : constant Long_Float :=
+         Bnd      : constant Long_Float :=
            (if Expected /= "-"
             then 0.0
             else
@@ -151,82 +146,74 @@ package body Element_Tests is
       begin
          if Expected /= "-" then
             if Expected = "NoValue" then
-               Assert (R.Kind = No_Value, Label_Text);
+               Assert (R.Kind = No_Value, Label);
             else
-               Assert (R.Kind = Invalid_Input, Label_Text);
+               Assert (R.Kind = Invalid_Input, Label);
                Assert
                  (Expected = "InvalidInput:" & R.Fault.Name
                   or else Expected = R.Fault.Name,
-                  Label_Text & " name");
+                  Label & " name");
             end if;
          else
-            Assert (R.Kind = Success, Label_Text & " success");
+            Assert (R.Kind = Success, Label & " success");
             Assert
               (Replay_Rules.Route_O_Ok (Long_Float (R.Value), Num (4), Bnd),
-               Label_Text & " O");
+               Label & " O");
             Ys (Row) := Long_Float (R.Value);
             Bounds (Row) := Bnd;
-            if Column (Source, "mono") /= 0
-              and then Field (Source, Row, 8) /= "-"
-            then
+            if Column (Source, "mono") /= 0 and then Col (8) /= "-" then
                for Prev in reverse 1 .. Row - 1 loop
-                  if Field (Source, Prev, 9) = Field (Source, Row, 9) then
+                  if Field (Source, Prev, 9) = Col (9) then
                      Assert
                        (Replay_Rules.Mono_Ok
-                          (Field (Source, Row, 8),
-                           Ys (Prev),
-                           Bounds (Prev),
-                           Ys (Row),
-                           Bnd),
-                        Label_Text & " P");
+                          (Col (8), Ys (Prev), Bounds (Prev), Ys (Row), Bnd),
+                        Label & " P");
                      exit;
                   end if;
                end loop;
             end if;
-            if not Is_Absent (Field (Source, Row, 7)) then
+            if not Is_Absent (Col (7)) then
                Assert
                  (Replay_Rules.Route_X_Ok
                     (Long_Float (R.Value), Num (7), Num (4), Bnd),
-                  Label_Text & " X");
+                  Label & " X");
             end if;
          end if;
       end Check_Row;
-      procedure Run is
-      begin
-         for Row in 1 .. Row_Count (Source) loop
-            for K in Function_Kind loop
-               if Field (Source, Row, 1) = Name (K) then
-                  Counts (K) := Counts (K) + 1;
-                  Check_Row (Row, K);
-               end if;
-            end loop;
+   begin
+      for Row in 1 .. Row_Count (Source) loop
+         for K in Operation loop
+            if Field (Source, Row, 1) = Name (K) then
+               Counts (K) := Counts (K) + 1;
+               Check_Row (Row, K);
+            end if;
          end loop;
-         if Counts (Frame_Local_Geometric_Stiffness) > 0 then
-            Assert
-              (Counts (Frame_Local_Geometric_Stiffness)
-               + Counts (Frame_Global_Geometric_Stiffness)
-               = 45,
-               "geometric rows");
-            return;
-         end if;
-         Assert (Counts = Expected_Counts, "fixture counts");
-      end Run;
+      end loop;
+      if Counts (Frame_Local_Geometric_Stiffness) > 0 then
+         Assert
+           (Counts (Frame_Local_Geometric_Stiffness)
+            + Counts (Frame_Global_Geometric_Stiffness)
+            = 45,
+            "geometric rows");
+         return;
+      end if;
+      Assert (Counts = Expected_Rows, "fixture counts");
    end Replay_Cases;
    procedure Replay (Object : in out Fixture_Tests.Test) is
       pragma Unreferenced (Object);
-      package Single is new
+      procedure Single is new
         Replay_Cases (Float, Float32, "tests/fixtures/values_f32.tsv");
-      package Double is new
+      procedure Double is new
         Replay_Cases (Long_Float, Float64, "tests/fixtures/values.tsv");
-      package Geo32 is new
+      procedure Geo32 is new
         Replay_Cases (Float, Float32, "tests/data/geometric_f32.tsv");
-      package Geo64 is new
+      procedure Geo64 is new
         Replay_Cases (Long_Float, Float64, "tests/data/geometric.tsv");
    begin
-      Single.Run;
-      Double.Run;
-      Geo32.Run;
-      Geo64.Run;
+      Single;
+      Double;
+      Geo32;
+      Geo64;
    end Replay;
    procedure Properties (Object : in out Fixture_Tests.Test) is
       pragma Unreferenced (Object);
@@ -240,12 +227,12 @@ package body Element_Tests is
         E.Frame_Local_Stiffness (3.0E4, 0.09, 6.75E-4, 3.0).Value;
       B          : constant E.Matrix_6 :=
         E.Frame_Local_Stiffness (3.0E4, 0.09, 6.75E-4, 6.0).Value;
-      Horizontal : constant E.Matrix_6 :=
+      H          : constant E.Matrix_6 :=
         E.Frame_Global_Stiffness (3.0E4, 0.09, 6.75E-4, [5.0, 1.0], [8.0, 1.0])
           .Value;
-      Left       : constant Float64.Vector_6 :=
+      Left_Load  : constant Float64.Vector_6 :=
         F.Fef_Partial_Uniform (3.0, 0.0, 1.0, 2.0).Value;
-      Right      : constant Float64.Vector_6 :=
+      Right_Load : constant Float64.Vector_6 :=
         F.Fef_Partial_Uniform (3.0, 1.0, 2.0, 2.0).Value;
       Point      : constant Float64.Vector_6 :=
         F.Fef_Point (3.0, 0.2, 2.0).Value;
@@ -258,7 +245,7 @@ package body Element_Tests is
       for R in 0 .. 5 loop
          for C in 0 .. 5 loop
             Assert (K (R, C) = K (C, R), "symmetry");
-            Assert (A (R, C) = Horizontal (R, C), "horizontal axes");
+            Assert (A (R, C) = H (R, C), "horizontal axes");
          end loop;
          Assert
            (abs (K (R, 0) + K (R, 1) + K (R, 3) + K (R, 4)) < 1.0E-4,
@@ -268,7 +255,9 @@ package body Element_Tests is
             < 1.0E-4,
             "rotation");
          Assert (abs (P (R) - U (R)) < 1.0E-14, "full partial load");
-         Assert (abs (Left (R) + Right (R) - U (R)) < 1.0E-14, "split load");
+         Assert
+           (abs (Left_Load (R) + Right_Load (R) - U (R)) < 1.0E-14,
+            "split load");
       end loop;
       Assert
         (A (0, 0) = 2.0 * B (0, 0)
