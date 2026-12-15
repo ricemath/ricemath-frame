@@ -44,12 +44,10 @@ package body Release_Tests is
       Close (Out_F (2) + Out_F (5) + L * Out_F (4), V (2) + V (5) + L * V (4),
         Long_Float'Max (23.0, abs (L * V (4))));
       Assert (Out_F (0) = V (0) and Out_F (3) = V (3), "axial unchanged");
-      if Ends in Start | Both then
-         Assert (Replay_Rules.Same_Bits (Out_F (2), 0.0), "start moment");
-      end if;
-      if Ends in End_Release | Both then
-         Assert (Replay_Rules.Same_Bits (Out_F (5), 0.0), "end moment");
-      end if;
+      Assert ((if Ends in Start | Both then
+        Replay_Rules.Same_Bits (Out_F (2), 0.0)) and
+        (if Ends in End_Release | Both then
+        Replay_Rules.Same_Bits (Out_F (5), 0.0)), "released moments");
    end Matrices;
    procedure Properties (Object : in out Fixture_Tests.Test) is
       pragma Unreferenced (Object);
@@ -124,15 +122,16 @@ package body Release_Tests is
             Assert (F.Released_Fixed_End (1.0, Bad, Both).Fault.Name = "fef",
               "every vector entry");
          end;
-         Assert (Replay_Rules.Same_Bits (F.Released_Fixed_End (4.0, V,
-           Neither).Value (J), V (J)), "unreleased signed zero");
-         Assert (abs (Load (J) - Target (J)) <= 8.0 * Epsilon * 23.0, "hinge");
-         for K in V'Range loop
-            Assert (abs (Rigid (J, K) - Raw (J, K)) < 1.0E-10, "rigid");
-            Assert (abs (Spring (J, K) - Hinge (J, K)) <= 8.0 * Epsilon,
-              "spring hinge limit");
-         end loop;
       end loop;
+      Assert ((for all J in V'Range => Replay_Rules.Same_Bits
+        (F.Released_Fixed_End (4.0, V, Neither).Value (J), V (J))),
+        "unreleased signed zero");
+      Assert ((for all J in V'Range =>
+        abs (Load (J) - Target (J)) <= 8.0 * Epsilon * 23.0), "hinge");
+      Assert ((for all J in V'Range => (for all K in V'Range =>
+        abs (Rigid (J, K) - Raw (J, K)) < 1.0E-10)), "rigid");
+      Assert ((for all J in V'Range => (for all K in V'Range =>
+        abs (Spring (J, K) - Hinge (J, K)) <= 8.0 * Epsilon)), "spring hinge");
       Assert (F.Released_Local_Stiffness (1.0E300, 1.0E10, 1.0, 1.0,
         Neither).Kind = No_Value, "overflow");
       Assert (F.Released_Fixed_End (0.25, [others => Long_Float'Last],
