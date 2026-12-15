@@ -69,7 +69,7 @@ package body Release_Tests is
          First    : Positive := Text'First;
          Last     : Natural;
          Entry_No : Natural;
-         function Pick (R : F.E.Matrix_6_Results.Result) return Scalar.Result
+         function Pick (R : F.El.Matrix_6_Results.Result) return Scalar.Result
          is (if R.Kind /= Success
              then Failure (R.Fault)
              else (Success, 0, 0, R.Value (Entry_No / 6, Entry_No mod 6)));
