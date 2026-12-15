@@ -23,9 +23,10 @@ package body Element_Tests is
       package F is new Ricemath_Frame.Fixed_End (Real, N);
       package Scalar is new Value_Results (Real);
       Source : constant Table := Read (Path);
-      Counts : array (0 .. 8) of Natural := (others => 0);
-      Names  : constant array (0 .. 8) of access constant String :=
-        (new String'("frame_local_stiffness"),
+      Counts : array (0 .. 8) of Natural := [others => 0];
+      type Name_Access is access constant String;
+      Names  : constant array (0 .. 8) of Name_Access :=
+        [new String'("frame_local_stiffness"),
          new String'("frame_global_stiffness"),
          new String'("truss_global_stiffness"),
          new String'("fef_uniform"),
@@ -33,7 +34,7 @@ package body Element_Tests is
          new String'("fef_point"),
          new String'("fef_couple"),
          new String'("frame_local_geometric_stiffness"),
-         new String'("frame_global_geometric_stiffness"));
+         new String'("frame_global_geometric_stiffness")];
       function Failure (F : Error) return Scalar.Result;
       function Failure (F : Error) return Scalar.Result is
       begin
@@ -43,7 +44,7 @@ package body Element_Tests is
       end Failure;
       function Evaluate (Kind : Natural; Text : String) return Scalar.Result;
       function Evaluate (Kind : Natural; Text : String) return Scalar.Result is
-         A           : array (0 .. 7) of Real := (others => 0.0);
+         A           : array (0 .. 7) of Real := [others => 0.0];
          First       : Positive := Text'First;
          Last        : Natural;
          Entry_Index : Natural;
@@ -76,7 +77,7 @@ package body Element_Tests is
                return
                  Pick
                    (E.Frame_Global_Stiffness
-                      (A (1), A (2), A (3), (A (4), A (5)), (A (6), A (7))));
+                      (A (1), A (2), A (3), [A (4), A (5)], [A (6), A (7)]));
 
             when 7      =>
                return Pick (E.Frame_Local_Geometric_Stiffness (A (1), A (2)));
@@ -85,13 +86,13 @@ package body Element_Tests is
                return
                  Pick
                    (E.Frame_Global_Geometric_Stiffness
-                      (A (1), (A (2), A (3)), (A (4), A (5))));
+                      (A (1), [A (2), A (3)], [A (4), A (5)]));
 
             when 2      =>
                declare
                   R : constant E.Matrix_4_Results.Result :=
                     E.Truss_Global_Stiffness
-                      (A (1), A (2), (A (3), A (4)), (A (5), A (6)));
+                      (A (1), A (2), [A (3), A (4)], [A (5), A (6)]);
                begin
                   if R.Kind /= Success then
                      return Failure (R.Fault);
@@ -203,7 +204,7 @@ package body Element_Tests is
       package F is new Ricemath_Frame.Fixed_End (Long_Float, Float64);
       K : constant E.Matrix_6 :=
         E.Frame_Global_Stiffness
-          (2.0E8, 4.0E-3, 8.0E-5, (0.0, 0.0), (3.0, 4.0))
+          (2.0E8, 4.0E-3, 8.0E-5, [0.0, 0.0], [3.0, 4.0])
           .Value;
       U : constant Float64.Vector_6 := F.Fef_Uniform (3.0, 2.0).Value;
       P : constant Float64.Vector_6 :=
@@ -232,11 +233,11 @@ package body Element_Tests is
       begin
          S.Add_Test
            (Caller.Create
-              ("Given element and load fixtures, When replayed in both reals, Then O and X and errors pass",
+              ("Given fixtures, When replayed, Then values and errors pass",
                Replay'Access));
          S.Add_Test
            (Caller.Create
-              ("Given stiffness and loads, When transformed, Then mechanics properties hold",
+              ("Given mechanics, When transformed, Then properties hold",
                Properties'Access));
          return S;
       end Suite;

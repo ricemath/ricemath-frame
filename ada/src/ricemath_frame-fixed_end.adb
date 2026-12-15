@@ -44,7 +44,7 @@ is
    begin
       for X of V loop
          if not E.Helpers.Is_Finite (X) then
-            return (No_Value, 0, 41, E.Overflow);
+            return (No_Value, 0, 40, E.Overflow);
          end if;
       end loop;
       return (Success, 0, 0, V);

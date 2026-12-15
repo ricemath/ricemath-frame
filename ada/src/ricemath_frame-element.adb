@@ -23,7 +23,7 @@ is
    function Invalid (Name, Reason : String) return Error
    is ((Invalid_Input, Name'Length, Reason'Length, Name, Reason));
    function Overflow return Error
-   is ((No_Value, 0, 41, "a result is not a finite value of the type"));
+   is ((No_Value, 0, 40, "a result is not a finite value of the type"));
    function Finite (Name : String; X : Real) return Error
    is (if Helpers.Is_Finite (X)
        then (Success, 0, 0)
@@ -61,7 +61,7 @@ is
    begin
       for V of K loop
          if not Helpers.Is_Finite (V) then
-            return (No_Value, 0, 41, Overflow);
+            return (No_Value, 0, 40, Overflow);
          end if;
       end loop;
       return (Success, 0, 0, K);
@@ -186,7 +186,7 @@ is
          begin
             for V of K loop
                if not Helpers.Is_Finite (V) then
-                  return (No_Value, 0, 41, Overflow);
+                  return (No_Value, 0, 40, Overflow);
                end if;
             end loop;
             return (Success, 0, 0, K);
@@ -232,7 +232,7 @@ is
          end if;
          for V of D.Value loop
             if not Helpers.Is_Finite (V) then
-               return (No_Value, 0, 41, Overflow);
+               return (No_Value, 0, 40, Overflow);
             end if;
          end loop;
          declare
