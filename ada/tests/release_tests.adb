@@ -128,7 +128,7 @@ package body Release_Tests is
          end;
          Assert (Replay_Rules.Same_Bits (F.Released_Fixed_End (4.0, V,
            Neither).Value (J), V (J)), "unreleased signed zero");
-         Assert (abs (Load (J) - Target (J)) <= 8.0 * Epsilon * 23.0, "hinge load");
+         Assert (abs (Load (J) - Target (J)) <= 8.0 * Epsilon * 23.0, "hinge");
          for K in V'Range loop
             Assert (abs (Rigid (J, K) - Raw (J, K)) < 1.0E-10, "rigid");
             Assert (abs (Spring (J, K) - Hinge (J, K)) <= 8.0 * Epsilon,
