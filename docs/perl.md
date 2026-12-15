@@ -1837,11 +1837,11 @@ To report a fault or ask a question, use the [issues page](https://github.com/ri
 - The gate (`tools/gate.sh`) runs `perl -c` and `podchecker`, perlcritic at severity 3 with `perl/.perlcriticrc`, perltidy with `perl/.perltidyrc` (no change allowed), and `prove -I perl/lib -r perl/t`. A policy exception is written as `## no critic (Policy::Name) -- reason`. The reason is required.
 - The test `perl/t/20-docs.t` runs the quick start script and compares its output with this page. The test `perl/t/22-functions.t` runs every function example of this page and compares its output. The test `perl/t/21-dist.t` builds the distribution in a temporary copy.
 
+The batch functions are in the Rust library only.
+
+Not in this language: fef_uniform_batch, fef_point_batch, fef_couple_batch, batch_kernel
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-frame/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-frame/blob/main/LICENSE-APACHE), at your option.
 <!-- user-page -->
-
-The batch functions are in the Rust library only.
-
-Not in this language: fef_uniform_batch, fef_point_batch, fef_couple_batch, batch_kernel
