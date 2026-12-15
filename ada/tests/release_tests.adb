@@ -311,7 +311,6 @@ package body Release_Tests is
       pragma Unreferenced (Object);
       package F is new Ricemath_Frame.Releases (Long_Float, Float64);
       package P is new Ricemath_Frame.Projection (Long_Float, Float64);
-      use Float64;
       Nan    : constant Long_Float := To_Float ("nan");
       V      : constant Vector_6 := [-0.0, 2.5, -7.0, 3.0, -11.0, 13.0];
       Raw    : constant F.El.Matrix_6 :=
