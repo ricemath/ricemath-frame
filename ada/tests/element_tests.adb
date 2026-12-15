@@ -71,13 +71,10 @@ package body Element_Tests is
          new String'("fef_couple"),
          new String'("frame_local_geometric_stiffness"),
          new String'("frame_global_geometric_stiffness")];
-      function Failure (F : Error) return Scalar.Result;
-      function Failure (F : Error) return Scalar.Result is
-      begin
-         return R : Scalar.Result (F.Kind, F.Name_Length, F.Reason_Length) do
-            R.Fault := F;
-         end return;
-      end Failure;
+      function Failure (F : Error) return Scalar.Result
+      is (if F.Kind = Invalid_Input
+          then (Invalid_Input, F.Name_Length, F.Reason_Length, F)
+          else (No_Value, 0, F.Reason_Length, F));
       function Evaluate (Kind : Natural; Text : String) return Scalar.Result;
       function Evaluate (Kind : Natural; Text : String) return Scalar.Result is
          A           : array (0 .. 7) of Real := [others => 0.0];

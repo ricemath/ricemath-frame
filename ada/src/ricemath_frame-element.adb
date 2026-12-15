@@ -4,9 +4,13 @@ is
    function C (C64 : Long_Float) return Real
    is (Real (C64));
    function Failure (F : Error) return Matrix_6_Results.Result
-   is ((F.Kind, F.Name_Length, F.Reason_Length, F));
+   is (if F.Kind = Invalid_Input
+       then (Invalid_Input, F.Name_Length, F.Reason_Length, F)
+       else (No_Value, 0, F.Reason_Length, F));
    function Failure_4 (F : Error) return Matrix_4_Results.Result
-   is ((F.Kind, F.Name_Length, F.Reason_Length, F));
+   is (if F.Kind = Invalid_Input
+       then (Invalid_Input, F.Name_Length, F.Reason_Length, F)
+       else (No_Value, 0, F.Reason_Length, F));
    function Invalid (Name, Reason : String) return Error
    is ((Invalid_Input, Name'Length, Reason'Length, Name, Reason));
    function Overflow return Error
