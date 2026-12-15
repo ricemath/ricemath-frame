@@ -16,3 +16,4 @@ Full gate reached Go lint and failed on its read-only default cache. Retrying wi
 Waiting for the gate with writable caches. The code reduction is limited to shared replay field access; the aggregate budget still needs further work.
 The gate rerun remains in progress with writable caches; all original fixture and property assertions are retained.
 The full gate is still running. No further code changes; the remaining work is the 400-line budget and final gate result.
+Gate rerun remains pending; no GATE GREEN result is claimed. Focused Ada checks passed; the line-budget post-check remains open.
