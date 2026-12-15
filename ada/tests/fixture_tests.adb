@@ -62,12 +62,14 @@ package body Fixture_Tests is
         Fixture_Reader.Read_Rows (Path ("values.tsv"));
       Value_Rows : Natural := 0;
       Bits_Ok : constant Boolean :=
-        Replay_Helper.Same_Bits (Fixture_Reader.Quiet_Nan, Fixture_Reader.Quiet_Nan);
+        Replay_Helper.Same_Bits
+          (Fixture_Reader.Quiet_Nan, Fixture_Reader.Quiet_Nan);
    begin
       Assert (Bits_Ok, "equal bits");
       for Line of Rows loop
          declare
-            R : constant Fixture_Reader.Row := Fixture_Reader.Decode (Line, "row");
+            R : constant Fixture_Reader.Row :=
+              Fixture_Reader.Decode (Line, "row");
             use type Ada.Strings.Unbounded.Unbounded_String;
          begin
             if R.Error = Ada.Strings.Unbounded.Null_Unbounded_String then
@@ -82,7 +84,9 @@ package body Fixture_Tests is
             end if;
          end;
       end loop;
-      Assert (Value_Rows > 0 and Value_Rows < Natural (Rows.Length), "error rows exist");
+      Assert
+        (Value_Rows > 0 and Value_Rows < Natural (Rows.Length),
+         "error rows exist");
       Assert
         (not Replay_Helper.Within (Fixture_Reader.Quiet_Nan, 1.0),
          "NaN is never within the bound");
