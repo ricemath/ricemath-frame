@@ -3,24 +3,10 @@ package body Ricemath_Frame.Element
 is
    function C (C64 : Long_Float) return Real
    is (Real (C64));
-   function Failure (F : Error) return Matrix_6_Results.Result;
-   function Failure (F : Error) return Matrix_6_Results.Result is
-   begin
-      return
-         R : Matrix_6_Results.Result (F.Kind, F.Name_Length, F.Reason_Length)
-      do
-         R.Fault := F;
-      end return;
-   end Failure;
-   function Failure_4 (F : Error) return Matrix_4_Results.Result;
-   function Failure_4 (F : Error) return Matrix_4_Results.Result is
-   begin
-      return
-         R : Matrix_4_Results.Result (F.Kind, F.Name_Length, F.Reason_Length)
-      do
-         R.Fault := F;
-      end return;
-   end Failure_4;
+   function Failure (F : Error) return Matrix_6_Results.Result
+   is ((F.Kind, F.Name_Length, F.Reason_Length, F));
+   function Failure_4 (F : Error) return Matrix_4_Results.Result
+   is ((F.Kind, F.Name_Length, F.Reason_Length, F));
    function Invalid (Name, Reason : String) return Error
    is ((Invalid_Input, Name'Length, Reason'Length, Name, Reason));
    function Overflow return Error
@@ -67,19 +53,12 @@ is
       end loop;
       return (Success, 0, 0, K);
    end Checked;
-   function Section (E, A, I : Real) return Error;
-   function Section (E, A, I : Real) return Error is
-      Fe : constant Error := Positive_Value ("e", E);
-      Fa : constant Error := Positive_Value ("a", A);
-   begin
-      if Fe.Kind /= Success then
-         return Fe;
-      end if;
-      if Fa.Kind /= Success then
-         return Fa;
-      end if;
-      return Positive_Value ("i", I);
-   end Section;
+   function Section (E, A, I : Real) return Error
+   is (if Positive_Value ("e", E).Kind /= Success
+       then Positive_Value ("e", E)
+       elsif Positive_Value ("a", A).Kind /= Success
+       then Positive_Value ("a", A)
+       else Positive_Value ("i", I));
    package Directions is new Value_Results (N.Vector_3);
    function Direction (Start, Finish : N.Vector_2) return Directions.Result;
    function Direction (Start, Finish : N.Vector_2) return Directions.Result is
@@ -118,42 +97,79 @@ is
       end if;
       return Checked (Local_Matrix (Parts (E, A, I, L)));
    end Frame_Local_Stiffness;
-   function Frame_Global_Stiffness
-     (E, A, I : Real; Start, Finish : N.Vector_2)
+   function Global
+     (E, A, I, Force : Real; Start, Finish : N.Vector_2; Geometric : Boolean)
+      return Matrix_6_Results.Result;
+   function Global
+     (E, A, I, Force : Real; Start, Finish : N.Vector_2; Geometric : Boolean)
       return Matrix_6_Results.Result
    is
-      F : constant Error := Section (E, A, I);
+      F : constant Error :=
+        (if Geometric then Finite ("n", Force) else Section (E, A, I));
    begin
       if F.Kind /= Success then
          return Failure (F);
       end if;
       declare
          D : constant Directions.Result := Direction (Start, Finish);
+         P : Parts_Array;
       begin
          if D.Kind /= Success then
             return Failure (D.Fault);
          end if;
+         if Geometric then
+            for V of D.Value loop
+               if not Helpers.Is_Finite (V) then
+                  return (No_Value, 0, 42, Overflow);
+               end if;
+            end loop;
+            declare
+               K : constant Matrix_6_Results.Result :=
+                 Frame_Local_Geometric_Stiffness (Force, D.Value (2));
+            begin
+               if K.Kind /= Success then
+                  return K;
+               end if;
+               P :=
+                 [0.0,
+                  K.Value (1, 1),
+                  K.Value (1, 2),
+                  K.Value (2, 2),
+                  K.Value (2, 5)];
+            end;
+         else
+            P := Parts (E, A, I, D.Value (2));
+         end if;
          declare
             C  : constant Real := D.Value (0);
             S  : constant Real := D.Value (1);
-            P  : constant Parts_Array := Parts (E, A, I, D.Value (2));
-            Cc : constant Real := C * C;
-            Ss : constant Real := S * S;
-            Cs : constant Real := C * S;
+            Xx : constant Real :=
+              (if Geometric
+               then S * S * P (1)
+               else C * C * P (0) + S * S * P (1));
+            Xy : constant Real :=
+              (if Geometric
+               then -(C * S * P (1))
+               else C * S * (P (0) - P (1)));
+            Yy : constant Real :=
+              (if Geometric
+               then C * C * P (1)
+               else S * S * P (0) + C * C * P (1));
          begin
             return
               Checked
                 (Global_Matrix
-                   (Cc * P (0) + Ss * P (1),
-                    Cs * (P (0) - P (1)),
-                    Ss * P (0) + Cc * P (1),
-                    S * P (2),
-                    C * P (2),
-                    P (3),
-                    P (4)));
+                   (Xx, Xy, Yy, S * P (2), C * P (2), P (3), P (4)));
          end;
       end;
-   end Frame_Global_Stiffness;
+   end Global;
+   function Frame_Global_Stiffness
+     (E, A, I : Real; Start, Finish : N.Vector_2)
+      return Matrix_6_Results.Result
+   is (Global (E, A, I, 0.0, Start, Finish, False));
+   function Frame_Global_Geometric_Stiffness
+     (Force : Real; Start, Finish : N.Vector_2) return Matrix_6_Results.Result
+   is (Global (0.0, 0.0, 0.0, Force, Start, Finish, True));
    function Truss_Global_Stiffness
      (E, A : Real; Start, Finish : N.Vector_2) return Matrix_4_Results.Result
    is
@@ -221,45 +237,4 @@ is
                   H2]));
       end;
    end Frame_Local_Geometric_Stiffness;
-   function Frame_Global_Geometric_Stiffness
-     (Force : Real; Start, Finish : N.Vector_2) return Matrix_6_Results.Result
-   is
-      F : constant Error := Finite ("n", Force);
-   begin
-      if F.Kind /= Success then
-         return Failure (F);
-      end if;
-      declare
-         D : constant Directions.Result := Direction (Start, Finish);
-      begin
-         if D.Kind /= Success then
-            return Failure (D.Fault);
-         end if;
-         for V of D.Value loop
-            if not Helpers.Is_Finite (V) then
-               return (No_Value, 0, 42, Overflow);
-            end if;
-         end loop;
-         declare
-            K : constant Matrix_6_Results.Result :=
-              Frame_Local_Geometric_Stiffness (Force, D.Value (2));
-            C : constant Real := D.Value (0);
-            S : constant Real := D.Value (1);
-         begin
-            if K.Kind /= Success then
-               return K;
-            end if;
-            return
-              Checked
-                (Global_Matrix
-                   (S * S * K.Value (1, 1),
-                    -(C * S * K.Value (1, 1)),
-                    C * C * K.Value (1, 1),
-                    S * K.Value (1, 2),
-                    C * K.Value (1, 2),
-                    K.Value (2, 2),
-                    K.Value (2, 5)));
-         end;
-      end;
-   end Frame_Global_Geometric_Stiffness;
 end Ricemath_Frame.Element;

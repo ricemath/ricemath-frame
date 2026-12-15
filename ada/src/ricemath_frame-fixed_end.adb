@@ -3,13 +3,8 @@ package body Ricemath_Frame.Fixed_End
 is
    function C (C64 : Long_Float) return Real
    is (Real (C64));
-   function Failure (F : Error) return Results.Result;
-   function Failure (F : Error) return Results.Result is
-   begin
-      return R : Results.Result (F.Kind, F.Name_Length, F.Reason_Length) do
-         R.Fault := F;
-      end return;
-   end Failure;
+   function Failure (F : Error) return Results.Result
+   is ((F.Kind, F.Name_Length, F.Reason_Length, F));
    type Four is array (0 .. 3) of Real;
    function Shape (Xi, Eta, L : Real) return Four
    is ([Eta * Eta * (1.0 + 2.0 * Xi),
@@ -18,27 +13,15 @@ is
         -(L * (Xi * Xi * Eta))]);
    function Check
      (Name : String; Load, A, L : Real; Position : Boolean := True)
-      return Error;
-   function Check
-     (Name : String; Load, A, L : Real; Position : Boolean := True)
       return Error
-   is
-      F  : constant Error := E.Finite (Name, Load);
-      Fl : constant Error := E.Positive_Value ("l", L);
-   begin
-      if F.Kind /= Success then
-         return F;
-      end if;
-      if Fl.Kind /= Success then
-         return Fl;
-      end if;
-      if Position
-        and then (not E.Helpers.Is_Finite (A) or else A < 0.0 or else A > L)
-      then
-         return E.Invalid ("a", "must be finite and between 0 and l");
-      end if;
-      return (Success, 0, 0);
-   end Check;
+   is (if E.Finite (Name, Load).Kind /= Success
+       then E.Finite (Name, Load)
+       elsif E.Positive_Value ("l", L).Kind /= Success
+       then E.Positive_Value ("l", L)
+       elsif Position
+         and then (not E.Helpers.Is_Finite (A) or else A < 0.0 or else A > L)
+       then E.Invalid ("a", "must be finite and between 0 and l")
+       else (Success, 0, 0));
    function Pack (V1, M1, V2, M2 : Real) return Results.Result;
    function Pack (V1, M1, V2, M2 : Real) return Results.Result is
       V : constant N.Vector_6 := [0.0, V1, M1, 0.0, V2, M2];
@@ -72,12 +55,7 @@ is
          return Failure (F);
       end if;
       if not E.Helpers.Is_Finite (B) or else B <= A or else B > L then
-         declare
-            Fb : constant Error :=
-              E.Invalid ("b", "must be finite with a < b <= l");
-         begin
-            return Failure (Fb);
-         end;
+         return Failure (E.Invalid ("b", "must be finite with a < b <= l"));
       end if;
       declare
          Half  : constant Real := (B - A) / 2.0;
