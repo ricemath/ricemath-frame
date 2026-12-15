@@ -106,21 +106,21 @@ package body Model_Tests is
       end Expect;
       --  Given valid fields, when one field changes, then name the first
       --  invalid slice. These cases port the Rust model unit tests.
-      procedure Model_Checks;
-      procedure Model_Checks is
+      package Model_Cases is
+         procedure Run;
+      end Model_Cases;
+      package body Model_Cases is
          package R is new Numerics (Real);
          use R;
          package RM is new Ricemath_Frame.Model (Real, R);
-         Points   : aliased R.Node_Array (7 .. 8) := [[0.0, 0.0], [4.0, 0.0]];
-         Bars     : aliased R.Bar_Array (3 .. 3) := [(0, 1, 2.0, 3.0)];
-         Members  : aliased R.Member_Array (4 .. 4) :=
-           [(0, 1, 2.0, 3.0, 4.0, R.Neither)];
-         Supports : aliased R.Support_Array (5 .. 5) :=
-           [(0, [others => False], [others => 0.0])];
-         Loads    : aliased R.Nodal_Load_Array (6 .. 6) :=
-           [(0, [1.0, -2.0, 0.0])];
-         Mloads   : aliased R.Member_Load_Array (9 .. 9) :=
-           [(0, [others => 0.0])];
+         Points   : aliased R.Node_Array := [7 => [0.0, 0.0], 8 => [4.0, 0.0]];
+         Bars     : aliased R.Bar_Array := [3 => (0, 1, 2.0, 3.0)];
+         Members  : aliased R.Member_Array :=
+           [4 => (0, 1, 2.0, 3.0, 4.0, R.Neither)];
+         Supports : aliased R.Support_Array :=
+           [5 => (0, [others => False], [others => 0.0])];
+         Loads    : aliased R.Nodal_Load_Array := [6 => (0, [1.0, -2.0, 0.0])];
+         Mloads   : aliased R.Member_Load_Array := [9 => (0, [others => 0.0])];
          Tr       : constant R.Truss :=
            (Points'Access, Bars'Access, Supports'Access, Loads'Access);
          Fr       : constant R.Frame :=
@@ -141,120 +141,142 @@ package body Model_Tests is
                 else Name));
             Expect (RM.Check (Fr), Name);
          end Both;
-      begin
-         Assert (RM.Dofs (Tr) = 4 and RM.Dofs (Fr) = 6, "dof counts");
-         Both;
-         for Test in 1 .. 22 loop
-            Points := [[0.0, 0.0], [4.0, 0.0]];
-            Bars (3) := (0, 1, 2.0, 3.0);
-            Members (4) := (0, 1, 2.0, 3.0, 4.0, R.Neither);
-            Supports (5) := (0, [others => False], [others => 0.0]);
-            Loads (6) := (0, [1.0, -2.0, 0.0]);
-            Mloads (9) := (0, [others => 0.0]);
+         procedure Change_First (Test : Positive);
+         procedure Change_First (Test : Positive) is
+         begin
             case Test is
-               when 1  =>
+               when 1      =>
                   Points (7) (1) := Real (To_Float ("nan"));
                   Members (4).Finish := 9;
                   Bars (3).Finish := 9;
 
-               when 2  =>
+               when 2      =>
                   Members (4).Start := 2;
                   Bars (3).Start := 2;
 
-               when 3  =>
+               when 3      =>
                   Members (4).Finish := 2;
                   Bars (3).Finish := 2;
 
-               when 4  =>
+               when 4      =>
                   Members (4).Finish := 0;
                   Bars (3).Finish := 0;
 
-               when 5  =>
+               when 5      =>
                   Points (8) := Points (7);
 
-               when 6  =>
+               when 6      =>
                   Members (4).E := Real (To_Float ("inf"));
                   Bars (3).E := Members (4).E;
 
-               when 7  =>
+               when 7      =>
                   Members (4).Area := -1.0;
                   Bars (3).Area := -1.0;
 
-               when 8  =>
+               when 8      =>
                   Supports (5).Node := 2;
                   Loads (6).Node := 2;
 
-               when 9  =>
+               when 9      =>
                   Supports (5).Spring (0) := -1.0;
 
-               when 10 =>
+               when 10     =>
                   Supports (5).Spring (0) := Real (To_Float ("nan"));
 
-               when 11 =>
+               when 11     =>
                   Supports (5).Fix (0) := True;
                   Supports (5).Spring (0) := 1.0;
 
-               when 12 =>
+               when others =>
+                  null;
+            end case;
+         end Change_First;
+         procedure Change_Last (Test : Positive);
+         procedure Change_Last (Test : Positive) is
+         begin
+            case Test is
+               when 12     =>
                   Loads (6).Node := 2;
                   Mloads (9).Member_Index := 1;
 
-               when 13 =>
+               when 13     =>
                   Loads (6).Force (0) := Real (To_Float ("inf"));
 
-               when 14 =>
+               when 14     =>
                   Mloads (9).Member_Index := 1;
 
-               when 15 =>
+               when 15     =>
                   Mloads (9).Fef (1) := Real (To_Float ("inf"));
 
-               when 16 =>
+               when 16     =>
                   Members (4).Inertia := 0.0;
 
-               when 17 =>
+               when 17     =>
                   Supports (5).Fix (2) := True;
 
-               when 18 =>
+               when 18     =>
                   Supports (5).Spring (2) := 3.0;
 
-               when 19 =>
+               when 19     =>
                   Loads (6).Force (2) := 1.0;
 
-               when 20 =>
+               when 20     =>
                   Members (4).E := 0.0;
                   Bars (3).E := 0.0;
 
-               when 21 =>
+               when 21     =>
                   Points (7) (0) := Real (To_Float ("-inf"));
 
-               when 22 =>
+               when 22     =>
                   Supports (5).Spring (1) := Real (To_Float ("inf"));
+
+               when others =>
+                  null;
             end case;
-            if Test in 16 .. 19 then
-               Expect
-                 (RM.Check (Tr),
-                  (if Test = 16
-                   then ""
-                   elsif Test = 19
-                   then "loads"
-                   else "supports"));
-               Expect (RM.Check (Fr), (if Test = 16 then "members" else ""));
-            else
-               Both
-                 ((case Test is
-                     when 1 | 21       => "nodes",
-                     when 2 .. 7 | 20  => "members",
-                     when 8 .. 11 | 22 => "supports",
-                     when 12 .. 13     => "loads",
-                     when others       => "member_loads"));
-            end if;
-         end loop;
-      end Model_Checks;
+         end Change_Last;
+         procedure Run is
+         begin
+            Assert (RM.Dofs (Tr) = 4 and RM.Dofs (Fr) = 6, "dof counts");
+            Both;
+            for Test in 1 .. 22 loop
+               Points := [[0.0, 0.0], [4.0, 0.0]];
+               Bars (3) := (0, 1, 2.0, 3.0);
+               Members (4) := (0, 1, 2.0, 3.0, 4.0, R.Neither);
+               Supports (5) := (0, [others => False], [others => 0.0]);
+               Loads (6) := (0, [1.0, -2.0, 0.0]);
+               Mloads (9) := (0, [others => 0.0]);
+               Change_First (Test);
+               Change_Last (Test);
+               if Test in 16 .. 19 then
+                  Expect
+                    (RM.Check (Tr),
+                     (if Test = 16
+                      then ""
+                      elsif Test = 19
+                      then "loads"
+                      else "supports"));
+                  Expect
+                    (RM.Check (Fr), (if Test = 16 then "members" else ""));
+               else
+                  Both
+                    ((case Test is
+                        when 1 | 21       => "nodes",
+                        when 2 .. 7 | 20  => "members",
+                        when 8 .. 11 | 22 => "supports",
+                        when 12 .. 13     => "loads",
+                        when others       => "member_loads"));
+               end if;
+            end loop;
+         end Run;
+      end Model_Cases;
       --  Given dimensionless lengths, when checked, then values are ignored
       --  and work, disp, react errors keep the Rust order and texts.
       procedure Slice_Checks;
       procedure Slice_Checks is
-         W     : Real_Array (4 .. 46) := [others => Real (To_Float ("nan"))];
-         D     : Real_Array (3 .. 9) := [others => Real (To_Float ("inf"))];
+         W     : constant Real_Array (4 .. 46) :=
+           [others => Real (To_Float ("nan"))];
+         D     : constant Real_Array (3 .. 9) :=
+           [others => Real (To_Float ("inf"))];
          Empty : Real_Array (1 .. 0);
       begin
          Expect (M.Check_Slices (0, Empty, Empty, Empty));
@@ -322,7 +344,7 @@ package body Model_Tests is
       Count          : Natural := 0;
       procedure Run is
       begin
-         Model_Checks;
+         Model_Cases.Run;
          Slice_Checks;
          Pivot_Checks;
          Expect (Decode (P & "nan,0,4,0,0,9,2,3", False), "nodes");
