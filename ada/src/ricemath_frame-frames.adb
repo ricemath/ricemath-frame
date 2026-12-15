@@ -166,6 +166,7 @@ package body Ricemath_Frame.Frames is
      (Item    : Frame;
       J       : Natural;
       U       : Real_Array;
+      Axial   : Real_Array;
       Recover : Boolean;
       P       : out Member_Parts;
       Kg      : out El.Matrix_6;
@@ -174,6 +175,7 @@ package body Ricemath_Frame.Frames is
      (Item    : Frame;
       J       : Natural;
       U       : Real_Array;
+      Axial   : Real_Array;
       Recover : Boolean;
       P       : out Member_Parts;
       Kg      : out El.Matrix_6;
@@ -183,6 +185,7 @@ package body Ricemath_Frame.Frames is
       M : constant Member := Item.Members (Item.Members'First + J);
       A : constant Vector_2 := Item.Nodes (Item.Nodes'First + M.Start);
       B : constant Vector_2 := Item.Nodes (Item.Nodes'First + M.Finish);
+      Geo : El.Matrix_6 := [others => [others => Zero]];
    begin
       if E.Kind /= Success then
          return E;
@@ -196,6 +199,29 @@ package body Ricemath_Frame.Frames is
          Q := P.Fef;
       end if;
       Q := Rotate (Q, P.C, -P.S);
+      if Get (Axial, J) /= Zero then
+         declare
+            G : constant El.Matrix_6_Results.Result :=
+              El.Frame_Global_Geometric_Stiffness (Get (Axial, J), A, B);
+         begin
+            if G.Kind /= Success then
+               return G.Fault;
+            end if;
+            Geo := G.Value;
+         end;
+      end if;
+      if Recover then
+         for R in 0 .. 5 loop
+            declare
+               Sum : Real := Zero;
+            begin
+               for C in 0 .. 5 loop
+                  Sum := Sum + Geo (R, C) * Get (U, P.Ds (C));
+               end loop;
+               Q (R) := Q (R) + Sum;
+            end;
+         end loop;
+      end if;
       Kg :=
         (if Recover or M.End_Releases = Neither
          then [others => [others => Zero]]
@@ -210,6 +236,13 @@ package body Ricemath_Frame.Frames is
             end if;
             Kg := K.Value;
          end;
+      end if;
+      if not Recover then
+         for R in 0 .. 5 loop
+            for C in 0 .. 5 loop
+               Kg (R, C) := Kg (R, C) + Geo (R, C);
+            end loop;
+         end loop;
       end if;
       return (Success, 0, 0);
    end Response;
@@ -260,11 +293,15 @@ package body Ricemath_Frame.Frames is
    function Contribute
      (Item     : Frame;
       U        : Real_Array;
+      Axial    : Real_Array;
+      Presc    : Real_Array;
       Recover  : Boolean;
       Mat, Rhs : in out Real_Array) return Error;
    function Contribute
      (Item     : Frame;
       U        : Real_Array;
+      Axial    : Real_Array;
+      Presc    : Real_Array;
       Recover  : Boolean;
       Mat, Rhs : in out Real_Array) return Error
    is
@@ -276,7 +313,7 @@ package body Ricemath_Frame.Frames is
       Rhs := [others => Zero];
       for J in 0 .. Integer (Item.Members'Length) - 1 loop
          declare
-            E : constant Error := Response (Item, J, U, Recover, P, Kg, Q);
+            E : constant Error := Response (Item, J, U, Axial, Recover, P, Kg, Q);
          begin
             if E.Kind /= Success then
                return E;
@@ -299,6 +336,10 @@ package body Ricemath_Frame.Frames is
                      begin
                         if B >= 0 then
                            Mat (Id) := Mat (Id) + Kg (R, C);
+                        elsif Get (Presc, P.Ds (C)) /= Zero then
+                           Rhs (Rhs'First + A) :=
+                             Rhs (Rhs'First + A)
+                             + (-(Kg (R, C) * Get (Presc, P.Ds (C))));
                         end if;
                      end;
                   end loop;
@@ -308,8 +349,17 @@ package body Ricemath_Frame.Frames is
       end loop;
       return Tail (Item, U, Recover, Mat, Rhs);
    end Contribute;
-   function Solve (Item : Frame; W, U, Rct : in out Real_Array) return Error;
-   function Solve (Item : Frame; W, U, Rct : in out Real_Array) return Error is
+   function Solve
+     (Item         : Frame;
+      Axial, Presc : Real_Array;
+      W, U, Rct    : in out Real_Array;
+      Change, Norm : out Real) return Error;
+   function Solve
+     (Item         : Frame;
+      Axial, Presc : Real_Array;
+      W, U, Rct    : in out Real_Array;
+      Change, Norm : out Real) return Error
+   is
       Nf : Natural := 0;
    begin
       for D in 0 .. Integer (U'Length) - 1 loop
@@ -317,11 +367,13 @@ package body Ricemath_Frame.Frames is
             Nf := Nf + 1;
          end if;
       end loop;
+      Change := Zero;
+      Norm := Zero;
       declare
          Mat : Real_Array renames W (W'First .. W'First + Nf * Nf - 1);
          Rhs : Real_Array renames
            W (W'First + Nf * Nf .. W'First + Nf * Nf + Nf - 1);
-         E   : constant Error := Contribute (Item, [], False, Mat, Rhs);
+         E   : constant Error := Contribute (Item, [], Axial, Presc, False, Mat, Rhs);
       begin
          if E.Kind /= Success then
             return E;
@@ -343,8 +395,14 @@ package body Ricemath_Frame.Frames is
             declare
                A : constant Integer := Free (Item, D);
                V : constant Real :=
-                 (if A < 0 then Zero else Rhs (Rhs'First + A));
+                 (if A < 0 then Get (Presc, D) else Rhs (Rhs'First + A));
             begin
+               if abs (V - U (U'First + D)) > Change then
+                  Change := abs (V - U (U'First + D));
+               end if;
+               if abs V > Norm then
+                  Norm := abs V;
+               end if;
                U (U'First + D) := V;
                if not Is_Finite (V) then
                   return El.Overflow;
@@ -355,7 +413,7 @@ package body Ricemath_Frame.Frames is
       declare
          Empty : Real_Array (1 .. 0);
       begin
-         return Contribute (Item, U, True, Empty, Rct);
+         return Contribute (Item, U, Axial, Presc, True, Empty, Rct);
       end;
    end Solve;
    function Member_End_Forces
@@ -406,6 +464,141 @@ package body Ricemath_Frame.Frames is
             return F;
          end if;
       end;
-      return Solve (Item, W, U, Rct);
+      declare
+         Change, Norm : Real;
+      begin
+         return Solve (Item, [], [], W, U, Rct, Change, Norm);
+      end;
    end Frame_Solve;
+   function Axial_Checks (Item : Frame; Axial : Real_Array) return Error is
+      E : constant Error := Modl.Check (Item);
+   begin
+      if E.Kind /= Success then
+         return E;
+      end if;
+      if Axial'Length /= Item.Members'Length then
+         return El.Invalid ("axial", "must hold one finite value per member");
+      end if;
+      if not (for all X of Axial => Is_Finite (X)) then
+         return El.Invalid ("axial", "must be finite");
+      end if;
+      return (Success, 0, 0);
+   end Axial_Checks;
+   function Frame_Solve_With_Axial
+     (Item : Frame; Axial : Real_Array; W, U, Rct : in out Real_Array)
+      return Error
+   is
+      E : constant Error := Axial_Checks (Item, Axial);
+      Change, Norm : Real;
+   begin
+      if E.Kind /= Success then
+         return E;
+      end if;
+      declare
+         F : constant Error := Modl.Check_Slices (Modl.Dofs (Item), W, U, Rct);
+      begin
+         if F.Kind /= Success then
+            return F;
+         end if;
+      end;
+      return Solve (Item, Axial, [], W, U, Rct, Change, Norm);
+   end Frame_Solve_With_Axial;
+   function Frame_Solve_P_Delta
+     (Item      : Frame;
+      Max_Iter  : Natural;
+      Tol       : Real;
+      Axial     : in out Real_Array;
+      W, U, Rct : in out Real_Array;
+      Count     : out Natural) return Error
+   is
+      Change, Norm : Real;
+      P            : Member_Parts;
+      Q            : Vector_6;
+   begin
+      Count := 0;
+      if Modl.Check (Item).Kind /= Success then
+         return Modl.Check (Item);
+      end if;
+      if Max_Iter = 0 then
+         return El.Invalid ("max_iter", "must be at least one");
+      end if;
+      if El.Positive_Value ("tol", Tol).Kind /= Success then
+         return El.Positive_Value ("tol", Tol);
+      end if;
+      declare
+         E : constant Error := Axial_Checks (Item, Axial);
+         F : constant Error :=
+           Modl.Check_Slices (Modl.Dofs (Item), W, U, Rct);
+      begin
+         if E.Kind /= Success then
+            return E;
+         elsif F.Kind /= Success then
+            return F;
+         end if;
+      end;
+      Axial := [others => Zero];
+      U := [others => Zero];
+      for Iteration in 1 .. Max_Iter loop
+         declare
+            E : constant Error :=
+              Solve (Item, Axial, [], W, U, Rct, Change, Norm);
+         begin
+            if E.Kind /= Success then
+               return E;
+            end if;
+         end;
+         for J in 0 .. Integer (Axial'Length) - 1 loop
+            declare
+               E : constant Error := Parts (Item, J, P);
+            begin
+               if E.Kind /= Success then
+                  return E;
+               end if;
+            end;
+            Q := Forces (P, U);
+            if Values (Q).Kind /= Success then
+               return El.Overflow;
+            end if;
+            Axial (Axial'First + J) := Q (3) * 0.5 - Q (0) * 0.5;
+            if not Is_Finite (Axial (Axial'First + J)) then
+               return El.Overflow;
+            end if;
+         end loop;
+         if Change / Tol <= Norm then
+            Count := Iteration;
+            return (Success, 0, 0);
+         end if;
+      end loop;
+      return (No_Value, 0, 34, "P-Delta iteration did not converge");
+   end Frame_Solve_P_Delta;
+   function Frame_Solve_Prescribed
+     (Item : Frame; Presc : Real_Array; W, U, Rct : in out Real_Array)
+      return Error
+   is
+      E : constant Error := Modl.Check (Item);
+      Change, Norm : Real;
+   begin
+      if E.Kind /= Success then
+         return E;
+      end if;
+      if Presc'Length /= Modl.Dofs (Item) then
+         return El.Invalid ("prescribed", "must hold one value per dof");
+      end if;
+      if not (for all X of Presc => Is_Finite (X)) then
+         return El.Invalid ("prescribed", "must be finite");
+      end if;
+      for D in 0 .. Integer (Presc'Length) - 1 loop
+         if Presc (Presc'First + D) /= Zero and then not Fixed (Item, D) then
+            return El.Invalid ("prescribed", "requires fixed components");
+         end if;
+      end loop;
+      declare
+         F : constant Error := Modl.Check_Slices (Modl.Dofs (Item), W, U, Rct);
+      begin
+         if F.Kind /= Success then
+            return F;
+         end if;
+      end;
+      return Solve (Item, [], Presc, W, U, Rct, Change, Norm);
+   end Frame_Solve_Prescribed;
 end Ricemath_Frame.Frames;
