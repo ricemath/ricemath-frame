@@ -3,3 +3,4 @@ Read the plan and existing Ada helpers before choosing package interfaces.
 Write fixture and behavior tests first, then match Rust checks and arithmetic.
 Run the focused Ada tests and the repository gate; record any unavailable tools.
 - 2026-12-15T00:56:08Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: ada/tests/element_tests.adb, ada/tests/element_tests.ads, ada/tests/fixture_tests.adb, docs/worker-notes/demand-29a04fcef6e842cfa96df3a07a538c3c.md.
+Tests written first; added both packages, including geometric stiffness. Next compile and replay.
