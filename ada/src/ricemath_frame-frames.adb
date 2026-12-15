@@ -586,7 +586,7 @@ package body Ricemath_Frame.Frames is
             return (Success, 0, 0);
          end if;
       end loop;
-      return (No_Value, 0, 33, "P-Delta iteration did not converge");
+      return (No_Value, 0, 32, "P-Delta iteration did not converge");
    end Frame_Solve_P_Delta;
    function Frame_Solve_Prescribed
      (Item              : Frame;
