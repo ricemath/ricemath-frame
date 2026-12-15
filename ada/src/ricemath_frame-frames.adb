@@ -440,12 +440,66 @@ package body Ricemath_Frame.Frames is
       end loop;
       return (Success, 0, 0);
    end Member_End_Forces;
-   function Axial_Check (Item : Frame; Ax, W, U, Rct : Real_Array) return Error
-   is (if Ax'Length /= Item.Members'Length
-       then El.Invalid ("axial", "must hold one finite value per member")
-       elsif (for some X of Ax => not Is_Finite (X))
-       then El.Invalid ("axial", "must be finite")
-       else Modl.Check_Slices (Modl.Dofs (Item), W, U, Rct));
+   function Inputs
+     (Item             : Frame;
+      Extra, W, U, Rct : Real_Array;
+      Mode             : Natural;
+      Max_Iter         : Natural := 1;
+      Tol              : Real := One) return Error;
+   function Inputs
+     (Item             : Frame;
+      Extra, W, U, Rct : Real_Array;
+      Mode             : Natural;
+      Max_Iter         : Natural := 1;
+      Tol              : Real := One) return Error is
+   begin
+      for Stage in 0 .. 6 loop
+         declare
+            E : constant Error :=
+              (case Stage is
+                 when 0      => Modl.Check (Item),
+                 when 1      =>
+                   (if Mode = 3 and Max_Iter = 0
+                    then El.Invalid ("max_iter", "must be at least one")
+                    else (Success, 0, 0)),
+                 when 2      =>
+                   (if Mode = 3
+                    then El.Positive_Value ("tol", Tol)
+                    else (Success, 0, 0)),
+                 when 3      =>
+                   (if Mode in 1 | 3 and Extra'Length /= Item.Members'Length
+                    then
+                      El.Invalid
+                        ("axial", "must hold one finite value per member")
+                    elsif Mode = 2 and Extra'Length /= Modl.Dofs (Item)
+                    then
+                      El.Invalid ("prescribed", "must hold one value per dof")
+                    else (Success, 0, 0)),
+                 when 4      =>
+                   (if (for some X of Extra => not Is_Finite (X))
+                    then
+                      El.Invalid
+                        ((if Mode = 2 then "prescribed" else "axial"),
+                         "must be finite")
+                    else (Success, 0, 0)),
+                 when 5      =>
+                   (if Mode = 2
+                      and then (for some D in
+                                  0 .. Integer (Extra'Length) - 1 =>
+                                  Get (Extra, D) /= Zero
+                                  and then not Fixed (Item, D))
+                    then El.Invalid ("prescribed", "requires fixed components")
+                    else (Success, 0, 0)),
+                 when others =>
+                   Modl.Check_Slices (Modl.Dofs (Item), W, U, Rct));
+         begin
+            if E.Kind /= Success then
+               return E;
+            end if;
+         end;
+      end loop;
+      return (Success, 0, 0);
+   end Inputs;
    function Frame_Solve_P_Delta
      (Item          : Frame;
       Max_Iter      : Natural;
@@ -453,7 +507,8 @@ package body Ricemath_Frame.Frames is
       Ax, W, U, Rct : in out Real_Array;
       Iterations    : out Natural) return Error
    is
-      E            : constant Error := Modl.Check (Item);
+      E            : constant Error :=
+        Inputs (Item, Ax, W, U, Rct, 3, Max_Iter, Tol);
       Change, Norm : Real;
       P            : Member_Parts;
    begin
@@ -461,23 +516,6 @@ package body Ricemath_Frame.Frames is
       if E.Kind /= Success then
          return E;
       end if;
-      if Max_Iter = 0 then
-         return El.Invalid ("max_iter", "must be at least one");
-      end if;
-      declare
-         F : constant Error := El.Positive_Value ("tol", Tol);
-      begin
-         if F.Kind /= Success then
-            return F;
-         end if;
-      end;
-      declare
-         F : constant Error := Axial_Check (Item, Ax, W, U, Rct);
-      begin
-         if F.Kind /= Success then
-            return F;
-         end if;
-      end;
       Ax := [others => Zero];
       U := [others => Zero];
       for Iteration in 1 .. Max_Iter loop
@@ -516,15 +554,6 @@ package body Ricemath_Frame.Frames is
       end loop;
       return (No_Value, 0, 34, "P-Delta iteration did not converge");
    end Frame_Solve_P_Delta;
-   function Prescribed_Check (Item : Frame; P : Real_Array) return Error
-   is (if P'Length /= Modl.Dofs (Item)
-       then El.Invalid ("prescribed", "must hold one value per dof")
-       elsif (for some X of P => not Is_Finite (X))
-       then El.Invalid ("prescribed", "must be finite")
-       elsif (for some D in 0 .. Integer (P'Length) - 1 =>
-                Get (P, D) /= Zero and then not Fixed (Item, D))
-       then El.Invalid ("prescribed", "requires fixed components")
-       else (Success, 0, 0));
    function Run
      (Item      : Frame;
       Extra     : Real_Array;
@@ -536,23 +565,11 @@ package body Ricemath_Frame.Frames is
       Mode      : Natural;
       W, U, Rct : in out Real_Array) return Error
    is
-      E            : constant Error := Modl.Check (Item);
-      F            : constant Error :=
-        (if E.Kind /= Success
-         then E
-         elsif Mode = 1
-         then Axial_Check (Item, Extra, W, U, Rct)
-         elsif Mode = 2
-         then Prescribed_Check (Item, Extra)
-         else E);
-      G            : constant Error :=
-        (if F.Kind /= Success
-         then F
-         else Modl.Check_Slices (Modl.Dofs (Item), W, U, Rct));
+      E            : constant Error := Inputs (Item, Extra, W, U, Rct, Mode);
       Change, Norm : Real;
    begin
-      if G.Kind /= Success then
-         return G;
+      if E.Kind /= Success then
+         return E;
       end if;
       return
         Solve
