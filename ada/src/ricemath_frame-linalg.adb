@@ -8,7 +8,7 @@ is
       D, S, V : Real;
    begin
       if Count > 0 and then Count > A'Length / Count then
-         return (Invalid_Input, 1, 29, "a", "must hold at least n * n values");
+         return (Invalid_Input, 1, 30, "a", "must hold at least n * n values");
       end if;
       for J in 0 .. Integer (Count) - 1 loop
          D := A (A'First + J * Count + J);
