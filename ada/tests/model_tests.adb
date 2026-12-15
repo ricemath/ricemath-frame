@@ -95,14 +95,21 @@ package body Model_Tests is
          return
            RM.Check (R.Truss'(Points'Access, Bs'Access, Ss'Access, Ls'Access));
       end Decode;
-      procedure Expect (Fault : Error; Name : String := "");
-      procedure Expect (Fault : Error; Name : String := "") is
+      procedure Expect
+        (Fault : Error; Name : String := ""; Reason : String := "");
+      procedure Expect
+        (Fault : Error; Name : String := ""; Reason : String := "") is
       begin
          Assert
            ((if Name = ""
              then Fault.Kind = Success
              else Fault.Kind = Invalid_Input and then Fault.Name = Name),
             Display (Fault) & " expected " & Name);
+         if Reason /= "" then
+            Assert
+              (Fault.Kind = Invalid_Input and then Fault.Reason = Reason,
+               "error reason: " & Display (Fault));
+         end if;
       end Expect;
       --  Given valid fields, when one field changes, then name the first
       --  invalid slice. These cases port the Rust model unit tests.
@@ -129,8 +136,8 @@ package body Model_Tests is
             Supports'Access,
             Loads'Access,
             Mloads'Access);
-         procedure Both (Name : String := "");
-         procedure Both (Name : String := "") is
+         procedure Both (Name : String := ""; Reason : String := "");
+         procedure Both (Name : String := ""; Reason : String := "") is
          begin
             Expect
               (RM.Check (Tr),
@@ -138,9 +145,48 @@ package body Model_Tests is
                 then "bars"
                 elsif Name = "member_loads"
                 then ""
-                else Name));
-            Expect (RM.Check (Fr), Name);
+                else Name),
+               (if Name = "member_loads" then "" else Reason));
+            Expect (RM.Check (Fr), Name, Reason);
          end Both;
+         function Reason (Test : Positive) return String
+         is (case Test is
+               when 1 | 21                  =>
+                 "every coordinate must be finite",
+               when 2 .. 4                  =>
+                 "a node index is out of range, or start equals end",
+               when 5                       =>
+                 "the two end nodes are at one point",
+               when 6 .. 7 | 16 | 20        =>
+                 "a value must be finite and greater than 0",
+               when 8                       => "a node index is out of range",
+               when 9 .. 11 | 17 .. 18 | 22 =>
+                 "a spring must be finite and at least 0, "
+                 & "not on a fixed component, and a truss support "
+                 & "has no rotation component",
+               when 12 .. 13 | 19           =>
+                 "a node index is out of range, a value is not finite, "
+                 & "or a truss load has a moment",
+               when 14                      =>
+                 "a member index is out of range",
+               when others                  => "must be finite");
+         procedure Empty_Models;
+         procedure Empty_Models is
+            Ps  : aliased R.Node_Array := [];
+            Bs  : aliased R.Bar_Array := [];
+            Ms  : aliased R.Member_Array := [];
+            Ss  : aliased R.Support_Array := [];
+            Ls  : aliased R.Nodal_Load_Array := [];
+            Mls : aliased R.Member_Load_Array := [];
+            T   : constant R.Truss :=
+              (Ps'Access, Bs'Access, Ss'Access, Ls'Access);
+            F   : constant R.Frame :=
+              (Ps'Access, Ms'Access, Ss'Access, Ls'Access, Mls'Access);
+         begin
+            Expect (RM.Check (T));
+            Expect (RM.Check (F));
+            Assert (RM.Dofs (T) = 0 and RM.Dofs (F) = 0, "empty dofs");
+         end Empty_Models;
          procedure Change_First (Test : Positive);
          procedure Change_First (Test : Positive) is
          begin
@@ -238,6 +284,7 @@ package body Model_Tests is
          begin
             Assert (RM.Dofs (Tr) = 4 and RM.Dofs (Fr) = 6, "dof counts");
             Both;
+            Empty_Models;
             for Test in 1 .. 22 loop
                Points := [[0.0, 0.0], [4.0, 0.0]];
                Bars (3) := (0, 1, 2.0, 3.0);
@@ -264,7 +311,8 @@ package body Model_Tests is
                         when 2 .. 7 | 20  => "members",
                         when 8 .. 11 | 22 => "supports",
                         when 12 .. 13     => "loads",
-                        when others       => "member_loads"));
+                        when others       => "member_loads"),
+                     Reason (Test));
                end if;
             end loop;
          end Run;
