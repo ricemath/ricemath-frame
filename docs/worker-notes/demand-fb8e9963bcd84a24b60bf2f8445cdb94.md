@@ -22,3 +22,4 @@ Full project gate remains in progress; all completed checks have passed. Waiting
 Full gate reached Go staticcheck, which failed because its default cache is read-only. Rerunning unchanged gate with caches redirected to writable target/cache.
 Full gate rerun continues with writable caches; completed checks remain green.
 Full gate rerun continues with writable caches; completed checks remain green.
+Full gate rerun continues with writable caches; completed checks remain green.
