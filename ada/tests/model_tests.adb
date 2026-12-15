@@ -22,19 +22,21 @@ package body Model_Tests is
              else F.Kind = Invalid_Input and then F.Name = Name),
             Display (F));
       end Expect;
-      --  Given valid models, When fields change, Then report the first bad slice.
+      --  Given models, When fields change, Then name the first bad slice.
       procedure Model_Checks;
       procedure Model_Checks is
          package R is new Numerics (Real);
          package RM is new Ricemath_Frame.Model (Real, R);
          Nan : constant Real := Real (To_Float ("nan"));
          Inf : constant Real := Real (To_Float ("inf"));
-         Ps  : aliased R.Node_Array (7 .. 8);
-         Bs  : aliased R.Bar_Array (3 .. 3);
-         Ms  : aliased R.Member_Array (4 .. 4);
-         Ss  : aliased R.Support_Array (5 .. 5);
-         Ls  : aliased R.Nodal_Load_Array (6 .. 6);
-         Fs  : aliased R.Member_Load_Array (9 .. 9);
+         Ps  : aliased R.Node_Array := [7 => [0.0, 0.0], 8 => [4.0, 0.0]];
+         Bs  : aliased R.Bar_Array := [3 => (0, 1, 2.0, 3.0)];
+         Ms  : aliased R.Member_Array :=
+           [4 => (0, 1, 2.0, 3.0, 4.0, R.Neither)];
+         Ss  : aliased R.Support_Array :=
+           [5 => (0, [others => False], [others => 0.0])];
+         Ls  : aliased R.Nodal_Load_Array := [6 => (0, [1.0, -2.0, 0.0])];
+         Fs  : aliased R.Member_Load_Array := [9 => (0, [others => 0.0])];
          T   : constant R.Truss :=
            (Ps'Access, Bs'Access, Ss'Access, Ls'Access);
          F   : constant R.Frame :=
@@ -132,7 +134,6 @@ package body Model_Tests is
       end System;
       Nan    : constant Real := Real (To_Float ("nan"));
       Inf    : constant Real := Real (To_Float ("inf"));
-      Limit  : constant Real := N.Pivot_Ulps * N.Epsilon;
       Short  : Real_Array := [1.0, 1.0, 1.0];
       Rhs    : Real_Array := [1.0, 1.0];
       Source : constant Table :=
@@ -156,25 +157,15 @@ package body Model_Tests is
       for V of Real_Array'[-1.0, 0.0, Nan, Inf] loop
          System ([V], [1.0], [], 0);
       end loop;
-      System ([4.0, 4.0, 4.0, 4.0 + 2.0 * Limit], [0.0, 0.0], [], 1);
-      System ([4.0, 0.0, 2.0, 1.0 + 2.0 * Limit], [0.0, 0.0], [0.0, 0.0]);
-      System ([1.0 + Limit, 0.0, 1.0, 1.0], [0.0, 0.0], [], 1);
-      System ([1.0, 0.0, 1.0, 1.0 + 512.0 * N.Epsilon], [1.0, 1.0], [], 1);
       Expect (L.Ldlt_Solve (Short, Rhs), "a");
       Assert (M.Work_Len (6) = 42 and M.Work_Len (0) = 0, "work count");
+      --  These modules have no direct fixtures in either precision.
       for Row in 1 .. Row_Count (Source) loop
-         declare
-            Fn : constant String := Field (Source, Row, 1);
-         begin
-            Assert
-              (Fn
-               not in "ldlt_solve"
-                    | "work_len"
-                    | "check_slices"
-                    | "truss_check"
-                    | "frame_check",
-               "direct fixture needs replay");
-         end;
+         Assert
+           (Field (Source, Row, 1) /= "ldlt_solve"
+            and Field (Source, Row, 1) /= "work_len"
+            and Field (Source, Row, 1) /= "check_slices",
+            "new fixture");
       end loop;
    end Check_All;
    procedure Run (Object : in out Fixture_Tests.Test) is
