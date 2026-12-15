@@ -41,6 +41,8 @@ package body Fixture_Reader is
       First  : Positive := Text'First;
       Number : Natural := 0;
 
+      procedure Take (Line : String);
+
       procedure Take (Line : String) is
          Fields : Field_Vectors.Vector;
       begin
