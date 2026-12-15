@@ -1,3 +1,4 @@
+with Solver_Tests;
 with Element_Tests;
 with Release_Tests;
 with Model_Tests;
@@ -224,6 +225,18 @@ package body Fixture_Tests is
            (Caller.Create
               ("Given edge inputs, When released, Then limits match",
                Release_Tests.Limits'Access));
+         Result.Add_Test
+           (Caller.Create
+              ("Given frames, When solved in both reals, Then fixture bounds",
+               Solver_Tests.Replay'Access));
+         Result.Add_Test
+           (Caller.Create
+              ("Given frames, When solved, Then mechanics and errors",
+               Solver_Tests.Properties'Access));
+         Result.Add_Test
+           (Caller.Create
+              ("Given a loaded portal, When solved, Then equilibrium holds",
+               Solver_Tests.Portal'Access));
          return Result;
       end Suite;
       function Execute is new AUnit.Run.Test_Runner_With_Status (Suite);
