@@ -39,3 +39,4 @@ The gate rerun continues with writable cache and runtime directories under targe
 The gate rerun continues with writable cache and runtime directories under target/. All ARM64 configurations passed in the prior full runs.
 The gate rerun continues with writable cache and runtime directories under target/. All ARM64 configurations passed in the prior full runs.
 The gate rerun continues with writable cache and runtime directories under target/. All ARM64 configurations passed in the prior full runs.
+About five minutes remain. The final XLL Wine harness still targets a read-only /run/user directory despite XDG_RUNTIME_DIR; all earlier gate checks passed. Inspecting the gate invocation for a local runtime override.
