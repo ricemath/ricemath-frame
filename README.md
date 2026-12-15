@@ -51,7 +51,7 @@ It processes lanes together in `fef_uniform_batch`, `fef_point_batch` and `fef_c
 ARM64 uses NEON. With `std`, x86-64 uses AVX2 when the processor supports it.
 Other builds use scalar lanes. Each result has the same bits as its scalar function.
 The kernels keep the scalar operation order and do not use fused multiply-add.
-See [measured batch timings](docs/benchmarks.md) for the speed and commands to repeat the test.
+See [measured batch timings](https://github.com/ricemath/ricemath-frame/blob/main/docs/benchmarks.md) for the speed and commands to repeat the test.
 
 Import what you need:
 
