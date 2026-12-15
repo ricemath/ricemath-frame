@@ -13,3 +13,5 @@ The full gate continues; workspace tests passed. Waiting for the remaining gate 
 The full gate continues; workspace tests passed. Waiting for the remaining gate checks and ARM64 configurations.
 The full gate continues; workspace tests passed. Waiting for the remaining gate checks and ARM64 configurations.
 The full gate continues; workspace tests passed. Waiting for the remaining gate checks and ARM64 configurations.
+The full gate continues; workspace tests passed. Waiting for the remaining gate checks and ARM64 configurations.
+All ARM64 configurations passed, including optimized, forced scalar and no_std. The full gate stopped at staticcheck because its default cache is read-only; rerun with XDG_CACHE_HOME under target/.
