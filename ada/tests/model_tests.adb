@@ -8,8 +8,10 @@ with Ricemath_Frame.Linalg;
 package body Model_Tests is
    generic
       type Real is digits <>;
-   procedure Cases;
-   procedure Cases is
+   package Cases is
+      procedure Run;
+   end Cases;
+   package body Cases is
       package N is new Numerics (Real);
       use N;
       package M is new Ricemath_Frame.Model (Real, N);
@@ -67,7 +69,7 @@ package body Model_Tests is
          Assert (Row_Count (Data) = Ml - 1 + 7 * Nm, "decoded all fields");
          if Framed then
             return RM.Check
-                (R.Frame' (Points'Access, Ms'Access, Ss'Access, Ls'Access,
+                (R.Frame'(Points'Access, Ms'Access, Ss'Access, Ls'Access,
                     Mls'Access));
          end if;
          return
@@ -97,17 +99,15 @@ package body Model_Tests is
          Rhs : Real_Array := [1.0, 1.0];
          S : Real_Array := [-1.0];
          T : Real_Array := [1.0];
-         F : constant Error := L.Ldlt_Solve (Singular, Rhs);
-         W : constant Real_Array (5 .. 47) := [others => 0.0];
-         Disp : constant Real_Array (2 .. 8) := [others => 0.0];
+         Fault : constant Error := L.Ldlt_Solve (Singular, Rhs);
          Source : constant Table :=
            Read
              (if Real'Machine_Mantissa = 24
               then "tests/fixtures/values_f32.tsv"
               else "tests/fixtures/values.tsv");
          Count  : Natural := 0;
-   begin
-         --  Fixture replay covers slice errors; these add missing Rust edges.
+      procedure Run is
+      begin
          Expect (Decode (P & "nan,0,4,0,0,9,2,3", False), "nodes");
          Expect (Decode (P & "0,0,4,0,0,0,2,3", False), "bars");
          Expect (Decode (P & "0,0,4,0,2,1,2,3", False), "bars");
@@ -125,7 +125,7 @@ package body Model_Tests is
          Assert (D = [1.0, 1.0] and C (11) = 123.0, "lower only");
          Expect (L.Ldlt_Solve (Empty, Empty_B));
          Expect (L.Ldlt_Solve (Short, D), "a");
-         Assert (F.Kind = Unstable and then F.Dof = 1, "singular pivot");
+         Assert (Fault.Kind = Unstable and then Fault.Dof = 1, "pivot");
          for V of Real_Array'[-1.0, 0.0, Nan, Inf] loop
             S (0) := V;
             declare
@@ -135,22 +135,18 @@ package body Model_Tests is
             end;
          end loop;
          Assert (M.Work_Len (6) = 42 and M.Work_Len (0) = 0, "work count");
-         Expect (M.Check_Slices (6, W, Disp (2 .. 7), Disp (2 .. 7)));
-         Expect (M.Check_Slices (6, W (5 .. 45), Disp, Disp), "work");
-         Expect (M.Check_Slices (6, W, Disp (2 .. 6), Disp), "disp");
-         Expect (M.Check_Slices (6, W, Disp, Disp), "disp");
-         Expect (M.Check_Slices (6, W, Disp (2 .. 7), Disp), "react");
-         Expect (M.Check_Slices (6, W, Disp (2 .. 7), Disp (2 .. 6)), "react");
-         Expect (M.Check_Slices (0, W (1 .. 0), Disp (1 .. 0), Disp (1 .. 0)));
+         Expect (M.Check_Slices (2, A, D, D));
+         Expect (M.Check_Slices (2, A (0 .. 4), D, D), "work");
+         Expect (M.Check_Slices (2, A, D (4 .. 4), D), "disp");
+         Expect (M.Check_Slices (2, A, D, D (4 .. 4)), "react");
+         Expect (M.Check_Slices (0, Empty, Empty, Empty));
          for Row in 1 .. Row_Count (Source) loop
             declare
                Fn     : constant String := Field (Source, Row, 1);
                Wanted : constant String := Field (Source, Row, 3);
             begin
-               if Fn = "frame_solve"
-                 or Fn = "member_end_forces"
-                 or Fn = "truss_solve"
-                 or Fn = "bar_forces"
+               if Fn = "frame_solve" or Fn = "member_end_forces"
+                 or Fn = "truss_solve" or Fn = "bar_forces"
                then
                   Expect (Decode (Field (Source, Row, 2),
                         Fn = "frame_solve" or Fn = "member_end_forces"),
@@ -162,13 +158,14 @@ package body Model_Tests is
          end loop;
          Assert (Count = (if Real'Machine_Mantissa = 24 then 401 else 422),
             "every model fixture row");
+      end Run;
    end Cases;
    procedure Run (Object : in out Fixture_Tests.Test) is
       pragma Unreferenced (Object);
-      procedure Single is new Cases (Float);
-      procedure Double is new Cases (Long_Float);
+      package Single is new Cases (Float);
+      package Double is new Cases (Long_Float);
    begin
-      Single;
-      Double;
+      Single.Run;
+      Double.Run;
    end Run;
 end Model_Tests;

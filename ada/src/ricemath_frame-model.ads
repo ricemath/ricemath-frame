@@ -8,11 +8,10 @@ package Ricemath_Frame.Model with SPARK_Mode => Off is
    --  2*nodes or 3*nodes; dimensionless, no error; must fit Natural.
    function Dofs (Item : N.Truss) return Natural;
    function Dofs (Item : N.Frame) return Natural;
-   --  Check finite nodes, positive properties, distinct ends and indices,
+   --  Check finite nodes, positive properties, distinct ends, valid indices,
    --  nonnegative springs, no fixed spring, truss rotation or moment.
-   --  Consistent force/length units. Invalid_Input names the first field:
-   --  nodes, bars/members, supports, loads, then frame member_loads.
-   --  Frame inertia is positive; member forces finite. No mechanism test.
+   --  Consistent force/length units. Invalid_Input order: nodes,
+   --  bars/members, supports, loads, member_loads. No mechanism test.
    function Check (Item : N.Truss) return Error;
    function Check (Item : N.Frame) return Error;
    --  work>=n*(n+1), disp=react=n; dimensionless counts as in Work_Len.
