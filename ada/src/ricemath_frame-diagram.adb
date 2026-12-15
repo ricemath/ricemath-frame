@@ -217,52 +217,60 @@ package body Ricemath_Frame.Diagram is
      (D : N.Vector_6; E, I, P, A, L, X : Real) return Deflection_Results.Result
    is
       B : constant Error := Base_Error (D, E, I);
-      Q : constant Fe.Results.Result := Fe.Fef_Point (P, A, L);
    begin
       if B.Kind /= Success then
          return Fail2 (B);
-      elsif Q.Kind /= Success then
-         return Fail2 (Q.Fault);
       end if;
       declare
-         V : constant Deflection_Results.Result :=
-           Section_Deflection (D, E, I, N.Zero, L, X);
-         Z : constant Real := Past (X, A);
+         Q : constant Fe.Results.Result := Fe.Fef_Point (P, A, L);
       begin
-         if V.Kind /= Success or else not (X > N.Zero and then X < L) then
-            return (if V.Kind /= Success then V else Pack2 (V.Value));
+         if Q.Kind /= Success then
+            return Fail2 (Q.Fault);
          end if;
-         return
-           Add_Part
-             (V,
-              Moment_Integral (Q.Value, X)
-              + P * Z * Z * Z / Real (Long_Float'(6.0)),
-              E,
-              I);
+         declare
+            V : constant Deflection_Results.Result :=
+              Section_Deflection (D, E, I, N.Zero, L, X);
+            Z : constant Real := Past (X, A);
+         begin
+            if V.Kind /= Success or else not (X > N.Zero and then X < L) then
+               return (if V.Kind /= Success then V else Pack2 (V.Value));
+            end if;
+            return
+              Add_Part
+                (V,
+                 Moment_Integral (Q.Value, X)
+                 + P * Z * Z * Z / Real (Long_Float'(6.0)),
+                 E,
+                 I);
+         end;
       end;
    end Section_Deflection_Point;
    function Section_Deflection_Couple
      (D : N.Vector_6; E, I, M, A, L, X : Real) return Deflection_Results.Result
    is
       B : constant Error := Base_Error (D, E, I);
-      Q : constant Fe.Results.Result := Fe.Fef_Couple (M, A, L);
    begin
       if B.Kind /= Success then
          return Fail2 (B);
-      elsif Q.Kind /= Success then
-         return Fail2 (Q.Fault);
       end if;
       declare
-         V : constant Deflection_Results.Result :=
-           Section_Deflection (D, E, I, N.Zero, L, X);
-         Z : constant Real := Past (X, A);
+         Q : constant Fe.Results.Result := Fe.Fef_Couple (M, A, L);
       begin
-         if V.Kind /= Success or else not (X > N.Zero and then X < L) then
-            return (if V.Kind /= Success then V else Pack2 (V.Value));
+         if Q.Kind /= Success then
+            return Fail2 (Q.Fault);
          end if;
-         return
-           Add_Part
-             (V, Moment_Integral (Q.Value, X) - M * Z * Z / N.Two, E, I);
+         declare
+            V : constant Deflection_Results.Result :=
+              Section_Deflection (D, E, I, N.Zero, L, X);
+            Z : constant Real := Past (X, A);
+         begin
+            if V.Kind /= Success or else not (X > N.Zero and then X < L) then
+               return (if V.Kind /= Success then V else Pack2 (V.Value));
+            end if;
+            return
+              Add_Part
+                (V, Moment_Integral (Q.Value, X) - M * Z * Z / N.Two, E, I);
+         end;
       end;
    end Section_Deflection_Couple;
    function Section_Deflection_Linear
@@ -270,38 +278,42 @@ package body Ricemath_Frame.Diagram is
       return Deflection_Results.Result
    is
       B : constant Error := Base_Error (D, E, I);
-      Q : constant Vr.Results.Result :=
-        Vr.Fef_Linear (Load.W1, Load.W2, Load.A, Load.B, L);
    begin
       if B.Kind /= Success then
          return Fail2 (B);
-      elsif Q.Kind /= Success then
-         return Fail2 (Q.Fault);
       end if;
       declare
-         V     : constant Deflection_Results.Result :=
-           Section_Deflection (D, E, I, N.Zero, L, X);
-         Za    : constant Real := Past (X, Load.A);
-         Zb    : constant Real := Past (X, Load.B);
-         Slope : constant Real := (Load.W2 - Load.W1) / (Load.B - Load.A);
-         C24   : constant Real := Real (Long_Float'(24.0));
-         C120  : constant Real := Real (Long_Float'(120.0));
+         Q : constant Vr.Results.Result :=
+           Vr.Fef_Linear (Load.W1, Load.W2, Load.A, Load.B, L);
       begin
-         if V.Kind /= Success or else not (X > N.Zero and then X < L) then
-            return (if V.Kind /= Success then V else Pack2 (V.Value));
+         if Q.Kind /= Success then
+            return Fail2 (Q.Fault);
          end if;
-         return
-           Add_Part
-             (V,
-              Moment_Integral (Q.Value, X)
-              + (Za
-                 * Za
-                 * Za
-                 * Za
-                 * (Load.W1 / C24 + Slope * Za / C120)
-                 - Zb * Zb * Zb * Zb * (Load.W2 / C24 + Slope * Zb / C120)),
-              E,
-              I);
+         declare
+            V     : constant Deflection_Results.Result :=
+              Section_Deflection (D, E, I, N.Zero, L, X);
+            Za    : constant Real := Past (X, Load.A);
+            Zb    : constant Real := Past (X, Load.B);
+            Slope : constant Real := (Load.W2 - Load.W1) / (Load.B - Load.A);
+            C24   : constant Real := Real (Long_Float'(24.0));
+            C120  : constant Real := Real (Long_Float'(120.0));
+         begin
+            if V.Kind /= Success or else not (X > N.Zero and then X < L) then
+               return (if V.Kind /= Success then V else Pack2 (V.Value));
+            end if;
+            return
+              Add_Part
+                (V,
+                 Moment_Integral (Q.Value, X)
+                 + (Za
+                    * Za
+                    * Za
+                    * Za
+                    * (Load.W1 / C24 + Slope * Za / C120)
+                    - Zb * Zb * Zb * Zb * (Load.W2 / C24 + Slope * Zb / C120)),
+                 E,
+                 I);
+         end;
       end;
    end Section_Deflection_Linear;
 end Ricemath_Frame.Diagram;

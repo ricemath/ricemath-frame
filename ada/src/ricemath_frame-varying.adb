@@ -1,4 +1,7 @@
+with Ada.Numerics.Generic_Elementary_Functions;
+
 package body Ricemath_Frame.Varying is
+   package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
    function Failure (F : Error) return Results.Result
    is (if F.Kind = Invalid_Input
        then (Invalid_Input, F.Name_Length, F.Reason_Length, F)
@@ -44,7 +47,7 @@ package body Ricemath_Frame.Varying is
       declare
          Half   : constant Real := (B - A) / N.Two;
          Mid    : constant Real := A + Half;
-         R0     : constant Real := El.Helpers.Sqrt (Real (Long_Float'(0.6)));
+         R0     : constant Real := Math.Sqrt (Real (Long_Float'(0.6)));
          Radius : constant Real := R0 * Half;
          Outer  : constant Real :=
            Real (Long_Float'(5.0)) / Real (Long_Float'(9.0));

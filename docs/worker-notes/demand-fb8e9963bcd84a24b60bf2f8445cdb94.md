@@ -7,3 +7,5 @@ Existing merged packages are present; I am auditing Rust parity and extending th
 Added both-precision mechanics tests and replay for all six additional diagram functions; first Ada gate exposed formatting issues in the merged packages, now formatted.
 The first focused compile found overlong lines in new replay dispatch; formatting those before executing the new tests. Added ordered-error, overflow and signed-zero endpoint checks.
 Mechanics and edge-case tests are written; resolving strict Ada style diagnostics before the first executable replay.
+Reviewed arithmetic against Rust; changed varying quadrature to Generic_Elementary_Functions and deferred fixed-end evaluation until displacement and rigidity checks succeed. Expanded public formula and unit comments.
+Focused AUnit executable is now running the expanded replays and properties. Started the full declared tools/gate.sh check in parallel with the remaining documentation review.
