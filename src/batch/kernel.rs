@@ -15,13 +15,14 @@ pub type Lane<T> = Result<[T; 6], Error>;
 ///
 /// # Usage
 ///
-/// Call to identify the kernel. `simd` with `std` selects AVX2 at run time.
+/// Call to identify the kernel. `simd` selects NEON on ARM64.
+/// With `std`, it selects AVX2 at run time on supported x86-64 processors.
 /// Set `RICEMATH_FORCE_SCALAR` at build time to force scalar lanes for testing.
 ///
 /// # Examples
 ///
 /// ```
-/// assert!(["scalar", "avx2"].contains(&ricemath_frame::batch_kernel()));
+/// assert!(["scalar", "avx2", "neon"].contains(&ricemath_frame::batch_kernel()));
 /// ```
 ///
 /// # See also
@@ -31,7 +32,11 @@ pub type Lane<T> = Result<[T; 6], Error>;
 pub fn batch_kernel() -> &'static str {
     #[cfg(feature = "simd")]
     if crate::simd::available() {
-        return "avx2";
+        return if cfg!(target_arch = "aarch64") {
+            "neon"
+        } else {
+            "avx2"
+        };
     }
     "scalar"
 }
