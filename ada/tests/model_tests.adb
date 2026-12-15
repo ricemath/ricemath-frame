@@ -22,7 +22,7 @@ package body Model_Tests is
          package RM is new Ricemath_Frame.Model (Real, R);
          Data : constant Table := Parse ("v" & ASCII.LF &
            Ada.Strings.Fixed.Translate
-             (Text, Ada.Strings.Maps.To_Mapping (",", ASCII.LF & "")), "model");
+             (Text, Ada.Strings.Maps.To_Mapping (",", ASCII.LF & "")), "m");
          function V (J : Positive) return Real
          is (Real (To_Float (Field (Data, J, 1))));
          function Id (J : Positive) return Natural
