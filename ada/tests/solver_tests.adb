@@ -71,8 +71,13 @@ package body Solver_Tests is
    package body Cases is
       use N;
       package F is new Ricemath_Frame.Frames (Real, N);
-      procedure Row (Source : Table; R : Positive);
-      procedure Row (Source : Table; R : Positive) is
+      generic
+         Source : Table;
+         R : Positive;
+      package Row_Case is
+         procedure Run;
+      end Row_Case;
+      package body Row_Case is
          Name       : constant String := Field (Source, R, 1);
          Text       : constant String := Field (Source, R, 2);
          Sep        : constant Natural := Ada.Strings.Fixed.Index (Text, ";");
@@ -138,52 +143,51 @@ package body Solver_Tests is
                return F.Frame_Solve (Item, W, U, V);
             end if;
          end Execute;
-      begin
-         for Node of Ns loop
-            Node (0) := Next;
-            Node (1) := Next;
-         end loop;
-         for M of Ms loop
-            M.Start := Index;
-            M.Finish := Index;
-            M.E := Next;
-            M.Area := Next;
-            M.Inertia := Next;
-            M.End_Releases := Release'Val (Index);
-         end loop;
-         for S of Ss loop
-            S.Node := Index;
-            for B of S.Fix loop
-               B := Next /= Zero;
+         procedure Prepare;
+         procedure Prepare is
+         begin
+            for Node of Ns loop
+               Node (0) := Next;
+               Node (1) := Next;
             end loop;
-            for K of S.Spring loop
-               K := Next;
+            for M of Ms loop
+               M.Start := Index;
+               M.Finish := Index;
+               M.E := Next;
+               M.Area := Next;
+               M.Inertia := Next;
+               M.End_Releases := Release'Val (Index);
             end loop;
-         end loop;
-         for L of Ls loop
-            L.Node := Index;
-            for X of L.Force loop
-               X := Next;
+            for S of Ss loop
+               S.Node := Index;
+               for B of S.Fix loop
+                  B := Next /= Zero;
+               end loop;
+               for K of S.Spring loop
+                  K := Next;
+               end loop;
             end loop;
-         end loop;
-         for L of Fs loop
-            L.Member_Index := Index;
-            for X of L.Fef loop
-               X := Next;
+            for L of Ls loop
+               L.Node := Index;
+               for X of L.Force loop
+                  X := Next;
+               end loop;
             end loop;
-         end loop;
-         for X of Ax loop
-            X := (if Pos <= A'Last then Next else Zero);
-         end loop;
-         for J in Pr'Range loop
-            Pr (J) := Real (P (J));
-         end loop;
-         declare
-            Initial : constant Error := Execute;
-            Fault   : constant Error :=
-              (if Initial.Kind = Success
-               then F.Member_End_Forces (Item, U, Q)
-               else Initial);
+            for L of Fs loop
+               L.Member_Index := Index;
+               for X of L.Fef loop
+                  X := Next;
+               end loop;
+            end loop;
+            for X of Ax loop
+               X := (if Pos <= A'Last then Next else Zero);
+            end loop;
+            for J in Pr'Range loop
+               Pr (J) := Real (P (J));
+            end loop;
+         end Prepare;
+         procedure Check (Fault : Error);
+         procedure Check (Fault : Error) is
          begin
             if Expected /= "-" then
                Assert
@@ -248,8 +252,21 @@ package body Solver_Tests is
                      Name & R'Image & J'Image & " X");
                end loop;
             end;
-         end;
-      end Row;
+         end Check;
+         procedure Run is
+         begin
+            Prepare;
+            declare
+               Initial : constant Error := Execute;
+               Fault   : constant Error :=
+                 (if Initial.Kind = Success
+                  then F.Member_End_Forces (Item, U, Q)
+                  else Initial);
+            begin
+               Check (Fault);
+            end;
+         end Run;
+      end Row_Case;
       procedure Run (Path : String) is
          Source : constant Table := Load (Path);
          Count  : Natural := 0;
@@ -262,7 +279,11 @@ package body Solver_Tests is
                 | "frame_solve_p_delta"
                 | "frame_solve_prescribed"
             then
-               Row (Source, R);
+               declare
+                  package Current_Row is new Row_Case (Source, R);
+               begin
+                  Current_Row.Run;
+               end;
                Count := Count + 1;
             end if;
          end loop;
