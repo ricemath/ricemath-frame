@@ -13,7 +13,6 @@ package body Model_Tests is
    procedure Check_All is
       package N is new Numerics (Real);
       subtype Real_Array is N.Real_Array;
-      use type N.Real_Array;
       package M is new Ricemath_Frame.Model (Real, N);
       package L is new Ricemath_Frame.Linalg (Real, N);
       function Decode
@@ -96,6 +95,7 @@ package body Model_Tests is
             "dofs");
          return RM.Check (Truss'(Ps'Access, Bs'Access, Ss'Access, Ls'Access));
       end Decode;
+      procedure Expect (F : Error; Name : String := "");
       procedure Expect (F : Error; Name : String := "") is
       begin
          Assert
@@ -104,7 +104,7 @@ package body Model_Tests is
              else F.Kind = Invalid_Input and then F.Name = Name),
             Display (F));
       end Expect;
-      --  Given valid models, When fields change, Then report the first bad slice.
+      --  Given valid models, When fields change, Then name the bad slice.
       procedure Model_Checks;
       procedure Model_Checks is
          procedure Check

@@ -3,41 +3,25 @@ generic
    with package N is new Numerics (Real);
 package Ricemath_Frame.Model with SPARK_Mode => Off is
    --  Float checks reject NaN and infinity outside SPARK.
-
-   --  Return n*(n+1) workspace values. Units: dimensionless count.
-   --  No error value. The sum and product must fit Natural.
+   --  n*(n+1) workspace values. Unit: count. No error; must fit Natural.
    function Work_Len (Count : Natural) return Natural;
-
-   --  Return 2*nodes for [ux, uy]. Units: dimensionless count.
-   --  No error value. The product must fit Natural.
+   --  2*nodes for [ux,uy]. Unit: count. No error; must fit Natural.
    function Dofs (Item : N.Truss) return Natural;
-
-   --  Return 3*nodes for [ux, uy, rz]. Units: dimensionless count.
-   --  No error value. The product must fit Natural.
+   --  3*nodes for [ux,uy,rz]. Unit: count. No error; must fit Natural.
    function Dofs (Item : N.Frame) return Natural;
-
-   --  Check finite nodes; each bar's indices, finite E>0 and area>0;
-   --  then distinct end coordinates, supports and loads.
-   --  Springs are finite and >=0; no fixed spring or rotation.
-   --  Load indices must be valid and load values finite.
-   --  Units: coordinates length, E force/length**2, area length**2,
-   --  springs force/length, loads force; the truss moment must be zero.
-   --  Invalid_Input names nodes, bars, supports, loads in that order.
-   --  A mechanism needs a solve; Check does not test stability.
+   --  Check finite nodes; bar indices, E>0, area>0, distinct ends;
+   --  supports then loads. Invalid_Input names the first bad slice.
+   --  Springs >=0, finite, never fixed. No truss rotation or moment.
+   --  Units: length, E force/length**2, area length**2, spring force/length,
+   --  load force. Use consistent units. Stability requires a solve.
    function Check (Item : N.Truss) return Error;
-
-   --  Check finite nodes; each member's indices, finite E>0, area>0,
-   --  inertia>0, distinct ends; then supports, loads and member loads.
-   --  Load indices must be valid and load values finite.
-   --  Units as above, plus inertia length**4, moments force*length,
-   --  and rotational spring stiffness force*length. Use consistent units.
-   --  Springs are finite and >=0; no fixed spring. Invalid_Input names nodes,
-   --  supports, loads, member_loads in that order. No stability test.
+   --  As above; members also need inertia>0 (length**4). Then check
+   --  member_loads: valid member indices and finite fixed-end forces.
+   --  Units: moments and rotation springs force*length. No stability test.
+   --  Invalid_Input: nodes, members, supports, loads, member_loads in order.
    function Check (Item : N.Frame) return Error;
-
-   --  Check work>=n*(n+1), disp=react=n. Units: dimensionless counts.
-   --  Values are not read. Invalid_Input names work, disp, react in order.
-   --  Count has the same range requirements as Work_Len.
+   --  work>=n*(n+1), disp=react=n. Unit: count; n*(n+1) must fit Natural.
+   --  Ignore values. Invalid_Input names work, disp, react in that order.
    function Check_Slices
      (Count : Natural; Work, Disp, React : N.Real_Array) return Error;
 end Ricemath_Frame.Model;
