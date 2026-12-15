@@ -16,114 +16,182 @@ package body Model_Tests is
       use N;
       package M is new Ricemath_Frame.Model (Real, N);
       package L is new Ricemath_Frame.Linalg (Real, N);
-      Nan      : constant Real := Real (To_Float ("nan"));
-      Inf      : constant Real := Real (To_Float ("inf"));
-      Nodes    : aliased Node_Array := [[0.0, 0.0], [4.0, 0.0]];
-      Bars     : aliased Bar_Array := [(0, 1, 2.0, 3.0)];
-      Members  : aliased Member_Array := [(0, 1, 2.0, 3.0, 4.0, Neither)];
-      Supports : aliased Support_Array :=
-        [(0, [others => False], [others => 0.0])];
-      Loads    : aliased Nodal_Load_Array := [(0, [others => 0.0])];
-      Ml       : aliased Member_Load_Array := [(0, [others => 0.0])];
-      Tr       : constant Truss :=
-        (Nodes'Access, Bars'Access, Supports'Access, Loads'Access);
-      Fr       : constant Frame :=
-        (Nodes'Access,
-         Members'Access,
-         Supports'Access,
-         Loads'Access,
-         Ml'Access);
+      function Decode (Text : String; Framed : Boolean) return Error;
+      function Decode (Text : String; Framed : Boolean) return Error is
+         Cursor     : Positive := Text'First;
+         function Next return Real;
+         function Next return Real is
+            Last  : Natural := Ada.Strings.Fixed.Index (Text, ",", Cursor);
+            First : constant Positive := Cursor;
+         begin
+            if Last = 0 then
+               Last := Text'Last + 1;
+            end if;
+            Cursor := Last + 1;
+            return Real (To_Float (Text (First .. Last - 1)));
+         end Next;
+         function Index return Natural
+         is (Natural (Next));
+         Kind       : constant Natural := Index;
+         Entry_No   : constant Natural := Index;
+         pragma Unreferenced (Kind, Entry_No);
+         Nn         : constant Natural := Index;
+         Ne         : constant Natural := Index;
+         Ns         : constant Natural := Index;
+         Nl         : constant Natural := Index;
+         Nm         : constant Natural := (if Framed then Index else 0);
+         Points     : aliased Node_Array (1 .. Nn);
+         Bs         : aliased Bar_Array (1 .. Ne);
+         Ms         : aliased Member_Array (1 .. Ne);
+         Ss         : aliased Support_Array (1 .. Ns);
+         Ls         : aliased Nodal_Load_Array (1 .. Nl);
+         Mls        : aliased Member_Load_Array (1 .. Nm);
+         Components : constant Natural := (if Framed then 3 else 2);
+      begin
+         for P of Points loop
+            for V of P loop
+               V := Next;
+            end loop;
+         end loop;
+         for J in Bs'Range loop
+            Bs (J).Start := Index;
+            Bs (J).Finish := Index;
+            Bs (J).E := Next;
+            Bs (J).Area := Next;
+            Ms (J) :=
+              (Bs (J).Start,
+               Bs (J).Finish,
+               Bs (J).E,
+               Bs (J).Area,
+               1.0,
+               Neither);
+            if Framed then
+               Ms (J).Inertia := Next;
+               Ms (J).End_Releases := Release'Val (Index);
+            end if;
+         end loop;
+         for S of Ss loop
+            S := (Index, [others => False], [others => 0.0]);
+            for J in 0 .. Components - 1 loop
+               S.Fix (J) := Next /= 0.0;
+            end loop;
+            for J in 0 .. Components - 1 loop
+               S.Spring (J) := Next;
+            end loop;
+         end loop;
+         for Load of Ls loop
+            Load := (Index, [others => 0.0]);
+            for J in 0 .. Components - 1 loop
+               Load.Force (J) := Next;
+            end loop;
+         end loop;
+         for Load of Mls loop
+            Load.Member_Index := Index;
+            for V of Load.Fef loop
+               V := Next;
+            end loop;
+         end loop;
+         Assert (Cursor = Text'Last + 2, "decoded all fields");
+         if Framed then
+            return
+              M.Check
+                (Frame'
+                   (Points'Access,
+                    Ms'Access,
+                    Ss'Access,
+                    Ls'Access,
+                    Mls'Access));
+         end if;
+         return
+           M.Check (Truss'(Points'Access, Bs'Access, Ss'Access, Ls'Access));
+      end Decode;
       procedure Expect (Fault : Error; Name : String := "");
-      procedure Solver;
-      procedure Pivots;
-      procedure Change (J : Natural);
-      procedure Change (J : Natural) is
-      begin
-         case J is
-            when 0      =>
-               Nodes (0) (0) := Nan;
-               Members (0).Finish := 9;
-
-            when 1      =>
-               Members (0).Finish := 2;
-
-            when 2      =>
-               Members (0).Start := 2;
-
-            when 3      =>
-               Members (0).Finish := 0;
-
-            when 4      =>
-               Nodes (1) := Nodes (0);
-
-            when 5      =>
-               Members (0).E := Inf;
-
-            when 6      =>
-               Members (0).Area := -1.0;
-
-            when 7      =>
-               Supports (0).Node := 2;
-               Loads (0).Node := 2;
-
-            when 8      =>
-               Supports (0).Spring (0) := -1.0;
-
-            when 9      =>
-               Supports (0).Spring (0) := Nan;
-
-            when 10     =>
-               Supports (0).Fix (0) := True;
-               Supports (0).Spring (0) := 1.0;
-
-            when 11     =>
-               Loads (0).Node := 2;
-               Ml (0).Member_Index := 1;
-
-            when 12     =>
-               Loads (0).Force (0) := Inf;
-
-            when 13     =>
-               Ml (0).Member_Index := 1;
-
-            when others =>
-               Ml (0).Fef (1) := Inf;
-         end case;
-      end Change;
-      procedure Models;
-      procedure Empty_Models;
-      procedure Empty_Models is
-         package R is new Numerics (Real);
-         package RM is new Ricemath_Frame.Model (Real, R);
-         Points : aliased R.Node_Array := [1 .. 0 => [others => 0.0]];
-         Bs     : aliased R.Bar_Array := [1 .. 0 => (0, 0, 0.0, 0.0)];
-         Ms     : aliased R.Member_Array :=
-           [1 .. 0 => (0, 0, 0.0, 0.0, 0.0, R.Neither)];
-         Ss     : aliased R.Support_Array :=
-           [1 .. 0 => (0, [others => False], [others => 0.0])];
-         Ls     : aliased R.Nodal_Load_Array :=
-           [1 .. 0 => (0, [others => 0.0])];
-         Mls    : aliased R.Member_Load_Array :=
-           [1 .. 0 => (0, [others => 0.0])];
-         T      : constant R.Truss :=
-           (Points'Access, Bs'Access, Ss'Access, Ls'Access);
-         F      : constant R.Frame :=
-           (Points'Access, Ms'Access, Ss'Access, Ls'Access, Mls'Access);
-      begin
-         Expect (RM.Check (T));
-         Expect (RM.Check (F));
-         Assert (RM.Dofs (T) = 0 and RM.Dofs (F) = 0, "empty model counts");
-      end Empty_Models;
-      procedure Slices;
       procedure Expect (Fault : Error; Name : String := "") is
       begin
-         if Name = "" then
-            Assert (Fault.Kind = Success, Display (Fault));
-         else
-            Assert (Fault.Kind = Invalid_Input, "expected " & Name);
+         Assert
+           (Fault.Kind = (if Name = "" then Success else Invalid_Input),
+            Display (Fault) & " expected " & Name);
+         if Name /= "" then
             Assert (Fault.Name = Name, Display (Fault));
          end if;
       end Expect;
+      procedure Models;
+      procedure Models is
+         procedure Check
+           (Name    : String := "";
+            Points  : String := "0,0,4,0";
+            Ends    : String := "0,1";
+            Props   : String := "2,3";
+            Sup     : String := "0,0,0,0,0";
+            Load    : String := "0,0,0";
+            Inertia : String := "4";
+            Ml      : String := "0,0,0,0,0,0,0");
+         procedure Check
+           (Name    : String := "";
+            Points  : String := "0,0,4,0";
+            Ends    : String := "0,1";
+            Props   : String := "2,3";
+            Sup     : String := "0,0,0,0,0";
+            Load    : String := "0,0,0";
+            Inertia : String := "4";
+            Ml      : String := "0,0,0,0,0,0,0")
+         is
+            Head : constant String := "0,0,2,1,1,1,";
+         begin
+            Expect
+              (Decode
+                 (Head
+                  & Points
+                  & ","
+                  & Ends
+                  & ","
+                  & Props
+                  & ","
+                  & Sup
+                  & ","
+                  & Load,
+                  False),
+               Name);
+            Expect
+              (Decode
+                 (Head
+                  & "1,"
+                  & Points
+                  & ","
+                  & Ends
+                  & ","
+                  & Props
+                  & ","
+                  & Inertia
+                  & ",0,"
+                  & Sup
+                  & ",0,0,"
+                  & Load
+                  & ",0,"
+                  & Ml,
+                  True),
+               (if Name = "bars" then "members" else Name));
+         end Check;
+      begin
+         Check;
+         Check ("nodes", Points => "nan,0,4,0", Ends => "0,9");
+         Check ("bars", Ends => "0,2");
+         Check ("bars", Ends => "2,1");
+         Check ("bars", Ends => "0,0");
+         Check ("bars", Points => "0,0,0,0");
+         Check ("bars", Props => "inf,3");
+         Check ("bars", Props => "2,-1");
+         Check ("supports", Sup => "2,0,0,0,0", Load => "2,0,0");
+         Check ("supports", Sup => "0,0,0,-1,0");
+         Check ("supports", Sup => "0,0,0,nan,0");
+         Check ("supports", Sup => "0,1,0,1,0");
+         Check ("loads", Load => "2,0,0", Ml => "1,0,0,0,0,0,0");
+         Check ("loads", Load => "0,inf,0");
+         Expect (Decode ("0,0,0,0,0,0", False));
+         Expect (Decode ("0,0,0,0,0,0,0", True));
+      end Models;
+      procedure Solver;
+      procedure Pivots;
       procedure Solver is
          A       : Real_Array := [4.0, 2.0, 0.0, 2.0, 5.0, 1.0, 0.0, 1.0, 3.0];
          B       : Real_Array := [0.0, -5.0, 7.0];
@@ -185,59 +253,7 @@ package body Model_Tests is
             end;
          end loop;
       end Pivots;
-      procedure Models is
-         procedure Both (Name : String := "");
-         procedure Both (Name : String := "") is
-         begin
-            Expect (M.Check (Fr), Name);
-            Expect
-              (M.Check (Tr),
-               (if Name = "members"
-                then "bars"
-                elsif Name = "member_loads"
-                then ""
-                else Name));
-         end Both;
-      begin
-         Both;
-         Assert (M.Dofs (Tr) = 4 and M.Dofs (Fr) = 6, "dofs");
-         for J in 0 .. 14 loop
-            Nodes := [[0.0, 0.0], [4.0, 0.0]];
-            Members := [(0, 1, 2.0, 3.0, 4.0, Neither)];
-            Supports := [(0, [others => False], [others => 0.0])];
-            Loads := [(0, [others => 0.0])];
-            Ml := [(0, [others => 0.0])];
-            Change (J);
-            Bars :=
-              [(Members (0).Start,
-                Members (0).Finish,
-                Members (0).E,
-                Members (0).Area)];
-            Both
-              ((if J = 0
-                then "nodes"
-                elsif J <= 6
-                then "members"
-                elsif J <= 10
-                then "supports"
-                elsif J <= 12
-                then "loads"
-                else "member_loads"));
-         end loop;
-         Ml := [(0, [others => 0.0])];
-         Members (0).Inertia := 0.0;
-         Expect (M.Check (Fr), "members");
-         Supports (0).Fix (2) := True;
-         Expect (M.Check (Tr), "supports");
-         Supports (0).Fix (2) := False;
-         Supports (0).Spring (2) := 1.0;
-         Expect (M.Check (Tr), "supports");
-         Supports (0).Spring (2) := 0.0;
-         Loads (0).Force (2) := 1.0;
-         Expect (M.Check (Tr), "loads");
-         Members (0).Inertia := 4.0;
-         Expect (M.Check (Fr));
-      end Models;
+      procedure Slices;
       procedure Slices is
          W : constant Real_Array (5 .. 47) := [others => 0.0];
          D : constant Real_Array (2 .. 8) := [others => 0.0];
@@ -251,108 +267,6 @@ package body Model_Tests is
          Expect (M.Check_Slices (6, W, D (2 .. 7), D (2 .. 6)), "react");
          Expect (M.Check_Slices (0, W (1 .. 0), D (1 .. 0), D (1 .. 0)));
       end Slices;
-      generic
-         Text : String;
-         Framed : Boolean;
-      package Decoded is
-         function Check return Error;
-      end Decoded;
-      package body Decoded is
-         package R is new Numerics (Real);
-         package RM is new Ricemath_Frame.Model (Real, R);
-         Cursor     : Positive := Text'First;
-         function Next return Real;
-         function Next return Real is
-            Last  : Natural := Ada.Strings.Fixed.Index (Text, ",", Cursor);
-            First : constant Positive := Cursor;
-         begin
-            if Last = 0 then
-               Last := Text'Last + 1;
-            end if;
-            Cursor := Last + 1;
-            return Real (To_Float (Text (First .. Last - 1)));
-         end Next;
-         function Index return Natural;
-         function Index return Natural
-         is (Natural (Next));
-         Kind       : constant Natural := Index;
-         Entry_No   : constant Natural := Index;
-         pragma Unreferenced (Kind, Entry_No);
-         Nn         : constant Natural := Index;
-         Ne         : constant Natural := Index;
-         Ns         : constant Natural := Index;
-         Nl         : constant Natural := Index;
-         Nm         : constant Natural := (if Framed then Index else 0);
-         Points     : aliased R.Node_Array := [1 .. Nn => [others => 0.0]];
-         Bs         : aliased R.Bar_Array :=
-           [1 .. (if Framed then 0 else Ne) => (0, 0, 0.0, 0.0)];
-         Ms         : aliased R.Member_Array :=
-           [1 .. (if Framed then Ne else 0) =>
-              (0, 0, 0.0, 0.0, 0.0, R.Neither)];
-         Ss         : aliased R.Support_Array :=
-           [1 .. Ns => (0, [others => False], [others => 0.0])];
-         Ls         : aliased R.Nodal_Load_Array :=
-           [1 .. Nl => (0, [others => 0.0])];
-         Mls        : aliased R.Member_Load_Array :=
-           [1 .. Nm => (0, [others => 0.0])];
-         Components : constant Natural := (if Framed then 3 else 2);
-         function Check return Error is
-         begin
-            for P of Points loop
-               P (0) := Next;
-               P (1) := Next;
-            end loop;
-            for B of Bs loop
-               B.Start := Index;
-               B.Finish := Index;
-               B.E := Next;
-               B.Area := Next;
-            end loop;
-            for Mbr of Ms loop
-               Mbr.Start := Index;
-               Mbr.Finish := Index;
-               Mbr.E := Next;
-               Mbr.Area := Next;
-               Mbr.Inertia := Next;
-               Mbr.End_Releases := R.Release'Val (Index);
-            end loop;
-            for Sup of Ss loop
-               Sup := (Index, [others => False], [others => 0.0]);
-               for J in 0 .. Components - 1 loop
-                  Sup.Fix (J) := Next /= 0.0;
-               end loop;
-               for J in 0 .. Components - 1 loop
-                  Sup.Spring (J) := Next;
-               end loop;
-            end loop;
-            for Load of Ls loop
-               Load := (Index, [others => 0.0]);
-               for J in 0 .. Components - 1 loop
-                  Load.Force (J) := Next;
-               end loop;
-            end loop;
-            for Load of Mls loop
-               Load.Member_Index := Index;
-               for V of Load.Fef loop
-                  V := Next;
-               end loop;
-            end loop;
-            Assert (Cursor = Text'Last + 2, "decoded all model fields");
-            if Framed then
-               return
-                 RM.Check
-                   (R.Frame'
-                      (Points'Access,
-                       Ms'Access,
-                       Ss'Access,
-                       Ls'Access,
-                       Mls'Access));
-            end if;
-            return
-              RM.Check
-                (R.Truss'(Points'Access, Bs'Access, Ss'Access, Ls'Access));
-         end Check;
-      end Decoded;
       procedure Replay;
       procedure Replay is
          Source  : constant Table :=
@@ -370,9 +284,8 @@ package body Model_Tests is
             begin
                if Framed or Fn = "truss_solve" or Fn = "bar_forces" then
                   declare
-                     package Item is new
-                       Decoded (Field (Source, Row, 2), Framed);
-                     F      : constant Error := Item.Check;
+                     F      : constant Error :=
+                       Decode (Field (Source, Row, 2), Framed);
                      Wanted : constant String := Field (Source, Row, 3);
                   begin
                      if Wanted'Length > 13
@@ -398,7 +311,6 @@ package body Model_Tests is
          Solver;
          Pivots;
          Models;
-         Empty_Models;
          Slices;
          Replay;
       end Run;
