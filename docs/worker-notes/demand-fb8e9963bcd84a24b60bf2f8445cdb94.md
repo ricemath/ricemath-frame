@@ -4,3 +4,4 @@ I will preserve Rust checks and arithmetic order and use only repository sources
 I will run focused Ada tests and the declared project gate before handoff.
 Existing merged packages are present; I am auditing Rust parity and extending the Ada tests first.
 - 2026-12-15T10:08:04Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, CHANGELOG.md, README.md, ada/tests/element_tests.adb, benches/batch.rs, docs/benchmarks.md, docs/worker-notes/demand-fb8e9963bcd84a24b60bf2f8445cdb94.md, src/batch.rs, src/batch/kernel.rs, src/simd/aarch64.rs, src/simd/mod.rs.
+Added both-precision mechanics tests and replay for all six additional diagram functions; first Ada gate exposed formatting issues in the merged packages, now formatted.

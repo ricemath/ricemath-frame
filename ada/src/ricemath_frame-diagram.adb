@@ -61,10 +61,11 @@ package body Ricemath_Frame.Diagram is
       if F.Kind /= Success then
          return Fail3 (F);
       end if;
-      return Pack3
-        ([-(Q (0) + Nl * X),
-          Q (1) + W * X,
-          X * (Q (1) + W * X / N.Two) - Q (2)]);
+      return
+        Pack3
+          ([-(Q (0) + Nl * X),
+            Q (1) + W * X,
+            X * (Q (1) + W * X / N.Two) - Q (2)]);
    end Section_Forces;
    function Hermite_Part (D : N.Vector_6; L, X : Real) return Real is
       Xi  : constant Real := X / L;
@@ -121,8 +122,10 @@ package body Ricemath_Frame.Diagram is
       elsif not El.Helpers.Is_Finite (A) or else A < N.Zero then
          return Fail3 (El.Invalid ("a", "must be finite and not negative"));
       elsif not El.Helpers.Is_Finite (L) or else L <= N.Zero or else L < A then
-         return Fail3
-           (El.Invalid ("l", "must be finite, positive and not less than a"));
+         return
+           Fail3
+             (El.Invalid
+                ("l", "must be finite, positive and not less than a"));
       elsif Bad_X (X, L) then
          return Fail3 (X_Error);
       end if;
@@ -132,24 +135,23 @@ package body Ricemath_Frame.Diagram is
       end if;
       return Pack3 ([-Q (0), Q (1) + R, X * Q (1) - Q (2) + Mw]);
    end Section_Forces_Point;
-   function Linear_Error (Q : N.Vector_6; W1, W2, A, B, L, X : Real)
-      return Error
-   is
-     (if Finite_Vector ("q", Q).Kind /= Success
-      then Finite_Vector ("q", Q)
-      elsif El.Finite ("w1", W1).Kind /= Success
-      then El.Finite ("w1", W1)
-      elsif El.Finite ("w2", W2).Kind /= Success
-      then El.Finite ("w2", W2)
-      elsif not El.Helpers.Is_Finite (A) or else A < N.Zero
-      then El.Invalid ("a", "must be finite and not negative")
-      elsif not El.Helpers.Is_Finite (B) or else B <= A
-      then El.Invalid ("b", "must be finite and greater than a")
-      elsif not El.Helpers.Is_Finite (L) or else L <= N.Zero or else L < B
-      then El.Invalid ("l", "must be finite, positive and not less than b")
-      elsif Bad_X (X, L)
-      then X_Error
-      else (Success, 0, 0));
+   function Linear_Error
+     (Q : N.Vector_6; W1, W2, A, B, L, X : Real) return Error
+   is (if Finite_Vector ("q", Q).Kind /= Success
+       then Finite_Vector ("q", Q)
+       elsif El.Finite ("w1", W1).Kind /= Success
+       then El.Finite ("w1", W1)
+       elsif El.Finite ("w2", W2).Kind /= Success
+       then El.Finite ("w2", W2)
+       elsif not El.Helpers.Is_Finite (A) or else A < N.Zero
+       then El.Invalid ("a", "must be finite and not negative")
+       elsif not El.Helpers.Is_Finite (B) or else B <= A
+       then El.Invalid ("b", "must be finite and greater than a")
+       elsif not El.Helpers.Is_Finite (L) or else L <= N.Zero or else L < B
+       then El.Invalid ("l", "must be finite, positive and not less than b")
+       elsif Bad_X (X, L)
+       then X_Error
+       else (Success, 0, 0));
    function Section_Forces_Linear
      (Q : N.Vector_6; W1, W2, A, B, L, X : Real) return Forces_Results.Result
    is
@@ -164,7 +166,10 @@ package body Ricemath_Frame.Diagram is
          Wx : constant Real := W1 + (W2 - W1) * T / (B - A);
          R  : constant Real := T * (W1 + Wx) / N.Two;
          Mw : constant Real :=
-           T * T * (N.Two * W1 + Wx) / Real (Long_Float'(6.0))
+           T
+           * T
+           * (N.Two * W1 + Wx)
+           / Real (Long_Float'(6.0))
            + (X - A - T) * R;
       begin
          return Pack3 ([-Q (0), Q (1) + R, X * Q (1) - Q (2) + Mw]);
@@ -195,12 +200,11 @@ package body Ricemath_Frame.Diagram is
       end;
    end Section_Forces_Couple;
    function Base_Error (D : N.Vector_6; E, I : Real) return Error
-   is
-     (if Finite_Vector ("d", D).Kind /= Success
-      then Finite_Vector ("d", D)
-      elsif El.Positive_Value ("e", E).Kind /= Success
-      then El.Positive_Value ("e", E)
-      else El.Positive_Value ("i", I));
+   is (if Finite_Vector ("d", D).Kind /= Success
+       then Finite_Vector ("d", D)
+       elsif El.Positive_Value ("e", E).Kind /= Success
+       then El.Positive_Value ("e", E)
+       else El.Positive_Value ("i", I));
    function Moment_Integral (Q : N.Vector_6; X : Real) return Real
    is (X * X * (-Q (2) / N.Two + Q (1) * X / Real (Long_Float'(6.0))));
    function Past (X, A : Real) return Real
@@ -228,11 +232,13 @@ package body Ricemath_Frame.Diagram is
          if V.Kind /= Success or else not (X > N.Zero and then X < L) then
             return (if V.Kind /= Success then V else Pack2 (V.Value));
          end if;
-         return Add_Part
-           (V,
-            Moment_Integral (Q.Value, X)
-            + P * Z * Z * Z / Real (Long_Float'(6.0)),
-            E, I);
+         return
+           Add_Part
+             (V,
+              Moment_Integral (Q.Value, X)
+              + P * Z * Z * Z / Real (Long_Float'(6.0)),
+              E,
+              I);
       end;
    end Section_Deflection_Point;
    function Section_Deflection_Couple
@@ -254,15 +260,14 @@ package body Ricemath_Frame.Diagram is
          if V.Kind /= Success or else not (X > N.Zero and then X < L) then
             return (if V.Kind /= Success then V else Pack2 (V.Value));
          end if;
-         return Add_Part
-           (V, Moment_Integral (Q.Value, X) - M * Z * Z / N.Two, E, I);
+         return
+           Add_Part
+             (V, Moment_Integral (Q.Value, X) - M * Z * Z / N.Two, E, I);
       end;
    end Section_Deflection_Couple;
    function Section_Deflection_Linear
-     (D    : N.Vector_6;
-      E, I : Real;
-      Load : N.Linear_Load;
-      L, X : Real) return Deflection_Results.Result
+     (D : N.Vector_6; E, I : Real; Load : N.Linear_Load; L, X : Real)
+      return Deflection_Results.Result
    is
       B : constant Error := Base_Error (D, E, I);
       Q : constant Vr.Results.Result :=
@@ -285,12 +290,18 @@ package body Ricemath_Frame.Diagram is
          if V.Kind /= Success or else not (X > N.Zero and then X < L) then
             return (if V.Kind /= Success then V else Pack2 (V.Value));
          end if;
-         return Add_Part
-           (V,
-            Moment_Integral (Q.Value, X)
-            + (Za * Za * Za * Za * (Load.W1 / C24 + Slope * Za / C120)
-               - Zb * Zb * Zb * Zb * (Load.W2 / C24 + Slope * Zb / C120)),
-            E, I);
+         return
+           Add_Part
+             (V,
+              Moment_Integral (Q.Value, X)
+              + (Za
+                 * Za
+                 * Za
+                 * Za
+                 * (Load.W1 / C24 + Slope * Za / C120)
+                 - Zb * Zb * Zb * Zb * (Load.W2 / C24 + Slope * Zb / C120)),
+              E,
+              I);
       end;
    end Section_Deflection_Linear;
 end Ricemath_Frame.Diagram;

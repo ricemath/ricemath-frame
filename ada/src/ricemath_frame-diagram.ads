@@ -26,8 +26,7 @@ package Ricemath_Frame.Diagram with SPARK_Mode => Off is
    --  Linear load w1 at a to w2 at b, integrated up to x. Units: force/length.
    --  Errors: q,w1,w2 finite; a >= 0; b > a; l positive and >= b; x in [0,l].
    function Section_Forces_Linear
-     (Q : N.Vector_6; W1, W2, A, B, L, X : Real)
-      return Forces_Results.Result;
+     (Q : N.Vector_6; W1, W2, A, B, L, X : Real) return Forces_Results.Result;
    --  Couple m at a: the moment drops by m after a. Units: moment, length.
    --  Errors: q,m finite; l positive; a in [0,l]; then Section_Forces errors.
    function Section_Forces_Couple
@@ -45,10 +44,8 @@ package Ricemath_Frame.Diagram with SPARK_Mode => Off is
    --  Section_Deflection plus the linear-load part. Units: as above.
    --  Errors: d,e,i; Fef_Linear errors; then Section_Deflection errors.
    function Section_Deflection_Linear
-     (D    : N.Vector_6;
-      E, I : Real;
-      Load : N.Linear_Load;
-      L, X : Real) return Deflection_Results.Result;
+     (D : N.Vector_6; E, I : Real; Load : N.Linear_Load; L, X : Real)
+      return Deflection_Results.Result;
 private
    package El is new Element (Real, N);
    package Fe is new Fixed_End (Real, N);

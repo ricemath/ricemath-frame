@@ -39,10 +39,22 @@ package body Element_Tests is
                C := ASCII.HT;
             end if;
          end loop;
-         Text := To_Unbounded_String (Header);
+         if Ada.Strings.Fixed.Index (Path, "diagram_") = 0 then
+            Text := To_Unbounded_String (Header);
+         end if;
          Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
          while not Ada.Text_IO.End_Of_File (File) loop
-            Append (Text, Ada.Text_IO.Get_Line (File) & ASCII.LF);
+            declare
+               Line : Unbounded_String :=
+                 To_Unbounded_String (Ada.Text_IO.Get_Line (File));
+               Pos : Natural := Index (Line, "\t");
+            begin
+               while Pos > 0 loop
+                  Replace_Slice (Line, Pos, Pos + 1, [ASCII.HT]);
+                  Pos := Index (Line, "\t");
+               end loop;
+               Append (Text, Line & ASCII.LF);
+            end;
          end loop;
          Ada.Text_IO.Close (File);
          return Parse (To_String (Text), Path);

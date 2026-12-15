@@ -30,8 +30,7 @@ package body Ricemath_Frame.Varying is
          return El.Positive_Value ("l", L);
       elsif not El.Helpers.Is_Finite (A) or else A < N.Zero then
          return El.Invalid ("a", "must be finite and at least 0");
-      elsif not El.Helpers.Is_Finite (B) or else not (A < B) or else B > L
-      then
+      elsif not El.Helpers.Is_Finite (B) or else not (A < B) or else B > L then
          return El.Invalid ("b", "must be finite, with a < b <= l");
       end if;
       return (Success, 0, 0);
@@ -72,8 +71,8 @@ package body Ricemath_Frame.Varying is
          for V of Acc loop
             V := Half * V;
          end loop;
-         return Pack
-           ([N.Zero, -Acc (0), -Acc (1), N.Zero, -Acc (2), -Acc (3)]);
+         return
+           Pack ([N.Zero, -Acc (0), -Acc (1), N.Zero, -Acc (2), -Acc (3)]);
       end;
    end Fef_Linear;
    function Fef_Axial_Uniform (N_Load, L : Real) return Results.Result is
@@ -98,8 +97,13 @@ package body Ricemath_Frame.Varying is
       elsif not El.Helpers.Is_Finite (A) or else A < N.Zero or else A > L then
          return Failure (El.Invalid ("a", "must be finite, with 0 <= a <= l"));
       end if;
-      return Pack
-        ([-(P * ((L - A) / L)), N.Zero, N.Zero, -(P * (A / L)),
-          N.Zero, N.Zero]);
+      return
+        Pack
+          ([-(P * ((L - A) / L)),
+            N.Zero,
+            N.Zero,
+            -(P * (A / L)),
+            N.Zero,
+            N.Zero]);
    end Fef_Axial_Point;
 end Ricemath_Frame.Varying;
