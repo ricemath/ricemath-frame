@@ -124,12 +124,7 @@ package body Ricemath_Frame.Frames is
       return Q;
    end Product;
    function Vector (P : Member_Parts; U : Real_Array) return Vector_6
-   is ([Get (U, P.Ds (0)),
-        Get (U, P.Ds (1)),
-        Get (U, P.Ds (2)),
-        Get (U, P.Ds (3)),
-        Get (U, P.Ds (4)),
-        Get (U, P.Ds (5))]);
+   is ([for J in 0 .. 5 => Get (U, P.Ds (J))]);
    function Forces (P : Member_Parts; U : Real_Array) return Vector_6;
    function Forces (P : Member_Parts; U : Real_Array) return Vector_6 is
       Q : Vector_6 := Product (P.K, Rotate (Vector (P, U), P.C, P.S));
