@@ -241,11 +241,11 @@ package body Fixture_Tests is
                Solver_Tests.Portal'Access));
          Result.Add_Test
            (Caller.Create
-              ("Given thermal loads and strains, When recovered, Then mechanics",
+              ("Given thermal loads, When recovered, Then mechanics",
                Thermal_Truss_Tests.Properties'Access));
          Result.Add_Test
            (Caller.Create
-              ("Given member loads, When evaluated in both reals, Then mechanics",
+              ("Given member loads, When evaluated, Then mechanics",
                Varying_Diagram_Tests.Properties'Access));
          return Result;
       end Suite;
