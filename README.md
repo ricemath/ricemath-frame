@@ -425,7 +425,7 @@ pub fn fef_couple_batch<T: Float>(m: &[T], a: &[T], l: &[T], out: &mut [Lane<T>]
 
 ### `batch_kernel`
 
-**In plain words:** Tells you which kernel the batch functions use. It gives `"scalar"`.
+**In plain words:** Tells you which kernel the batch functions use. It gives the text scalar.
 - **Call:**
 
 ```rust
