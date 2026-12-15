@@ -32,6 +32,7 @@ is
    end Sqrtf;
 
    --  The product x * x as a high part and the exact error of that part.
+   procedure Square (X : Long_Float; Hi, Lo : out Long_Float);
    procedure Square (X : Long_Float; Hi, Lo : out Long_Float) is
       Split : constant Long_Float := 134217728.0 + 1.0;
       Xc    : constant Long_Float := X * Split;
