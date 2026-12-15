@@ -32,3 +32,4 @@ Full gate rerun continues with writable caches; completed checks remain green.
 Gate reached the final XLL harness; Wine failed on read-only /run/user/1000. Redirecting XDG_RUNTIME_DIR to target/runtime and rerunning the unchanged gate.
 Kept the replay operation list in its original compact layout to preserve the row line budget; the gate will rebuild and verify that test unit.
 Direct Wine probe still fails on /run/user/1000 despite XDG_RUNTIME_DIR. Keeping gate unchanged; the current rerun will verify final Ada test formatting and record the environment blocker.
+Final gate rerun continues; Ada implementation and replay tests are complete. Wine runtime permissions remain the known environment limit.
