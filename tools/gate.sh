@@ -303,6 +303,9 @@ for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
+step "batch benchmark document and README checks"
+cargo test --offline --locked $J --bench batch
+
 step "validation report equals docs/validation-report.json"
 cargo run --offline --locked $J --example validation_report -- target/validation-report.json
 cmp target/validation-report.json docs/validation-report.json
