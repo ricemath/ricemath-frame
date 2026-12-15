@@ -28,3 +28,4 @@ The gate rerun continues with a writable cache under target/. No source change w
 The gate rerun continues with a writable cache under target/. No source change was needed for the cache error.
 The gate rerun continues with a writable cache under target/. No source change was needed for the cache error.
 The gate rerun continues with a writable cache under target/. No source change was needed for the cache error.
+The cache-adjusted gate passed all SIMD checks, Go race and cross builds, Ada, WebAssembly, Python and Perl. MATLAB/Octave checks are in progress; waiting for the gate end.
