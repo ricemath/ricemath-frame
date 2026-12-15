@@ -28,3 +28,4 @@ Rerun uses writable caches and Wine runtime. Shortened only the test input-name 
 - 2026-12-15T09:09:42Z launcher: no commit for 60 s; 1277 s elapsed. Files changed so far: ada/src/ricemath_frame-thermal.adb, ada/src/ricemath_frame-thermal.ads, ada/src/ricemath_frame-trusses.adb, ada/src/ricemath_frame-trusses.ads, ada/tests/element_tests.adb, ada/tests/fixture_tests.adb, ada/tests/thermal_truss_tests.adb, ada/tests/thermal_truss_tests.ads, docs/worker-notes/demand-eeb9b91aebfc432da51c516655a90c5c.md.
 The shortened tests passed all 16 AUnit cases in the full gate. Go and wasm passed again; remaining bindings continue.
 Python tests and wheel checks passed on the rerun. Perl packaging and the remaining runtime checks continue.
+Perl packaging and Octave passed again, with zero fixture differences. Gate is back at Excel runtime tests before XLL.
