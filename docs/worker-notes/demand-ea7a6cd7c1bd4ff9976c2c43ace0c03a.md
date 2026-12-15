@@ -30,3 +30,4 @@ The gate rerun continues with a writable cache under target/. No source change w
 The gate rerun continues with a writable cache under target/. No source change was needed for the cache error.
 The cache-adjusted gate passed all SIMD checks, Go race and cross builds, Ada, WebAssembly, Python and Perl. MATLAB/Octave checks are in progress; waiting for the gate end.
 The remaining binding checks continue. The source diff has 266 added lines and touches only task paths and the required notes file.
+The gate reached the final XLL harness after all earlier checks passed, but Wine could not write its runtime directory. Rerun with XDG_RUNTIME_DIR and XDG_CACHE_HOME under target/; no source fix is needed.
