@@ -4,9 +4,7 @@ is
    function C (C64 : Long_Float) return Real
    is (Real (C64));
    function Failure (F : Error) return Results.Result
-   is (if F.Kind = Invalid_Input
-       then (Invalid_Input, F.Name_Length, F.Reason_Length, F)
-       else (No_Value, 0, F.Reason_Length, F));
+   is ((F.Kind, F.Name_Length, F.Reason_Length, F));
    type Four is array (0 .. 3) of Real;
    function Shape (Xi, Eta, L : Real) return Four
    is ([Eta * Eta * (1.0 + 2.0 * Xi),

@@ -4,13 +4,9 @@ is
    function C (C64 : Long_Float) return Real
    is (Real (C64));
    function Failure (F : Error) return Matrix_6_Results.Result
-   is (if F.Kind = Invalid_Input
-       then (Invalid_Input, F.Name_Length, F.Reason_Length, F)
-       else (No_Value, 0, F.Reason_Length, F));
+   is ((F.Kind, F.Name_Length, F.Reason_Length, F));
    function Failure_4 (F : Error) return Matrix_4_Results.Result
-   is (if F.Kind = Invalid_Input
-       then (Invalid_Input, F.Name_Length, F.Reason_Length, F)
-       else (No_Value, 0, F.Reason_Length, F));
+   is ((F.Kind, F.Name_Length, F.Reason_Length, F));
    function Invalid (Name, Reason : String) return Error
    is ((Invalid_Input, Name'Length, Reason'Length, Name, Reason));
    function Overflow return Error
@@ -24,7 +20,6 @@ is
        then (Success, 0, 0)
        else Invalid (Name, "must be finite and greater than 0"));
    type Parts_Array is array (0 .. 4) of Real;
-   function Parts (E, A, I, L : Real) return Parts_Array;
    function Parts (E, A, I, L : Real) return Parts_Array is
       Axial : constant Real := E * (A / L);
       F1    : constant Real := E * (I / L);
@@ -58,7 +53,6 @@ is
        then Positive_Value ("a", A)
        else Positive_Value ("i", I));
    package Directions is new Value_Results (N.Vector_3);
-   function Direction (Start, Finish : N.Vector_2) return Directions.Result;
    function Direction (Start, Finish : N.Vector_2) return Directions.Result is
       Dx, Dy, L : Real;
    begin
@@ -77,17 +71,12 @@ is
       end if;
       return (Success, 0, 0, [Dx / L, Dy / L, L]);
    end Direction;
-   function Geometric_Parts (Force, L : Real) return Parts_Array;
    function Geometric_Parts (Force, L : Real) return Parts_Array is
       Base : constant Real := Force / C (30.0);
       H2   : constant Real := -(L * Base);
    begin
       return [0.0, C (36.0) * (Base / L), C (3.0) * Base, -C (4.0) * H2, H2];
    end Geometric_Parts;
-   function Build
-     (E, A, I, Force, L : Real;
-      Start, Finish     : N.Vector_2;
-      Geometric, Global : Boolean) return Matrix_6_Results.Result;
    function Build
      (E, A, I, Force, L : Real;
       Start, Finish     : N.Vector_2;
