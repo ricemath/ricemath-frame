@@ -79,18 +79,18 @@ fn lane_at<T: Float>(out: &Lane<T>, want: &Lane<T>, index: T) -> Result<T, Error
 fn fixture_rows<T: Float>() {
     let none: Lane<T> = Err(Error::NoValue { reason: "unset" });
     let uniform = common::replay::<T, _>("fef_uniform", |a| {
-        let mut out = [none];
-        fef_uniform_batch(&a[1..2], &a[2..3], &mut out).unwrap();
+        let mut out = [none; 8];
+        fef_uniform_batch(&[a[1]; 8], &[a[2]; 8], &mut out).unwrap();
         lane_at(&out[0], &fef_uniform(a[1], a[2]), a[0])
     });
     let point = common::replay::<T, _>("fef_point", |a| {
-        let mut out = [none];
-        fef_point_batch(&a[1..2], &a[2..3], &a[3..4], &mut out).unwrap();
+        let mut out = [none; 8];
+        fef_point_batch(&[a[1]; 8], &[a[2]; 8], &[a[3]; 8], &mut out).unwrap();
         lane_at(&out[0], &fef_point(a[1], a[2], a[3]), a[0])
     });
     let couple = common::replay::<T, _>("fef_couple", |a| {
-        let mut out = [none];
-        fef_couple_batch(&a[1..2], &a[2..3], &a[3..4], &mut out).unwrap();
+        let mut out = [none; 8];
+        fef_couple_batch(&[a[1]; 8], &[a[2]; 8], &[a[3]; 8], &mut out).unwrap();
         lane_at(&out[0], &fef_couple(a[1], a[2], a[3]), a[0])
     });
     // The batch lane and the scalar function agree, so each report equals the scalar one.
