@@ -71,7 +71,8 @@ mod readme_examples {
         use ricemath_frame::{Frame, Member, NodalLoad, Release, Support, frame_solve, work_len};
 
         fn main() {
-            // A cantilever: one beam, fixed at node 0, with a downward load at node 1.
+            // A cantilever: one beam, fixed at node 0,
+            // with a downward load at node 1.
             let nodes = [[0.0_f64, 0.0], [2.0, 0.0]];
             let members = [Member {
                 start: 0,
@@ -117,7 +118,8 @@ mod readme_examples {
         use ricemath_frame::{Frame, Member, NodalLoad, Release, frame_solve, work_len};
 
         fn main() {
-            // The same beam with no support: it is a mechanism, so there is no answer.
+            // The same beam with no support: it is a mechanism,
+            // so there is no answer.
             let nodes = [[0.0_f64, 0.0], [2.0, 0.0]];
             let members = [Member {
                 start: 0,
@@ -520,7 +522,7 @@ fn readme_indexes_root_functions() {
             let name = name.rsplit("::").next().unwrap_or_default();
             if name.starts_with(char::is_lowercase) {
                 assert!(
-                    readme.contains(&format!("| [`{name}`](#{name}) |")),
+                    readme.contains(&format!("- [`{name}`](#{name}): returns ")),
                     "missing index row: {name}"
                 );
             }
