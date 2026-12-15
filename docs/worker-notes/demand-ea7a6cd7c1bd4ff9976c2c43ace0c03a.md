@@ -19,3 +19,4 @@ All ARM64 configurations passed, including optimized, forced scalar and no_std. 
 The gate rerun continues with a writable cache under target/. No source change was needed for the cache error.
 The gate rerun continues with a writable cache under target/. No source change was needed for the cache error.
 The gate rerun continues with a writable cache under target/. No source change was needed for the cache error.
+The gate rerun continues with a writable cache under target/. No source change was needed for the cache error.
