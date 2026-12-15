@@ -71,6 +71,7 @@ is
       Mantissa_Digits : constant Positive := Real'Machine_Mantissa;
       Pivot_Ulps      : constant Real := Real (C64_Pivot_Ulps);
       --  Node and component indices start at zero, as in Rust.
+      type Real_Array is array (Natural range <>) of Real;
       type Vector_2 is array (Natural range 0 .. 1) of Real;
       type Vector_3 is array (Natural range 0 .. 2) of Real;
       type Vector_6 is array (Natural range 0 .. 5) of Real;
