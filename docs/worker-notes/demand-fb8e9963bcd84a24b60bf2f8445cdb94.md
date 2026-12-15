@@ -16,3 +16,4 @@ Restored unchanged test sections after formatting; retained only replay extensio
 git show returned abbreviated source text, so it could not restore unchanged declarations. Used the raw Git blob instead to avoid that display truncation.
 Restored the unchanged Evaluate dispatch from the available base prefix and kept the larger argument buffer. This removes unrelated formatter churn while preserving every new replay.
 Kept the compact original row-count table layout; total added lines are now within the task limit. Full Rust tests and doctests have passed; no_std and the remaining language checks are in progress.
+Both standard and no_std Rust suites passed. Ada source and test changes remain confined to the assigned packages and tests; the gate continues through cross-platform checks.
