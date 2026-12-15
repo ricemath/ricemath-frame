@@ -224,6 +224,10 @@ package body Fixture_Tests is
            (Caller.Create
               ("Given releases, When transformed, Then Rust properties",
                Release_Tests.Properties'Access));
+         Result.Add_Test
+           (Caller.Create
+              ("Given edge inputs, When released, Then limits match",
+               Release_Tests.Limits'Access));
          return Result;
       end Suite;
       function Execute is new AUnit.Run.Test_Runner_With_Status (Suite);

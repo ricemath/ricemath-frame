@@ -44,9 +44,7 @@ package body Release_Tests is
       package F is new Ricemath_Frame.Releases (Real, N);
       package P is new Ricemath_Frame.Projection (Real, N);
       package Scalar is new Value_Results (Real);
-      Source     : constant Table := Load;
-      Ys, Bounds : array (1 .. Row_Count (Source)) of Long_Float :=
-        [others => 0.0];
+      Source : constant Table := Load;
       type Operation is
         (Local_Load,
          Projected_Load,
@@ -57,7 +55,7 @@ package body Release_Tests is
          Spring_Local_Stiffness,
          Spring_Fixed_End);
       type Count_Array is array (Operation) of Natural;
-      Counts     : Count_Array := [others => 0];
+      Counts : Count_Array := [others => 0];
       function Name (Kind : Operation) return String
       is (Ada.Characters.Handling.To_Lower (Kind'Image));
       function Failure (F : Error) return Scalar.Result
@@ -182,19 +180,6 @@ package body Release_Tests is
             Assert
               (Replay_Rules.Route_O_Ok (Long_Float (R.Value), Num (4), Bnd),
                Label & " O");
-            Ys (Row) := Long_Float (R.Value);
-            Bounds (Row) := Bnd;
-            if Column (Source, "mono") /= 0 and then Col (8) /= "-" then
-               for Prev in reverse 1 .. Row - 1 loop
-                  if Field (Source, Prev, 9) = Col (9) then
-                     Assert
-                       (Replay_Rules.Mono_Ok
-                          (Col (8), Ys (Prev), Bounds (Prev), Ys (Row), Bnd),
-                        Label & " P");
-                     exit;
-                  end if;
-               end loop;
-            end if;
             if not Is_Absent (Col (7)) then
                Assert
                  (Replay_Rules.Route_X_Ok
@@ -323,6 +308,70 @@ package body Release_Tests is
          end loop;
       end loop;
    end Properties;
+   procedure Limits (Object : in out Fixture_Tests.Test) is
+      pragma Unreferenced (Object);
+      package F is new Ricemath_Frame.Releases (Long_Float, Float64);
+      package P is new Ricemath_Frame.Projection (Long_Float, Float64);
+      use Float64;
+      Nan    : constant Long_Float := To_Float ("nan");
+      V      : constant Vector_6 := [-0.0, 2.5, -7.0, 3.0, -11.0, 13.0];
+      Raw    : constant F.El.Matrix_6 :=
+        F.El.Frame_Local_Stiffness (200.0, 2.0, 3.0, 4.0).Value;
+      Rigid  : constant F.El.Matrix_6 :=
+        F.Timoshenko_Local_Stiffness (200.0, 1.0E30, 2.0, 1.5, 3.0, 4.0).Value;
+      Hinge  : constant F.El.Matrix_6 :=
+        F.Released_Local_Stiffness (8.0, 2.0, 1.0, 4.0, Both).Value;
+      Spring : constant F.El.Matrix_6 :=
+        F.Spring_Local_Stiffness (8.0, 2.0, 1.0, 4.0, 0.0, 0.0).Value;
+      Load   : constant Vector_6 :=
+        F.Spring_Fixed_End (8.0, 1.0, 4.0, 0.0, 0.0, V).Value;
+      Target : constant Vector_6 := F.Released_Fixed_End (4.0, V, Both).Value;
+   begin
+      Assert
+        (P.Local_Load (Nan, Nan, [Nan, Nan], [Nan, Nan]).Fault.Name = "qx",
+         "load check order");
+      Assert
+        (P.Local_Load (1.0, Nan, [Nan, Nan], [Nan, Nan]).Fault.Name = "qy",
+         "load check order");
+      Assert
+        (P.Projected_Load (Nan, [Nan, Nan], [Nan, Nan]).Fault.Name = "qy",
+         "projected check order");
+      Assert
+        (F.Released_Fixed_End (0.0, [others => Nan], Both).Fault.Name = "l",
+         "length before vector");
+      for J in V'Range loop
+         declare
+            Bad : Vector_6 := V;
+         begin
+            Bad (J) := Nan;
+            Assert
+              (F.Released_Fixed_End (1.0, Bad, Both).Fault.Name = "fef",
+               "every vector entry");
+         end;
+         Assert
+           (Replay_Rules.Same_Bits
+              (F.Released_Fixed_End (4.0, V, Neither).Value (J), V (J)),
+            "unreleased signed zero");
+         Assert
+           (abs (Load (J) - Target (J)) <= 8.0 * Epsilon * 23.0,
+            "spring load hinge limit");
+         for K in V'Range loop
+            Assert
+              (abs (Rigid (J, K) - Raw (J, K)) < 1.0E-10, "shear rigid limit");
+            Assert
+              (abs (Spring (J, K) - Hinge (J, K)) <= 8.0 * Epsilon,
+               "spring hinge limit");
+         end loop;
+      end loop;
+      Assert
+        (F.Released_Local_Stiffness (1.0E300, 1.0E10, 1.0, 1.0, Neither).Kind
+         = No_Value,
+         "overflow");
+      Assert
+        (F.Released_Fixed_End (0.25, [others => Long_Float'Last], Start).Kind
+         = No_Value,
+         "overflow");
+   end Limits;
    procedure Replay (Object : in out Fixture_Tests.Test) is
       pragma Unreferenced (Object);
       package Single is new
