@@ -1,6 +1,8 @@
 // Makes libm_vectors.tsv: columns kind, x bits, y bits, result bits (hex). The result comes
 // from the libm crate of Cargo.lock. Build it in a scratch crate with the libm dependency.
 fn main() {
+    println!("# generator: ada/tests/gen_libm_vectors.rs; libm 0.2.16");
+    println!("kind\tx\ty\tresult");
     let mut s: u64 = 0x9e37_79b9_7f4a_7c15;
     let mut next = || {
         s = s.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1_442_695_040_888_963_407);
