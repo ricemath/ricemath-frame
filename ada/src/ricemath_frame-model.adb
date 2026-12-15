@@ -1,6 +1,8 @@
 with Ricemath_Frame.Float_Helpers;
 
-package body Ricemath_Frame.Model with SPARK_Mode => Off is
+package body Ricemath_Frame.Model
+  with SPARK_Mode => Off
+is
    --  Float checks reject NaN and infinity outside SPARK.
    use N;
    package H is new Float_Helpers (Real);
@@ -8,17 +10,27 @@ package body Ricemath_Frame.Model with SPARK_Mode => Off is
    is (Invalid_Input, Name'Length, Reason'Length, Name, Reason);
    function Work_Len (Count : Natural) return Natural
    is (Count * (Count + 1));
-   function Dofs (Item : Truss) return Natural is (2 * Item.Nodes'Length);
-   function Dofs (Item : Frame) return Natural is (3 * Item.Nodes'Length);
+   function Dofs (Item : Truss) return Natural
+   is (2 * Item.Nodes'Length);
+   function Dofs (Item : Frame) return Natural
+   is (3 * Item.Nodes'Length);
    function Check_Element
-     (Name : String; Nodes : Node_Array; First, Last : Natural;
-      Properties : Real_Array) return Error is
+     (Name        : String;
+      Nodes       : Node_Array;
+      First, Last : Natural;
+      Properties  : Real_Array) return Error;
+   function Check_Element
+     (Name        : String;
+      Nodes       : Node_Array;
+      First, Last : Natural;
+      Properties  : Real_Array) return Error is
    begin
-      if First >= Nodes'Length or else Last >= Nodes'Length
+      if First >= Nodes'Length
+        or else Last >= Nodes'Length
         or else First = Last
       then
-         return Invalid
-           (Name, "a node index is out of range, or start equals end");
+         return
+           Invalid (Name, "a node index is out of range, or start equals end");
       elsif (for some V of Properties => not H.Is_Finite (V) or else V <= Zero)
       then
          return Invalid (Name, "a value must be finite and greater than 0");
@@ -28,22 +40,30 @@ package body Ricemath_Frame.Model with SPARK_Mode => Off is
       return (Success, 0, 0);
    end Check_Element;
    function Check_Tail
-     (Nodes, Components : Natural; Supports : Support_Array;
-      Loads : Nodal_Load_Array) return Error is
+     (Nodes, Components : Natural;
+      Supports          : Support_Array;
+      Loads             : Nodal_Load_Array) return Error;
+   function Check_Tail
+     (Nodes, Components : Natural;
+      Supports          : Support_Array;
+      Loads             : Nodal_Load_Array) return Error is
    begin
       for S of Supports loop
          if S.Node >= Nodes then
             return Invalid ("supports", "a node index is out of range");
          elsif (for some J in S.Spring'Range =>
-           not H.Is_Finite (S.Spring (J)) or else S.Spring (J) < Zero
-           or else (S.Fix (J) and then S.Spring (J) > Zero)
-           or else (J >= Components
-             and then (S.Fix (J) or else S.Spring (J) > Zero)))
+                  not H.Is_Finite (S.Spring (J))
+                  or else S.Spring (J) < Zero
+                  or else (S.Fix (J) and then S.Spring (J) > Zero)
+                  or else (J >= Components
+                           and then (S.Fix (J) or else S.Spring (J) > Zero)))
          then
-            return Invalid
-              ("supports", "a spring must be finite and at least 0, "
-               & "not on a fixed component, and a truss support "
-               & "has no rotation component");
+            return
+              Invalid
+                ("supports",
+                 "a spring must be finite and at least 0, "
+                 & "not on a fixed component, and a truss support "
+                 & "has no rotation component");
          end if;
       end loop;
       for L of Loads loop
@@ -51,9 +71,11 @@ package body Ricemath_Frame.Model with SPARK_Mode => Off is
            or else (for some V of L.Force => not H.Is_Finite (V))
            or else (Components = 2 and then L.Force (2) /= Zero)
          then
-            return Invalid
-              ("loads", "a node index is out of range, a value is not finite, "
-               & "or a truss load has a moment");
+            return
+              Invalid
+                ("loads",
+                 "a node index is out of range, a value is not finite, "
+                 & "or a truss load has a moment");
          end if;
       end loop;
       return (Success, 0, 0);
@@ -67,29 +89,34 @@ package body Ricemath_Frame.Model with SPARK_Mode => Off is
       end if;
       for B of Item.Bars.all loop
          declare
-            F : constant Error := Check_Element
-              ("bars", Item.Nodes.all, B.Start, B.Finish, [B.E, B.Area]);
+            F : constant Error :=
+              Check_Element
+                ("bars", Item.Nodes.all, B.Start, B.Finish, [B.E, B.Area]);
          begin
             if F.Kind /= Success then
                return F;
             end if;
          end;
       end loop;
-      return Check_Tail
-        (Item.Nodes'Length, 2, Item.Supports.all, Item.Loads.all);
+      return
+        Check_Tail (Item.Nodes'Length, 2, Item.Supports.all, Item.Loads.all);
    end Check;
    function Check (Item : Frame) return Error is
-      Tail : constant Error := Check_Tail
-        (Item.Nodes'Length, 3, Item.Supports.all, Item.Loads.all);
+      Tail : constant Error :=
+        Check_Tail (Item.Nodes'Length, 3, Item.Supports.all, Item.Loads.all);
    begin
       if not Check_Nodes (Item.Nodes.all) then
          return Invalid ("nodes", "every coordinate must be finite");
       end if;
       for M of Item.Members.all loop
          declare
-            F : constant Error := Check_Element
-              ("members", Item.Nodes.all, M.Start, M.Finish,
-               [M.E, M.Area, M.Inertia]);
+            F : constant Error :=
+              Check_Element
+                ("members",
+                 Item.Nodes.all,
+                 M.Start,
+                 M.Finish,
+                 [M.E, M.Area, M.Inertia]);
          begin
             if F.Kind /= Success then
                return F;
