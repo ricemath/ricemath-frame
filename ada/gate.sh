@@ -141,7 +141,7 @@ else
 with "aunit";
 with "$PWD/ada/ricemath_frame.gpr";
 project Ada_Tests is
-   for Source_Dirs use (".");
+   for Source_Dirs use (".", "$PWD/ada/tests");
    for Object_Dir use "tests";
    for Exec_Dir use "bin";
    for Main use ("run_tests.adb");
@@ -149,11 +149,13 @@ project Ada_Tests is
 end Ada_Tests;
 ADA_PROJECT
     cat > "$RICEMATH_ADA_BUILD/run_tests.adb" <<'ADA_DRIVER'
+with Fixture_Tests;
 with Frame_Tests;
 
 procedure Run_Tests is
 begin
    Frame_Tests.Run;
+   Fixture_Tests.Run;
 end Run_Tests;
 ADA_DRIVER
     nice -n 10 gprbuild -p -P "$RICEMATH_ADA_BUILD/ada_tests.gpr" -j2
