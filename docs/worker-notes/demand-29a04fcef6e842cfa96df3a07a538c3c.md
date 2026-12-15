@@ -11,3 +11,4 @@ All fixture routes pass; added Rust property ports for rotation, scaling, split 
 The new mechanics assertions pass. A gate self-check detected my concurrent source edit; rerunning with Ada sources held fixed. All new subprograms are at most 80 lines.
 Stable Ada gate passed compiler, formatting, proof and AUnit checks; gnatcheck is unavailable and skipped. The full gate has reached the C and language-binding checks.
 Full gate stopped at staticcheck because its default cache is read-only. Rerun with XDG_CACHE_HOME under target; no source or gate change is needed.
+Reviewed every public signature and its formula, units and errors. Clarified geometric coefficients and distributed-load units; no arithmetic changed.

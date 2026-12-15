@@ -23,7 +23,7 @@ package Ricemath_Frame.Element with SPARK_Mode => Off is
    --  Errors: e,a,start,end in order; coincident end; overflow.
    function Truss_Global_Stiffness
      (E, A : Real; Start, Finish : N.Vector_2) return Matrix_4_Results.Result;
-   --  Consistent geometric matrix: n/(30l) times the Hermite derivatives.
+   --  q=36n/(30l), g=3n/30, h=4ln/30, h2=-ln/30; axial zero.
    --  Units: force and length; tension positive. Errors: n,l; overflow.
    function Frame_Local_Geometric_Stiffness
      (Force, L : Real) return Matrix_6_Results.Result;
