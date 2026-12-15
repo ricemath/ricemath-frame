@@ -156,7 +156,7 @@ fn kernel_name_matches_dispatch() {
     );
 }
 
-// Given the feature and AVX2, when full vectors and tails run, then scalar bits match.
+// Given the feature and vector hardware, when full vectors and tails run, then scalar bits match.
 #[test]
 fn vector_edges_match_scalar() {
     for n in [3, 4, 5, 7, 8, 9, 15, 16, 17] {
@@ -189,4 +189,16 @@ fn edges<T: Float>(n: usize, p: f64, a: f64, l: f64) {
     for lane in &out {
         same(lane, &fef_couple(p, a, l));
     }
+}
+
+// Given ARM64 and simd, when dispatch runs, then NEON is used unless scalar is forced.
+#[cfg(all(feature = "simd", target_arch = "aarch64"))]
+#[test]
+fn arm64_kernel_selection() {
+    let expected = if option_env!("RICEMATH_FORCE_SCALAR").is_some() {
+        "scalar"
+    } else {
+        "neon"
+    };
+    assert_eq!(batch_kernel(), expected);
 }
