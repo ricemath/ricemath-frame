@@ -206,6 +206,10 @@ package body Fixture_Tests is
            (Caller.Create
               ("Given invalid inputs, When checked, Then Rust errors in order",
                Element_Tests.Errors'Access));
+         Result.Add_Test
+           (Caller.Create
+              ("Given axial forces, When scaled, Then geometric properties",
+               Element_Tests.Geometry'Access));
          return Result;
       end Suite;
       function Execute is new AUnit.Run.Test_Runner_With_Status (Suite);

@@ -333,6 +333,73 @@ package body Element_Tests is
          end;
       end loop;
    end Loads;
+   generic
+      type Real is digits <>;
+      with package N is new Numerics (Real);
+   procedure Geometric_Properties;
+   procedure Geometric_Properties is
+      package E is new Ricemath_Frame.Element (Real, N);
+      Forces : constant array (1 .. 2) of Real := [-1000.0, 25000.0];
+      function Matrix (Force : Real; Rotated : Boolean) return E.Matrix_6
+      is (if Rotated
+          then
+            E.Frame_Global_Geometric_Stiffness (Force, [1.0, 2.0], [-2.0, 6.0])
+              .Value
+          else E.Frame_Local_Geometric_Stiffness (Force, 5.0).Value);
+   begin
+      for Rotated in Boolean loop
+         for Force of Forces loop
+            declare
+               K      : constant E.Matrix_6 := Matrix (Force, Rotated);
+               Double : constant E.Matrix_6 := Matrix (2.0 * Force, Rotated);
+               Zero   : constant E.Matrix_6 := Matrix (0.0, Rotated);
+            begin
+               for R in 0 .. 5 loop
+                  for C in 0 .. 5 loop
+                     Assert
+                       (Replay_Rules.Same_Bits
+                          (Long_Float (K (R, C)), Long_Float (K (C, R))),
+                        "geometric symmetry");
+                     Assert
+                       (Replay_Rules.Same_Bits
+                          (Long_Float (Double (R, C)),
+                           Long_Float (2.0 * K (R, C))),
+                        "force scaling");
+                     Assert (abs Zero (R, C) = 0.0, "zero force");
+                  end loop;
+                  for C in 0 .. 1 loop
+                     Assert
+                       (abs (K (R, C) + K (R, C + 3))
+                        <= 4.0 * N.Epsilon * (abs K (R, C) + abs K (R, C + 3)),
+                        "geometric translation");
+                  end loop;
+               end loop;
+            end;
+         end loop;
+      end loop;
+   end Geometric_Properties;
+   procedure Geometry (Object : in out Fixture_Tests.Test) is
+      pragma Unreferenced (Object);
+      procedure Single is new Geometric_Properties (Float, Float32);
+      procedure Double is new Geometric_Properties (Long_Float, Float64);
+      package E is new Ricemath_Frame.Element (Float, Float32);
+      Lengths : constant array (1 .. 2) of Float := [1.0E-20, 1.0E20];
+      use type E.Matrix_6;
+   begin
+      Single;
+      Double;
+      for L of Lengths loop
+         Assert
+           (E.Frame_Local_Geometric_Stiffness (1.0E-10, L).Value
+            = E.Frame_Global_Geometric_Stiffness
+                (1.0E-10, [0.0, 0.0], [L, 0.0])
+                .Value,
+            "extreme length");
+      end loop;
+      Assert
+        (E.Frame_Local_Geometric_Stiffness (Float'Last, 0.01).Kind = No_Value,
+         "geometric overflow");
+   end Geometry;
    package E64 is new Ricemath_Frame.Element (Long_Float, Float64);
    package E32 is new Ricemath_Frame.Element (Float, Float32);
    package F64 is new Ricemath_Frame.Fixed_End (Long_Float, Float64);
