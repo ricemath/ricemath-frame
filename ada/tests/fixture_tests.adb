@@ -1,3 +1,4 @@
+with Element_Tests;
 with Ada.Command_Line;
 with Ada.Exceptions;
 with Ada.Strings.Fixed;
@@ -189,6 +190,26 @@ package body Fixture_Tests is
            (Caller.Create
               ("Given libm vectors, When ported code runs, Then Rust bits",
                Libm_Bits'Access));
+         Result.Add_Test
+           (Caller.Create
+              ("Given fixtures, When replayed, Then values and errors pass",
+               Element_Tests.Replay'Access));
+         Result.Add_Test
+           (Caller.Create
+              ("Given mechanics, When transformed, Then properties hold",
+               Element_Tests.Properties'Access));
+         Result.Add_Test
+           (Caller.Create
+              ("Given loads, When applied, Then balance and superposition",
+               Element_Tests.Loads'Access));
+         Result.Add_Test
+           (Caller.Create
+              ("Given invalid inputs, When checked, Then Rust errors in order",
+               Element_Tests.Errors'Access));
+         Result.Add_Test
+           (Caller.Create
+              ("Given axial forces, When scaled, Then geometric properties",
+               Element_Tests.Geometry'Access));
          return Result;
       end Suite;
       function Execute is new AUnit.Run.Test_Runner_With_Status (Suite);
