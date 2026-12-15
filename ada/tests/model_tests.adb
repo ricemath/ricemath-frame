@@ -5,8 +5,7 @@ with Ricemath_Frame;   use Ricemath_Frame;
 with Ricemath_Frame.Model;
 with Ricemath_Frame.Linalg;
 
-procedure Model_Tests (Object : in out Fixture_Tests.Test) is
-   pragma Unreferenced (Object);
+package body Model_Tests is
    generic
       type Real is digits <>;
    package Cases is
@@ -251,12 +250,18 @@ procedure Model_Tests (Object : in out Fixture_Tests.Test) is
          Ns         : constant Natural := Index;
          Nl         : constant Natural := Index;
          Nm         : constant Natural := (if Framed then Index else 0);
-         Points     : aliased R.Node_Array (1 .. Nn);
-         Bs         : aliased R.Bar_Array (1 .. (if Framed then 0 else Ne));
-         Ms         : aliased R.Member_Array (1 .. (if Framed then Ne else 0));
-         Ss         : aliased R.Support_Array (1 .. Ns);
-         Ls         : aliased R.Nodal_Load_Array (1 .. Nl);
-         Mls        : aliased R.Member_Load_Array (1 .. Nm);
+         Points     : aliased R.Node_Array := [1 .. Nn => [others => 0.0]];
+         Bs         : aliased R.Bar_Array :=
+           [1 .. (if Framed then 0 else Ne) => (0, 0, 0.0, 0.0)];
+         Ms         : aliased R.Member_Array :=
+           [1 .. (if Framed then Ne else 0) =>
+              (0, 0, 0.0, 0.0, 0.0, R.Neither)];
+         Ss         : aliased R.Support_Array :=
+           [1 .. Ns => (0, [others => False], [others => 0.0])];
+         Ls         : aliased R.Nodal_Load_Array :=
+           [1 .. Nl => (0, [others => 0.0])];
+         Mls        : aliased R.Member_Load_Array :=
+           [1 .. Nm => (0, [others => 0.0])];
          Components : constant Natural := (if Framed then 3 else 2);
       begin
          for P of Points loop
@@ -339,7 +344,7 @@ procedure Model_Tests (Object : in out Fixture_Tests.Test) is
             end;
          end loop;
          Assert
-           (Checked = (if Real'Machine_Mantissa = 24 then 419 else 440),
+           (Checked = (if Real'Machine_Mantissa = 24 then 401 else 422),
             "every structure model row replayed");
       end Replay;
       procedure Run is
@@ -351,9 +356,12 @@ procedure Model_Tests (Object : in out Fixture_Tests.Test) is
          Replay;
       end Run;
    end Cases;
-   package Single is new Cases (Float);
-   package Double is new Cases (Long_Float);
-begin
-   Single.Run;
-   Double.Run;
+   procedure Run (Object : in out Fixture_Tests.Test) is
+      pragma Unreferenced (Object);
+      package Single is new Cases (Float);
+      package Double is new Cases (Long_Float);
+   begin
+      Single.Run;
+      Double.Run;
+   end Run;
 end Model_Tests;

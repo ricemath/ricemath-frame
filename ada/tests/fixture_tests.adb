@@ -214,7 +214,7 @@ package body Fixture_Tests is
          Result.Add_Test
            (Caller.Create
               ("Given models and systems, When checked, Then Rust rules",
-               Model_Tests'Access));
+               Model_Tests.Run'Access));
          return Result;
       end Suite;
       function Execute is new AUnit.Run.Test_Runner_With_Status (Suite);
