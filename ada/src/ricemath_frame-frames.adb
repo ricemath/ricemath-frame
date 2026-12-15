@@ -453,7 +453,7 @@ package body Ricemath_Frame.Frames is
       Ax, W, U, Rct : in out Real_Array;
       Iterations    : out Natural) return Error
    is
-      E : constant Error := Modl.Check (Item);
+      E            : constant Error := Modl.Check (Item);
       Change, Norm : Real;
       P            : Member_Parts;
    begin
@@ -467,12 +467,16 @@ package body Ricemath_Frame.Frames is
       declare
          F : constant Error := El.Positive_Value ("tol", Tol);
       begin
-         if F.Kind /= Success then return F; end if;
+         if F.Kind /= Success then
+            return F;
+         end if;
       end;
       declare
          F : constant Error := Axial_Check (Item, Ax, W, U, Rct);
       begin
-         if F.Kind /= Success then return F; end if;
+         if F.Kind /= Success then
+            return F;
+         end if;
       end;
       Ax := [others => Zero];
       U := [others => Zero];
@@ -532,12 +536,19 @@ package body Ricemath_Frame.Frames is
       Mode      : Natural;
       W, U, Rct : in out Real_Array) return Error
    is
-      E : constant Error := Modl.Check (Item);
-      F : constant Error := (if E.Kind /= Success then E
-        elsif Mode = 1 then Axial_Check (Item, Extra, W, U, Rct)
-        elsif Mode = 2 then Prescribed_Check (Item, Extra) else E);
-      G : constant Error := (if F.Kind /= Success then F else
-        Modl.Check_Slices (Modl.Dofs (Item), W, U, Rct));
+      E            : constant Error := Modl.Check (Item);
+      F            : constant Error :=
+        (if E.Kind /= Success
+         then E
+         elsif Mode = 1
+         then Axial_Check (Item, Extra, W, U, Rct)
+         elsif Mode = 2
+         then Prescribed_Check (Item, Extra)
+         else E);
+      G            : constant Error :=
+        (if F.Kind /= Success
+         then F
+         else Modl.Check_Slices (Modl.Dofs (Item), W, U, Rct));
       Change, Norm : Real;
    begin
       if G.Kind /= Success then
