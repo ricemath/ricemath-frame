@@ -18,3 +18,4 @@ Full gate reached Ada: compilation, formatting and SPARK pass; gnatcheck is skip
 Ada and WebAssembly passed in the full gate. Python binding compilation and the remaining language gates are running.
 Python binding tests passed (211 tests); the full gate continues through packaging and later language checks.
 Python, Perl and MATLAB lint checks passed. Octave and the final add-in checks are running; no task source changes remain.
+The full gate reached the final XLL harness, then Wine failed on the read-only default runtime directory. Rerun with XDG_RUNTIME_DIR and XDG_CACHE_HOME under target.
