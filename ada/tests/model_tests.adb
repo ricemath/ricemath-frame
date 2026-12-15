@@ -30,17 +30,15 @@ package body Model_Tests is
          package R is new Numerics (Real);
          package RM is new Ricemath_Frame.Model (Real, R);
          use R;
-         Nan : constant Real := Real (To_Float ("nan"));
-         Inf : constant Real := Real (To_Float ("inf"));
-         Ps  : aliased Node_Array := [7 => [0.0, 0.0], 8 => [4.0, 0.0]];
-         Bs  : aliased Bar_Array := [3 => (0, 1, 2.0, 3.0)];
-         Ms  : aliased Member_Array := [4 => (0, 1, 2.0, 3.0, 4.0, Neither)];
-         Ss  : aliased Support_Array :=
+         Ps : aliased Node_Array := [7 => [0.0, 0.0], 8 => [4.0, 0.0]];
+         Bs : aliased Bar_Array := [3 => (0, 1, 2.0, 3.0)];
+         Ms : aliased Member_Array := [4 => (0, 1, 2.0, 3.0, 4.0, Neither)];
+         Ss : aliased Support_Array :=
            [5 => (0, [others => False], [others => 0.0])];
-         Ls  : aliased Nodal_Load_Array := [6 => (0, [1.0, -2.0, 0.0])];
-         Fs  : aliased Member_Load_Array := [9 => (0, [others => 0.0])];
-         T   : constant Truss := (Ps'Access, Bs'Access, Ss'Access, Ls'Access);
-         F   : constant Frame :=
+         Ls : aliased Nodal_Load_Array := [6 => (0, [1.0, -2.0, 0.0])];
+         Fs : aliased Member_Load_Array := [9 => (0, [others => 0.0])];
+         T  : constant Truss := (Ps'Access, Bs'Access, Ss'Access, Ls'Access);
+         F  : constant Frame :=
            (Ps'Access, Ms'Access, Ss'Access, Ls'Access, Fs'Access);
          function Name (J : Natural) return String
          is (case J is
@@ -128,8 +126,6 @@ package body Model_Tests is
                "trailing storage");
          end if;
       end System;
-      Nan   : constant Real := Real (To_Float ("nan"));
-      Inf   : constant Real := Real (To_Float ("inf"));
       Short : Real_Array := [1.0, 1.0, 1.0];
       Rhs   : Real_Array := [1.0, 1.0];
       procedure Run is
