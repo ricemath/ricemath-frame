@@ -91,11 +91,11 @@ package body Solver_Tests is
          end Next;
          function Index return Natural
          is (Natural (Next));
-         Ns         : aliased Node_Array (1 .. Natural (A (2)));
-         Ms         : aliased Member_Array (1 .. Natural (A (3)));
-         Ss         : aliased Support_Array (1 .. Natural (A (4)));
-         Ls         : aliased Nodal_Load_Array (1 .. Natural (A (5)));
-         Fs         : aliased Member_Load_Array (1 .. Natural (A (6)));
+         Ns : aliased Node_Array := [1 .. Natural (A (2)) => others => <>];
+         Ms : aliased Member_Array := [1 .. Natural (A (3)) => others => <>];
+         Ss : aliased Support_Array := [1 .. Natural (A (4)) => others => <>];
+         Ls : aliased Nodal_Load_Array := [1 .. Natural (A (5)) => others => <>];
+         Fs : aliased Member_Load_Array := [1 .. Natural (A (6)) => others => <>];
          Item       : constant Frame :=
            (Ns'Unchecked_Access,
             Ms'Unchecked_Access,
