@@ -15,25 +15,31 @@ pub type Lane<T> = Result<[T; 6], Error>;
 ///
 /// # Usage
 ///
-/// Call to identify the batch kernel. This release returns `"scalar"` on every platform.
+/// Call to identify the kernel. `simd` with `std` selects AVX2 at run time.
+/// Set `RICEMATH_FORCE_SCALAR` to force scalar lanes for testing.
 ///
 /// # Examples
 ///
 /// ```
-/// assert_eq!(ricemath_frame::batch_kernel(), "scalar");
+/// assert!(["scalar", "avx2"].contains(&ricemath_frame::batch_kernel()));
 /// ```
 ///
 /// # See also
 ///
 /// [`fef_uniform_batch`](crate::fef_uniform_batch).
 #[must_use]
-pub const fn batch_kernel() -> &'static str {
+pub fn batch_kernel() -> &'static str {
+    #[cfg(feature = "simd")]
+    if crate::simd::available() { return "avx2"; }
     "scalar"
 }
 
 /// Two inputs for each lane.
 pub(crate) fn run2<T: Float>(a: &[T], b: &[T], out: &mut [Lane<T>], f: fn(T, T) -> Lane<T>) {
-    for ((o, x), y) in out.iter_mut().zip(a).zip(b) {
+    let done = 0;
+    #[cfg(feature = "simd")]
+    let done = crate::simd::run(a, b, b, out, 0);
+    for ((o, x), y) in out.iter_mut().zip(a).zip(b).skip(done) {
         *o = f(*x, *y);
     }
 }
@@ -45,8 +51,13 @@ pub(crate) fn run3<T: Float>(
     c: &[T],
     out: &mut [Lane<T>],
     f: fn(T, T, T) -> Lane<T>,
+    kind: u8,
 ) {
-    for (((o, x), y), z) in out.iter_mut().zip(a).zip(b).zip(c) {
+    let _ = kind;
+    let done = 0;
+    #[cfg(feature = "simd")]
+    let done = crate::simd::run(a, b, c, out, kind);
+    for (((o, x), y), z) in out.iter_mut().zip(a).zip(b).zip(c).skip(done) {
         *o = f(*x, *y, *z);
     }
 }

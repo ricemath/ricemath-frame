@@ -60,6 +60,8 @@ rows).
    float methods of `std`. Test files in `tests/` may use `std`.
 9. This repository has no Python tests. Prove each criterion of a row with Rust tests.
 
+SIMD exception: the off-by-default `simd` feature permits unsafe intrinsics only in `src/simd/`.
+
 ## 4. Citation rule
 
 1. A citation has a source, a locator and a `read` value: `direct` (the author of the spec read it), `via`

@@ -7,7 +7,7 @@
 //! (a search over a matrix, not a fixed sequence), the section functions (a branch on the
 //! position) and the stiffness matrices (mostly one-time set-up) gain little.
 //!
-//! Only the scalar kernel exists in this release; [`batch_kernel`] returns `"scalar"`.
+//! With `simd` and `std`, AVX2 processors use vector arithmetic. Other builds use scalar lanes.
 
 use core::fmt;
 
@@ -129,7 +129,7 @@ pub fn fef_point_batch<T: Float>(
     same(out.len(), l.len())?;
     let it = out.chunks_mut(LANES).zip(p.chunks(LANES));
     for ((o, p), (a, l)) in it.zip(a.chunks(LANES).zip(l.chunks(LANES))) {
-        run3(p, a, l, o, fef_point::<T>);
+        run3(p, a, l, o, fef_point::<T>, 1);
     }
     Ok(())
 }
@@ -169,7 +169,7 @@ pub fn fef_couple_batch<T: Float>(
     same(out.len(), l.len())?;
     let it = out.chunks_mut(LANES).zip(m.chunks(LANES));
     for ((o, m), (a, l)) in it.zip(a.chunks(LANES).zip(l.chunks(LANES))) {
-        run3(m, a, l, o, fef_couple::<T>);
+        run3(m, a, l, o, fef_couple::<T>, 2);
     }
     Ok(())
 }
