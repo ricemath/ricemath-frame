@@ -300,5 +300,55 @@ package body Solver_Tests is
       end;
       Ns (0) (0) := To_Float ("nan");
       Named (F.Frame_Solve (Item, Empty_W, Empty_U, Empty_R), "nodes");
+      Ns (0) (0) := 0.0;
+      Ms (0).End_Releases := Neither;
+      Ss (0).Fix := [others => True];
+      Ss (1).Fix := [others => False];
+      --  Given zero axial and zero prescription, when solved, then the
+      --  result equals the plain solve bit for bit.
+      declare
+         U2, R2 : Real_Array (1 .. 6) := [others => 0.0];
+         Zero_6 : constant Real_Array (1 .. 6) := [others => 0.0];
+         Axial  : Real_Array (1 .. 1) := [others => 1.0];
+         Count  : Natural;
+         E      : Error;
+      begin
+         Assert (F.Frame_Solve (Item, W, U, R).Kind = Success, "plain");
+         Assert
+           (F.Frame_Solve_With_Axial (Item, [0.0], W, U2, R2).Kind = Success,
+            "axial");
+         Assert (U2 = U and then R2 = R, "axial zero same bits");
+         U2 := [others => 1.0];
+         Assert
+           (F.Frame_Solve_Prescribed (Item, Zero_6, W, U2, R2).Kind = Success,
+            "prescribed");
+         Assert (U2 = U and then R2 = R, "prescribed zero same bits");
+         Named (F.Frame_Solve_With_Axial (Item, Empty_U, W, U2, R2), "axial");
+         Named (F.Frame_Solve_Prescribed (Item, Empty_U, W, U2, R2),
+                "prescribed");
+         Named
+           (F.Frame_Solve_Prescribed (Item, [0.0, 0.0, 0.0, 0.0, 1.0, 0.0],
+              W, U2, R2), "prescribed");
+         Named
+           (F.Frame_Solve_P_Delta (Item, 0, 1.0E-6, Axial, W, U2, R2, Count),
+            "max_iter");
+         Named
+           (F.Frame_Solve_P_Delta (Item, 5, 0.0, Axial, W, U2, R2, Count),
+            "tol");
+         E := F.Frame_Solve_P_Delta (Item, 50, 1.0E-9, Axial, W, U2, R2, Count);
+         Assert (E.Kind = Success and then Count >= 1, "p-delta");
+      end;
+      --  Given a settlement of the fixed base, when solved, then the tip
+      --  moves with the base.
+      declare
+         U2, R2 : Real_Array (1 .. 6) := [others => 0.0];
+      begin
+         Assert
+           (F.Frame_Solve_Prescribed
+              (Item, [0.0, 0.5, 0.0, 0.0, 0.0, 0.0], W, U2, R2).Kind
+            = Success,
+            "settlement");
+         Assert (abs (U2 (2) - 0.5) <= 8.0 * Epsilon, "base value");
+      end;
    end Properties;
 end Solver_Tests;
