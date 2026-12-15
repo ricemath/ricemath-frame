@@ -7,8 +7,10 @@ with Ricemath_Frame.Linalg;
 package body Model_Tests is
    generic
       type Real is digits <>;
-   procedure Check_All;
-   procedure Check_All is
+   package Cases is
+      procedure Run;
+   end Cases;
+   package body Cases is
       package N is new Numerics (Real);
       subtype Real_Array is N.Real_Array;
       package M is new Ricemath_Frame.Model (Real, N);
@@ -130,32 +132,34 @@ package body Model_Tests is
       Inf   : constant Real := Real (To_Float ("inf"));
       Short : Real_Array := [1.0, 1.0, 1.0];
       Rhs   : Real_Array := [1.0, 1.0];
-   begin
-      Model_Checks;
-      Slice_Checks;
-      System
-        ([4.0, 2.0, 0.0, 2.0, 5.0, 1.0, 0.0, 1.0, 3.0],
-         [0.0, -5.0, 7.0],
-         [1.0, -2.0, 3.0]);
-      System
-        ([7 => 2.0, 8 => Nan, 9 => 1.0, 10 => 2.0, 11 => 123.0],
-         [4 => 3.0, 5 => 3.0],
-         [4 => 1.0, 5 => 1.0]);
-      System ([], [], []);
-      System ([1.0, 1.0, 1.0, 1.0], [1.0, 1.0], [], 1);
-      for V of Real_Array'[-1.0, 0.0, Nan, Inf] loop
-         System ([V], [1.0], [], 0);
-      end loop;
-      Expect (L.Ldlt_Solve (Short, Rhs), "a");
-      Assert (M.Work_Len (6) = 42 and M.Work_Len (0) = 0, "work count");
-   --  Neither fixture file has rows for the functions of these modules.
-   end Check_All;
+      procedure Run is
+      begin
+         Model_Checks;
+         Slice_Checks;
+         System
+           ([4.0, 2.0, 0.0, 2.0, 5.0, 1.0, 0.0, 1.0, 3.0],
+            [0.0, -5.0, 7.0],
+            [1.0, -2.0, 3.0]);
+         System
+           ([7 => 2.0, 8 => Nan, 9 => 1.0, 10 => 2.0, 11 => 123.0],
+            [4 => 3.0, 5 => 3.0],
+            [4 => 1.0, 5 => 1.0]);
+         System ([], [], []);
+         System ([1.0, 1.0, 1.0, 1.0], [1.0, 1.0], [], 1);
+         for V of Real_Array'[-1.0, 0.0, Nan, Inf] loop
+            System ([V], [1.0], [], 0);
+         end loop;
+         Expect (L.Ldlt_Solve (Short, Rhs), "a");
+         Assert (M.Work_Len (6) = 42 and M.Work_Len (0) = 0, "work count");
+      --  Neither fixture file has rows for the functions of these modules.
+      end Run;
+   end Cases;
    procedure Run (Object : in out Fixture_Tests.Test) is
       pragma Unreferenced (Object);
-      procedure Single is new Check_All (Float);
-      procedure Double is new Check_All (Long_Float);
+      package Single is new Cases (Float);
+      package Double is new Cases (Long_Float);
    begin
-      Single;
-      Double;
+      Single.Run;
+      Double.Run;
    end Run;
 end Model_Tests;
