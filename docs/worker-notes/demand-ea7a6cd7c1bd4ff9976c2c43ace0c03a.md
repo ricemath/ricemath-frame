@@ -31,3 +31,4 @@ The gate rerun continues with a writable cache under target/. No source change w
 The cache-adjusted gate passed all SIMD checks, Go race and cross builds, Ada, WebAssembly, Python and Perl. MATLAB/Octave checks are in progress; waiting for the gate end.
 The remaining binding checks continue. The source diff has 266 added lines and touches only task paths and the required notes file.
 The gate reached the final XLL harness after all earlier checks passed, but Wine could not write its runtime directory. Rerun with XDG_RUNTIME_DIR and XDG_CACHE_HOME under target/; no source fix is needed.
+- 2026-12-15T07:10:40Z launcher: no commit for 61 s; 1591 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, CHANGELOG.md, docs/worker-notes/demand-ea7a6cd7c1bd4ff9976c2c43ace0c03a.md, src/batch.rs, src/batch/kernel.rs, src/simd/aarch64.rs, src/simd/mod.rs, tests/batch.rs, tools/gate.sh.
