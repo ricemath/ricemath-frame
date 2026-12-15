@@ -8,14 +8,13 @@ package Ricemath_Frame.Model with SPARK_Mode => Off is
    --  2*nodes or 3*nodes; dimensionless, no error; must fit Natural.
    function Dofs (Item : N.Truss) return Natural;
    function Dofs (Item : N.Frame) return Natural;
-   --  Check finite nodes, positive properties, distinct ends, valid indices,
-   --  Springs >= 0; no fixed spring, truss rotation or moment.
+   --  Finite nodes, positive properties, distinct ends, valid indices;
+   --  springs >= 0; no fixed spring, truss rotation or moment.
    --  Force/length units. Invalid_Input: nodes, bars/members, supports,
    --  loads, member_loads, in order. No mechanism test.
    function Check (Item : N.Truss) return Error;
    function Check (Item : N.Frame) return Error;
-   --  work>=n*(n+1), disp=react=n; dimensionless counts as in Work_Len.
-   --  Invalid_Input names the first wrong length: work, disp, react.
+   --  work>=n*(n+1), disp=react=n; Invalid_Input in that order. Counts only.
    function Check_Slices
      (Count : Natural; Work, Disp, React : N.Real_Array) return Error;
 end Ricemath_Frame.Model;

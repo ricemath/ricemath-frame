@@ -20,10 +20,9 @@ package body Model_Tests is
       function Decode (Text : String; Framed : Boolean) return Error is
          package R is new Numerics (Real);
          package RM is new Ricemath_Frame.Model (Real, R);
-         Data   : constant Table :=
-           Parse ("v" & ASCII.LF & Ada.Strings.Fixed.Translate
-                  (Text, Ada.Strings.Maps.To_Mapping (",", [1 => ASCII.LF])),
-              "model");
+         Data : constant Table := Parse ("v" & ASCII.LF &
+           Ada.Strings.Fixed.Translate
+             (Text, Ada.Strings.Maps.To_Mapping (",", [1 => ASCII.LF])), "model");
          function V (J : Positive) return Real
          is (Real (To_Float (Field (Data, J, 1))));
          function Id (J : Positive) return Natural
@@ -72,8 +71,8 @@ package body Model_Tests is
                 (R.Frame'(Points'Access, Ms'Access, Ss'Access, Ls'Access,
                     Mls'Access));
          end if;
-         return
-           RM.Check (R.Truss'(Points'Access, Bs'Access, Ss'Access, Ls'Access));
+         return RM.Check
+           (R.Truss'(Points'Access, Bs'Access, Ss'Access, Ls'Access));
       end Decode;
       procedure Expect (Fault : Error; Name : String := "");
       procedure Expect (Fault : Error; Name : String := "") is
@@ -97,11 +96,9 @@ package body Model_Tests is
          Rhs : Real_Array := [1.0, 1.0];
          S, T : Real_Array := [1.0];
          Fault : constant Error := L.Ldlt_Solve (Singular, Rhs);
-         Source : constant Table :=
-           Read
-             (if Real'Machine_Mantissa = 24
-              then "tests/fixtures/values_f32.tsv"
-              else "tests/fixtures/values.tsv");
+         Source : constant Table := Read
+           (if Real'Machine_Mantissa = 24 then "tests/fixtures/values_f32.tsv"
+            else "tests/fixtures/values.tsv");
          Count  : Natural := 0;
       procedure Run is
       begin
