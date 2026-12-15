@@ -7,6 +7,10 @@ package body Ricemath_Frame.Diagram is
    is (if F.Kind = Invalid_Input
        then (Invalid_Input, F.Name_Length, F.Reason_Length, F)
        else (No_Value, 0, F.Reason_Length, F));
+   function Finite_Vector (Name : String; V : N.Vector_6) return Error;
+   function Pack3 (V : N.Vector_3) return Forces_Results.Result;
+   function Pack2 (V : N.Vector_2) return Deflection_Results.Result;
+   function Hermite_Part (D : N.Vector_6; L, X : Real) return Real;
    function Finite_Vector (Name : String; V : N.Vector_6) return Error is
    begin
       for X of V loop
@@ -58,7 +62,9 @@ package body Ricemath_Frame.Diagram is
          return Fail3 (F);
       end if;
       return Pack3
-        ([-(Q (0) + Nl * X), Q (1) + W * X, X * (Q (1) + W * X / N.Two) - Q (2)]);
+        ([-(Q (0) + Nl * X),
+          Q (1) + W * X,
+          X * (Q (1) + W * X / N.Two) - Q (2)]);
    end Section_Forces;
    function Hermite_Part (D : N.Vector_6; L, X : Real) return Real is
       Xi  : constant Real := X / L;

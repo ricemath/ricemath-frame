@@ -14,7 +14,7 @@ package Ricemath_Frame.Diagram with SPARK_Mode => Off is
    --  Errors: q,w,n finite; l positive; x in [0,l], in order; No_Value.
    function Section_Forces
      (Q : N.Vector_6; W, Nl, L, X : Real) return Forces_Results.Result;
-   --  Hermite interpolation of d plus the uniform-load part w/(24EI)*(x(l-x))^2.
+   --  Hermite interpolation of d plus the load part w/(24EI)*(x(l-x))^2.
    --  Units: length, force/length, force/length**2, length**4.
    --  Errors: d finite; e,i positive; w finite; l positive; x in [0,l].
    function Section_Deflection
@@ -32,7 +32,7 @@ package Ricemath_Frame.Diagram with SPARK_Mode => Off is
    --  Errors: q,m finite; l positive; a in [0,l]; then Section_Forces errors.
    function Section_Forces_Couple
      (Q : N.Vector_6; M, A, L, X : Real) return Forces_Results.Result;
-   --  Section_Deflection plus the point-load part. Units: as Section_Deflection.
+   --  Section_Deflection plus the point-load part. Units: the same.
    --  Errors: d,e,i; Fef_Point errors; then Section_Deflection errors.
    function Section_Deflection_Point
      (D : N.Vector_6; E, I, P, A, L, X : Real)
