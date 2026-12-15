@@ -84,31 +84,40 @@ await test("Given functions.json, when the document is read, then every ID has a
   ) as {
     functions: { id: string; parameters: { name: string }[] }[];
   };
-  const rows = document.split("\n").filter((line: string): boolean => line.startsWith("| `FRAME."));
-  assert.equal(rows.length, metadata.functions.length);
+  const headings = document.split("\n").filter((line: string): boolean => line.startsWith("### `"));
+  const functionsAt = document.indexOf("\n## Functions\n");
+  const errorsAt = document.indexOf("\n## Errors\n");
+  assert.ok(functionsAt >= 0 && errorsAt > functionsAt, "missing Functions or Errors section");
+  const body = document.slice(functionsAt, errorsAt);
   for (const fn of metadata.functions) {
-    const row = rows.find((line: string): boolean => line.startsWith(`| \`FRAME.${fn.id}\` |`));
-    assert.ok(row, `missing Excel function ${fn.id}`);
-    assert.ok(row.includes(`\`${fn.id.toLowerCase()}\``), `missing Rust function for ${fn.id}`);
+    assert.ok(headings.includes(`### \`${fn.id}\``), `missing Excel function ${fn.id}`);
+    const start = body.indexOf(`\n### \`${fn.id}\`\n`);
+    const next = body.indexOf("\n### ", start + 1);
+    const section = body.slice(start, next < 0 ? undefined : next);
+    assert.ok(section.includes(`=FRAME.${fn.id}(`), `${fn.id}: missing call`);
     for (const param of fn.parameters)
-      assert.ok(row.includes(`\`${param.name}\``), `${fn.id}: ${param.name}`);
+      assert.ok(section.includes(`\`${param.name}\``), `${fn.id}: ${param.name}`);
   }
 });
 
 await test("Given the document, when read, then sections and owner sideload steps are present", (): void => {
   for (const section of [
-    "Status",
-    "Functions",
-    "Errors",
-    "How it works",
-    "Build and sideload",
-    "Lint and tests",
-    "Example",
+    "## Install",
+    "## Quick start",
+    "## Functions",
+    "## Errors",
+    "## Accuracy",
+    "## Release notes",
+    "## Help",
+    "## Technical notes",
+    "### Build and sideload the Office add-in",
+    "### How it works",
+    "### Lint and tests",
   ]) {
-    assert.ok(document.includes(`\n## ${section}\n`), `missing section ${section}`);
+    assert.ok(document.includes(`\n${section}\n`), `missing section ${section}`);
   }
   assert.doesNotMatch(document, /\bTODO\b/);
-  assert.match(document, /Owner steps.*not run by the gate/);
+  assert.match(document, /Owner steps \(not run by the gate\)/);
   assert.match(document, /Insert > Add-ins > Upload My Add-in/);
   assert.match(document, /office-addin-manifest validate/);
 });

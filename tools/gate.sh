@@ -243,6 +243,10 @@ python3 -I tools/check_fixtures.py
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "plain-language pages: self-test and check (standard-library check)"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
+
 step "workflow files name no retired macOS runner (standard-library check)"
 python3 -I tools/check_runners.py
 python3 -I tools/check_runners.py --self-test
@@ -373,7 +377,8 @@ done
 
 step "Go: the module alone (a copy of go/ outside the repository)"
 tmp=$(mktemp -d)
-git archive --format=tar HEAD go | tar -xf - -C "$tmp"
+git archive --format=tar --output="$tmp/go.tar" HEAD go
+tar -xf "$tmp/go.tar" -C "$tmp"
 (
   cd "$tmp/go"
   unset RICEMATH_REPO_TESTS
@@ -385,6 +390,9 @@ git archive --format=tar HEAD go | tar -xf - -C "$tmp"
   go mod tidy -diff
 )
 rm -rf "$tmp"
+
+step "Ada: crate, lint, SPARK and AUnit"
+bash ada/gate.sh
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 cargo build --offline --locked $J --release -p ricemath-frame-wasm --target wasm32-unknown-unknown
@@ -436,9 +444,9 @@ cp target/release/libricemath_frame_capi.so python/pyrmathframe/_lib/libricemath
 REPO="$PWD"
 (cd python && maturin build --quiet --release --offline --locked --target-dir "$REPO/target/pyo3-build" --out "$REPO/target/wheels")
 shopt -s nullglob
-WHEELS=(target/wheels/pyrmathframe-0.1.1-cp311-abi3-*.whl)
+WHEELS=(target/wheels/pyrmathframe-0.1.2-cp311-abi3-*.whl)
 shopt -u nullglob
-[ "${#WHEELS[@]}" -eq 1 ] || fail "expected exactly one pyrmathframe-0.1.1-cp311-abi3-*.whl, found ${#WHEELS[@]}"
+[ "${#WHEELS[@]}" -eq 1 ] || fail "expected exactly one pyrmathframe-0.1.2-cp311-abi3-*.whl, found ${#WHEELS[@]}"
 # The listing is read into a variable first: grep -q closing a pipe early makes zipfile -l fail on EPIPE.
 WHEEL_LISTING="$(python3 -m zipfile -l "${WHEELS[0]}")"
 grep -q '^pyrmathframe/_native_pyo3\.abi3\.so ' <<<"$WHEEL_LISTING" || fail "${WHEELS[0]} holds no pyo3 module"
@@ -490,6 +498,26 @@ cargo build --offline --locked $J --release -p ricemath-frame-capi
 mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-frame-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_FRAME_LIB="$PWD/target/release/libricemath_frame_capi.so" RICEMATH_FRAME_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+
+step "Perl: standalone CPAN tarball smoke test"
+(
+  PERL_DIST_TMP=$(mktemp -d)
+  PERL_UNPACK_TMP=$(mktemp -d)
+  cp -R perl "$PERL_DIST_TMP/perl"
+  case "$(uname -s)" in
+    Darwin) PERL_NATIVE="$PWD/target/release/libricemath_frame_capi.dylib" ;;
+    MINGW*|MSYS*|CYGWIN*) PERL_NATIVE="$PWD/target/release/ricemath_frame_capi.dll" ;;
+    *) PERL_NATIVE="$PWD/target/release/libricemath_frame_capi.so" ;;
+  esac
+  cd "$PERL_DIST_TMP/perl"
+  perl Makefile.PL
+  make -j 2 distcheck
+  make -j 2 dist
+  tar -xzf Math-RiceMath-Frame-v0.1.2.tar.gz -C "$PERL_UNPACK_TMP"
+  cd "$PERL_UNPACK_TMP/Math-RiceMath-Frame-v0.1.2"
+  perl Makefile.PL
+  env -u RICEMATH_FRAME_RESULTS RICEMATH_FRAME_LIB="$PERL_NATIVE" make -j 2 test
+)
 
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check

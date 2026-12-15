@@ -4,11 +4,17 @@ use strict;
 use warnings;
 use autodie qw(open close);
 use Test2::V0;
+use File::Spec;
+use FindBin               qw($Bin);
 use Math::RiceMath::Frame qw(fef_uniform);
+
+plan( skip_all => 'repository results required' )
+    if !-e File::Spec->catfile( $Bin, '..', '..', '.git' )
+    && !length( $ENV{RICEMATH_FRAME_RESULTS} // q{} );
 
 # Given no optional FFI dependency, module loading still permits syntax and POD checks.
 {
-    open my $child, '-|', $^X, '-Iperl/lib', '-e',
+    open my $child, '-|', $^X, "-I$Bin/../lib", '-e',
         'BEGIN { unshift @INC, sub { die qq{native dependency requested\n} if $_[1] eq q{FFI/Platypus.pm}; return; } } use Math::RiceMath::Frame; print Math::RiceMath::Frame->can(q{fef_uniform}) ? q{loaded} : q{missing}; eval { Math::RiceMath::Frame::fef_uniform(1,1) }; print qq{\n}, $@;';
     my $message = do { local $/ = undef; <$child> };
     close $child;
@@ -130,20 +136,20 @@ for my $case (
     }
 }
 
-# Given a missing override, when a fresh process loads it, then the typed message names both paths.
-{
+# Given a checkout with a missing override, a fresh process reports it and can use the fallback.
+if ( -e File::Spec->catfile( $Bin, '..', '..', '.git' ) ) {
     local $ENV{RICEMATH_FRAME_LIB} = '/missing/ricemath-frame-library';
-    open my $child, '-|', $^X, '-Iperl/lib', '-MMath::RiceMath::Frame', '-e',
+    open my $child, '-|', $^X, "-I$Bin/../lib", '-MMath::RiceMath::Frame', '-e',
         'eval {Math::RiceMath::Frame::fef_uniform(1,1)}; print ref($@), qq{\n}, $@; delete $ENV{RICEMATH_FRAME_LIB}; print Math::RiceMath::Frame::work_len(0);';
     my $message = do { local $/ = undef; <$child> };
     close $child;
-    like( $message, qr/LibraryNotFound.*default=.*target/msx, 'search paths' );
-    like( $message, qr/\Q$ENV{RICEMATH_FRAME_LIB}\E/msx,      'override named' );
+    like( $message, qr/LibraryNotFound.*releases/msx,    'search paths' );
+    like( $message, qr/\Q$ENV{RICEMATH_FRAME_LIB}\E/msx, 'override named' );
     like( $message, qr/0\z/msx, 'repository fallback loads after missing override' );
 }
 
 # Given public exports, when POD is read, then each name has documentation.
-open my $pod, '<', 'perl/lib/Math/RiceMath/Frame.pm';
+open my $pod, '<', File::Spec->catfile( $Bin, qw(.. lib Math RiceMath Frame.pm) );
 my $text = do { local $/ = undef; <$pod> };
 close $pod;
 $text =~ s/\A.*?__END__//msx;

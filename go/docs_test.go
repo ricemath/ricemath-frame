@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"reflect"
 	"regexp"
@@ -115,7 +116,7 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 	}
 }
 
-var readmeSections = []string{"Install", "Example", "Functions", "Errors", "Accuracy", "Versions", "Documentation", "Licence"}
+var readmeSections = []string{"Install", "Quick start", "Functions", "Errors", "Number types", "Accuracy", "Release notes", "Help", "Technical notes"}
 
 func readGoFile(t *testing.T, name string) string {
 	t.Helper()
@@ -128,8 +129,8 @@ func readGoFile(t *testing.T, name string) string {
 
 func TestReadmeHasSectionsInOrder(t *testing.T) {
 	doc := readGoFile(t, "README.md")
-	if !strings.HasPrefix(doc, "# frame\n\n[![Go Reference](https://pkg.go.dev/badge/ricemath.com/frame.svg)](https://pkg.go.dev/ricemath.com/frame)\n") {
-		t.Error("README.md must start with the title and the Go Reference badge")
+	if !strings.HasPrefix(doc, "# frame, for Go\n\n**Languages:** ") {
+		t.Error("README.md must start with the title and the Languages line")
 	}
 	pos := 0
 	for _, section := range readmeSections {
@@ -198,8 +199,9 @@ func TestReadmeHoldsTheExample(t *testing.T) {
 
 func TestDocumentLinks(t *testing.T) {
 	link := regexp.MustCompile(`\]\(([^)\s]+)\)`)
+	codeSpan := regexp.MustCompile("`[^`\n]*`")
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md", "CHANGELOG.md"} {
-		for _, match := range link.FindAllStringSubmatch(readGoFile(t, name), -1) {
+		for _, match := range link.FindAllStringSubmatch(codeSpan.ReplaceAllString(readGoFile(t, name), ""), -1) {
 			target := match[1]
 			if strings.HasPrefix(target, "https://") {
 				continue
@@ -209,6 +211,9 @@ func TestDocumentLinks(t *testing.T) {
 				continue
 			}
 			target, _, _ = strings.Cut(target, "#")
+			if target == "" {
+				continue
+			}
 			if _, err := os.Stat(filepath.FromSlash(target)); err != nil {
 				t.Errorf("%s: link %q: %v", name, target, err)
 			}
@@ -254,5 +259,92 @@ func TestNoReplaceLine(t *testing.T) {
 	})
 	if err != nil {
 		t.Fatal(err)
+	}
+}
+
+var readmeExample = regexp.MustCompile("(?s)- \\*\\*Example:\\*\\*\\n\\n```go\\n(.*?)```\\n\\n```text\\n(.*?)\\n```\\n")
+
+// functionSections returns the Go block and the text block of each function example, by function name.
+func functionSections(doc string) (names, code, want []string) {
+	for _, part := range strings.Split(doc, "\n### `")[1:] {
+		name, rest, _ := strings.Cut(part, "`")
+		match := readmeExample.FindStringSubmatch(rest)
+		if match == nil {
+			continue
+		}
+		names = append(names, name)
+		code = append(code, match[1])
+		want = append(want, match[2])
+	}
+	return names, code, want
+}
+
+// exampleProgram wraps each example block in a function of one program that prints a marker before each output.
+func exampleProgram(code []string) string {
+	var program strings.Builder
+	program.WriteString("package main\n\nimport (\n\t\"fmt\"\n\n\tframe \"ricemath.com/frame\"\n)\n\n")
+	for i, block := range code {
+		fmt.Fprintf(&program, "func example%d() {\n\t%s}\n\n", i, strings.ReplaceAll(strings.TrimSuffix(block, "\n"), "\n", "\n\t")+"\n")
+	}
+	program.WriteString("func main() {\n")
+	for i := range code {
+		fmt.Fprintf(&program, "\tfmt.Println(\"=== %d\")\n\texample%d()\n", i, i)
+	}
+	program.WriteString("}\n")
+	return program.String()
+}
+
+func TestReadmeNamesEveryFunction(t *testing.T) {
+	doc := readGoFile(t, "README.md")
+	names, _, _ := functionSections(doc)
+	have := map[string]bool{}
+	for _, name := range names {
+		have[name] = true
+	}
+	for rust, port := range goPorts {
+		name := runtime.FuncForPC(reflect.ValueOf(port).Pointer()).Name()
+		name, _, _ = strings.Cut(name, "[")
+		name = name[strings.LastIndex(name, ".")+1:]
+		if !have[name] {
+			t.Errorf("README.md has no function section with an example for %s (%s)", name, rust)
+		}
+	}
+	for _, field := range []string{"**In plain words:**", "- **Call:**", "- **Inputs:**", "- **Result:**", "- **Errors:**", "- **Example:**", "- **Method:**"} {
+		if strings.Count(doc, field) < len(names) {
+			t.Errorf("README.md: fewer than %d lines with %s", len(names), field)
+		}
+	}
+}
+
+func TestReadmeFunctionExamplesRun(t *testing.T) {
+	doc := readGoFile(t, "README.md")
+	names, code, want := functionSections(doc)
+	if len(names) == 0 {
+		t.Fatal("README.md has no function example")
+	}
+	dir, err := os.MkdirTemp(".", "docrun")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.RemoveAll(dir) })
+	if err := os.WriteFile(filepath.Join(dir, "main.go"), []byte(exampleProgram(code)), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	goTool, err := exec.LookPath("go")
+	if err != nil {
+		t.Fatalf("the go tool is not on the path: %v", err)
+	}
+	output, err := exec.Command(goTool, "run", "./"+dir).CombinedOutput() // #nosec G204 -- fixed arguments
+	if err != nil {
+		t.Fatalf("go run: %v\n%s", err, output)
+	}
+	parts := regexp.MustCompile(`(?m)^=== (\d+)\n`).Split(string(output), -1)[1:]
+	if len(parts) != len(names) {
+		t.Fatalf("got %d outputs, want %d", len(parts), len(names))
+	}
+	for i, name := range names {
+		if got := strings.TrimSuffix(parts[i], "\n"); got != want[i] {
+			t.Errorf("README.md: example of %s: got %q, want %q", name, got, want[i])
+		}
 	}
 }

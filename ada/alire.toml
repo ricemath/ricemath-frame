@@ -1,0 +1,5 @@
+name = "ricemath_frame"
+version = "0.1.2"
+description = "Linear elastic plane frame and truss mechanics"
+licenses = "MIT OR Apache-2.0"
+project-files = ["ricemath_frame.gpr"]

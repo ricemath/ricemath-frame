@@ -1,6 +1,6 @@
 {
   "name": "@ricemath/frame",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "type": "module",
   "description": "JavaScript wrapper of the ricemath-frame WebAssembly module",
   "homepage": "https://github.com/ricemath/ricemath-frame/blob/HEAD/docs/wasm.md",

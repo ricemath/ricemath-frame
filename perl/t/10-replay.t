@@ -2,19 +2,24 @@ package main;
 use 5.020;
 use strict;
 use warnings;
-use Carp    qw(croak);
+use Carp qw(croak);
+use File::Spec;
 use FindBin qw($Bin);
 use lib "$Bin/lib";
 use Test2::V0;
 use IPC::Open3 qw(open3);
 use Symbol     qw(gensym);
 
+plan( skip_all => 'repository results required' )
+    if !-e File::Spec->catfile( $Bin, '..', '..', '.git' )
+    && !length( $ENV{RICEMATH_FRAME_RESULTS} // q{} );
+
 croak 'RICEMATH_FRAME_RESULTS must name the Rust fixture results file'
     if !defined $ENV{RICEMATH_FRAME_RESULTS} || !length $ENV{RICEMATH_FRAME_RESULTS};
 require Replay;
 
-# Given an unset environment variable, when the test starts, then it names the missing input.
-{
+# Given a checkout with an unset environment variable, the test names the missing input.
+if ( -e File::Spec->catfile( $Bin, '..', '..', '.git' ) ) {
     local %ENV = %ENV;
     delete $ENV{RICEMATH_FRAME_RESULTS};
     my $error  = gensym;

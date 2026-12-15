@@ -11,7 +11,7 @@
 go get ricemath.com/frame@latest
 ```
 
-To fix a version, use `@v<version>`, for example `go get ricemath.com/frame@v0.1.1`.
+To fix a version, use `@v<version>`, for example `go get ricemath.com/frame@v0.1.2`.
 
 Import the package with `import "ricemath.com/frame"`.
 

@@ -1,0 +1,206 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ada_checks() {
+ada_version=$(python3 -I - <<'ADA_VERSION'
+import tomllib
+from pathlib import Path
+version = tomllib.loads(Path("Cargo.toml").read_text())["package"]["version"]
+assert tomllib.loads(Path("ada/alire.toml").read_text())["version"] == version
+print(version)
+ADA_VERSION
+)
+export RICEMATH_ADA_BUILD="$PWD/target/ada"
+mkdir -p "$RICEMATH_ADA_BUILD"
+cat > "$RICEMATH_ADA_BUILD/frame_tests.ads" <<'ADA_TEST_SOURCE'
+with AUnit.Test_Fixtures;
+
+package Frame_Tests is
+   type Test is new AUnit.Test_Fixtures.Test_Fixture with null record;
+   procedure Constants_And_Types (Object : in out Test);
+   procedure Run;
+end Frame_Tests;
+ADA_TEST_SOURCE
+cat > "$RICEMATH_ADA_BUILD/frame_tests.adb" <<'ADA_TEST_SOURCE'
+with Ada.Command_Line;
+with AUnit;
+with AUnit.Reporter.Text;
+with AUnit.Run;
+with AUnit.Test_Caller;
+with AUnit.Test_Suites;
+
+with AUnit.Assertions;
+with Ricemath_Frame;
+
+package body Frame_Tests is
+   use AUnit.Assertions;
+   use Ricemath_Frame;
+
+   procedure Check (Fault : Error; Text : String);
+   procedure Check (Fault : Error; Text : String) is
+   begin
+      Assert (Display (Fault) = Text, "Rust Display");
+   end Check;
+
+   generic
+      type Real is digits <>;
+      with package Numbers is new Ricemath_Frame.Numerics (Real);
+      Bits : Positive;
+      Minimum_Exponent : Integer;
+   procedure Check_Numbers;
+
+   procedure Check_Numbers is
+      use Numbers;
+      package Results is new Value_Results (Real);
+      Good : constant Results.Result := (Success, 0, 0, Real (2.0));
+      Bad  : constant Results.Result :=
+        (No_Value, 0, 1, (No_Value, 0, 1, "r"));
+   begin
+      Assert
+        (Zero = 0.0 and One = 1.0 and Two = 2.0 and Half = 0.5,
+         "exact constants");
+      Assert (Mantissa_Digits = Bits, "significand bits");
+      Assert (Epsilon = Real (2.0)**(1 - Bits), "Rust epsilon");
+      Assert
+        (Max = (Real (2.0) - Epsilon) * Real (2.0)**(1 - Minimum_Exponent),
+         "Rust largest finite value");
+      Assert
+        (Min_Positive = Real (2.0)**Minimum_Exponent,
+         "Rust smallest normal value");
+      Assert (Pivot_Ulps = 1024.0, "Rust pivot constant");
+      Assert
+        (Good.Value = 2.0 and Display (Bad.Fault) = "no value: r",
+         "result values");
+      Assert
+        (Release'Pos (Neither) = 0 and Release'Pos (Both) = 3,
+         "release order");
+   end Check_Numbers;
+
+   procedure Constants_And_Types (Object : in out Test) is
+      pragma Unreferenced (Object);
+      procedure Single is new
+        Check_Numbers (Float, Ricemath_Frame.Float32, 24, -126);
+      procedure Double is new
+        Check_Numbers (Long_Float, Ricemath_Frame.Float64, 53, -1022);
+   begin
+      Assert (Version = Ada.Command_Line.Argument (1), "Cargo version");
+      Check ((Invalid_Input, 1, 1, "l", "r"), "invalid input l: r");
+      Check ((No_Value, 0, 1, "r"), "no value: r");
+      Check
+        ((Unstable, 0, 0, 4),
+         "unstable: the stiffness matrix is singular at dof 4");
+      Check
+        ((Unstable, 0, 0, 0),
+         "unstable: the stiffness matrix is singular at dof 0");
+      Check ((Invalid_Input, 0, 0, "", ""), "invalid input : ");
+      Check ((Success, 0, 0), "");
+      Single;
+      Double;
+   end Constants_And_Types;
+   procedure Run is
+      package Caller is new AUnit.Test_Caller (Frame_Tests.Test);
+      function Suite return AUnit.Test_Suites.Access_Test_Suite;
+      function Suite return AUnit.Test_Suites.Access_Test_Suite is
+         Result : constant AUnit.Test_Suites.Access_Test_Suite :=
+           new AUnit.Test_Suites.Test_Suite;
+      begin
+         Result.Add_Test
+           (Caller.Create
+              ("Given Rust values, When read in both reals, Then equal",
+               Constants_And_Types'Access));
+         return Result;
+      end Suite;
+      function Execute is new AUnit.Run.Test_Runner_With_Status (Suite);
+      Reporter : AUnit.Reporter.Text.Text_Reporter;
+      use type AUnit.Status;
+   begin
+      if Execute (Reporter) /= AUnit.Success then
+         Ada.Command_Line.Set_Exit_Status (Ada.Command_Line.Failure);
+      end if;
+   end Run;
+
+end Frame_Tests;
+ADA_TEST_SOURCE
+for tool in gprbuild gnatformat gnatcheck gnatprove; do
+  if ! command -v gprbuild >/dev/null 2>&1 || ! command -v "$tool" >/dev/null 2>&1; then
+    echo "SKIPPED: $tool"
+    continue
+  fi
+  case "$tool" in
+    gprbuild) nice -n 10 gprbuild -p -P ada/ricemath_frame.gpr -j2 ;;
+    gnatformat) nice -n 10 gnatformat --check ada/src/*.ads ada/src/*.adb "$RICEMATH_ADA_BUILD"/*.ads "$RICEMATH_ADA_BUILD"/*.adb ;;
+    gnatcheck) nice -n 10 gnatcheck -P ada/ricemath_frame.gpr ada/src/*.ads ada/src/*.adb -o "$RICEMATH_ADA_BUILD/gnatcheck.out" -rules -from=ada/gnatcheck.rules ;;
+    gnatprove) nice -n 10 gnatprove -P ada/ricemath_frame.gpr --mode=silver --level=2 --checks-as-errors=on --warnings=error -j2 ;;
+  esac
+done
+if ! command -v gprbuild >/dev/null 2>&1; then
+  echo "SKIPPED: AUnit (requires gprbuild)"
+else
+  printf 'with "aunit"; project Aunit_Probe is for Source_Dirs use (); end Aunit_Probe;\n' > "$RICEMATH_ADA_BUILD/aunit_probe.gpr"
+  if gprbuild -q -P "$RICEMATH_ADA_BUILD/aunit_probe.gpr" >/dev/null 2>&1; then
+    cat > "$RICEMATH_ADA_BUILD/ada_tests.gpr" <<ADA_PROJECT
+with "aunit";
+with "$PWD/ada/ricemath_frame.gpr";
+project Ada_Tests is
+   for Source_Dirs use (".", "$PWD/ada/tests");
+   for Object_Dir use "tests";
+   for Exec_Dir use "bin";
+   for Main use ("run_tests.adb");
+   package Compiler renames Ricemath_Frame.Compiler;
+end Ada_Tests;
+ADA_PROJECT
+    cat > "$RICEMATH_ADA_BUILD/run_tests.adb" <<'ADA_DRIVER'
+with Fixture_Tests;
+with Frame_Tests;
+
+procedure Run_Tests is
+begin
+   Frame_Tests.Run;
+   Fixture_Tests.Run;
+end Run_Tests;
+ADA_DRIVER
+    nice -n 10 gprbuild -p -P "$RICEMATH_ADA_BUILD/ada_tests.gpr" -j2
+    "$RICEMATH_ADA_BUILD/bin/run_tests" "$ada_version"
+  else
+    echo "SKIPPED: AUnit"
+  fi
+fi
+}
+# End Ada checks
+ada_checks
+node --input-type=module <<'ADA_GATE_TESTS'
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { readdirSync, readFileSync } from "node:fs";
+import test from "node:test";
+const gate = readFileSync("ada/gate.sh", "utf8");
+const checks = gate.slice(gate.indexOf("ada_checks() {"), gate.indexOf("# End Ada checks"));
+function run(prelude = "") {
+  const result = spawnSync("bash", ["-c", `set -euo pipefail\n${prelude}\n${checks}\nada_checks`],
+    { encoding: "utf8", timeout: 55000 });
+  assert.ifError(result.error);
+  return result;
+}
+const hideBuild = `command() {
+  if [ "$1" = -v ] && [ "$2" = gprbuild ]; then return 1; fi
+  builtin command "$@"
+}`;
+test("Given optional Ada tools, When gate runs, Then skips, errors and clean builds agree", () => {
+  const result = run(hideBuild);
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(result.stdout.trim().split("\n"),
+    ["gprbuild", "gnatformat", "gnatcheck", "gnatprove", "AUnit (requires gprbuild)"].map(t => `SKIPPED: ${t}`));
+  assert.equal(run(`gprbuild() { return 9; }; nice() { shift 2; "$@"; }`).status, 9);
+  if (spawnSync("gprbuild", ["--version"]).error) return;
+  const before = sources();
+  const built = run();
+  assert.equal(built.status, 0, built.stdout + built.stderr);
+  if (spawnSync("gprls", ["-P", "target/ada/aunit_probe.gpr"]).status === 0)
+    assert.match(built.stdout, /Successful Tests:\s+1/);
+  assert.deepEqual(sources(), before);
+});
+function sources() {
+  return readdirSync("ada", { recursive: true, withFileTypes: true })
+    .filter(e => e.isFile()).map(e => `${e.parentPath}/${e.name}`).sort()
+    .map(p => [p, readFileSync(p).toString("hex")]);
+}
+ADA_GATE_TESTS
