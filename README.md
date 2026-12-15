@@ -57,7 +57,9 @@ See [measured batch timings](https://github.com/ricemath/ricemath-frame/blob/mai
 Import what you need:
 
 ```rust
-use ricemath_frame::{Frame, Member, NodalLoad, Release, Support, frame_solve, work_len};
+use ricemath_frame::{
+    frame_solve, work_len, Frame, Member, NodalLoad, Release, Support,
+};
 ```
 
 ## Quick start
@@ -65,19 +67,44 @@ use ricemath_frame::{Frame, Member, NodalLoad, Release, Support, frame_solve, wo
 This program solves a cantilever. A cantilever is a beam that is fixed at one end, like a diving board. The units are kN and m: E in kN/m², area in m² and inertia in m⁴. The downward tip load gives a tip displacement of −1/15 m.
 
 ```rust
-use ricemath_frame::{Frame, Member, NodalLoad, Release, Support, frame_solve, work_len};
+use ricemath_frame::{
+    frame_solve, work_len, Frame, Member, NodalLoad, Release, Support,
+};
 
 fn main() {
     // A cantilever: one beam, fixed at node 0, with a downward load at node 1.
     let nodes = [[0.0_f64, 0.0], [2.0, 0.0]];
-    let members = [Member { start: 0, end: 1, e: 100.0, area: 2.0, inertia: 4.0, release: Release::Neither }];
-    let supports = [Support { node: 0, fix: [true; 3], spring: [0.0; 3] }];
-    let loads = [NodalLoad { node: 1, force: [0.0, -10.0, 0.0] }];
-    let frame = Frame { nodes: &nodes, members: &members, supports: &supports, loads: &loads, member_loads: &[] };
+    let members = [Member {
+        start: 0,
+        end: 1,
+        e: 100.0,
+        area: 2.0,
+        inertia: 4.0,
+        release: Release::Neither,
+    }];
+    let supports = [Support {
+        node: 0,
+        fix: [true; 3],
+        spring: [0.0; 3],
+    }];
+    let loads = [NodalLoad {
+        node: 1,
+        force: [0.0, -10.0, 0.0],
+    }];
+    let frame = Frame {
+        nodes: &nodes,
+        members: &members,
+        supports: &supports,
+        loads: &loads,
+        member_loads: &[],
+    };
     let mut work = [0.0; work_len(6)];
     let (mut disp, mut react) = ([0.0; 6], [0.0; 6]);
     match frame_solve(&frame, &mut work, &mut disp, &mut react) {
-        Ok(()) => println!("tip moves {:.4} right, {:.4} up, turns {:.4}", disp[3], disp[4], disp[5]),
+        Ok(()) => println!(
+            "tip moves {:.4} right, {:.4} up, turns {:.4}",
+            disp[3], disp[4], disp[5]
+        ),
         Err(error) => println!("error: {error:?}"),
     }
 }
@@ -90,14 +117,32 @@ tip moves 0.0000 right, -0.0667 up, turns -0.0500
 This program shows an error. The beam has no support, so it can move without bending. The solver cannot find an answer and gives `Error::Unstable`. The number is the degree of freedom where the test failed.
 
 ```rust
-use ricemath_frame::{Frame, Member, NodalLoad, Release, frame_solve, work_len};
+use ricemath_frame::{
+    frame_solve, work_len, Frame, Member, NodalLoad, Release,
+};
 
 fn main() {
     // The same beam with no support: it is a mechanism, so there is no answer.
     let nodes = [[0.0_f64, 0.0], [2.0, 0.0]];
-    let members = [Member { start: 0, end: 1, e: 100.0, area: 2.0, inertia: 4.0, release: Release::Neither }];
-    let loads = [NodalLoad { node: 1, force: [0.0, -10.0, 0.0] }];
-    let frame = Frame { nodes: &nodes, members: &members, supports: &[], loads: &loads, member_loads: &[] };
+    let members = [Member {
+        start: 0,
+        end: 1,
+        e: 100.0,
+        area: 2.0,
+        inertia: 4.0,
+        release: Release::Neither,
+    }];
+    let loads = [NodalLoad {
+        node: 1,
+        force: [0.0, -10.0, 0.0],
+    }];
+    let frame = Frame {
+        nodes: &nodes,
+        members: &members,
+        supports: &[],
+        loads: &loads,
+        member_loads: &[],
+    };
     let mut work = [0.0; work_len(6)];
     let (mut disp, mut react) = ([0.0; 6], [0.0; 6]);
     match frame_solve(&frame, &mut work, &mut disp, &mut react) {
@@ -127,34 +172,32 @@ Thus frame stiffness entries have the units F/L, F or F·L.
 Local x points from start to end. Local y is x turned by +90 degrees. Global X points right and Y points up.
 Counterclockwise rotations and moments are positive.
 
-| Function | Returns, with units | Main inputs, with units | Note |
-|---|---|---|---|
-| [`work_len`](#work_len) | Work slice length, dimensionless count | Total degrees of freedom n, count | n(n + 1); use sizes whose arithmetic fits usize. |
-| [`frame_local_stiffness`](#frame_local_stiffness) | Local 6×6 stiffness, F/L, F, F·L | E (F/L²), A (L²), I (L⁴), l (L) | Euler-Bernoulli element; no shear deformation. |
-| [`frame_global_stiffness`](#frame_global_stiffness) | Global 6×6 stiffness, F/L, F, F·L | E (F/L²), A (L²), I (L⁴), endpoints (L) | Rotates local stiffness to global axes. |
-| [`truss_global_stiffness`](#truss_global_stiffness) | Global 4×4 stiffness, F/L | E (F/L²), A (L²), endpoints (L) | Axial bar with pinned ends. |
-| [`released_local_stiffness`](#released_local_stiffness) | Local 6×6 stiffness, F/L, F, F·L | E (F/L²), A (L²), I (L⁴), l (L), release | Static condensation of start, end or both hinges. |
-| [`fef_uniform`](#fef_uniform) | Fixed-end forces (F, F·L) | w (F/L), l (L) | Full-span transverse uniform load. |
-| [`fef_partial_uniform`](#fef_partial_uniform) | Fixed-end forces (F, F·L) | w (F/L), l, a, b (L) | Uniform transverse load on [a, b]. |
-| [`fef_point`](#fef_point) | Fixed-end forces (F, F·L) | p (F), l, a (L) | Transverse point load at a. |
-| [`fef_couple`](#fef_couple) | Fixed-end forces (F, F·L) | m (F·L), l, a (L) | Applied couple at a. |
-| [`fef_uniform_batch`](#fef_uniform_batch) | Fixed-end forces (F, F·L) | w (F/L), l (L), as slices | `fef_uniform` for many members. |
-| [`fef_point_batch`](#fef_point_batch) | Fixed-end forces (F, F·L) | p (F), a, l (L), as slices | `fef_point` for many members. |
-| [`fef_couple_batch`](#fef_couple_batch) | Fixed-end forces (F, F·L) | m (F·L), a, l (L), as slices | `fef_couple` for many members. |
-| [`batch_kernel`](#batch_kernel) | Name of the kernel | none | Gives `"scalar"`, `"avx2"` or `"neon"`. |
-| [`fef_linear`](#fef_linear) | Fixed-end forces (F, F·L) | w1, w2 (F/L), l, a, b (L) | Linearly varying transverse load on [a, b]. |
-| [`fef_axial_uniform`](#fef_axial_uniform) | Fixed-end forces (F, F·L) | n (F/L), l (L) | Full-span axial uniform load. |
-| [`fef_axial_point`](#fef_axial_point) | Fixed-end forces (F, F·L) | p (F), l, a (L) | Axial point load at a. |
-| [`fef_thermal`](#fef_thermal) | Fixed-end forces (F, F·L) | E (F/L²), A (L²), I (L⁴), alpha (1/Θ), dt, dt_grad (Θ), depth (L) | Restrained temperature change and depth temperature difference. |
-| [`released_fixed_end`](#released_fixed_end) | Released end forces (F, F·L) | l (L), release, fixed-end vector (F, F·L) | Condenses the load for the same releases. |
-| [`local_load`](#local_load) | Local distributed components [n, w] (F/L) | qx, qy (F/L), endpoints (L) | Global loads per member length, rotated to local axes. |
-| [`projected_load`](#projected_load) | Local distributed components [n, w] (F/L) | qy (F/L of horizontal projection), endpoints (L) | Vertical load per horizontal projected length. |
-| [`truss_solve`](#truss_solve) | Writes disp (L), react (F); returns () | Truss coordinates (L), E (F/L²), A (L²), forces (F), springs (F/L), work | Dense LDLᵀ solve; 2 degrees of freedom per node. |
-| [`bar_forces`](#bar_forces) | Writes axial forces (F); returns () | Truss with E (F/L²), A (L²), coordinates and disp (L) | Tension positive. |
-| [`frame_solve`](#frame_solve) | Writes disp (L, rad), react (F, F·L); returns () | Frame coordinates (L), E (F/L²), A (L²), I (L⁴), loads (F, F·L), springs (F/L, F·L/rad), work | Dense LDLᵀ solve; 3 degrees of freedom per node. |
-| [`member_end_forces`](#member_end_forces) | Writes local end vectors (F, F·L); returns () | Frame with E (F/L²), A (L²), I (L⁴), coordinates (L), loads (F, F·L), disp (L, rad) | Includes member loads and moment releases. |
-| [`section_forces`](#section_forces) | [N, V, M] (F, F, F·L) | End forces (F, F·L), w, n (F/L), l, x (L) | Equilibrium at station x; full-span uniform loads only. |
-| [`section_deflection`](#section_deflection) | Local [u, v] (L) | End displacements (L, rad), E (F/L²), I (L⁴), w (F/L), l, x (L) | Hermite interpolation plus uniform transverse-load deflection. |
+- [`work_len`](#work_len): returns Work slice length, dimensionless count; inputs Total degrees of freedom n, count. n(n + 1); use sizes whose arithmetic fits usize.
+- [`frame_local_stiffness`](#frame_local_stiffness): returns Local 6×6 stiffness, F/L, F, F·L; inputs E (F/L²), A (L²), I (L⁴), l (L). Euler-Bernoulli element; no shear deformation.
+- [`frame_global_stiffness`](#frame_global_stiffness): returns Global 6×6 stiffness, F/L, F, F·L; inputs E (F/L²), A (L²), I (L⁴), endpoints (L). Rotates local stiffness to global axes.
+- [`truss_global_stiffness`](#truss_global_stiffness): returns Global 4×4 stiffness, F/L; inputs E (F/L²), A (L²), endpoints (L). Axial bar with pinned ends.
+- [`released_local_stiffness`](#released_local_stiffness): returns Local 6×6 stiffness, F/L, F, F·L; inputs E (F/L²), A (L²), I (L⁴), l (L), release. Static condensation of start, end or both hinges.
+- [`fef_uniform`](#fef_uniform): returns Fixed-end forces (F, F·L); inputs w (F/L), l (L). Full-span transverse uniform load.
+- [`fef_partial_uniform`](#fef_partial_uniform): returns Fixed-end forces (F, F·L); inputs w (F/L), l, a, b (L). Uniform transverse load on [a, b].
+- [`fef_point`](#fef_point): returns Fixed-end forces (F, F·L); inputs p (F), l, a (L). Transverse point load at a.
+- [`fef_couple`](#fef_couple): returns Fixed-end forces (F, F·L); inputs m (F·L), l, a (L). Applied couple at a.
+- [`fef_uniform_batch`](#fef_uniform_batch): returns Fixed-end forces (F, F·L); inputs w (F/L), l (L), as slices. `fef_uniform` for many members.
+- [`fef_point_batch`](#fef_point_batch): returns Fixed-end forces (F, F·L); inputs p (F), a, l (L), as slices. `fef_point` for many members.
+- [`fef_couple_batch`](#fef_couple_batch): returns Fixed-end forces (F, F·L); inputs m (F·L), a, l (L), as slices. `fef_couple` for many members.
+- [`batch_kernel`](#batch_kernel): returns Name of the kernel; inputs none. Gives `"scalar"`, `"avx2"` or `"neon"`.
+- [`fef_linear`](#fef_linear): returns Fixed-end forces (F, F·L); inputs w1, w2 (F/L), l, a, b (L). Linearly varying transverse load on [a, b].
+- [`fef_axial_uniform`](#fef_axial_uniform): returns Fixed-end forces (F, F·L); inputs n (F/L), l (L). Full-span axial uniform load.
+- [`fef_axial_point`](#fef_axial_point): returns Fixed-end forces (F, F·L); inputs p (F), l, a (L). Axial point load at a.
+- [`fef_thermal`](#fef_thermal): returns Fixed-end forces (F, F·L); inputs E (F/L²), A (L²), I (L⁴), alpha (1/Θ), dt, dt_grad (Θ), depth (L). Restrained temperature change and depth temperature difference.
+- [`released_fixed_end`](#released_fixed_end): returns Released end forces (F, F·L); inputs l (L), release, fixed-end vector (F, F·L). Condenses the load for the same releases.
+- [`local_load`](#local_load): returns Local distributed components [n, w] (F/L); inputs qx, qy (F/L), endpoints (L). Global loads per member length, rotated to local axes.
+- [`projected_load`](#projected_load): returns Local distributed components [n, w] (F/L); inputs qy (F/L of horizontal projection), endpoints (L). Vertical load per horizontal projected length.
+- [`truss_solve`](#truss_solve): returns Writes disp (L), react (F); returns (); inputs Truss coordinates (L), E (F/L²), A (L²), forces (F), springs (F/L), work. Dense LDLᵀ solve; 2 degrees of freedom per node.
+- [`bar_forces`](#bar_forces): returns Writes axial forces (F); returns (); inputs Truss with E (F/L²), A (L²), coordinates and disp (L). Tension positive.
+- [`frame_solve`](#frame_solve): returns Writes disp (L, rad), react (F, F·L); returns (); inputs Frame coordinates (L), E (F/L²), A (L²), I (L⁴), loads (F, F·L), springs (F/L, F·L/rad), work. Dense LDLᵀ solve; 3 degrees of freedom per node.
+- [`member_end_forces`](#member_end_forces): returns Writes local end vectors (F, F·L); returns (); inputs Frame with E (F/L²), A (L²), I (L⁴), coordinates (L), loads (F, F·L), disp (L, rad). Includes member loads and moment releases.
+- [`section_forces`](#section_forces): returns [N, V, M] (F, F, F·L); inputs End forces (F, F·L), w, n (F/L), l, x (L). Equilibrium at station x; full-span uniform loads only.
+- [`section_deflection`](#section_deflection): returns Local [u, v] (L); inputs End displacements (L, rad), E (F/L²), I (L⁴), w (F/L), l, x (L). Hermite interpolation plus uniform transverse-load deflection.
 
 `T` is `f32` or `f64` in each section. Each function works in both types. The examples use `f64`.
 
@@ -169,9 +212,7 @@ pub const fn work_len(n: usize) -> usize
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `n` | `usize` | count | Number of degrees of freedom of the model. | n × (n + 1) must fit in `usize` |
+- `n`: `usize`, count. Number of degrees of freedom of the model. Limits: n × (n + 1) must fit in `usize`.
 
 - **Result:** A `usize` count: the number of values that the `work` slice of a solver needs. It is `n × (n + 1)`.
 
@@ -196,17 +237,20 @@ println!("{}", work_len(6));
 - **Call:**
 
 ```rust
-pub fn frame_local_stiffness<T: Float>(e: T, a: T, i: T, l: T) -> Result<[[T; 6]; 6], Error>
+pub fn frame_local_stiffness<T: Float>(
+    e: T,
+    a: T,
+    i: T,
+    l: T,
+) -> Result<[[T; 6]; 6], Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `e` | `T` | F/L² | Modulus of elasticity. | finite, more than 0 |
-| `a` | `T` | L² | Cross-section area. | finite, more than 0 |
-| `i` | `T` | L⁴ | Second moment of area of the cross-section. | finite, more than 0 |
-| `l` | `T` | L | Member length. | finite, more than 0 |
+- `e`: `T`, F/L². Modulus of elasticity. Limits: finite, more than 0.
+- `a`: `T`, L². Cross-section area. Limits: finite, more than 0.
+- `i`: `T`, L⁴. Second moment of area of the cross-section. Limits: finite, more than 0.
+- `l`: `T`, L. Member length. Limits: finite, more than 0.
 
 - **Result:** A 6 × 6 table (`[[T; 6]; 6]`) of the stiffness of one beam in its own axes. The order is `[u1, v1, turn1, u2, v2, turn2]`: along, across and turn at the start, then at the end. Entries have the units F/L, F or F·L (see the table of units above).
 
@@ -222,7 +266,10 @@ pub fn frame_local_stiffness<T: Float>(e: T, a: T, i: T, l: T) -> Result<[[T; 6]
 ```rust
 use ricemath_frame::frame_local_stiffness;
 let k = frame_local_stiffness(200e6_f64, 0.01, 8e-5, 4.0).unwrap();
-println!("axial {:.1}, shear {:.1}, turn {:.1}", k[0][0], k[1][1], k[2][2]);
+println!(
+    "axial {:.1}, shear {:.1}, turn {:.1}",
+    k[0][0], k[1][1], k[2][2]
+);
 ```
 
 ```text
@@ -237,18 +284,22 @@ axial 500000.0, shear 3000.0, turn 16000.0
 - **Call:**
 
 ```rust
-pub fn frame_global_stiffness<T: Float>(e: T, a: T, i: T, start: [T; 2], end: [T; 2]) -> Result<[[T; 6]; 6], Error>
+pub fn frame_global_stiffness<T: Float>(
+    e: T,
+    a: T,
+    i: T,
+    start: [T; 2],
+    end: [T; 2],
+) -> Result<[[T; 6]; 6], Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `e` | `T` | F/L² | Modulus of elasticity. | finite, more than 0 |
-| `a` | `T` | L² | Cross-section area. | finite, more than 0 |
-| `i` | `T` | L⁴ | Second moment of area of the cross-section. | finite, more than 0 |
-| `start` | `[T; 2]` | L | Start point `[x, y]`. | finite; not the same point as `end` |
-| `end` | `[T; 2]` | L | End point `[x, y]`. | finite; not the same point as `start` |
+- `e`: `T`, F/L². Modulus of elasticity. Limits: finite, more than 0.
+- `a`: `T`, L². Cross-section area. Limits: finite, more than 0.
+- `i`: `T`, L⁴. Second moment of area of the cross-section. Limits: finite, more than 0.
+- `start`: `[T; 2]`, L. Start point `[x, y]`. Limits: finite; not the same point as `end`.
+- `end`: `[T; 2]`, L. End point `[x, y]`. Limits: finite; not the same point as `start`.
 
 - **Result:** A 6 × 6 table (`[[T; 6]; 6]`) of the stiffness of one beam in global axes. The order is `[x1, y1, turn1, x2, y2, turn2]`. Entries have the units F/L, F or F·L (see the table of units above).
 
@@ -263,7 +314,14 @@ pub fn frame_global_stiffness<T: Float>(e: T, a: T, i: T, start: [T; 2], end: [T
 
 ```rust
 use ricemath_frame::frame_global_stiffness;
-let k = frame_global_stiffness(200e6_f64, 0.01, 8e-5, [0.0, 0.0], [3.0, 4.0]).unwrap();
+let k = frame_global_stiffness(
+    200e6_f64,
+    0.01,
+    8e-5,
+    [0.0, 0.0],
+    [3.0, 4.0],
+)
+.unwrap();
 println!("{:.1} {:.1} {:.1}", k[0][0], k[0][1], k[1][1]);
 ```
 
@@ -279,17 +337,20 @@ println!("{:.1} {:.1} {:.1}", k[0][0], k[0][1], k[1][1]);
 - **Call:**
 
 ```rust
-pub fn truss_global_stiffness<T: Float>(e: T, a: T, start: [T; 2], end: [T; 2]) -> Result<[[T; 4]; 4], Error>
+pub fn truss_global_stiffness<T: Float>(
+    e: T,
+    a: T,
+    start: [T; 2],
+    end: [T; 2],
+) -> Result<[[T; 4]; 4], Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `e` | `T` | F/L² | Modulus of elasticity. | finite, more than 0 |
-| `a` | `T` | L² | Cross-section area. | finite, more than 0 |
-| `start` | `[T; 2]` | L | Start point `[x, y]`. | finite; not the same point as `end` |
-| `end` | `[T; 2]` | L | End point `[x, y]`. | finite; not the same point as `start` |
+- `e`: `T`, F/L². Modulus of elasticity. Limits: finite, more than 0.
+- `a`: `T`, L². Cross-section area. Limits: finite, more than 0.
+- `start`: `[T; 2]`, L. Start point `[x, y]`. Limits: finite; not the same point as `end`.
+- `end`: `[T; 2]`, L. End point `[x, y]`. Limits: finite; not the same point as `start`.
 
 - **Result:** A 4 × 4 table (`[[T; 4]; 4]`) of the stiffness of one bar in global axes. The order is `[x1, y1, x2, y2]`. The unit is F/L.
 
@@ -304,7 +365,13 @@ pub fn truss_global_stiffness<T: Float>(e: T, a: T, start: [T; 2], end: [T; 2]) 
 
 ```rust
 use ricemath_frame::truss_global_stiffness;
-let k = truss_global_stiffness(200e6_f64, 0.002, [0.0, 0.0], [3.0, 4.0]).unwrap();
+let k = truss_global_stiffness(
+    200e6_f64,
+    0.002,
+    [0.0, 0.0],
+    [3.0, 4.0],
+)
+.unwrap();
 println!("{:.1} {:.1} {:.1}", k[0][0], k[0][1], k[1][1]);
 ```
 
@@ -320,18 +387,22 @@ println!("{:.1} {:.1} {:.1}", k[0][0], k[0][1], k[1][1]);
 - **Call:**
 
 ```rust
-pub fn released_local_stiffness<T: Float>(e: T, a: T, i: T, l: T, release: Release) -> Result<[[T; 6]; 6], Error>
+pub fn released_local_stiffness<T: Float>(
+    e: T,
+    a: T,
+    i: T,
+    l: T,
+    release: Release,
+) -> Result<[[T; 6]; 6], Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `e` | `T` | F/L² | Modulus of elasticity. | finite, more than 0 |
-| `a` | `T` | L² | Cross-section area. | finite, more than 0 |
-| `i` | `T` | L⁴ | Second moment of area of the cross-section. | finite, more than 0 |
-| `l` | `T` | L | Member length. | finite, more than 0 |
-| `release` | `Release` | - | Which member ends are hinges. | one of the four values below |
+- `e`: `T`, F/L². Modulus of elasticity. Limits: finite, more than 0.
+- `a`: `T`, L². Cross-section area. Limits: finite, more than 0.
+- `i`: `T`, L⁴. Second moment of area of the cross-section. Limits: finite, more than 0.
+- `l`: `T`, L. Member length. Limits: finite, more than 0.
+- `release`: `Release`, -. Which member ends are hinges. Limits: one of the four values below.
 
 `Release` is an enum with four values:
 
@@ -352,8 +423,15 @@ pub fn released_local_stiffness<T: Float>(e: T, a: T, i: T, l: T, release: Relea
 - **Example:**
 
 ```rust
-use ricemath_frame::{Release, released_local_stiffness};
-let k = released_local_stiffness(200e6_f64, 0.01, 8e-5, 4.0, Release::Start).unwrap();
+use ricemath_frame::{released_local_stiffness, Release};
+let k = released_local_stiffness(
+    200e6_f64,
+    0.01,
+    8e-5,
+    4.0,
+    Release::Start,
+)
+.unwrap();
 println!("{:.1} {:.1}", k[1][1], k[2][2]);
 ```
 
@@ -374,10 +452,8 @@ pub fn fef_uniform<T: Float>(w: T, l: T) -> Result<[T; 6], Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `w` | `T` | F/L | Even transverse load for each length. | finite; can be negative or 0 |
-| `l` | `T` | L | Member length. | finite, more than 0 |
+- `w`: `T`, F/L. Even transverse load for each length. Limits: finite; can be negative or 0.
+- `l`: `T`, L. Member length. Limits: finite, more than 0.
 
 - **Result:** Six fixed-end forces `[N1, V1, M1, N2, V2, M2]` (`[T; 6]`) in local axes: axial force, shear force and moment at the start, then at the end. Units: F, F, F·L, F, F, F·L. A transverse load acts along local y, so a negative value is down on a horizontal member.
 
@@ -407,23 +483,26 @@ println!("{:.3?}", fef_uniform(-10.0_f64, 6.0).unwrap());
 - **Call:**
 
 ```rust
-pub fn fef_uniform_batch<T: Float>(w: &[T], l: &[T], out: &mut [Lane<T>]) -> Result<(), BatchError>
+pub fn fef_uniform_batch<T: Float>(
+    w: &[T],
+    l: &[T],
+    out: &mut [Lane<T>],
+) -> Result<(), BatchError>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `w` | `&[T]` | F/L | Uniform loads. | finite per lane |
-| `l` | `&[T]` | L | Member lengths. | positive and finite per lane |
-| `out` | `&mut [Lane<T>]` | F, F·L | One result per member. | same length as every input |
+- `w`: `&[T]`, F/L. Uniform loads. Limits: finite per lane.
+- `l`: `&[T]`, L. Member lengths. Limits: positive and finite per lane.
+- `out`: `&mut [Lane<T>]`, F, F·L. One result per member. Limits: same length as every input.
 
 - **Result:** Writes six end forces or a scalar error to each lane. Returns `Ok(())` when the lengths match.
 - **Example:**
 
 ```rust
 let mut out = [Ok([0.0; 6]); 1];
-ricemath_frame::fef_uniform_batch(&[-10.0_f64], &[4.0], &mut out).unwrap();
+ricemath_frame::fef_uniform_batch(&[-10.0_f64], &[4.0], &mut out)
+    .unwrap();
 println!("{}", out.len());
 ```
 
@@ -441,24 +520,33 @@ println!("{}", out.len());
 - **Call:**
 
 ```rust
-pub fn fef_point_batch<T: Float>(p: &[T], a: &[T], l: &[T], out: &mut [Lane<T>]) -> Result<(), BatchError>
+pub fn fef_point_batch<T: Float>(
+    p: &[T],
+    a: &[T],
+    l: &[T],
+    out: &mut [Lane<T>],
+) -> Result<(), BatchError>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `p` | `&[T]` | F | Point loads. | finite per lane |
-| `a` | `&[T]` | L | Distances from the start. | 0 to `l` per lane |
-| `l` | `&[T]` | L | Member lengths. | positive and finite per lane |
-| `out` | `&mut [Lane<T>]` | F, F·L | One result per member. | same length as every input |
+- `p`: `&[T]`, F. Point loads. Limits: finite per lane.
+- `a`: `&[T]`, L. Distances from the start. Limits: 0 to `l` per lane.
+- `l`: `&[T]`, L. Member lengths. Limits: positive and finite per lane.
+- `out`: `&mut [Lane<T>]`, F, F·L. One result per member. Limits: same length as every input.
 
 - **Result:** Writes six end forces or a scalar error to each lane. Returns `Ok(())` when the lengths match.
 - **Example:**
 
 ```rust
 let mut out = [Ok([0.0; 6]); 1];
-ricemath_frame::fef_point_batch(&[-12.0_f64], &[1.0], &[4.0], &mut out).unwrap();
+ricemath_frame::fef_point_batch(
+    &[-12.0_f64],
+    &[1.0],
+    &[4.0],
+    &mut out,
+)
+.unwrap();
 println!("{}", out.len());
 ```
 
@@ -476,24 +564,33 @@ println!("{}", out.len());
 - **Call:**
 
 ```rust
-pub fn fef_couple_batch<T: Float>(m: &[T], a: &[T], l: &[T], out: &mut [Lane<T>]) -> Result<(), BatchError>
+pub fn fef_couple_batch<T: Float>(
+    m: &[T],
+    a: &[T],
+    l: &[T],
+    out: &mut [Lane<T>],
+) -> Result<(), BatchError>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `m` | `&[T]` | F·L | Couples. | finite per lane |
-| `a` | `&[T]` | L | Distances from the start. | 0 to `l` per lane |
-| `l` | `&[T]` | L | Member lengths. | positive and finite per lane |
-| `out` | `&mut [Lane<T>]` | F, F·L | One result per member. | same length as every input |
+- `m`: `&[T]`, F·L. Couples. Limits: finite per lane.
+- `a`: `&[T]`, L. Distances from the start. Limits: 0 to `l` per lane.
+- `l`: `&[T]`, L. Member lengths. Limits: positive and finite per lane.
+- `out`: `&mut [Lane<T>]`, F, F·L. One result per member. Limits: same length as every input.
 
 - **Result:** Writes six end forces or a scalar error to each lane. Returns `Ok(())` when the lengths match.
 - **Example:**
 
 ```rust
 let mut out = [Ok([0.0; 6]); 1];
-ricemath_frame::fef_couple_batch(&[10.0_f64], &[1.0], &[4.0], &mut out).unwrap();
+ricemath_frame::fef_couple_batch(
+    &[10.0_f64],
+    &[1.0],
+    &[4.0],
+    &mut out,
+)
+.unwrap();
 println!("{}", out.len());
 ```
 
@@ -516,9 +613,7 @@ pub fn batch_kernel() -> &'static str
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| none | — | — | No arguments. | — |
+- none: —, —. No arguments. Limits: —.
 
 - **Result:** The kernel name as a static string: `"scalar"`, `"avx2"` or `"neon"`.
 - **Errors:** None.
@@ -540,17 +635,20 @@ scalar
 - **Call:**
 
 ```rust
-pub fn fef_partial_uniform<T: Float>(w: T, a: T, b: T, l: T) -> Result<[T; 6], Error>
+pub fn fef_partial_uniform<T: Float>(
+    w: T,
+    a: T,
+    b: T,
+    l: T,
+) -> Result<[T; 6], Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `w` | `T` | F/L | Even transverse load for each length. | finite; can be negative or 0 |
-| `a` | `T` | L | Where the load starts, from the start node. | finite; 0 to `l`; less than `b` |
-| `b` | `T` | L | Where the load ends, from the start node. | finite; more than `a`; up to `l` |
-| `l` | `T` | L | Member length. | finite, more than 0 |
+- `w`: `T`, F/L. Even transverse load for each length. Limits: finite; can be negative or 0.
+- `a`: `T`, L. Where the load starts, from the start node. Limits: finite; 0 to `l`; less than `b`.
+- `b`: `T`, L. Where the load ends, from the start node. Limits: finite; more than `a`; up to `l`.
+- `l`: `T`, L. Member length. Limits: finite, more than 0.
 
 - **Result:** Six fixed-end forces `[N1, V1, M1, N2, V2, M2]` (`[T; 6]`) in local axes: axial force, shear force and moment at the start, then at the end. Units: F, F, F·L, F, F, F·L. A transverse load acts along local y, so a negative value is down on a horizontal member.
 
@@ -565,7 +663,10 @@ pub fn fef_partial_uniform<T: Float>(w: T, a: T, b: T, l: T) -> Result<[T; 6], E
 
 ```rust
 use ricemath_frame::fef_partial_uniform;
-println!("{:.3?}", fef_partial_uniform(-10.0_f64, 1.0, 3.0, 6.0).unwrap());
+println!(
+    "{:.3?}",
+    fef_partial_uniform(-10.0_f64, 1.0, 3.0, 6.0).unwrap()
+);
 ```
 
 ```text
@@ -585,11 +686,9 @@ pub fn fef_point<T: Float>(p: T, a: T, l: T) -> Result<[T; 6], Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `p` | `T` | F | Force across the member. | finite; can be negative or 0 |
-| `a` | `T` | L | Distance from the start node. | finite; 0 to `l` |
-| `l` | `T` | L | Member length. | finite, more than 0 |
+- `p`: `T`, F. Force across the member. Limits: finite; can be negative or 0.
+- `a`: `T`, L. Distance from the start node. Limits: finite; 0 to `l`.
+- `l`: `T`, L. Member length. Limits: finite, more than 0.
 
 - **Result:** Six fixed-end forces `[N1, V1, M1, N2, V2, M2]` (`[T; 6]`) in local axes: axial force, shear force and moment at the start, then at the end. Units: F, F, F·L, F, F, F·L. A transverse load acts along local y, so a negative value is down on a horizontal member.
 
@@ -624,11 +723,9 @@ pub fn fef_couple<T: Float>(m: T, a: T, l: T) -> Result<[T; 6], Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `m` | `T` | F·L | Applied moment (a couple). | finite; can be negative or 0 |
-| `a` | `T` | L | Distance from the start node. | finite; 0 to `l` |
-| `l` | `T` | L | Member length. | finite, more than 0 |
+- `m`: `T`, F·L. Applied moment (a couple). Limits: finite; can be negative or 0.
+- `a`: `T`, L. Distance from the start node. Limits: finite; 0 to `l`.
+- `l`: `T`, L. Member length. Limits: finite, more than 0.
 
 - **Result:** Six fixed-end forces `[N1, V1, M1, N2, V2, M2]` (`[T; 6]`) in local axes: axial force, shear force and moment at the start, then at the end. Units: F, F, F·L, F, F, F·L. A transverse load acts along local y, so a negative value is down on a horizontal member.
 
@@ -658,18 +755,22 @@ println!("{:.3?}", fef_couple(15.0_f64, 2.0, 6.0).unwrap());
 - **Call:**
 
 ```rust
-pub fn fef_linear<T: Float>(w1: T, w2: T, a: T, b: T, l: T) -> Result<[T; 6], Error>
+pub fn fef_linear<T: Float>(
+    w1: T,
+    w2: T,
+    a: T,
+    b: T,
+    l: T,
+) -> Result<[T; 6], Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `w1` | `T` | F/L | Transverse load for each length at `a`. | finite; can be negative or 0 |
-| `w2` | `T` | F/L | Transverse load for each length at `b`. | finite; can be negative or 0 |
-| `a` | `T` | L | Where the load starts, from the start node. | finite; 0 to `l`; less than `b` |
-| `b` | `T` | L | Where the load ends, from the start node. | finite; more than `a`; up to `l` |
-| `l` | `T` | L | Member length. | finite, more than 0 |
+- `w1`: `T`, F/L. Transverse load for each length at `a`. Limits: finite; can be negative or 0.
+- `w2`: `T`, F/L. Transverse load for each length at `b`. Limits: finite; can be negative or 0.
+- `a`: `T`, L. Where the load starts, from the start node. Limits: finite; 0 to `l`; less than `b`.
+- `b`: `T`, L. Where the load ends, from the start node. Limits: finite; more than `a`; up to `l`.
+- `l`: `T`, L. Member length. Limits: finite, more than 0.
 
 - **Result:** Six fixed-end forces `[N1, V1, M1, N2, V2, M2]` (`[T; 6]`) in local axes: axial force, shear force and moment at the start, then at the end. Units: F, F, F·L, F, F, F·L. A transverse load acts along local y, so a negative value is down on a horizontal member.
 
@@ -704,10 +805,8 @@ pub fn fef_axial_uniform<T: Float>(n: T, l: T) -> Result<[T; 6], Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `n` | `T` | F/L | Even load for each length, along the member axis. | finite; can be negative or 0 |
-| `l` | `T` | L | Member length. | finite, more than 0 |
+- `n`: `T`, F/L. Even load for each length, along the member axis. Limits: finite; can be negative or 0.
+- `l`: `T`, L. Member length. Limits: finite, more than 0.
 
 - **Result:** Six fixed-end forces `[N1, V1, M1, N2, V2, M2]` (`[T; 6]`) in local axes. Only the two axial values are not zero. Each is half of the total load, with a minus sign. Units: F.
 
@@ -737,16 +836,18 @@ println!("{:.3?}", fef_axial_uniform(2.0_f64, 6.0).unwrap());
 - **Call:**
 
 ```rust
-pub fn fef_axial_point<T: Float>(p: T, a: T, l: T) -> Result<[T; 6], Error>
+pub fn fef_axial_point<T: Float>(
+    p: T,
+    a: T,
+    l: T,
+) -> Result<[T; 6], Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `p` | `T` | F | Force along the member axis. | finite; can be negative or 0 |
-| `a` | `T` | L | Distance from the start node. | finite; 0 to `l` |
-| `l` | `T` | L | Member length. | finite, more than 0 |
+- `p`: `T`, F. Force along the member axis. Limits: finite; can be negative or 0.
+- `a`: `T`, L. Distance from the start node. Limits: finite; 0 to `l`.
+- `l`: `T`, L. Member length. Limits: finite, more than 0.
 
 - **Result:** Six fixed-end forces `[N1, V1, M1, N2, V2, M2]` (`[T; 6]`) in local axes. Only the two axial values are not zero. Units: F.
 
@@ -776,20 +877,26 @@ println!("{:.3?}", fef_axial_point(12.0_f64, 2.0, 6.0).unwrap());
 - **Call:**
 
 ```rust
-pub fn fef_thermal<T: Float>(e: T, a: T, i: T, alpha: T, dt: T, dt_grad: T, depth: T) -> Result<[T; 6], Error>
+pub fn fef_thermal<T: Float>(
+    e: T,
+    a: T,
+    i: T,
+    alpha: T,
+    dt: T,
+    dt_grad: T,
+    depth: T,
+) -> Result<[T; 6], Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `e` | `T` | F/L² | Modulus of elasticity. | finite, more than 0 |
-| `a` | `T` | L² | Cross-section area. | finite, more than 0 |
-| `i` | `T` | L⁴ | Second moment of area of the cross-section. | finite, more than 0 |
-| `alpha` | `T` | 1/Θ | Thermal expansion coefficient. | finite |
-| `dt` | `T` | Θ | Temperature change of the whole member. | finite |
-| `dt_grad` | `T` | Θ | Top temperature minus bottom temperature. | finite |
-| `depth` | `T` | L | Height of the cross-section. | finite, more than 0 |
+- `e`: `T`, F/L². Modulus of elasticity. Limits: finite, more than 0.
+- `a`: `T`, L². Cross-section area. Limits: finite, more than 0.
+- `i`: `T`, L⁴. Second moment of area of the cross-section. Limits: finite, more than 0.
+- `alpha`: `T`, 1/Θ. Thermal expansion coefficient. Limits: finite.
+- `dt`: `T`, Θ. Temperature change of the whole member. Limits: finite.
+- `dt_grad`: `T`, Θ. Top temperature minus bottom temperature. Limits: finite.
+- `depth`: `T`, L. Height of the cross-section. Limits: finite, more than 0.
 
 - **Result:** Six fixed-end forces `[N1, V1, M1, N2, V2, M2]` (`[T; 6]`) in local axes: an axial pair and a moment pair. Units: F and F·L.
 
@@ -804,7 +911,9 @@ pub fn fef_thermal<T: Float>(e: T, a: T, i: T, alpha: T, dt: T, dt_grad: T, dept
 
 ```rust
 use ricemath_frame::fef_thermal;
-let fef = fef_thermal(200e6_f64, 0.01, 8e-5, 1.2e-5, 20.0, 0.0, 0.3).unwrap();
+let fef =
+    fef_thermal(200e6_f64, 0.01, 8e-5, 1.2e-5, 20.0, 0.0, 0.3)
+        .unwrap();
 println!("{:.3?}", fef);
 ```
 
@@ -820,16 +929,18 @@ println!("{:.3?}", fef);
 - **Call:**
 
 ```rust
-pub fn released_fixed_end<T: Float>(l: T, fef: [T; 6], release: Release) -> Result<[T; 6], Error>
+pub fn released_fixed_end<T: Float>(
+    l: T,
+    fef: [T; 6],
+    release: Release,
+) -> Result<[T; 6], Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `l` | `T` | L | Member length. | finite, more than 0 |
-| `fef` | `[T; 6]` | F, F·L | Fixed-end forces from a `fef_` function. | all finite |
-| `release` | `Release` | - | Which ends are hinges (see `released_local_stiffness`). | any value |
+- `l`: `T`, L. Member length. Limits: finite, more than 0.
+- `fef`: `[T; 6]`, F, F·L. Fixed-end forces from a `fef_` function. Limits: all finite.
+- `release`: `Release`, -. Which ends are hinges (see `released_local_stiffness`). Limits: any value.
 
 - **Result:** Six end forces `[N1, V1, M1, N2, V2, M2]` (`[T; 6]`) for the member with the hinges. Units: F, F, F·L, F, F, F·L.
 
@@ -843,9 +954,12 @@ pub fn released_fixed_end<T: Float>(l: T, fef: [T; 6], release: Release) -> Resu
 - **Example:**
 
 ```rust
-use ricemath_frame::{Release, fef_uniform, released_fixed_end};
+use ricemath_frame::{fef_uniform, released_fixed_end, Release};
 let fef = fef_uniform(-10.0_f64, 6.0).unwrap();
-println!("{:.3?}", released_fixed_end(6.0, fef, Release::Start).unwrap());
+println!(
+    "{:.3?}",
+    released_fixed_end(6.0, fef, Release::Start).unwrap()
+);
 ```
 
 ```text
@@ -860,17 +974,20 @@ println!("{:.3?}", released_fixed_end(6.0, fef, Release::Start).unwrap());
 - **Call:**
 
 ```rust
-pub fn local_load<T: Float>(qx: T, qy: T, start: [T; 2], end: [T; 2]) -> Result<[T; 2], Error>
+pub fn local_load<T: Float>(
+    qx: T,
+    qy: T,
+    start: [T; 2],
+    end: [T; 2],
+) -> Result<[T; 2], Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `qx` | `T` | F/L | Load for each member length in global X. | finite; can be negative or 0 |
-| `qy` | `T` | F/L | Load for each member length in global Y. | finite; can be negative or 0 |
-| `start` | `[T; 2]` | L | Start point `[x, y]`. | finite; not the same point as `end` |
-| `end` | `[T; 2]` | L | End point `[x, y]`. | finite; not the same point as `start` |
+- `qx`: `T`, F/L. Load for each member length in global X. Limits: finite; can be negative or 0.
+- `qy`: `T`, F/L. Load for each member length in global Y. Limits: finite; can be negative or 0.
+- `start`: `[T; 2]`, L. Start point `[x, y]`. Limits: finite; not the same point as `end`.
+- `end`: `[T; 2]`, L. End point `[x, y]`. Limits: finite; not the same point as `start`.
 
 - **Result:** Two numbers `[n, w]` (`[T; 2]`): the load for each length along the member and across it, in local axes. Unit: F/L.
 
@@ -885,7 +1002,10 @@ pub fn local_load<T: Float>(qx: T, qy: T, start: [T; 2], end: [T; 2]) -> Result<
 
 ```rust
 use ricemath_frame::local_load;
-println!("{:.3?}", local_load(0.0_f64, -10.0, [0.0, 0.0], [4.0, 3.0]).unwrap());
+println!(
+    "{:.3?}",
+    local_load(0.0_f64, -10.0, [0.0, 0.0], [4.0, 3.0]).unwrap()
+);
 ```
 
 ```text
@@ -900,16 +1020,18 @@ println!("{:.3?}", local_load(0.0_f64, -10.0, [0.0, 0.0], [4.0, 3.0]).unwrap());
 - **Call:**
 
 ```rust
-pub fn projected_load<T: Float>(qy: T, start: [T; 2], end: [T; 2]) -> Result<[T; 2], Error>
+pub fn projected_load<T: Float>(
+    qy: T,
+    start: [T; 2],
+    end: [T; 2],
+) -> Result<[T; 2], Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `qy` | `T` | F/L | Vertical load for each horizontal length. | finite; can be negative or 0 |
-| `start` | `[T; 2]` | L | Start point `[x, y]`. | finite; not the same point as `end` |
-| `end` | `[T; 2]` | L | End point `[x, y]`. | finite; not the same point as `start` |
+- `qy`: `T`, F/L. Vertical load for each horizontal length. Limits: finite; can be negative or 0.
+- `start`: `[T; 2]`, L. Start point `[x, y]`. Limits: finite; not the same point as `end`.
+- `end`: `[T; 2]`, L. End point `[x, y]`. Limits: finite; not the same point as `start`.
 
 - **Result:** Two numbers `[n, w]` (`[T; 2]`): the load for each member length along the member and across it, in local axes. Unit: F/L.
 
@@ -924,7 +1046,10 @@ pub fn projected_load<T: Float>(qy: T, start: [T; 2], end: [T; 2]) -> Result<[T;
 
 ```rust
 use ricemath_frame::projected_load;
-println!("{:.3?}", projected_load(-1.5_f64, [0.0, 0.0], [4.0, 3.0]).unwrap());
+println!(
+    "{:.3?}",
+    projected_load(-1.5_f64, [0.0, 0.0], [4.0, 3.0]).unwrap()
+);
 ```
 
 ```text
@@ -939,17 +1064,20 @@ println!("{:.3?}", projected_load(-1.5_f64, [0.0, 0.0], [4.0, 3.0]).unwrap());
 - **Call:**
 
 ```rust
-pub fn truss_solve<T: Float>(truss: &Truss<'_, T>, work: &mut [T], disp: &mut [T], react: &mut [T]) -> Result<(), Error>
+pub fn truss_solve<T: Float>(
+    truss: &Truss<'_, T>,
+    work: &mut [T],
+    disp: &mut [T],
+    react: &mut [T],
+) -> Result<(), Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `truss` | `&Truss<T>` | - | The model. | must pass `Truss::check` |
-| `work` | `&mut [T]` | F/L | Work memory that you own. | at least `work_len(n)` values |
-| `disp` | `&mut [T]` | L | The function fills it with the displacements. | exactly `n` values |
-| `react` | `&mut [T]` | F | The function fills it with the support forces. | exactly `n` values |
+- `truss`: `&Truss<T>`, -. The model. Limits: must pass `Truss::check`.
+- `work`: `&mut [T]`, F/L. Work memory that you own. Limits: at least `work_len(n)` values.
+- `disp`: `&mut [T]`, L. The function fills it with the displacements. Limits: exactly `n` values.
+- `react`: `&mut [T]`, F. The function fills it with the support forces. Limits: exactly `n` values.
 
 Types for the model (a truss has 2 degrees of freedom for each node):
 
@@ -975,19 +1103,52 @@ Types for the model (a truss has 2 degrees of freedom for each node):
 - **Example:**
 
 ```rust
-use ricemath_frame::{Bar, NodalLoad, Support, Truss, truss_solve, work_len};
+use ricemath_frame::{
+    truss_solve, work_len, Bar, NodalLoad, Support, Truss,
+};
 let nodes = [[0.0_f64, 0.0], [4.0, 0.0], [2.0, 3.0]];
 let bars = [
-    Bar { start: 0, end: 1, e: 100.0, area: 2.0 },
-    Bar { start: 0, end: 2, e: 100.0, area: 2.0 },
-    Bar { start: 1, end: 2, e: 100.0, area: 2.0 },
+    Bar {
+        start: 0,
+        end: 1,
+        e: 100.0,
+        area: 2.0,
+    },
+    Bar {
+        start: 0,
+        end: 2,
+        e: 100.0,
+        area: 2.0,
+    },
+    Bar {
+        start: 1,
+        end: 2,
+        e: 100.0,
+        area: 2.0,
+    },
 ];
 let supports = [
-    Support { node: 0, fix: [true, true, false], spring: [0.0; 3] },
-    Support { node: 1, fix: [false, true, false], spring: [0.0; 3] },
+    Support {
+        node: 0,
+        fix: [true, true, false],
+        spring: [0.0; 3],
+    },
+    Support {
+        node: 1,
+        fix: [false, true, false],
+        spring: [0.0; 3],
+    },
 ];
-let loads = [NodalLoad { node: 2, force: [0.0, -10.0, 0.0] }];
-let truss = Truss { nodes: &nodes, bars: &bars, supports: &supports, loads: &loads };
+let loads = [NodalLoad {
+    node: 2,
+    force: [0.0, -10.0, 0.0],
+}];
+let truss = Truss {
+    nodes: &nodes,
+    bars: &bars,
+    supports: &supports,
+    loads: &loads,
+};
 let mut work = [0.0; work_len(6)];
 let (mut disp, mut react) = ([0.0; 6], [0.0; 6]);
 truss_solve(&truss, &mut work, &mut disp, &mut react).unwrap();
@@ -1008,16 +1169,18 @@ react [0.0000, 5.0000, -0.0000, 5.0000, -0.0000, 0.0000]
 - **Call:**
 
 ```rust
-pub fn bar_forces<T: Float>(truss: &Truss<'_, T>, disp: &[T], out: &mut [T]) -> Result<(), Error>
+pub fn bar_forces<T: Float>(
+    truss: &Truss<'_, T>,
+    disp: &[T],
+    out: &mut [T],
+) -> Result<(), Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `truss` | `&Truss<T>` | - | The model. | must pass `Truss::check` |
-| `disp` | `&[T]` | L | Displacements from `truss_solve`. | exactly `n` values |
-| `out` | `&mut [T]` | F | The function fills it with the axial forces. | one value for each bar |
+- `truss`: `&Truss<T>`, -. The model. Limits: must pass `Truss::check`.
+- `disp`: `&[T]`, L. Displacements from `truss_solve`. Limits: exactly `n` values.
+- `out`: `&mut [T]`, F. The function fills it with the axial forces. Limits: one value for each bar.
 
 - **Result:** Nothing (`()`). `out` holds the axial force of each bar. A pull (tension) is positive. Unit: F.
 
@@ -1031,19 +1194,53 @@ pub fn bar_forces<T: Float>(truss: &Truss<'_, T>, disp: &[T], out: &mut [T]) -> 
 - **Example:**
 
 ```rust
-use ricemath_frame::{Bar, NodalLoad, Support, Truss, bar_forces, truss_solve, work_len};
+use ricemath_frame::{
+    bar_forces, truss_solve, work_len, Bar, NodalLoad, Support,
+    Truss,
+};
 let nodes = [[0.0_f64, 0.0], [4.0, 0.0], [2.0, 3.0]];
 let bars = [
-    Bar { start: 0, end: 1, e: 100.0, area: 2.0 },
-    Bar { start: 0, end: 2, e: 100.0, area: 2.0 },
-    Bar { start: 1, end: 2, e: 100.0, area: 2.0 },
+    Bar {
+        start: 0,
+        end: 1,
+        e: 100.0,
+        area: 2.0,
+    },
+    Bar {
+        start: 0,
+        end: 2,
+        e: 100.0,
+        area: 2.0,
+    },
+    Bar {
+        start: 1,
+        end: 2,
+        e: 100.0,
+        area: 2.0,
+    },
 ];
 let supports = [
-    Support { node: 0, fix: [true, true, false], spring: [0.0; 3] },
-    Support { node: 1, fix: [false, true, false], spring: [0.0; 3] },
+    Support {
+        node: 0,
+        fix: [true, true, false],
+        spring: [0.0; 3],
+    },
+    Support {
+        node: 1,
+        fix: [false, true, false],
+        spring: [0.0; 3],
+    },
 ];
-let loads = [NodalLoad { node: 2, force: [0.0, -10.0, 0.0] }];
-let truss = Truss { nodes: &nodes, bars: &bars, supports: &supports, loads: &loads };
+let loads = [NodalLoad {
+    node: 2,
+    force: [0.0, -10.0, 0.0],
+}];
+let truss = Truss {
+    nodes: &nodes,
+    bars: &bars,
+    supports: &supports,
+    loads: &loads,
+};
 let mut work = [0.0; work_len(6)];
 let (mut disp, mut react) = ([0.0; 6], [0.0; 6]);
 truss_solve(&truss, &mut work, &mut disp, &mut react).unwrap();
@@ -1064,17 +1261,20 @@ println!("{:.3?}", forces);
 - **Call:**
 
 ```rust
-pub fn frame_solve<T: Float>(frame: &Frame<'_, T>, work: &mut [T], disp: &mut [T], react: &mut [T]) -> Result<(), Error>
+pub fn frame_solve<T: Float>(
+    frame: &Frame<'_, T>,
+    work: &mut [T],
+    disp: &mut [T],
+    react: &mut [T],
+) -> Result<(), Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `frame` | `&Frame<T>` | - | The model. | must pass `Frame::check` |
-| `work` | `&mut [T]` | F/L | Work memory that you own. | at least `work_len(n)` values |
-| `disp` | `&mut [T]` | L, rad | The function fills it with the displacements. | exactly `n` values |
-| `react` | `&mut [T]` | F, F·L | The function fills it with the support forces and moments. | exactly `n` values |
+- `frame`: `&Frame<T>`, -. The model. Limits: must pass `Frame::check`.
+- `work`: `&mut [T]`, F/L. Work memory that you own. Limits: at least `work_len(n)` values.
+- `disp`: `&mut [T]`, L, rad. The function fills it with the displacements. Limits: exactly `n` values.
+- `react`: `&mut [T]`, F, F·L. The function fills it with the support forces and moments. Limits: exactly `n` values.
 
 Types for the model (a frame has 3 degrees of freedom for each node). `Support` and `NodalLoad` are as in `truss_solve`.
 
@@ -1095,12 +1295,35 @@ Types for the model (a frame has 3 degrees of freedom for each node). `Support` 
 - **Example:**
 
 ```rust
-use ricemath_frame::{Frame, Member, NodalLoad, Release, Support, frame_solve, work_len};
+use ricemath_frame::{
+    frame_solve, work_len, Frame, Member, NodalLoad, Release,
+    Support,
+};
 let nodes = [[0.0_f64, 0.0], [2.0, 0.0]];
-let members = [Member { start: 0, end: 1, e: 100.0, area: 2.0, inertia: 4.0, release: Release::Neither }];
-let supports = [Support { node: 0, fix: [true; 3], spring: [0.0; 3] }];
-let loads = [NodalLoad { node: 1, force: [0.0, -10.0, 0.0] }];
-let frame = Frame { nodes: &nodes, members: &members, supports: &supports, loads: &loads, member_loads: &[] };
+let members = [Member {
+    start: 0,
+    end: 1,
+    e: 100.0,
+    area: 2.0,
+    inertia: 4.0,
+    release: Release::Neither,
+}];
+let supports = [Support {
+    node: 0,
+    fix: [true; 3],
+    spring: [0.0; 3],
+}];
+let loads = [NodalLoad {
+    node: 1,
+    force: [0.0, -10.0, 0.0],
+}];
+let frame = Frame {
+    nodes: &nodes,
+    members: &members,
+    supports: &supports,
+    loads: &loads,
+    member_loads: &[],
+};
 let mut work = [0.0; work_len(6)];
 let (mut disp, mut react) = ([0.0; 6], [0.0; 6]);
 frame_solve(&frame, &mut work, &mut disp, &mut react).unwrap();
@@ -1121,16 +1344,18 @@ react [0.0000, 10.0000, 20.0000, -0.0000, 0.0000, 0.0000]
 - **Call:**
 
 ```rust
-pub fn member_end_forces<T: Float>(frame: &Frame<'_, T>, disp: &[T], out: &mut [[T; 6]]) -> Result<(), Error>
+pub fn member_end_forces<T: Float>(
+    frame: &Frame<'_, T>,
+    disp: &[T],
+    out: &mut [[T; 6]],
+) -> Result<(), Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `frame` | `&Frame<T>` | - | The model. | must pass `Frame::check` |
-| `disp` | `&[T]` | L, rad | Displacements from `frame_solve`. | exactly `n` values |
-| `out` | `&mut [[T; 6]]` | F, F·L | The function fills it with one row for each member. | one row for each member |
+- `frame`: `&Frame<T>`, -. The model. Limits: must pass `Frame::check`.
+- `disp`: `&[T]`, L, rad. Displacements from `frame_solve`. Limits: exactly `n` values.
+- `out`: `&mut [[T; 6]]`, F, F·L. The function fills it with one row for each member. Limits: one row for each member.
 
 - **Result:** Nothing (`()`). Each row of `out` is `[N1, V1, M1, N2, V2, M2]` in local axes: the forces that act on the member at the start and at the end. It includes the member loads and the hinges.
 
@@ -1144,12 +1369,35 @@ pub fn member_end_forces<T: Float>(frame: &Frame<'_, T>, disp: &[T], out: &mut [
 - **Example:**
 
 ```rust
-use ricemath_frame::{Frame, Member, NodalLoad, Release, Support, frame_solve, member_end_forces, work_len};
+use ricemath_frame::{
+    frame_solve, member_end_forces, work_len, Frame, Member,
+    NodalLoad, Release, Support,
+};
 let nodes = [[0.0_f64, 0.0], [2.0, 0.0]];
-let members = [Member { start: 0, end: 1, e: 100.0, area: 2.0, inertia: 4.0, release: Release::Neither }];
-let supports = [Support { node: 0, fix: [true; 3], spring: [0.0; 3] }];
-let loads = [NodalLoad { node: 1, force: [0.0, -10.0, 0.0] }];
-let frame = Frame { nodes: &nodes, members: &members, supports: &supports, loads: &loads, member_loads: &[] };
+let members = [Member {
+    start: 0,
+    end: 1,
+    e: 100.0,
+    area: 2.0,
+    inertia: 4.0,
+    release: Release::Neither,
+}];
+let supports = [Support {
+    node: 0,
+    fix: [true; 3],
+    spring: [0.0; 3],
+}];
+let loads = [NodalLoad {
+    node: 1,
+    force: [0.0, -10.0, 0.0],
+}];
+let frame = Frame {
+    nodes: &nodes,
+    members: &members,
+    supports: &supports,
+    loads: &loads,
+    member_loads: &[],
+};
 let mut work = [0.0; work_len(6)];
 let (mut disp, mut react) = ([0.0; 6], [0.0; 6]);
 frame_solve(&frame, &mut work, &mut disp, &mut react).unwrap();
@@ -1170,18 +1418,22 @@ println!("{:.3?}", out[0]);
 - **Call:**
 
 ```rust
-pub fn section_forces<T: Float>(q: [T; 6], w: T, n: T, l: T, x: T) -> Result<[T; 3], Error>
+pub fn section_forces<T: Float>(
+    q: [T; 6],
+    w: T,
+    n: T,
+    l: T,
+    x: T,
+) -> Result<[T; 3], Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `q` | `[T; 6]` | F, F·L | End forces of the member from `member_end_forces`. | all finite |
-| `w` | `T` | F/L | Even transverse load for each length on the member. | finite; can be negative or 0 |
-| `n` | `T` | F/L | Even axial load for each length on the member. | finite; can be negative or 0 |
-| `l` | `T` | L | Member length. | finite, more than 0 |
-| `x` | `T` | L | Place along the member, from the start node. | finite; 0 to `l` |
+- `q`: `[T; 6]`, F, F·L. End forces of the member from `member_end_forces`. Limits: all finite.
+- `w`: `T`, F/L. Even transverse load for each length on the member. Limits: finite; can be negative or 0.
+- `n`: `T`, F/L. Even axial load for each length on the member. Limits: finite; can be negative or 0.
+- `l`: `T`, L. Member length. Limits: finite, more than 0.
+- `x`: `T`, L. Place along the member, from the start node. Limits: finite; 0 to `l`.
 
 - **Result:** Three numbers `[N, V, M]` (`[T; 3]`) at `x`: axial force (tension is positive), shear force and bending moment. Units: F, F, F·L.
 
@@ -1212,19 +1464,24 @@ println!("{:.3?}", section_forces(q, 0.0, 0.0, 2.0, 1.0).unwrap());
 - **Call:**
 
 ```rust
-pub fn section_deflection<T: Float>(d: [T; 6], e: T, i: T, w: T, l: T, x: T) -> Result<[T; 2], Error>
+pub fn section_deflection<T: Float>(
+    d: [T; 6],
+    e: T,
+    i: T,
+    w: T,
+    l: T,
+    x: T,
+) -> Result<[T; 2], Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `d` | `[T; 6]` | L, rad | End displacements `[u1, v1, theta1, u2, v2, theta2]` in local axes. | all finite |
-| `e` | `T` | F/L² | Modulus of elasticity. | finite, more than 0 |
-| `i` | `T` | L⁴ | Second moment of area of the cross-section. | finite, more than 0 |
-| `w` | `T` | F/L | Even transverse load for each length. | finite; can be negative or 0 |
-| `l` | `T` | L | Member length. | finite, more than 0 |
-| `x` | `T` | L | Place along the member, from the start node. | finite; 0 to `l` |
+- `d`: `[T; 6]`, L, rad. End displacements `[u1, v1, theta1, u2, v2, theta2]` in local axes. Limits: all finite.
+- `e`: `T`, F/L². Modulus of elasticity. Limits: finite, more than 0.
+- `i`: `T`, L⁴. Second moment of area of the cross-section. Limits: finite, more than 0.
+- `w`: `T`, F/L. Even transverse load for each length. Limits: finite; can be negative or 0.
+- `l`: `T`, L. Member length. Limits: finite, more than 0.
+- `x`: `T`, L. Place along the member, from the start node. Limits: finite; 0 to `l`.
 
 - **Result:** Two numbers `[u, v]` (`[T; 2]`) at `x`: the displacement along the member and across it. Unit: L.
 
@@ -1240,7 +1497,10 @@ pub fn section_deflection<T: Float>(d: [T; 6], e: T, i: T, w: T, l: T, x: T) -> 
 ```rust
 use ricemath_frame::section_deflection;
 let d = [0.0_f64, 0.0, 0.0, 0.0, -0.0667, -0.05];
-println!("{:.4?}", section_deflection(d, 100.0, 4.0, 0.0, 2.0, 1.0).unwrap());
+println!(
+    "{:.4?}",
+    section_deflection(d, 100.0, 4.0, 0.0, 2.0, 1.0).unwrap()
+);
 ```
 
 ```text
