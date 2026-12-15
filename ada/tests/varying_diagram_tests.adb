@@ -236,6 +236,166 @@ package body Varying_Diagram_Tests is
             3.0 * 64.0 / (192.0 * 16.0),
             1.0);
       end Loaded_Diagram;
+      procedure Varying_Errors;
+      procedure Varying_Errors is
+         Finite   : constant String := "must be finite";
+         Positive : constant String := "must be finite and greater than 0";
+         Bound    : constant String := "must be finite, with a < b <= l";
+         Point    : constant String := "must be finite, with 0 <= a <= l";
+      begin
+         Named (V.Fef_Linear (Nan, Nan, -1.0, 0.0, 0.0).Fault, "w1", Finite);
+         Named (V.Fef_Linear (1.0, Nan, -1.0, 0.0, 0.0).Fault, "w2", Finite);
+         Named (V.Fef_Linear (1.0, 2.0, -1.0, 0.0, 0.0).Fault, "l", Positive);
+         Named
+           (V.Fef_Linear (1.0, 2.0, -0.1, 1.0, 4.0).Fault,
+            "a",
+            "must be finite and at least 0");
+         Named (V.Fef_Linear (1.0, 1.0, 0.0, 0.0, 4.0).Fault, "b", Bound);
+         Named (V.Fef_Linear (1.0, 2.0, 2.0, 1.0, 4.0).Fault, "b", Bound);
+         Named (V.Fef_Linear (1.0, 2.0, 0.0, 5.0, 4.0).Fault, "b", Bound);
+         Named
+           (V.Fef_Linear (1.0, 2.0, Nan, Nan, 4.0).Fault,
+            "a",
+            "must be finite and at least 0");
+         Named (V.Fef_Linear (1.0, 2.0, 0.0, Nan, 4.0).Fault, "b", Bound);
+         Named (V.Fef_Axial_Uniform (Nan, 0.0).Fault, "n", Finite);
+         Named (V.Fef_Axial_Uniform (1.0, 0.0).Fault, "l", Positive);
+         Named (V.Fef_Axial_Point (Nan, -1.0, 0.0).Fault, "p", Finite);
+         Named (V.Fef_Axial_Point (1.0, -1.0, 0.0).Fault, "l", Positive);
+         Named (V.Fef_Axial_Point (1.0, -0.5, 4.0).Fault, "a", Point);
+         Named (V.Fef_Axial_Point (1.0, 3.0, 2.0).Fault, "a", Point);
+         Named (V.Fef_Axial_Point (1.0, Nan, 4.0).Fault, "a", Point);
+         Assert
+           (V.Fef_Axial_Uniform (Real'Last, Real'Last).Kind = No_Value,
+            "uniform axial overflow");
+         Assert
+           (V.Fef_Linear (Real'Last, Real'Last, 0.0, 1.0, 4.0).Kind = No_Value,
+            "linear overflow");
+      end Varying_Errors;
+      procedure Diagram_Errors;
+      procedure Diagram_Errors is
+         Finite   : constant String := "must be finite";
+         Positive : constant String := "must be finite and greater than 0";
+         Station  : constant String := "must be finite and between 0 and l";
+         Bad      : Vector_6 := Z;
+         Xs       : constant Real_Array := [-0.1, 2.0, Nan];
+      begin
+         Bad (5) := Nan;
+         Named
+           (D.Section_Forces (Bad, Nan, Nan, 0.0, -1.0).Fault, "q", Finite);
+         Named (D.Section_Forces (Z, Nan, Nan, 0.0, -1.0).Fault, "w", Finite);
+         Named (D.Section_Forces (Z, 0.0, Nan, 0.0, -1.0).Fault, "n", Finite);
+         Named
+           (D.Section_Forces (Z, 0.0, 0.0, 0.0, -1.0).Fault, "l", Positive);
+         Named
+           (D.Section_Deflection (Bad, 0.0, 0.0, Nan, 0.0, -1.0).Fault,
+            "d",
+            Finite);
+         Named
+           (D.Section_Deflection (Z, 0.0, 0.0, Nan, 0.0, -1.0).Fault,
+            "e",
+            Positive);
+         Named
+           (D.Section_Deflection (Z, 1.0, 0.0, Nan, 0.0, -1.0).Fault,
+            "i",
+            Positive);
+         Named
+           (D.Section_Deflection (Z, 1.0, 1.0, Nan, 0.0, -1.0).Fault,
+            "w",
+            Finite);
+         Named
+           (D.Section_Deflection (Z, 1.0, 1.0, 0.0, 0.0, -1.0).Fault,
+            "l",
+            Positive);
+         for X of Xs loop
+            Named (D.Section_Forces (Z, 0.0, 0.0, 1.0, X).Fault, "x", Station);
+            Named
+              (D.Section_Deflection (Z, 1.0, 1.0, 0.0, 1.0, X).Fault,
+               "x",
+               Station);
+         end loop;
+         Named
+           (D.Section_Deflection_Point (Bad, 0.0, 0.0, Nan, Nan, 0.0, Nan)
+              .Fault,
+            "d",
+            Finite);
+         Named
+           (D.Section_Deflection_Couple (Z, 0.0, 0.0, Nan, Nan, 0.0, Nan)
+              .Fault,
+            "e",
+            Positive);
+         Named
+           (D.Section_Deflection_Linear
+              (Z, 1.0, 0.0, (Nan, Nan, Nan, Nan), 0.0, Nan)
+              .Fault,
+            "i",
+            Positive);
+         Assert
+           (D.Section_Forces (Z, Real'Last, 0.0, 4.0, 2.0).Kind = No_Value,
+            "section force overflow");
+         Assert
+           (D.Section_Deflection (Z, Min_Positive, 0.1, Real'Last, 4.0, 2.0)
+              .Kind
+            = No_Value,
+            "deflection overflow");
+      end Diagram_Errors;
+      procedure Endpoints_And_Derivatives;
+      procedure Endpoints_And_Derivatives is
+         Q         : constant Vector_6 := [2.0, 19.0, -3.0, 0.0, 0.0, 0.0];
+         Disp      : constant Vector_6 := [0.0, -0.0, 0.0, 1.0, 0.2, -0.1];
+         Stations  : constant Real_Array := [0.5, 1.0, 3.0];
+         Ends      : constant Vector_2 := [0.0, 4.0];
+         Locations : constant Real_Array := [0.0, 1.0, 2.0, 4.0];
+         Step      : constant Real := 2.0**(-5);
+      begin
+         for X of Ends loop
+            declare
+               Base   : constant Vector_2 :=
+                 D.Section_Deflection (Disp, 8.0, 2.0, 0.0, 4.0, X).Value;
+               Linear : constant Vector_2 :=
+                 D.Section_Deflection_Linear
+                   (Disp, 8.0, 2.0, (-2.0, 5.0, 0.5, 3.0), 4.0, X)
+                   .Value;
+            begin
+               for A of Locations loop
+                  declare
+                     P : constant Vector_2 :=
+                       D.Section_Deflection_Point
+                         (Disp, 8.0, 2.0, 3.0, A, 4.0, X)
+                         .Value;
+                     C : constant Vector_2 :=
+                       D.Section_Deflection_Couple
+                         (Disp, 8.0, 2.0, 3.0, A, 4.0, X)
+                         .Value;
+                  begin
+                     for J in Base'Range loop
+                        Assert
+                          (Replay_Rules.Same_Bits
+                             (Long_Float (P (J)), Long_Float (Base (J)))
+                           and Replay_Rules.Same_Bits
+                                 (Long_Float (C (J)), Long_Float (Base (J)))
+                           and Replay_Rules.Same_Bits
+                                 (Long_Float (Linear (J)),
+                                  Long_Float (Base (J))),
+                           "loaded endpoints keep base bits");
+                     end loop;
+                  end;
+               end loop;
+            end;
+         end loop;
+         for X of Stations loop
+            declare
+               Left  : constant Vector_3 :=
+                 D.Section_Forces (Q, -2.7, 1.5, 4.0, X).Value;
+               Right : constant Vector_3 :=
+                 D.Section_Forces (Q, -2.7, 1.5, 4.0, X + Step).Value;
+               Mid   : constant Vector_3 :=
+                 D.Section_Forces (Q, -2.7, 1.5, 4.0, X + Step / 2.0).Value;
+            begin
+               Close ((Right (2) - Left (2)) / Step, Mid (1), 256.0);
+            end;
+         end loop;
+      end Endpoints_And_Derivatives;
       procedure Run is
       begin
          Linear_Balance;
@@ -243,6 +403,9 @@ package body Varying_Diagram_Tests is
          Axial_Balance;
          Uniform_Diagram;
          Loaded_Diagram;
+         Varying_Errors;
+         Diagram_Errors;
+         Endpoints_And_Derivatives;
       end Run;
    end Cases;
    procedure Properties (Object : in out Fixture_Tests.Test) is

@@ -47,7 +47,7 @@ package body Element_Tests is
             declare
                Line : Unbounded_String :=
                  To_Unbounded_String (Ada.Text_IO.Get_Line (File));
-               Pos : Natural := Index (Line, "\t");
+               Pos  : Natural := Index (Line, "\t");
             begin
                while Pos > 0 loop
                   Replace_Slice (Line, Pos, Pos + 1, [ASCII.HT]);
@@ -79,31 +79,101 @@ package body Element_Tests is
          Fef_Point,
          Fef_Couple,
          Frame_Local_Geometric_Stiffness,
-         Frame_Global_Geometric_Stiffness, Local_Load, Projected_Load,
-         Released_Local_Stiffness, Released_Fixed_End,
-         Timoshenko_Local_Stiffness, Timoshenko_Global_Stiffness,
-         Spring_Local_Stiffness, Spring_Fixed_End, Fef_Thermal,
-         Fef_Linear, Fef_Axial_Uniform, Fef_Axial_Point, Section_Forces,
-         Section_Deflection, Section_Forces_Point, Section_Forces_Linear,
-         Section_Forces_Couple, Section_Deflection_Point,
-         Section_Deflection_Couple, Section_Deflection_Linear);
+         Frame_Global_Geometric_Stiffness,
+         Local_Load,
+         Projected_Load,
+         Released_Local_Stiffness,
+         Released_Fixed_End,
+         Timoshenko_Local_Stiffness,
+         Timoshenko_Global_Stiffness,
+         Spring_Local_Stiffness,
+         Spring_Fixed_End,
+         Fef_Thermal,
+         Fef_Linear,
+         Fef_Axial_Uniform,
+         Fef_Axial_Point,
+         Section_Forces,
+         Section_Deflection,
+         Section_Forces_Point,
+         Section_Forces_Linear,
+         Section_Forces_Couple,
+         Section_Deflection_Point,
+         Section_Deflection_Couple,
+         Section_Deflection_Linear);
       type Count_Array is array (Operation) of Natural;
       Counts        : Count_Array := [others => 0];
       Expected_Rows : constant Count_Array :=
         (if Real'Machine_Mantissa = 24
-         then [331, 401, 132, 27, 39, 44, 31, 0, 0,
-               9, 11, 578, 122, 0, 0, 0, 0, 26, 38, 19, 43, 63, 38, 0, 0, 0, 0, 0, 0]
-         else [366, 436, 132, 32, 39, 44, 31, 0, 0,
-               9, 11, 578, 122, 0, 0, 0, 0, 26, 38, 19, 43, 63, 38, 0, 0, 0, 0, 0, 0]);
+         then
+           [331,
+            401,
+            132,
+            27,
+            39,
+            44,
+            31,
+            0,
+            0,
+            9,
+            11,
+            578,
+            122,
+            0,
+            0,
+            0,
+            0,
+            26,
+            38,
+            19,
+            43,
+            63,
+            38,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0]
+         else
+           [366,
+            436,
+            132,
+            32,
+            39,
+            44,
+            31,
+            0,
+            0,
+            9,
+            11,
+            578,
+            122,
+            0,
+            0,
+            0,
+            0,
+            26,
+            38,
+            19,
+            43,
+            63,
+            38,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0]);
       function Name (Kind : Operation) return String
       is (Ada.Characters.Handling.To_Lower (Kind'Image));
       function Failure (F : Error) return Scalar.Result
       is (if F.Kind = Invalid_Input
           then (Invalid_Input, F.Name_Length, F.Reason_Length, F)
           else (No_Value, 0, F.Reason_Length, F));
-      Entry_No : Natural;
+      Entry_No      : Natural;
       function Pick (R : E.Matrix_6_Results.Result) return Scalar.Result
-      is (if R.Kind /= Success then Failure (R.Fault)
+      is (if R.Kind /= Success
+          then Failure (R.Fault)
           else (Success, 0, 0, R.Value (Entry_No / 6, Entry_No mod 6)));
       function Release_Value
         (Kind : Operation; A : N.Real_Array) return Scalar.Result;
@@ -111,85 +181,143 @@ package body Element_Tests is
         (Kind : Operation; A : N.Real_Array) return Scalar.Result
       is
          function Pick (R : Th.Results.Result) return Scalar.Result
-         is (if R.Kind /= Success then Failure (R.Fault)
+         is (if R.Kind /= Success
+             then Failure (R.Fault)
              else (Success, 0, 0, R.Value (Entry_No)));
          function Pick (R : P.Results.Result) return Scalar.Result
-         is (if R.Kind /= Success then Failure (R.Fault)
+         is (if R.Kind /= Success
+             then Failure (R.Fault)
              else (Success, 0, 0, R.Value (Entry_No)));
          function Pick (R : Rel.Results.Result) return Scalar.Result
-         is (if R.Kind /= Success then Failure (R.Fault)
+         is (if R.Kind /= Success
+             then Failure (R.Fault)
              else (Success, 0, 0, R.Value (Entry_No)));
          function Pick (R : Vr.Results.Result) return Scalar.Result
-         is (if R.Kind /= Success then Failure (R.Fault)
+         is (if R.Kind /= Success
+             then Failure (R.Fault)
              else (Success, 0, 0, R.Value (Entry_No)));
          function Pick (R : Dg.Forces_Results.Result) return Scalar.Result
-         is (if R.Kind /= Success then Failure (R.Fault)
+         is (if R.Kind /= Success
+             then Failure (R.Fault)
              else (Success, 0, 0, R.Value (Entry_No)));
-         function Pick (R : Dg.Deflection_Results.Result)
-            return Scalar.Result
-         is (if R.Kind /= Success then Failure (R.Fault)
+         function Pick (R : Dg.Deflection_Results.Result) return Scalar.Result
+         is (if R.Kind /= Success
+             then Failure (R.Fault)
              else (Success, 0, 0, R.Value (Entry_No)));
          function Six (First : Natural) return N.Vector_6
-         is ([A (First), A (First + 1), A (First + 2), A (First + 3),
-              A (First + 4), A (First + 5)]);
+         is ([A (First),
+              A (First + 1),
+              A (First + 2),
+              A (First + 3),
+              A (First + 4),
+              A (First + 5)]);
       begin
-         return (case Kind is
-              when Section_Forces_Point => Pick (Dg.Section_Forces_Point
-                (Six (1), A (7), A (8), A (9), A (10))),
-              when Section_Forces_Linear => Pick (Dg.Section_Forces_Linear
-                (Six (1), A (7), A (8), A (9), A (10), A (11), A (12))),
-              when Section_Forces_Couple => Pick (Dg.Section_Forces_Couple
-                (Six (1), A (7), A (8), A (9), A (10))),
-              when Section_Deflection_Point => Pick (Dg.Section_Deflection_Point
-                (Six (1), A (7), A (8), A (9), A (10), A (11), A (12))),
-              when Section_Deflection_Couple => Pick (Dg.Section_Deflection_Couple
-                (Six (1), A (7), A (8), A (9), A (10), A (11), A (12))),
-              when Section_Deflection_Linear => Pick (Dg.Section_Deflection_Linear
-                (Six (1), A (7), A (8),
-                 (A (9), A (10), A (11), A (12)), A (13), A (14))),
-              when Fef_Linear => Pick (Vr.Fef_Linear
-                (A (1), A (2), A (3), A (4), A (5))),
-              when Fef_Axial_Uniform => Pick (Vr.Fef_Axial_Uniform
-                (A (1), A (2))),
-              when Fef_Axial_Point => Pick (Vr.Fef_Axial_Point
-                (A (1), A (2), A (3))),
-              when Section_Forces => Pick (Dg.Section_Forces
-                (Six (1), A (7), A (8), A (9), A (10))),
-              when Section_Deflection => Pick (Dg.Section_Deflection
-                (Six (1), A (7), A (8), A (9), A (10), A (11))),
-              when Fef_Thermal => Pick (Th.Fef_Thermal
-                (A (1), A (2), A (3), A (4), A (5), A (6), A (7))),
-              when Local_Load => Pick (P.Local_Load
-                (A (1), A (2), [A (3), A (4)], [A (5), A (6)])),
-              when Projected_Load => Pick (P.Projected_Load
-                (A (1), [A (2), A (3)], [A (4), A (5)])),
-              when Released_Local_Stiffness =>
-                Pick (Rel.Released_Local_Stiffness (A (1), A (2), A (3),
-                  A (4), N.Release'Val (Integer (A (5))))),
-              when Released_Fixed_End => Pick (Rel.Released_Fixed_End
-                (A (1), [A (3), A (4), A (5), A (6), A (7), A (8)],
-                 N.Release'Val (Integer (A (2))))),
-              when Timoshenko_Local_Stiffness =>
-                Pick (Rel.Timoshenko_Local_Stiffness
-                  (A (1), A (2), A (3), A (4), A (5), A (6))),
+         return
+           (case Kind is
+              when Section_Forces_Point        =>
+                Pick
+                  (Dg.Section_Forces_Point
+                     (Six (1), A (7), A (8), A (9), A (10))),
+              when Section_Forces_Linear       =>
+                Pick
+                  (Dg.Section_Forces_Linear
+                     (Six (1), A (7), A (8), A (9), A (10), A (11), A (12))),
+              when Section_Forces_Couple       =>
+                Pick
+                  (Dg.Section_Forces_Couple
+                     (Six (1), A (7), A (8), A (9), A (10))),
+              when Section_Deflection_Point    =>
+                Pick
+                  (Dg.Section_Deflection_Point
+                     (Six (1), A (7), A (8), A (9), A (10), A (11), A (12))),
+              when Section_Deflection_Couple   =>
+                Pick
+                  (Dg.Section_Deflection_Couple
+                     (Six (1), A (7), A (8), A (9), A (10), A (11), A (12))),
+              when Section_Deflection_Linear   =>
+                Pick
+                  (Dg.Section_Deflection_Linear
+                     (Six (1),
+                      A (7),
+                      A (8),
+                      (A (9), A (10), A (11), A (12)),
+                      A (13),
+                      A (14))),
+              when Fef_Linear                  =>
+                Pick (Vr.Fef_Linear (A (1), A (2), A (3), A (4), A (5))),
+              when Fef_Axial_Uniform           =>
+                Pick (Vr.Fef_Axial_Uniform (A (1), A (2))),
+              when Fef_Axial_Point             =>
+                Pick (Vr.Fef_Axial_Point (A (1), A (2), A (3))),
+              when Section_Forces              =>
+                Pick
+                  (Dg.Section_Forces (Six (1), A (7), A (8), A (9), A (10))),
+              when Section_Deflection          =>
+                Pick
+                  (Dg.Section_Deflection
+                     (Six (1), A (7), A (8), A (9), A (10), A (11))),
+              when Fef_Thermal                 =>
+                Pick
+                  (Th.Fef_Thermal
+                     (A (1), A (2), A (3), A (4), A (5), A (6), A (7))),
+              when Local_Load                  =>
+                Pick
+                  (P.Local_Load
+                     (A (1), A (2), [A (3), A (4)], [A (5), A (6)])),
+              when Projected_Load              =>
+                Pick
+                  (P.Projected_Load (A (1), [A (2), A (3)], [A (4), A (5)])),
+              when Released_Local_Stiffness    =>
+                Pick
+                  (Rel.Released_Local_Stiffness
+                     (A (1),
+                      A (2),
+                      A (3),
+                      A (4),
+                      N.Release'Val (Integer (A (5))))),
+              when Released_Fixed_End          =>
+                Pick
+                  (Rel.Released_Fixed_End
+                     (A (1),
+                      [A (3), A (4), A (5), A (6), A (7), A (8)],
+                      N.Release'Val (Integer (A (2))))),
+              when Timoshenko_Local_Stiffness  =>
+                Pick
+                  (Rel.Timoshenko_Local_Stiffness
+                     (A (1), A (2), A (3), A (4), A (5), A (6))),
               when Timoshenko_Global_Stiffness =>
-                Pick (Rel.Timoshenko_Global_Stiffness (A (1), A (2), A (3),
-                  A (4), A (5), [A (6), A (7)], [A (8), A (9)])),
-              when Spring_Local_Stiffness => Pick (Rel.Spring_Local_Stiffness
-                (A (1), A (2), A (3), A (4), A (5), A (6))),
-              when Spring_Fixed_End => Pick (Rel.Spring_Fixed_End
-                (A (1), A (2), A (3), A (4), A (5),
-                 [A (6), A (7), A (8), A (9), A (10), A (11)])),
-              when others => raise Program_Error);
+                Pick
+                  (Rel.Timoshenko_Global_Stiffness
+                     (A (1),
+                      A (2),
+                      A (3),
+                      A (4),
+                      A (5),
+                      [A (6), A (7)],
+                      [A (8), A (9)])),
+              when Spring_Local_Stiffness      =>
+                Pick
+                  (Rel.Spring_Local_Stiffness
+                     (A (1), A (2), A (3), A (4), A (5), A (6))),
+              when Spring_Fixed_End            =>
+                Pick
+                  (Rel.Spring_Fixed_End
+                     (A (1),
+                      A (2),
+                      A (3),
+                      A (4),
+                      A (5),
+                      [A (6), A (7), A (8), A (9), A (10), A (11)])),
+              when others                      => raise Program_Error);
       end Release_Value;
       function Evaluate (Kind : Operation; Text : String) return Scalar.Result;
       function Evaluate (Kind : Operation; Text : String) return Scalar.Result
       is
-         A        : N.Real_Array (0 .. 14) := [others => 0.0];
+         A         : N.Real_Array (0 .. 14) := [others => 0.0];
          Separator : constant String :=
            (if Ada.Strings.Fixed.Index (Text, ",") > 0 then "," else " ");
-         First    : Positive := Text'First;
-         Last     : Natural;
+         First     : Positive := Text'First;
+         Last      : Natural;
          function Pick (R : E.Matrix_4_Results.Result) return Scalar.Result
          is (if R.Kind /= Success
              then Failure (R.Fault)
@@ -235,7 +363,8 @@ package body Element_Tests is
                 Pick
                   (E.Frame_Global_Geometric_Stiffness
                      (A (1), [A (2), A (3)], [A (4), A (5)])),
-              when others => Release_Value (Kind, A));
+              when others                           =>
+                Release_Value (Kind, A));
       end Evaluate;
       procedure Check_Row (Row : Natural; Kind : Operation);
       procedure Check_Row (Row : Natural; Kind : Operation) is
@@ -318,16 +447,20 @@ package body Element_Tests is
                for Count of Counts loop
                   Total := Total + Count;
                end loop;
-               Assert (Total = Row_Count (Source) and Total > 60,
-                       "every diagram row replayed");
+               Assert
+                 (Total = Row_Count (Source) and Total > 60,
+                  "every diagram row replayed");
             end;
          elsif Ada.Strings.Fixed.Index (Path, "semi_rigid") > 0 then
-            Assert (Counts (Spring_Local_Stiffness) = 48
-                    and Counts (Spring_Fixed_End) = 12, "spring rows");
+            Assert
+              (Counts (Spring_Local_Stiffness) = 48
+               and Counts (Spring_Fixed_End) = 12,
+               "spring rows");
          elsif Ada.Strings.Fixed.Index (Path, "timoshenko") > 0 then
-            Assert (Counts (Timoshenko_Local_Stiffness) = 216
-                    and Counts (Timoshenko_Global_Stiffness) = 638,
-                    "shear rows");
+            Assert
+              (Counts (Timoshenko_Local_Stiffness) = 216
+               and Counts (Timoshenko_Global_Stiffness) = 638,
+               "shear rows");
          else
             Assert (Counts = Expected_Rows, "fixture counts");
          end if;
@@ -358,10 +491,19 @@ package body Element_Tests is
       package Deflect32 is new
         Replay_Cases (Float, Float32, "tests/data/diagram_deflection_f32.tsv");
       package Deflect64 is new
-        Replay_Cases (Long_Float, Float64, "tests/data/diagram_deflection.tsv");
+        Replay_Cases
+          (Long_Float,
+           Float64,
+           "tests/data/diagram_deflection.tsv");
    begin
-      Loads32.Run; Loads64.Run; Deflect32.Run; Deflect64.Run;
-      Spring32.Run; Spring64.Run; Shear32.Run; Shear64.Run;
+      Loads32.Run;
+      Loads64.Run;
+      Deflect32.Run;
+      Deflect64.Run;
+      Spring32.Run;
+      Spring64.Run;
+      Shear32.Run;
+      Shear64.Run;
       Single.Run;
       Double.Run;
       Geo32.Run;
