@@ -5,7 +5,9 @@ is
    use type N.Release;
    use El;
    function Failure (F : Error) return Vector_Result
-   is ((F.Kind, F.Name_Length, F.Reason_Length, F));
+   is (if F.Kind = Invalid_Input
+       then (Invalid_Input, F.Name_Length, F.Reason_Length, F)
+       else (No_Value, 0, F.Reason_Length, F));
    function Checked (V : N.Vector_6) return Vector_Result
    is (if (for all X of V => El.Helpers.Is_Finite (X))
        then (Success, 0, 0, V)
