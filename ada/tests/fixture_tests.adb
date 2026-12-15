@@ -1,3 +1,4 @@
+with Varying_Diagram_Tests;
 with Thermal_Truss_Tests;
 with Solver_Tests;
 with Element_Tests;
@@ -238,9 +239,14 @@ package body Fixture_Tests is
            (Caller.Create
               ("Given a loaded portal, When solved, Then equilibrium holds",
                Solver_Tests.Portal'Access));
-         Result.Add_Test (Caller.Create
-           ("Given thermal loads and strains, When recovered, Then mechanics",
-            Thermal_Truss_Tests.Properties'Access));
+         Result.Add_Test
+           (Caller.Create
+              ("Given thermal loads, When recovered, Then mechanics",
+               Thermal_Truss_Tests.Properties'Access));
+         Result.Add_Test
+           (Caller.Create
+              ("Given member loads, When evaluated, Then mechanics",
+               Varying_Diagram_Tests.Properties'Access));
          return Result;
       end Suite;
       function Execute is new AUnit.Run.Test_Runner_With_Status (Suite);
