@@ -34,15 +34,24 @@ package body Element_Tests is
          new String'("fef_couple"),
          new String'("frame_local_geometric_stiffness"),
          new String'("frame_global_geometric_stiffness"));
+      function Failure (F : Error) return Scalar.Result;
+      function Failure (F : Error) return Scalar.Result is
+      begin
+         return R : Scalar.Result (F.Kind, F.Name_Length, F.Reason_Length) do
+            R.Fault := F;
+         end return;
+      end Failure;
+      function Evaluate (Kind : Natural; Text : String) return Scalar.Result;
       function Evaluate (Kind : Natural; Text : String) return Scalar.Result is
          A           : array (0 .. 7) of Real := (others => 0.0);
          First       : Positive := Text'First;
          Last        : Natural;
          Entry_Index : Natural;
+         function Pick (R : E.Matrix_6_Results.Result) return Scalar.Result;
          function Pick (R : E.Matrix_6_Results.Result) return Scalar.Result is
          begin
             if R.Kind /= Success then
-               return (R.Kind, R.Name_Length, R.Reason_Length, R.Fault);
+               return Failure (R.Fault);
             end if;
             return
               (Success, 0, 0, R.Value (Entry_Index / 6, Entry_Index mod 6));
@@ -85,7 +94,7 @@ package body Element_Tests is
                       (A (1), A (2), (A (3), A (4)), (A (5), A (6)));
                begin
                   if R.Kind /= Success then
-                     return (R.Kind, R.Name_Length, R.Reason_Length, R.Fault);
+                     return Failure (R.Fault);
                   end if;
                   return
                     (Success,
@@ -105,12 +114,13 @@ package body Element_Tests is
                        when others => F.Fef_Couple (A (1), A (2), A (3)));
                begin
                   if R.Kind /= Success then
-                     return (R.Kind, R.Name_Length, R.Reason_Length, R.Fault);
+                     return Failure (R.Fault);
                   end if;
                   return (Success, 0, 0, R.Value (Entry_Index));
                end;
          end case;
       end Evaluate;
+      procedure Check_Row (Row, Kind : Natural);
       procedure Check_Row (Row, Kind : Natural) is
          R          : constant Scalar.Result :=
            Evaluate (Kind, Field (Source, Row, 2));
@@ -215,6 +225,7 @@ package body Element_Tests is
    end Properties;
    procedure Run is
       package Caller is new AUnit.Test_Caller (Test);
+      function Suite return AUnit.Test_Suites.Access_Test_Suite;
       function Suite return AUnit.Test_Suites.Access_Test_Suite is
          S : constant AUnit.Test_Suites.Access_Test_Suite :=
            new AUnit.Test_Suites.Test_Suite;

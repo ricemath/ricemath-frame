@@ -1,16 +1,27 @@
 package body Ricemath_Frame.Fixed_End
   with SPARK_Mode => Off
 is
+   function Failure (F : Error) return Results.Result;
+   function Failure (F : Error) return Results.Result is
+   begin
+      return R : Results.Result (F.Kind, F.Name_Length, F.Reason_Length) do
+         R.Fault := F;
+      end return;
+   end Failure;
    type Four is array (0 .. 3) of Real;
    function Shape (Xi, Eta, L : Real) return Four
-   is ((Eta * Eta * (1.0 + 2.0 * Xi),
+   is ([Eta * Eta * (1.0 + 2.0 * Xi),
         L * (Xi * (Eta * Eta)),
         Xi * Xi * (3.0 - 2.0 * Xi),
-        -(L * (Xi * Xi * Eta))));
+        -(L * (Xi * Xi * Eta))]);
+   function Check
+     (Name : String; Load, A, L : Real; Position : Boolean := True)
+      return Error;
    function Check
      (Name : String; Load, A, L : Real; Position : Boolean := True)
       return Error
    is
+
       F  : constant Error := E.Finite (Name, Load);
       Fl : constant Error := E.Positive_Value ("l", L);
    begin
@@ -27,8 +38,9 @@ is
       end if;
       return (Success, 0, 0);
    end Check;
+   function Pack (V1, M1, V2, M2 : Real) return Results.Result;
    function Pack (V1, M1, V2, M2 : Real) return Results.Result is
-      V : constant N.Vector_6 := (0.0, V1, M1, 0.0, V2, M2);
+      V : constant N.Vector_6 := [0.0, V1, M1, 0.0, V2, M2];
    begin
       for X of V loop
          if not E.Helpers.Is_Finite (X) then
@@ -41,7 +53,7 @@ is
       F : constant Error := Check ("w", W, 0.0, L, False);
    begin
       if F.Kind /= Success then
-         return (F.Kind, F.Name_Length, F.Reason_Length, F);
+         return Failure (F);
       end if;
       declare
          Wl : constant Real := W * L;
@@ -56,14 +68,14 @@ is
       C06 : constant Long_Float := 0.6;
    begin
       if F.Kind /= Success then
-         return (F.Kind, F.Name_Length, F.Reason_Length, F);
+         return Failure (F);
       end if;
       if not E.Helpers.Is_Finite (B) or else B <= A or else B > L then
          declare
             Fb : constant Error :=
               E.Invalid ("b", "must be finite with a < b <= l");
          begin
-            return (Fb.Kind, Fb.Name_Length, Fb.Reason_Length, Fb);
+            return Failure (Fb);
          end;
       end if;
       declare
@@ -74,9 +86,9 @@ is
            Real (Long_Float'(5.0)) / Real (Long_Float'(9.0));
          Inner : constant Real :=
            Real (Long_Float'(8.0)) / Real (Long_Float'(9.0));
-         Xs    : constant array (0 .. 2) of Real := (Mid - R, Mid, Mid + R);
-         Ws    : constant array (0 .. 2) of Real := (Outer, Inner, Outer);
-         Acc   : Four := (others => 0.0);
+         Xs    : constant array (0 .. 2) of Real := [Mid - R, Mid, Mid + R];
+         Ws    : constant array (0 .. 2) of Real := [Outer, Inner, Outer];
+         Acc   : Four := [others => 0.0];
       begin
          for J in Xs'Range loop
             declare
@@ -97,7 +109,7 @@ is
       F : constant Error := Check ("p", P, A, L);
    begin
       if F.Kind /= Success then
-         return (F.Kind, F.Name_Length, F.Reason_Length, F);
+         return Failure (F);
       end if;
       declare
          S : constant Four := Shape (A / L, (L - A) / L, L);
@@ -109,7 +121,7 @@ is
       F : constant Error := Check ("m", M, A, L);
    begin
       if F.Kind /= Success then
-         return (F.Kind, F.Name_Length, F.Reason_Length, F);
+         return Failure (F);
       end if;
       declare
          Xi  : constant Real := A / L;
