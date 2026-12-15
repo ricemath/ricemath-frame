@@ -292,26 +292,28 @@ package body Solver_Tests is
       pragma Unreferenced (Object);
       package F is new Ricemath_Frame.Frames (Long_Float, Float64);
       use Float64;
-      Ns    : aliased Node_Array := [[0.0, 0.0], [4.0, 0.0]];
-      Ms    : aliased Member_Array := [(0, 1, 128.0, 2.0, 0.5, Neither)];
-      Ss    : aliased Support_Array :=
+      Ns                      : aliased Node_Array := [[0.0, 0.0], [4.0, 0.0]];
+      Ms                      : aliased Member_Array :=
+        [(0, 1, 128.0, 2.0, 0.5, Neither)];
+      Ss                      : aliased Support_Array :=
         [(0, [others => True], [others => 0.0])];
-      Ls    : aliased Nodal_Load_Array := [(1, [0.0, -3.0, 0.0])];
-      Fs    : aliased Member_Load_Array := [];
-      Item  : Frame :=
+      Ls                      : aliased Nodal_Load_Array :=
+        [(1, [0.0, -3.0, 0.0])];
+      Fs                      : aliased Member_Load_Array := [];
+      Item                    : constant Frame :=
         (Ns'Unchecked_Access,
          Ms'Unchecked_Access,
          Ss'Unchecked_Access,
          Ls'Unchecked_Access,
          Fs'Unchecked_Access);
-      W     : Real_Array (1 .. 42) := [others => 0.0];
-      U, R  : Real_Array (1 .. 6) := [others => 0.0];
-      Saved : Real_Array (1 .. 6);
-      Ax    : Real_Array := [0.0];
-      Q     : F.Force_Array (1 .. 1);
-      Empty : Real_Array (1 .. 0);
-      None  : F.Force_Array (1 .. 0);
-      Count : Natural;
+      W                       : Real_Array (1 .. 42) := [others => 0.0];
+      U, R                    : Real_Array (1 .. 6) := [others => 0.0];
+      Saved                   : Real_Array (1 .. 6);
+      Ax                      : Real_Array := [0.0];
+      Q                       : F.Force_Array (1 .. 1);
+      Empty, Empty_D, Empty_R : Real_Array (1 .. 0);
+      None                    : F.Force_Array (1 .. 0);
+      Count                   : Natural;
       procedure Good (E : Error);
       procedure Good (E : Error) is
       begin
@@ -338,8 +340,8 @@ package body Solver_Tests is
       Assert
         ((for all J in U'Range => Replay_Rules.Same_Bits (U (J), Saved (J))),
          "zero prescription bits");
-      Named (F.Frame_Solve (Item, Empty, Empty, Empty), "work");
-      Named (F.Frame_Solve (Item, W, Empty, Empty), "disp");
+      Named (F.Frame_Solve (Item, Empty, Empty_D, Empty_R), "work");
+      Named (F.Frame_Solve (Item, W, Empty_D, Empty_R), "disp");
       Named (F.Frame_Solve (Item, W, U, Empty), "react");
       Named (F.Member_End_Forces (Item, Empty, None), "disp");
       Named (F.Member_End_Forces (Item, U, None), "out");
@@ -369,6 +371,7 @@ package body Solver_Tests is
       Assert (F.Frame_Solve (Item, W, U, R).Kind = Unstable, "mechanism");
       Ns (0) (0) := To_Float ("nan");
       Named
-        (F.Frame_Solve_Prescribed (Item, [], Empty, Empty, Empty), "nodes");
+        (F.Frame_Solve_Prescribed (Item, [], Empty, Empty_D, Empty_R),
+         "nodes");
    end Properties;
 end Solver_Tests;
