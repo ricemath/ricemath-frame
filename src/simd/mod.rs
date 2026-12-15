@@ -1,6 +1,6 @@
 //! Optional kernels. The scalar functions define the result of every lane.
 
-#[cfg(all(target_arch = "x86_64", feature = "std"))]
+#[cfg(target_arch = "x86_64")]
 mod x86_64;
 
 pub(crate) fn available() -> bool {
@@ -17,7 +17,7 @@ pub(crate) fn run<T: crate::Float>(
     out: &mut [crate::Lane<T>],
     kind: u8,
 ) -> usize {
-    #[cfg(all(target_arch = "x86_64", feature = "std"))]
+    #[cfg(target_arch = "x86_64")]
     if available() {
         return x86_64::run(p, a, l, out, kind);
     }

@@ -52,7 +52,8 @@ macro_rules! kernel {
                     Self(unsafe { $xor(self.0, sign.0) })
                 }
             }
-            pub(super) fn run<T: Float>(
+            #[target_feature(enable = "avx2")]
+            pub(super) unsafe fn run<T: Float>(
                 p: &[T],
                 a: &[T],
                 l: &[T],
@@ -165,8 +166,10 @@ kernel!(
 
 pub(super) fn run<T: Float>(p: &[T], a: &[T], l: &[T], out: &mut [Lane<T>], kind: u8) -> usize {
     if T::MANTISSA_DIGITS == 24 {
-        narrow::run(p, a, l, out, kind)
+        // SAFETY: the parent calls this function only after AVX2 detection.
+        unsafe { narrow::run(p, a, l, out, kind) }
     } else {
-        wide::run(p, a, l, out, kind)
+        // SAFETY: the parent calls this function only after AVX2 detection.
+        unsafe { wide::run(p, a, l, out, kind) }
     }
 }
