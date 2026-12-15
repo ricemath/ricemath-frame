@@ -16,8 +16,8 @@ use crate::float::Float;
 
 mod kernel;
 
-pub use kernel::{Lane, batch_kernel};
 use kernel::{LANES, run2, run3};
+pub use kernel::{Lane, batch_kernel};
 
 /// The error of a batch function: the slice lengths are wrong. The output is not changed.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -68,10 +68,18 @@ fn same(expected: usize, got: usize) -> Result<(), BatchError> {
 /// fef_uniform_batch(&w, &l, &mut out).unwrap();
 /// assert_eq!(out[1], fef_uniform(-5.0, 6.0));
 /// ```
-pub fn fef_uniform_batch<T: Float>(w: &[T], l: &[T], out: &mut [Lane<T>]) -> Result<(), BatchError> {
+pub fn fef_uniform_batch<T: Float>(
+    w: &[T],
+    l: &[T],
+    out: &mut [Lane<T>],
+) -> Result<(), BatchError> {
     same(out.len(), w.len())?;
     same(out.len(), l.len())?;
-    for ((o, w), l) in out.chunks_mut(LANES).zip(w.chunks(LANES)).zip(l.chunks(LANES)) {
+    for ((o, w), l) in out
+        .chunks_mut(LANES)
+        .zip(w.chunks(LANES))
+        .zip(l.chunks(LANES))
+    {
         run2(w, l, o, fef_uniform::<T>);
     }
     Ok(())

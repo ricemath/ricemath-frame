@@ -17,24 +17,8 @@ pub const fn batch_kernel() -> &'static str {
     "scalar"
 }
 
-/// Run `f` on each lane of one chunk. The slices have the same length, at most [`LANES`].
-pub(crate) fn run1<T: Float>(
-    a: &[T],
-    out: &mut [Lane<T>],
-    f: fn(T) -> Lane<T>,
-) {
-    for (o, x) in out.iter_mut().zip(a) {
-        *o = f(*x);
-    }
-}
-
 /// Two inputs for each lane.
-pub(crate) fn run2<T: Float>(
-    a: &[T],
-    b: &[T],
-    out: &mut [Lane<T>],
-    f: fn(T, T) -> Lane<T>,
-) {
+pub(crate) fn run2<T: Float>(a: &[T], b: &[T], out: &mut [Lane<T>], f: fn(T, T) -> Lane<T>) {
     for ((o, x), y) in out.iter_mut().zip(a).zip(b) {
         *o = f(*x, *y);
     }
