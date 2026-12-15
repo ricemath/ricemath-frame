@@ -78,7 +78,8 @@ package body Fixture_Reader is
             elsif Natural (Split (Line, ASCII.HT).Length) /= Columns then
                Ada.Text_IO.Close (File);
                raise Fixture_Error with
-                 Path & ":" & Ada.Strings.Fixed.Trim (Number'Image, Ada.Strings.Both)
+                 Path & ":"
+                 & Ada.Strings.Fixed.Trim (Number'Image, Ada.Strings.Both)
                  & ": row has another field count than the header";
             else
                Result.Append (Line);
