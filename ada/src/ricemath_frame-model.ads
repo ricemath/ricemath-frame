@@ -16,19 +16,22 @@ package Ricemath_Frame.Model with SPARK_Mode => Off is
    --  No error value. The product must fit Natural.
    function Dofs (Item : N.Frame) return Natural;
 
-   --  Check finite nodes; each bar's indices, E>0, area>0, distinct ends;
-   --  then supports and loads. Springs >=0; no fixed spring or rotation.
+   --  Check finite nodes; each bar's indices, finite E>0 and area>0;
+   --  then distinct end coordinates, supports and loads.
+   --  Springs are finite and >=0; no fixed spring or rotation.
+   --  Load indices must be valid and load values finite.
    --  Units: coordinates length, E force/length**2, area length**2,
    --  springs force/length, loads force; the truss moment must be zero.
    --  Invalid_Input names nodes, bars, supports, loads in that order.
    --  A mechanism needs a solve; Check does not test stability.
    function Check (Item : N.Truss) return Error;
 
-   --  Check finite nodes; each member's indices, E>0, area>0, inertia>0,
-   --  distinct ends; then supports, loads and member loads.
+   --  Check finite nodes; each member's indices, finite E>0, area>0,
+   --  inertia>0, distinct ends; then supports, loads and member loads.
+   --  Load indices must be valid and load values finite.
    --  Units as above, plus inertia length**4, moments force*length,
    --  and rotational spring stiffness force*length. Use consistent units.
-   --  Springs >=0; no fixed spring. Invalid_Input names nodes, members,
+   --  Springs are finite and >=0; no fixed spring. Invalid_Input names nodes,
    --  supports, loads, member_loads in that order. No stability test.
    function Check (Item : N.Frame) return Error;
 

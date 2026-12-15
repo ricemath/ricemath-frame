@@ -7,5 +7,6 @@ package Ricemath_Frame.Linalg with SPARK_Mode => Off is
    --  Lower row-major A becomes L, D and upper L*D; B becomes x.
    --  Errors: invalid a if short; Unstable at zero-based pivot j unless
    --  D[j] > 1024*epsilon*original A[j,j]. NaN also fails this test.
+   --  An error can leave partial factors in A; B is solved only on success.
    function Ldlt_Solve (A, B : in out N.Real_Array) return Error;
 end Ricemath_Frame.Linalg;
