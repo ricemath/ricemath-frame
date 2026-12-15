@@ -1,4 +1,5 @@
 with Ricemath_Frame.Element;
+
 generic
    type Real is digits <>;
    with package N is new Numerics (Real);
@@ -12,13 +13,13 @@ package Ricemath_Frame.Releases with SPARK_Mode => Off is
      (E, A, I, L : Real; Ends : N.Release) return El.Matrix_6_Results.Result;
    --  f[j]-ratio[j]*f[r], rotations 2 then 5. Units: force and moment.
    --  Errors: l positive finite, fef finite; nonfinite result.
-   function Released_Fixed_End (L : Real; Fef : N.Vector_6; Ends : N.Release)
-      return Results.Result;
+   function Released_Fixed_End
+     (L : Real; Fef : N.Vector_6; Ends : N.Release) return Results.Result;
    --  phi=12EI/(G*As*l^2); bending divided by 1+phi.
    --  Units: e,g force/area, a,as area, i length^4, l length.
    --  Errors: e,g,a,a_shear,i,l positive finite; nonfinite result.
-   function Timoshenko_Local_Stiffness (E, G, A, A_Shear, I, L : Real)
-      return El.Matrix_6_Results.Result;
+   function Timoshenko_Local_Stiffness
+     (E, G, A, A_Shear, I, L : Real) return El.Matrix_6_Results.Result;
    --  T' k T for the local shear matrix. Same consistent units.
    --  Errors: e,g,a,a_shear,i,start,end in order; nonfinite result.
    function Timoshenko_Global_Stiffness
@@ -26,10 +27,10 @@ package Ricemath_Frame.Releases with SPARK_Mode => Off is
       return El.Matrix_6_Results.Result;
    --  K-B*(R+S)^-1*B'. Units: consistent force, length; k1,k2 moment/rad.
    --  Errors: e,a,i,l positive finite; k1,k2 nonnegative finite; overflow.
-   function Spring_Local_Stiffness (E, A, I, L, K1, K2 : Real)
-      return El.Matrix_6_Results.Result;
+   function Spring_Local_Stiffness
+     (E, A, I, L, K1, K2 : Real) return El.Matrix_6_Results.Result;
    --  f-B*(R+S)^-1*f_r. Units: force, moment; k1,k2 moment/rad.
    --  Errors: e,i,l positive; k1,k2 nonnegative; fef finite; overflow.
-   function Spring_Fixed_End (E, I, L, K1, K2 : Real; Fef : N.Vector_6)
-      return Results.Result;
+   function Spring_Fixed_End
+     (E, I, L, K1, K2 : Real; Fef : N.Vector_6) return Results.Result;
 end Ricemath_Frame.Releases;

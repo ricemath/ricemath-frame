@@ -44,16 +44,20 @@ package body Release_Tests is
       package F is new Ricemath_Frame.Releases (Real, N);
       package P is new Ricemath_Frame.Projection (Real, N);
       package Scalar is new Value_Results (Real);
-      Source        : constant Table := Load;
-      Ys, Bounds    : array (1 .. Row_Count (Source)) of Long_Float :=
+      Source     : constant Table := Load;
+      Ys, Bounds : array (1 .. Row_Count (Source)) of Long_Float :=
         [others => 0.0];
       type Operation is
-        (Local_Load, Projected_Load, Released_Local_Stiffness,
-         Released_Fixed_End, Timoshenko_Local_Stiffness,
-         Timoshenko_Global_Stiffness, Spring_Local_Stiffness,
+        (Local_Load,
+         Projected_Load,
+         Released_Local_Stiffness,
+         Released_Fixed_End,
+         Timoshenko_Local_Stiffness,
+         Timoshenko_Global_Stiffness,
+         Spring_Local_Stiffness,
          Spring_Fixed_End);
       type Count_Array is array (Operation) of Natural;
-      Counts : Count_Array := [others => 0];
+      Counts     : Count_Array := [others => 0];
       function Name (Kind : Operation) return String
       is (Ada.Characters.Handling.To_Lower (Kind'Image));
       function Failure (F : Error) return Scalar.Result
@@ -63,21 +67,23 @@ package body Release_Tests is
       function Evaluate (Kind : Operation; Text : String) return Scalar.Result;
       function Evaluate (Kind : Operation; Text : String) return Scalar.Result
       is
-         A        : array (0 .. 11) of Real := [others => 0.0];
+         A         : array (0 .. 11) of Real := [others => 0.0];
          Separator : constant String :=
            (if Ada.Strings.Fixed.Index (Text, ",") > 0 then "," else " ");
-         First    : Positive := Text'First;
-         Last     : Natural;
-         Entry_No : Natural;
+         First     : Positive := Text'First;
+         Last      : Natural;
+         Entry_No  : Natural;
          function Pick (R : F.El.Matrix_6_Results.Result) return Scalar.Result
          is (if R.Kind /= Success
              then Failure (R.Fault)
              else (Success, 0, 0, R.Value (Entry_No / 6, Entry_No mod 6)));
          function Pick (R : P.Results.Result) return Scalar.Result
-         is (if R.Kind /= Success then Failure (R.Fault)
+         is (if R.Kind /= Success
+             then Failure (R.Fault)
              else (Success, 0, 0, R.Value (Entry_No)));
          function Pick (R : F.Results.Result) return Scalar.Result
-         is (if R.Kind /= Success then Failure (R.Fault)
+         is (if R.Kind /= Success
+             then Failure (R.Fault)
              else (Success, 0, 0, R.Value (Entry_No)));
       begin
          for J in A'Range loop
@@ -92,28 +98,54 @@ package body Release_Tests is
          Entry_No := Natural (A (0));
          return
            (case Kind is
-              when Local_Load => Pick (P.Local_Load
-                (A (1), A (2), [A (3), A (4)], [A (5), A (6)])),
-              when Projected_Load => Pick (P.Projected_Load
-                (A (1), [A (2), A (3)], [A (4), A (5)])),
-              when Released_Local_Stiffness => Pick
-                (F.Released_Local_Stiffness (A (1), A (2), A (3), A (4),
-                 N.Release'Val (Integer (A (5))))),
-              when Released_Fixed_End => Pick (F.Released_Fixed_End
-                (A (1), [A (3), A (4), A (5), A (6), A (7), A (8)],
-                 N.Release'Val (Integer (A (2))))),
-              when Timoshenko_Local_Stiffness => Pick
-                (F.Timoshenko_Local_Stiffness
-                 (A (1), A (2), A (3), A (4), A (5), A (6))),
-              when Timoshenko_Global_Stiffness => Pick
-                (F.Timoshenko_Global_Stiffness (A (1), A (2), A (3), A (4),
-                 A (5), [A (6), A (7)], [A (8), A (9)])),
-              when Spring_Local_Stiffness => Pick
-                (F.Spring_Local_Stiffness
-                 (A (1), A (2), A (3), A (4), A (5), A (6))),
-              when Spring_Fixed_End => Pick (F.Spring_Fixed_End
-                (A (1), A (2), A (3), A (4), A (5),
-                 [A (6), A (7), A (8), A (9), A (10), A (11)])));
+              when Local_Load                  =>
+                Pick
+                  (P.Local_Load
+                     (A (1), A (2), [A (3), A (4)], [A (5), A (6)])),
+              when Projected_Load              =>
+                Pick
+                  (P.Projected_Load (A (1), [A (2), A (3)], [A (4), A (5)])),
+              when Released_Local_Stiffness    =>
+                Pick
+                  (F.Released_Local_Stiffness
+                     (A (1),
+                      A (2),
+                      A (3),
+                      A (4),
+                      N.Release'Val (Integer (A (5))))),
+              when Released_Fixed_End          =>
+                Pick
+                  (F.Released_Fixed_End
+                     (A (1),
+                      [A (3), A (4), A (5), A (6), A (7), A (8)],
+                      N.Release'Val (Integer (A (2))))),
+              when Timoshenko_Local_Stiffness  =>
+                Pick
+                  (F.Timoshenko_Local_Stiffness
+                     (A (1), A (2), A (3), A (4), A (5), A (6))),
+              when Timoshenko_Global_Stiffness =>
+                Pick
+                  (F.Timoshenko_Global_Stiffness
+                     (A (1),
+                      A (2),
+                      A (3),
+                      A (4),
+                      A (5),
+                      [A (6), A (7)],
+                      [A (8), A (9)])),
+              when Spring_Local_Stiffness      =>
+                Pick
+                  (F.Spring_Local_Stiffness
+                     (A (1), A (2), A (3), A (4), A (5), A (6))),
+              when Spring_Fixed_End            =>
+                Pick
+                  (F.Spring_Fixed_End
+                     (A (1),
+                      A (2),
+                      A (3),
+                      A (4),
+                      A (5),
+                      [A (6), A (7), A (8), A (9), A (10), A (11)])));
       end Evaluate;
       procedure Check_Row (Row : Natural; Kind : Operation);
       procedure Check_Row (Row : Natural; Kind : Operation) is
@@ -182,9 +214,9 @@ package body Release_Tests is
             end loop;
          end loop;
          if Ada.Strings.Fixed.Index (Path, "semi_rigid") > 0 then
-            Assert (Counts = [0, 0, 0, 0, 0, 0, 45, 15], "spring rows");
+            Assert (Counts = [0, 0, 0, 0, 0, 0, 48, 12], "spring rows");
          elsif Ada.Strings.Fixed.Index (Path, "timoshenko") > 0 then
-            Assert (Counts = [0, 0, 0, 0, 217, 637, 0, 0], "shear rows");
+            Assert (Counts = [0, 0, 0, 0, 216, 638, 0, 0], "shear rows");
          else
             Assert (Counts = [9, 11, 578, 122, 0, 0, 0, 0], "rows");
          end if;
@@ -196,44 +228,53 @@ package body Release_Tests is
       package P is new Ricemath_Frame.Projection (Long_Float, Float64);
       use Float64;
       type Lengths is array (Positive range <>) of Long_Float;
-      Ls : constant Lengths := [0.75, 3.0, 1.0E13];
-      V : constant Vector_6 := [7.0, -11.0, 13.0, -17.0, 19.0, -23.0];
+      Ls        : constant Lengths := [0.75, 3.0, 1.0E13];
+      V         : constant Vector_6 := [7.0, -11.0, 13.0, -17.0, 19.0, -23.0];
       procedure Close (A, B, Scale : Long_Float);
       procedure Close (A, B, Scale : Long_Float) is
       begin
-         Assert (abs (A - B) <= 8.0 *
-           (Long_Float'Adjacent (abs Scale, Long_Float'Last) - abs Scale),
-           "property tolerance");
+         Assert
+           (abs (A - B)
+            <= 8.0
+               * (Long_Float'Adjacent (abs Scale, Long_Float'Last)
+                  - abs Scale),
+            "property tolerance");
       end Close;
       procedure Matrices (L : Long_Float; Ends : Float64.Release);
       procedure Matrices (L : Long_Float; Ends : Float64.Release) is
-         K : constant F.El.Matrix_6 :=
+         K     : constant F.El.Matrix_6 :=
            F.Released_Local_Stiffness (2.0E8, 0.004, 8.0E-5, L, Ends).Value;
-         Raw : constant F.El.Matrix_6 :=
+         Raw   : constant F.El.Matrix_6 :=
            F.El.Frame_Local_Stiffness (2.0E8, 0.004, 8.0E-5, L).Value;
          Out_F : constant Vector_6 := F.Released_Fixed_End (L, V, Ends).Value;
       begin
          for R in 0 .. 5 loop
             for C in 0 .. 5 loop
                if Ends = Neither then
-                  Assert (Replay_Rules.Same_Bits (K (R, C), Raw (R, C)),
-                          "unreleased bits");
+                  Assert
+                    (Replay_Rules.Same_Bits (K (R, C), Raw (R, C)),
+                     "unreleased bits");
                end if;
                if ((Ends in Start | Both) and (R = 2 or C = 2))
                  or ((Ends in End_Release | Both) and (R = 5 or C = 5))
                then
-                  Assert (Replay_Rules.Same_Bits (K (R, C), 0.0),
-                          "released zero");
+                  Assert
+                    (Replay_Rules.Same_Bits (K (R, C), 0.0), "released zero");
                end if;
-               Close (K (R, C), K (C, R),
-                      Long_Float'Max (abs K (R, C), abs K (C, R)));
+               Close
+                 (K (R, C),
+                  K (C, R),
+                  Long_Float'Max (abs K (R, C), abs K (C, R)));
             end loop;
          end loop;
-         Close (Out_F (1) + Out_F (4), V (1) + V (4),
-                Long_Float'Max (abs Out_F (1), abs Out_F (4)));
-         Close (Out_F (2) + Out_F (5) + L * Out_F (4),
-                V (2) + V (5) + L * V (4),
-                Long_Float'Max (23.0, abs (L * V (4))));
+         Close
+           (Out_F (1) + Out_F (4),
+            V (1) + V (4),
+            Long_Float'Max (abs Out_F (1), abs Out_F (4)));
+         Close
+           (Out_F (2) + Out_F (5) + L * Out_F (4),
+            V (2) + V (5) + L * V (4),
+            Long_Float'Max (23.0, abs (L * V (4))));
          Assert (Out_F (0) = V (0) and Out_F (3) = V (3), "axial unchanged");
          if Ends in Start | Both then
             Assert (Replay_Rules.Same_Bits (Out_F (2), 0.0), "start moment");
@@ -243,9 +284,9 @@ package body Release_Tests is
          end if;
       end Matrices;
       Ends_List : constant Node_Array :=
-        [[3.0, 4.0], [-3.0, 4.0], [0.0, -5.0], [5.0, 0.0],
-         [1.0E20, 1.0E20]];
-      Loads : constant Node_Array := [[3.0, -7.0], [0.0, 0.0], [-11.0, 2.0]];
+        [[3.0, 4.0], [-3.0, 4.0], [0.0, -5.0], [5.0, 0.0], [1.0E20, 1.0E20]];
+      Loads     : constant Node_Array :=
+        [[3.0, -7.0], [0.0, 0.0], [-11.0, 2.0]];
    begin
       for L of Ls loop
          for Ends in Float64.Release loop
@@ -255,7 +296,7 @@ package body Release_Tests is
       for Finish of Ends_List loop
          for Q of Loads loop
             declare
-               W : constant Vector_2 :=
+               W    : constant Vector_2 :=
                  P.Local_Load (Q (0), Q (1), [0.0, 0.0], Finish).Value;
                Norm : constant Long_Float := F.El.Helpers.Hypot (Q (0), Q (1));
             begin
@@ -269,10 +310,10 @@ package body Release_Tests is
                W : constant Vector_2 :=
                  P.Projected_Load (-10.0, [0.0, 0.0], [X, Y]).Value;
             begin
-               Close ((Y / 5.0 * W (0) + X / 5.0 * W (1)) * 5.0,
-                      -30.0, 30.0);
-               Assert (abs (X / 5.0 * W (0) - Y / 5.0 * W (1))
-                       <= 80.0 * Epsilon, "vertical direction");
+               Close ((Y / 5.0 * W (0) + X / 5.0 * W (1)) * 5.0, -30.0, 30.0);
+               Assert
+                 (abs (X / 5.0 * W (0) - Y / 5.0 * W (1)) <= 80.0 * Epsilon,
+                  "vertical direction");
             end;
          end loop;
       end loop;

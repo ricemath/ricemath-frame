@@ -222,7 +222,7 @@ package body Fixture_Tests is
                Release_Tests.Replay'Access));
          Result.Add_Test
            (Caller.Create
-              ("Given releases and loads, When transformed, Then Rust properties",
+              ("Given releases, When transformed, Then Rust properties",
                Release_Tests.Properties'Access));
          return Result;
       end Suite;
