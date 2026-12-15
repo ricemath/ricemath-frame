@@ -21,3 +21,4 @@ Go race tests, benchmarks, cross builds, and isolated-module tests passed. Full 
 Full gate passed all 16 Ada AUnit cases and 8158 wasm fixture comparisons. Python binding checks are running.
 Python native-binding tests (24) and ctypes tests (211) passed. Wheel verification is running.
 Wheel tests and all 2253 Perl tests passed. MATLAB lint and generated-header checks passed; Octave tests are running.
+Octave passed with zero differences in 8158 comparisons. Excel static checks passed; runtime tests are running.
