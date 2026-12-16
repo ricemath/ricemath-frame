@@ -17,6 +17,5 @@ No GPL code was read. No citation locator is given (`read: none`).
 | banded variant for the 3-D frame | left out | `frame3d::solve` keeps the dense solver |
 | two-method pairs (`_XXX` names) | left out | one method for each item; no second published method was read |
 ## Reference sources (`tests/inclined_band.rs`)
-
 Hand-derived closed forms: the free-direction balance `P c = d (kx c^2 + ky s^2)`; the tridiagonal
 `x_i = i (n + 1 - i) / 2`; a pentadiagonal system with a chosen `x` (right side `A x`).

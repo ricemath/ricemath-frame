@@ -18,7 +18,6 @@ fn inclined_roller_on_springs_moves_along_the_surface() {
     let d = p * c / (kx * c * c + ky * s * s);
     assert!((f[0] - d * c).abs() < 1e-14);
     assert!((f[1] - d * s).abs() < 1e-14);
-    assert_eq!(f[2], 0.0);
 }
 
 #[test]

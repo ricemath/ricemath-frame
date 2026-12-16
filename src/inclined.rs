@@ -44,8 +44,8 @@ fn rot2<T: Float>(v: &mut [T], at: usize, cos: T, sin: T, back: bool) {
 /// - [`inclined_restrain`]: applies it to a system.
 pub fn inclined_rotation<T: Float>(cos: T, sin: T) -> Result<[[T; 3]; 3], Error> {
     check_axes(cos, sin)?;
-    let z = T::ZERO;
-    Ok([[cos, sin, z], [z - sin, cos, z], [z, z, T::ONE]])
+    let (z, o) = (T::ZERO, T::ONE);
+    Ok([[cos, sin, z], [z - sin, cos, z], [z, z, o]])
 }
 
 /// Rotates node `node` of the dense symmetric system `k` (`n x n`, both triangles) and `f`
@@ -95,13 +95,12 @@ pub fn inclined_restrain<T: Float>(
         rot2(k, i * n + at, cos, sin, false);
     }
     rot2(f, at, cos, sin, false);
-    let fixed = at + 1;
     for i in 0..n {
-        set(k, i * n + fixed, T::ZERO);
-        set(k, fixed * n + i, T::ZERO);
+        set(k, i * n + at + 1, T::ZERO);
+        set(k, (at + 1) * n + i, T::ZERO);
     }
-    set(k, fixed * n + fixed, T::ONE);
-    set(f, fixed, T::ZERO);
+    set(k, (at + 1) * (n + 1), T::ONE);
+    set(f, at + 1, T::ZERO);
     Ok(())
 }
 
