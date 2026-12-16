@@ -112,6 +112,19 @@ int32_t rm_frame_frame3d_local_stiffness_f32(float e, float g, float area, float
 int32_t rm_frame_frame3d_global_stiffness_f32(float e, float g, float area, float iy, float iz, float j, const float start[3], const float end[3], const float up[3], float out[144], rm_frame_error_detail *detail);
 int32_t rm_frame_frame3d_amplify_p_delta_af_f32(float first_order, float p, float p_cr, float *out, rm_frame_error_detail *detail);
 int32_t rm_frame_frame3d_combine_f32(const float *cases, const float *factors, size_t count, size_t len, float *out, rm_frame_error_detail *detail);
+/* inclined */
+int32_t rm_frame_inclined_rotation(double cos, double sin, double out[9], rm_frame_error_detail *detail);
+int32_t rm_frame_inclined_restrain(double *k, size_t k_len, double *f, size_t n, size_t node, double cos, double sin, rm_frame_error_detail *detail);
+int32_t rm_frame_inclined_restore(double *v, size_t n, size_t node, double cos, double sin, rm_frame_error_detail *detail);
+int32_t rm_frame_half_bandwidth(const double *a, size_t a_len, size_t n, size_t *out, rm_frame_error_detail *detail);
+int32_t rm_frame_band_from_dense(const double *a, size_t a_len, size_t n, size_t bw, double *band, size_t band_len, rm_frame_error_detail *detail);
+int32_t rm_frame_band_ldlt_solve(double *band, size_t band_len, size_t bw, double *b, size_t n, rm_frame_error_detail *detail);
+int32_t rm_frame_inclined_rotation_f32(float cos, float sin, float out[9], rm_frame_error_detail *detail);
+int32_t rm_frame_inclined_restrain_f32(float *k, size_t k_len, float *f, size_t n, size_t node, float cos, float sin, rm_frame_error_detail *detail);
+int32_t rm_frame_inclined_restore_f32(float *v, size_t n, size_t node, float cos, float sin, rm_frame_error_detail *detail);
+int32_t rm_frame_half_bandwidth_f32(const float *a, size_t a_len, size_t n, size_t *out, rm_frame_error_detail *detail);
+int32_t rm_frame_band_from_dense_f32(const float *a, size_t a_len, size_t n, size_t bw, float *band, size_t band_len, rm_frame_error_detail *detail);
+int32_t rm_frame_band_ldlt_solve_f32(float *band, size_t band_len, size_t bw, float *b, size_t n, rm_frame_error_detail *detail);
 /* Work slice length for n degrees of freedom (a count, independent of units). */
 int32_t rm_frame_work_len(size_t n, size_t *out, rm_frame_error_detail *detail);
 /* element */

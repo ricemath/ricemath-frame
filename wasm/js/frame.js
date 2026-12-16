@@ -86,6 +86,12 @@ const MEMBERS = [
   ['frame3dGlobalStiffness', 'frame3d_global_stiffness', ['e', 'g', 'area', 'iy', 'iz', 'j', 'startX', 'startY', 'startZ', 'endX', 'endY', 'endZ', 'upX', 'upY', 'upZ'], 'list'],
   ['frame3dAmplifyPDeltaAf', 'frame3d_amplify_p_delta_af', ['firstOrder', 'p', 'pCr'], 'list'],
   ['frame3dCombine', 'frame3d_combine', ['count', 'len', 'factors', 'cases'], 'list'],
+  ['inclinedRotation', 'inclined_rotation', ['cos', 'sin'], 'list'],
+  ['inclinedRestrain', 'inclined_restrain', ['n', 'node', 'cos', 'sin', 'k', 'f'], 'list'],
+  ['inclinedRestore', 'inclined_restore', ['node', 'cos', 'sin', 'v'], 'list'],
+  ['halfBandwidth', 'half_bandwidth', ['n', 'a'], 'list'],
+  ['bandFromDense', 'band_from_dense', ['n', 'bw', 'a'], 'list'],
+  ['bandLdltSolve', 'band_ldlt_solve', ['bw', 'n', 'band', 'b'], 'list'],
 ];
 
 /** The record of a count-led model starts with the node count; a node has 2 (truss) or 3 (frame) dofs. */
