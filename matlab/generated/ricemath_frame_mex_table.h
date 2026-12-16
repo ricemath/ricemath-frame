@@ -2,8 +2,9 @@
 #ifndef RICEMATH_FRAME_MEX_TABLE_H
 #define RICEMATH_FRAME_MEX_TABLE_H
 #include "ricemath_frame.h"
-#define RM_MEX_COUNT 31U
-#define RM_MEX_MAX_ARGS 8U
+#define RM_MEX_COUNT 33U
+#define RM_MEX_MAX_ARGS 9U
+#define RM_MEX_MAX_OUT 144U
 typedef int32_t (*rm_mex_fn)(const double *, double *, rm_frame_error_detail *);
 typedef struct {
   const char *name;
@@ -452,6 +453,44 @@ static int32_t call_frame3d_local_stiffness_f32(const double *in, double *out, r
   }
   return rc;
 }
+static int32_t call_frame3d_global_stiffness(const double *in, double *out, rm_frame_error_detail *detail)
+{
+  return rm_frame_frame3d_global_stiffness(in[0], in[1], in[2], in[3], in[4], in[5], in + 6, in + 9, in + 12, out, detail);
+}
+static int32_t call_frame3d_global_stiffness_f32(const double *in, double *out, rm_frame_error_detail *detail)
+{
+  const float a0 = (float)in[0];
+  const float a1 = (float)in[1];
+  const float a2 = (float)in[2];
+  const float a3 = (float)in[3];
+  const float a4 = (float)in[4];
+  const float a5 = (float)in[5];
+  const float a6[3] = {(float)in[6], (float)in[7], (float)in[8]};
+  const float a7[3] = {(float)in[9], (float)in[10], (float)in[11]};
+  const float a8[3] = {(float)in[12], (float)in[13], (float)in[14]};
+  float o[144] = {0};
+  const int32_t rc = rm_frame_frame3d_global_stiffness_f32(a0, a1, a2, a3, a4, a5, a6, a7, a8, o, detail);
+  for (size_t j = 0; (rc == 0) && (j < 144U); j++) {
+    out[j] = (double)o[j];
+  }
+  return rc;
+}
+static int32_t call_frame3d_amplify_p_delta_af(const double *in, double *out, rm_frame_error_detail *detail)
+{
+  return rm_frame_frame3d_amplify_p_delta_af(in[0], in[1], in[2], out, detail);
+}
+static int32_t call_frame3d_amplify_p_delta_af_f32(const double *in, double *out, rm_frame_error_detail *detail)
+{
+  const float a0 = (float)in[0];
+  const float a1 = (float)in[1];
+  const float a2 = (float)in[2];
+  float o[1] = {0};
+  const int32_t rc = rm_frame_frame3d_amplify_p_delta_af_f32(a0, a1, a2, o, detail);
+  for (size_t j = 0; (rc == 0) && (j < 1U); j++) {
+    out[j] = (double)o[j];
+  }
+  return rc;
+}
 static int32_t call_frame_local_geometric_stiffness(const double *in, double *out, rm_frame_error_detail *detail)
 {
   return rm_frame_frame_local_geometric_stiffness(in[0], in[1], out, detail);
@@ -586,6 +625,8 @@ static const rm_mex_entry RM_MEX_TABLE[RM_MEX_COUNT] = {
   {"section_deflection_linear", call_section_deflection_linear, call_section_deflection_linear_f32, 6U, 2U, {6U, 1U, 1U, 4U, 1U, 1U}, 0U},
   {"frame3d_rotation", call_frame3d_rotation, call_frame3d_rotation_f32, 3U, 9U, {3U, 3U, 3U}, 0U},
   {"frame3d_local_stiffness", call_frame3d_local_stiffness, call_frame3d_local_stiffness_f32, 7U, 144U, {1U, 1U, 1U, 1U, 1U, 1U, 1U}, 0U},
+  {"frame3d_global_stiffness", call_frame3d_global_stiffness, call_frame3d_global_stiffness_f32, 9U, 144U, {1U, 1U, 1U, 1U, 1U, 1U, 3U, 3U, 3U}, 0U},
+  {"frame3d_amplify_p_delta_af", call_frame3d_amplify_p_delta_af, call_frame3d_amplify_p_delta_af_f32, 3U, 1U, {1U, 1U, 1U}, 0U},
   {"frame_local_geometric_stiffness", call_frame_local_geometric_stiffness, call_frame_local_geometric_stiffness_f32, 2U, 36U, {1U, 1U}, 0U},
   {"frame_global_geometric_stiffness", call_frame_global_geometric_stiffness, call_frame_global_geometric_stiffness_f32, 3U, 36U, {1U, 2U, 2U}, 0U},
   {"timoshenko_local_stiffness", call_timoshenko_local_stiffness, call_timoshenko_local_stiffness_f32, 6U, 36U, {1U, 1U, 1U, 1U, 1U, 1U}, 0U},

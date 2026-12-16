@@ -143,7 +143,7 @@ static bool rm_element(const rm_mex_entry *entry, const mxArray *const *args, co
                        size_t element, const mxArray *result, mxArray **err)
 {
   double in[32] = {0};
-  double out[36] = {0};
+  double out[RM_MEX_MAX_OUT] = {0};
   rm_frame_error_detail detail;
   const bool single = mxIsSingle(result);
   size_t pos = 0U;

@@ -105,11 +105,13 @@ int32_t rm_frame_ldlt_solve_f32(float *a, size_t a_len, float *b, size_t n, rm_f
 int32_t rm_frame_frame3d_rotation(const double start[3], const double end[3], const double up[3], double out[9], rm_frame_error_detail *detail);
 int32_t rm_frame_frame3d_local_stiffness(double e, double g, double area, double iy, double iz, double j, double l, double out[144], rm_frame_error_detail *detail);
 int32_t rm_frame_frame3d_global_stiffness(double e, double g, double area, double iy, double iz, double j, const double start[3], const double end[3], const double up[3], double out[144], rm_frame_error_detail *detail);
-int32_t rm_frame_frame3d_amplify_p_delta_af(double first_order, double p, double p_cr, double out, rm_frame_error_detail *detail);
+int32_t rm_frame_frame3d_amplify_p_delta_af(double first_order, double p, double p_cr, double *out, rm_frame_error_detail *detail);
+int32_t rm_frame_frame3d_combine(const double *cases, const double *factors, size_t count, size_t len, double *out, rm_frame_error_detail *detail);
 int32_t rm_frame_frame3d_rotation_f32(const float start[3], const float end[3], const float up[3], float out[9], rm_frame_error_detail *detail);
 int32_t rm_frame_frame3d_local_stiffness_f32(float e, float g, float area, float iy, float iz, float j, float l, float out[144], rm_frame_error_detail *detail);
 int32_t rm_frame_frame3d_global_stiffness_f32(float e, float g, float area, float iy, float iz, float j, const float start[3], const float end[3], const float up[3], float out[144], rm_frame_error_detail *detail);
-int32_t rm_frame_frame3d_amplify_p_delta_af_f32(float first_order, float p, float p_cr, float out, rm_frame_error_detail *detail);
+int32_t rm_frame_frame3d_amplify_p_delta_af_f32(float first_order, float p, float p_cr, float *out, rm_frame_error_detail *detail);
+int32_t rm_frame_frame3d_combine_f32(const float *cases, const float *factors, size_t count, size_t len, float *out, rm_frame_error_detail *detail);
 /* Work slice length for n degrees of freedom (a count, independent of units). */
 int32_t rm_frame_work_len(size_t n, size_t *out, rm_frame_error_detail *detail);
 /* element */
