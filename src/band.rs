@@ -69,7 +69,11 @@ pub fn band_from_dense<T: Float>(
     }
     for i in 0..n {
         for d in 0..=bw {
-            let v = if d <= i { get(a, i * n + i - d) } else { T::ZERO };
+            let v = if d <= i {
+                get(a, i * n + i - d)
+            } else {
+                T::ZERO
+            };
             set(band, i * (bw + 1) + d, v);
         }
     }

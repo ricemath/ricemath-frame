@@ -1,9 +1,7 @@
 # X44: inclined supports and banded storage, what was built and what is left out
 
-A name search of `src/` found no inclined support and no sparse or banded storage. `frame/PLAN.md`
-names inclined supports (no decision drops them). No decision and no licence forbids them. D13 holds:
-pure mechanics, no design code. No code of another library and no GPL code was read. No citation
-locator is given: no source text was read (`read: none`).
+A name search of `src/` found neither. No decision and no licence forbids them (D13: pure mechanics).
+No GPL code was read. No citation locator is given (`read: none`).
 
 ## Function list
 

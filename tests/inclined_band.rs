@@ -1,7 +1,5 @@
-//! Given inclined supports and banded storage, check against closed-form references.
-//! The references are derived by hand in each test (no fixture file): the free-direction
-//! spring balance for the inclined roller, and the closed form `x_i = i (n + 1 - i) / 2` of the
-//! tridiagonal system `[-1, 2, -1] x = 1`.
+//! Inclined supports and banded storage against closed forms: the free-direction spring
+//! balance, and `x_i = i (n + 1 - i) / 2` for the tridiagonal system `[-1, 2, -1] x = 1`.
 use ricemath_frame::Error;
 use ricemath_frame::band::{band_from_dense, band_ldlt_solve, half_bandwidth};
 use ricemath_frame::inclined::{inclined_restore, inclined_restrain, inclined_rotation};
@@ -35,10 +33,8 @@ fn rotation_matrix_and_input_errors() {
     let mut f = [0.0_f64; 3];
     let r = inclined_restrain(&mut k, &mut f, 1, 1.0, 0.0);
     assert!(matches!(r, Err(Error::InvalidInput { name: "node", .. })));
-    assert!(matches!(
-        inclined_restore(&mut f, 2, 1.0, 0.0),
-        Err(Error::InvalidInput { name: "node", .. })
-    ));
+    let r = inclined_restore(&mut f, 2, 1.0, 0.0);
+    assert!(matches!(r, Err(Error::InvalidInput { name: "node", .. })));
 }
 
 #[test]
@@ -103,15 +99,11 @@ fn band_reports_mechanism_and_short_slices_and_f32() {
         band_ldlt_solve(&mut band, 1, &mut b),
         Err(Error::InvalidInput { name: "band", .. })
     ));
-    assert!(matches!(
-        half_bandwidth(&[1.0_f64; 3], 2),
-        Err(Error::InvalidInput { name: "a", .. })
-    ));
+    let r = half_bandwidth(&[1.0_f64; 3], 2);
+    assert!(matches!(r, Err(Error::InvalidInput { name: "a", .. })));
     let mut out = [0.0_f64; 3];
-    assert!(matches!(
-        band_from_dense(&[1.0_f64; 4], 2, 1, &mut out),
-        Err(Error::InvalidInput { name: "band", .. })
-    ));
+    let r = band_from_dense(&[1.0_f64; 4], 2, 1, &mut out);
+    assert!(matches!(r, Err(Error::InvalidInput { name: "band", .. })));
     let mut band = [2.0_f32, 0.0, 2.0, -1.0];
     let mut b = [1.0_f32, 1.0];
     band_ldlt_solve(&mut band, 1, &mut b).unwrap();
