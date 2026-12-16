@@ -31,7 +31,10 @@ fn every_built_function_is_declared_in_each_python_layer() {
             let python = format!("frame3d_{name}{suffix}");
             assert!(stubs.contains(&format!("def {python}(")), "stub {python}");
             assert!(pyo3.contains(&python), "pyo3 {python}");
-            assert!(header.contains(&format!("rm_frame_{python}(")), "C {python}");
+            assert!(
+                header.contains(&format!("rm_frame_{python}(")),
+                "C {python}"
+            );
         }
         let ctypes_name = format!("frame3d_{name}");
         assert!(
