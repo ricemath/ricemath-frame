@@ -468,7 +468,7 @@ macro_rules! frame3d_exports {
         #[rustfmt::skip]
         export!("Global stiffness of a 3-D member, row-major 12 x 12, in consistent caller units.", $global, ricemath_frame::frame3d::global_stiffness, $t, (e: $t, g: $t, area: $t, iy: $t, iz: $t, j: $t, start: *const [$t; 3], end: *const [$t; 3], up: *const [$t; 3]), [[$t; 12]; 12], [start, end, up], [], [e, g, area, iy, iz, j, start, end, up]);
         #[rustfmt::skip]
-        export!("Amplified first-order P-Delta result, first_order / (1 - p / p_cr).", $amp, ricemath_frame::frame3d::amplify_p_delta_af, $t, (first_order: $t, p: $t, p_cr: $t), $t, [], [], [first_order, p, p_cr]);
+        export!("Amplified first-order P-Delta result, `first_order` / (1 - p / `p_cr`).", $amp, ricemath_frame::frame3d::amplify_p_delta_af, $t, (first_order: $t, p: $t, p_cr: $t), $t, [], [], [first_order, p, p_cr]);
         /// Linear combination of `count` result vectors of `len` entries each.
         /// `cases` is row-major with `count * len` entries; `factors` holds `count`.
         /// # Safety
