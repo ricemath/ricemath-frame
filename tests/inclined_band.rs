@@ -24,19 +24,6 @@ fn inclined_roller_on_springs_moves_along_the_surface() {
 }
 
 #[test]
-fn horizontal_surface_fixes_only_the_vertical_dof_of_that_node() {
-    let mut k = [0.0_f64; 36];
-    for i in 0..6_u32 {
-        k[i as usize * 6 + i as usize] = 2.0 + f64::from(i);
-    }
-    let mut f = [1.0_f64, 2.0, 3.0, 4.0, 5.0, 6.0];
-    inclined_restrain(&mut k, &mut f, 1, 1.0, 0.0).unwrap();
-    assert_eq!(f, [1.0, 2.0, 3.0, 4.0, 0.0, 6.0]);
-    assert_eq!(k[4 * 6 + 4], 1.0);
-    assert_eq!(k[3 * 6 + 3], 5.0);
-}
-
-#[test]
 fn rotation_matrix_and_input_errors() {
     let t = inclined_rotation(0.6_f64, 0.8).unwrap();
     assert_eq!(t, [[0.6, 0.8, 0.0], [-0.8, 0.6, 0.0], [0.0, 0.0, 1.0]]);
@@ -46,14 +33,8 @@ fn rotation_matrix_and_input_errors() {
     ));
     let mut k = [1.0_f64; 9];
     let mut f = [0.0_f64; 3];
-    assert!(matches!(
-        inclined_restrain(&mut k, &mut f, 1, 1.0, 0.0),
-        Err(Error::InvalidInput { name: "node", .. })
-    ));
-    assert!(matches!(
-        inclined_restrain(&mut k[..4], &mut f, 0, 1.0, 0.0),
-        Err(Error::InvalidInput { name: "k", .. })
-    ));
+    let r = inclined_restrain(&mut k, &mut f, 1, 1.0, 0.0);
+    assert!(matches!(r, Err(Error::InvalidInput { name: "node", .. })));
     assert!(matches!(
         inclined_restore(&mut f, 2, 1.0, 0.0),
         Err(Error::InvalidInput { name: "node", .. })

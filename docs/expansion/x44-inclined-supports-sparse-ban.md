@@ -21,9 +21,7 @@ locator is given: no source text was read (`read: none`).
 | banded variant for the 3-D frame | left out | `frame3d::solve` keeps the dense solver |
 | two-method pairs (`_XXX` names) | left out | one method for each item; no second published method was read |
 
-All units are one consistent set. `T` is `Float` (`f64` and `f32` work). Errors: `Error::InvalidInput`
-(names `cos`, `k`, `node`, `a`, `band`), `Error::Unstable { dof }` for a failed pivot. Direction
-cosines are the input (`cos^2 + sin^2 = 1` within `64 eps`), so no trig function is needed.
+`T` is `Float`. Errors: `Error::InvalidInput`, `Error::Unstable { dof }` for a failed pivot.
 
 ## Reference sources of the tests (`tests/inclined_band.rs`)
 
