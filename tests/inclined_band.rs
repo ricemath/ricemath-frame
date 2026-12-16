@@ -56,7 +56,7 @@ fn pentadiagonal_band_recovers_a_chosen_solution() {
     let n = 9_usize;
     let coef = |i: usize, j: usize| [6.0, -2.0, 0.5, 0.0][i.abs_diff(j).min(3)];
     let a: Vec<f64> = (0..n * n).map(|k| coef(k / n, k % n)).collect();
-    let x: Vec<f64> = (0..n as u32).map(|i| f64::from(i) - 3.5).collect();
+    let x: Vec<f64> = (0..9_u32).map(|i| f64::from(i) - 3.5).collect();
     let mut b: Vec<f64> = (0..n)
         .map(|i| (0..n).map(|j| a[i * n + j] * x[j]).sum())
         .collect();
