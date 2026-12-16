@@ -74,7 +74,14 @@ PART2 = {name: (tuple(args.split()), kinds, out) for name, (args, kinds, out) in
 PARAMETERS.update({name: row[0] for name, row in PART2.items()})
 _KINDS = {name: (kinds, out) for name, kinds, out in PROTOTYPES}
 _KINDS.update({name: row[1:] for name, row in PART2.items()})
-_ANNOTATION = {"f": float, "p": "Sequence[float]", "t": "Sequence[float]", "v": "Sequence[float]", "i": int, "n": "int"}
+_ANNOTATION = {
+    "f": float,
+    "p": "Sequence[float]",
+    "t": "Sequence[float]",
+    "v": "Sequence[float]",
+    "i": int,
+    "n": "int",
+}
 
 
 def _length(value: Sequence[float] | int) -> int:
