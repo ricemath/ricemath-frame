@@ -26,8 +26,8 @@ fn inclined_roller_on_springs_moves_along_the_surface() {
 #[test]
 fn horizontal_surface_fixes_only_the_vertical_dof_of_that_node() {
     let mut k = [0.0_f64; 36];
-    for i in 0..6 {
-        k[i * 6 + i] = 2.0 + i as f64;
+    for i in 0..6_u32 {
+        k[i as usize * 6 + i as usize] = 2.0 + f64::from(i);
     }
     let mut f = [1.0_f64, 2.0, 3.0, 4.0, 5.0, 6.0];
     inclined_restrain(&mut k, &mut f, 1, 1.0, 0.0).unwrap();
@@ -73,8 +73,8 @@ fn tridiagonal_band_matches_closed_form() {
     let mut b = vec![1.0_f64; n];
     band_ldlt_solve(&mut band, 1, &mut b).unwrap();
     for (i, x) in b.iter().enumerate() {
-        let m = (i + 1) as f64;
-        let want = m * (n as f64 + 1.0 - m) / 2.0;
+        let m = f64::from(u32::try_from(i + 1).unwrap());
+        let want = m * (f64::from(u32::try_from(n).unwrap()) + 1.0 - m) / 2.0;
         assert!((x - want).abs() < 1e-13, "{i} {x}");
     }
 }
@@ -93,7 +93,9 @@ fn pentadiagonal_band_recovers_a_chosen_solution() {
             };
         }
     }
-    let x: Vec<f64> = (0..n).map(|i| (i as f64) - 3.5).collect();
+    let x: Vec<f64> = (0..n)
+        .map(|i| f64::from(u32::try_from(i).unwrap()) - 3.5)
+        .collect();
     let mut b: Vec<f64> = (0..n)
         .map(|i| (0..n).map(|j| a[i * n + j] * x[j]).sum())
         .collect();
