@@ -1,4 +1,4 @@
-# X44: inclined supports and banded storage, what was built and what is left out
+# X44: inclined supports and banded storage
 
 A name search of `src/` found neither. No decision and no licence forbids them (D13: pure mechanics).
 No GPL code was read. No citation locator is given (`read: none`).
@@ -18,12 +18,7 @@ No GPL code was read. No citation locator is given (`read: none`).
 | general sparse formats (CSR, skyline), iterative solvers, bandwidth reduction (reordering) | left out | the banded solver covers numbered chains; no test or request needs more |
 | banded variant for the 3-D frame | left out | `frame3d::solve` keeps the dense solver |
 | two-method pairs (`_XXX` names) | left out | one method for each item; no second published method was read |
+## Reference sources (`tests/inclined_band.rs`)
 
-`T` is `Float`. Errors: `Error::InvalidInput`, `Error::Unstable { dof }` for a failed pivot.
-
-## Reference sources of the tests (`tests/inclined_band.rs`)
-
-- Inclined roller: closed-form balance along the free direction, `P c = d (kx c^2 + ky s^2)`,
-  derived by hand in the test.
-- Banded solver: closed form `x_i = i (n + 1 - i) / 2` of the tridiagonal `[-1, 2, -1]` system, and
-  a pentadiagonal system with a chosen solution `x` (right side `A x`).
+Hand-derived closed forms: the free-direction balance `P c = d (kx c^2 + ky s^2)`; the tridiagonal
+`x_i = i (n + 1 - i) / 2`; a pentadiagonal system with a chosen `x` (right side `A x`).

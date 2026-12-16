@@ -3,7 +3,7 @@
 //! Local `x` runs along the surface with direction cosines `(cos, sin)`; local `y` is normal.
 //! `T = [[c, s, 0], [-s, c, 0], [0, 0, 1]]`, `K' = T K T^T`. [`inclined_restrain`] fixes local
 //! `y` by elimination (zero row and column, unit diagonal, zero load). Node `i` owns indices
-//! `3 i..3 i + 3` of the dense row-major system. The cosines are input, so no trig is needed.
+//! `3 i..3 i + 3` of the dense row-major system.
 //! No citation locator is given: no source text was read for this module.
 
 use crate::band::{get, set};
@@ -29,15 +29,19 @@ fn rot2<T: Float>(v: &mut [T], at: usize, cos: T, sin: T, back: bool) {
 
 /// The rotation matrix `T` of a node for a surface with direction cosines `(cos, sin)`.
 ///
-/// Units: none. Valid range: finite, `cos^2 + sin^2 = 1` within `64 eps`. Errors:
+/// # Usage
+/// Units: none. Valid range: finite, `cos^2 + sin^2 = 1` within `64 eps`.
+/// # Errors
 /// [`Error::InvalidInput`] `cos` when the range is violated.
-///
+/// # Examples
 /// ```
 /// use ricemath_frame::inclined::inclined_rotation;
 /// let t = inclined_rotation(0.6_f64, 0.8).unwrap();
 /// assert_eq!(t[0], [0.6, 0.8, 0.0]);
 /// assert_eq!(t[1], [-0.8, 0.6, 0.0]);
 /// ```
+/// # See also
+/// - [`inclined_restrain`]: applies it to a system.
 pub fn inclined_rotation<T: Float>(cos: T, sin: T) -> Result<[[T; 3]; 3], Error> {
     check_axes(cos, sin)?;
     let z = T::ZERO;
@@ -48,9 +52,12 @@ pub fn inclined_rotation<T: Float>(cos: T, sin: T) -> Result<[[T; 3]; 3], Error>
 /// (`n = f.len()`, a multiple of 3) to the inclined axes and fixes the local `y` dof.
 ///
 /// Call after assembly, solve with [`crate::linalg::ldlt_solve`], then [`inclined_restore`].
-/// Units: those of `k` and `f`. Errors: [`Error::InvalidInput`]: `cos` for a non-unit pair; `k`
-/// when `k.len() < n * n`; `node` when `3 * node + 3 > n`.
-///
+/// # Usage
+/// Units: those of `k` and `f`.
+/// # Errors
+/// [`Error::InvalidInput`]: `cos` for a non-unit pair; `k` when `k.len() < n * n`; `node` when
+/// `3 * node + 3 > n`.
+/// # Examples
 /// ```
 /// use ricemath_frame::inclined::{inclined_restore, inclined_restrain};
 /// use ricemath_frame::linalg::ldlt_solve;
@@ -61,6 +68,8 @@ pub fn inclined_rotation<T: Float>(cos: T, sin: T) -> Result<[[T; 3]; 3], Error>
 /// inclined_restore(&mut f, 0, 0.6, 0.8).unwrap();
 /// assert!((f[0] - 0.6 * 4.2 / 16.4).abs() < 1e-12);
 /// ```
+/// # See also
+/// - [`inclined_rotation`]: the matrix `T`.
 pub fn inclined_restrain<T: Float>(
     k: &mut [T],
     f: &mut [T],
@@ -98,16 +107,20 @@ pub fn inclined_restrain<T: Float>(
 
 /// Rotates the local values of node `node` in `v` back to global axes (`v = T^T v'`).
 ///
+/// # Usage
 /// Use on the displacements after a solve of a system made by [`inclined_restrain`]. Units:
-/// those of `v`. Errors: [`Error::InvalidInput`]: `cos` for a non-unit pair; `node` when
-/// `3 * node + 3 > v.len()`.
-///
+/// those of `v`.
+/// # Errors
+/// [`Error::InvalidInput`]: `cos` for a non-unit pair; `node` when `3 * node + 3 > v.len()`.
+/// # Examples
 /// ```
 /// use ricemath_frame::inclined::inclined_restore;
 /// let mut v = [1.0_f64, 0.0, 0.0];
 /// inclined_restore(&mut v, 0, 0.6, 0.8).unwrap();
 /// assert_eq!(v, [0.6, 0.8, 0.0]);
 /// ```
+/// # See also
+/// - [`inclined_restrain`]: the forward rotation.
 pub fn inclined_restore<T: Float>(v: &mut [T], node: usize, cos: T, sin: T) -> Result<(), Error> {
     check_axes(cos, sin)?;
     if 3 * node + 3 > v.len() {

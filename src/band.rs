@@ -2,8 +2,8 @@
 //!
 //! Half-bandwidth `bw`: `A[i][j] = 0` when `|i - j| > bw`. Row `i` of the lower triangle holds
 //! `bw + 1` values; `A[i][i - d]` is at index `i * (bw + 1) + d` (`d = 0` is the diagonal).
-//! The method is the textbook banded LDL^T without pivoting, with the pivot test of
-//! [`crate::linalg::ldlt_solve`]. No citation locator is given: no source text was read.
+//! Textbook banded LDL^T, no pivoting, pivot test of [`crate::linalg::ldlt_solve`].
+//! No citation locator is given: no source text was read.
 
 use crate::error::{Error, invalid};
 use crate::float::Float;
@@ -21,13 +21,18 @@ pub(crate) fn set<T: Float>(a: &mut [T], i: usize, v: T) {
 
 /// The half-bandwidth of the symmetric `n x n` row-major matrix `a` (0 for a diagonal one).
 ///
-/// Units: none (a count). Errors: [`Error::InvalidInput`] `a` when `a.len() < n * n`.
-///
+/// # Usage
+/// Choose `bw` for [`band_from_dense`]. Units: none (a count).
+/// # Errors
+/// [`Error::InvalidInput`] `a` when `a.len() < n * n`.
+/// # Examples
 /// ```
 /// use ricemath_frame::band::half_bandwidth;
 /// let a = [2.0_f64, -1.0, 0.0, -1.0, 2.0, -1.0, 0.0, -1.0, 2.0];
 /// assert_eq!(half_bandwidth(&a, 3), Ok(1));
 /// ```
+/// # See also
+/// - [`band_from_dense`]: copies into band storage.
 pub fn half_bandwidth<T: Float>(a: &[T], n: usize) -> Result<usize, Error> {
     if a.len() < n * n {
         return Err(invalid("a", "must hold at least n * n values"));
@@ -45,9 +50,11 @@ pub fn half_bandwidth<T: Float>(a: &[T], n: usize) -> Result<usize, Error> {
 
 /// Copies the lower band of the dense matrix `a` (`n x n`) into `band` (`n * (bw + 1)` values).
 ///
-/// Use before [`band_ldlt_solve`]. Units: those of `a`. Errors: [`Error::InvalidInput`] `a`
-/// when `a.len() < n * n`; `band` when `band.len() < n * (bw + 1)`.
-///
+/// # Usage
+/// Use before [`band_ldlt_solve`]. Units: those of `a`.
+/// # Errors
+/// [`Error::InvalidInput`] `a` when `a.len() < n * n`; `band` when `band.len() < n * (bw + 1)`.
+/// # Examples
 /// ```
 /// use ricemath_frame::band::band_from_dense;
 /// let a = [2.0_f64, -1.0, -1.0, 2.0];
@@ -55,6 +62,8 @@ pub fn half_bandwidth<T: Float>(a: &[T], n: usize) -> Result<usize, Error> {
 /// band_from_dense(&a, 2, 1, &mut band).unwrap();
 /// assert_eq!(band, [2.0, 0.0, 2.0, -1.0]);
 /// ```
+/// # See also
+/// - [`half_bandwidth`]: finds `bw`.
 pub fn band_from_dense<T: Float>(
     a: &[T],
     n: usize,
@@ -83,10 +92,12 @@ pub fn band_from_dense<T: Float>(
 /// Solves `A x = b` for a symmetric positive definite banded `A` (`n = b.len()`). On return `b`
 /// holds `x` and `band` holds the factors.
 ///
-/// Units must make `A x = b` consistent. Pivot limit: `PIVOT_ULPS * eps * A[j][j]`. Errors:
+/// # Usage
+/// Units must make `A x = b` consistent. Pivot limit: `PIVOT_ULPS * eps * A[j][j]`.
+/// # Errors
 /// [`Error::InvalidInput`] `band` when `band.len() < n * (bw + 1)`; [`Error::Unstable`] with
 /// `dof = j` when pivot `j` fails.
-///
+/// # Examples
 /// ```
 /// use ricemath_frame::band::band_ldlt_solve;
 /// let mut band = [2.0_f64, 0.0, 2.0, -1.0];
@@ -94,6 +105,8 @@ pub fn band_from_dense<T: Float>(
 /// band_ldlt_solve(&mut band, 1, &mut b).unwrap();
 /// assert!((b[0] - 1.0).abs() < 1e-15 && (b[1] - 1.0).abs() < 1e-15);
 /// ```
+/// # See also
+/// - [`crate::linalg::ldlt_solve`]: the dense solver.
 pub fn band_ldlt_solve<T: Float>(band: &mut [T], bw: usize, b: &mut [T]) -> Result<(), Error> {
     let n = b.len();
     let w = bw + 1;
