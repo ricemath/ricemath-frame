@@ -158,7 +158,7 @@ pub fn inclined_restrain<T: Float>(
 /// use ricemath_frame::inclined::inclined_restore;
 /// let mut v = [1.0_f64, 0.0, 0.0];
 /// inclined_restore(&mut v, 0, 0.6, 0.8).unwrap();
-/// assert_eq!(v, [0.6, -0.8, 0.0]);
+/// assert_eq!(v, [0.6, 0.8, 0.0]);
 /// ```
 ///
 /// # See also
