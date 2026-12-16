@@ -164,7 +164,9 @@ pub fn band_ldlt_solve<T: Float>(band: &mut [T], bw: usize, b: &mut [T]) -> Resu
             let l = get(band, i * w + (i - k));
             d = d - l * l * get(band, k * w);
         }
-        if !(d > limit * original) {
+        // NaN fails the test too.
+        let pivot_ok = d > limit * original;
+        if !pivot_ok {
             return Err(Error::Unstable { dof: i });
         }
         set(band, i * w, d);
