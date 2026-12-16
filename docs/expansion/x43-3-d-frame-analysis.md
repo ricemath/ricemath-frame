@@ -28,12 +28,12 @@ them. Not covered by a test: 3-D section forces and deflections, a f32 case and 
 
 ## How to run
 
-The tests are behind the Cargo feature `frame3d-reference`, so `cargo test` and `tools/gate.sh` stay
-green until the module exists. `cargo test --features frame3d-reference` fails now, because
-`ricemath_frame::frame3d` does not exist. The row that writes it removes the feature and the `cfg`
-line of the test file.
+`src/frame3d.rs` now exists (row FRAME-X43-3-D-FRAME-ANALYSIS-RS-2), so `cargo test` runs the
+tests; the table above records what was missing before it. `solve_p_delta` is the module's
+`solve_p_delta_gs` (geometric-stiffness iteration); `amplify_p_delta_af` is the amplified
+first-order method.
 
-The tests fix these choices, which the row that writes the module can change: local x runs from start
+The tests fix these choices: local x runs from start
 to end, local y lies in the plane of x and `up`, z = x cross y; `iz` is for bending in x-y and `iy`
 in x-z; each end is `[u, v, w, rx, ry, rz]`; end forces and `fef` act on the member, in local axes.
 
