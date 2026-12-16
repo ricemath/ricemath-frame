@@ -12,6 +12,7 @@ COPYRIGHT = next(
     x for x in (ROOT / "LICENSE-MIT").read_text().splitlines() if x.startswith("Copyright")
 )
 MAX_ARGS = 9
+SCALAR_OUT = ("double *out", "float *out")
 PROTO = re.compile(r"^int32_t rm_frame_(\w+)\((.*)\);$", re.MULTILINE)
 ARRAY = re.compile(r"^(const )?(?:double|float) (\w+)(?:\[(\d+)\])?$")
 RENAME = {"start": "start_point", "end": "end_point"}
@@ -67,10 +68,8 @@ def parse(text: str) -> tuple[list[Binding], list[str]]:
                 args.append((part.split()[1], 1, "i"))
             elif m and (m.group(1) or not m.group(3)):
                 args.append((m.group(2), int(m.group(3) or 1), "a" if m.group(3) else "s"))
-            elif part in ("double *out", "float *out"):
-                out_len = 1
-            elif m and m.group(2) == "out" and m.group(3):
-                out_len = int(m.group(3))
+            elif part in SCALAR_OUT or (m and m.group(2) == "out" and m.group(3)):
+                out_len = int(m.group(3)) if m else 1
             else:
                 out_len = -1
                 break
@@ -243,6 +242,15 @@ def dynamic_cleanup(name: str, model_kind: str) -> list[str]:
     return lines
 
 
+def combine_shape() -> tuple[list[str], list[str], str]:
+    """Derive the vector length of combine; return declarations, C arguments and result length."""
+    declarations = [
+        "  if ((factors_len == 0U) ? (cases_len != 0U) : ((cases_len % factors_len) != 0U)) {",
+        '    mexErrMsgIdAndTxt(RM_BAD, "cases must hold one row per factor");', "  }",
+        "  const size_t len = (factors_len == 0U) ? 0U : (cases_len / factors_len);"]
+    return declarations, ["cases", "factors", "factors_len", "len", "out"], "len"
+
+
 def dynamic_adapter(name: str, suffix: str, scalar: str) -> str:
     """Generate allocation, C call and column output for one variable-size export."""
     lines = [
@@ -261,12 +269,8 @@ def dynamic_adapter(name: str, suffix: str, scalar: str) -> str:
     lines.extend(declarations)
     call.extend(call_inputs)
     if name == "frame3d_combine":
-        lines += [
-            "  if ((factors_len == 0U) ? (cases_len != 0U) : ((cases_len % factors_len) != 0U)) {",
-            '    mexErrMsgIdAndTxt(RM_BAD, "cases must hold one row per factor");', "  }",
-            "  const size_t len = (factors_len == 0U) ? 0U : (cases_len / factors_len);"]
-        length = "len"
-        call = ["cases", "factors", "factors_len", "len", "out"]
+        declarations, call, length = combine_shape()
+        lines.extend(declarations)
     elif name == "ldlt_solve":
         length = "b_len"
     elif solve:
