@@ -466,7 +466,12 @@ struct Parts<T> {
     fef: [T; 12],
 }
 
-fn parts<T: Float>(f: &Frame3<'_, T>, i: usize, m: &Member3<T>, axial: T) -> Result<Parts<T>, Error> {
+fn parts<T: Float>(
+    f: &Frame3<'_, T>,
+    i: usize,
+    m: &Member3<T>,
+    axial: T,
+) -> Result<Parts<T>, Error> {
     let (l, r) = axes(node(f, m.start), node(f, m.end), m.up)?;
     let mut k = elastic(m.e, m.g, m.area, m.iy, m.iz, m.j, l);
     let original = k;
@@ -564,10 +569,7 @@ fn step<T: Float>(
     }
     crate::linalg::ldlt_solve(matrix, rhs).map_err(|e| match e {
         Error::Unstable { dof } => Error::Unstable {
-            dof: (0..n)
-                .filter(|&d| !restraint(f, d).0)
-                .nth(dof)
-                .unwrap_or(n),
+            dof: (0..n).filter(|&d| !restraint(f, d).0).nth(dof).unwrap_or(n),
         },
         other => other,
     })?;

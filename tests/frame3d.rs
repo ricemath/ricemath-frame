@@ -240,7 +240,7 @@ fn unsupported_and_released_mechanisms_are_unstable() {
 
 /// A cantilever along X, L = 3, in four equal parts, with one tip load.
 fn parts(load: [f64; 6], second_order: bool) -> Vec<f64> {
-    let nodes: [[f64; 3]; 5] = core::array::from_fn(|i| [0.75 * i as f64, 0.0, 0.0]);
+    let nodes: [[f64; 3]; 5] = [0.0, 0.75, 1.5, 2.25, 3.0].map(|x| [x, 0.0, 0.0]);
     let members: [Member3<f64>; 4] = core::array::from_fn(|i| member(i, i + 1));
     let (supports, loads) = ([fixed(0)], [NodalLoad3 { node: 4, load }]);
     let frame = frame(&nodes, &members, &supports, &loads);
