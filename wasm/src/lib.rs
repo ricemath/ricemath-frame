@@ -284,46 +284,28 @@ fn frame3d_call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Re
 /// Numbers 48 to 50: inclined supports. The lists are `rotation [cos, sin]`,
 /// `restrain [n, node, cos, sin, k (n * n), f (n)]` giving `k` then `f`, and
 /// `restore [node, cos, sin, v]`.
+#[rustfmt::skip]
 fn inclined_call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
     match function {
         48 => {
             let [cos, sin] = fixed::<T, 2>(args)?;
-            let result = ricemath_frame::inclined::inclined_rotation(cos, sin);
-            matrix(out, result, &["cos", "sin", "out"])
+            matrix(out, ricemath_frame::inclined::inclined_rotation(cos, sin), &["cos", "sin", "out"])
         }
         49 => {
-            let (head, rest) = args.split_at_checked(4).ok_or(COUNT)?;
-            let &[n, node, cos, sin] = head else {
-                return Err(COUNT);
-            };
-            let (n, node) = (counted(n)?, counted(node)?);
-            let square = n.checked_mul(n).ok_or(COUNT)?;
-            let (k, f) = rest.split_at_checked(square).ok_or(COUNT)?;
-            if f.len() != n {
-                return Err(COUNT);
-            }
+            let (&[n, node, cos, sin], rest) = args.split_first_chunk().ok_or(COUNT)?;
+            let n = counted(n)?;
+            let (k, f) = n.checked_mul(n).and_then(|len| rest.split_at_checked(len)).filter(|(_, f)| f.len() == n).ok_or(COUNT)?;
             let (mut k, mut f) = (values::<T>(k), values::<T>(f));
-            let names = &["k", "k_len", "f", "n", "node", "cos", "sin"];
-            let (cos, sin) = (T::from_f64(cos), T::from_f64(sin));
-            core(
-                checked_inclined_restrain(&mut k, &mut f, node, cos, sin),
-                names,
-            )?;
+            let done = checked_inclined_restrain(&mut k, &mut f, counted(node)?, T::from_f64(cos), T::from_f64(sin));
+            core(done, &["k", "k_len", "f", "n", "node", "cos", "sin"])?;
             emit(out, k.into_iter().chain(f));
             Ok(())
         }
         _ => {
-            let (head, v) = args.split_at_checked(3).ok_or(COUNT)?;
-            let &[node, cos, sin] = head else {
-                return Err(COUNT);
-            };
+            let (&[node, cos, sin], v) = args.split_first_chunk().ok_or(COUNT)?;
             let mut v = values::<T>(v);
-            let names = &["v", "n", "node", "cos", "sin"];
-            let (cos, sin) = (T::from_f64(cos), T::from_f64(sin));
-            core(
-                checked_inclined_restore(&mut v, counted(node)?, cos, sin),
-                names,
-            )?;
+            let done = checked_inclined_restore(&mut v, counted(node)?, T::from_f64(cos), T::from_f64(sin));
+            core(done, &["v", "n", "node", "cos", "sin"])?;
             emit(out, v);
             Ok(())
         }
@@ -333,46 +315,30 @@ fn inclined_call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> R
 /// Numbers 51 to 53: banded storage. The lists are `half_bandwidth [n, a]`,
 /// `band_from_dense [n, bw, a (n * n)]` and
 /// `band_ldlt_solve [bw, n, band (n * (bw + 1)), b (n)]` giving `x`.
+#[rustfmt::skip]
 fn band_call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
     match function {
         51 => {
-            let (head, a) = args.split_first().ok_or(COUNT)?;
-            let a = values::<T>(a);
-            let names = &["a", "a_len", "n", "out"];
-            let bw = core(checked_half_bandwidth(&a, counted(*head)?), names)?;
+            let (n, a) = args.split_first().ok_or(COUNT)?;
+            let bw = core(checked_half_bandwidth(&values::<T>(a), counted(*n)?), &["a", "a_len", "n", "out"])?;
             out.push(f64::from(u32::try_from(bw).map_err(|_| COUNT)?));
             Ok(())
         }
         52 => {
-            let (head, a) = args.split_at_checked(2).ok_or(COUNT)?;
-            let &[n, bw] = head else {
-                return Err(COUNT);
-            };
+            let (&[n, bw], a) = args.split_first_chunk().ok_or(COUNT)?;
             let (n, bw) = (counted(n)?, counted(bw)?);
             // The result is allocated here, so its size is limited first.
-            let len = bw
-                .checked_add(1)
-                .and_then(|w| n.checked_mul(w))
-                .filter(|len| *len <= MAX_VALUES)
-                .ok_or_else(|| bad("the list is too long"))?;
-            let a = values::<T>(a);
+            let len = bw.checked_add(1).and_then(|w| n.checked_mul(w)).filter(|len| *len <= MAX_VALUES).ok_or_else(|| bad("the list is too long"))?;
             let mut band = vec![T::from_f64(0.0); len];
-            let names = &["a", "a_len", "n", "bw", "band", "band_len"];
-            core(checked_band_from_dense(&a, n, bw, &mut band), names)?;
+            core(checked_band_from_dense(&values::<T>(a), n, bw, &mut band), &["a", "a_len", "n", "bw", "band", "band_len"])?;
             emit(out, band);
             Ok(())
         }
         _ => {
-            let (head, rest) = args.split_at_checked(2).ok_or(COUNT)?;
-            let &[bw, n] = head else {
-                return Err(COUNT);
-            };
-            let (bw, n) = (counted(bw)?, counted(n)?);
-            let split = rest.len().checked_sub(n).ok_or(COUNT)?;
-            let (band, b) = rest.split_at_checked(split).ok_or(COUNT)?;
+            let (&[bw, n], rest) = args.split_first_chunk().ok_or(COUNT)?;
+            let (band, b) = rest.len().checked_sub(counted(n)?).and_then(|at| rest.split_at_checked(at)).ok_or(COUNT)?;
             let (mut band, mut b) = (values::<T>(band), values::<T>(b));
-            let names = &["band", "band_len", "bw", "b", "n"];
-            core(checked_band_ldlt_solve(&mut band, bw, &mut b), names)?;
+            core(checked_band_ldlt_solve(&mut band, counted(bw)?, &mut b), &["band", "band_len", "bw", "b", "n"])?;
             emit(out, b);
             Ok(())
         }
@@ -1271,40 +1237,24 @@ mod tests {
         );
     }
 
+    #[rustfmt::skip]
     fn inclined_band_cases<T: Float>() {
         use ricemath_frame::{band, inclined};
         let v = |a: &[f64]| a.iter().map(|x| p::<T>(*x)).collect::<Vec<T>>();
         let (cos, sin) = (p::<T>(0.6), p::<T>(0.8));
-        let rot = inclined::inclined_rotation(cos, sin).map(|m| m.into_iter().flatten());
-        eq::<T>(48, &[0.6, 0.8], rot);
+        eq::<T>(48, &[0.6, 0.8], inclined::inclined_rotation(cos, sin).map(|m| m.into_iter().flatten()));
         let k = [10.0, 2.0, 0.0, 2.0, 20.0, 1.0, 0.0, 1.0, 5.0];
         let f = [7.0, 3.0, 1.0];
-        let (mut rk, mut rf) = (v(&k), v(&f));
+        let (mut rk, mut rf, mut back, mut low, mut x) = (v(&k), v(&f), v(&f), v(&[0.0; 6]), v(&f));
         let done = inclined::inclined_restrain(&mut rk, &mut rf, 0, cos, sin);
-        eq::<T>(
-            49,
-            &[&[3.0, 0.0, 0.6, 0.8][..], &k, &f].concat(),
-            done.map(|()| rk.into_iter().chain(rf)),
-        );
-        let mut back = v(&f);
+        eq::<T>(49, &[&[3.0, 0.0, 0.6, 0.8][..], &k, &f].concat(), done.map(|()| rk.into_iter().chain(rf)));
         let done = inclined::inclined_restore(&mut back, 0, cos, sin);
-        eq::<T>(
-            50,
-            &[&[0.0, 0.6, 0.8][..], &f].concat(),
-            done.map(|()| back),
-        );
-        let bw =
-            band::half_bandwidth(&v(&k), 3).map(|n| [p::<T>(f64::from(u32::try_from(n).unwrap()))]);
+        eq::<T>(50, &[&[0.0, 0.6, 0.8][..], &f].concat(), done.map(|()| back));
+        let bw = band::half_bandwidth(&v(&k), 3).map(|n| [p::<T>(f64::from(u32::try_from(n).unwrap()))]);
         eq::<T>(51, &[&[3.0][..], &k].concat(), bw);
-        let mut low = v(&[0.0; 6]);
         let done = band::band_from_dense(&v(&k), 3, 1, &mut low);
-        eq::<T>(
-            52,
-            &[&[3.0, 1.0][..], &k].concat(),
-            done.map(|()| low.clone()),
-        );
+        eq::<T>(52, &[&[3.0, 1.0][..], &k].concat(), done.map(|()| low.clone()));
         let list: Vec<f64> = low.iter().map(|x| x.to_f64()).collect();
-        let mut x = v(&f);
         let done = band::band_ldlt_solve(&mut low, 1, &mut x);
         eq::<T>(53, &[&[1.0, 3.0][..], &list, &f].concat(), done.map(|()| x));
         // A node outside the system and a bad axis pair give core codes.
