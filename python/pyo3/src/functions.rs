@@ -329,7 +329,12 @@ fn combine<T: Value>(
     });
     vector(py, &result.map_err(|e| fail(py, &e, inputs))?)
 }
-pair!(combine, frame3d_combine, frame3d_combine_f32, (cases, factors));
+pair!(
+    combine,
+    frame3d_combine,
+    frame3d_combine_f32,
+    (cases, factors)
+);
 
 // Source module `model`.
 /// The work slice length for `n` degrees of freedom.
