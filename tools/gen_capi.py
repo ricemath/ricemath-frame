@@ -112,10 +112,15 @@ def exports(line: str, templates: dict[str, str]) -> list[str]:
         if not calls:
             message = f"unsupported export shape {shape}"
             raise ValueError(message)
-        return [entry for call in calls for entry in exports("export!(" + call + ");", templates)]
+        # Functions written out in a macro body, beside its export! calls.
+        written = re.findall(r'pub unsafe extern "C" fn (rm_\w+)\((.*?)\) -> i32', body, re.DOTALL)
+        precision = "f32" if "f32" in values else "f64"
+        return [entry for call in calls
+                for entry in exports("export!(" + call + ");", templates)] + [
+            signature(fn_name, params, "i32", precision) for fn_name, params in written]
     doc, name, _core, precision, args, result, *tail = values
     if args.startswith("("):
-        args = args[1:-1] + ", out: " + ("*mut " if precision == "usize" else "") + result
+        args = args[1:-1] + ", out: " + ("" if result.startswith("[") else "*mut ") + result
     else:
         model, precision = precision, _core
         args = f"model: *const {model}<{precision}>"

@@ -81,6 +81,11 @@ const MEMBERS = [
   ['springFixedEnd', 'spring_fixed_end', ['e', 'i', 'l', 'k1', 'k2', 'fef'], 'list'],
   ['trussSolveImposed', 'truss_solve_imposed', ['truss', 'strainLength', 'strain', 'prescribed'], 'solve'],
   ['barForcesImposed', 'bar_forces_imposed', ['truss', 'strainLength', 'strain', 'disp'], 'list'],
+  ['frame3dRotation', 'frame3d_rotation', ['startX', 'startY', 'startZ', 'endX', 'endY', 'endZ', 'upX', 'upY', 'upZ'], 'list'],
+  ['frame3dLocalStiffness', 'frame3d_local_stiffness', ['e', 'g', 'area', 'iy', 'iz', 'j', 'l'], 'list'],
+  ['frame3dGlobalStiffness', 'frame3d_global_stiffness', ['e', 'g', 'area', 'iy', 'iz', 'j', 'startX', 'startY', 'startZ', 'endX', 'endY', 'endZ', 'upX', 'upY', 'upZ'], 'list'],
+  ['frame3dAmplifyPDeltaAf', 'frame3d_amplify_p_delta_af', ['firstOrder', 'p', 'pCr'], 'list'],
+  ['frame3dCombine', 'frame3d_combine', ['count', 'len', 'factors', 'cases'], 'list'],
 ];
 
 /** The record of a count-led model starts with the node count; a node has 2 (truss) or 3 (frame) dofs. */

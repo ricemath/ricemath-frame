@@ -660,6 +660,205 @@
       }
     },
     {
+      "id": "FRAME3D_AMPLIFY_P_DELTA_AF",
+      "name": "FRAME3D_AMPLIFY_P_DELTA_AF",
+      "description": "Amplify a first-order sway value for P-Delta.",
+      "parameters": [
+        {
+          "name": "first_order",
+          "description": "First-order sway deflection or moment, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Compression force (force), 0 <= p < p_cr.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_cr",
+          "description": "Elastic critical load of the sway mode (force), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FRAME3D_COMBINE",
+      "name": "FRAME3D_COMBINE",
+      "description": "Add load case results, each times its factor.",
+      "parameters": [
+        {
+          "name": "factors",
+          "description": "One finite factor per load case.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "cases",
+          "description": "The values of the first case, then of the second, and so on; equal lengths.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FRAME3D_GLOBAL_STIFFNESS",
+      "name": "FRAME3D_GLOBAL_STIFFNESS",
+      "description": "Global stiffness of a space frame member.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Elastic modulus (force/length²), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Shear modulus (force/length²), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "area",
+          "description": "Area (length²), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "iy",
+          "description": "Second moment of area about local y (length⁴), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "iz",
+          "description": "Second moment of area about local z (length⁴), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "j",
+          "description": "Torsion constant (length⁴), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "start",
+          "description": "Start coordinates [x, y, z] (length), finite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "end",
+          "description": "End coordinates [x, y, z] (length), finite and distinct from start.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "up",
+          "description": "Direction [x, y, z], finite and not along the member.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FRAME3D_LOCAL_STIFFNESS",
+      "name": "FRAME3D_LOCAL_STIFFNESS",
+      "description": "Local stiffness of a space frame member.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Elastic modulus (force/length²), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Shear modulus (force/length²), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "area",
+          "description": "Area (length²), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "iy",
+          "description": "Second moment of area about local y (length⁴), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "iz",
+          "description": "Second moment of area about local z (length⁴), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "j",
+          "description": "Torsion constant (length⁴), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Member length (length), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FRAME3D_ROTATION",
+      "name": "FRAME3D_ROTATION",
+      "description": "Local axes of a space frame member.",
+      "parameters": [
+        {
+          "name": "start",
+          "description": "Start coordinates [x, y, z] (length), finite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "end",
+          "description": "End coordinates [x, y, z] (length), finite and distinct from start.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "up",
+          "description": "Direction [x, y, z], finite and not along the member.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "LDLT_SOLVE",
       "name": "LDLT_SOLVE",
       "description": "Solve a symmetric positive definite system.",

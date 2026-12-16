@@ -74,6 +74,11 @@ export interface Functions {
   springFixedEnd: List;
   trussSolveImposed: Solve;
   barForcesImposed: List;
+  frame3dRotation: List;
+  frame3dLocalStiffness: List;
+  frame3dGlobalStiffness: List;
+  frame3dAmplifyPDeltaAf: List;
+  frame3dCombine: List;
 }
 
 export interface Module {

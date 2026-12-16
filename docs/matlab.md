@@ -137,6 +137,11 @@ Index of functions:
 - [`fef_point`](#fef_point)
 - [`fef_thermal`](#fef_thermal)
 - [`fef_uniform`](#fef_uniform)
+- [`frame3d_amplify_p_delta_af`](#frame3d_amplify_p_delta_af)
+- [`frame3d_combine`](#frame3d_combine)
+- [`frame3d_global_stiffness`](#frame3d_global_stiffness)
+- [`frame3d_local_stiffness`](#frame3d_local_stiffness)
+- [`frame3d_rotation`](#frame3d_rotation)
 - [`frame_check`](#frame_check)
 - [`frame_global_geometric_stiffness`](#frame_global_geometric_stiffness)
 - [`frame_global_stiffness`](#frame_global_stiffness)
@@ -511,6 +516,101 @@ disp(strtrim(sprintf('%.12g ', out)));
 ```
 
 - **Method:** It uses the closed formula for a beam with both ends held.
+
+### `frame3d_amplify_p_delta_af`
+
+**In plain words:** Makes a sway result larger to allow for the effect of a squeezing load.
+
+- **Call:** `out = ricemath.frame.frame3d_amplify_p_delta_af(first_order, p, p_cr)`. Pass a `single` argument to run in single precision.
+- **Inputs:** `first_order` is a sway deflection or moment from a first-order solve. `p` is the compression force and `p_cr` is the elastic critical load of the same sway mode, with `0 <= p < p_cr`.
+- **Result:** `first_order / (1 - p / p_cr)`, in the unit of `first_order`. It is an approximation for sway results only.
+- **Errors:** an input is out of range or the result is not finite. Identifiers: `ricemath:frame:<kind name>`.
+- **Example:**
+
+```matlab
+out = ricemath.frame.frame3d_amplify_p_delta_af(10, 25, 100);
+disp(strtrim(sprintf('%.12g ', out)));
+```
+
+```text
+13.3333333333
+```
+
+### `frame3d_combine`
+
+**In plain words:** Adds the results of several load cases, each times its own factor.
+
+- **Call:** `out = ricemath.frame.frame3d_combine(factors, cases)`. Pass a `single` argument to run in single precision.
+- **Inputs:** `factors` has one value per load case. `cases` is one column that holds the values of the first case, then of the second case, and so on. All cases have the same length.
+- **Result:** one column with the length of one case.
+- **Errors:** the inputs are not valid or the result is not finite. Identifiers: `ricemath:frame:<kind name>`.
+- **Example:**
+
+```matlab
+out = ricemath.frame.frame3d_combine([1.5; 2], [1; 2; 3; 4]);
+disp(strtrim(sprintf('%.12g ', out)));
+```
+
+```text
+7.5 11
+```
+
+### `frame3d_global_stiffness`
+
+**In plain words:** Builds the stiffness table of one member of a space frame, in the global axes.
+
+- **Call:** `out = ricemath.frame.frame3d_global_stiffness(e, g, area, iy, iz, j, start_point, end_point, up)`. Pass a `single` argument to run in single precision.
+- **Inputs:** `e` and `g` are moduli (force/length²), `area` is in length², `iy`, `iz` and `j` are in length⁴, all greater than 0. `start_point`, `end_point` and `up` are `3×1` columns; `up` must not be along the member.
+- **Result:** 144 values, the 12×12 matrix in row order.
+- **Errors:** an input is out of range or a result is not finite. Identifiers: `ricemath:frame:<kind name>`.
+- **Example:** it shows four diagonal entries.
+
+```matlab
+out = ricemath.frame.frame3d_global_stiffness(200, 80, 10, 3, 4, 2, [0; 0; 0], [0; 0; 2], [1; 0; 0]);
+disp(strtrim(sprintf('%.12g ', out([1 14 27 40]))));
+```
+
+```text
+1200 900 1000 1200
+```
+
+### `frame3d_local_stiffness`
+
+**In plain words:** Builds the stiffness table of one member of a space frame, in the axes of the member.
+
+- **Call:** `out = ricemath.frame.frame3d_local_stiffness(e, g, area, iy, iz, j, l)`. Pass a `single` argument to run in single precision.
+- **Inputs:** `e` and `g` are moduli (force/length²), `area` is in length², `iy`, `iz` and `j` are in length⁴, `l` is the member length. All are greater than 0.
+- **Result:** 144 values, the 12×12 matrix in row order. The order is `[u, v, w, rx, ry, rz]` of the start end, then of the end end.
+- **Errors:** an input is out of range or a result is not finite. Identifiers: `ricemath:frame:<kind name>`.
+- **Example:** it shows four diagonal entries.
+
+```matlab
+out = ricemath.frame.frame3d_local_stiffness(200, 80, 10, 3, 4, 2, 2);
+disp(strtrim(sprintf('%.12g ', out([1 14 27 40]))));
+```
+
+```text
+1000 1200 900 80
+```
+
+### `frame3d_rotation`
+
+**In plain words:** Gives the three axis directions of a member of a space frame.
+
+- **Call:** `out = ricemath.frame.frame3d_rotation(start_point, end_point, up)`. Pass a `single` argument to run in single precision.
+- **Inputs:** three `3×1` columns. The two points must differ and `up` must not be along the member.
+- **Result:** 9 values, the rows `x`, `y`, `z` of the rotation matrix.
+- **Errors:** an input is not finite, the length is zero, or `up` is along the member. Identifiers: `ricemath:frame:<kind name>`.
+- **Example:**
+
+```matlab
+out = ricemath.frame.frame3d_rotation([0; 0; 0], [4; 0; 0], [0; 0; 1]);
+disp(strtrim(sprintf('%.12g ', out)));
+```
+
+```text
+1 0 0 0 0 1 0 -1 0
+```
 
 ### `frame_check`
 

@@ -29,7 +29,8 @@ this work), **left out** (not built, with the reason).
 | 3-D section forces and deflections along a member | left out | no test and no owner request names them |
 | warping torsion, shear deformation (3-D Timoshenko) | left out | the element is Euler-Bernoulli with a St Venant shaft; the tests need no more |
 | torsion term in the geometric stiffness | left out | `solve_p_delta_gs` adds bending in both planes only |
-| `f32` test case and language bindings | left out | not covered by a test; later tasks for other languages read this file |
+| C ABI (`capi/`) and wasm/TypeScript (`wasm/`) exports | built | `rotation`, `local_stiffness`, `global_stiffness`, `amplify_p_delta_af`, `combine` (at most 64 cases), `f64` and `f32`, compared with Rust bit for bit |
+| C ABI and wasm exports of `solve`, `solve_p_delta_gs`, `member_end_forces` | left out | not yet written: they take the 3-D model types, for which the C ABI and wasm have no layout; a continuation task is needed |
 | load combination factors of any standard | left out | D13: the caller gives the factors |
 
 ## New public functions

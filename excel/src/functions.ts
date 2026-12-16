@@ -520,3 +520,91 @@ export function bar_forces_imposed(truss: R, strain: R, disp: R, out: R): R {
     return column(result);
   });
 }
+function point3(values: R, name: string): number[] {
+  const flat = values.flat();
+  if (flat.length !== 3) throw new FrameError(1, "invalid_input", name, "three values required");
+  return flat;
+}
+/** Local axes of a space frame member. @customfunction FRAME3D_ROTATION
+ * @param start Start coordinates [x, y, z] (length), finite.
+ * @param end End coordinates [x, y, z] (length), finite and distinct from start.
+ * @param up Direction [x, y, z], finite and not along the member. @returns Rows x, y, z of the rotation matrix as a column. */
+export function frame3d_rotation(start: R, end: R, up: R): R {
+  return call(() =>
+    column(
+      engine().f64.frame3dRotation(
+        ...point3(start, "start"),
+        ...point3(end, "end"),
+        ...point3(up, "up"),
+      ),
+    ),
+  );
+}
+/** Local stiffness of a space frame member. @customfunction FRAME3D_LOCAL_STIFFNESS
+ * @param e Elastic modulus (force/length²), finite and positive.
+ * @param g Shear modulus (force/length²), finite and positive.
+ * @param area Area (length²), finite and positive.
+ * @param iy Second moment of area about local y (length⁴), finite and positive.
+ * @param iz Second moment of area about local z (length⁴), finite and positive.
+ * @param j Torsion constant (length⁴), finite and positive.
+ * @param l Member length (length), finite and positive. @returns Row-major 12 by 12 entries as a column, consistent units. */
+export function frame3d_local_stiffness(e: N, g: N, area: N, iy: N, iz: N, j: N, l: N): R {
+  return call(() => column(engine().f64.frame3dLocalStiffness(e, g, area, iy, iz, j, l)));
+}
+/** Global stiffness of a space frame member. @customfunction FRAME3D_GLOBAL_STIFFNESS
+ * @param e Elastic modulus (force/length²), finite and positive.
+ * @param g Shear modulus (force/length²), finite and positive.
+ * @param area Area (length²), finite and positive.
+ * @param iy Second moment of area about local y (length⁴), finite and positive.
+ * @param iz Second moment of area about local z (length⁴), finite and positive.
+ * @param j Torsion constant (length⁴), finite and positive.
+ * @param start Start coordinates [x, y, z] (length), finite.
+ * @param end End coordinates [x, y, z] (length), finite and distinct from start.
+ * @param up Direction [x, y, z], finite and not along the member. @returns Row-major 12 by 12 entries as a column, consistent units. */
+export function frame3d_global_stiffness(
+  e: N,
+  g: N,
+  area: N,
+  iy: N,
+  iz: N,
+  j: N,
+  start: R,
+  end: R,
+  up: R,
+): R {
+  return call(() =>
+    column(
+      engine().f64.frame3dGlobalStiffness(
+        e,
+        g,
+        area,
+        iy,
+        iz,
+        j,
+        ...point3(start, "start"),
+        ...point3(end, "end"),
+        ...point3(up, "up"),
+      ),
+    ),
+  );
+}
+/** Amplify a first-order sway value for P-Delta. @customfunction FRAME3D_AMPLIFY_P_DELTA_AF
+ * @param first_order First-order sway deflection or moment, finite.
+ * @param p Compression force (force), 0 <= p < p_cr.
+ * @param p_cr Elastic critical load of the sway mode (force), finite. @returns One value in the unit of first_order. */
+export function frame3d_amplify_p_delta_af(first_order: N, p: N, p_cr: N): R {
+  return call(() => column(engine().f64.frame3dAmplifyPDeltaAf(first_order, p, p_cr)));
+}
+/** Add load case results, each times its factor. @customfunction FRAME3D_COMBINE
+ * @param factors One finite factor per load case.
+ * @param cases The values of the first case, then of the second, and so on; equal lengths. @returns The combined values as a column. */
+export function frame3d_combine(factors: R, cases: R): R {
+  return call(() => {
+    const weights = factors.flat();
+    const values = cases.flat();
+    const length = values.length / weights.length;
+    if (!Number.isInteger(length))
+      throw new FrameError(1, "invalid_input", "cases", "cases of equal length required");
+    return column(engine().f64.frame3dCombine(weights.length, length, weights, values));
+  });
+}

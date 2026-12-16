@@ -459,6 +459,68 @@ macro_rules! ldlt_export {
 ldlt_export!(rm_frame_ldlt_solve, f64);
 ldlt_export!(rm_frame_ldlt_solve_f32, f32);
 
+macro_rules! frame3d_exports {
+    ($t:ty, $rot:ident, $local:ident, $global:ident, $amp:ident, $comb:ident) => {
+        #[rustfmt::skip]
+        export!("Local axes of a 3-D member as a row-major 3 x 3 matrix.", $rot, ricemath_frame::frame3d::rotation, $t, (start: *const [$t; 3], end: *const [$t; 3], up: *const [$t; 3]), [[$t; 3]; 3], [start, end, up], [], [start, end, up]);
+        #[rustfmt::skip]
+        export!("Local stiffness of a 3-D member, row-major 12 x 12, in consistent caller units.", $local, ricemath_frame::frame3d::local_stiffness, $t, (e: $t, g: $t, area: $t, iy: $t, iz: $t, j: $t, l: $t), [[$t; 12]; 12], [], [], [e, g, area, iy, iz, j, l]);
+        #[rustfmt::skip]
+        export!("Global stiffness of a 3-D member, row-major 12 x 12, in consistent caller units.", $global, ricemath_frame::frame3d::global_stiffness, $t, (e: $t, g: $t, area: $t, iy: $t, iz: $t, j: $t, start: *const [$t; 3], end: *const [$t; 3], up: *const [$t; 3]), [[$t; 12]; 12], [start, end, up], [], [e, g, area, iy, iz, j, start, end, up]);
+        #[rustfmt::skip]
+        export!("Amplified first-order P-Delta result, `first_order` / (1 - p / `p_cr`).", $amp, ricemath_frame::frame3d::amplify_p_delta_af, $t, (first_order: $t, p: $t, p_cr: $t), $t, [], [], [first_order, p, p_cr]);
+        /// Linear combination of `count` result vectors of `len` entries each.
+        /// `cases` is row-major with `count * len` entries; `factors` holds `count`.
+        /// At most 64 cases are allowed.
+        /// # Safety
+        /// Non-null pointers must be aligned and valid for their declared lengths;
+        /// `out` is writable and disjoint from the others. `detail` is null or a
+        /// separate aligned writable struct.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $comb(cases: *const $t, factors: *const $t, count: usize,
+                                       len: usize, out: *mut $t,
+                                       detail: *mut RmFrameErrorDetail) -> i32 {
+            let inputs = &["cases", "factors", "count", "len", "out"];
+            let result = (|| {
+                for (name, null) in [("cases", cases.is_null()), ("factors", factors.is_null()), ("out", out.is_null())] {
+                    if null {
+                        return Err(Fault {
+                            code: argument_code(RM_FRAME_NULL_POINTER, name, inputs),
+                            field: name, reason: "the pointer is null", index: None,
+                        });
+                    }
+                }
+                let total = count.checked_mul(len).ok_or(Fault {
+                    code: argument_code(RM_FRAME_INVALID_INPUT, "len", inputs),
+                    field: "len", reason: "count * len overflows", index: None,
+                })?;
+                // SAFETY: the caller guarantees readable slices of these lengths; null was rejected.
+                let (flat, factors) = unsafe { (core::slice::from_raw_parts(cases, total), core::slice::from_raw_parts(factors, count)) };
+                // SAFETY: the caller guarantees a separate writable slice; null was rejected.
+                let out = unsafe { core::slice::from_raw_parts_mut(out, len) };
+                if count > 64 {
+                    return Err(Fault { code: argument_code(RM_FRAME_INVALID_INPUT, "count", inputs),
+                        field: "count", reason: "at most 64 cases are allowed", index: None });
+                }
+                let mut rows: [&[$t]; 64] = [&[]; 64];
+                if len > 0 {
+                    for (row, chunk) in rows.iter_mut().zip(flat.chunks_exact(len)) {
+                        *row = chunk;
+                    }
+                }
+                let used = rows.get(..count).unwrap_or(&[]);
+                invoke(inputs, || ricemath_frame::frame3d::combine(used, factors, out))
+            })();
+            // SAFETY: the caller guarantees that detail is null or a separate writable struct.
+            unsafe { finish(result, detail) }
+        }
+    };
+}
+#[rustfmt::skip]
+frame3d_exports!(f64, rm_frame_frame3d_rotation, rm_frame_frame3d_local_stiffness, rm_frame_frame3d_global_stiffness, rm_frame_frame3d_amplify_p_delta_af, rm_frame_frame3d_combine);
+#[rustfmt::skip]
+frame3d_exports!(f32, rm_frame_frame3d_rotation_f32, rm_frame_frame3d_local_stiffness_f32, rm_frame_frame3d_global_stiffness_f32, rm_frame_frame3d_amplify_p_delta_af_f32, rm_frame_frame3d_combine_f32);
+
 fn checked_work_len(n: usize) -> Result<usize, Error> {
     n.checked_add(1)
         .and_then(|next| n.checked_mul(next))
@@ -785,6 +847,144 @@ p_delta_export!(rm_frame_frame_solve_p_delta_f32, f32, axial, axial_len, work, w
 mod tests {
     use super::*;
     use core::{ffi::CStr, ptr};
+
+    macro_rules! frame3d_agree {
+        ($test:ident, $test2:ident, $t:ty, $rot:ident, $local:ident, $global:ident, $amp:ident, $comb:ident) => {
+            #[test]
+            fn $test() {
+                // Given the 3-D functions, when called through C, then bits equal the Rust core.
+                use ricemath_frame::frame3d as f3;
+                let (e, g, a, iy, iz, j, l): ($t, $t, $t, $t, $t, $t, $t) =
+                    (2e8, 8e7, 0.004, 1e-5, 2e-5, 3e-6, 3.0);
+                let (s, t, up): ([$t; 3], [$t; 3], [$t; 3]) =
+                    ([0.0, 0.0, 0.0], [2.0, 3.0, 6.0], [0.0, 0.0, 1.0]);
+                let mut r = [[0.0; 3]; 3];
+                // SAFETY: live aligned arrays; null detail is allowed.
+                let code = unsafe {
+                    $rot(
+                        &raw const s,
+                        &raw const t,
+                        &raw const up,
+                        &raw mut r,
+                        ptr::null_mut(),
+                    )
+                };
+                assert_eq!(code, RM_FRAME_OK);
+                assert_eq!(
+                    r.map(|v| v.map(<$t>::to_bits)),
+                    f3::rotation(s, t, up)
+                        .unwrap()
+                        .map(|v| v.map(<$t>::to_bits))
+                );
+                let mut m = [[0.0; 12]; 12];
+                // SAFETY: live aligned arrays; null detail is allowed.
+                let code = unsafe { $local(e, g, a, iy, iz, j, l, &raw mut m, ptr::null_mut()) };
+                assert_eq!(code, RM_FRAME_OK);
+                assert_eq!(
+                    m.map(|v| v.map(<$t>::to_bits)),
+                    f3::local_stiffness(e, g, a, iy, iz, j, l)
+                        .unwrap()
+                        .map(|v| v.map(<$t>::to_bits))
+                );
+                // SAFETY: live aligned arrays; null detail is allowed.
+                let code = unsafe {
+                    $global(
+                        e,
+                        g,
+                        a,
+                        iy,
+                        iz,
+                        j,
+                        &raw const s,
+                        &raw const t,
+                        &raw const up,
+                        &raw mut m,
+                        ptr::null_mut(),
+                    )
+                };
+                assert_eq!(code, RM_FRAME_OK);
+                assert_eq!(
+                    m.map(|v| v.map(<$t>::to_bits)),
+                    f3::global_stiffness(e, g, a, iy, iz, j, s, t, up)
+                        .unwrap()
+                        .map(|v| v.map(<$t>::to_bits))
+                );
+                let mut amp: $t = 0.0;
+                // SAFETY: live aligned value; null detail is allowed.
+                let code = unsafe { $amp(2.0, 100.0, 400.0, &raw mut amp, ptr::null_mut()) };
+                assert_eq!(code, RM_FRAME_OK);
+                assert_eq!(
+                    amp.to_bits(),
+                    f3::amplify_p_delta_af::<$t>(2.0, 100.0, 400.0)
+                        .unwrap()
+                        .to_bits()
+                );
+            }
+            #[test]
+            fn $test2() {
+                use ricemath_frame::frame3d as f3;
+                let (e, g, a, iy, iz, j): ($t, $t, $t, $t, $t, $t) =
+                    (2e8, 8e7, 0.004, 1e-5, 2e-5, 3e-6);
+                let mut m = [[0.0; 12]; 12];
+                let cases: [$t; 6] = [1.0, 2.0, 3.0, 4.0, 5.0, 6.0];
+                let factors: [$t; 2] = [1.5, -2.0];
+                let mut out = [0.0; 3];
+                // SAFETY: live aligned arrays of the stated lengths; null detail is allowed.
+                let code = unsafe {
+                    $comb(
+                        cases.as_ptr(),
+                        factors.as_ptr(),
+                        2,
+                        3,
+                        out.as_mut_ptr(),
+                        ptr::null_mut(),
+                    )
+                };
+                assert_eq!(code, RM_FRAME_OK);
+                let mut want = [0.0; 3];
+                f3::combine(&[&cases[..3], &cases[3..]], &factors, &mut want).unwrap();
+                assert_eq!(out.map(<$t>::to_bits), want.map(<$t>::to_bits));
+                // Errors keep the code: a zero length member and a null pointer.
+                let mut detail = dirty_detail();
+                // SAFETY: live aligned arrays; detail is a separate writable struct.
+                let code = unsafe { $local(e, g, a, iy, iz, j, 0.0, &raw mut m, &raw mut detail) };
+                assert_eq!(code, detail.code);
+                assert_ne!(code, RM_FRAME_OK);
+                // SAFETY: null pointers are rejected before use.
+                let code = unsafe {
+                    $comb(
+                        ptr::null(),
+                        factors.as_ptr(),
+                        2,
+                        3,
+                        out.as_mut_ptr(),
+                        ptr::null_mut(),
+                    )
+                };
+                assert_ne!(code, RM_FRAME_OK);
+            }
+        };
+    }
+    frame3d_agree!(
+        frame3d_f64_agrees_with_rust,
+        frame3d_f64_combine_agrees,
+        f64,
+        rm_frame_frame3d_rotation,
+        rm_frame_frame3d_local_stiffness,
+        rm_frame_frame3d_global_stiffness,
+        rm_frame_frame3d_amplify_p_delta_af,
+        rm_frame_frame3d_combine
+    );
+    frame3d_agree!(
+        frame3d_f32_agrees_with_rust,
+        frame3d_f32_combine_agrees,
+        f32,
+        rm_frame_frame3d_rotation_f32,
+        rm_frame_frame3d_local_stiffness_f32,
+        rm_frame_frame3d_global_stiffness_f32,
+        rm_frame_frame3d_amplify_p_delta_af_f32,
+        rm_frame_frame3d_combine_f32
+    );
 
     fn dirty_detail() -> RmFrameErrorDetail {
         RmFrameErrorDetail {

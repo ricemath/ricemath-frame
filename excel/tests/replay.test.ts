@@ -128,12 +128,56 @@ await test("Given native records, when bound functions run, then bits and Excel 
     }
     replayed++;
   }
-  for (const name of Object.keys(bound))
+  // The frame3d_* functions have no native R records; the test below checks them.
+  for (const name of Object.keys(bound).filter((key): boolean => !key.startsWith("frame3d_")))
     assert.ok(counts.get(name), `no R lines replayed for ${name}`);
   assert.equal(replayed, rows.length);
   assert.equal((await fixtureRows(results)).length, rows.length - 3);
   console.log(
     `Excel replayed ${String(replayed)} f64 R lines across ${String(counts.size)} custom functions`,
+  );
+});
+
+await test("Given frame3d inputs, when bound functions run, then bits match the wasm engine", (): void => {
+  const col = (v: number[]): number[][] => range(v);
+  const same = (value: number[][], name: string, args: number[]): void => {
+    assert.deepEqual(value.flat().map(bits), [...module.f64.call(name, args)].map(bits), name);
+  };
+  const section = [210e6, 80e6, 0.01, 2e-5, 8e-5, 1e-5] as const;
+  const [start, end, up] = [
+    [0, 0, 0],
+    [1, 2, 3],
+    [0, 1, 0],
+  ];
+  const points = [...start, ...end, ...up];
+  same(functions.frame3d_rotation(col(start), col(end), col(up)), "frame3d_rotation", points);
+  same(functions.frame3d_local_stiffness(...section, 3), "frame3d_local_stiffness", [
+    ...section,
+    3,
+  ]);
+  same(
+    functions.frame3d_global_stiffness(...section, col(start), col(end), col(up)),
+    "frame3d_global_stiffness",
+    [...section, ...points],
+  );
+  same(
+    functions.frame3d_amplify_p_delta_af(2, 100, 400),
+    "frame3d_amplify_p_delta_af",
+    [2, 100, 400],
+  );
+  same(
+    functions.frame3d_combine(col([2, -1]), col([1, 2, 3, 5])),
+    "frame3d_combine",
+    [2, 2, 2, -1, 1, 2, 3, 5],
+  );
+  assert.throws((): unknown => functions.frame3d_local_stiffness(...section, 0), /#NUM!/);
+  assert.throws(
+    (): unknown => functions.frame3d_rotation(col([0]), col(end), col(up)),
+    /#NUM!.*start/,
+  );
+  assert.throws(
+    (): unknown => functions.frame3d_combine(col([1, 1]), col([1, 2, 3])),
+    /#NUM!.*cases/,
   );
 });
 
