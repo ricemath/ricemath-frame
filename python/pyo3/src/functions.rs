@@ -292,6 +292,45 @@ fn ldlt<T: Value>(
 }
 pair!(ldlt, ldlt_solve, ldlt_solve_f32, (a, b));
 
+// Source module `frame3d`.
+#[rustfmt::skip]
+export!(ricemath_frame::frame3d::rotation, matrix, frame3d_rotation, frame3d_rotation_f32, (start: triple, end: triple, up: triple));
+#[rustfmt::skip]
+export!(ricemath_frame::frame3d::local_stiffness, matrix, frame3d_local_stiffness, frame3d_local_stiffness_f32, (e: scalar, g: scalar, area: scalar, iy: scalar, iz: scalar, j: scalar, l: scalar));
+#[rustfmt::skip]
+export!(ricemath_frame::frame3d::global_stiffness, matrix, frame3d_global_stiffness, frame3d_global_stiffness_f32, (e: scalar, g: scalar, area: scalar, iy: scalar, iz: scalar, j: scalar, start: triple, end: triple, up: triple));
+#[rustfmt::skip]
+export!(ricemath_frame::frame3d::amplify_p_delta_af, real, frame3d_amplify_p_delta_af, frame3d_amplify_p_delta_af_f32, (first_order: scalar, p: scalar, p_cr: scalar));
+
+/// Linear superposition of the result vectors `cases` with `factors`; at most 64 cases.
+fn combine<T: Value>(
+    py: Python<'_>,
+    cases: &Bound<'_, PyAny>,
+    factors: &Bound<'_, PyAny>,
+) -> PyResult<Py<PyAny>> {
+    let inputs = &["cases", "factors", "count", "len", "out"];
+    let rows = cases
+        .try_iter()?
+        .map(|row| row.and_then(|r| values::<T>(&r)))
+        .collect::<PyResult<Vec<_>>>()?;
+    let factors = values::<T>(factors)?;
+    let len = rows.first().map_or(0, Vec::len);
+    if rows.len() > 64 {
+        let error = Error::InvalidInput {
+            name: "count",
+            reason: "at most 64 cases are allowed",
+        };
+        return Err(fail(py, &error, inputs));
+    }
+    let mut out = vec![T::from_f64(0.0); len];
+    let result = py.detach(move || {
+        let used: Vec<&[T]> = rows.iter().map(Vec::as_slice).collect();
+        ricemath_frame::frame3d::combine(&used, &factors, &mut out).map(|()| out)
+    });
+    vector(py, &result.map_err(|e| fail(py, &e, inputs))?)
+}
+pair!(combine, frame3d_combine, frame3d_combine_f32, (cases, factors));
+
 // Source module `model`.
 /// The work slice length for `n` degrees of freedom.
 #[pyfunction]
@@ -822,6 +861,16 @@ fn add_first(module: &Bound<'_, PyModule>) -> PyResult<()> {
         spring_fixed_end,
         spring_fixed_end_f32,
         frame_solve,
+        frame3d_rotation,
+        frame3d_rotation_f32,
+        frame3d_local_stiffness,
+        frame3d_local_stiffness_f32,
+        frame3d_global_stiffness,
+        frame3d_global_stiffness_f32,
+        frame3d_amplify_p_delta_af,
+        frame3d_amplify_p_delta_af_f32,
+        frame3d_combine,
+        frame3d_combine_f32,
     );
     Ok(())
 }
