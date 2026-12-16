@@ -505,22 +505,10 @@ macro_rules! frame3d_exports {
         }
     };
 }
-frame3d_exports!(
-    f64,
-    rm_frame_frame3d_rotation,
-    rm_frame_frame3d_local_stiffness,
-    rm_frame_frame3d_global_stiffness,
-    rm_frame_frame3d_amplify_p_delta_af,
-    rm_frame_frame3d_combine
-);
-frame3d_exports!(
-    f32,
-    rm_frame_frame3d_rotation_f32,
-    rm_frame_frame3d_local_stiffness_f32,
-    rm_frame_frame3d_global_stiffness_f32,
-    rm_frame_frame3d_amplify_p_delta_af_f32,
-    rm_frame_frame3d_combine_f32
-);
+#[rustfmt::skip]
+frame3d_exports!(f64, rm_frame_frame3d_rotation, rm_frame_frame3d_local_stiffness, rm_frame_frame3d_global_stiffness, rm_frame_frame3d_amplify_p_delta_af, rm_frame_frame3d_combine);
+#[rustfmt::skip]
+frame3d_exports!(f32, rm_frame_frame3d_rotation_f32, rm_frame_frame3d_local_stiffness_f32, rm_frame_frame3d_global_stiffness_f32, rm_frame_frame3d_amplify_p_delta_af_f32, rm_frame_frame3d_combine_f32);
 
 fn checked_work_len(n: usize) -> Result<usize, Error> {
     n.checked_add(1)
