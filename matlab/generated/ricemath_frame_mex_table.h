@@ -2,7 +2,7 @@
 #ifndef RICEMATH_FRAME_MEX_TABLE_H
 #define RICEMATH_FRAME_MEX_TABLE_H
 #include "ricemath_frame.h"
-#define RM_MEX_COUNT 34U
+#define RM_MEX_COUNT 33U
 #define RM_MEX_MAX_ARGS 9U
 #define RM_MEX_MAX_OUT 144U
 typedef int32_t (*rm_mex_fn)(const double *, double *, rm_frame_error_detail *);
@@ -491,21 +491,6 @@ static int32_t call_frame3d_amplify_p_delta_af_f32(const double *in, double *out
   }
   return rc;
 }
-static int32_t call_inclined_rotation(const double *in, double *out, rm_frame_error_detail *detail)
-{
-  return rm_frame_inclined_rotation(in[0], in[1], out, detail);
-}
-static int32_t call_inclined_rotation_f32(const double *in, double *out, rm_frame_error_detail *detail)
-{
-  const float a0 = (float)in[0];
-  const float a1 = (float)in[1];
-  float o[9] = {0};
-  const int32_t rc = rm_frame_inclined_rotation_f32(a0, a1, o, detail);
-  for (size_t j = 0; (rc == 0) && (j < 9U); j++) {
-    out[j] = (double)o[j];
-  }
-  return rc;
-}
 static int32_t call_frame_local_geometric_stiffness(const double *in, double *out, rm_frame_error_detail *detail)
 {
   return rm_frame_frame_local_geometric_stiffness(in[0], in[1], out, detail);
@@ -642,7 +627,6 @@ static const rm_mex_entry RM_MEX_TABLE[RM_MEX_COUNT] = {
   {"frame3d_local_stiffness", call_frame3d_local_stiffness, call_frame3d_local_stiffness_f32, 7U, 144U, {1U, 1U, 1U, 1U, 1U, 1U, 1U}, 0U},
   {"frame3d_global_stiffness", call_frame3d_global_stiffness, call_frame3d_global_stiffness_f32, 9U, 144U, {1U, 1U, 1U, 1U, 1U, 1U, 3U, 3U, 3U}, 0U},
   {"frame3d_amplify_p_delta_af", call_frame3d_amplify_p_delta_af, call_frame3d_amplify_p_delta_af_f32, 3U, 1U, {1U, 1U, 1U}, 0U},
-  {"inclined_rotation", call_inclined_rotation, call_inclined_rotation_f32, 2U, 9U, {1U, 1U}, 0U},
   {"frame_local_geometric_stiffness", call_frame_local_geometric_stiffness, call_frame_local_geometric_stiffness_f32, 2U, 36U, {1U, 1U}, 0U},
   {"frame_global_geometric_stiffness", call_frame_global_geometric_stiffness, call_frame_global_geometric_stiffness_f32, 3U, 36U, {1U, 2U, 2U}, 0U},
   {"timoshenko_local_stiffness", call_timoshenko_local_stiffness, call_timoshenko_local_stiffness_f32, 6U, 36U, {1U, 1U, 1U, 1U, 1U, 1U}, 0U},

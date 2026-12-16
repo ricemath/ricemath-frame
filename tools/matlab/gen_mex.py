@@ -46,6 +46,11 @@ DYNAMIC = {
     "bar_forces_imposed": ["model", "strain", "disp"],
     "frame3d_combine": ["factors", "cases"],
 }
+# C and WebAssembly only: the MATLAB binding does not have these functions.
+EXCLUDED = frozenset({
+    "inclined_rotation", "inclined_restrain", "inclined_restore",
+    "half_bandwidth", "band_from_dense", "band_ldlt_solve",
+})
 
 
 Argument = tuple[str, int, str]
@@ -57,7 +62,7 @@ def parse(text: str) -> tuple[list[Binding], list[str]]:
     protos = {m.group(1): m.group(2) for m in PROTO.finditer(text)}
     bound, skipped = [], []
     for name, params in protos.items():
-        if name.endswith("_f32"):
+        if name.endswith("_f32") or name in EXCLUDED:
             continue
         args, out_len = [], 0
         for part in (p.strip() for p in params.split(",")):
