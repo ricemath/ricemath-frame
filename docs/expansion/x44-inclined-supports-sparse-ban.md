@@ -2,9 +2,7 @@
 
 A name search of `src/` found neither. No decision and no licence forbids them (D13: pure mechanics).
 No GPL code was read. No citation locator is given (`read: none`).
-
 ## Function list
-
 | Function | Status | Note |
 |---|---|---|
 | `inclined::inclined_rotation(cos, sin) -> Result<[[T;3];3], Error>` | built | node rotation `T` |
