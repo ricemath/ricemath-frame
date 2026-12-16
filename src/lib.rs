@@ -63,8 +63,6 @@ pub mod diagram;
 pub mod element;
 pub mod fixed_end;
 pub mod frame;
-#[path = "../target/scratch/frame3d.rs"]
-pub mod frame3d;
 pub mod linalg;
 pub mod model;
 pub mod projection;
