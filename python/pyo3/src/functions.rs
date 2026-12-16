@@ -111,6 +111,11 @@ fn vector<T: Value>(py: Python<'_>, v: &[T]) -> PyResult<Py<PyAny>> {
         .unbind())
 }
 
+/// The value `v` as a Python float.
+fn real<T: Value>(py: Python<'_>, v: &T) -> PyResult<Py<PyAny>> {
+    Ok(v.to_f64().into_pyobject(py)?.into_any().unbind())
+}
+
 /// A tuple of the rows of `m`, each a tuple of Python floats.
 fn matrix<T: Value, const N: usize>(py: Python<'_>, m: &[[T; N]; N]) -> PyResult<Py<PyAny>> {
     let rows = m
@@ -142,6 +147,9 @@ macro_rules! convert {
     };
     (six, $t:ty, $arg:ident, $py:ident, $inputs:ident) => {
         fixed::<$t, 6>($arg)?
+    };
+    (triple, $t:ty, $arg:ident, $py:ident, $inputs:ident) => {
+        fixed::<$t, 3>($arg)?
     };
     (release, $t:ty, $arg:ident, $py:ident, $inputs:ident) => {
         release($py, $arg.extract::<i32>()?, $inputs)?
