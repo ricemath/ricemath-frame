@@ -72,7 +72,7 @@ The references are closed forms that the tests evaluate. This script derives the
 differential equations and statics, with no code of this crate. It needs mpmath and prints `OK`.
 
 ```python
-from mpmath import cos, cross, mp, mpf, quad, sin, sqrt, tan, tanh, taylor, matrix
+from mpmath import cos, mp, mpf, quad, sin, sqrt, tan, tanh, taylor, matrix
 
 mp.dps = 50
 L, EI, EA, GJ, P, H, a, b, k, w = map(mpf, "3 16800 2100000 800 500 4 2 1.5 2000 6".split())
@@ -96,8 +96,9 @@ same(s[0, 1], -6 * EI / L**2)
 same(s[1, 1], 4 * EI / L)
 # E3: the local axes of the skew member are unit vectors with z = x cross y.
 x, y, z = ([mpf(c) / 7 for c in v] for v in ([2, 3, 6], [3, -6, 2], [6, 2, -3]))
-for c, want in zip(cross(matrix(x), matrix(y)), z):
-    same(c, want)
+for i in range(3):
+    m, n = (i + 1) % 3, (i + 2) % 3
+    same(x[m] * y[n] - x[n] * y[m], z[i])
 same(sqrt(sum(c * c for c in x)), 1)
 # S2: right angle bent, unit load method (bending of both legs, torsion b of the first).
 bent = quad(lambda t: (a - t) ** 2 / EI + b**2 / GJ, [0, a]) + quad(lambda t: (b - t) ** 2 / EI, [0, b])
