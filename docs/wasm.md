@@ -125,6 +125,12 @@ Parts 1 and 2 serve the numbers below. The others (19 `truss_check`, 20 `frame_c
 | 45 | `frame3d_global_stiffness` | e, g, area, iy, iz, j, start, end, up | 144 |
 | 46 | `frame3d_amplify_p_delta_af` | first order, p, p_cr | 1 |
 | 47 | `frame3d_combine` | count, len, factors, cases (row-major) | len |
+| 48 | `inclined_rotation` | cos, sin | 9 |
+| 49 | `inclined_restrain` | n, node, cos, sin, k (n * n, row-major), f (n) | k then f |
+| 50 | `inclined_restore` | node, cos, sin, v | v |
+| 51 | `half_bandwidth` | n, a (n * n, row-major) | 1 |
+| 52 | `band_from_dense` | n, bw, a (n * n, row-major) | n * (bw + 1) |
+| 53 | `band_ldlt_solve` | bw, n, band (n * (bw + 1)), b (n) | n |
 
 ## JavaScript wrapper
 

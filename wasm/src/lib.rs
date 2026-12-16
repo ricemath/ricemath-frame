@@ -281,15 +281,10 @@ fn frame3d_call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Re
     }
 }
 
-/// Numbers 48 to 53: inclined supports and banded storage. The lists are
-/// `rotation [cos, sin]`, `restrain [n, node, cos, sin, k (n * n), f (n)]` giving `k` then `f`,
-/// `restore [node, cos, sin, v]`, `half_bandwidth [n, a]`, `band_from_dense [n, bw, a (n * n)]`
-/// and `band_ldlt_solve [bw, n, band (n * (bw + 1)), b (n)]` giving `x`.
-fn inclined_band_call<T: Float>(
-    function: u32,
-    args: &[f64],
-    out: &mut Vec<f64>,
-) -> Result<(), Fault> {
+/// Numbers 48 to 50: inclined supports. The lists are `rotation [cos, sin]`,
+/// `restrain [n, node, cos, sin, k (n * n), f (n)]` giving `k` then `f`, and
+/// `restore [node, cos, sin, v]`.
+fn inclined_call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
     match function {
         48 => {
             let [cos, sin] = fixed::<T, 2>(args)?;
@@ -317,7 +312,7 @@ fn inclined_band_call<T: Float>(
             emit(out, k.into_iter().chain(f));
             Ok(())
         }
-        50 => {
+        _ => {
             let (head, v) = args.split_at_checked(3).ok_or(COUNT)?;
             let &[node, cos, sin] = head else {
                 return Err(COUNT);
@@ -332,6 +327,14 @@ fn inclined_band_call<T: Float>(
             emit(out, v);
             Ok(())
         }
+    }
+}
+
+/// Numbers 51 to 53: banded storage. The lists are `half_bandwidth [n, a]`,
+/// `band_from_dense [n, bw, a (n * n)]` and
+/// `band_ldlt_solve [bw, n, band (n * (bw + 1)), b (n)]` giving `x`.
+fn band_call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    match function {
         51 => {
             let (head, a) = args.split_first().ok_or(COUNT)?;
             let a = values::<T>(a);
@@ -791,7 +794,8 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
         21 | 41 | 42 | 22 => truss_call::<T>(function, args, out),
         23 | 24 | 33..=35 => frame_call::<T>(function, args, out),
         43..=47 => frame3d_call::<T>(function, args, out),
-        48..=53 => inclined_band_call::<T>(function, args, out),
+        48..=50 => inclined_call::<T>(function, args, out),
+        51..=53 => band_call::<T>(function, args, out),
         _ => Err(bad("unknown function number")),
     }
 }
