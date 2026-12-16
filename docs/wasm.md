@@ -120,6 +120,11 @@ Parts 1 and 2 serve the numbers below. The others (19 `truss_check`, 20 `frame_c
 | 40 | `spring_fixed_end` | e, i, l, k1, k2, fef (6) | 6 |
 | 41 | `truss_solve_imposed` | truss, strain length, strain, prescribed | disp, react |
 | 42 | `bar_forces_imposed` | truss, strain length, strain, disp | one per bar |
+| 43 | `frame3d_rotation` | start, end, up (3 each) | 9 |
+| 44 | `frame3d_local_stiffness` | e, g, area, iy, iz, j, l | 144 |
+| 45 | `frame3d_global_stiffness` | e, g, area, iy, iz, j, start, end, up | 144 |
+| 46 | `frame3d_amplify_p_delta_af` | first order, p, p_cr | 1 |
+| 47 | `frame3d_combine` | count, len, factors, cases (row-major) | len |
 
 ## JavaScript wrapper
 
@@ -136,7 +141,7 @@ Exports:
 Each precision object has `call(name, args)` and one camelCase member per function. Members take the arguments of the table above in order; a list argument is spread into the argument list. An unknown name throws status 100 and makes no call. A non-zero status throws `FrameError`.
 A list result is a `Float64Array`. A solve gives a frozen object `{ disp, react }`; `frameSolvePDelta` adds `axial` and `iterations`.
 
-Members: `frameLocalStiffness`, `frameGlobalStiffness`, `trussGlobalStiffness`, `releasedLocalStiffness`, `releasedFixedEnd`, `localLoad`, `projectedLoad`, `fefUniform`, `fefPartialUniform`, `fefPoint`, `fefCouple`, `fefLinear`, `fefAxialUniform`, `fefAxialPoint`, `fefThermal`, `sectionForces`, `sectionDeflection`, `ldltSolve`, `workLen`, `trussSolve`, `barForces`, `frameSolve`, `memberEndForces`, `sectionForcesPoint`, `sectionForcesLinear`, `sectionForcesCouple`, `sectionDeflectionPoint`, `sectionDeflectionCouple`, `sectionDeflectionLinear`, `frameLocalGeometricStiffness`, `frameGlobalGeometricStiffness`, `frameSolveWithAxial`, `frameSolvePDelta`, `frameSolvePrescribed`, `checkSlices`, `timoshenkoLocalStiffness`, `timoshenkoGlobalStiffness`, `springLocalStiffness`, `springFixedEnd`, `trussSolveImposed`, `barForcesImposed`. Each is made from one table in `frame.js` (member, function name, argument names).
+Members: `frameLocalStiffness`, `frameGlobalStiffness`, `trussGlobalStiffness`, `releasedLocalStiffness`, `releasedFixedEnd`, `localLoad`, `projectedLoad`, `fefUniform`, `fefPartialUniform`, `fefPoint`, `fefCouple`, `fefLinear`, `fefAxialUniform`, `fefAxialPoint`, `fefThermal`, `sectionForces`, `sectionDeflection`, `ldltSolve`, `workLen`, `trussSolve`, `barForces`, `frameSolve`, `memberEndForces`, `sectionForcesPoint`, `sectionForcesLinear`, `sectionForcesCouple`, `sectionDeflectionPoint`, `sectionDeflectionCouple`, `sectionDeflectionLinear`, `frameLocalGeometricStiffness`, `frameGlobalGeometricStiffness`, `frameSolveWithAxial`, `frameSolvePDelta`, `frameSolvePrescribed`, `checkSlices`, `timoshenkoLocalStiffness`, `timoshenkoGlobalStiffness`, `springLocalStiffness`, `springFixedEnd`, `trussSolveImposed`, `barForcesImposed`, `frame3dRotation`, `frame3dLocalStiffness`, `frame3dGlobalStiffness`, `frame3dAmplifyPDeltaAf`, `frame3dCombine`. Each is made from one table in `frame.js` (member, function name, argument names).
 
 ```js
 import { readFile } from 'node:fs/promises';
