@@ -195,7 +195,17 @@ await test("Given integer and buffer edge cases, when called, then Excel errors 
 });
 
 function requireCoverage(candidate: Record<string, Bound>): void {
-  for (const member of Object.keys(module.f64).filter((name): boolean => name !== "call")) {
+  // The inclined and band functions are C and WebAssembly only; the add-in does not have them.
+  const excluded = new Set([
+    "call",
+    "inclinedRotation",
+    "inclinedRestrain",
+    "inclinedRestore",
+    "halfBandwidth",
+    "bandFromDense",
+    "bandLdltSolve",
+  ]);
+  for (const member of Object.keys(module.f64).filter((name): boolean => !excluded.has(name))) {
     const name = member.replace(/[A-Z]/g, (c): string => `_${c.toLowerCase()}`);
     assert.equal(
       typeof candidate[name],
