@@ -471,6 +471,7 @@ macro_rules! frame3d_exports {
         export!("Amplified first-order P-Delta result, `first_order` / (1 - p / `p_cr`).", $amp, ricemath_frame::frame3d::amplify_p_delta_af, $t, (first_order: $t, p: $t, p_cr: $t), $t, [], [], [first_order, p, p_cr]);
         /// Linear combination of `count` result vectors of `len` entries each.
         /// `cases` is row-major with `count * len` entries; `factors` holds `count`.
+        /// At most 64 cases are allowed.
         /// # Safety
         /// Non-null pointers must be aligned and valid for their declared lengths;
         /// `out` is writable and disjoint from the others. `detail` is null or a
@@ -497,8 +498,18 @@ macro_rules! frame3d_exports {
                 let (flat, factors) = unsafe { (core::slice::from_raw_parts(cases, total), core::slice::from_raw_parts(factors, count)) };
                 // SAFETY: the caller guarantees a separate writable slice; null was rejected.
                 let out = unsafe { core::slice::from_raw_parts_mut(out, len) };
-                let rows: Vec<&[$t]> = if len == 0 { vec![&[][..]; count] } else { flat.chunks_exact(len).collect() };
-                invoke(inputs, || ricemath_frame::frame3d::combine(&rows, factors, out))
+                if count > 64 {
+                    return Err(Fault { code: argument_code(RM_FRAME_INVALID_INPUT, "count", inputs),
+                        field: "count", reason: "at most 64 cases are allowed", index: None });
+                }
+                let mut rows: [&[$t]; 64] = [&[]; 64];
+                if len > 0 {
+                    for (row, chunk) in rows.iter_mut().zip(flat.chunks_exact(len)) {
+                        *row = chunk;
+                    }
+                }
+                let used = rows.get(..count).unwrap_or(&[]);
+                invoke(inputs, || ricemath_frame::frame3d::combine(used, factors, out))
             })();
             // SAFETY: the caller guarantees that detail is null or a separate writable struct.
             unsafe { finish(result, detail) }
