@@ -521,6 +521,208 @@ frame3d_exports!(f64, rm_frame_frame3d_rotation, rm_frame_frame3d_local_stiffnes
 #[rustfmt::skip]
 frame3d_exports!(f32, rm_frame_frame3d_rotation_f32, rm_frame_frame3d_local_stiffness_f32, rm_frame_frame3d_global_stiffness_f32, rm_frame_frame3d_amplify_p_delta_af_f32, rm_frame_frame3d_combine_f32);
 
+const fn too_large(name: &'static str) -> Error {
+    Error::InvalidInput {
+        name,
+        reason: "the size must fit in usize",
+    }
+}
+fn square_fits(n: usize, name: &'static str) -> Result<(), Error> {
+    n.checked_mul(n).map(|_| ()).ok_or(too_large(name))
+}
+fn node_fits(node: usize) -> Result<(), Error> {
+    node.checked_mul(3)
+        .and_then(|at| at.checked_add(3))
+        .map(|_| ())
+        .ok_or(too_large("node"))
+}
+fn band_fits(n: usize, bw: usize) -> Result<(), Error> {
+    bw.checked_add(1)
+        .and_then(|w| n.checked_mul(w))
+        .map(|_| ())
+        .ok_or(too_large("bw"))
+}
+
+/// The core `inclined_restrain` with sizes that cannot overflow.
+/// # Errors
+/// Those of the core; `node` or `f` when an index does not fit in `usize`.
+pub fn checked_inclined_restrain<T: ricemath_frame::Float>(
+    k: &mut [T],
+    f: &mut [T],
+    node: usize,
+    cos: T,
+    sin: T,
+) -> Result<(), Error> {
+    square_fits(f.len(), "f")?;
+    node_fits(node)?;
+    ricemath_frame::inclined::inclined_restrain(k, f, node, cos, sin)
+}
+
+/// The core `inclined_restore` with sizes that cannot overflow.
+/// # Errors
+/// Those of the core; `node` when an index does not fit in `usize`.
+pub fn checked_inclined_restore<T: ricemath_frame::Float>(
+    v: &mut [T],
+    node: usize,
+    cos: T,
+    sin: T,
+) -> Result<(), Error> {
+    node_fits(node)?;
+    ricemath_frame::inclined::inclined_restore(v, node, cos, sin)
+}
+
+/// The core `half_bandwidth` with sizes that cannot overflow.
+/// # Errors
+/// Those of the core; `n` when `n * n` does not fit in `usize`.
+pub fn checked_half_bandwidth<T: ricemath_frame::Float>(a: &[T], n: usize) -> Result<usize, Error> {
+    square_fits(n, "n")?;
+    ricemath_frame::band::half_bandwidth(a, n)
+}
+
+/// The core `band_from_dense` with sizes that cannot overflow.
+/// # Errors
+/// Those of the core; `n` or `bw` when a size does not fit in `usize`.
+pub fn checked_band_from_dense<T: ricemath_frame::Float>(
+    a: &[T],
+    n: usize,
+    bw: usize,
+    band: &mut [T],
+) -> Result<(), Error> {
+    square_fits(n, "n")?;
+    band_fits(n, bw)?;
+    ricemath_frame::band::band_from_dense(a, n, bw, band)
+}
+
+/// The core `band_ldlt_solve` with sizes that cannot overflow.
+/// # Errors
+/// Those of the core; `bw` when `n * (bw + 1)` does not fit in `usize`.
+pub fn checked_band_ldlt_solve<T: ricemath_frame::Float>(
+    band: &mut [T],
+    bw: usize,
+    b: &mut [T],
+) -> Result<(), Error> {
+    band_fits(b.len(), bw)?;
+    ricemath_frame::band::band_ldlt_solve(band, bw, b)
+}
+
+/// Rejects the first null pointer of a hand-written export.
+fn non_null(list: &[(&'static str, bool)], inputs: &[&str]) -> Result<(), Fault> {
+    match list.iter().find(|(_, null)| *null) {
+        Some((name, _)) => Err(Fault {
+            code: argument_code(RM_FRAME_NULL_POINTER, name, inputs),
+            field: name,
+            reason: "the pointer is null",
+            index: None,
+        }),
+        None => Ok(()),
+    }
+}
+
+macro_rules! inclined_band_exports {
+    ($t:ty, $rot:ident, $restrain:ident, $restore:ident, $half:ident, $dense:ident, $solve:ident) => {
+        #[rustfmt::skip]
+        export!("Node rotation T of an inclined support as a row-major 3 x 3 matrix.", $rot, ricemath_frame::inclined::inclined_rotation, $t, (cos: $t, sin: $t), [[$t; 3]; 3], [], [], [cos, sin]);
+        /// Rotates node `node` of the dense system and fixes its local y dof.
+        /// The row-major `k` has `k_len` entries and `f` has `n` entries.
+        /// # Safety
+        /// Non-null `k` and `f` must be aligned, writable for their lengths and disjoint.
+        /// `detail` is null or a separate aligned writable struct.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $restrain(k: *mut $t, k_len: usize, f: *mut $t, n: usize,
+                                           node: usize, cos: $t, sin: $t,
+                                           detail: *mut RmFrameErrorDetail) -> i32 {
+            let inputs = &["k", "k_len", "f", "n", "node", "cos", "sin"];
+            let result = (|| {
+                non_null(&[("k", k.is_null()), ("f", f.is_null())], inputs)?;
+                // SAFETY: the caller guarantees separate writable slices of these lengths.
+                let (k, f) = unsafe { (core::slice::from_raw_parts_mut(k, k_len), core::slice::from_raw_parts_mut(f, n)) };
+                invoke(inputs, || checked_inclined_restrain(k, f, node, cos, sin))
+            })();
+            // SAFETY: the caller guarantees that detail is null or a separate writable struct.
+            unsafe { finish(result, detail) }
+        }
+        /// Rotates the local values of node `node` in `v` (`n` entries) back to global axes.
+        /// # Safety
+        /// Non-null `v` must be aligned and writable for `n` entries.
+        /// `detail` is null or a separate aligned writable struct.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $restore(v: *mut $t, n: usize, node: usize, cos: $t, sin: $t,
+                                          detail: *mut RmFrameErrorDetail) -> i32 {
+            let inputs = &["v", "n", "node", "cos", "sin"];
+            let result = (|| {
+                non_null(&[("v", v.is_null())], inputs)?;
+                // SAFETY: the caller guarantees a writable slice of this length; null was rejected.
+                let v = unsafe { core::slice::from_raw_parts_mut(v, n) };
+                invoke(inputs, || checked_inclined_restore(v, node, cos, sin))
+            })();
+            // SAFETY: the caller guarantees that detail is null or a separate writable struct.
+            unsafe { finish(result, detail) }
+        }
+        /// Half-bandwidth of the row-major `n x n` matrix `a` of `a_len` entries.
+        /// `out` is written only on success.
+        /// # Safety
+        /// Non-null pointers must be aligned and valid for their declared lengths;
+        /// `out` is writable and disjoint from `a`. `detail` is null or a separate
+        /// aligned writable struct.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $half(a: *const $t, a_len: usize, n: usize, out: *mut usize,
+                                       detail: *mut RmFrameErrorDetail) -> i32 {
+            let inputs = &["a", "a_len", "n", "out"];
+            let result = (|| {
+                non_null(&[("a", a.is_null()), ("out", out.is_null())], inputs)?;
+                // SAFETY: the caller guarantees a readable slice of this length; null was rejected.
+                let a = unsafe { core::slice::from_raw_parts(a, a_len) };
+                let value = invoke(inputs, || checked_half_bandwidth(a, n))?;
+                // SAFETY: the caller guarantees a writable value; null was rejected.
+                unsafe { out.write(value) };
+                Ok(())
+            })();
+            // SAFETY: the caller guarantees that detail is null or a separate writable struct.
+            unsafe { finish(result, detail) }
+        }
+        /// Copies the lower band of the dense `a` into `band` of `band_len` entries.
+        /// # Safety
+        /// Non-null `a` must be readable and `band` writable for their lengths, aligned
+        /// and disjoint. `detail` is null or a separate aligned writable struct.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $dense(a: *const $t, a_len: usize, n: usize, bw: usize,
+                                        band: *mut $t, band_len: usize,
+                                        detail: *mut RmFrameErrorDetail) -> i32 {
+            let inputs = &["a", "a_len", "n", "bw", "band", "band_len"];
+            let result = (|| {
+                non_null(&[("a", a.is_null()), ("band", band.is_null())], inputs)?;
+                // SAFETY: the caller guarantees separate slices of these lengths.
+                let (a, band) = unsafe { (core::slice::from_raw_parts(a, a_len), core::slice::from_raw_parts_mut(band, band_len)) };
+                invoke(inputs, || checked_band_from_dense(a, n, bw, band))
+            })();
+            // SAFETY: the caller guarantees that detail is null or a separate writable struct.
+            unsafe { finish(result, detail) }
+        }
+        /// Banded LDL^T solve: `b` (`n` entries) holds x and `band` holds the factors.
+        /// Both may be modified on a core error, as in the Rust solver.
+        /// # Safety
+        /// Non-null `band` and `b` must be aligned, writable for their lengths and
+        /// disjoint. `detail` is null or a separate aligned writable struct.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $solve(band: *mut $t, band_len: usize, bw: usize, b: *mut $t,
+                                        n: usize, detail: *mut RmFrameErrorDetail) -> i32 {
+            let inputs = &["band", "band_len", "bw", "b", "n"];
+            let result = (|| {
+                non_null(&[("band", band.is_null()), ("b", b.is_null())], inputs)?;
+                // SAFETY: the caller guarantees separate writable slices of these lengths.
+                let (band, b) = unsafe { (core::slice::from_raw_parts_mut(band, band_len), core::slice::from_raw_parts_mut(b, n)) };
+                invoke(inputs, || checked_band_ldlt_solve(band, bw, b))
+            })();
+            // SAFETY: the caller guarantees that detail is null or a separate writable struct.
+            unsafe { finish(result, detail) }
+        }
+    };
+}
+#[rustfmt::skip]
+inclined_band_exports!(f64, rm_frame_inclined_rotation, rm_frame_inclined_restrain, rm_frame_inclined_restore, rm_frame_half_bandwidth, rm_frame_band_from_dense, rm_frame_band_ldlt_solve);
+#[rustfmt::skip]
+inclined_band_exports!(f32, rm_frame_inclined_rotation_f32, rm_frame_inclined_restrain_f32, rm_frame_inclined_restore_f32, rm_frame_half_bandwidth_f32, rm_frame_band_from_dense_f32, rm_frame_band_ldlt_solve_f32);
+
 fn checked_work_len(n: usize) -> Result<usize, Error> {
     n.checked_add(1)
         .and_then(|next| n.checked_mul(next))
@@ -847,6 +1049,120 @@ p_delta_export!(rm_frame_frame_solve_p_delta_f32, f32, axial, axial_len, work, w
 mod tests {
     use super::*;
     use core::{ffi::CStr, ptr};
+
+    macro_rules! inclined_band_agree {
+        ($test:ident, $t:ty, $rot:ident, $restrain:ident, $restore:ident, $half:ident, $dense:ident, $solve:ident) => {
+            #[test]
+            fn $test() {
+                // Given the inclined and band functions, when called through C, then bits equal Rust.
+                use ricemath_frame::{band, inclined};
+                let bits = |v: &[$t]| v.iter().map(|x| x.to_bits()).collect::<Vec<_>>();
+                let mut t = [[0.0; 3]; 3];
+                // SAFETY: live aligned array; null detail is allowed.
+                let code = unsafe { $rot(0.6, 0.8, &raw mut t, ptr::null_mut()) };
+                assert_eq!(code, RM_FRAME_OK);
+                let want = inclined::inclined_rotation::<$t>(0.6, 0.8).unwrap();
+                assert_eq!(bits(t.as_flattened()), bits(want.as_flattened()));
+                let k: [$t; 9] = [10.0, 2.0, 0.0, 2.0, 20.0, 1.0, 0.0, 1.0, 5.0];
+                let f: [$t; 3] = [7.0, 3.0, 1.0];
+                let (mut ck, mut cf, mut rk, mut rf) = (k, f, k, f);
+                // SAFETY: live separate arrays of the stated lengths.
+                let code = unsafe {
+                    $restrain(
+                        ck.as_mut_ptr(),
+                        9,
+                        cf.as_mut_ptr(),
+                        3,
+                        0,
+                        0.6,
+                        0.8,
+                        ptr::null_mut(),
+                    )
+                };
+                assert_eq!(code, RM_FRAME_OK);
+                inclined::inclined_restrain(&mut rk, &mut rf, 0, 0.6, 0.8).unwrap();
+                assert_eq!((bits(&ck), bits(&cf)), (bits(&rk), bits(&rf)));
+                // SAFETY: live array of the stated length.
+                let code = unsafe { $restore(cf.as_mut_ptr(), 3, 0, 0.6, 0.8, ptr::null_mut()) };
+                assert_eq!(code, RM_FRAME_OK);
+                inclined::inclined_restore(&mut rf, 0, 0.6, 0.8).unwrap();
+                assert_eq!(bits(&cf), bits(&rf));
+                let mut bw = 9;
+                // SAFETY: live arrays of the stated lengths.
+                let code = unsafe { $half(k.as_ptr(), 9, 3, &raw mut bw, ptr::null_mut()) };
+                assert_eq!(
+                    (code, bw),
+                    (RM_FRAME_OK, band::half_bandwidth(&k, 3).unwrap())
+                );
+                let (mut cband, mut rband): ([$t; 6], [$t; 6]) = ([9.0; 6], [9.0; 6]);
+                // SAFETY: live separate arrays of the stated lengths.
+                let code =
+                    unsafe { $dense(k.as_ptr(), 9, 3, 1, cband.as_mut_ptr(), 6, ptr::null_mut()) };
+                assert_eq!(code, RM_FRAME_OK);
+                band::band_from_dense(&k, 3, 1, &mut rband).unwrap();
+                assert_eq!(bits(&cband), bits(&rband));
+                let (mut cb, mut rb) = (f, f);
+                // SAFETY: live separate arrays of the stated lengths.
+                let code = unsafe {
+                    $solve(
+                        cband.as_mut_ptr(),
+                        6,
+                        1,
+                        cb.as_mut_ptr(),
+                        3,
+                        ptr::null_mut(),
+                    )
+                };
+                assert_eq!(code, RM_FRAME_OK);
+                band::band_ldlt_solve(&mut rband, 1, &mut rb).unwrap();
+                assert_eq!((bits(&cband), bits(&cb)), (bits(&rband), bits(&rb)));
+                // Errors: null pointers, sizes that overflow and a bad axis pair.
+                let mut detail = dirty_detail();
+                // SAFETY: the null pointer is rejected before use.
+                let code = unsafe { $half(ptr::null(), 9, 3, &raw mut bw, &raw mut detail) };
+                assert_eq!(code, RM_FRAME_NULL_POINTER + 256);
+                // SAFETY: live arrays of the stated lengths.
+                let code = unsafe {
+                    $solve(
+                        cband.as_mut_ptr(),
+                        6,
+                        usize::MAX,
+                        cb.as_mut_ptr(),
+                        3,
+                        &raw mut detail,
+                    )
+                };
+                assert_eq!(code, RM_FRAME_INVALID_INPUT + 256 * 3);
+                // SAFETY: live array of the stated length.
+                let code =
+                    unsafe { $restore(cf.as_mut_ptr(), 3, usize::MAX, 0.6, 0.8, &raw mut detail) };
+                assert_eq!(code, RM_FRAME_INVALID_INPUT + 256 * 3);
+                // SAFETY: live aligned array; detail is a separate writable struct.
+                let code = unsafe { $rot(1.0, 1.0, &raw mut t, &raw mut detail) };
+                assert_eq!((code, detail.code), (RM_FRAME_INVALID_INPUT + 256, code));
+            }
+        };
+    }
+    inclined_band_agree!(
+        inclined_band_f64_agrees_with_rust,
+        f64,
+        rm_frame_inclined_rotation,
+        rm_frame_inclined_restrain,
+        rm_frame_inclined_restore,
+        rm_frame_half_bandwidth,
+        rm_frame_band_from_dense,
+        rm_frame_band_ldlt_solve
+    );
+    inclined_band_agree!(
+        inclined_band_f32_agrees_with_rust,
+        f32,
+        rm_frame_inclined_rotation_f32,
+        rm_frame_inclined_restrain_f32,
+        rm_frame_inclined_restore_f32,
+        rm_frame_half_bandwidth_f32,
+        rm_frame_band_from_dense_f32,
+        rm_frame_band_ldlt_solve_f32
+    );
 
     macro_rules! frame3d_agree {
         ($test:ident, $test2:ident, $t:ty, $rot:ident, $local:ident, $global:ident, $amp:ident, $comb:ident) => {

@@ -79,6 +79,13 @@ export interface Functions {
   frame3dGlobalStiffness: List;
   frame3dAmplifyPDeltaAf: List;
   frame3dCombine: List;
+  inclinedRotation: List;
+  /** Gives the rotated `k` (n * n values) followed by the rotated `f` (n values). */
+  inclinedRestrain: List;
+  inclinedRestore: List;
+  halfBandwidth: List;
+  bandFromDense: List;
+  bandLdltSolve: List;
 }
 
 export interface Module {
