@@ -242,13 +242,28 @@ def dynamic_cleanup(name: str, model_kind: str) -> list[str]:
     return lines
 
 
-def combine_shape() -> tuple[list[str], list[str], str]:
-    """Derive the vector length of combine; return declarations, C arguments and result length."""
-    declarations = [
-        "  if ((factors_len == 0U) ? (cases_len != 0U) : ((cases_len % factors_len) != 0U)) {",
-        '    mexErrMsgIdAndTxt(RM_BAD, "cases must hold one row per factor");', "  }",
-        "  const size_t len = (factors_len == 0U) ? 0U : (cases_len / factors_len);"]
-    return declarations, ["cases", "factors", "factors_len", "len", "out"], "len"
+def result_shape(name: str, scalar: str, call: list[str]) -> tuple[list[str], list[str], str]:
+    """Size the result of one export; return declarations, C arguments and result length."""
+    if name == "frame3d_combine":
+        declarations = [
+            "  if ((factors_len == 0U) ? (cases_len != 0U) : ((cases_len % factors_len) != 0U)) {",
+            '    mexErrMsgIdAndTxt(RM_BAD, "cases must hold one row per factor");', "  }",
+            "  const size_t len = (factors_len == 0U) ? 0U : (cases_len / factors_len);"]
+        return declarations, ["cases", "factors", "factors_len", "len", "out"], "len"
+    if name == "ldlt_solve":
+        return [], call, "b_len"
+    if "solve" in name:
+        declarations = [
+            "  size_t work_len = 0U;", "  rm_frame_error_detail length_detail = {0};",
+            "  rm_finish(rm_frame_work_len(n, &work_len, &length_detail), &length_detail, err);",
+            f"  {scalar} *work = mxCalloc(work_len + 1U, sizeof *work);"]
+        length = "2U * n" + (" + ne + 1U" if name.endswith("p_delta") else "")
+        return declarations, [*call, "work", "work_len", "out", "n", "out + n", "n"], length
+    if "forces" in name:
+        ends = name == "member_end_forces"
+        out = f"({scalar} (*)[6])out" if ends else "out"
+        return [], [*call, out, "ne"], "ne * " + ("6U" if ends else "1U")
+    return [], call, "1U"
 
 
 def dynamic_adapter(name: str, suffix: str, scalar: str) -> str:
@@ -257,8 +272,6 @@ def dynamic_adapter(name: str, suffix: str, scalar: str) -> str:
         f"static mxArray *dynamic_{name}{suffix}(const mxArray *const *args, mxArray **err)", "{"]
     call = []
     model_kind = "truss" if name.startswith(("truss", "bar_")) else "frame"
-    solve = "solve" in name and name != "ldlt_solve"
-    forces = "forces" in name
     if "model" in DYNAMIC[name]:
         lines += [
             f"  const rm_frame_{model_kind}{suffix} model = model_{model_kind}{suffix}(args[0]);",
@@ -268,23 +281,8 @@ def dynamic_adapter(name: str, suffix: str, scalar: str) -> str:
     declarations, call_inputs = dynamic_inputs(name, scalar)
     lines.extend(declarations)
     call.extend(call_inputs)
-    if name == "frame3d_combine":
-        declarations, call, length = combine_shape()
-        lines.extend(declarations)
-    elif name == "ldlt_solve":
-        length = "b_len"
-    elif solve:
-        lines += [
-            "  size_t work_len = 0U;", "  rm_frame_error_detail length_detail = {0};",
-            "  rm_finish(rm_frame_work_len(n, &work_len, &length_detail), &length_detail, err);",
-            f"  {scalar} *work = mxCalloc(work_len + 1U, sizeof *work);"]
-        length = "2U * n" + (" + ne + 1U" if name.endswith("p_delta") else "")
-        call += ["work", "work_len", "out", "n", "out + n", "n"]
-    elif forces:
-        length = "ne * " + ("6U" if name == "member_end_forces" else "1U")
-        call += [f"({scalar} (*)[6])out" if name == "member_end_forces" else "out", "ne"]
-    else:
-        length = "1U"
+    declarations, call, length = result_shape(name, scalar, call)
+    lines.extend(declarations)
     lines += [
         f"  mxArray *result = rm_result({length}, {'true' if suffix else 'false'});",
         f"  {scalar} *out = mxGetData(result);", "  rm_frame_error_detail detail = {0};"]
