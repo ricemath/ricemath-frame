@@ -58,12 +58,14 @@ mod simd;
 mod error;
 mod float;
 
+pub mod band;
 pub mod batch;
 pub mod diagram;
 pub mod element;
 pub mod fixed_end;
 pub mod frame;
 pub mod frame3d;
+pub mod inclined;
 pub mod linalg;
 pub mod model;
 pub mod projection;

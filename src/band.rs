@@ -84,7 +84,12 @@ pub fn half_bandwidth<T: Float>(a: &[T], n: usize) -> Result<usize, Error> {
 /// # See also
 ///
 /// - [`half_bandwidth`]: finds `bw`.
-pub fn band_from_dense<T: Float>(a: &[T], n: usize, bw: usize, band: &mut [T]) -> Result<(), Error> {
+pub fn band_from_dense<T: Float>(
+    a: &[T],
+    n: usize,
+    bw: usize,
+    band: &mut [T],
+) -> Result<(), Error> {
     if a.len() < n * n {
         return Err(invalid("a", "must hold at least n * n values"));
     }
@@ -93,7 +98,11 @@ pub fn band_from_dense<T: Float>(a: &[T], n: usize, bw: usize, band: &mut [T]) -
     }
     for i in 0..n {
         for d in 0..=bw {
-            let v = if d <= i { get(a, i * n + i - d) } else { T::ZERO };
+            let v = if d <= i {
+                get(a, i * n + i - d)
+            } else {
+                T::ZERO
+            };
             set(band, i * (bw + 1) + d, v);
         }
     }
