@@ -1,5 +1,0 @@
-FRAME-X43-3-D-FRAME-ANALYSIS-RS-2: add the 3-D frame module
-
-Add src/frame3d.rs and run its reference tests in the default test run.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
