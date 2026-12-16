@@ -32,7 +32,7 @@ for (const line of (await readFile(process.argv[2] ?? 'target/wasm/fixture_resul
 if (count !== end) differ(`count ${count} differs from END ${end}`);
 for (let fn = 0; fn < m.functionNames.length; fn++) {
   if ([19, 20].includes(fn)) continue; // These two function numbers are reserved, with no implementation.
-  if (fn >= 43 && fn <= 47) continue; // The 3-D functions are checked against Rust by the Rust tests and by the identities below.
+  if (fn >= 43 && fn <= 53) continue; // The 3-D, inclined and band functions are checked against Rust by the Rust tests and by the checks below.
   for (const type of ['f64', 'f32']) if (!seen.has(`${type}:${fn}`)) differ(`missing ${type} function ${fn}`);
 }
 for (const type of ['f64', 'f32']) {
