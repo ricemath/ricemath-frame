@@ -297,8 +297,40 @@ pair!(ldlt, ldlt_solve, ldlt_solve_f32, (a, b));
 export!(ricemath_frame::frame3d::rotation, matrix, frame3d_rotation, frame3d_rotation_f32, (start: triple, end: triple, up: triple));
 #[rustfmt::skip]
 export!(ricemath_frame::frame3d::local_stiffness, matrix, frame3d_local_stiffness, frame3d_local_stiffness_f32, (e: scalar, g: scalar, area: scalar, iy: scalar, iz: scalar, j: scalar, l: scalar));
-#[rustfmt::skip]
-export!(ricemath_frame::frame3d::global_stiffness, matrix, frame3d_global_stiffness, frame3d_global_stiffness_f32, (e: scalar, g: scalar, area: scalar, iy: scalar, iz: scalar, j: scalar, start: triple, end: triple, up: triple));
+/// The global stiffness of a 3-D member from the nine arguments in `args`.
+///
+/// It takes the arguments as a tuple: a function of nine arguments is too long for the lint.
+fn global3<T: Value>(py: Python<'_>, args: &Bound<'_, PyTuple>) -> PyResult<Py<PyAny>> {
+    let inputs = &[
+        "e", "g", "area", "iy", "iz", "j", "start", "end", "up", "out",
+    ];
+    if args.len() != 9 {
+        return Err(PyTypeError::new_err("expected 9 arguments"));
+    }
+    let number = |k: usize| args.get_item(k).and_then(|v| scalar::<T>(&v));
+    let point = |k: usize| args.get_item(k).and_then(|v| fixed::<T, 3>(&v));
+    let [e, g, area, iy, iz, j] = [0, 1, 2, 3, 4, 5].map(number);
+    let (start, end, up) = (point(6)?, point(7)?, point(8)?);
+    let (e, g, area, iy, iz, j) = (e?, g?, area?, iy?, iz?, j?);
+    let value = py
+        .detach(move || {
+            ricemath_frame::frame3d::global_stiffness(e, g, area, iy, iz, j, start, end, up)
+        })
+        .map_err(|error| fail(py, &error, inputs))?;
+    matrix(py, &value)
+}
+/// The f64 form of `frame3d_global_stiffness`.
+#[pyfunction]
+#[pyo3(signature = (*args), text_signature = "(e, g, area, iy, iz, j, start, end, up)")]
+fn frame3d_global_stiffness(py: Python<'_>, args: &Bound<'_, PyTuple>) -> PyResult<Py<PyAny>> {
+    global3::<f64>(py, args)
+}
+/// The f32 form of `frame3d_global_stiffness`.
+#[pyfunction]
+#[pyo3(signature = (*args), text_signature = "(e, g, area, iy, iz, j, start, end, up)")]
+fn frame3d_global_stiffness_f32(py: Python<'_>, args: &Bound<'_, PyTuple>) -> PyResult<Py<PyAny>> {
+    global3::<f32>(py, args)
+}
 #[rustfmt::skip]
 export!(ricemath_frame::frame3d::amplify_p_delta_af, real, frame3d_amplify_p_delta_af, frame3d_amplify_p_delta_af_f32, (first_order: scalar, p: scalar, p_cr: scalar));
 
