@@ -30,6 +30,8 @@ this work), **left out** (not built, with the reason).
 | warping torsion, shear deformation (3-D Timoshenko) | left out | the element is Euler-Bernoulli with a St Venant shaft; the tests need no more |
 | torsion term in the geometric stiffness | left out | `solve_p_delta_gs` adds bending in both planes only |
 | C ABI (`capi/`) and wasm/TypeScript (`wasm/`) exports | built | `rotation`, `local_stiffness`, `global_stiffness`, `amplify_p_delta_af`, `combine` (at most 64 cases), `f64` and `f32`, compared with Rust bit for bit |
+| Python (ctypes layer and pyo3 module) | built | `frame3d_rotation`, `frame3d_local_stiffness`, `frame3d_global_stiffness`, `frame3d_amplify_p_delta_af`, `frame3d_combine`, each with an `_f32` twin; they call the C exports above; `tests/python_frame3d.rs` checks the declarations |
+| Python `solve`, `solve_p_delta_gs`, `member_end_forces` | left out | the C ABI has no export for them (see the next row) |
 | C ABI and wasm exports of `solve`, `solve_p_delta_gs`, `member_end_forces` | left out | not yet written: they take the 3-D model types, for which the C ABI and wasm have no layout; a continuation task is needed |
 | load combination factors of any standard | left out | D13: the caller gives the factors |
 

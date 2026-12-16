@@ -30,6 +30,7 @@ NAN = math.nan
 FAILING = {
     "f": NAN,
     "p": (0.0, 0.0),
+    "t": (0.0, 0.0, 0.0),
     "v": (NAN,) * 6,
     "h": (NAN,) * 4,
     "i": 0,
@@ -61,6 +62,8 @@ def outcome(call: Callable[..., object], *args: object) -> tuple[str, object]:
 def failing_args(name: str) -> list[object]:
     """Return arguments that make the C function of name return an error status."""
     base = name.removesuffix("_f32")
+    if base == "frame3d_combine":
+        return [[[1.0]], [NAN]]
     kinds = vars(_functions)["_KINDS"][base][0]
     args: list[object] = [FAILING[kind] for kind in kinds]
     if base == "work_len":

@@ -68,6 +68,10 @@ PROTOTYPES: tuple[tuple[str, str, int | str], ...] = (
     ("bar_forces", "PRW", ""),
     ("frame_solve", "PWWW", ""),
     ("member_end_forces", "PRW", ""),
+    ("frame3d_rotation", "ttt", 9),
+    ("frame3d_local_stiffness", "fffffff", 144),
+    ("frame3d_global_stiffness", "ffffffttt", 144),
+    ("frame3d_amplify_p_delta_af", "fff", 1),
 )
 
 
@@ -77,6 +81,7 @@ def _argtypes(kinds: str, ctype: type, out: int | str) -> list[object]:
         "f": [ctype],
         "p": [pointer],
         "v": [pointer],
+        "t": [pointer],
         "i": [ctypes.c_int32],
         "n": [ctypes.c_size_t],
         "P": [ctypes.c_void_p],
