@@ -5,6 +5,7 @@ from __future__ import annotations
 import ctypes
 import enum
 import inspect
+from itertools import chain
 from typing import TYPE_CHECKING, cast
 
 from ._errors import check
@@ -71,17 +72,10 @@ PART2 = {
     "section_deflection_linear": ("d e i load l x", "vffhff", 2),
 }
 PART2 = {name: (tuple(args.split()), kinds, out) for name, (args, kinds, out) in PART2.items()}
-PARAMETERS.update({name: row[0] for name, row in PART2.items()})
 _KINDS = {name: (kinds, out) for name, kinds, out in PROTOTYPES}
-_KINDS.update({name: row[1:] for name, row in PART2.items()})
-_ANNOTATION = {
-    "f": float,
-    "p": "Sequence[float]",
-    "t": "Sequence[float]",
-    "v": "Sequence[float]",
-    "i": int,
-    "n": "int",
-}
+for _name, (_names, *_rest) in PART2.items():
+    PARAMETERS[_name], _KINDS[_name] = _names, tuple(_rest)
+_ANNOTATION = {"f": float, "i": int, "n": "int"}
 
 
 def _length(value: Sequence[float] | int) -> int:
@@ -191,9 +185,9 @@ def _make(name: str, suffix: str) -> Callable[..., object]:
     if "P" in kinds:
         doc += (
             " Models map C field names to rows: nodes (x,y), bars or members in C order, "
-            "supports (node,fix[3],spring[3]), loads (node,force[3]), and member_loads "
-            "(member,fef[6]). Writable arguments are flat lists updated on success; "
-            "member_end_forces uses six output values per member. P-delta returns iterations."
+            "supports (node,fix[3],spring[3]), loads (node,force[3]), member_loads (member,fef[6]). "
+            "Writable arguments are flat lists updated on success; "
+            "member_end_forces uses six values per member. P-delta returns iterations."
         )
     signature = inspect.Signature(
         [
@@ -208,7 +202,6 @@ def _make(name: str, suffix: str) -> Callable[..., object]:
     # Set by name: the attributes are read by `inspect` and `help`, not by this package.
     for attribute, value in (
         ("__name__", name + suffix),
-        ("__qualname__", name + suffix),
         ("__doc__", doc),
         ("__signature__", signature),
     ):
@@ -226,12 +219,13 @@ def _make_combine(suffix: str) -> Callable[..., object]:
     function.restype = ctypes.c_int32
 
     def call(cases: Sequence[Sequence[float]], factors: Sequence[float]) -> tuple[float, ...]:
+        """Sum of the cases times the factors."""
         rows = [list(row) for row in cases]
         length = len(rows[0]) if rows else 0
         if any(len(row) != length for row in rows):
             message = "every case needs the same length"
             raise ValueError(message)
-        flat = (ctype * (length * len(rows)))(*[v for row in rows for v in row])
+        flat = (ctype * (length * len(rows)))(*chain.from_iterable(rows))
         weights = (ctype * len(factors))(*factors)
         result = (ctype * length)()
         detail = ErrorDetail()
@@ -239,18 +233,12 @@ def _make_combine(suffix: str) -> Callable[..., object]:
         check(status, detail)
         return tuple(result)
 
-    call.__name__ = call.__qualname__ = "frame3d_combine" + suffix
-    call.__doc__ = f"Call `rm_frame_frame3d_combine{suffix}`: sum of the cases times the factors."
+    call.__name__ = "frame3d_combine" + suffix
     return call
 
 
 def public() -> dict[str, Callable[..., object]]:
     """Every public function with its `_f32` twin (`work_len` has none)."""
-    table = {
-        name + suffix: _make(name, suffix)
-        for name in PARAMETERS
-        for suffix in ("", "_f32")
-        if not (name == "work_len" and suffix)
-    }
-    table.update({"frame3d_combine" + suffix: _make_combine(suffix) for suffix in ("", "_f32")})
-    return table
+    sfx = ("", "_f32")
+    table = {n + s: _make(n, s) for n in PARAMETERS for s in sfx if (n, s) != ("work_len", "_f32")}
+    return table | {"frame3d_combine" + s: _make_combine(s) for s in sfx}
