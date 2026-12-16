@@ -1095,8 +1095,8 @@ mod tests {
                     (RM_FRAME_OK, band::half_bandwidth(&k, 3).unwrap())
                 );
                 let (mut cband, mut rband): ([$t; 6], [$t; 6]) = ([9.0; 6], [9.0; 6]);
-                // SAFETY: live separate arrays of the stated lengths.
                 let code =
+                    // SAFETY: live separate arrays of the stated lengths.
                     unsafe { $dense(k.as_ptr(), 9, 3, 1, cband.as_mut_ptr(), 6, ptr::null_mut()) };
                 assert_eq!(code, RM_FRAME_OK);
                 band::band_from_dense(&k, 3, 1, &mut rband).unwrap();
@@ -1133,8 +1133,8 @@ mod tests {
                     )
                 };
                 assert_eq!(code, RM_FRAME_INVALID_INPUT + 256 * 3);
-                // SAFETY: live array of the stated length.
                 let code =
+                    // SAFETY: live array of the stated length.
                     unsafe { $restore(cf.as_mut_ptr(), 3, usize::MAX, 0.6, 0.8, &raw mut detail) };
                 assert_eq!(code, RM_FRAME_INVALID_INPUT + 256 * 3);
                 // SAFETY: live aligned array; detail is a separate writable struct.
