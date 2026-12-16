@@ -97,6 +97,11 @@ the signature of each function. `work_len` has one precision only.
 | `fef_thermal` | `fef_thermal_f32` | `rm_frame_fef_thermal` |
 | `fef_uniform` | `fef_uniform_f32` | `rm_frame_fef_uniform` |
 | `frame_global_geometric_stiffness` | `frame_global_geometric_stiffness_f32` | `rm_frame_frame_global_geometric_stiffness` |
+| `frame3d_rotation` | `frame3d_rotation_f32` | `rm_frame_frame3d_rotation` |
+| `frame3d_local_stiffness` | `frame3d_local_stiffness_f32` | `rm_frame_frame3d_local_stiffness` |
+| `frame3d_global_stiffness` | `frame3d_global_stiffness_f32` | `rm_frame_frame3d_global_stiffness` |
+| `frame3d_amplify_p_delta_af` | `frame3d_amplify_p_delta_af_f32` | `rm_frame_frame3d_amplify_p_delta_af` |
+| `frame3d_combine` | `frame3d_combine_f32` | `rm_frame_frame3d_combine` |
 | `frame_global_stiffness` | `frame_global_stiffness_f32` | `rm_frame_frame_global_stiffness` |
 | `frame_local_geometric_stiffness` | `frame_local_geometric_stiffness_f32` | `rm_frame_frame_local_geometric_stiffness` |
 | `frame_local_stiffness` | `frame_local_stiffness_f32` | `rm_frame_frame_local_stiffness` |

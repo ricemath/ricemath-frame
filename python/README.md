@@ -133,6 +133,11 @@ Each function has its own section below. Select a name to go to its section. Eac
 | [`section_deflection_point`](#section_deflection_point) | Results along a member | Tells you how far a member bends at one place along its length when it carries one point force. |
 | [`section_deflection_couple`](#section_deflection_couple) | Results along a member | Tells you how far a member bends at one place along its length when it carries one turning force (a couple). |
 | [`section_deflection_linear`](#section_deflection_linear) | Results along a member | Tells you how far a member bends at one place along its length when it carries a load that grows or falls in a straight line. |
+| [`frame3d_rotation`](#frame3d_rotation) | 3-D frame | Tells you how the axes of a 3-D member lie in the axes of the structure. |
+| [`frame3d_local_stiffness`](#frame3d_local_stiffness) | 3-D frame | Tells you how stiff one 3-D beam is, in the axes of the beam. |
+| [`frame3d_global_stiffness`](#frame3d_global_stiffness) | 3-D frame | Tells you how stiff one 3-D beam is, when it lies at any angle in the structure. |
+| [`frame3d_amplify_p_delta_af`](#frame3d_amplify_p_delta_af) | 3-D frame | Tells you how much a sway result grows when the axial force of a member makes the frame softer. |
+| [`frame3d_combine`](#frame3d_combine) | 3-D frame | Adds result lists together, each times a factor you give. |
 
 ### `work_len`
 
@@ -1739,6 +1744,191 @@ Output:
 ```
 
 - **Method:** It mixes the end movements with the beam shape functions and adds the extra sag from the straight-line load.
+
+### `frame3d_rotation`
+
+**In plain words:** Tells you how the axes of a 3-D member lie in the axes of the structure.
+
+- **Call:** `frame3d_rotation(start: Sequence[float], end: Sequence[float], up: Sequence[float]) -> Matrix`
+- **Single precision:** `frame3d_rotation_f32` has the same inputs and result. It calculates in f32.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `start` | `Sequence[float]` | length | x, y, z of the start node | three finite values |
+  | `end` | `Sequence[float]` | length | x, y, z of the end node | three finite values, not equal to `start` |
+  | `up` | `Sequence[float]` | none | a direction that sets the turn of the member about its own axis | three finite values, not along the member |
+
+- **Result:** `Matrix`, no unit. A 3 by 3 list of rows: the local x, y and z axes in global axes.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside its limits. `error.name` names the input, `error.position` gives its place, and `error.reason` gives the cause. Correct that input.
+  - `NoValueError` (also an `ArithmeticError`): a result is not finite, for example when a value is too large for the type. Use smaller values or other units.
+- **Example:**
+
+```python
+import pyrmathframe as pf
+
+r = pf.frame3d_rotation([0.0, 0.0, 0.0], [0.0, 0.0, 5.0], [1.0, 0.0, 0.0])
+print([[round(v, 3) for v in row] for row in r])
+```
+
+Output:
+
+```text
+[[0.0, 0.0, 1.0], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0]]
+```
+
+- **Method:** It takes the member direction as the first axis and builds the other two from the `up` direction by cross products.
+
+### `frame3d_local_stiffness`
+
+**In plain words:** Tells you how stiff one 3-D beam is, in the axes of the beam.
+
+- **Call:** `frame3d_local_stiffness(e: float, g: float, area: float, iy: float, iz: float, j: float, l: float) -> Matrix`
+- **Single precision:** `frame3d_local_stiffness_f32` has the same inputs and result. It calculates in f32.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `e` | `float` | force/length² | modulus of elasticity | finite, > 0 |
+  | `g` | `float` | force/length² | shear modulus | finite, > 0 |
+  | `area` | `float` | length² | area of the cross-section | finite, > 0 |
+  | `iy` | `float` | length⁴ | second moment of area about the local y axis | finite, > 0 |
+  | `iz` | `float` | length⁴ | second moment of area about the local z axis | finite, > 0 |
+  | `j` | `float` | length⁴ | torsion constant | finite, > 0 |
+  | `l` | `float` | length | member length | finite, > 0 |
+
+- **Result:** `Matrix`, unit: force and length. A 12 by 12 list of rows, six movements at each end.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside its limits. `error.name` names the input, `error.position` gives its place, and `error.reason` gives the cause. Correct that input.
+  - `NoValueError` (also an `ArithmeticError`): a result is not finite, for example when a value is too large for the type. Use smaller values or other units.
+- **Example:**
+
+```python
+import pyrmathframe as pf
+
+k = pf.frame3d_local_stiffness(2.0e8, 8.0e7, 0.01, 1.0e-4, 1.0e-4, 2.0e-4, 5.0)
+print(round(k[0][0], 1), round(k[0][6], 1))
+```
+
+Output:
+
+```text
+400000.0 -400000.0
+```
+
+- **Method:** It uses the classical Euler-Bernoulli beam with a St Venant shaft, as in the Rust function `frame3d::local_stiffness`.
+
+### `frame3d_global_stiffness`
+
+**In plain words:** Tells you how stiff one 3-D beam is, when it lies at any angle in the structure.
+
+- **Call:** `frame3d_global_stiffness(e: float, g: float, area: float, iy: float, iz: float, j: float, start: Sequence[float], end: Sequence[float], up: Sequence[float]) -> Matrix`
+- **Single precision:** `frame3d_global_stiffness_f32` has the same inputs and result. It calculates in f32.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `e` | `float` | force/length² | modulus of elasticity | finite, > 0 |
+  | `g` | `float` | force/length² | shear modulus | finite, > 0 |
+  | `area` | `float` | length² | area of the cross-section | finite, > 0 |
+  | `iy` | `float` | length⁴ | second moment of area about the local y axis | finite, > 0 |
+  | `iz` | `float` | length⁴ | second moment of area about the local z axis | finite, > 0 |
+  | `j` | `float` | length⁴ | torsion constant | finite, > 0 |
+  | `start` | `Sequence[float]` | length | x, y, z of the start node | three finite values |
+  | `end` | `Sequence[float]` | length | x, y, z of the end node | three finite values, not equal to `start` |
+  | `up` | `Sequence[float]` | none | a direction that sets the turn of the member about its own axis | three finite values, not along the member |
+
+- **Result:** `Matrix`, unit: force and length. A 12 by 12 list of rows in the axes of the structure.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside its limits. `error.name` names the input, `error.position` gives its place, and `error.reason` gives the cause. Correct that input.
+  - `NoValueError` (also an `ArithmeticError`): a result is not finite, for example when a value is too large for the type. Use smaller values or other units.
+- **Example:**
+
+```python
+import pyrmathframe as pf
+
+z = [0.0, 0.0, 0.0]
+k = pf.frame3d_global_stiffness(
+    2.0e8, 8.0e7, 0.01, 1.0e-4, 1.0e-4, 2.0e-4, z, [0.0, 0.0, 5.0], [1.0, 0.0, 0.0]
+)
+print(round(k[2][2], 1), round(k[0][0], 1))
+```
+
+Output:
+
+```text
+400000.0 1920.0
+```
+
+- **Method:** It turns the local stiffness into the axes of the structure with the rotation of `frame3d_rotation`.
+
+### `frame3d_amplify_p_delta_af`
+
+**In plain words:** Tells you how much a sway result grows when the axial force of a member makes the frame softer.
+
+- **Call:** `frame3d_amplify_p_delta_af(first_order: float, p: float, p_cr: float) -> float`
+- **Single precision:** `frame3d_amplify_p_delta_af_f32` has the same inputs and result. It calculates in f32.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `first_order` | `float` | any | the first-order sway result | finite |
+  | `p` | `float` | force | the axial force | finite, 0 ≤ `p` < `p_cr` |
+  | `p_cr` | `float` | force | the elastic critical force | finite, > `p` |
+
+- **Result:** `float`, unit: the unit of `first_order`. The amplified result.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside its limits. `error.name` names the input, `error.position` gives its place, and `error.reason` gives the cause. Correct that input.
+  - `NoValueError` (also an `ArithmeticError`): a result is not finite, for example when a value is too large for the type. Use smaller values or other units.
+- **Example:**
+
+```python
+import pyrmathframe as pf
+
+print(pf.frame3d_amplify_p_delta_af(10.0, 200.0, 1000.0))
+```
+
+Output:
+
+```text
+12.5
+```
+
+- **Method:** It divides the first-order result by `1 - p / p_cr`. Use it for sway results only.
+
+### `frame3d_combine`
+
+**In plain words:** Adds result lists together, each times a factor you give.
+
+- **Call:** `frame3d_combine(cases: Sequence[Sequence[float]], factors: Sequence[float]) -> Vector`
+- **Single precision:** `frame3d_combine_f32` has the same inputs and result. It calculates in f32.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `cases` | `Sequence[Sequence[float]]` | one unit set | the result lists of the load cases | at most 64 cases, all of one length, finite |
+  | `factors` | `Sequence[float]` | none | one factor for each case | finite, one per case |
+
+- **Result:** `Vector`, unit: that of the cases. The sum of each case times its factor.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is not finite or is outside its limits. `error.name` names the input, `error.position` gives its place, and `error.reason` gives the cause. Correct that input.
+  - `NoValueError` (also an `ArithmeticError`): a result is not finite, for example when a value is too large for the type. Use smaller values or other units.
+- **Example:**
+
+```python
+import pyrmathframe as pf
+
+print(pf.frame3d_combine([[1.0, 2.0], [3.0, 4.0]], [1.5, 2.0]))
+```
+
+Output:
+
+```text
+(7.5, 11.0)
+```
+
+- **Method:** It adds the cases by linear superposition. The caller gives the factors; no design code is used.
 
 ## Errors
 
