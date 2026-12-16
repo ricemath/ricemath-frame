@@ -522,8 +522,7 @@ export function bar_forces_imposed(truss: R, strain: R, disp: R, out: R): R {
 }
 function point3(values: R, name: string): number[] {
   const flat = values.flat();
-  if (flat.length !== 3)
-    throw new FrameError(1, "invalid_input", name, "three values required");
+  if (flat.length !== 3) throw new FrameError(1, "invalid_input", name, "three values required");
   return flat;
 }
 /** Local axes of a space frame member. @customfunction FRAME3D_ROTATION

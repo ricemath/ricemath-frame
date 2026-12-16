@@ -163,11 +163,9 @@ await test("Given frame3d inputs, when bound functions run, then bits match the 
   same(functions.frame3d_amplify_p_delta_af(2, 100, 400), "frame3d_amplify_p_delta_af", [
     2, 100, 400,
   ]);
-  same(
-    functions.frame3d_combine(col([2, -1]), col([1, 2, 3, 5])),
-    "frame3d_combine",
-    [2, 2, 2, -1, 1, 2, 3, 5],
-  );
+  same(functions.frame3d_combine(col([2, -1]), col([1, 2, 3, 5])), "frame3d_combine", [
+    2, 2, 2, -1, 1, 2, 3, 5,
+  ]);
   assert.throws((): unknown => functions.frame3d_local_stiffness(...section, 0), /#NUM!/);
   assert.throws(
     (): unknown => functions.frame3d_rotation(col([0]), col(end), col(up)),
