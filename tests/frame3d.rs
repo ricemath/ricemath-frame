@@ -31,12 +31,27 @@ fn close(got: &[f64], want: &[f64], tol: f64) {
 fn member(start: usize, end: usize) -> Member3<f64> {
     let (e, g, area, iy, iz, j, up) = (E, G, A, IY, IZ, J, UP);
     let release = [false; 12];
-    Member3 { start, end, e, g, area, iy, iz, j, up, release }
+    Member3 {
+        start,
+        end,
+        e,
+        g,
+        area,
+        iy,
+        iz,
+        j,
+        up,
+        release,
+    }
 }
 
 fn fixed(node: usize) -> Support3<f64> {
     let (fixed, spring) = ([true; 6], [0.0; 6]);
-    Support3 { node, fixed, spring }
+    Support3 {
+        node,
+        fixed,
+        spring,
+    }
 }
 
 fn frame<'a>(
@@ -46,7 +61,13 @@ fn frame<'a>(
     loads: &'a [NodalLoad3<f64>],
 ) -> Frame3<'a, f64> {
     let member_loads = &[];
-    Frame3 { nodes, members, supports, loads, member_loads }
+    Frame3 {
+        nodes,
+        members,
+        supports,
+        loads,
+        member_loads,
+    }
 }
 
 fn run(frame: &Frame3<'_, f64>) -> Result<(Vec<f64>, Vec<f64>), Error> {
@@ -117,11 +138,17 @@ fn zero_length_member_and_parallel_up_are_refused() {
 fn cantilever_displacements_reactions_and_end_forces() {
     let (l, fx, fy, fz, mx): (f64, f64, f64, f64, f64) = (3.0, 7.0, -11.0, 5.0, 2.0);
     let (members, supports) = ([member(0, 1)], [fixed(0)]);
-    let loads = [NodalLoad3 { node: 1, load: [fx, fy, fz, mx, 0.0, 0.0] }];
+    let loads = [NodalLoad3 {
+        node: 1,
+        load: [fx, fy, fz, mx, 0.0, 0.0],
+    }];
     let frame = frame(&BAR, &members, &supports, &loads);
     let (disp, react) = run(&frame).unwrap();
     // Source S1: FL/EA, PL^3/3EI, PL^2/2EI, TL/GJ.
-    let (v, w) = (fy * l.powi(3) / (3.0 * E * IZ), fz * l.powi(3) / (3.0 * E * IY));
+    let (v, w) = (
+        fy * l.powi(3) / (3.0 * E * IZ),
+        fz * l.powi(3) / (3.0 * E * IY),
+    );
     let (ry, rz) = (-fz * l * l / (2.0 * E * IY), fy * l * l / (2.0 * E * IZ));
     let want = [fx * l / (E * A), v, w, mx * l / (G * J), ry, rz];
     close(&disp[6..], &want, 1e-9);
@@ -139,7 +166,10 @@ fn right_angle_bent_couples_bending_and_torsion() {
     let (a, b, p): (f64, f64, f64) = (2.0, 1.5, 10.0);
     let nodes = [[0.0, 0.0, 0.0], [a, 0.0, 0.0], [a, 0.0, b]];
     let (members, supports) = ([member(0, 1), member(1, 2)], [fixed(0)]);
-    let loads = [NodalLoad3 { node: 2, load: [0.0, -p, 0.0, 0.0, 0.0, 0.0] }];
+    let loads = [NodalLoad3 {
+        node: 2,
+        load: [0.0, -p, 0.0, 0.0, 0.0, 0.0],
+    }];
     let (disp, _) = run(&frame(&nodes, &members, &supports, &loads)).unwrap();
     // Source S2: unit load method, bending of both legs and torsion of the first.
     let want = -p * ((a.powi(3) + b.powi(3)) / (3.0 * E * IZ) + a * b * b / (G * J));
@@ -150,8 +180,18 @@ fn right_angle_bent_couples_bending_and_torsion() {
 fn spring_support_shares_the_load() {
     let (k, p): (f64, f64) = (2000.0, -12.0);
     let spring = [0.0, k, 0.0, 0.0, 0.0, 0.0];
-    let supports = [fixed(0), Support3 { node: 1, fixed: [false; 6], spring }];
-    let loads = [NodalLoad3 { node: 1, load: [0.0, p, 0.0, 0.0, 0.0, 0.0] }];
+    let supports = [
+        fixed(0),
+        Support3 {
+            node: 1,
+            fixed: [false; 6],
+            spring,
+        },
+    ];
+    let loads = [NodalLoad3 {
+        node: 1,
+        load: [0.0, p, 0.0, 0.0, 0.0, 0.0],
+    }];
     let members = [member(0, 1)];
     let (disp, react) = run(&frame(&BAR, &members, &supports, &loads)).unwrap();
     // Source S3: spring and cantilever 3EI/L^3 in parallel.
@@ -168,7 +208,10 @@ fn released_end_gives_propped_cantilever_under_uniform_load() {
     let (v, m) = (w * l / 2.0, w * l * l / 12.0);
     let fef = [0.0, v, 0.0, 0.0, 0.0, m, 0.0, v, 0.0, 0.0, 0.0, -m];
     let member_loads = [MemberLoad3 { member: 0, fef }];
-    let frame = Frame3 { member_loads: &member_loads, ..frame(&BAR, &members, &supports, &[]) };
+    let frame = Frame3 {
+        member_loads: &member_loads,
+        ..frame(&BAR, &members, &supports, &[])
+    };
     let (disp, react) = run(&frame).unwrap();
     // Source S4: propped cantilever, 5wL/8, wL^2/8, 3wL/8 and no moment at the hinge.
     let mut want = [0.0; 12];
@@ -181,7 +224,10 @@ fn released_end_gives_propped_cantilever_under_uniform_load() {
 
 #[test]
 fn unsupported_and_released_mechanisms_are_unstable() {
-    let loads = [NodalLoad3 { node: 1, load: [0.0, -1.0, 0.0, 0.0, 0.0, 0.0] }];
+    let loads = [NodalLoad3 {
+        node: 1,
+        load: [0.0, -1.0, 0.0, 0.0, 0.0, 0.0],
+    }];
     // Source: statics, with no support, or a hinge at the only support, the member moves freely.
     let members = [member(0, 1)];
     let free = run(&frame(&BAR, &members, &[], &loads));
@@ -204,7 +250,10 @@ fn parts(load: [f64; 6], second_order: bool) -> Vec<f64> {
     }
     let (mut work, mut axial) = (vec![0.0; work_len(30)], [0.0; 4]);
     let (mut disp, mut react) = (vec![0.0; 30], vec![0.0; 30]);
-    solve_p_delta(&frame, 30, 1e-12, &mut axial, &mut work, &mut disp, &mut react).unwrap();
+    solve_p_delta(
+        &frame, 30, 1e-12, &mut axial, &mut work, &mut disp, &mut react,
+    )
+    .unwrap();
     disp
 }
 
@@ -222,16 +271,28 @@ fn p_delta_compression_amplifies_and_tension_stiffens() {
     // Source P1 in tension: H (kL - tanh kL) / (P k).
     let k = (p / (E * IZ)).sqrt();
     let want = h * (3.0 * k - (3.0 * k).tanh()) / (p * k);
-    close(&[parts([p, h, 0.0, 0.0, 0.0, 0.0], true)[25]], &[want], 1e-4);
+    close(
+        &[parts([p, h, 0.0, 0.0, 0.0, 0.0], true)[25]],
+        &[want],
+        1e-4,
+    );
 }
 
 #[test]
 fn combination_equals_solution_of_combined_loads() {
-    let (dead, wind) = ([0.0, -10.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 4.0, 1.0, 0.0, 0.0]);
+    let (dead, wind) = (
+        [0.0, -10.0, 0.0, 0.0, 0.0, 0.0],
+        [0.0, 0.0, 4.0, 1.0, 0.0, 0.0],
+    );
     // Test numbers, not the factors of any standard.
     let factors = [1.5, -0.5];
     let mut out = vec![0.0; 30];
-    combine(&[&parts(dead, false), &parts(wind, false)], &factors, &mut out).unwrap();
+    combine(
+        &[&parts(dead, false), &parts(wind, false)],
+        &factors,
+        &mut out,
+    )
+    .unwrap();
     // Source: superposition in linear statics (first order only).
     let both = core::array::from_fn(|i| factors[0] * dead[i] + factors[1] * wind[i]);
     close(&out, &parts(both, false), 1e-9);
@@ -241,5 +302,3 @@ fn combination_equals_solution_of_combined_loads() {
     let extra = combine(&[&dead], &factors, &mut [0.0; 6]);
     assert!(matches!(extra, Err(Error::InvalidInput { .. })));
 }
-
-mod stub_marker {}
