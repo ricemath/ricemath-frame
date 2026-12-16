@@ -11,6 +11,7 @@ OUT = ROOT / "matlab/generated"
 COPYRIGHT = next(
     x for x in (ROOT / "LICENSE-MIT").read_text().splitlines() if x.startswith("Copyright")
 )
+MAX_ARGS = 8
 PROTO = re.compile(r"^int32_t rm_frame_(\w+)\((.*)\);$", re.MULTILINE)
 ARRAY = re.compile(r"^(const )?(?:double|float) (\w+)(?:\[(\d+)\])?$")
 RENAME = {"start": "start_point", "end": "end_point"}
@@ -70,7 +71,7 @@ def parse(text: str) -> tuple[list[Binding], list[str]]:
             else:
                 out_len = -1
                 break
-        if out_len > 0 and name + "_f32" in protos and args:
+        if out_len > 0 and name + "_f32" in protos and args and len(args) <= MAX_ARGS:
             bound.append((name, args, out_len))
         elif name not in DYNAMIC:
             skipped.append(name)
