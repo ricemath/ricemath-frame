@@ -27,6 +27,9 @@ name = "ricemath_frame"
 default = ["std"]
 std = []
 simd = []
+# Turns on the reference tests of the 3-D frame functions, which fail until `src/frame3d.rs` exists
+# (see docs/expansion/x43-3-d-frame-analysis.md). The row that writes the module removes it.
+frame3d-reference = []
 
 # The only dependency (owner decision 2026-11-28: all transcendental math goes through libm, so
 # results are bit-identical on every platform). No dev-dependency.
