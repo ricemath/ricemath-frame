@@ -185,7 +185,8 @@ def _make(name: str, suffix: str) -> Callable[..., object]:
     if "P" in kinds:
         doc += (
             " Models map C field names to rows: nodes (x,y), bars or members in C order, "
-            "supports (node,fix[3],spring[3]), loads (node,force[3]), member_loads (member,fef[6]). "
+            "supports (node,fix[3],spring[3]), loads (node,force[3]), "
+            "member_loads (member,fef[6]). "
             "Writable arguments are flat lists updated on success; "
             "member_end_forces uses six values per member. "
             "P-delta returns iterations."
