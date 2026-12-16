@@ -1,13 +1,12 @@
-//! Reference tests for the 3-D frame functions (not yet written).
-//! Run with `cargo test --features frame3d-reference`. No value is typed from a table. Each
+//! Reference tests for the 3-D frame functions.
+//! No value is typed from a table. Each
 //! reference is statics or a closed form of linear beam, bar and shaft theory, evaluated here;
 //! the mpmath script in `docs/expansion/x43-3-d-frame-analysis.md` re-derives E1-E3, S1-S4, P1.
 //! Local y lies in the plane of x and `up`, z = x cross y. End: `[u, v, w, rx, ry, rz]`.
-#![cfg(feature = "frame3d-reference")]
 
 use ricemath_frame::frame3d::{
-    Frame3, Member3, MemberLoad3, NodalLoad3, Support3, combine, global_stiffness, local_stiffness,
-    member_end_forces, rotation, solve, solve_p_delta,
+    Frame3, Member3, MemberLoad3, NodalLoad3, Support3, amplify_p_delta_af, combine,
+    global_stiffness, local_stiffness, member_end_forces, rotation, solve, solve_p_delta,
 };
 use ricemath_frame::{Error, work_len};
 
@@ -276,6 +275,23 @@ fn p_delta_compression_amplifies_and_tension_stiffens() {
         &[want],
         1e-4,
     );
+}
+
+#[test]
+fn p_delta_af_matches_its_formula_and_the_beam_column() {
+    let l: f64 = 3.0;
+    let p_cr = core::f64::consts::PI.powi(2) * E * IZ / (4.0 * l * l);
+    let (p, h) = (0.3 * p_cr, 4.0);
+    let first = h * l.powi(3) / (3.0 * E * IZ);
+    let got = amplify_p_delta_af(first, p, p_cr).unwrap();
+    close(&[got], &[first / (1.0 - p / p_cr)], 1e-12);
+    // Source P1: the closed form; the amplifier is an approximation of it.
+    let k = (p / (E * IZ)).sqrt();
+    close(&[got], &[h * ((k * l).tan() - k * l) / (p * k)], 0.02);
+    for bad in [p_cr, -1.0, f64::NAN] {
+        let refused = amplify_p_delta_af(first, bad, p_cr);
+        assert!(matches!(refused, Err(Error::InvalidInput { .. })));
+    }
 }
 
 #[test]
