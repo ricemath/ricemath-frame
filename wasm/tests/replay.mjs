@@ -32,6 +32,7 @@ for (const line of (await readFile(process.argv[2] ?? 'target/wasm/fixture_resul
 if (count !== end) differ(`count ${count} differs from END ${end}`);
 for (let fn = 0; fn < m.functionNames.length; fn++) {
   if ([19, 20].includes(fn)) continue; // These two function numbers are reserved, with no implementation.
+  if (fn >= 43 && fn <= 47) continue; // The 3-D functions are checked against Rust by the Rust tests and by the identities below.
   for (const type of ['f64', 'f32']) if (!seen.has(`${type}:${fn}`)) differ(`missing ${type} function ${fn}`);
 }
 for (const type of ['f64', 'f32']) {
@@ -42,5 +43,16 @@ for (const type of ['f64', 'f32']) {
     ['sectionForcesPoint', 'section_forces_point', [[2, 4, 3, 1, -2, 0.5], 3, 1, 4, 2]],
   ]) assert.equal(encode(api[member](...args)), encode(api.call(name, args)), member);
 }
-assert.equal(differences, 0, `${differences} replay differences`);
+for (const type of ['f64', 'f32']) {
+  const api = m[type];
+  const section = [2e8, 8e7, 0.004, 1e-5, 2e-5, 3e-6, 3];
+  assert.equal(api.frame3dLocalStiffness(...section).length, 144);
+  assert.equal(encode(api.frame3dLocalStiffness(...section)), encode(api.call('frame3d_local_stiffness', section)));
+  assert.deepEqual([...api.frame3dRotation(0, 0, 0, 2, 0, 0, 0, 1, 0)], [1, 0, 0, 0, 1, 0, 0, 0, 1]);
+  const amplified = 2 / (1 - 100 / 400);
+  assert.equal(api.frame3dAmplifyPDeltaAf(2, 100, 400)[0], type === 'f64' ? amplified : Math.fround(amplified));
+  assert.deepEqual([...api.frame3dCombine(2, 2, [2, -1], [1, 2, 3, 5])], [-1, -1]);
+  assert.throws(() => api.frame3dLocalStiffness(2e8, 8e7, 0.004, 1e-5, 2e-5, 3e-6, 0), (e) => e.name === 'FrameError');
+}
+assert.equal(differences, 0,`${differences} replay differences`);
 console.log(`wasm replay: ${count} fixture rows with equal bits`);
