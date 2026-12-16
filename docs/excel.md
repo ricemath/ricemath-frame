@@ -490,6 +490,142 @@ TRUE
 
 - **Method:** It uses the closed formula for a beam with both ends held.
 
+### `FRAME3D_AMPLIFY_P_DELTA_AF`
+
+**In plain words:** Makes a first-order sway value larger, to include the effect of a compression force.
+
+- **Call:** `=FRAME.FRAME3D_AMPLIFY_P_DELTA_AF(first_order, p, p_cr)`. The add-in uses double precision (`f64`) only.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `first_order` | number | deflection or moment | First-order sway value | finite |
+  | `p` | number | force | Compression force | 0 <= p < p_cr |
+  | `p_cr` | number | force | Elastic critical load of the sway mode | finite |
+
+- **Result:** One value in the unit of `first_order`.
+- **Errors:** an input is not finite or is out of its limits. `#NUM!` shows an input that is not valid or a result that is not finite: read the hover text, then correct the input that it names.
+- **Example:**
+
+```excel
+=FRAME.FRAME3D_AMPLIFY_P_DELTA_AF(10,25,100)
+```
+
+```text
+13.3333333333
+```
+
+- **Method:** It divides `first_order` by `1 - p / p_cr`.
+
+### `FRAME3D_COMBINE`
+
+**In plain words:** Adds the results of load cases, each times its factor.
+
+- **Call:** `=FRAME.FRAME3D_COMBINE(factors, cases)`. The add-in uses double precision (`f64`) only.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `factors` | cell or range (values are read row by row) | unitless | One factor per load case | finite |
+  | `cases` | cell or range (values are read row by row) | any one set of units | The values of the first case, then of the second, and so on | finite, equal lengths |
+
+- **Result:** The combined values as a column.
+- **Errors:** the cases do not have equal lengths, or a value is not finite. `#NUM!` shows an input that is not valid or a result that is not finite: read the hover text, then correct the input that it names.
+- **Example:**
+
+```excel
+=FRAME.FRAME3D_COMBINE({2,3},{1,2,10,20})
+```
+
+```text
+32.0000000000, 64.0000000000
+```
+
+- **Method:** It adds each value of each case, times the factor of that case.
+
+### `FRAME3D_GLOBAL_STIFFNESS`
+
+**In plain words:** Tells you how stiff one space frame member is, in the global directions.
+
+- **Call:** `=FRAME.FRAME3D_GLOBAL_STIFFNESS(e, g, area, iy, iz, j, start, end, up)`. The add-in uses double precision (`f64`) only.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `e` | number | force/length² | Elastic modulus | finite and positive |
+  | `g` | number | force/length² | Shear modulus | finite and positive |
+  | `area` | number | length² | Area | finite and positive |
+  | `iy` | number | length⁴ | Second moment of area about local y | finite and positive |
+  | `iz` | number | length⁴ | Second moment of area about local z | finite and positive |
+  | `j` | number | length⁴ | Torsion constant | finite and positive |
+  | `start` | cell or range (three values) | length | Start coordinates [x, y, z] | finite |
+  | `end` | cell or range (three values) | length | End coordinates [x, y, z] | finite, distinct from `start` |
+  | `up` | cell or range (three values) | unitless | Direction that sets local z | finite, not along the member |
+
+- **Result:** Row-major 12 by 12 entries as a column (144 values), consistent units.
+- **Errors:** an input is not valid or a result is not finite. `#NUM!` shows an input that is not valid or a result that is not finite: read the hover text, then correct the input that it names. `#VALUE!` shows a wrong call: correct the argument ranges.
+- **Example:**
+
+```excel
+=FRAME.FRAME3D_GLOBAL_STIFFNESS(200,80,3,2,4,1,{0,0,0},{2,0,0},{0,0,1})
+```
+
+- **Method:** It rotates the local stiffness table of the member to the global directions.
+
+### `FRAME3D_LOCAL_STIFFNESS`
+
+**In plain words:** Tells you how stiff one space frame member is, in its own directions.
+
+- **Call:** `=FRAME.FRAME3D_LOCAL_STIFFNESS(e, g, area, iy, iz, j, l)`. The add-in uses double precision (`f64`) only.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `e` | number | force/length² | Elastic modulus | finite and positive |
+  | `g` | number | force/length² | Shear modulus | finite and positive |
+  | `area` | number | length² | Area | finite and positive |
+  | `iy` | number | length⁴ | Second moment of area about local y | finite and positive |
+  | `iz` | number | length⁴ | Second moment of area about local z | finite and positive |
+  | `j` | number | length⁴ | Torsion constant | finite and positive |
+  | `l` | number | length | Member length | finite and positive |
+
+- **Result:** Row-major 12 by 12 entries as a column (144 values), consistent units.
+- **Errors:** an input is not valid or a result is not finite. `#NUM!` shows an input that is not valid or a result that is not finite: read the hover text, then correct the input that it names.
+- **Example:**
+
+```excel
+=FRAME.FRAME3D_LOCAL_STIFFNESS(200,80,3,2,4,1,2)
+```
+
+- **Method:** It builds the table of axial, torsion and bending stiffness terms of the member.
+
+### `FRAME3D_ROTATION`
+
+**In plain words:** Tells you the three local directions of a space frame member.
+
+- **Call:** `=FRAME.FRAME3D_ROTATION(start, end, up)`. The add-in uses double precision (`f64`) only.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `start` | cell or range (three values) | length | Start coordinates [x, y, z] | finite |
+  | `end` | cell or range (three values) | length | End coordinates [x, y, z] | finite, distinct from `start` |
+  | `up` | cell or range (three values) | unitless | Direction that sets local z | finite, not along the member |
+
+- **Result:** Rows x, y, z of the rotation matrix as a column (9 values).
+- **Errors:** an input is not valid or a result is not finite. `#NUM!` shows an input that is not valid or a result that is not finite: read the hover text, then correct the input that it names. `#VALUE!` shows a wrong call: correct the argument ranges.
+- **Example:**
+
+```excel
+=FRAME.FRAME3D_ROTATION({0,0,0},{3,4,0},{0,0,1})
+```
+
+```text
+0.600000000000, 0.800000000000, 0.00000000000, 0.00000000000, 0.00000000000, 1.00000000000, 0.800000000000, -0.600000000000, 0.00000000000
+```
+
+- **Method:** It takes local x along the member and builds y and z at right angles to it from `up`.
+
 ### `FRAME_GLOBAL_GEOMETRIC_STIFFNESS`
 
 **In plain words:** Tells you the extra stiffness that an axial force gives to one beam at any angle, in global axes.
