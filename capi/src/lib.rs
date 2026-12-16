@@ -835,6 +835,54 @@ mod tests {
     use super::*;
     use core::{ffi::CStr, ptr};
 
+    macro_rules! frame3d_agree {
+        ($test:ident, $t:ty, $rot:ident, $local:ident, $global:ident, $amp:ident, $comb:ident) => {
+            #[test]
+            fn $test() {
+                // Given the 3-D functions, when called through C, then bits equal the Rust core.
+                use ricemath_frame::frame3d as f3;
+                let (e, g, a, iy, iz, j, l): ($t, $t, $t, $t, $t, $t, $t) =
+                    (2e8, 8e7, 0.004, 1e-5, 2e-5, 3e-6, 3.0);
+                let (s, t, up): ([$t; 3], [$t; 3], [$t; 3]) =
+                    ([0.0, 0.0, 0.0], [2.0, 3.0, 6.0], [0.0, 0.0, 1.0]);
+                let mut r = [[0.0; 3]; 3];
+                // SAFETY: live aligned arrays; null detail is allowed.
+                assert_eq!(unsafe { $rot(&raw const s, &raw const t, &raw const up, &raw mut r, ptr::null_mut()) }, RM_FRAME_OK);
+                assert_eq!(r.map(|v| v.map(<$t>::to_bits)), f3::rotation(s, t, up).unwrap().map(|v| v.map(<$t>::to_bits)));
+                let mut m = [[0.0; 12]; 12];
+                // SAFETY: live aligned arrays; null detail is allowed.
+                assert_eq!(unsafe { $local(e, g, a, iy, iz, j, l, &raw mut m, ptr::null_mut()) }, RM_FRAME_OK);
+                assert_eq!(m.map(|v| v.map(<$t>::to_bits)), f3::local_stiffness(e, g, a, iy, iz, j, l).unwrap().map(|v| v.map(<$t>::to_bits)));
+                // SAFETY: live aligned arrays; null detail is allowed.
+                assert_eq!(unsafe { $global(e, g, a, iy, iz, j, &raw const s, &raw const t, &raw const up, &raw mut m, ptr::null_mut()) }, RM_FRAME_OK);
+                assert_eq!(m.map(|v| v.map(<$t>::to_bits)), f3::global_stiffness(e, g, a, iy, iz, j, s, t, up).unwrap().map(|v| v.map(<$t>::to_bits)));
+                let mut amp: $t = 0.0;
+                // SAFETY: live aligned value; null detail is allowed.
+                assert_eq!(unsafe { $amp(2.0, 100.0, 400.0, &raw mut amp, ptr::null_mut()) }, RM_FRAME_OK);
+                assert_eq!(amp.to_bits(), f3::amplify_p_delta_af::<$t>(2.0, 100.0, 400.0).unwrap().to_bits());
+                let cases: [$t; 6] = [1.0, 2.0, 3.0, 4.0, 5.0, 6.0];
+                let factors: [$t; 2] = [1.5, -2.0];
+                let mut out = [0.0; 3];
+                // SAFETY: live aligned arrays of the stated lengths; null detail is allowed.
+                assert_eq!(unsafe { $comb(cases.as_ptr(), factors.as_ptr(), 2, 3, out.as_mut_ptr(), ptr::null_mut()) }, RM_FRAME_OK);
+                let mut want = [0.0; 3];
+                f3::combine(&[&cases[..3], &cases[3..]], &factors, &mut want).unwrap();
+                assert_eq!(out.map(<$t>::to_bits), want.map(<$t>::to_bits));
+                // Errors keep the code: a zero length member and a null pointer.
+                let mut detail = dirty_detail();
+                // SAFETY: live aligned arrays; detail is a separate writable struct.
+                let code = unsafe { $local(e, g, a, iy, iz, j, 0.0, &raw mut m, &raw mut detail) };
+                assert_eq!(code, detail.code);
+                assert_ne!(code, RM_FRAME_OK);
+                // SAFETY: null pointers are rejected before use.
+                let code = unsafe { $comb(ptr::null(), factors.as_ptr(), 2, 3, out.as_mut_ptr(), ptr::null_mut()) };
+                assert_ne!(code, RM_FRAME_OK);
+            }
+        };
+    }
+    frame3d_agree!(frame3d_f64_agrees_with_rust, f64, rm_frame_frame3d_rotation, rm_frame_frame3d_local_stiffness, rm_frame_frame3d_global_stiffness, rm_frame_frame3d_amplify_p_delta_af, rm_frame_frame3d_combine);
+    frame3d_agree!(frame3d_f32_agrees_with_rust, f32, rm_frame_frame3d_rotation_f32, rm_frame_frame3d_local_stiffness_f32, rm_frame_frame3d_global_stiffness_f32, rm_frame_frame3d_amplify_p_delta_af_f32, rm_frame_frame3d_combine_f32);
+
     fn dirty_detail() -> RmFrameErrorDetail {
         RmFrameErrorDetail {
             code: -1,
