@@ -524,3 +524,32 @@ check_fn_docs: public function sections OK
     Checking ricemath-frame v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-136785-fef9fb86213b4440936f64351f5ea2d9/demand-0d6cbcc93e4c4b3bafea7426e81ac36e-20261217-004442/work)
     Checking ricemath-frame-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-136785-fef9fb86213b4440936f64351f5ea2d9/demand-0d6cbcc93e4c4b3bafea7426e81ac36e-20261217-004442/work/capi)
     Checking ricemath-frame-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-136785-fef9fb86213b4440936f64351f5ea2d9/demand-0d6cbcc93e4c4b3bafea7426e81ac36e-20261217-004442/work/wasm)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 11.93s
+
+== lint standard v1
+lint standard v1: ok, 4 baseline exceptions
+lint standard v1: ok, 4 baseline exceptions
+
+== C lint v1
+   Compiling libm v0.2.16
+   Compiling ricemath-frame v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-136785-fef9fb86213b4440936f64351f5ea2d9/demand-0d6cbcc93e4c4b3bafea7426e81ac36e-20261217-004442/work)
+   Compiling ricemath-frame-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-136785-fef9fb86213b4440936f64351f5ea2d9/demand-0d6cbcc93e4c4b3bafea7426e81ac36e-20261217-004442/work/capi)
+    Finished `release` profile [optimized] target(s) in 10.10s
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-136785-fef9fb86213b4440936f64351f5ea2d9/demand-0d6cbcc93e4c4b3bafea7426e81ac36e-20261217-004442/work/capi/examples/example.c.
+1693 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-136785-fef9fb86213b4440936f64351f5ea2d9/demand-0d6cbcc93e4c4b3bafea7426e81ac36e-20261217-004442/work/capi/tests/smoke.c.
+5792 warnings generated.
+
+== JavaScript lint v1
+
+== Python: package name prefix is pyrmath
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== cargo test
+   Compiling libm v0.2.16
+   Compiling ricemath-frame v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-136785-fef9fb86213b4440936f64351f5ea2d9/demand-0d6cbcc93e4c4b3bafea7426e81ac36e-20261217-004442/work)
+   Compiling ricemath-frame-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-136785-fef9fb86213b4440936f64351f5ea2d9/demand-0d6cbcc93e4c4b3bafea7426e81ac36e-20261217-004442/work/capi)
