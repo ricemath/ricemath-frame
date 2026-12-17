@@ -38,7 +38,8 @@ is
    function Fail_Matrix (F : Error) return Matrix_Results.Result
    is (if F.Kind = Invalid_Input
        then (Invalid_Input, F.Name_Length, F.Reason_Length, F)
-       elsif F.Kind = Unstable then (Unstable, 0, 0, F)
+       elsif F.Kind = Unstable
+       then (Unstable, 0, 0, F)
        else (No_Value, 0, F.Reason_Length, F));
 
    function Fail_Axes (F : Error) return Axes_Results.Result
@@ -56,11 +57,15 @@ is
        then (Invalid_Input, F.Name_Length, F.Reason_Length, F)
        else (No_Value, 0, F.Reason_Length, F));
 
+   function First (A, B : Error) return Error
+   is (if A.Kind /= Success then A else B);
+
    function Positive_Value (Name : String; X : Real) return Error
    is (if Helpers.Is_Finite (X) and then X > Zero
        then (Success, 0, 0)
        else Invalid (Name, "must be finite and greater than 0"));
 
+   function Finite_3 (Name : String; V : Vector_3) return Error;
    function Finite_3 (Name : String; V : Vector_3) return Error is
    begin
       for X of V loop
@@ -71,6 +76,7 @@ is
       return (Success, 0, 0);
    end Finite_3;
 
+   function All_Finite (V : Vector_12) return Boolean;
    function All_Finite (V : Vector_12) return Boolean is
    begin
       for X of V loop
@@ -81,6 +87,7 @@ is
       return True;
    end All_Finite;
 
+   function Finite_6 (V : Vector_6) return Boolean;
    function Finite_6 (V : Vector_6) return Boolean is
    begin
       for X of V loop
@@ -94,6 +101,7 @@ is
    function Get (A : Real_Array; I : Natural) return Real
    is (if I < A'Length then A (A'First + I) else Zero);
 
+   procedure Add (A : in out Real_Array; I : Natural; V : Real);
    procedure Add (A : in out Real_Array; I : Natural; V : Real) is
    begin
       if I < A'Length then
@@ -104,6 +112,7 @@ is
    function Dot3 (A, B : Vector_3) return Real
    is (A (0) * B (0) + A (1) * B (1) + A (2) * B (2));
 
+   function Dot12 (A, B : Vector_12) return Real;
    function Dot12 (A, B : Vector_12) return Real is
       S : Real := Zero;
    begin
@@ -122,30 +131,30 @@ is
         A (0) * B (1) - A (1) * B (0)]);
 
    function Zero_Part return Part
-   is (R => [others => [others => Zero]],
-       K => [others => [others => Zero]],
+   is (R   => [others => [others => Zero]],
+       K   => [others => [others => Zero]],
        Fef => [others => Zero]);
 
+   function Member_Axes (Start, Finish, Up : Vector_3) return Axes_Pack.Result;
    function Member_Axes (Start, Finish, Up : Vector_3) return Axes_Pack.Result
    is
-      D, X, Y, P : Vector_3;
+      D, X, Y, P             : Vector_3;
       L, Size, Along, Height : Real;
-      F : Error;
    begin
-      F := Finite_3 ("start", Start);
-      if F.Kind /= Success then
-         return Fail_Pack (F);
-      end if;
-      F := Finite_3 ("end", Finish);
-      if F.Kind /= Success then
-         return Fail_Pack (F);
-      end if;
-      F := Finite_3 ("up", Up);
-      if F.Kind /= Success then
-         return Fail_Pack (F);
-      end if;
-      D := [Finish (0) - Start (0), Finish (1) - Start (1),
-            Finish (2) - Start (2)];
+      declare
+         F : constant Error :=
+           First
+             (Finite_3 ("start", Start),
+              First (Finite_3 ("end", Finish), Finite_3 ("up", Up)));
+      begin
+         if F.Kind /= Success then
+            return Fail_Pack (F);
+         end if;
+      end;
+      D :=
+        [Finish (0) - Start (0),
+         Finish (1) - Start (1),
+         Finish (2) - Start (2)];
       L := Norm3 (D);
       if not (Helpers.Is_Finite (L) and then L > Zero) then
          return Fail_Pack (Invalid ("end", "gives a member of length zero"));
@@ -153,8 +162,10 @@ is
       X := [D (0) / L, D (1) / L, D (2) / L];
       Size := Norm3 (Up);
       Along := Dot3 (Up, X);
-      P := [Up (0) - Along * X (0), Up (1) - Along * X (1),
-            Up (2) - Along * X (2)];
+      P :=
+        [Up (0) - Along * X (0),
+         Up (1) - Along * X (1),
+         Up (2) - Along * X (2)];
       Height := Norm3 (P);
       if not (Helpers.Is_Finite (Size)
               and then Height > C (64.0) * Epsilon * Size)
@@ -177,6 +188,8 @@ is
    end Rotation;
 
    procedure Add_Bending
+     (K : in out Matrix_12; Slots : Index_4; Block : Block_4; Sign : Real);
+   procedure Add_Bending
      (K : in out Matrix_12; Slots : Index_4; Block : Block_4; Sign : Real)
    is
       Flip : constant Vector_4 := [One, Sign, One, Sign];
@@ -189,6 +202,7 @@ is
       end loop;
    end Add_Bending;
 
+   procedure Add_Bar (K : in out Matrix_12; A, B : Natural; S : Real);
    procedure Add_Bar (K : in out Matrix_12; A, B : Natural; S : Real) is
    begin
       K (A) (A) := S;
@@ -201,6 +215,8 @@ is
    is ([[A, B, -A, B], [B, Cc, -B, D], [-A, -B, A, -B], [B, D, -B, Cc]]);
 
    procedure Add_Plane
+     (K : in out Matrix_12; Slots : Index_4; Ei, L, Sign : Real);
+   procedure Add_Plane
      (K : in out Matrix_12; Slots : Index_4; Ei, L, Sign : Real)
    is
       A  : constant Real := C (12.0) * Ei / L / L / L;
@@ -211,6 +227,7 @@ is
       Add_Bending (K, Slots, Bend_Block (A, B, Cc, D), Sign);
    end Add_Plane;
 
+   function Elastic (E, G, Area, Iy, Iz, J, L : Real) return Matrix_12;
    function Elastic (E, G, Area, Iy, Iz, J, L : Real) return Matrix_12 is
       K : Matrix_12 := [others => [others => Zero]];
    begin
@@ -221,6 +238,7 @@ is
       return K;
    end Elastic;
 
+   procedure Add_Geometric (K : in out Matrix_12; Axial, L : Real);
    procedure Add_Geometric (K : in out Matrix_12; Axial, L : Real) is
       F  : constant Real := Axial / (C (30.0) * L);
       A  : constant Real := C (36.0) * F;
@@ -232,28 +250,23 @@ is
       Add_Bending (K, [2, 4, 8, 10], Bend_Block (A, B, Cc, D), -One);
    end Add_Geometric;
 
+   function Check_Section (E, G, Area, Iy, Iz, J : Real) return Error;
    function Check_Section (E, G, Area, Iy, Iz, J : Real) return Error is
-      F : Error;
    begin
-      F := Positive_Value ("e", E);
-      if F.Kind = Success then
-         F := Positive_Value ("g", G);
-      end if;
-      if F.Kind = Success then
-         F := Positive_Value ("area", Area);
-      end if;
-      if F.Kind = Success then
-         F := Positive_Value ("iy", Iy);
-      end if;
-      if F.Kind = Success then
-         F := Positive_Value ("iz", Iz);
-      end if;
-      if F.Kind = Success then
-         F := Positive_Value ("j", J);
-      end if;
-      return F;
+      return
+        First
+          (Positive_Value ("e", E),
+           First
+             (Positive_Value ("g", G),
+              First
+                (Positive_Value ("area", Area),
+                 First
+                   (Positive_Value ("iy", Iy),
+                    First
+                      (Positive_Value ("iz", Iz), Positive_Value ("j", J))))));
    end Check_Section;
 
+   function Checked (K : Matrix_12) return Matrix_Results.Result;
    function Checked (K : Matrix_12) return Matrix_Results.Result is
    begin
       for Row of K loop
@@ -267,19 +280,16 @@ is
    function Local_Stiffness
      (E, G, Area, Iy, Iz, J, L : Real) return Matrix_Results.Result
    is
-      F : constant Error := Check_Section (E, G, Area, Iy, Iz, J);
-      H : Error;
+      F : constant Error :=
+        First (Check_Section (E, G, Area, Iy, Iz, J), Positive_Value ("l", L));
    begin
       if F.Kind /= Success then
          return Fail_Matrix (F);
       end if;
-      H := Positive_Value ("l", L);
-      if H.Kind /= Success then
-         return Fail_Matrix (H);
-      end if;
       return Checked (Elastic (E, G, Area, Iy, Iz, J, L));
    end Local_Stiffness;
 
+   function To_Local (R : Axes_3; V : Vector_12) return Vector_12;
    function To_Local (R : Axes_3; V : Vector_12) return Vector_12 is
       Out_V : Vector_12 := [others => Zero];
       Part  : Vector_3;
@@ -293,6 +303,7 @@ is
       return Out_V;
    end To_Local;
 
+   function Transpose_Axes (R : Axes_3) return Axes_3;
    function Transpose_Axes (R : Axes_3) return Axes_3 is
       T : Axes_3;
    begin
@@ -307,6 +318,7 @@ is
    function To_Global (R : Axes_3; V : Vector_12) return Vector_12
    is (To_Local (Transpose_Axes (R), V));
 
+   function Transpose_Matrix (K : Matrix_12) return Matrix_12;
    function Transpose_Matrix (K : Matrix_12) return Matrix_12 is
       T : Matrix_12;
    begin
@@ -318,6 +330,7 @@ is
       return T;
    end Transpose_Matrix;
 
+   function Rotate_Matrix (R : Axes_3; K : Matrix_12) return Matrix_12;
    function Rotate_Matrix (R : Axes_3; K : Matrix_12) return Matrix_12 is
       Half : Matrix_12;
       Mid  : Matrix_12;
@@ -337,16 +350,19 @@ is
       return Matrix_Results.Result
    is
       A : constant Axes_Pack.Result := Member_Axes (Start, Finish, Up);
-      K : Matrix_Results.Result;
    begin
       if A.Kind /= Success then
          return Fail_Matrix (A.Fault);
       end if;
-      K := Local_Stiffness (E, G, Area, Iy, Iz, J, A.Value.L);
-      if K.Kind /= Success then
-         return K;
-      end if;
-      return Checked (Rotate_Matrix (A.Value.R, K.Value));
+      declare
+         K : constant Matrix_Results.Result :=
+           Local_Stiffness (E, G, Area, Iy, Iz, J, A.Value.L);
+      begin
+         if K.Kind /= Success then
+            return K;
+         end if;
+         return Checked (Rotate_Matrix (A.Value.R, K.Value));
+      end;
    end Global_Stiffness;
 
    function Node (Item : Frame3; I : Natural) return Vector_3
@@ -354,6 +370,7 @@ is
        then Item.Nodes (Item.Nodes'First + I)
        else [others => Zero]);
 
+   function Check_Nodes (Item : Frame3) return Error;
    function Check_Nodes (Item : Frame3) return Error is
    begin
       for P of Item.Nodes.all loop
@@ -364,27 +381,35 @@ is
       return (Success, 0, 0);
    end Check_Nodes;
 
+   function Check_Members (Item : Frame3) return Error;
    function Check_Members (Item : Frame3) return Error is
       N : constant Natural := Item.Nodes'Length;
-      F : Error;
-      A : Axes_Pack.Result;
    begin
       for M of Item.Members.all loop
          if M.Start >= N or else M.Finish >= N then
             return Invalid ("members", "node index out of range");
          end if;
-         F := Check_Section (M.E, M.G, M.Area, M.Iy, M.Iz, M.J);
-         if F.Kind /= Success then
-            return F;
-         end if;
-         A := Member_Axes (Node (Item, M.Start), Node (Item, M.Finish), M.Up);
-         if A.Kind /= Success then
-            return A.Fault;
-         end if;
+         declare
+            F : constant Error :=
+              Check_Section (M.E, M.G, M.Area, M.Iy, M.Iz, M.J);
+         begin
+            if F.Kind /= Success then
+               return F;
+            end if;
+         end;
+         declare
+            A : constant Axes_Pack.Result :=
+              Member_Axes (Node (Item, M.Start), Node (Item, M.Finish), M.Up);
+         begin
+            if A.Kind /= Success then
+               return A.Fault;
+            end if;
+         end;
       end loop;
       return (Success, 0, 0);
    end Check_Members;
 
+   function Spring_Ok (V : Vector_6) return Boolean;
    function Spring_Ok (V : Vector_6) return Boolean is
    begin
       for X of V loop
@@ -395,6 +420,7 @@ is
       return True;
    end Spring_Ok;
 
+   function Check_Supports (Item : Frame3) return Error;
    function Check_Supports (Item : Frame3) return Error is
       N : constant Natural := Item.Nodes'Length;
    begin
@@ -406,6 +432,7 @@ is
       return (Success, 0, 0);
    end Check_Supports;
 
+   function Check_Loads (Item : Frame3) return Error;
    function Check_Loads (Item : Frame3) return Error is
       N : constant Natural := Item.Nodes'Length;
    begin
@@ -419,6 +446,7 @@ is
       return (Success, 0, 0);
    end Check_Loads;
 
+   function Check_Member_Loads (Item : Frame3) return Error;
    function Check_Member_Loads (Item : Frame3) return Error is
    begin
       for Q of Item.Member_Loads.all loop
@@ -431,25 +459,20 @@ is
       return (Success, 0, 0);
    end Check_Member_Loads;
 
+   function Check (Item : Frame3) return Error;
    function Check (Item : Frame3) return Error is
-      F : Error;
    begin
-      F := Check_Nodes (Item);
-      if F.Kind = Success then
-         F := Check_Members (Item);
-      end if;
-      if F.Kind = Success then
-         F := Check_Supports (Item);
-      end if;
-      if F.Kind = Success then
-         F := Check_Loads (Item);
-      end if;
-      if F.Kind = Success then
-         F := Check_Member_Loads (Item);
-      end if;
-      return F;
+      return
+        First
+          (Check_Nodes (Item),
+           First
+             (Check_Members (Item),
+              First
+                (Check_Supports (Item),
+                 First (Check_Loads (Item), Check_Member_Loads (Item)))));
    end Check;
 
+   function Restraint (Item : Frame3; D : Natural) return Vector_3;
    function Restraint (Item : Frame3; D : Natural) return Vector_3 is
       Fixed  : Boolean := False;
       Spring : Real := Zero;
@@ -471,6 +494,7 @@ is
    function Spring_Of (Item : Frame3; D : Natural) return Real
    is (Restraint (Item, D) (1));
 
+   function Dofs (M : Member3) return Index_12;
    function Dofs (M : Member3) return Index_12 is
       R    : Index_12;
       Node : Natural;
@@ -482,6 +506,8 @@ is
       return R;
    end Dofs;
 
+   procedure Eliminate
+     (K : in out Matrix_12; Fef : in out Vector_12; C : Natural; Pivot : Real);
    procedure Eliminate
      (K : in out Matrix_12; Fef : in out Vector_12; C : Natural; Pivot : Real)
    is
@@ -507,14 +533,15 @@ is
    end Eliminate;
 
    function Condense
-     (K : in out Matrix_12; Original : Matrix_12; Fef : in out Vector_12;
-      M : Member3) return Error
+     (K        : in out Matrix_12;
+      Original : Matrix_12;
+      Fef      : in out Vector_12;
+      M        : Member3) return Error
    is
       Limit : constant Real := Pivot_Ulps * Epsilon;
    begin
       for C in 0 .. 11 loop
-         if M.Release (C)
-           and then not (K (C) (C) > Limit * Original (C) (C))
+         if M.Release (C) and then not (K (C) (C) > Limit * Original (C) (C))
          then
             return (Unstable, 0, 0, Dofs (M) (C));
          elsif M.Release (C) then
@@ -524,6 +551,7 @@ is
       return (Success, 0, 0);
    end Condense;
 
+   function Sum_Fef (Item : Frame3; Index : Natural) return Vector_12;
    function Sum_Fef (Item : Frame3; Index : Natural) return Vector_12 is
       Fef : Vector_12 := [others => Zero];
    begin
@@ -538,10 +566,11 @@ is
    end Sum_Fef;
 
    function Parts
+     (Item : Frame3; Index : Natural; Axial : Real; P : out Part) return Error;
+   function Parts
      (Item : Frame3; Index : Natural; Axial : Real; P : out Part) return Error
    is
-      M        : Member3 renames
-        Item.Members (Item.Members'First + Index);
+      M        : Member3 renames Item.Members (Item.Members'First + Index);
       A        : constant Axes_Pack.Result :=
         Member_Axes (Node (Item, M.Start), Node (Item, M.Finish), M.Up);
       Original : Matrix_12;
@@ -558,6 +587,7 @@ is
       return Condense (P.K, Original, P.Fef, M);
    end Parts;
 
+   function Taken (Ds : Index_12; U : Real_Array) return Vector_12;
    function Taken (Ds : Index_12; U : Real_Array) return Vector_12 is
       V : Vector_12;
    begin
@@ -567,6 +597,8 @@ is
       return V;
    end Taken;
 
+   function Forces
+     (P : Part; Ds : Index_12; U : Real_Array; Q : out Vector_12) return Error;
    function Forces
      (P : Part; Ds : Index_12; U : Real_Array; Q : out Vector_12) return Error
    is
@@ -583,8 +615,9 @@ is
    end Forces;
 
    procedure Build_Free
-     (Item : Frame3; N : Natural; Free_Of : out Int_Array; Nf : out Natural)
-   is
+     (Item : Frame3; N : Natural; Free_Of : out Int_Array; Nf : out Natural);
+   procedure Build_Free
+     (Item : Frame3; N : Natural; Free_Of : out Int_Array; Nf : out Natural) is
    begin
       Nf := 0;
       for D in 0 .. N - 1 loop
@@ -598,21 +631,26 @@ is
    end Build_Free;
 
    function Assemble
-     (Item : Frame3; Axial : Real_Array; Free_Of : Int_Array; Nf : Natural;
+     (Item     : Frame3;
+      Axial    : Real_Array;
+      Free_Of  : Int_Array;
+      Nf       : Natural;
       Mat, Rhs : in out Real_Array) return Error
    is
-      P  : Part;
-      F  : Error;
-      Kg : Matrix_12;
-      Fg : Vector_12;
-      Ds : Index_12;
+      P    : Part;
+      Kg   : Matrix_12;
+      Fg   : Vector_12;
+      Ds   : Index_12;
       A, B : Integer;
    begin
       for I in 0 .. Item.Members'Length - 1 loop
-         F := Parts (Item, I, Get (Axial, I), P);
-         if F.Kind /= Success then
-            return F;
-         end if;
+         declare
+            F : constant Error := Parts (Item, I, Get (Axial, I), P);
+         begin
+            if F.Kind /= Success then
+               return F;
+            end if;
+         end;
          Kg := Rotate_Matrix (P.R, P.K);
          Fg := To_Global (P.R, P.Fef);
          Ds := Dofs (Item.Members (Item.Members'First + I));
@@ -646,6 +684,8 @@ is
       return (Success, 0, 0);
    end Assemble;
 
+   function Global_Free
+     (Free_Of : Int_Array; Reduced : Natural) return Natural;
    function Global_Free (Free_Of : Int_Array; Reduced : Natural) return Natural
    is
    begin
@@ -658,7 +698,9 @@ is
    end Global_Free;
 
    function Write_Disp
-     (U : in out Real_Array; Rhs : Real_Array; Free_Of : Int_Array;
+     (U            : in out Real_Array;
+      Rhs          : Real_Array;
+      Free_Of      : Int_Array;
       Change, Size : out Real) return Error
    is
       Next : Real;
@@ -685,6 +727,9 @@ is
 
    function Recover
      (Item : Frame3; Axial, Disp : Real_Array; React : in out Real_Array)
+      return Error;
+   function Recover
+     (Item : Frame3; Axial, Disp : Real_Array; React : in out Real_Array)
       return Error
    is
       N  : constant Natural := Disp'Length;
@@ -692,22 +737,27 @@ is
       Q  : Vector_12;
       G  : Vector_12;
       Ds : Index_12;
-      F  : Error;
       H  : Real;
    begin
       for I in React'Range loop
          React (I) := Zero;
       end loop;
       for I in 0 .. Item.Members'Length - 1 loop
-         F := Parts (Item, I, Get (Axial, I), P);
-         if F.Kind /= Success then
-            return F;
-         end if;
+         declare
+            F : constant Error := Parts (Item, I, Get (Axial, I), P);
+         begin
+            if F.Kind /= Success then
+               return F;
+            end if;
+         end;
          Ds := Dofs (Item.Members (Item.Members'First + I));
-         F := Forces (P, Ds, Disp, Q);
-         if F.Kind /= Success then
-            return F;
-         end if;
+         declare
+            F : constant Error := Forces (P, Ds, Disp, Q);
+         begin
+            if F.Kind /= Success then
+               return F;
+            end if;
+         end;
          G := To_Global (P.R, Q);
          for J in 0 .. 11 loop
             Add (React, Ds (J), G (J));
@@ -730,6 +780,7 @@ is
       return (Success, 0, 0);
    end Recover;
 
+   procedure Clear (A : in out Real_Array);
    procedure Clear (A : in out Real_Array) is
    begin
       for I in A'Range loop
@@ -738,12 +789,13 @@ is
    end Clear;
 
    function Step
-     (Item : Frame3; Axial : Real_Array; W, U, Rct : in out Real_Array;
+     (Item         : Frame3;
+      Axial        : Real_Array;
+      W, U, Rct    : in out Real_Array;
       Change, Size : out Real) return Error
    is
       N  : constant Natural := U'Length;
       Nf : Natural;
-      F  : Error;
    begin
       Change := Zero;
       Size := Zero;
@@ -758,20 +810,31 @@ is
          begin
             Clear (Mat);
             Clear (Rhs);
-            F := Assemble (Item, Axial, Free_Of, Nf, Mat, Rhs);
-            if F.Kind /= Success then
-               return F;
-            end if;
-            F := Lin.Ldlt_Solve (Mat, Rhs);
-            if F.Kind = Unstable then
-               return (Unstable, 0, 0, Global_Free (Free_Of, F.Dof));
-            elsif F.Kind /= Success then
-               return F;
-            end if;
-            F := Write_Disp (U, Rhs, Free_Of, Change, Size);
-            if F.Kind /= Success then
-               return F;
-            end if;
+            declare
+               F : constant Error :=
+                 Assemble (Item, Axial, Free_Of, Nf, Mat, Rhs);
+            begin
+               if F.Kind /= Success then
+                  return F;
+               end if;
+            end;
+            declare
+               F : constant Error := Lin.Ldlt_Solve (Mat, Rhs);
+            begin
+               if F.Kind = Unstable then
+                  return (Unstable, 0, 0, Global_Free (Free_Of, F.Dof));
+               elsif F.Kind /= Success then
+                  return F;
+               end if;
+            end;
+            declare
+               F : constant Error :=
+                 Write_Disp (U, Rhs, Free_Of, Change, Size);
+            begin
+               if F.Kind /= Success then
+                  return F;
+               end if;
+            end;
          end;
       end;
       return Recover (Item, Axial, U, Rct);
@@ -779,41 +842,51 @@ is
 
    function Solve (Item : Frame3; W, U, Rct : in out Real_Array) return Error
    is
-      F : constant Error := Check (Item);
-      N : Natural;
-      G : Error;
+      F            : constant Error := Check (Item);
+      N            : Natural;
       Change, Size : Real;
-      Empty : Real_Array (1 .. 0);
+      Empty        : Real_Array (1 .. 0);
    begin
       if F.Kind /= Success then
          return F;
       end if;
       N := 6 * Item.Nodes'Length;
-      G := Modl.Check_Slices (N, W, U, Rct);
-      if G.Kind /= Success then
-         return G;
-      end if;
+      declare
+         F : constant Error := Modl.Check_Slices (N, W, U, Rct);
+      begin
+         if F.Kind /= Success then
+            return F;
+         end if;
+      end;
       return Step (Item, Empty, W, U, Rct, Change, Size);
    end Solve;
 
+   function Update_Axial
+     (Item : Frame3; Axial : in out Real_Array; Disp : Real_Array)
+      return Error;
    function Update_Axial
      (Item : Frame3; Axial : in out Real_Array; Disp : Real_Array) return Error
    is
       P : Part;
       Q : Vector_12;
-      F : Error;
       M : Member3;
    begin
       for I in 0 .. Item.Members'Length - 1 loop
-         F := Parts (Item, I, Get (Axial, I), P);
-         if F.Kind /= Success then
-            return F;
-         end if;
+         declare
+            F : constant Error := Parts (Item, I, Get (Axial, I), P);
+         begin
+            if F.Kind /= Success then
+               return F;
+            end if;
+         end;
          M := Item.Members (Item.Members'First + I);
-         F := Forces (P, Dofs (M), Disp, Q);
-         if F.Kind /= Success then
-            return F;
-         end if;
+         declare
+            F : constant Error := Forces (P, Dofs (M), Disp, Q);
+         begin
+            if F.Kind /= Success then
+               return F;
+            end if;
+         end;
          Axial (Axial'First + I) := Q (6) * Half - Q (0) * Half;
       end loop;
       return (Success, 0, 0);
@@ -827,39 +900,55 @@ is
       W, U, Rct : in out Real_Array;
       Count     : out Natural) return Error
    is
-      F            : Error;
       Change, Size : Real;
-      Reason       : constant String :=
-        "P-Delta iteration did not converge";
+      Reason       : constant String := "P-Delta iteration did not converge";
    begin
       Count := 0;
-      F := Check (Item);
-      if F.Kind /= Success then
-         return F;
-      elsif Max_Iter = 0 then
+      declare
+         F : constant Error := Check (Item);
+      begin
+         if F.Kind /= Success then
+            return F;
+         end if;
+      end;
+      if Max_Iter = 0 then
          return Invalid ("max_iter", "must be at least one");
       end if;
-      F := Positive_Value ("tol", Tol);
-      if F.Kind /= Success then
-         return F;
-      elsif Axial'Length /= Item.Members'Length then
+      declare
+         F : constant Error := Positive_Value ("tol", Tol);
+      begin
+         if F.Kind /= Success then
+            return F;
+         end if;
+      end;
+      if Axial'Length /= Item.Members'Length then
          return Invalid ("axial", "must hold one value per member");
       end if;
-      F := Modl.Check_Slices (6 * Item.Nodes'Length, W, U, Rct);
-      if F.Kind /= Success then
-         return F;
-      end if;
+      declare
+         F : constant Error :=
+           Modl.Check_Slices (6 * Item.Nodes'Length, W, U, Rct);
+      begin
+         if F.Kind /= Success then
+            return F;
+         end if;
+      end;
       Clear (Axial);
       Clear (U);
       for Iteration in 1 .. Max_Iter loop
-         F := Step (Item, Axial, W, U, Rct, Change, Size);
-         if F.Kind /= Success then
-            return F;
-         end if;
-         F := Update_Axial (Item, Axial, U);
-         if F.Kind /= Success then
-            return F;
-         end if;
+         declare
+            F : constant Error := Step (Item, Axial, W, U, Rct, Change, Size);
+         begin
+            if F.Kind /= Success then
+               return F;
+            end if;
+         end;
+         declare
+            F : constant Error := Update_Axial (Item, Axial, U);
+         begin
+            if F.Kind /= Success then
+               return F;
+            end if;
+         end;
          if Change / Tol <= Size then
             Count := Iteration;
             return (Success, 0, 0);
@@ -871,17 +960,19 @@ is
    function Amplify_P_Delta_Af
      (First_Order, P, P_Cr : Real) return Real_Results.Result
    is
-      F : Error;
       V : Real;
    begin
-      F := Finite_3 ("first_order", [First_Order, Zero, Zero]);
-      if F.Kind /= Success then
+      if not Helpers.Is_Finite (First_Order) then
          return Fail_Real (Invalid ("first_order", "must be finite"));
       end if;
-      F := Positive_Value ("p_cr", P_Cr);
-      if F.Kind /= Success then
-         return Fail_Real (F);
-      elsif not (P >= Zero and then P < P_Cr) then
+      declare
+         F : constant Error := Positive_Value ("p_cr", P_Cr);
+      begin
+         if F.Kind /= Success then
+            return Fail_Real (F);
+         end if;
+      end;
+      if not (P >= Zero and then P < P_Cr) then
          return
            Fail_Real (Invalid ("p", "must be at least 0 and less than p_cr"));
       end if;
@@ -895,13 +986,17 @@ is
    function Member_End_Forces
      (Item : Frame3; U : Real_Array; Output : out Force_Array) return Error
    is
-      F : Error := Check (Item);
       P : Part;
       Q : Vector_12;
    begin
-      if F.Kind /= Success then
-         return F;
-      elsif U'Length /= 6 * Item.Nodes'Length then
+      declare
+         F : constant Error := Check (Item);
+      begin
+         if F.Kind /= Success then
+            return F;
+         end if;
+      end;
+      if U'Length /= 6 * Item.Nodes'Length then
          return Invalid ("disp", "must hold one value per degree of freedom");
       elsif not (for all X of U => Helpers.Is_Finite (X)) then
          return Invalid ("disp", "must be finite");
@@ -909,19 +1004,27 @@ is
          return Invalid ("out", "must hold one vector per member");
       end if;
       for I in 0 .. Output'Length - 1 loop
-         F := Parts (Item, I, Zero, P);
-         if F.Kind /= Success then
-            return F;
-         end if;
-         F := Forces (P, Dofs (Item.Members (Item.Members'First + I)), U, Q);
-         if F.Kind /= Success then
-            return F;
-         end if;
+         declare
+            F : constant Error := Parts (Item, I, Zero, P);
+         begin
+            if F.Kind /= Success then
+               return F;
+            end if;
+         end;
+         declare
+            F : constant Error :=
+              Forces (P, Dofs (Item.Members (Item.Members'First + I)), U, Q);
+         begin
+            if F.Kind /= Success then
+               return F;
+            end if;
+         end;
          Output (Output'First + I) := Q;
       end loop;
       return (Success, 0, 0);
    end Member_End_Forces;
 
+   function Cases_Match (Cases : Case_List; Count : Natural) return Boolean;
    function Cases_Match (Cases : Case_List; Count : Natural) return Boolean is
    begin
       for C of Cases loop
@@ -932,6 +1035,7 @@ is
       return True;
    end Cases_Match;
 
+   function Cases_Finite (Cases : Case_List) return Boolean;
    function Cases_Finite (Cases : Case_List) return Boolean is
    begin
       for C of Cases loop
@@ -965,7 +1069,7 @@ is
             Sum :=
               Sum
               + Factors (Factors'First + K)
-              * Get (Cases (Cases'First + K).all, I);
+                * Get (Cases (Cases'First + K).all, I);
          end loop;
          if not Helpers.Is_Finite (Sum) then
             return Overflow;

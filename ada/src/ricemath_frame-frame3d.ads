@@ -14,10 +14,10 @@ package Ricemath_Frame.Frame3d with SPARK_Mode => Off is
    --  Prismatic space member. Units: e,g force/area; area length^2;
    --  iy,iz,j length^4. Errors come from the functions that use it.
    type Member3 is record
-      Start, Finish      : Natural;
+      Start, Finish         : Natural;
       E, G, Area, Iy, Iz, J : Real;
-      Up                 : N.Vector_3;
-      Release            : Release_12 := [others => False];
+      Up                    : N.Vector_3;
+      Release               : Release_12 := [others => False];
    end record;
    --  One node: rigid holds and linear springs. Spring is ignored when fixed.
    type Support3 is record
@@ -57,7 +57,8 @@ package Ricemath_Frame.Frame3d with SPARK_Mode => Off is
    type Force_Array is array (Natural range <>) of Vector_12;
    --  Rows are local x, y, z. Units: lengths in; result has no unit.
    --  Errors: nonfinite; zero length; up along the member.
-   function Rotation (Start, Finish, Up : N.Vector_3) return Axes_Results.Result;
+   function Rotation
+     (Start, Finish, Up : N.Vector_3) return Axes_Results.Result;
    --  12 x 12 local stiffness. Units: consistent force and length.
    --  Errors: e,g,area,iy,iz,j,l in order; overflow.
    function Local_Stiffness
@@ -87,7 +88,8 @@ package Ricemath_Frame.Frame3d with SPARK_Mode => Off is
       Tol       : Real;
       Axial     : in out N.Real_Array;
       W, U, Rct : in out N.Real_Array;
-      Count     : out Natural) return Error renames Solve_P_Delta_Gs;
+      Count     : out Natural) return Error
+   renames Solve_P_Delta_Gs;
    --  first_order / (1 - p / p_cr). Errors: first_order, p_cr, p; overflow.
    function Amplify_P_Delta_Af
      (First_Order, P, P_Cr : Real) return Real_Results.Result;
