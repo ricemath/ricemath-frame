@@ -359,6 +359,49 @@ Call: `CALL "rm_frame_section_deflection"`
 
 Not in this language: batch_kernel, fef_couple_batch, fef_point_batch, fef_uniform_batch
 
+## More functions of the C library
+Call each one as `CALL "rm_frame_` followed by the name and `"`. Units are your own system.
+`x`, `a` and `l` are lengths, `e` and `g` are stiffness moduli, `a` or `area` is a section area
+in the stiffness functions, and `i`, `iy`, `iz`, `j` are section values.
+
+| Function | Inputs | Result |
+|---|---|---|
+| `error_kind` | a status | the kind of the status |
+| `error_kind_name` | a status | the name of the kind, as C text |
+| `version` | none | the version of the library, as C text |
+| `section_forces_point` | 6 end forces, point load `p` at `a`, `l`, `x` | 3 forces at `x`: axial, shear, moment |
+| `section_forces_linear` | 6 end forces, load from `w1` to `w2` between `a` and `b`, `l`, `x` | 3 forces at `x` |
+| `section_forces_couple` | 6 end forces, couple `m` at `a`, `l`, `x` | 3 forces at `x` |
+| `section_deflection_point` | 6 end movements, `e`, `i`, point load `p` at `a`, `l`, `x` | 2 movements at `x`: along and across |
+| `section_deflection_couple` | 6 end movements, `e`, `i`, couple `m` at `a`, `l`, `x` | 2 movements at `x` |
+| `section_deflection_linear` | 6 end movements, `e`, `i`, load `[w1, w2, a, b]`, `l`, `x` | 2 movements at `x` |
+| `ldlt_solve` | a table `a` (n by n), its length, a list `b`, `n` | the solution of `a x = b`, in `b` |
+| `frame3d_rotation` | start, end and up direction (3 values each) | the 3 by 3 direction table |
+| `frame3d_local_stiffness` | `e`, `g`, `area`, `iy`, `iz`, `j`, `l` | the 12 by 12 stiffness table along the member |
+| `frame3d_global_stiffness` | `e`, `g`, `area`, `iy`, `iz`, `j`, start, end, up | the 12 by 12 stiffness table in global axes |
+| `frame3d_amplify_p_delta_af` | a first result, a force `p`, a critical force `p_cr` | the result made larger for the sway effect |
+| `frame3d_combine` | load case results, one factor for each case, `count`, `len` | the sum of the cases times their factors |
+| `inclined_rotation` | cosine and sine of the support angle | the 3 by 3 turn table |
+| `inclined_restrain` | stiffness table, load list, size, node, cosine, sine | the table and list, changed for a sloped support |
+| `inclined_restore` | movement list, size, node, cosine, sine | the movements back in global axes |
+| `half_bandwidth` | a table, its length, `n` | how far from the diagonal the table has values |
+| `band_from_dense` | a table, `n`, the half width `bw` | the narrow band form of the table |
+| `band_ldlt_solve` | a band table, `bw`, a list `b`, `n` | the solution, in `b` |
+| `frame_local_geometric_stiffness` | axial force `n`, `l` | the 6 by 6 table of the axial force effect, along the member |
+| `frame_global_geometric_stiffness` | `n`, start, end | the same table in global axes |
+| `timoshenko_local_stiffness` | `e`, `g`, `a`, shear area, `i`, `l` | 6 by 6 stiffness with shear movement, along the member |
+| `timoshenko_global_stiffness` | `e`, `g`, `a`, shear area, `i`, start, end | the same table in global axes |
+| `spring_local_stiffness` | `e`, `a`, `i`, `l`, end spring stiffnesses `k1`, `k2` | 6 by 6 stiffness with springs at the ends |
+| `spring_fixed_end` | `e`, `i`, `l`, `k1`, `k2`, 6 end forces | 6 end forces with springs at the ends |
+| `check_slices` | degrees of freedom `n`, lengths of work, movement and reaction lists | the status says if the lengths are right |
+| `truss_check` | a truss model | the status says if the model is right |
+| `frame_check` | a frame model | the status says if the model is right |
+| `frame_solve_with_axial` | a frame, one axial force for each member, work list | movements and reactions, with the axial force effect |
+| `frame_solve_prescribed` | a frame, known movements of the supports, work list | movements and reactions |
+| `truss_solve_imposed` | a truss, strain of each bar, known movements, work list | movements and reactions |
+| `bar_forces_imposed` | a truss, strain of each bar, movements | the force in each bar |
+| `frame_solve_p_delta` | a frame, most passes, tolerance, work lists | movements, reactions, axial forces and the count of passes |
+
 ## Release notes
 - First release of the COBOL page: copybooks, tests and one example.
 
