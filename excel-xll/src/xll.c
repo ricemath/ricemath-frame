@@ -139,6 +139,27 @@ static XLOPER12 *S39(int32_t (*fn)(double e, double a, double i, double l, doubl
 static XLOPER12 *S40(int32_t (*fn)(double e, double i, double l, double k1, double k2, const double fef[6], double out[6], rm_frame_error_detail *detail), double e, double i, double l, double k1, double k2, XLOPER12 *fef) {  if (!(range(fef, buffer[0], &length[0]) && length[0] == 6)) { return finish(RM_FRAME_INVALID_INPUT, out, 0); } size_t count = 6; if (count > CAPACITY) { return finish(RM_FRAME_INVALID_INPUT, out, 0); } int32_t status = fn(e, i, l, k1, k2, buffer[0], out, NULL); if (status == 0) {  } return finish(status, out, count); }
 static XLOPER12 *S41(int32_t (*fn)(const rm_frame_truss *model, const double *strain, size_t strain_len, const double *prescribed, size_t prescribed_len, double *work, size_t work_len, double *disp, size_t disp_len, double *react, size_t react_len, rm_frame_error_detail *detail), XLOPER12 *model_input, XLOPER12 *strain, XLOPER12 *prescribed, XLOPER12 *work, XLOPER12 *disp, XLOPER12 *react) { Model model; if (!(range(model_input, buffer[0], &length[0]) && decode(buffer[0], length[0], 1, &model) && range(strain, buffer[1], &length[1]) && range(prescribed, buffer[2], &length[2]) && range(work, buffer[3], &length[3]) && range(disp, buffer[4], &length[4]) && range(react, buffer[5], &length[5]) && length[4] == model.dofs && length[5] == model.dofs)) { return finish(RM_FRAME_INVALID_INPUT, out, 0); } size_t count = 2 * model.dofs; if (count > CAPACITY) { return finish(RM_FRAME_INVALID_INPUT, out, 0); } int32_t status = fn(&model.truss, buffer[1], length[1], buffer[2], length[2], buffer[3], length[3], buffer[4], length[4], buffer[5], length[5], NULL); if (status == 0) { memcpy(out, buffer[4], model.dofs * sizeof(double)); memcpy(out + model.dofs, buffer[5], model.dofs * sizeof(double)); } return finish(status, out, count); }
 static XLOPER12 *S42(int32_t (*fn)(const rm_frame_truss *model, const double *strain, size_t strain_len, const double *disp, size_t disp_len, double *out, size_t out_len, rm_frame_error_detail *detail), XLOPER12 *model_input, XLOPER12 *strain, XLOPER12 *disp, XLOPER12 *output) { Model model; if (!(range(model_input, buffer[0], &length[0]) && decode(buffer[0], length[0], 1, &model) && range(strain, buffer[1], &length[1]) && range(disp, buffer[2], &length[2]) && range(output, buffer[3], &length[3]) && length[3] == model.n_bars)) { return finish(RM_FRAME_INVALID_INPUT, out, 0); } size_t count = model.n_bars; if (count > CAPACITY) { return finish(RM_FRAME_INVALID_INPUT, out, 0); } int32_t status = fn(&model.truss, buffer[1], length[1], buffer[2], length[2], out, model.n_bars, NULL); if (status == 0) {  } return finish(status, out, count); }
+/* 3-D member functions. Matrices and vectors spill as one row, row-major. */
+static int vector3(XLOPER12 *input, size_t slot) { return range(input, buffer[slot], &length[slot]) && length[slot] == 3; }
+static XLOPER12 *S43(int32_t (*fn)(const double start[3], const double end[3], const double up[3], double out[9], rm_frame_error_detail *detail), XLOPER12 *start, XLOPER12 *end, XLOPER12 *up) {
+    if (!(vector3(start, 0) && vector3(end, 1) && vector3(up, 2))) { return finish(RM_FRAME_INVALID_INPUT, out, 0); }
+    int32_t status = fn(buffer[0], buffer[1], buffer[2], out, NULL); return finish(status, out, 9);
+}
+static XLOPER12 *S44(int32_t (*fn)(double e, double g, double area, double iy, double iz, double j, double l, double out[144], rm_frame_error_detail *detail), double e, double g, double area, double iy, double iz, double j, double l) {
+    int32_t status = fn(e, g, area, iy, iz, j, l, out, NULL); return finish(status, out, 144);
+}
+static XLOPER12 *S45(int32_t (*fn)(double e, double g, double area, double iy, double iz, double j, const double start[3], const double end[3], const double up[3], double out[144], rm_frame_error_detail *detail), double e, double g, double area, double iy, double iz, double j, XLOPER12 *start, XLOPER12 *end, XLOPER12 *up) {
+    if (!(vector3(start, 0) && vector3(end, 1) && vector3(up, 2))) { return finish(RM_FRAME_INVALID_INPUT, out, 0); }
+    int32_t status = fn(e, g, area, iy, iz, j, buffer[0], buffer[1], buffer[2], out, NULL); return finish(status, out, 144);
+}
+static XLOPER12 *S46(int32_t (*fn)(double first_order, double p, double p_cr, double *out, rm_frame_error_detail *detail), double first_order, double p, double p_cr) {
+    int32_t status = fn(first_order, p, p_cr, out, NULL); return number_result(status, out[0]);
+}
+static XLOPER12 *S47(int32_t (*fn)(const double *cases, const double *factors, size_t count, size_t len, double *out, rm_frame_error_detail *detail), XLOPER12 *factors, XLOPER12 *cases) {
+    if (!(range(factors, buffer[0], &length[0]) && range(cases, buffer[1], &length[1]) && length[0] != 0 && length[1] % length[0] == 0)) { return finish(RM_FRAME_INVALID_INPUT, out, 0); }
+    size_t len = length[1] / length[0];
+    int32_t status = fn(buffer[1], buffer[0], length[0], len, out, NULL); return finish(status, out, len);
+}
 #define EXPAND(...) __VA_ARGS__
 #define SHAPE(name, shape, params, forward, type, names) \
     static const char shape##_type[] = {type}; static const char shape##_names[] = {names}; \
