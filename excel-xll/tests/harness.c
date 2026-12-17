@@ -11,7 +11,7 @@
 #include <winnls.h>
 #include <stringapiset.h>
 #include <errhandlingapi.h>
-static unsigned registered[41], failures, frees, coercions;
+static unsigned registered[46], failures, frees, coercions;
 static const char *const names[] = {
 #define UDF(name, id, shape, help) "FRAME." #id,
 #include "udf_list.h"
@@ -82,6 +82,7 @@ static int load_symbol(HMODULE dll, const char *name, void *destination, size_t 
 }
 #include "replay.c" // NOLINT(bugprone-suspicious-include): replay shares the harness callback and checks in one translation unit.
 #include "docs.c" // NOLINT(bugprone-suspicious-include): document checks share the loaded UDF dispatch and registrations.
+#include "frame3d.h"
 int main(int argc, char **argv) {
     if (argc < 2) { return 1; }
     WCHAR path[32768];
@@ -104,6 +105,7 @@ int main(int argc, char **argv) {
     check(argc >= 3 && replay(dll, argv[2]) == 0);
     for (size_t i = 0; i < sizeof(names) / sizeof(names[0]); ++i) { check(registered[i] == 1); }
     check(docs_check(dll));
+    check(frame3d_check(dll));
     double out[36]; double start[2] = {0, 0}; double end[2] = {3, 4};
     XLOPER12 cells[4] = {{.val.num = 0, .xltype = xltypeNum}, {.val.num = 0, .xltype = xltypeNum}, {.val.num = 3, .xltype = xltypeNum}, {.val.num = 4, .xltype = xltypeNum}};
     XLOPER12 a = {.val.array = {cells, 1, 2}, .xltype = xltypeMulti};
@@ -117,6 +119,6 @@ int main(int argc, char **argv) {
     XLOPER12 bad = {.val.array = {bad_cells, 1, 2}, .xltype = xltypeMulti}; numeric_error(truss(20, 2, &bad, &b));
     check(coercions > 0 && frees == coercions + 1); check(close() == 1);
     check(FreeLibrary(dll) != 0);
-    (void)printf("XLL: 41 registrations and UDF checks, %u failures\n", failures);
+    (void)printf("XLL: 46 registrations and UDF checks, %u failures\n", failures);
     return failures == 0 ? 0 : 1;
 }

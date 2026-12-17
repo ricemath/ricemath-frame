@@ -165,6 +165,12 @@ Counting starts at 0. A group that you leave out is empty. A solver fills the ar
 | [`frame_solve_with_axial`](#frame_solve_with_axial) | Tells you how a frame moves when you give the axial force of each member. |
 | [`frame_solve_p_delta`](#frame_solve_p_delta) | Tells you how a frame moves when its own axial forces change its stiffness. |
 | [`frame_solve_prescribed`](#frame_solve_prescribed) | Tells you how a frame behaves when a support moves by a known amount, for example a support that settles. |
+| [`inclined_rotation`](#inclined_rotation) | Gives the node rotation matrix as nine numbers in row order.  |
+| [`inclined_restrain`](#inclined_restrain) | Rotates node $node (from 0) of the dense row-order system and fixes its local y movement. Returns a hash with new arrays k and f. |
+| [`inclined_restore`](#inclined_restore) | Returns a new array with the values of node $node turned back to global axes. |
+| [`half_bandwidth`](#half_bandwidth) | Gives the half-bandwidth of the symmetric n by n matrix in row order. |
+| [`band_from_dense`](#band_from_dense) | Returns the lower band of the matrix, n * (bw + 1) numbers. |
+| [`band_ldlt_solve`](#band_ldlt_solve) | Solves the banded system. Returns a hash with new arrays band (the factors) and b (the solution). |
 | [`truss_solve`](#truss_solve) | Tells you how a whole truss moves under its loads, and what force each support gives. |
 | [`bar_forces`](#bar_forces) | Tells you the pull or push in each bar of a truss after you solved it. |
 | [`truss_solve_imposed`](#truss_solve_imposed) | Tells you how a truss moves when some bars have an imposed strain (for example from heat) or when a support moves by a known amount. |
@@ -1797,6 +1803,52 @@ These functions work on space members. Each has an `_f32` twin. The 3-D solver, 
 | `frame3d_global_stiffness` | `frame3d_global_stiffness_f32` | `frame3d_global_stiffness( $e, $g, $area, $iy, $iz, $j, $start, $end, $up )` |
 | `frame3d_amplify_p_delta_af` | `frame3d_amplify_p_delta_af_f32` | `frame3d_amplify_p_delta_af( $first_order, $p, $p_cr )` |
 | `frame3d_combine` | `frame3d_combine_f32` | `frame3d_combine( $cases, $factors )` |
+
+## Inclined supports and banded storage
+
+Arrays are row order. Each call returns new data and leaves the inputs as they are. Errors are thrown as for the other functions.
+
+### `inclined_rotation`
+
+Gives the node rotation matrix as nine numbers in row order. cos^2 + sin^2 must be 1.
+
+- **Call:** `Math::RiceMath::Frame::inclined_rotation( $cos, $sin )`
+- **Single precision:** call `inclined_rotation_f32` with the same arguments. It works in `f32`.
+
+### `inclined_restrain`
+
+Rotates node $node (from 0) of the dense row-order system and fixes its local y movement. Returns a hash with new arrays k and f.
+
+- **Call:** `Math::RiceMath::Frame::inclined_restrain( $k, $f, $node, $cos, $sin )`
+- **Single precision:** call `inclined_restrain_f32` with the same arguments. It works in `f32`.
+
+### `inclined_restore`
+
+Returns a new array with the values of node $node turned back to global axes.
+
+- **Call:** `Math::RiceMath::Frame::inclined_restore( $v, $node, $cos, $sin )`
+- **Single precision:** call `inclined_restore_f32` with the same arguments. It works in `f32`.
+
+### `half_bandwidth`
+
+Gives the half-bandwidth of the symmetric n by n matrix in row order.
+
+- **Call:** `Math::RiceMath::Frame::half_bandwidth( $a, $n )`
+- **Single precision:** call `half_bandwidth_f32` with the same arguments. It works in `f32`.
+
+### `band_from_dense`
+
+Returns the lower band of the matrix, n * (bw + 1) numbers.
+
+- **Call:** `Math::RiceMath::Frame::band_from_dense( $a, $n, $bw )`
+- **Single precision:** call `band_from_dense_f32` with the same arguments. It works in `f32`.
+
+### `band_ldlt_solve`
+
+Solves the banded system. Returns a hash with new arrays band (the factors) and b (the solution).
+
+- **Call:** `Math::RiceMath::Frame::band_ldlt_solve( $band, $bw, $b )`
+- **Single precision:** call `band_ldlt_solve_f32` with the same arguments. It works in `f32`.
 
 ## Errors
 

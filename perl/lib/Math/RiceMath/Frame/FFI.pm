@@ -128,6 +128,92 @@ sub array_binding {
     };
 }
 
+# Each entry: argument count, C types, and the code that makes the call and the result.
+my %skew_band = (
+    inclined_rotation => [
+        2,
+        [qw(real real real[9])],
+        sub {
+            my ( $call, $cos, $sin ) = @_;
+            my $out = [ (0) x 9 ];
+            $call->( $cos, $sin, $out );
+            return $out;
+        }
+    ],
+    inclined_restrain => [
+        5,
+        [qw(real[] size_t real[] size_t size_t real real)],
+        sub {
+            my ( $call, $k, $f, $node, $cos, $sin ) = @_;
+            my ( $matrix, $load ) = ( [ @{$k} ], [ @{$f} ] );
+            $call->( $matrix, scalar @{$matrix}, $load, scalar @{$load}, $node, $cos, $sin );
+            return { k => $matrix, f => $load };
+        }
+    ],
+    inclined_restore => [
+        4,
+        [qw(real[] size_t size_t real real)],
+        sub {
+            my ( $call, $v, $node, $cos, $sin ) = @_;
+            my $values = [ @{$v} ];
+            $call->( $values, scalar @{$values}, $node, $cos, $sin );
+            return $values;
+        }
+    ],
+    half_bandwidth => [
+        2,
+        [qw(real[] size_t size_t size_t*)],
+        sub {
+            my ( $call, $a, $n ) = @_;
+            my $width = 0;
+            $call->( [ @{$a} ], scalar @{$a}, $n, \$width );
+            return $width;
+        }
+    ],
+    band_from_dense => [
+        3,
+        [qw(real[] size_t size_t size_t real[] size_t)],
+        sub {
+            my ( $call, $a, $n, $bw ) = @_;
+            my $band = [ (0) x ( $n * ( $bw + 1 ) ) ];
+            $call->( [ @{$a} ], scalar @{$a}, $n, $bw, $band, scalar @{$band} );
+            return $band;
+        }
+    ],
+    band_ldlt_solve => [
+        3,
+        [qw(real[] size_t size_t real[] size_t)],
+        sub {
+            my ( $call, $band, $bw, $b ) = @_;
+            my ( $factors, $x ) = ( [ @{$band} ], [ @{$b} ] );
+            $call->( $factors, scalar @{$factors}, $bw, $x, scalar @{$x} );
+            return { band => $factors, b => $x };
+        }
+    ],
+);
+
+sub skew_band_binding {
+    my ($name) = @_;
+    my $single = $name =~ /_f32\z/msx;
+    my $float  = $single ? 'float' : 'double';
+    my ( $count, $types, $body ) = @{ $skew_band{ $name =~ s/_f32\z//msxr } };
+    my @types = map {s/\Areal/$float/msxr} @{$types};
+    my $fun   = ffi()->function( "rm_frame_$name", [ @types, 'uint8[208]' ], 'sint32' );
+    my $call  = sub {
+        my @args   = @_;
+        my $bytes  = [ (0) x Math::RiceMath::Frame::FFI::Detail->size ];
+        my $status = $fun->call( @args, $bytes );
+        Math::RiceMath::Frame::Error->throw( Math::RiceMath::Frame::FFI::Detail->decode($bytes) )
+            if $status;
+        return;
+    };
+    return sub {
+        my @args = @_;
+        croak "wrong argument count for $name\n" if @args != $count;
+        return $body->( $call, @args );
+    };
+}
+
 # Native pointer/count records retain their backing scalars for the whole C call.
 sub model_record {
     my ( $model, $truss, $single ) = @_;

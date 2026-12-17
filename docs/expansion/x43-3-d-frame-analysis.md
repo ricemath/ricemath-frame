@@ -37,6 +37,8 @@ this work), **left out** (not built, with the reason).
 | Perl `solve`, `solve_p_delta_gs`, `member_end_forces` | left out | the C ABI has no export for them |
 | Python `solve`, `solve_p_delta_gs`, `member_end_forces` | left out | the C ABI has no export for them (see the next row) |
 | C ABI and wasm exports of `solve`, `solve_p_delta_gs`, `member_end_forces` | left out | not yet written: they take the 3-D model types, for which the C ABI and wasm have no layout; a continuation task is needed |
+| MATLAB/Octave (`ricemath.frame.frame3d_*`), Excel Office.js (`FRAME.FRAME3D_*`) and XLL (`FRAME.FRAME3D_*`) | built | `rotation`, `local_stiffness`, `global_stiffness`, `amplify_p_delta_af`, `combine`; `matlab/tests/test_frame3d.m` checks closed forms, `excel/tests/replay.test.ts` compares bits with the wasm module, `excel-xll/tests/frame3d.h` compares bits with the C library |
+| MATLAB/Octave, Office.js and XLL `solve`, `solve_p_delta_gs`, `member_end_forces` | left out | these parts call the C ABI or wasm, which have no export for them |
 | load combination factors of any standard | left out | D13: the caller gives the factors |
 
 ## New public functions
