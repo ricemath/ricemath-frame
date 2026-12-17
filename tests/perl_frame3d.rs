@@ -16,7 +16,7 @@ for my $v (
     Math::RiceMath::Frame::frame3d_amplify_p_delta_af( 2, 30, 100 ),
     Math::RiceMath::Frame::frame3d_combine( [ [ 1, 2 ], [ 3, 5 ] ], [ 0.3, -0.7 ] ),
 ) {
-    print join( q{ }, map { unpack 'H16', pack 'd>', $_ } @{$v} ), "\n";
+    print join( q{ }, map { unpack 'H16', pack 'd>', $_ } @{$v} ), $/;
 }
 ";
 

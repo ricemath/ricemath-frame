@@ -14,7 +14,7 @@ project Dump is
       for Default_Switches ("Ada") use ("-gnat2022", "-ffp-contract=off");
    end Compiler;
 end Dump;
-";
+"#;
 
 const PROGRAM: &str = r"with Ada.Text_IO; use Ada.Text_IO;
 with Ada.Unchecked_Conversion;
