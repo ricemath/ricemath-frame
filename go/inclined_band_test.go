@@ -20,14 +20,6 @@ func near[T Float](t *testing.T, got, want T) {
 	}
 }
 
-func unstableAt(t *testing.T, err error, dof int) {
-	t.Helper()
-	var got *UnstableError
-	if !errors.As(err, &got) || got.Dof != dof {
-		t.Fatalf("error %v, want unstable at %d", err, dof)
-	}
-}
-
 // Given a roller on springs, the node moves along the surface: p c = d (kx c^2 + ky s^2).
 func testInclined[T Float](t *testing.T) {
 	t.Helper()
@@ -91,8 +83,13 @@ func testBand[T Float](t *testing.T) {
 	}
 	modelError(t, BandLdltSolve([]T{}, 0, []T{}), "")
 
-	unstableAt(t, BandLdltSolve([]T{1, 0, 1, 1}, 1, []T{1, 1}), 1)
-	unstableAt(t, BandLdltSolve([]T{T(math.NaN())}, 0, []T{1}), 0)
+	var got *UnstableError
+	if err = BandLdltSolve([]T{1, 0, 1, 1}, 1, []T{1, 1}); !errors.As(err, &got) || got.Dof != 1 {
+		t.Fatalf("error %v, want unstable at 1", err)
+	}
+	if err = BandLdltSolve([]T{T(math.NaN())}, 0, []T{1}); !errors.As(err, &got) || got.Dof != 0 {
+		t.Fatalf("error %v, want unstable at 0", err)
+	}
 	short := []T{1, 1, 1}
 	modelError(t, BandLdltSolve(short, 1, []T{1, 1}), "band")
 	modelError(t, BandLdltSolve(short, -1, []T{1}), "band")

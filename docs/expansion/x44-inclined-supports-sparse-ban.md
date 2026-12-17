@@ -21,9 +21,8 @@ The six functions marked built are exported by `capi/` (`rm_frame_*`, f64 and `_
 wasm module and its JavaScript/TypeScript wrapper (numbers 48 to 53). Tests compare the bits with Rust.
 The MATLAB binding and the Excel add-in do not have these six functions.
 Python support (ctypes and pyo3) is not added: the six functions are not callable from `python/`.
-The Go port (`go/`) has the six functions marked built (`InclinedRotation`, `InclinedRestrain`,
-`InclinedRestore`, `HalfBandwidth`, `BandFromDense`, `BandLdltSolve`), in f64 and f32. With the tag
-`ricemath_capi`, a test compares their f64 bits with the C library.
+The Go port (`go/`) has the six functions marked built, in f64 and f32. With the tag `ricemath_capi`,
+a test compares their f64 bits with the C library.
 ## Reference sources (`tests/inclined_band.rs`)
 Hand-derived closed forms: the free-direction balance `P c = d (kx c^2 + ky s^2)`; the tridiagonal
 `x_i = i (n + 1 - i) / 2`; a pentadiagonal system with a chosen `x` (right side `A x`).

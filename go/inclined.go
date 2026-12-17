@@ -13,11 +13,11 @@ func checkAxes[T Float](cos, sin T) error {
 	return invalid("cos", "cos^2 + sin^2 must be 1 within 64 eps")
 }
 
-// rot2 applies T to the pair at v[at], v[at+1]; a negated sin gives T^T.
-func rot2[T Float](v []T, at int, cos, sin T) {
-	x, y := v[at], v[at+1]
+// rot2 applies T to the pair v[at], v[at+step]; a negated sin gives T^T.
+func rot2[T Float](v []T, at, step int, cos, sin T) {
+	x, y := v[at], v[at+step]
 	v[at] = T(cos*x) + T(sin*y)
-	v[at+1] = T(cos*y) - T(sin*x)
+	v[at+step] = T(cos*y) - T(sin*x)
 }
 
 // InclinedRotation returns the node rotation matrix T for a surface with the direction cosines
@@ -47,17 +47,14 @@ func InclinedRestrain[T Float](k, f []T, node int, cos, sin T) error {
 	}
 	at := 3 * node
 	for j := 0; j < n; j++ {
-		x, y := k[at*n+j], k[(at+1)*n+j]
-		k[at*n+j] = T(cos*x) + T(sin*y)
-		k[(at+1)*n+j] = T(cos*y) - T(sin*x)
+		rot2(k, at*n+j, n, cos, sin)
 	}
 	for i := 0; i < n; i++ {
-		rot2(k, i*n+at, cos, sin)
+		rot2(k, i*n+at, 1, cos, sin)
 	}
-	rot2(f, at, cos, sin)
+	rot2(f, at, 1, cos, sin)
 	for i := 0; i < n; i++ {
-		k[i*n+at+1] = 0
-		k[(at+1)*n+i] = 0
+		k[i*n+at+1], k[(at+1)*n+i] = 0, 0
 	}
 	k[(at+1)*(n+1)] = 1
 	f[at+1] = 0
@@ -74,6 +71,6 @@ func InclinedRestore[T Float](v []T, node int, cos, sin T) error {
 		return invalid("node", "must be a node of the system")
 	}
 	var z T
-	rot2(v, 3*node, cos, z-sin)
+	rot2(v, 3*node, 1, cos, z-sin)
 	return nil
 }

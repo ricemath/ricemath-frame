@@ -86,16 +86,14 @@ func bandFactor[T Float](band []T, n, bw int) error {
 		for j := first; j < i; j++ {
 			s := band[i*w+(i-j)]
 			for k := max(j-bw, first); k < j; k++ {
-				product := T(band[i*w+(i-k)] * band[j*w+(j-k)])
-				s -= T(product * band[k*w])
+				s -= T(T(band[i*w+(i-k)]*band[j*w+(j-k)]) * band[k*w])
 			}
 			band[i*w+(i-j)] = s / band[j*w]
 		}
 		d := original
 		for k := first; k < i; k++ {
 			l := band[i*w+(i-k)]
-			square := T(l * l)
-			d -= T(square * band[k*w])
+			d -= T(T(l*l) * band[k*w])
 		}
 		pivotOK := d > T(limit*original)
 		if !pivotOK {
