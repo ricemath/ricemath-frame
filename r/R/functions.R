@@ -98,6 +98,7 @@ rmf_call_raw <- function(id, values, single = FALSE) {
 }
 
 .make_fixed <- function(name, spec, single) {
+  force(name); force(spec); force(single)
   id <- as.integer(spec[1])
   nargs <- length(spec) - 1L
   fname <- if (single) paste0(name, "_f32") else name
@@ -123,6 +124,7 @@ for (.name in names(.fixed)) {
 rm(.name)
 
 .make_counted <- function(name, id, single) {
+  force(name); force(id); force(single)
   fname <- if (single) paste0(name, "_f32") else name
   force(id)
   switch(name,
@@ -172,6 +174,7 @@ rm(.name)
 }
 
 .make_model <- function(name, id, single) {
+  force(name); force(id); force(single)
   fname <- if (single) paste0(name, "_f32") else name
   truss <- grepl("truss|bar_", name)
   ndof <- function(model) nrow(as.matrix(model$nodes)) * (if (truss) 2L else 3L)
@@ -217,4 +220,4 @@ rm(.name)
 
 error_kind <- function(code) .Call(rmf_error_kind, as.integer(code))
 error_kind_name <- function(code) .Call(rmf_error_kind_name, as.integer(code))
-rmf_version <- function() .Call(rmf_version)
+rmf_version <- function() .Call("rmf_version", PACKAGE = "ricemathframe")
