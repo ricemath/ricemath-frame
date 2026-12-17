@@ -64,7 +64,7 @@ if ( -f $cargo_path ) {
     is( $perl_version, $version, 'Perl and Cargo versions match' );
 }
 is( scalar @Math::RiceMath::Frame::EXPORT_OK,
-    94, 'part three and inclined/band exports in both precisions' );
+    104, 'part three, 3-D and inclined/band exports in both precisions' );
 
 # Given the repository, when the CPAN workflow is read, then releases test before tag-only upload.
 my $root = File::Spec->catdir( $dist, '..' );
