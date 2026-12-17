@@ -2769,3 +2769,19 @@ ok  	ricemath.com/frame	5.247s
 ok  	ricemath.com/frame/cgo	1.468s
 ?   	ricemath.com/frame/internal/capiref	[no test files]
 ?   	ricemath.com/frame/internal/fixture	[no test files]
+PASS
+ok  	ricemath.com/frame	0.007s
+goos: linux
+goarch: amd64
+pkg: ricemath.com/frame/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
+BenchmarkFrameLocalStiffnessGo-88     	       1	     55703 ns/op
+BenchmarkFrameLocalStiffnessCgo-88    	       1	     21547 ns/op
+BenchmarkFefLinearGo-88               	       1	     12078 ns/op
+BenchmarkFefLinearCgo-88              	       1	      6555 ns/op
+PASS
+ok  	ricemath.com/frame/cgo	0.027s
+?   	ricemath.com/frame/internal/capiref	[no test files]
+?   	ricemath.com/frame/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
