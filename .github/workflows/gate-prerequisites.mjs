@@ -49,6 +49,8 @@ const tools = [
   "x86_64-w64-mingw32-gcc",
   "eslint",
   "prettier",
+  "R",
+  "Rscript",
 ];
 const targets = [
   "aarch64-unknown-linux-gnu",
@@ -624,6 +626,8 @@ test("gate-setup.sh provides every tool that tools/gate.sh requires", () => {
     eslint: "eslint@",
     prettier: "prettier@",
     maturin: "maturin==",
+    R: "r-base",
+    Rscript: "r-base",
   };
   for (const tool of required) {
     if (image.has(tool)) continue;
