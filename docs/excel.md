@@ -559,13 +559,13 @@ TRUE
 
 **In plain words:** Rotates a dense system at one node and fixes the local y dof.
 
-`=FRAME.INCLINED_RESTRAIN(k, f, node, cos, sin)`: `k` (n²), `f` (n), `node` from zero. Result: k then f.
+`=FRAME.INCLINED_RESTRAIN(k, f, node, cos, sin)`: `k` (n²), `f` (n), `node` from zero, `cos` and `sin` of the support angle. Result: k then f.
 
 ### `INCLINED_RESTORE`
 
 **In plain words:** Rotates the values of a node from local to global axes.
 
-`=FRAME.INCLINED_RESTORE(v, node, cos, sin)`: `v` (n), `node` from zero. Result: n values.
+`=FRAME.INCLINED_RESTORE(v, node, cos, sin)`: `v` (n), `node` from zero, `cos` and `sin` of the support angle. Result: n values.
 
 ### `HALF_BANDWIDTH`
 
