@@ -82,9 +82,14 @@ func TestLocalStiffness3MatchesClosedForms(t *testing.T) {
 		i, j int
 		want float64
 	}{
-		{0, 6, -t3E * t3A / l}, {3, 9, -t3G * t3J / l},
-		{1, 1, 12 * eiZ / (l * l * l)}, {1, 5, 6 * eiZ / (l * l)}, {5, 11, 2 * eiZ / l},
-		{2, 2, 12 * eiY / (l * l * l)}, {2, 4, -6 * eiY / (l * l)}, {4, 4, 4 * eiY / l},
+		{0, 6, -t3E * t3A / l},
+		{3, 9, -t3G * t3J / l},
+		{1, 1, 12 * eiZ / (l * l * l)},
+		{1, 5, 6 * eiZ / (l * l)},
+		{5, 11, 2 * eiZ / l},
+		{2, 2, 12 * eiY / (l * l * l)},
+		{2, 4, -6 * eiY / (l * l)},
+		{4, 4, 4 * eiY / l},
 	} {
 		close3(t, []float64{k[c.i][c.j], k[c.j][c.i]}, []float64{c.want, c.want}, 1e-12)
 	}
