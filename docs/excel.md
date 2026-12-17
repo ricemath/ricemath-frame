@@ -139,6 +139,8 @@ per member but starts from zero. A failed positive-pivot test reports a mechanis
 
 Index of functions:
 
+- [`BAND_FROM_DENSE`](#band_from_dense)
+- [`BAND_LDLT_SOLVE`](#band_ldlt_solve)
 - [`BAR_FORCES`](#bar_forces)
 - [`BAR_FORCES_IMPOSED`](#bar_forces_imposed)
 - [`CHECK_SLICES`](#check_slices)
@@ -160,9 +162,13 @@ Index of functions:
 - [`FRAME_LOCAL_GEOMETRIC_STIFFNESS`](#frame_local_geometric_stiffness)
 - [`FRAME_LOCAL_STIFFNESS`](#frame_local_stiffness)
 - [`FRAME_SOLVE`](#frame_solve)
-- [`FRAME_SOLVE_P_DELTA`](#frame_solve_p_delta)
 - [`FRAME_SOLVE_PRESCRIBED`](#frame_solve_prescribed)
+- [`FRAME_SOLVE_P_DELTA`](#frame_solve_p_delta)
 - [`FRAME_SOLVE_WITH_AXIAL`](#frame_solve_with_axial)
+- [`HALF_BANDWIDTH`](#half_bandwidth)
+- [`INCLINED_RESTORE`](#inclined_restore)
+- [`INCLINED_RESTRAIN`](#inclined_restrain)
+- [`INCLINED_ROTATION`](#inclined_rotation)
 - [`LDLT_SOLVE`](#ldlt_solve)
 - [`LOCAL_LOAD`](#local_load)
 - [`MEMBER_END_FORCES`](#member_end_forces)
@@ -542,6 +548,139 @@ TRUE
 ```
 
 - **Method:** It adds each value of each case, times the factor of that case.
+
+### `INCLINED_ROTATION`
+
+**In plain words:** Gives the rotation matrix of an inclined support.
+
+- **Call:** `=FRAME.INCLINED_ROTATION(cos, sin)`. The add-in uses double precision (`f64`) only.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `cos` | cell or range (values are read row by row) | unitless | Cosine of the support angle | finite |
+  | `sin` | cell or range (values are read row by row) | unitless | Sine of the support angle | finite, cos² + sin² = 1 |
+
+- **Result:** Row-major 3 by 3 rotation T as a column.
+- **Errors:** a value is not finite, or a size or index is not valid. `#NUM!` shows an input that is not valid or a result that is not finite: read the hover text, then correct the input that it names.
+- **Example:**
+
+```excel
+=FRAME.INCLINED_ROTATION(0.6,0.8)
+```
+
+```text
+0.600000000000, 0.800000000000, 0.000000000000, -0.800000000000, 0.600000000000, 0.000000000000, 0.000000000000, 0.000000000000, 1.00000000000
+```
+
+- **Method:** It builds T from the direction cosines of the support.
+
+### `INCLINED_RESTRAIN`
+
+**In plain words:** Rotates a dense system at one node and fixes the local y dof.
+
+- **Call:** `=FRAME.INCLINED_RESTRAIN(k, f, node, cos, sin)`. The add-in uses double precision (`f64`) only.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `k` | cell or range (values are read row by row) | any one set of units | Row-major n by n stiffness | finite, n² values |
+  | `f` | cell or range (values are read row by row) | any one set of units | Load values | finite, n values |
+  | `node` | cell or range (values are read row by row) | unitless | Node index from zero | integer, 3 node + 2 < n |
+  | `cos` | cell or range (values are read row by row) | unitless | Cosine of the support angle | finite |
+  | `sin` | cell or range (values are read row by row) | unitless | Sine of the support angle | finite |
+
+- **Result:** The rotated k (n² values), then the rotated f (n values), as a column.
+- **Errors:** a value is not finite, or a size or index is not valid. `#NUM!` shows an input that is not valid or a result that is not finite: read the hover text, then correct the input that it names.
+- **Method:** It forms T K Tᵀ and T f, then fixes the local y dof by elimination.
+
+### `INCLINED_RESTORE`
+
+**In plain words:** Rotates the values of a node from local to global axes.
+
+- **Call:** `=FRAME.INCLINED_RESTORE(v, node, cos, sin)`. The add-in uses double precision (`f64`) only.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `v` | cell or range (values are read row by row) | any one set of units | Values of the nodes | finite, n values |
+  | `node` | cell or range (values are read row by row) | unitless | Node index from zero | integer, 3 node + 2 < n |
+  | `cos` | cell or range (values are read row by row) | unitless | Cosine of the support angle | finite |
+  | `sin` | cell or range (values are read row by row) | unitless | Sine of the support angle | finite |
+
+- **Result:** The values in global axes as a column.
+- **Errors:** a value is not finite, or a size or index is not valid. `#NUM!` shows an input that is not valid or a result that is not finite: read the hover text, then correct the input that it names.
+- **Method:** It applies Tᵀ to the three values of the node.
+
+### `HALF_BANDWIDTH`
+
+**In plain words:** Gives the half-bandwidth of a dense matrix.
+
+- **Call:** `=FRAME.HALF_BANDWIDTH(a, n)`. The add-in uses double precision (`f64`) only.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `a` | cell or range (values are read row by row) | any one set of units | Row-major n by n matrix | finite, n² values |
+  | `n` | cell or range (values are read row by row) | unitless | Order of the matrix | safe nonnegative integer |
+
+- **Result:** The half-bandwidth as one value.
+- **Errors:** a value is not finite, or a size or index is not valid. `#NUM!` shows an input that is not valid or a result that is not finite: read the hover text, then correct the input that it names.
+- **Example:**
+
+```excel
+=FRAME.HALF_BANDWIDTH({2,-1,0,-1,2,-1,0,-1,2},3)
+```
+
+```text
+1.00000000000
+```
+
+- **Method:** It finds the largest distance of a non-zero entry from the diagonal.
+
+### `BAND_FROM_DENSE`
+
+**In plain words:** Copies the lower band of a dense matrix.
+
+- **Call:** `=FRAME.BAND_FROM_DENSE(a, n, bw)`. The add-in uses double precision (`f64`) only.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `a` | cell or range (values are read row by row) | any one set of units | Row-major n by n matrix | finite, n² values |
+  | `n` | cell or range (values are read row by row) | unitless | Order of the matrix | safe nonnegative integer |
+  | `bw` | cell or range (values are read row by row) | unitless | Half-bandwidth | safe nonnegative integer, not below that of a |
+
+- **Result:** Band rows of n (bw + 1) values as a column; row i holds A[i][i-d] at i (bw + 1) + d.
+- **Errors:** a value is not finite, or a size or index is not valid. `#NUM!` shows an input that is not valid or a result that is not finite: read the hover text, then correct the input that it names.
+- **Method:** It copies each entry within the band.
+
+### `BAND_LDLT_SOLVE`
+
+**In plain words:** Solves a symmetric positive definite banded system.
+
+- **Call:** `=FRAME.BAND_LDLT_SOLVE(band, bw, b)`. The add-in uses double precision (`f64`) only.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `band` | cell or range (values are read row by row) | any one set of units | Lower band as BAND_FROM_DENSE gives | finite, n (bw + 1) values |
+  | `bw` | cell or range (values are read row by row) | unitless | Half-bandwidth | safe nonnegative integer |
+  | `b` | cell or range (values are read row by row) | any one set of units | Right-hand side | finite, n values |
+
+- **Result:** The solution x as a column.
+- **Errors:** a value is not finite, or a size or index is not valid. `#NUM!` shows an input that is not valid or a result that is not finite: read the hover text, then correct the input that it names.
+- **Example:**
+
+```excel
+=FRAME.BAND_LDLT_SOLVE({2,0,2,-1,2,-1},1,{1,1,1})
+```
+
+```text
+1.50000000000, 2.00000000000, 1.50000000000
+```
+
+- **Method:** It factors the band as L D Lᵀ and substitutes, with the pivot test of LDLT_SOLVE.
 
 ### `FRAME3D_GLOBAL_STIFFNESS`
 
