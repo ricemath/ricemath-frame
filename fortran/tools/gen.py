@@ -22,38 +22,40 @@ KINDS = {
 MODEL = re.compile(r"_(check|solve|forces)(_|$)")
 
 
-def wrap(line):
+def wrap(line: str) -> list[str]:
     """Break a long Fortran line with continuation marks."""
     out, pad = [], ""
     while len(pad + line) > 96:
         cut = line.rfind(" ", 0, 94 - len(pad))
         out.append(pad + line[:cut] + " &")
         line, pad = line[cut + 1 :], "    "
-    return out + [pad + line]
+    return [*out, pad + line]
 
 
-def parse():
+def parse() -> tuple[list, list, list]:
     """Return the constants, the structs and the functions of the header."""
     text = HEADER.read_text()
-    consts = re.findall(r"^#define (RM_FRAME_\w+) (\d+)", text, re.M)
+    consts = re.findall(r"^#define (RM_FRAME_\w+) (\d+)", text, re.MULTILINE)
     structs = [(n, b) for b, n in re.findall(r"typedef struct \{(.*?)\} (\w+);", text)]
     funcs = []
-    for ret, name, params in re.findall(r"^(int32_t|const char \*)\s*(\w+)\((.*?)\);", text, re.M):
+    for ret, name, params in re.findall(
+        r"^(int32_t|const char \*)\s*(\w+)\((.*?)\);", text, re.MULTILINE
+    ):
         args = []
         for p in [] if params == "void" else params.split(","):
-            p = p.strip()
-            m = re.match(r"(const )?(\w+) \(\*(\w+)\)\[(\d+)\]$", p)
+            text_ = p.strip()
+            m = re.match(r"(const )?(\w+) \(\*(\w+)\)\[(\d+)\]$", text_)
             if m:
                 args.append((m[2], m[3], "ptr", bool(m[1]), 0))
                 continue
-            m = re.match(r"(const )?(\w+) (\*?)(\w+)(?:\[(\d+)\])?$", p)
+            m = re.match(r"(const )?(\w+) (\*?)(\w+)(?:\[(\d+)\])?$", text_)
             form = "ptr" if m[3] else "arr" if m[5] else "val"
             args.append((m[2], m[4], form, bool(m[1]), int(m[5] or 0)))
         funcs.append((ret, name, args))
     return consts, structs, funcs
 
 
-def fields(body):
+def fields(body: str) -> list[str]:
     """Return the Fortran field lines of a struct body."""
     out = []
     for f in filter(None, (s.strip() for s in body.split(";"))):
@@ -67,7 +69,7 @@ def fields(body):
     return out
 
 
-def declare(arg):
+def declare(arg: tuple) -> str:
     """Return the Fortran declaration of one dummy argument."""
     t, n, form, const, _ = arg
     intent = "in" if const else "inout"
@@ -80,10 +82,16 @@ def declare(arg):
     return f"{KINDS[t][0]}, intent({intent}) :: {n}" + ("" if scalar else "(*)")
 
 
-def module(consts, structs, funcs):
+def module(consts: list, structs: list, funcs: list) -> str:
     """Return the text of the Fortran module."""
-    lines = [f"! {BANNER}", "module ricemath_frame", "  use, intrinsic :: iso_c_binding",
-             "  implicit none", "  public", ""]
+    lines = [
+        f"! {BANNER}",
+        "module ricemath_frame",
+        "  use, intrinsic :: iso_c_binding",
+        "  implicit none",
+        "  public",
+        "",
+    ]
     lines += [f"  integer(c_int32_t), parameter :: {n} = {v}" for n, v in consts]
     for name, body in structs:
         lines += ["", f"  type, bind(c) :: {name}"]
@@ -91,12 +99,14 @@ def module(consts, structs, funcs):
     lines += ["", "  interface"]
     for ret, name, args in funcs:
         res = "type(c_ptr)" if "char" in ret else "integer(c_int32_t)"
-        head = f"function {name}({', '.join(a[1] for a in args)}) bind(c, name=\"{name}\") result(res)"
+        head = (
+            f'function {name}({", ".join(a[1] for a in args)}) bind(c, name="{name}") result(res)'
+        )
         decls = [declare(a) for a in args]
         if "amplify" in name:
             decls = [d.replace("out(*)", "out") for d in decls]
-        body = ["import", "implicit none"] + decls + [f"{res} :: res"]
-        for i, x in enumerate([head] + body + [f"end function {name}"]):
+        body = ["import", "implicit none", *decls, f"{res} :: res"]
+        for i, x in enumerate([head, *body, f"end function {name}"]):
             pad = "    " if i in (0, len(body) + 1) else "      "
             lines += [pad + w for w in wrap(x)]
     lines += ["  end interface", "", "contains", ""]
@@ -135,17 +145,57 @@ TEXT_HELPERS = """
 """
 
 
-def value(t, n, fname):
+def value(t: str, n: str, fname: str) -> float:
     """Return the test input of a scalar argument."""
     along = re.search(r"fef|section|partial|linear", fname)
-    reals = dict(e=200000, g=80000, i=0.25, iy=0.2, iz=0.3, j=0.125, area=0.5, a_shear=0.375,
-                 l=4, x=1.5, b=3, w=-10, w1=-5, w2=-8, n=-3, m=6, qx=2, qy=-3, alpha=0.00001,
-                 dt=20, dt_grad=5, depth=0.25, k1=1000, k2=2000, cos=0.6, sin=0.8,
-                 first_order=10, p_cr=20, tol=0.000001)
+    reals = {
+        "e": 200000,
+        "g": 80000,
+        "i": 0.25,
+        "iy": 0.2,
+        "iz": 0.3,
+        "j": 0.125,
+        "area": 0.5,
+        "a_shear": 0.375,
+        "l": 4,
+        "x": 1.5,
+        "b": 3,
+        "w": -10,
+        "w1": -5,
+        "w2": -8,
+        "n": -3,
+        "m": 6,
+        "qx": 2,
+        "qy": -3,
+        "alpha": 0.00001,
+        "dt": 20,
+        "dt_grad": 5,
+        "depth": 0.25,
+        "k1": 1000,
+        "k2": 2000,
+        "cos": 0.6,
+        "sin": 0.8,
+        "first_order": 10,
+        "p_cr": 20,
+        "tol": 0.000001,
+    }
     reals["a"] = 1 if along else 0.5
     reals["p"] = 5 if "amplify" in fname else -7
-    sizes = dict(n=3, count=2, len=3, node=0, bw=1, a_len=9, b_len=3, k_len=36, band_len=6,
-                 work=100, disp=3, react=3, max_iter=50)
+    sizes = {
+        "n": 3,
+        "count": 2,
+        "len": 3,
+        "node": 0,
+        "bw": 1,
+        "a_len": 9,
+        "b_len": 3,
+        "k_len": 36,
+        "band_len": 6,
+        "work": 100,
+        "disp": 3,
+        "react": 3,
+        "max_iter": 50,
+    }
     if "inclined_re" in fname:
         sizes["n"] = 6
     if t == "size_t":
@@ -155,29 +205,33 @@ def value(t, n, fname):
     return reals[n]
 
 
-def buffer(fname, n, size):
+def buffer(fname: str, n: str, size: int) -> list:
     """Return the initial values of an array argument of a numeric function."""
-    fixed = dict(start=[0, 0, 0], end=[3, 4, 1], up=[0, 1, 0], load=[-5, -8, 1, 3],
-                 fef=[1, 2, 3, 4, 5, 6], q=[1, 2, 3, 4, 5, 6], d=[0, 0.5, 0.25, 0, 0.125, 0.5],
-                 cases=[1, 2, 3, 4, 5, 6], factors=[2, 3])
-    spd = [4, 1, 0, 1, 4, 1, 0, 1, 4]
-    if n in fixed and not (n == "d"):
+    fixed = {
+        "start": [0, 0, 0],
+        "end": [3, 4, 1],
+        "up": [0, 1, 0],
+        "load": [-5, -8, 1, 3],
+        "fef": [1, 2, 3, 4, 5, 6],
+        "q": [1, 2, 3, 4, 5, 6],
+        "cases": [1, 2, 3, 4, 5, 6],
+        "factors": [2, 3],
+    }
+    named = {
+        "d": [0, 0.5, 0.25, 0, 0.125, 0.5],
+        "a": [4, 1, 0, 1, 4, 1, 0, 1, 4],
+        "b": [1, 2, 3],
+        "band": [4, 1, 4, 1, 4, 0] if "solve" in fname else [0] * 6,
+        "k": [(i % 7) + 1 for i in range(36)],
+        "f": [(i % 7) + 1 for i in range(6)],
+        "v": [(i % 7) + 1 for i in range(6)],
+    }
+    if n in fixed:
         return fixed[n][: size or len(fixed[n])]
-    if n == "d":
-        return fixed[n]
-    if n == "a":
-        return spd
-    if n == "b":
-        return [1, 2, 3]
-    if n == "band":
-        return [4, 1, 4, 1, 4, 0] if "solve" in fname else [0] * 6
-    if n in ("k", "f", "v"):
-        count = 36 if n == "k" else 6
-        return [(i % 7) + 1 for i in range(count)]
-    return [0] * (size or 144)
+    return named.get(n, [0] * (size or 144))
 
 
-def calls(fname, args):
+def calls(fname: str, args: list) -> tuple[list, ...]:
     """Return the C body and the Fortran parts of one comparison."""
     cdecl, fdecl, finit, cargs, fargs, cout, fout = [], [], [], [], [], [], []
     for t, n, form, const, k in args:
@@ -191,8 +245,11 @@ def calls(fname, args):
         if form == "val":
             val = value(t, n, fname)
             cargs.append(f"({ct}){val}")
-            fargs.append(f"{val}{suffix}" if t not in ("double", "float")
-                         else f"real({float(val)!r}_c_double, {KINDS[t][1]})")
+            fargs.append(
+                f"{val}{suffix}"
+                if t not in ("double", "float")
+                else f"real({float(val)!r}_c_double, {KINDS[t][1]})"
+            )
             continue
         if t == "size_t":
             cdecl.append(f"size_t {v} = 0;")
@@ -220,41 +277,63 @@ def calls(fname, args):
     return cdecl, fdecl, finit, cargs, fargs, cout, fout
 
 
-def tests(funcs):
+def tests(funcs: list) -> tuple[str, str]:
     """Return the C reference file and the Fortran comparison program."""
     c = [f"/* {BANNER} */", '#include "ricemath_frame.h"', ""]
-    subs, main, iface = [], [], []
+    subs, main = [], []
     for ret, name, args in funcs:
-        if "char" in ret or name == "rm_frame_error_kind" or MODEL.search(name[len("rm_frame_"):]):
+        if "char" in ret or name == "rm_frame_error_kind" or MODEL.search(name[len("rm_frame_") :]):
             continue
         cdecl, fdecl, finit, cargs, fargs, cout, fout = calls(name, args)
         c += [f"int ref_{name}(double *res) {{", "  int m = 0;"] + ["  " + x for x in cdecl]
         c += [f"  int32_t code = {name}({', '.join(cargs)});", "  res[m++] = code;"]
         c += ["  " + x for x in cout] + ["  return m;", "}", ""]
-        sub = "t_" + name[len("rm_frame_"):]
+        sub = "t_" + name[len("rm_frame_") :]
         main.append(f"  call {sub}()")
         body = [f"subroutine {sub}()"]
-        body += [f"  interface", f"    function ref(res) bind(c, name=\"ref_{name}\") result(m)",
-                 "      import :: c_int, c_double", "      real(c_double), intent(inout) :: res(*)",
-                 "      integer(c_int) :: m", "    end function ref", "  end interface"]
-        body += ["  " + x for x in fdecl] + ["  integer(c_int32_t) :: code",
-                 "  integer(c_int) :: m", "  real(c_double) :: want(512)"]
+        body += [
+            "  interface",
+            f'    function ref(res) bind(c, name="ref_{name}") result(m)',
+            "      import :: c_int, c_double",
+            "      real(c_double), intent(inout) :: res(*)",
+            "      integer(c_int) :: m",
+            "    end function ref",
+            "  end interface",
+        ]
+        body += ["  " + x for x in fdecl] + [
+            "  integer(c_int32_t) :: code",
+            "  integer(c_int) :: m",
+            "  real(c_double) :: want(512)",
+        ]
         body += ["  " + x for x in finit]
-        body += [f"  code = {name}({', '.join(fargs)})", "  got_n = 0",
-                 "  call put([real(code, c_double)])"]
+        body += [
+            f"  code = {name}({', '.join(fargs)})",
+            "  got_n = 0",
+            "  call put([real(code, c_double)])",
+        ]
         body += ["  " + x for x in fout]
-        body += ["  m = ref(want)", f"  call compare(\"{name}\", want(1:m))",
-                 f"end subroutine {sub}"]
+        body += ["  m = ref(want)", f'  call compare("{name}", want(1:m))', f"end subroutine {sub}"]
         subs += [w for x in body for w in wrap(x)] + [""]
-    f = [f"! {BANNER}", "!> Every function without a model argument gives the result of the C library.",
-         "program test_all_functions", "  use, intrinsic :: iso_c_binding",
-         "  use ricemath_frame", "  implicit none", "  real(c_double) :: got(512)",
-         "  integer :: got_n, failures, checked", "  failures = 0", "  checked = 0"]
+    f = [
+        f"! {BANNER}",
+        "!> Every function without a model argument gives the result of the C library.",
+        "program test_all_functions",
+        "  use, intrinsic :: iso_c_binding",
+        "  use ricemath_frame",
+        "  implicit none",
+        "  real(c_double) :: got(512)",
+        "  integer :: got_n, failures, checked",
+        "  failures = 0",
+        "  checked = 0",
+    ]
     f += main
-    f += ["  if (failures > 0) error stop \"all_functions: results differ\"",
-          "  print '(a,i0,a)', \"all_functions: \", checked, \" functions agree with C\"",
-          "contains", ""]
-    f += CHECKS.strip("\n").splitlines() + [""] + subs + ["end program test_all_functions", ""]
+    f += [
+        '  if (failures > 0) error stop "all_functions: results differ"',
+        '  print \'(a,i0,a)\', "all_functions: ", checked, " functions agree with C"',
+        "contains",
+        "",
+    ]
+    f += [*CHECKS.strip("\n").splitlines(), "", *subs, "end program test_all_functions", ""]
     return "\n".join(c), "\n".join(f)
 
 
@@ -281,7 +360,7 @@ end subroutine compare
 """
 
 
-def main():
+def main() -> int:
     """Write the generated files, or check that they are current."""
     consts, structs, funcs = parse()
     cref, ftest = tests(funcs)
