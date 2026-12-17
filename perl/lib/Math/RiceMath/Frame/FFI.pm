@@ -46,7 +46,34 @@ sub ffi {
 sub binding {
     my ( $name, $cname, $names, $length, $single ) = @_;
     return model_binding( $name, $cname, $names, $single ) if $names =~ /\A(?:frame|truss) /msx;
+    return combine_binding( $cname, $single ) if $name =~ /\Aframe3d_combine/msx;
     return array_binding( $name, $cname, $names, $length, $single );
+}
+
+# The C export takes the cases as one row-major block of count rows of len values.
+sub combine_binding {
+    my ( $cname, $single ) = @_;
+    my $float = $single ? 'float' : 'double';
+    my $fun   = ffi()->function( $cname,
+        [ "$float\[\]", "$float\[\]", 'size_t', 'size_t', "$float\[\]", 'uint8[208]' ], 'sint32' );
+    return sub {
+        my @args = @_;
+        croak "wrong argument count for frame3d_combine\n" if @args != 2;
+        my ( $cases, $factors ) = @args;
+        croak "cases must be an array of array references\n"
+            if ref $cases ne 'ARRAY' || grep { ref ne 'ARRAY' } @{$cases};
+        croak "factors must hold one value per case\n"
+            if ref $factors ne 'ARRAY' || @{$factors} != @{$cases};
+        my $len = @{$cases} ? @{ $cases->[0] } : 0;
+        croak "each case must have the same length\n" if grep { @{$_} != $len } @{$cases};
+        my @flat   = map { @{$_} } @{$cases};
+        my $out    = [ (0) x $len ];
+        my $bytes  = [ (0) x Math::RiceMath::Frame::FFI::Detail->size ];
+        my $status = $fun->call( \@flat, $factors, scalar @{$cases}, $len, $out, $bytes );
+        Math::RiceMath::Frame::Error->throw( Math::RiceMath::Frame::FFI::Detail->decode($bytes) )
+            if $status;
+        return $out;
+    };
 }
 
 sub array_binding {

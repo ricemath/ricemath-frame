@@ -133,6 +133,11 @@ my @functions = (
     [ 'section_deflection_point',         'd e i p a l x',                            2 ],
     [ 'section_deflection_couple',        'd e i m a l x',                            2 ],
     [ 'section_deflection_linear',        'd e i load l x',                           2 ],
+    [ 'frame3d_rotation',                 'start end up',                             9 ],
+    [ 'frame3d_local_stiffness',          'e g area iy iz j l',                       144 ],
+    [ 'frame3d_global_stiffness',         'e g area iy iz j start end up',            144 ],
+    [ 'frame3d_amplify_p_delta_af',       'first_order p p_cr',                       1 ],
+    [ 'frame3d_combine',                  'cases factors',                            0 ],
 );
 
 for my $row (@functions) {
