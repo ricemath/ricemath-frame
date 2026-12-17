@@ -177,14 +177,14 @@ is
    end Rotation;
 
    procedure Add_Bending
-     (K : in out Matrix_12; At : Index_4; Block : Block_4; Sign : Real)
+     (K : in out Matrix_12; Slots : Index_4; Block : Block_4; Sign : Real)
    is
       Flip : constant Vector_4 := [One, Sign, One, Sign];
    begin
       for I in 0 .. 3 loop
          for J in 0 .. 3 loop
-            K (At (I)) (At (J)) :=
-              K (At (I)) (At (J)) + Flip (I) * Flip (J) * Block (I) (J);
+            K (Slots (I)) (Slots (J)) :=
+              K (Slots (I)) (Slots (J)) + Flip (I) * Flip (J) * Block (I) (J);
          end loop;
       end loop;
    end Add_Bending;
@@ -201,14 +201,14 @@ is
    is ([[A, B, -A, B], [B, Cc, -B, D], [-A, -B, A, -B], [B, D, -B, Cc]]);
 
    procedure Add_Plane
-     (K : in out Matrix_12; At : Index_4; Ei, L, Sign : Real)
+     (K : in out Matrix_12; Slots : Index_4; Ei, L, Sign : Real)
    is
       A  : constant Real := C (12.0) * Ei / L / L / L;
       B  : constant Real := C (6.0) * Ei / L / L;
       Cc : constant Real := C (4.0) * Ei / L;
       D  : constant Real := C (2.0) * Ei / L;
    begin
-      Add_Bending (K, At, Bend_Block (A, B, Cc, D), Sign);
+      Add_Bending (K, Slots, Bend_Block (A, B, Cc, D), Sign);
    end Add_Plane;
 
    function Elastic (E, G, Area, Iy, Iz, J, L : Real) return Matrix_12 is
@@ -268,14 +268,14 @@ is
      (E, G, Area, Iy, Iz, J, L : Real) return Matrix_Results.Result
    is
       F : constant Error := Check_Section (E, G, Area, Iy, Iz, J);
-      G : Error;
+      H : Error;
    begin
       if F.Kind /= Success then
          return Fail_Matrix (F);
       end if;
-      G := Positive_Value ("l", L);
-      if G.Kind /= Success then
-         return Fail_Matrix (G);
+      H := Positive_Value ("l", L);
+      if H.Kind /= Success then
+         return Fail_Matrix (H);
       end if;
       return Checked (Elastic (E, G, Area, Iy, Iz, J, L));
    end Local_Stiffness;
@@ -462,7 +462,7 @@ is
             Spring := Spring + S.Spring (Comp);
          end if;
       end loop;
-      return [if Fixed then One else Zero, Spring, Zero];
+      return [(if Fixed then One else Zero), Spring, Zero];
    end Restraint;
 
    function Held (Item : Frame3; D : Natural) return Boolean
@@ -963,7 +963,9 @@ is
          Sum := Zero;
          for K in 0 .. Cases'Length - 1 loop
             Sum :=
-              Sum + Factors (Factors'First + K) * Get (Cases (Cases'First + K).all, I);
+              Sum
+              + Factors (Factors'First + K)
+              * Get (Cases (Cases'First + K).all, I);
          end loop;
          if not Helpers.Is_Finite (Sum) then
             return Overflow;
