@@ -41,6 +41,7 @@ await test("Given a tridiagonal chain, when the band functions run, then x_i = i
   });
 });
 await test("Given invalid inputs, when called, then Excel NUM names the input", (): void => {
-  assert.throws((): unknown => functions.inclined_restore(col([1, 2]), 5, 1, 0), /#NUM!/);
-  assert.throws((): unknown => functions.half_bandwidth([chain], 2), /#NUM!/);
+  assert.throws((): unknown => functions.inclined_restore(col([1, 2]), 5, 1, 0), /#NUM!.*node/);
+  // Nine values are shorter than a 4 by 4 matrix, so the call names input a.
+  assert.throws((): unknown => functions.half_bandwidth([chain], 4), /#NUM!.*\ba:/);
 });
