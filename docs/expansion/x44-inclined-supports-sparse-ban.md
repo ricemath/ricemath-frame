@@ -19,9 +19,8 @@ No GPL code was read. No citation locator is given (`read: none`).
 ## C and WebAssembly/TypeScript
 The six functions marked built are exported by `capi/` (`rm_frame_*`, f64 and `_f32`) and by the
 wasm module and its JavaScript/TypeScript wrapper (numbers 48 to 53). Tests compare the bits with Rust.
-The MATLAB/Octave binding (`matlab/tests/test_x44.m`) and the Excel Office.js add-in
-(`excel/tests/x44.test.ts`) have these six functions, in double precision. The Excel XLL has them
-too (`excel-xll/tests/x44.h`).
+MATLAB/Octave (`matlab/tests/test_x44.m`, f64 and f32), Excel Office.js
+(`excel/tests/x44.test.ts`, f64) and the XLL (`excel-xll/tests/x44.h`, f64) have these six functions.
 The Ada port (`ada/`, packages `Ricemath_Frame.Inclined` and `Ricemath_Frame.Band`) and the Perl
 binding (`perl/`) have the six functions marked built, in f64 and f32. Their tests compare the bits
 with Rust results made by `ada/tests/gen_inclined_band_vectors.rs`.

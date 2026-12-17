@@ -2,7 +2,6 @@ function test_x44()
     % TEST_X44  Inclined supports and banded storage through the public namespace.
     % Copyright (c) 2026 Kevin J. Rice
 end
-
 %!test
 %! % Tridiagonal chain: x_i = i (n + 1 - i) / 2, same value as the dense solver, bit for bit.
 %! n = 5;

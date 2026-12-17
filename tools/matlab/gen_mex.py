@@ -291,8 +291,10 @@ def band_call(name: str, scalar: str) -> tuple[list[str], list[str], list[str]]:
         copy = ["  for (size_t j = 0; j < band_len; j++) { out[j] = band[j]; }"]
         return pre, ["a", "a_len", "n", "bw", "band", "band_len", detail], copy
     source = "v" if name == "inclined_restore" else "b"
-    head = ["v", "v_len", "node", "cos", "sin"] if source == "v" else ["band", "band_len", "bw", "b", "b_len"]
-    return [], [*head, detail], [f"  for (size_t j = 0; j < {source}_len; j++) {{ out[j] = {source}[j]; }}"]
+    head = [source, f"{source}_len"]
+    head = [*head, "node", "cos", "sin"] if source == "v" else ["band", "band_len", "bw", *head]
+    copy = [f"  for (size_t j = 0; j < {source}_len; j++) {{ out[j] = {source}[j]; }}"]
+    return [], [*head, detail], copy
 
 
 def band_adapter(name: str, suffix: str, scalar: str) -> str:
