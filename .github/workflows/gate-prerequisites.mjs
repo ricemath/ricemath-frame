@@ -564,6 +564,8 @@ test("gate-setup.sh names the prerequisite installs", () => {
     "perl",
     "perltidy",
     "python3-pip",
+    "r-base",
+    "r-cran-testthat",
     "wine",
     "wine64",
   ]);
