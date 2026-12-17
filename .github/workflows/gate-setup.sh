@@ -14,6 +14,7 @@ sudo apt-get install -y \
   cppcheck \
   gcc-mingw-w64-x86-64 \
   gfortran \
+  gnucobol \
   libffi-platypus-perl \
   octave-dev \
   libperl-critic-perl \

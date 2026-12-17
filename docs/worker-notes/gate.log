@@ -1,0 +1,539 @@
+
+== gate prerequisite regression tests
+TAP version 13
+# Subtest: requires tool aarch64-linux-gnu-gcc
+ok 1 - requires tool aarch64-linux-gnu-gcc
+  ---
+  duration_ms: 32.344145
+  type: 'test'
+  ...
+# Subtest: requires tool qemu-aarch64
+ok 2 - requires tool qemu-aarch64
+  ---
+  duration_ms: 18.599904
+  type: 'test'
+  ...
+# Subtest: requires tool c++
+ok 3 - requires tool c++
+  ---
+  duration_ms: 16.069673
+  type: 'test'
+  ...
+# Subtest: requires tool cargo
+ok 4 - requires tool cargo
+  ---
+  duration_ms: 13.010185
+  type: 'test'
+  ...
+# Subtest: requires tool cc
+ok 5 - requires tool cc
+  ---
+  duration_ms: 12.226991
+  type: 'test'
+  ...
+# Subtest: requires tool clang-tidy
+ok 6 - requires tool clang-tidy
+  ---
+  duration_ms: 12.064983
+  type: 'test'
+  ...
+# Subtest: requires tool cppcheck
+ok 7 - requires tool cppcheck
+  ---
+  duration_ms: 9.84621
+  type: 'test'
+  ...
+# Subtest: requires tool g++
+ok 8 - requires tool g++
+  ---
+  duration_ms: 19.284816
+  type: 'test'
+  ...
+# Subtest: requires tool gcc
+ok 9 - requires tool gcc
+  ---
+  duration_ms: 21.312428
+  type: 'test'
+  ...
+# Subtest: requires tool go
+ok 10 - requires tool go
+  ---
+  duration_ms: 12.235468
+  type: 'test'
+  ...
+# Subtest: requires tool gofumpt
+ok 11 - requires tool gofumpt
+  ---
+  duration_ms: 13.214329
+  type: 'test'
+  ...
+# Subtest: requires tool goimports
+ok 12 - requires tool goimports
+  ---
+  duration_ms: 14.938402
+  type: 'test'
+  ...
+# Subtest: requires tool golangci-lint
+ok 13 - requires tool golangci-lint
+  ---
+  duration_ms: 14.754753
+  type: 'test'
+  ...
+# Subtest: requires tool mh_lint
+ok 14 - requires tool mh_lint
+  ---
+  duration_ms: 12.809401
+  type: 'test'
+  ...
+# Subtest: requires tool mh_metric
+ok 15 - requires tool mh_metric
+  ---
+  duration_ms: 12.874424
+  type: 'test'
+  ...
+# Subtest: requires tool mh_style
+ok 16 - requires tool mh_style
+  ---
+  duration_ms: 14.053255
+  type: 'test'
+  ...
+# Subtest: requires tool mkoctfile
+ok 17 - requires tool mkoctfile
+  ---
+  duration_ms: 13.918622
+  type: 'test'
+  ...
+# Subtest: requires tool node
+ok 18 - requires tool node
+  ---
+  duration_ms: 14.162505
+  type: 'test'
+  ...
+# Subtest: requires tool octave
+ok 19 - requires tool octave
+  ---
+  duration_ms: 12.535491
+  type: 'test'
+  ...
+# Subtest: requires tool perl
+ok 20 - requires tool perl
+  ---
+  duration_ms: 13.963267
+  type: 'test'
+  ...
+# Subtest: requires tool perlcritic
+ok 21 - requires tool perlcritic
+  ---
+  duration_ms: 17.948208
+  type: 'test'
+  ...
+# Subtest: requires tool perltidy
+ok 22 - requires tool perltidy
+  ---
+  duration_ms: 20.884881
+  type: 'test'
+  ...
+# Subtest: requires tool prove
+ok 23 - requires tool prove
+  ---
+  duration_ms: 18.862684
+  type: 'test'
+  ...
+# Subtest: requires tool python3
+ok 24 - requires tool python3
+  ---
+  duration_ms: 18.273987
+  type: 'test'
+  ...
+# Subtest: requires tool ruff
+ok 25 - requires tool ruff
+  ---
+  duration_ms: 14.094171
+  type: 'test'
+  ...
+# Subtest: requires tool rustup
+ok 26 - requires tool rustup
+  ---
+  duration_ms: 16.720103
+  type: 'test'
+  ...
+# Subtest: requires tool staticcheck
+ok 27 - requires tool staticcheck
+  ---
+  duration_ms: 17.282566
+  type: 'test'
+  ...
+# Subtest: requires tool tsc
+ok 28 - requires tool tsc
+  ---
+  duration_ms: 11.8137
+  type: 'test'
+  ...
+# Subtest: requires tool wine
+ok 29 - requires tool wine
+  ---
+  duration_ms: 10.502652
+  type: 'test'
+  ...
+# Subtest: requires tool x86_64-w64-mingw32-gcc
+ok 30 - requires tool x86_64-w64-mingw32-gcc
+  ---
+  duration_ms: 10.801514
+  type: 'test'
+  ...
+# Subtest: requires tool eslint
+ok 31 - requires tool eslint
+  ---
+  duration_ms: 11.161397
+  type: 'test'
+  ...
+# Subtest: requires tool prettier
+ok 32 - requires tool prettier
+  ---
+  duration_ms: 12.446075
+  type: 'test'
+  ...
+# Subtest: requires tool R
+ok 33 - requires tool R
+  ---
+  duration_ms: 13.658541
+  type: 'test'
+  ...
+# Subtest: requires tool Rscript
+ok 34 - requires tool Rscript
+  ---
+  duration_ms: 16.391977
+  type: 'test'
+  ...
+# Subtest: requires tool gfortran
+ok 35 - requires tool gfortran
+  ---
+  duration_ms: 14.66454
+  type: 'test'
+  ...
+# Subtest: requires tool fpm
+ok 36 - requires tool fpm
+  ---
+  duration_ms: 12.858493
+  type: 'test'
+  ...
+# Subtest: requires target aarch64-unknown-linux-gnu
+ok 37 - requires target aarch64-unknown-linux-gnu
+  ---
+  duration_ms: 27.330546
+  type: 'test'
+  ...
+# Subtest: requires target thumbv7em-none-eabihf
+ok 38 - requires target thumbv7em-none-eabihf
+  ---
+  duration_ms: 19.900045
+  type: 'test'
+  ...
+# Subtest: requires target wasm32-unknown-unknown
+ok 39 - requires target wasm32-unknown-unknown
+  ---
+  duration_ms: 20.807069
+  type: 'test'
+  ...
+# Subtest: requires target x86_64-pc-windows-gnu
+ok 40 - requires target x86_64-pc-windows-gnu
+  ---
+  duration_ms: 24.784488
+  type: 'test'
+  ...
+# Subtest: reports rustup failure
+ok 41 - reports rustup failure
+  ---
+  duration_ms: 14.417302
+  type: 'test'
+  ...
+# Subtest: requires Perl FFI::Platypus
+ok 42 - requires Perl FFI::Platypus
+  ---
+  duration_ms: 23.508381
+  type: 'test'
+  ...
+# Subtest: requires Perl Test2::V0
+ok 43 - requires Perl Test2::V0
+  ---
+  duration_ms: 30.101632
+  type: 'test'
+  ...
+# Subtest: requires Python pytest
+ok 44 - requires Python pytest
+  ---
+  duration_ms: 33.206289
+  type: 'test'
+  ...
+# Subtest: requires rustfmt component
+ok 45 - requires rustfmt component
+  ---
+  duration_ms: 43.330118
+  type: 'test'
+  ...
+# Subtest: requires clippy component
+ok 46 - requires clippy component
+  ---
+  duration_ms: 40.245033
+  type: 'test'
+  ...
+# Subtest: requires JavaScript package @types/node
+ok 47 - requires JavaScript package @types/node
+  ---
+  duration_ms: 46.601127
+  type: 'test'
+  ...
+# Subtest: requires JavaScript package typescript-eslint
+ok 48 - requires JavaScript package typescript-eslint
+  ---
+  duration_ms: 40.005361
+  type: 'test'
+  ...
+# Subtest: all prerequisites allow the gate to reach cargo checks
+not ok 49 - all prerequisites allow the gate to reach cargo checks
+  ---
+  duration_ms: 79.951957
+  type: 'test'
+  location: '/home/kevin/.cache/skybuild-keeper-runs/run-137877-7826bd0803d7423c83682c6919bd6581/demand-52a284473ce7472c9cf807039d043cc6-20261217-091918/work/.github/workflows/gate-prerequisites.mjs:191:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    
+    == gate prerequisite regression tests
+    
+    == workflow actions are pinned by full commit hash
+    
+    == wheels workflow publishes on py-v tags with trusted publishing
+    
+    == python/pyproject.toml has the version of the root Cargo.toml
+    
+    == release files: CITATION.cff and .zenodo.json
+    
+    == crates.io package: file list and size
+    
+    == fixtures match tests/fixtures/MANIFEST (standard-library check)
+    
+    == each public function is in a spec, each spec names a function module (standard-library check)
+    
+    == plain-language pages: self-test and check (standard-library check)
+    
+    == COBOL: fixtures and C results through GnuCOBOL 3 or later, static and shared library
+    gate: ERROR: required tool cobc is not installed
+    
+    
+    1 !== 73
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 73
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/kevin/.cache/skybuild-keeper-runs/run-137877-7826bd0803d7423c83682c6919bd6581/demand-52a284473ce7472c9cf807039d043cc6-20261217-091918/work/.github/workflows/gate-prerequisites.mjs:194:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: workflow pins: no workflow folder
+ok 50 - workflow pins: no workflow folder
+  ---
+  duration_ms: 120.031322
+  type: 'test'
+  ...
+# Subtest: workflow pins: empty workflow folder
+ok 51 - workflow pins: empty workflow folder
+  ---
+  duration_ms: 99.387942
+  type: 'test'
+  ...
+# Subtest: workflow pins: no actions
+ok 52 - workflow pins: no actions
+  ---
+  duration_ms: 85.465633
+  type: 'test'
+  ...
+# Subtest: workflow pins: unpinned action
+ok 53 - workflow pins: unpinned action
+  ---
+  duration_ms: 141.47327
+  type: 'test'
+  ...
+# Subtest: workflow pins: pinned action
+ok 54 - workflow pins: pinned action
+  ---
+  duration_ms: 124.591399
+  type: 'test'
+  ...
+# Subtest: workflow pins: pinned subpath
+ok 55 - workflow pins: pinned subpath
+  ---
+  duration_ms: 122.852723
+  type: 'test'
+  ...
+# Subtest: workflow pins: missing tag
+ok 56 - workflow pins: missing tag
+  ---
+  duration_ms: 84.586754
+  type: 'test'
+  ...
+# Subtest: workflow pins: invalid hex
+ok 57 - workflow pins: invalid hex
+  ---
+  duration_ms: 102.080191
+  type: 'test'
+  ...
+# Subtest: workflow pins: missing owner
+ok 58 - workflow pins: missing owner
+  ---
+  duration_ms: 128.37345
+  type: 'test'
+  ...
+# Subtest: workflow pins: no final newline
+ok 59 - workflow pins: no final newline
+  ---
+  duration_ms: 101.048603
+  type: 'test'
+  ...
+# Subtest: workflow pins: unpinned after pinned
+ok 60 - workflow pins: unpinned after pinned
+  ---
+  duration_ms: 113.824416
+  type: 'test'
+  ...
+# Subtest: workflow pins: short hash
+ok 61 - workflow pins: short hash
+  ---
+  duration_ms: 153.343292
+  type: 'test'
+  ...
+# Subtest: only repository-file guards can skip checks
+ok 62 - only repository-file guards can skip checks
+  ---
+  duration_ms: 1.269902
+  type: 'test'
+  ...
+# Subtest: release files: real CITATION.cff and .zenodo.json pass
+ok 63 - release files: real CITATION.cff and .zenodo.json pass
+  ---
+  duration_ms: 69.185021
+  type: 'test'
+  ...
+# Subtest: release files: filled doi in .zenodo.json fails
+ok 64 - release files: filled doi in .zenodo.json fails
+  ---
+  duration_ms: 63.913209
+  type: 'test'
+  ...
+# Subtest: release files: filled doi in CITATION.cff fails
+ok 65 - release files: filled doi in CITATION.cff fails
+  ---
+  duration_ms: 66.447294
+  type: 'test'
+  ...
+# Subtest: release files: empty doi passes
+ok 66 - release files: empty doi passes
+  ---
+  duration_ms: 72.66551
+  type: 'test'
+  ...
+# Subtest: release files: filled publication_date fails
+ok 67 - release files: filled publication_date fails
+  ---
+  duration_ms: 71.522371
+  type: 'test'
+  ...
+# Subtest: release files: filled creator orcid fails
+ok 68 - release files: filled creator orcid fails
+  ---
+  duration_ms: 61.137407
+  type: 'test'
+  ...
+# Subtest: release files: filled date-released fails
+ok 69 - release files: filled date-released fails
+  ---
+  duration_ms: 72.617475
+  type: 'test'
+  ...
+# Subtest: release files: invalid json fails
+ok 70 - release files: invalid json fails
+  ---
+  duration_ms: 63.903023
+  type: 'test'
+  ...
+# Subtest: release files: missing .zenodo.json fails
+ok 71 - release files: missing .zenodo.json fails
+  ---
+  duration_ms: 71.937999
+  type: 'test'
+  ...
+# Subtest: release files: different title fails
+ok 72 - release files: different title fails
+  ---
+  duration_ms: 70.129072
+  type: 'test'
+  ...
+# Subtest: crates.io package: list of this repository passes
+ok 73 - crates.io package: list of this repository passes
+  ---
+  duration_ms: 503.146021
+  type: 'test'
+  ...
+# Subtest: crates.io package: extra path fails and is named
+ok 74 - crates.io package: extra path fails and is named
+  ---
+  duration_ms: 224.411819
+  type: 'test'
+  ...
+# Subtest: crates.io package: missing LICENSE-MIT fails
+ok 75 - crates.io package: missing LICENSE-MIT fails
+  ---
+  duration_ms: 231.684539
+  type: 'test'
+  ...
+# Subtest: crates.io package: failing cargo fails
+ok 76 - crates.io package: failing cargo fails
+  ---
+  duration_ms: 117.073453
+  type: 'test'
+  ...
+# Subtest: release.yml: tag trigger, no id-token, one secret in the publish step, pinned actions
+ok 77 - release.yml: tag trigger, no id-token, one secret in the publish step, pinned actions
+  ---
+  duration_ms: 1.837795
+  type: 'test'
+  ...
+# Subtest: release.yml: token at job level or in a second step fails
+ok 78 - release.yml: token at job level or in a second step fails
+  ---
+  duration_ms: 1.718255
+  type: 'test'
+  ...
+# Subtest: ci.yml runs the gate and pins every action
+ok 79 - ci.yml runs the gate and pins every action
+  ---
+  duration_ms: 107.301883
+  type: 'test'
+  ...
+# Subtest: gate-setup.sh names the prerequisite installs
+ok 80 - gate-setup.sh names the prerequisite installs
+  ---
+  duration_ms: 6.507328
+  type: 'test'
+  ...
+# Subtest: gate-setup.sh provides every tool that tools/gate.sh requires
+ok 81 - gate-setup.sh provides every tool that tools/gate.sh requires
+  ---
+  duration_ms: 1.424936
+  type: 'test'
+  ...
+1..81
+# tests 81
+# suites 0
+# pass 80
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4493.649094
