@@ -2975,3 +2975,20 @@ All checks passed!
    Compiling ricemath-frame v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-136785-fef9fb86213b4440936f64351f5ea2d9/demand-0d6cbcc93e4c4b3bafea7426e81ac36e-20261217-004442/work)
    Compiling pyo3-macros v0.30.1
    Compiling pyrmathframe-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-136785-fef9fb86213b4440936f64351f5ea2d9/demand-0d6cbcc93e4c4b3bafea7426e81ac36e-20261217-004442/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 32.23s
+........................                                                 [100%]
+24 passed in 0.20s
+
+== Python: package tests under pytest (ctypes over the C library)
+........................................................................ [ 33%]
+........................................................................ [ 66%]
+........................................................................ [100%]
+216 passed in 16.49s
+
+== Python: maturin wheel (pyo3 module and ctypes layer), install and replay through pyrmathframe._native_pyo3
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options features, bindings from pyproject.toml
