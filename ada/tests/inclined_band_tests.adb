@@ -152,12 +152,14 @@ package body Inclined_Band_Tests is
          Width : Natural;
       begin
          Check (I.Inclined_Rotation (One, One, T), "invalid input cos:");
+         Assert (T (0) (0) = Zero and T (2) (2) = Zero, "zero T on error");
          Check
            (I.Inclined_Restrain (K, F, 1, One, Zero), "invalid input node:");
          Check
            (I.Inclined_Restrain (Short, F, 0, One, Zero), "invalid input k:");
          Check (I.Inclined_Restore (F, 1, One, Zero), "invalid input node:");
          Check (B.Half_Bandwidth (Short, 2, Width), "invalid input a:");
+         Assert (Width = 0, "zero width on error");
          Check (B.Band_From_Dense (K, 2, 1, Short), "invalid input band:");
          Check
            (B.Band_Ldlt_Solve (Short, Natural'Last, Two_B),
