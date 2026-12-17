@@ -82,7 +82,7 @@ static int load_symbol(HMODULE dll, const char *name, void *destination, size_t 
 }
 #include "replay.c" // NOLINT(bugprone-suspicious-include): replay shares the harness callback and checks in one translation unit.
 #include "docs.c" // NOLINT(bugprone-suspicious-include): document checks share the loaded UDF dispatch and registrations.
-#include "x44.c" // NOLINT(bugprone-suspicious-include): x44 checks share the loaded UDF dispatch and comparisons.
+#include "x44.h"
 int main(int argc, char **argv) {
     if (argc < 2) { return 1; }
     WCHAR path[32768];
