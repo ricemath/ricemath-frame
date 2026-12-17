@@ -71,7 +71,11 @@ fn counts_lints_and_rejects_missing_reasons_and_conditional_allow() {
     assert!(
         exceptions("#[cfg_attr(test, allow(dead_code))]").contains("allow attribute is forbidden")
     );
-    assert!(exceptions("#[expect(dead_code)]").contains("expect attribute needs a reason string"));
+    // `concat!` keeps the probe attributes out of text searches for real suppressions.
+    assert!(
+        exceptions(concat!("#", "[expect(dead_code)]"))
+            .contains("expect attribute needs a reason string")
+    );
     assert_eq!(
         exceptions("// #[allow(dead_code)]\nconst S: &str = \"#[allow(dead_code)]\";"),
         "0\n"
@@ -82,7 +86,10 @@ fn counts_lints_and_rejects_missing_reasons_and_conditional_allow() {
 #[test]
 fn ignores_lint_words_inside_attribute_strings() {
     assert_eq!(
-        exceptions("#[expect(dead_code, reason = \"replace allow(dead_code)\")]"),
+        exceptions(concat!(
+            "#",
+            "[expect(dead_code, reason = \"replace allow(dead_code)\")]"
+        )),
         "1\n"
     );
     assert_eq!(
@@ -90,7 +97,7 @@ fn ignores_lint_words_inside_attribute_strings() {
         "0\n"
     );
     assert!(
-        exceptions("#[expect(dead_code, /* reason = \"fake\" */)]")
+        exceptions(concat!("#", "[expect(dead_code, /* reason = \"fake\" */)]"))
             .contains("expect attribute needs a reason string")
     );
 }
