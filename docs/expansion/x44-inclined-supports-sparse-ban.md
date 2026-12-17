@@ -20,7 +20,8 @@ No GPL code was read. No citation locator is given (`read: none`).
 The six functions marked built are exported by `capi/` (`rm_frame_*`, f64 and `_f32`) and by the
 wasm module and its JavaScript/TypeScript wrapper (numbers 48 to 53). Tests compare the bits with Rust.
 The MATLAB/Octave binding (`matlab/tests/test_x44.m`) and the Excel Office.js add-in
-(`excel/tests/x44.test.ts`) have these six functions, in double precision.
+(`excel/tests/x44.test.ts`) have these six functions, in double precision. The Excel XLL has them
+too (`excel-xll/tests/x44.c`).
 Python support (ctypes and pyo3) is not added: the six functions are not callable from `python/`.
 The Go port (`go/`) has the six functions marked built, in f64 and f32. With the tag `ricemath_capi`,
 a test compares their f64 bits with the C library.

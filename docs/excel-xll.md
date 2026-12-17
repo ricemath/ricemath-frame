@@ -175,7 +175,7 @@ Exceptions use only `// NOLINT(<check>): <reason>` or
 
 The harness includes `replay.c` and `docs.c` in the existing translation unit, so the
 same lint and compilation steps cover them. It replays fixture records through loaded
-exports, compares native result bits and error kinds, checks all 41 registrations,
+exports, compares native result bits and error kinds, checks all 47 registrations,
 and checks every function table row and the example below. The document path is
 relative to the repository root, which is the gate's working folder.
 The gate generates native replay records, then runs:
