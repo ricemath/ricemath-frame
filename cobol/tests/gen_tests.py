@@ -125,7 +125,7 @@ def one_call(  # noqa: PLR0913
             args.append("&OUT_SIZE")
         elif kind == "rows":
             using.append(f"BY REFERENCE {num}O(1)")
-            args.append(f"({ctype}(*)[6]){num}O")
+            args.append(f"({ctype}(*)[6])&{num}O[1]")
         else:
             # An input and output array gets values; a result array keeps the marker.
             if arg in ("a", "b", "k", "f", "v", "band"):
@@ -139,7 +139,7 @@ def one_call(  # noqa: PLR0913
                 args.append(f"&{num}[{base}]")
                 slot += 1
             else:
-                offset = 1 + 200 * len(outs)
+                offset = 1 + 600 * len(outs)
                 outs.append(offset)
                 using.append(f"BY REFERENCE {num}O({offset})")
                 args.append(f"&{num}O[{offset}]")
@@ -147,7 +147,7 @@ def one_call(  # noqa: PLR0913
     c.append(f"    rc = {name}({', '.join([*args, '&detail'])});")
     for part, cob_data, c_data, bytes_ in (
         ("in", num, num, "1600" if single else "3200"),
-        ("out", f"{num}O", f"{num}O", "2400" if single else "4800"),
+        ("out", f"{num}O", f"{num}O", "12000" if single else "24000"),
         ("size", "OUT-SIZE", "&OUT_SIZE", "8"),
         ("detail", "DETAIL-AREA", "&detail", "208"),
     ):
@@ -223,6 +223,7 @@ def replay_program(out: Path, single: bool) -> None:
     text = text.replace("@F32@", "F32" if single else "").replace("@_F32@", "_f32" if single else "")
     text = text.replace("@NUM@", "FARG" if single else "ARG")
     text = text.replace("@RES@", "SFO" if single else "SDO")
+    text = text.replace("@TYPE@", "COMP-1" if single else "COMP-2")
     text = text.replace("@SINGLE@", "1" if single else "0")
     (out / ("replay_f32.cob" if single else "replay.cob")).write_text(text)
 

@@ -250,6 +250,13 @@ step "plain-language pages: self-test and check (standard-library check)"
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
 
+step "COBOL: fixtures and C results through GnuCOBOL 3 or later, static and shared library"
+require_tool cobc
+cobc_version=$(cobc --version | sed -n '1s/.* \([0-9][0-9]*\)\..*/\1/p')
+[ "${cobc_version:-0}" -ge 3 ] || fail "required tool cobc is older than GnuCOBOL 3"
+cargo build --offline --locked $J --release -p ricemath-frame-capi
+bash cobol/run_tests.sh
+
 step "workflow files name no retired macOS runner (standard-library check)"
 python3 -I tools/check_runners.py
 python3 -I tools/check_runners.py --self-test
