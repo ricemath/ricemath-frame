@@ -4,493 +4,493 @@ TAP version 13
 # Subtest: requires tool aarch64-linux-gnu-gcc
 ok 1 - requires tool aarch64-linux-gnu-gcc
   ---
-  duration_ms: 33.752094
+  duration_ms: 22.896188
   type: 'test'
   ...
 # Subtest: requires tool qemu-aarch64
 ok 2 - requires tool qemu-aarch64
   ---
-  duration_ms: 16.376938
+  duration_ms: 14.767313
   type: 'test'
   ...
 # Subtest: requires tool c++
 ok 3 - requires tool c++
   ---
-  duration_ms: 21.340052
+  duration_ms: 15.155172
   type: 'test'
   ...
 # Subtest: requires tool cargo
 ok 4 - requires tool cargo
   ---
-  duration_ms: 18.187585
+  duration_ms: 12.713466
   type: 'test'
   ...
 # Subtest: requires tool cc
 ok 5 - requires tool cc
   ---
-  duration_ms: 13.583009
+  duration_ms: 10.981404
   type: 'test'
   ...
 # Subtest: requires tool clang-tidy
 ok 6 - requires tool clang-tidy
   ---
-  duration_ms: 14.634096
+  duration_ms: 16.189473
   type: 'test'
   ...
 # Subtest: requires tool cppcheck
 ok 7 - requires tool cppcheck
   ---
-  duration_ms: 25.420821
+  duration_ms: 14.298435
   type: 'test'
   ...
 # Subtest: requires tool g++
 ok 8 - requires tool g++
   ---
-  duration_ms: 14.068249
+  duration_ms: 13.55299
   type: 'test'
   ...
 # Subtest: requires tool gcc
 ok 9 - requires tool gcc
   ---
-  duration_ms: 14.035158
+  duration_ms: 14.240196
   type: 'test'
   ...
 # Subtest: requires tool go
 ok 10 - requires tool go
   ---
-  duration_ms: 15.893918
+  duration_ms: 12.815324
   type: 'test'
   ...
 # Subtest: requires tool gofumpt
 ok 11 - requires tool gofumpt
   ---
-  duration_ms: 14.242867
+  duration_ms: 20.688336
   type: 'test'
   ...
 # Subtest: requires tool goimports
 ok 12 - requires tool goimports
   ---
-  duration_ms: 15.309904
+  duration_ms: 18.984493
   type: 'test'
   ...
 # Subtest: requires tool golangci-lint
 ok 13 - requires tool golangci-lint
   ---
-  duration_ms: 14.72366
+  duration_ms: 13.789757
   type: 'test'
   ...
 # Subtest: requires tool mh_lint
 ok 14 - requires tool mh_lint
   ---
-  duration_ms: 15.369169
+  duration_ms: 14.555554
   type: 'test'
   ...
 # Subtest: requires tool mh_metric
 ok 15 - requires tool mh_metric
   ---
-  duration_ms: 13.061037
+  duration_ms: 14.003863
   type: 'test'
   ...
 # Subtest: requires tool mh_style
 ok 16 - requires tool mh_style
   ---
-  duration_ms: 19.082883
+  duration_ms: 16.625332
   type: 'test'
   ...
 # Subtest: requires tool mkoctfile
 ok 17 - requires tool mkoctfile
   ---
-  duration_ms: 20.36124
+  duration_ms: 13.00688
   type: 'test'
   ...
 # Subtest: requires tool node
 ok 18 - requires tool node
   ---
-  duration_ms: 11.787409
+  duration_ms: 12.82299
   type: 'test'
   ...
 # Subtest: requires tool octave
 ok 19 - requires tool octave
   ---
-  duration_ms: 16.005757
+  duration_ms: 14.496545
   type: 'test'
   ...
 # Subtest: requires tool perl
 ok 20 - requires tool perl
   ---
-  duration_ms: 15.574141
+  duration_ms: 14.402221
   type: 'test'
   ...
 # Subtest: requires tool perlcritic
 ok 21 - requires tool perlcritic
   ---
-  duration_ms: 17.293099
+  duration_ms: 20.999769
   type: 'test'
   ...
 # Subtest: requires tool perltidy
 ok 22 - requires tool perltidy
   ---
-  duration_ms: 15.950704
+  duration_ms: 13.809103
   type: 'test'
   ...
 # Subtest: requires tool prove
 ok 23 - requires tool prove
   ---
-  duration_ms: 19.825395
+  duration_ms: 16.783209
   type: 'test'
   ...
 # Subtest: requires tool python3
 ok 24 - requires tool python3
   ---
-  duration_ms: 14.010847
+  duration_ms: 11.765317
   type: 'test'
   ...
 # Subtest: requires tool ruff
 ok 25 - requires tool ruff
   ---
-  duration_ms: 13.28751
+  duration_ms: 15.382915
   type: 'test'
   ...
 # Subtest: requires tool rustup
 ok 26 - requires tool rustup
   ---
-  duration_ms: 18.684607
+  duration_ms: 15.256707
   type: 'test'
   ...
 # Subtest: requires tool staticcheck
 ok 27 - requires tool staticcheck
   ---
-  duration_ms: 12.302254
+  duration_ms: 13.254147
   type: 'test'
   ...
 # Subtest: requires tool tsc
 ok 28 - requires tool tsc
   ---
-  duration_ms: 14.881563
+  duration_ms: 16.219434
   type: 'test'
   ...
 # Subtest: requires tool wine
 ok 29 - requires tool wine
   ---
-  duration_ms: 13.301028
+  duration_ms: 14.52152
   type: 'test'
   ...
 # Subtest: requires tool x86_64-w64-mingw32-gcc
 ok 30 - requires tool x86_64-w64-mingw32-gcc
   ---
-  duration_ms: 12.542377
+  duration_ms: 15.326885
   type: 'test'
   ...
 # Subtest: requires tool eslint
 ok 31 - requires tool eslint
   ---
-  duration_ms: 14.432501
+  duration_ms: 13.586158
   type: 'test'
   ...
 # Subtest: requires tool prettier
 ok 32 - requires tool prettier
   ---
-  duration_ms: 15.275123
+  duration_ms: 13.146042
   type: 'test'
   ...
 # Subtest: requires tool R
 ok 33 - requires tool R
   ---
-  duration_ms: 13.523989
+  duration_ms: 13.183536
   type: 'test'
   ...
 # Subtest: requires tool Rscript
 ok 34 - requires tool Rscript
   ---
-  duration_ms: 15.630187
+  duration_ms: 11.154967
   type: 'test'
   ...
 # Subtest: requires tool gfortran
 ok 35 - requires tool gfortran
   ---
-  duration_ms: 20.01747
+  duration_ms: 15.041175
   type: 'test'
   ...
 # Subtest: requires tool fpm
 ok 36 - requires tool fpm
   ---
-  duration_ms: 15.838987
+  duration_ms: 13.893249
   type: 'test'
   ...
 # Subtest: requires tool cobc
 ok 37 - requires tool cobc
   ---
-  duration_ms: 17.273892
+  duration_ms: 18.120788
   type: 'test'
   ...
 # Subtest: requires target aarch64-unknown-linux-gnu
 ok 38 - requires target aarch64-unknown-linux-gnu
   ---
-  duration_ms: 27.570535
+  duration_ms: 29.02827
   type: 'test'
   ...
 # Subtest: requires target thumbv7em-none-eabihf
 ok 39 - requires target thumbv7em-none-eabihf
   ---
-  duration_ms: 20.528196
+  duration_ms: 17.493757
   type: 'test'
   ...
 # Subtest: requires target wasm32-unknown-unknown
 ok 40 - requires target wasm32-unknown-unknown
   ---
-  duration_ms: 23.135778
+  duration_ms: 25.71191
   type: 'test'
   ...
 # Subtest: requires target x86_64-pc-windows-gnu
 ok 41 - requires target x86_64-pc-windows-gnu
   ---
-  duration_ms: 23.488416
+  duration_ms: 22.580931
   type: 'test'
   ...
 # Subtest: reports rustup failure
 ok 42 - reports rustup failure
   ---
-  duration_ms: 15.63848
+  duration_ms: 20.366588
   type: 'test'
   ...
 # Subtest: requires Perl FFI::Platypus
 ok 43 - requires Perl FFI::Platypus
   ---
-  duration_ms: 32.049482
+  duration_ms: 40.450358
   type: 'test'
   ...
 # Subtest: requires Perl Test2::V0
 ok 44 - requires Perl Test2::V0
   ---
-  duration_ms: 37.003334
+  duration_ms: 48.55886
   type: 'test'
   ...
 # Subtest: requires Python pytest
 ok 45 - requires Python pytest
   ---
-  duration_ms: 35.086611
+  duration_ms: 38.87104
   type: 'test'
   ...
 # Subtest: requires rustfmt component
 ok 46 - requires rustfmt component
   ---
-  duration_ms: 48.861457
+  duration_ms: 49.778444
   type: 'test'
   ...
 # Subtest: requires clippy component
 ok 47 - requires clippy component
   ---
-  duration_ms: 51.217016
+  duration_ms: 46.69722
   type: 'test'
   ...
 # Subtest: requires JavaScript package @types/node
 ok 48 - requires JavaScript package @types/node
   ---
-  duration_ms: 50.260752
+  duration_ms: 51.40492
   type: 'test'
   ...
 # Subtest: requires JavaScript package typescript-eslint
 ok 49 - requires JavaScript package typescript-eslint
   ---
-  duration_ms: 43.090591
+  duration_ms: 46.214032
   type: 'test'
   ...
 # Subtest: all prerequisites allow the gate to reach cargo checks
 ok 50 - all prerequisites allow the gate to reach cargo checks
   ---
-  duration_ms: 97.390246
+  duration_ms: 81.912621
   type: 'test'
   ...
 # Subtest: workflow pins: no workflow folder
 ok 51 - workflow pins: no workflow folder
   ---
-  duration_ms: 120.753817
+  duration_ms: 112.364372
   type: 'test'
   ...
 # Subtest: workflow pins: empty workflow folder
 ok 52 - workflow pins: empty workflow folder
   ---
-  duration_ms: 110.181241
+  duration_ms: 171.771127
   type: 'test'
   ...
 # Subtest: workflow pins: no actions
 ok 53 - workflow pins: no actions
   ---
-  duration_ms: 122.725324
+  duration_ms: 123.374984
   type: 'test'
   ...
 # Subtest: workflow pins: unpinned action
 ok 54 - workflow pins: unpinned action
   ---
-  duration_ms: 120.631427
+  duration_ms: 124.239525
   type: 'test'
   ...
 # Subtest: workflow pins: pinned action
 ok 55 - workflow pins: pinned action
   ---
-  duration_ms: 116.627365
+  duration_ms: 120.219988
   type: 'test'
   ...
 # Subtest: workflow pins: pinned subpath
 ok 56 - workflow pins: pinned subpath
   ---
-  duration_ms: 139.927803
+  duration_ms: 126.069493
   type: 'test'
   ...
 # Subtest: workflow pins: missing tag
 ok 57 - workflow pins: missing tag
   ---
-  duration_ms: 114.106401
+  duration_ms: 182.745434
   type: 'test'
   ...
 # Subtest: workflow pins: invalid hex
 ok 58 - workflow pins: invalid hex
   ---
-  duration_ms: 110.008364
+  duration_ms: 148.837681
   type: 'test'
   ...
 # Subtest: workflow pins: missing owner
 ok 59 - workflow pins: missing owner
   ---
-  duration_ms: 127.589079
+  duration_ms: 131.273756
   type: 'test'
   ...
 # Subtest: workflow pins: no final newline
 ok 60 - workflow pins: no final newline
   ---
-  duration_ms: 111.514367
+  duration_ms: 130.145407
   type: 'test'
   ...
 # Subtest: workflow pins: unpinned after pinned
 ok 61 - workflow pins: unpinned after pinned
   ---
-  duration_ms: 123.835328
+  duration_ms: 128.805594
   type: 'test'
   ...
 # Subtest: workflow pins: short hash
 ok 62 - workflow pins: short hash
   ---
-  duration_ms: 92.533766
+  duration_ms: 137.236701
   type: 'test'
   ...
 # Subtest: only repository-file guards can skip checks
 ok 63 - only repository-file guards can skip checks
   ---
-  duration_ms: 0.821523
+  duration_ms: 1.559917
   type: 'test'
   ...
 # Subtest: release files: real CITATION.cff and .zenodo.json pass
 ok 64 - release files: real CITATION.cff and .zenodo.json pass
   ---
-  duration_ms: 57.853401
+  duration_ms: 65.897896
   type: 'test'
   ...
 # Subtest: release files: filled doi in .zenodo.json fails
 ok 65 - release files: filled doi in .zenodo.json fails
   ---
-  duration_ms: 66.316382
+  duration_ms: 68.171457
   type: 'test'
   ...
 # Subtest: release files: filled doi in CITATION.cff fails
 ok 66 - release files: filled doi in CITATION.cff fails
   ---
-  duration_ms: 65.37147
+  duration_ms: 65.592267
   type: 'test'
   ...
 # Subtest: release files: empty doi passes
 ok 67 - release files: empty doi passes
   ---
-  duration_ms: 61.193435
+  duration_ms: 66.441149
   type: 'test'
   ...
 # Subtest: release files: filled publication_date fails
 ok 68 - release files: filled publication_date fails
   ---
-  duration_ms: 66.193599
+  duration_ms: 68.346289
   type: 'test'
   ...
 # Subtest: release files: filled creator orcid fails
 ok 69 - release files: filled creator orcid fails
   ---
-  duration_ms: 62.461455
+  duration_ms: 65.690651
   type: 'test'
   ...
 # Subtest: release files: filled date-released fails
 ok 70 - release files: filled date-released fails
   ---
-  duration_ms: 59.273148
+  duration_ms: 67.21699
   type: 'test'
   ...
 # Subtest: release files: invalid json fails
 ok 71 - release files: invalid json fails
   ---
-  duration_ms: 64.135907
+  duration_ms: 66.897017
   type: 'test'
   ...
 # Subtest: release files: missing .zenodo.json fails
 ok 72 - release files: missing .zenodo.json fails
   ---
-  duration_ms: 66.702018
+  duration_ms: 62.164845
   type: 'test'
   ...
 # Subtest: release files: different title fails
 ok 73 - release files: different title fails
   ---
-  duration_ms: 69.175916
+  duration_ms: 71.864237
   type: 'test'
   ...
 # Subtest: crates.io package: list of this repository passes
 ok 74 - crates.io package: list of this repository passes
   ---
-  duration_ms: 427.272897
+  duration_ms: 456.446706
   type: 'test'
   ...
 # Subtest: crates.io package: extra path fails and is named
 ok 75 - crates.io package: extra path fails and is named
   ---
-  duration_ms: 227.413856
+  duration_ms: 217.846684
   type: 'test'
   ...
 # Subtest: crates.io package: missing LICENSE-MIT fails
 ok 76 - crates.io package: missing LICENSE-MIT fails
   ---
-  duration_ms: 191.254962
+  duration_ms: 215.312919
   type: 'test'
   ...
 # Subtest: crates.io package: failing cargo fails
 ok 77 - crates.io package: failing cargo fails
   ---
-  duration_ms: 92.563686
+  duration_ms: 96.096847
   type: 'test'
   ...
 # Subtest: release.yml: tag trigger, no id-token, one secret in the publish step, pinned actions
 ok 78 - release.yml: tag trigger, no id-token, one secret in the publish step, pinned actions
   ---
-  duration_ms: 1.82297
+  duration_ms: 3.908131
   type: 'test'
   ...
 # Subtest: release.yml: token at job level or in a second step fails
 ok 79 - release.yml: token at job level or in a second step fails
   ---
-  duration_ms: 2.645979
+  duration_ms: 3.219791
   type: 'test'
   ...
 # Subtest: ci.yml runs the gate and pins every action
 ok 80 - ci.yml runs the gate and pins every action
   ---
-  duration_ms: 121.83374
+  duration_ms: 132.909484
   type: 'test'
   ...
 # Subtest: gate-setup.sh names the prerequisite installs
 ok 81 - gate-setup.sh names the prerequisite installs
   ---
-  duration_ms: 8.681564
+  duration_ms: 6.98198
   type: 'test'
   ...
 # Subtest: gate-setup.sh provides every tool that tools/gate.sh requires
 ok 82 - gate-setup.sh provides every tool that tools/gate.sh requires
   ---
-  duration_ms: 1.240235
+  duration_ms: 6.303601
   type: 'test'
   ...
 1..82
@@ -501,7 +501,7 @@ ok 82 - gate-setup.sh provides every tool that tools/gate.sh requires
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 4525.736913
+# duration_ms 4837.645548
 
 == workflow actions are pinned by full commit hash
 
@@ -522,5 +522,91 @@ check_specs: 17 specs, 38 functions, 38 implemented, all consistent
 
 == plain-language pages: self-test and check (standard-library check)
 self-test ok
-check_pages: cobol/README.md: Languages line missing or changed
-check_pages: FAILED
+
+check_pages: ok
+
+== COBOL: fixtures and C results through GnuCOBOL 3 or later, static and shared library
+   Compiling libm v0.2.16
+   Compiling ricemath-frame v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-137877-7826bd0803d7423c83682c6919bd6581/demand-52a284473ce7472c9cf807039d043cc6-20261217-091918/work)
+   Compiling ricemath-frame-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-137877-7826bd0803d7423c83682c6919bd6581/demand-52a284473ce7472c9cf807039d043cc6-20261217-091918/work/capi)
+    Finished `release` profile [optimized] target(s) in 11.17s
+target/cobol/replay.cob: in paragraph 'ONE-ROW':
+target/cobol/replay.cob:88: warning: duplicate USING BY REFERENCE item 'ARG (7)' [-Wothers]
+   86 |     CALL "rm_judge" USING BY VALUE RC BY REFERENCE VDO(1) BY VALUE 36 ENT..
+   87 | WHEN "frame_global_stiffness"
+   88 >     CALL "rm_frame_frame_global_stiffness" USING BY VALUE ARG(2) BY VALUE..
+   89 |     CALL "rm_judge" USING BY VALUE RC BY REFERENCE VDO(1) BY VALUE 36 ENT..
+   90 | WHEN "truss_global_stiffness"
+target/cobol/replay.cob:91: warning: duplicate USING BY REFERENCE item 'ARG (6)' [-Wothers]
+   89 |     CALL "rm_judge" USING BY VALUE RC BY REFERENCE VDO(1) BY VALUE 36 ENT..
+   90 | WHEN "truss_global_stiffness"
+   91 >     CALL "rm_frame_truss_global_stiffness" USING BY VALUE ARG(2) BY VALUE..
+   92 |     CALL "rm_judge" USING BY VALUE RC BY REFERENCE VDO(1) BY VALUE 16 ENT..
+   93 | WHEN "released_local_stiffness"
+target/cobol/replay.cob:126: warning: duplicate USING BY REFERENCE item 'ARG (6)' [-Wothers]
+  124 |     CALL "rm_judge" USING BY VALUE RC BY REFERENCE VDO(1) BY VALUE 6 ENTR..
+  125 | WHEN "local_load"
+  126 >     CALL "rm_frame_local_load" USING BY VALUE ARG(2) BY VALUE ARG(3) BY R..
+  127 |     CALL "rm_judge" USING BY VALUE RC BY REFERENCE VDO(1) BY VALUE 2 ENTR..
+  128 | WHEN "projected_load"
+target/cobol/replay.cob:129: warning: duplicate USING BY REFERENCE item 'ARG (5)' [-Wothers]
+  127 |     CALL "rm_judge" USING BY VALUE RC BY REFERENCE VDO(1) BY VALUE 2 ENTR..
+  128 | WHEN "projected_load"
+  129 >     CALL "rm_frame_projected_load" USING BY VALUE ARG(2) BY REFERENCE ARG..
+  130 |     CALL "rm_judge" USING BY VALUE RC BY REFERENCE VDO(1) BY VALUE 2 ENTR..
+  131 | WHEN "section_forces"
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+2449 rows replayed, 0 failures
+target/cobol/replay_f32.cob: in paragraph 'ONE-ROW':
+target/cobol/replay_f32.cob:88: warning: duplicate USING BY REFERENCE item 'FARG (7)' [-Wothers]
+   86 |     CALL "rm_judge" USING BY VALUE RC BY REFERENCE VFO(1) BY VALUE 36 ENT..
+   87 | WHEN "frame_global_stiffness"
+   88 >     CALL "rm_frame_frame_global_stiffness_f32" USING BY VALUE FARG(2) BY..
+   89 |     CALL "rm_judge" USING BY VALUE RC BY REFERENCE VFO(1) BY VALUE 36 ENT..
+   90 | WHEN "truss_global_stiffness"
+target/cobol/replay_f32.cob:91: warning: duplicate USING BY REFERENCE item 'FARG (6)' [-Wothers]
+   89 |     CALL "rm_judge" USING BY VALUE RC BY REFERENCE VFO(1) BY VALUE 36 ENT..
+   90 | WHEN "truss_global_stiffness"
+   91 >     CALL "rm_frame_truss_global_stiffness_f32" USING BY VALUE FARG(2) BY..
+   92 |     CALL "rm_judge" USING BY VALUE RC BY REFERENCE VFO(1) BY VALUE 16 ENT..
+   93 | WHEN "released_local_stiffness"
+target/cobol/replay_f32.cob:126: warning: duplicate USING BY REFERENCE item 'FARG (6)' [-Wothers]
+  124 |     CALL "rm_judge" USING BY VALUE RC BY REFERENCE VFO(1) BY VALUE 6 ENTR..
+  125 | WHEN "local_load"
+  126 >     CALL "rm_frame_local_load_f32" USING BY VALUE FARG(2) BY VALUE FARG(3..
+  127 |     CALL "rm_judge" USING BY VALUE RC BY REFERENCE VFO(1) BY VALUE 2 ENTR..
+  128 | WHEN "projected_load"
+target/cobol/replay_f32.cob:129: warning: duplicate USING BY REFERENCE item 'FARG (5)' [-Wothers]
+  127 |     CALL "rm_judge" USING BY VALUE RC BY REFERENCE VFO(1) BY VALUE 2 ENTR..
+  128 | WHEN "projected_load"
+  129 >     CALL "rm_frame_projected_load_f32" USING BY VALUE FARG(2) BY REFERENC..
+  130 |     CALL "rm_judge" USING BY VALUE RC BY REFERENCE VFO(1) BY VALUE 2 ENTR..
+  131 | WHEN "section_forces"
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+FAIL row 1: status 257, want -
+FAIL row 2: status 257, want -
+FAIL row 3: status 257, want -
+FAIL row 4: status 257, want -
+FAIL row 5: status 257, want -
+FAIL row 6: status 257, want -
+FAIL row 7: status 257, want -
+FAIL row 8: status 257, want -
+FAIL row 9: status 257, want -
+FAIL row 10: status 257, want -
+FAIL row 11: status 257, want -
+FAIL row 12: status 257, want -
+FAIL row 13: status 257, want -
+FAIL row 14: status 257, want -
+FAIL row 15: status 257, want -
+FAIL row 16: status 257, want -
+FAIL row 17: status 257, want -
+FAIL row 18: status 257, want -
+FAIL row 19: status 257, want -
+FAIL row 20: status 257, want -
+2353 rows replayed, 1935 failures
