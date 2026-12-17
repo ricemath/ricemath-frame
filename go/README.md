@@ -1707,6 +1707,12 @@ u, v: [0 -0.203]
 
 - **Method:** It mixes the end movements with the beam shape functions and adds the double integral of the fixed-end moment divided by `E·I`.
 
+### Inclined supports and banded storage
+
+For a roller on a sloped surface, call `InclinedRestrain`, then `LdltSolve`, then `InclinedRestore`.
+`InclinedRotation` gives the node matrix. For a banded system, call `HalfBandwidth`, `BandFromDense`
+and `BandLdltSolve`. `go doc` gives the inputs, the layout and the errors.
+
 ## Errors
 
 Each function that can fail returns an `error`. The error has one of three types. Test the group with `errors.Is`. Read the fields with `errors.As`.
