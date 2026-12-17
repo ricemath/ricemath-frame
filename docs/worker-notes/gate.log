@@ -2838,3 +2838,61 @@ Compile
    [Ada]          solver_tests.adb
    [Ada]          thermal_truss_tests.adb
    [Ada]          varying_diagram_tests.adb
+Bind
+   [gprbind]      run_tests.bexch
+   [Ada]          run_tests.ali
+Link
+   [link]         run_tests.adb
+
+OK Given Rust values, When read in both reals, Then equal
+
+Total Tests Run:   1
+Successful Tests:  1
+Failed Assertions: 0
+Unexpected Errors: 0
+
+OK Given each fixture file, When read, Then the Go row count
+OK Given a bad row, When parsed, Then the error names the line
+OK Given special values, When parsed, Then the Rust rules
+OK Given libm vectors, When ported code runs, Then Rust bits
+OK Given fixtures, When replayed, Then values and errors pass
+OK Given mechanics, When transformed, Then properties hold
+OK Given loads, When applied, Then balance and superposition
+OK Given invalid inputs, When checked, Then Rust errors in order
+OK Given axial forces, When scaled, Then geometric properties
+OK Given models and systems, When checked, Then Rust rules
+OK Given releases, When transformed, Then Rust properties
+OK Given edge inputs, When released, Then limits match
+OK Given frames, When solved in both reals, Then fixture bounds
+OK Given frames, When solved, Then mechanics and errors
+OK Given a loaded portal, When solved, Then equilibrium holds
+OK Given thermal loads, When recovered, Then mechanics
+OK Given member loads, When evaluated, Then mechanics
+OK Given Rust vectors, When rotated and banded, Then same bits
+OK Given bad inputs, When rotated or banded, Then Rust errors
+
+Total Tests Run:   19
+Successful Tests:  19
+Failed Assertions: 0
+Unexpected Errors: 0
+TAP version 13
+# Subtest: Given optional Ada tools, When gate runs, Then skips, errors and clean builds agree
+ok 1 - Given optional Ada tools, When gate runs, Then skips, errors and clean builds agree
+  ---
+  duration_ms: 7931.671005
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 7951.796786
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+   Compiling libm v0.2.16
+   Compiling ricemath-frame v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-136785-fef9fb86213b4440936f64351f5ea2d9/demand-0d6cbcc93e4c4b3bafea7426e81ac36e-20261217-004442/work)
+   Compiling ricemath-frame-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-136785-fef9fb86213b4440936f64351f5ea2d9/demand-0d6cbcc93e4c4b3bafea7426e81ac36e-20261217-004442/work/capi)
