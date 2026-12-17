@@ -7,7 +7,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 HEADER = ROOT / "capi/include/ricemath_frame.h"
 SKIP = {"rm_frame_error_kind", "rm_frame_error_kind_name", "rm_frame_version"}
-MODEL_FIXTURES = ("truss_solve", "bar_forces", "frame_solve", "member_end_forces")
 ELEMENT_FIXTURES = (
     "frame_local_stiffness frame_global_stiffness truss_global_stiffness released_local_stiffness "
     "released_fixed_end fef_uniform fef_partial_uniform fef_point fef_couple fef_linear "
@@ -167,6 +166,8 @@ def calls_programs(out: Path) -> None:
     cob: list[str] = []
     c: list[str] = []
     for name, params in prototypes():
+        if name in SKIP:
+            continue
         one_call(name, params, name, zero=False, cob=cob, c=c)
         one_call(name, params, name + ".zero", zero=True, cob=cob, c=c)
     for suffix, source, body in (("cob", "calls_frame.cob", cob), ("c", "calls_frame.c", c)):
