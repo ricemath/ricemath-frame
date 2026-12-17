@@ -554,3 +554,633 @@ All checks passed!
    Compiling ricemath-frame v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-136785-fef9fb86213b4440936f64351f5ea2d9/demand-0d6cbcc93e4c4b3bafea7426e81ac36e-20261217-004442/work)
    Compiling ricemath-frame-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-136785-fef9fb86213b4440936f64351f5ea2d9/demand-0d6cbcc93e4c4b3bafea7426e81ac36e-20261217-004442/work/capi)
    Compiling ricemath-frame-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-136785-fef9fb86213b4440936f64351f5ea2d9/demand-0d6cbcc93e4c4b3bafea7426e81ac36e-20261217-004442/work/wasm)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 52.14s
+     Running unittests src/lib.rs (target/debug/build/ricemath-frame/cca40765066c9315/out/ricemath_frame-cca40765066c9315)
+
+running 20 tests
+test diagram::mutants_2_tests::past_at_signed_zero_returns_positive_zero ... ok
+test element::tests::direction_checks_the_points ... ok
+test error::tests::checks ... ok
+test element::tests::overflow_is_no_value ... ok
+test error::tests::errors_display ... ok
+test error::tests::value_checks ... ok
+test float::tests::conversions_constants_and_flags ... ok
+test float::tests::libm_functions_are_used ... ok
+test float::tests::narrowing_has_no_lint_exception ... ok
+test float::tests::narrowing_preserves_special_values ... ok
+test linalg::tests::reads_only_the_lower_triangle ... ok
+test linalg::tests::reports_the_failed_pivot ... ok
+test model::tests::endpoint_check_rejects_equal_and_missing_indices ... ok
+test model::tests::frame_checks ... ok
+test model::tests::output_checks ... ok
+test model::tests::truss_checks ... ok
+test tests::version_is_set ... ok
+test varying::tests::shapes_at_midspan_and_the_ends ... ok
+test linalg::tests::solves_a_symmetric_positive_definite_system ... ok
+test float::tests::narrowing_rounds_boundaries_to_even ... ok
+
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/batch.rs (target/debug/build/ricemath-frame/e8faf3d70968af48/out/batch-e8faf3d70968af48)
+
+running 10 tests
+test common::validation_tests::malformed_fixture_rows_fail_before_replay ... ok
+test common::validation_tests::malformed_decoders_fail ... ok
+test kernel_name_matches_dispatch ... ok
+test wrong_lengths_write_nothing ... ok
+test lanes_equal_scalar_f64 ... ok
+test lanes_equal_scalar_f32 ... ok
+test fixture_rows_f32 ... ok
+test fixture_rows_f64 ... ok
+test common::validation_tests::fixture_numbers_keep_identical_bits ... ok
+test vector_edges_match_scalar ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running tests/diagram.rs (target/debug/build/ricemath-frame/7c70dcad5d84c37e/out/diagram-7c70dcad5d84c37e)
+
+running 13 tests
+test common::validation_tests::malformed_decoders_fail ... ok
+test deflection_endpoints_and_fixed_beam_midpoint ... ok
+test moment_derivative_is_midpoint_shear ... ok
+test nonfinite_results_are_no_value ... ok
+test common::validation_tests::malformed_fixture_rows_fail_before_replay ... ok
+test input_errors_follow_signature_order ... ok
+test simply_supported_midpoint_moment ... ok
+test start_forces_and_unused_end_forces ... ok
+test section_deflection_replays_f32 ... ok
+test section_forces_replays_f64 ... ok
+test section_forces_replays_f32 ... ok
+test section_deflection_replays_f64 ... ok
+test common::validation_tests::fixture_numbers_keep_identical_bits ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/diagram_deflection.rs (target/debug/build/ricemath-frame/0dbc5c8312f415d3/out/diagram_deflection-0dbc5c8312f415d3)
+
+running 4 tests
+test couple_jump_and_moment_derivative ... ok
+test fixed_ends_midpoint_and_uniform_equivalence ... ok
+test replays_f32 ... ok
+test replays_f64 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/diagram_loads.rs (target/debug/build/ricemath-frame/18cfbf42870e43ae/out/diagram_loads-18cfbf42870e43ae)
+
+running 6 tests
+test full_span_uniform_linear_equals_section_forces ... ok
+test moment_derivative_is_shear ... ok
+test zero_point_load_equals_no_load ... ok
+test station_at_the_point_load_is_left_of_it ... ok
+test replays_f32 ... ok
+test replays_f64 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-frame/44dab957b030166d/out/doc_examples-44dab957b030166d)
+
+running 33 tests
+test beam_section_forces_and_deflection_block_1 ... ok
+test element_stiffness_and_end_releases_block_1 ... ok
+test package_search_metadata_limits ... ok
+test fixed_end_forces_from_member_loads_block_1 ... ok
+test guide_index_maps_every_task_page_and_function ... ok
+test readme_examples::example_fef_axial_point ... ok
+test readme_examples::example_fef_couple ... ok
+test readme_examples::example_fef_linear ... ok
+test readme_examples::example_fef_partial_uniform ... ok
+test readme_examples::example_bar_forces ... ok
+test readme_examples::example_fef_axial_uniform ... ok
+test readme_examples::example_frame_global_stiffness ... ok
+test readme_examples::example_fef_point ... ok
+test readme_examples::example_local_load ... ok
+test readme_examples::example_frame_solve ... ok
+test readme_examples::example_frame_local_stiffness ... ok
+test readme_examples::example_fef_uniform ... ok
+test readme_examples::example_fef_thermal ... ok
+test readme_examples::example_quick_start_error ... ok
+test readme_examples::example_member_end_forces ... ok
+test readme_examples::example_quick_start ... ok
+test readme_examples::example_projected_load ... ok
+test readme_examples::example_released_fixed_end ... ok
+test readme_examples::example_released_local_stiffness ... ok
+test readme_examples::example_section_deflection ... ok
+test readme_examples::example_section_forces ... ok
+test solve_plane_frames_and_trusses_block_1 ... ok
+test readme_examples::example_truss_global_stiffness ... ok
+test readme_and_guide_links_resolve ... ok
+test readme_indexes_root_functions ... ok
+test readme_examples::example_work_len ... ok
+test readme_examples::example_truss_solve ... ok
+test guides_cover_readme_tasks ... ok
+
+test result: ok. 33 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/element.rs (target/debug/build/ricemath-frame/58b740f0f7083acf/out/element-58b740f0f7083acf)
+
+running 13 tests
+test common::validation_tests::malformed_fixture_rows_fail_before_replay ... ok
+test common::validation_tests::malformed_decoders_fail ... ok
+test input_errors_name_the_argument ... ok
+test length_scaling ... ok
+test rotation_properties ... ok
+test symmetric_and_free_of_rigid_body_forces ... ok
+test frame_global_stiffness_replays_f32 ... ok
+test frame_local_stiffness_replays_f32 ... ok
+test truss_global_stiffness_replays_f32 ... ok
+test frame_local_stiffness_replays_f64 ... ok
+test truss_global_stiffness_replays_f64 ... ok
+test frame_global_stiffness_replays_f64 ... ok
+test common::validation_tests::fixture_numbers_keep_identical_bits ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/fixed_end.rs (target/debug/build/ricemath-frame/1bf1b04a498da4b8/out/fixed_end-1bf1b04a498da4b8)
+
+running 9 tests
+test equilibrium_for_each_load ... ok
+test point_at_either_end_is_exact ... ok
+test common::validation_tests::malformed_fixture_rows_fail_before_replay ... ok
+test partial_loads_cover_and_split_whole ... ok
+test input_errors_and_check_order ... ok
+test common::validation_tests::malformed_decoders_fail ... ok
+test replays_f64 ... ok
+test replays_f32 ... ok
+test common::validation_tests::fixture_numbers_keep_identical_bits ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/fixtures.rs (target/debug/build/ricemath-frame/f05fc62f61c6556e/out/fixtures-f05fc62f61c6556e)
+
+running 7 tests
+test common::validation_tests::malformed_fixture_rows_fail_before_replay ... ok
+test common::validation_tests::malformed_decoders_fail ... ok
+test the_oracle_replays ... ok
+test both_files_hold_the_plan ... ok
+test value_rows_have_a_bound_and_error_rows_have_none ... ok
+test the_hard_cases_have_rows ... ok
+test common::validation_tests::fixture_numbers_keep_identical_bits ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/fn_docs.rs (target/debug/build/ricemath-frame/d7d1da789114a021/out/fn_docs-d7d1da789114a021)
+
+running 4 tests
+test rejects_borrowed_and_fenced_headings ... ok
+test accepts_docs_and_ignores_non_items ... ok
+test crate_passes_and_gate_enforces_docs ... ok
+test rejects_missing_sections ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.57s
+
+     Running tests/frame.rs (target/debug/build/ricemath-frame/56a96e98daa5c76a/out/frame-56a96e98daa5c76a)
+
+running 7 tests
+test cantilever ... ok
+test mechanism_and_slice_errors ... ok
+test common::validation_tests::malformed_fixture_rows_fail_before_replay ... ok
+test common::validation_tests::malformed_decoders_fail ... ok
+test portal_equilibrium_and_release ... ok
+test common::validation_tests::fixture_numbers_keep_identical_bits ... ok
+test replay ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+     Running tests/frame3d.rs (target/debug/build/ricemath-frame/93a5cd893d4b25e4/out/frame3d-93a5cd893d4b25e4)
+
+running 11 tests
+test local_stiffness_matches_closed_forms ... ok
+test p_delta_af_matches_its_formula_and_the_beam_column ... ok
+test cantilever_displacements_reactions_and_end_forces ... ok
+test zero_length_member_and_parallel_up_are_refused ... ok
+test rotation_and_global_stiffness_follow_local_axes ... ok
+test released_end_gives_propped_cantilever_under_uniform_load ... ok
+test spring_support_shares_the_load ... ok
+test right_angle_bent_couples_bending_and_torsion ... ok
+test unsupported_and_released_mechanisms_are_unstable ... ok
+test combination_equals_solution_of_combined_loads ... ok
+test p_delta_compression_amplifies_and_tension_stiffens ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/frame_prescribed.rs (target/debug/build/ricemath-frame/eed7ab4f1c0d7abd/out/frame_prescribed-eed7ab4f1c0d7abd)
+
+running 4 tests
+test common::validation_tests::malformed_fixture_rows_fail_before_replay ... ok
+test common::validation_tests::malformed_decoders_fail ... ok
+test common::validation_tests::fixture_numbers_keep_identical_bits ... ok
+test oracle_bounds_errors_and_properties ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/geometric.rs (target/debug/build/ricemath-frame/70c03abbd39faf0a/out/geometric-70c03abbd39faf0a)
+
+running 2 tests
+test extreme_lengths_and_overflow ... ok
+test fixture_bounds_and_errors ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/inclined_band.rs (target/debug/build/ricemath-frame/9798323ccd49ca27/out/inclined_band-9798323ccd49ca27)
+
+running 5 tests
+test band_reports_mechanism_and_short_slices_and_f32 ... ok
+test inclined_roller_on_springs_moves_along_the_surface ... ok
+test pentadiagonal_band_recovers_a_chosen_solution ... ok
+test rotation_matrix_and_input_errors ... ok
+test tridiagonal_band_matches_closed_form ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/lint_standard.rs (target/debug/build/ricemath-frame/338d61f4f3c15ccd/out/lint_standard-338d61f4f3c15ccd)
+
+running 5 tests
+test commented_simd_guards_do_not_satisfy_policy ... ok
+test repository_matches_standard_and_gate_runs_all_languages ... ok
+test ignores_lint_words_inside_attribute_strings ... ok
+test counts_lints_and_rejects_missing_reasons_and_conditional_allow ... ok
+test self_test_rejects_each_regression ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.13s
+
+     Running tests/load_identities.rs (target/debug/build/ricemath-frame/f49d2113d20ac97e/out/load_identities-f49d2113d20ac97e)
+
+running 12 tests
+test equilibrium_identities_f32 ... ok
+test equilibrium_identities_f64 ... ok
+test horizontal_projection_f32 ... ok
+test horizontal_projection_f64 ... ok
+test linear_identities_f32 ... ok
+test linear_identities_f64 ... ok
+test span_superposition_f32 ... ok
+test span_superposition_f64 ... ok
+test thermal_identities_f32 ... ok
+test frame_solve_linearity_f32 ... ok
+test thermal_identities_f64 ... ok
+test frame_solve_linearity_f64 ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_1_diagram_linalg.rs (target/debug/build/ricemath-frame/aa5754890bcdc375/out/mutants_1_diagram_linalg-aa5754890bcdc375)
+
+running 7 tests
+test diagram_rejects_each_invalid_bound_in_both_precisions ... ok
+test fixed_frame_load_uses_its_node_and_opposite_sign ... ok
+test frame_and_truss_springs_balance_loads_in_both_precisions ... ok
+test ldlt_scales_pivot_by_its_original_diagonal ... ok
+test load_node_equal_to_node_count_is_invalid ... ok
+test truss_recovers_force_at_the_fixed_end_node ... ok
+test zero_start_spring_has_exactly_zero_moment_coupling ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_2_diagram_release.rs (target/debug/build/ricemath-frame/b386fa0856a6361f/out/mutants_2_diagram_release-b386fa0856a6361f)
+
+running 5 tests
+test displacement_inputs_precede_invalid_loads ... ok
+test loaded_end_displacements_preserve_bits ... ok
+test partial_linear_load_deflects_after_its_end ... ok
+test rotated_stiffness_is_symmetric_and_annihilates_translations ... ok
+test start_displacement_skips_unneeded_overflowing_slope ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_3_diagram_float.rs (target/debug/build/ricemath-frame/72828c1b8d8a0a2b/out/mutants_3_diagram_float-72828c1b8d8a0a2b)
+
+running 3 tests
+test deflection_at_member_start_is_the_end_displacement ... ok
+test f32_conversion_rounds_to_nearest_even_at_boundaries ... ok
+test linear_load_station_at_end_of_load_matches_station_just_inside ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_4_float.rs (target/debug/build/ricemath-frame/a4d99c586c1e688d/out/mutants_4_float-a4d99c586c1e688d)
+
+running 4 tests
+test rounding_carry_from_largest_finite_reaches_infinity_with_sign ... ok
+test hidden_bit_with_all_fraction_bits_set_and_clear ... ok
+test sign_bit_is_kept_in_every_exponent_range ... ok
+test deterministic_bit_sweep_matches_exact_decimal_parse ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.52s
+
+     Running tests/mutants_5_diagram_float.rs (target/debug/build/ricemath-frame/8943fd25b249837e/out/mutants_5_diagram_float-8943fd25b249837e)
+
+running 4 tests
+test deflection_at_start_is_positive_zero_for_negative_zero_displacement ... ok
+test deflection_at_start_keeps_nonzero_end_displacement_bits ... ok
+test linear_load_station_exactly_at_end_of_load_has_full_resultant ... ok
+test f32_conversion_sign_bit_is_independent_of_magnitude ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_6_diagram_float.rs (target/debug/build/ricemath-frame/7feb86866c49580e/out/mutants_6_diagram_float-7feb86866c49580e)
+
+running 3 tests
+test f32_conversion_of_exact_powers_of_two_has_exact_bits ... ok
+test linear_load_at_end_station_gives_exact_resultant_and_moment ... ok
+test deflection_at_start_matches_unloaded_member_bits ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_7_diagram_float.rs (target/debug/build/ricemath-frame/8d9e836fab572dae/out/mutants_7_diagram_float-8d9e836fab572dae)
+
+running 2 tests
+test couple_deflection_at_start_equals_end_value_bits ... ok
+test point_load_deflection_at_start_equals_end_value_bits ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_8_diagram_float.rs (target/debug/build/ricemath-frame/9ee31a31612e2fdd/out/mutants_8_diagram_float-9ee31a31612e2fdd)
+
+running 2 tests
+test f64_nan_to_f32_keeps_quiet_bit_and_payload ... ok
+test deflection_at_zero_keeps_base_sign_of_zero ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/p_delta.rs (target/debug/build/ricemath-frame/fe6e6d0b325e2c0d/out/p_delta-fe6e6d0b325e2c0d)
+
+running 4 tests
+test common::validation_tests::malformed_fixture_rows_fail_before_replay ... ok
+test common::validation_tests::malformed_decoders_fail ... ok
+test common::validation_tests::fixture_numbers_keep_identical_bits ... ok
+test oracle_bounds_and_errors ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+
+     Running tests/python_frame3d.rs (target/debug/build/ricemath-frame/1ee738ba5ba89640/out/python_frame3d-1ee738ba5ba89640)
+
+running 2 tests
+test the_left_out_functions_have_no_python_name ... ok
+test every_built_function_is_declared_in_each_python_layer ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/python_version.rs (target/debug/build/ricemath-frame/c555f4f0c263f5fb/out/python_version-c555f4f0c263f5fb)
+
+running 2 tests
+test equal_versions_pass ... ok
+gate: ERROR: python/pyproject.toml version 2.3.3 differs from Cargo.toml version 2.3.4
+gate: ERROR: python/pyproject.toml version 2.3.5 differs from Cargo.toml version 2.3.4
+gate: ERROR: python/pyproject.toml version 2.3.40 differs from Cargo.toml version 2.3.4
+test different_versions_fail ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+     Running tests/readme_for_python.rs (target/debug/build/ricemath-frame/50139a7aba3bc669/out/readme_for_python-50139a7aba3bc669)
+
+running 8 tests
+test pyproject_uses_readme_file_and_urls ... ok
+test python_readme_example_output_matches_rust_core ... ok
+test python_doc_has_install_section ... ok
+test python_readme_starts_with_package_name ... ok
+test python_readme_links_are_absolute ... ok
+test python_readme_has_no_factory_text ... ok
+test python_readme_headings_in_order ... ok
+test python_readme_example_runs ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+     Running tests/readme_for_users.rs (target/debug/build/ricemath-frame/a6b653fa4fd6bd6d/out/readme_for_users-a6b653fa4fd6bd6d)
+
+running 8 tests
+test readme_introduction_describes_the_crate ... ok
+test readme_languages_line_and_description_before_install ... ok
+test readme_starts_with_crate_name ... ok
+test readme_links_are_absolute ... ok
+test readme_has_release_notes_and_footer ... ok
+test readme_has_no_factory_text ... ok
+test readme_main_headings_in_order ... ok
+test readme_each_function_has_all_parts ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/release.rs (target/debug/build/ricemath-frame/37a02d74a4fff60c/out/release-37a02d74a4fff60c)
+
+running 12 tests
+test common::validation_tests::malformed_decoders_fail ... ok
+test common::validation_tests::malformed_fixture_rows_fail_before_replay ... ok
+test fixed_end_releases_preserve_equilibrium ... ok
+test invalid_inputs_and_overflow ... ok
+test neither_preserves_bits ... ok
+test released_rows_columns_and_symmetry ... ok
+test start_bending_matches_closed_form ... ok
+test fixed_end_replays_f32 ... ok
+test fixed_end_replays_f64 ... ok
+test stiffness_replays_f32 ... ok
+test stiffness_replays_f64 ... ok
+test common::validation_tests::fixture_numbers_keep_identical_bits ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-frame/2939455100d4f96a/out/replay_guard-2939455100d4f96a)
+
+running 11 tests
+test common::validation_tests::malformed_fixture_rows_fail_before_replay ... ok
+test common::validation_tests::malformed_decoders_fail ... ok
+test replay_rejects_a_wrong_error_name - should panic ... ok
+test replay_rejects_a_missing_input_check - should panic ... ok
+test replay_rejects_a_value_off_by_a_small_factor - should panic ... ok
+test replay_rejects_the_plain_cube_in_f32 - should panic ... ok
+test replay_rejects_an_f32_value_off_by_a_small_factor - should panic ... ok
+test replay_rejects_the_plain_length_in_f32 - should panic ... ok
+test common::validation_tests::fixture_numbers_keep_identical_bits ... ok
+test helper_accepts_the_f32_oracle ... ok
+test helper_accepts_the_f64_oracle ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.47s
+
+     Running tests/semi_rigid.rs (target/debug/build/ricemath-frame/b3a47b3a8da11c34/out/semi_rigid-b3a47b3a8da11c34)
+
+running 1 test
+test spring_references_and_limits ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/sverif.rs (target/debug/build/ricemath-frame/a480e90519c2c925/out/sverif-a480e90519c2c925)
+
+running 32 tests
+test couple_near_a_third_keeps_digits ... ok
+test equal_end_points_rejected ... ok
+test free_thermal_expansion_rigid_settlement_and_shear_flexibility ... ok
+test free_prescriptions_and_loaded_double_release ... ok
+test couple_near_two_thirds_keeps_digits ... ok
+test every_spec_function_has_fresh_points ... ok
+test digest_dump ... ok
+test fresh_fef_point ... ok
+test fresh_frame_local_stiffness ... ok
+test load_positions_at_the_range_ends ... ok
+test member_stiffness_rank_is_size_minus_three ... ok
+test mirror_rotation_reversal_and_independent_superposition ... ok
+test nan_and_infinity_name_the_input ... ok
+test non_positive_section_values_rejected ... ok
+test overflow_gives_no_value ... ok
+test fresh_fef_couple ... ok
+test ldlt_residual_sweep_on_fresh_spd_matrices ... ok
+test section_curvature_and_end_force_signs ... ok
+test section_derivatives_jumps_and_end_values ... ok
+test section_stations_outside_the_member ... ok
+test solver_superposition_scaling_equilibrium_and_repeatability ... ok
+test solver_work_lengths_and_iteration_edges ... ok
+test fresh_section_forces ... ok
+test stiffness_rigid_modes_energy_and_load_properties ... ok
+test truss_work_boundaries ... ok
+test fresh_inputs_are_exact_in_both_types_and_not_legacy_fixtures ... ok
+test fresh_fef_uniform ... ok
+test fresh_fef_partial_uniform ... ok
+test python_binding_gives_the_same_error_variant_as_the_crate ... ok
+test python_binding_gives_the_same_bits_as_the_crate_on_fresh_points ... ok
+test fresh_remaining_spec_functions ... ok
+test std_and_no_std_builds_give_equal_bits_on_fresh_points ... ok
+
+test result: ok. 32 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.00s
+
+     Running tests/thermal.rs (target/debug/build/ricemath-frame/879c9376391eebad/out/thermal-879c9376391eebad)
+
+running 11 tests
+test input_checks_follow_signature_order_and_reject_overflow ... ok
+test invalid_inputs_name_depth_and_end ... ok
+test common::validation_tests::malformed_fixture_rows_fail_before_replay ... ok
+test common::validation_tests::malformed_decoders_fail ... ok
+test local_rotation_preserves_load_length ... ok
+test thermal_forces_hold_free_expansion_and_curvature ... ok
+test thermal_components_and_superposition ... ok
+test projected_load_preserves_total_vertical_load ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+test common::validation_tests::fixture_numbers_keep_identical_bits ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/timoshenko.rs (target/debug/build/ricemath-frame/88031a4afc69b373/out/timoshenko-88031a4afc69b373)
+
+running 3 tests
+test errors_name_inputs ... ok
+test f64_and_f32_properties ... ok
+test generated_rows_match_oracle_and_float_route ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/truss.rs (target/debug/build/ricemath-frame/303c790165b48c4d/out/truss-303c790165b48c4d)
+
+running 11 tests
+test common::validation_tests::malformed_fixture_rows_fail_before_replay ... ok
+test slice_errors_name_first_argument ... ok
+test square_is_unstable_with_global_pivot ... ok
+test pratt_equilibrium ... ok
+test common::validation_tests::malformed_decoders_fail ... ok
+test triangle_equilibrium_and_method_of_joints ... ok
+test truss_solve_replays_f32 ... ok
+test truss_solve_replays_f64 ... ok
+test bar_forces_replays_f64 ... ok
+test bar_forces_replays_f32 ... ok
+test common::validation_tests::fixture_numbers_keep_identical_bits ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/truss_imposed.rs (target/debug/build/ricemath-frame/3bd0fe42c1d56437/out/truss_imposed-3bd0fe42c1d56437)
+
+running 4 tests
+test common::validation_tests::malformed_fixture_rows_fail_before_replay ... ok
+test common::validation_tests::malformed_decoders_fail ... ok
+test common::validation_tests::fixture_numbers_keep_identical_bits ... ok
+test generated_bounds_errors_and_zero_equivalence ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/varying.rs (target/debug/build/ricemath-frame/7a584e938b274ec6/out/varying-7a584e938b274ec6)
+
+running 15 tests
+test axial_point_at_the_start_is_exact ... ok
+test axial_loads_are_in_equilibrium ... ok
+test common::validation_tests::malformed_fixture_rows_fail_before_replay ... ok
+test common::validation_tests::malformed_decoders_fail ... ok
+test input_errors_name_the_argument ... ok
+test linear_load_is_in_equilibrium ... ok
+test triangle_plus_mirror_is_uniform ... ok
+test unused_components_are_zero ... ok
+test fef_linear_replays_f32 ... ok
+test fef_axial_point_replays_f32 ... ok
+test fef_axial_uniform_replays_f64 ... ok
+test fef_axial_point_replays_f64 ... ok
+test fef_axial_uniform_replays_f32 ... ok
+test fef_linear_replays_f64 ... ok
+test common::validation_tests::fixture_numbers_keep_identical_bits ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/wheels_workflow_musl.rs (target/debug/build/ricemath-frame/ae0f8a5ab243c9b9/out/wheels_workflow_musl-ae0f8a5ab243c9b9)
+
+running 3 tests
+test before_script_builds_the_musl_target_in_a_subshell ... ok
+test a_step_checks_the_needed_entries_of_the_musllinux_wheels ... ok
+test maturin_step_gives_the_target_input ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-frame-capi/138fd160da0da9a0/out/ricemath_frame_capi-138fd160da0da9a0)
+
+running 32 tests
+test tests::codes_and_version ... ok
+test tests::copied_text_reserves_nul_at_each_utf8_boundary ... ok
+test tests::core_fault_details ... ok
+test tests::detail_layout ... ok
+test tests::detail_text_boundaries ... ok
+test tests::f32_boundary::core_bits ... ok
+test tests::f32_boundary::errors_preserve_output ... ok
+test tests::f32_boundary::details_and_success_clear ... ok
+test tests::f32_loads::errors_and_details ... ok
+test tests::f32_loads::core_bits ... ok
+test tests::f32_boundary::concurrent_details ... ok
+test tests::f64_boundary::core_bits ... ok
+test tests::f64_boundary::errors_preserve_output ... ok
+test tests::f64_boundary::details_and_success_clear ... ok
+test tests::f64_loads::core_bits ... ok
+test tests::f32_models::truss_core_bits_and_errors ... ok
+test tests::f32_models::frame_core_bits_and_errors ... ok
+test tests::frame3d_f32_combine_agrees ... ok
+test tests::f64_boundary::concurrent_details ... ok
+test tests::f64_loads::errors_and_details ... ok
+test tests::frame3d_f64_combine_agrees ... ok
+test tests::frame3d_f32_agrees_with_rust ... ok
+test tests::inclined_band_f64_agrees_with_rust ... ok
+test tests::model_layout_f32 ... ok
+test tests::inclined_band_f32_agrees_with_rust ... ok
+test tests::f64_models::truss_core_bits_and_errors ... ok
+test tests::frame3d_f64_agrees_with_rust ... ok
+test tests::model_layout_f64 ... ok
+test tests::reason_buffer_exact_capacity_keeps_final_nul ... ok
+test tests::panic_becomes_status ... ok
+test tests::work_length_and_details ... ok
+test tests::f64_models::frame_core_bits_and_errors ... ok
+
+test result: ok. 32 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/c_release_workflow.rs (target/debug/build/ricemath-frame-capi/c2706bb1ad5170f5/out/c_release_workflow-c2706bb1ad5170f5)
+
+running 4 tests
+test given_c_docs_when_read_then_prebuilt_names_targets_and_verification_are_documented ... ok
+test given_workflow_when_checked_then_targets_pins_and_tag_only_release_are_present ... ok
+test given_manual_release_or_missing_pin_when_checked_then_regressions_are_rejected ... ok
+test given_archives_when_release_validation_runs_then_versions_and_checksums_are_checked ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.48s
+
+     Running tests/mutants_1_checked_slices.rs (target/debug/build/ricemath-frame-capi/2f763ec6153d99c7/out/mutants_1_checked_slices-2f763ec6153d99c7)
+
+running 7 tests
+test each_short_or_long_slice_is_rejected ... ok
+test every_kind_has_exact_mask_and_exported_name ... ok
+test null_output_precedes_length_errors_with_exact_detail ... ok
+test exact_error_details_match_core_and_success_clears_them ... ok
+test maximum_slice_counts_match_core_without_allocating_buffers ... ok
+test success_returns_n_not_a_constant ... ok
+test every_length_combination_matches_the_core ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replay.rs (target/debug/build/ricemath-frame-capi/f6e786cceb81cc16/out/replay-f6e786cceb81cc16)
+
+running 2 tests
