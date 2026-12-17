@@ -8,6 +8,7 @@ package body Ricemath_Frame.Inclined is
 
    Bad_Node : constant String := "must be a node of the system";
 
+   function Check_Axes (Cos, Sin : Real) return Error;
    function Check_Axes (Cos, Sin : Real) return Error is
       Norm : constant Real := Cos * Cos + Sin * Sin;
       Tol  : constant Real := H.From_F64 (64.0) * N.Epsilon;
@@ -22,6 +23,11 @@ package body Ricemath_Frame.Inclined is
    end Check_Axes;
 
    --  Apply T (or T^T when Back) to the translation pair at At_Index.
+   procedure Rot_2
+     (V        : in out N.Real_Array;
+      At_Index : Natural;
+      Cos, Sin : Real;
+      Back     : Boolean);
    procedure Rot_2
      (V        : in out N.Real_Array;
       At_Index : Natural;

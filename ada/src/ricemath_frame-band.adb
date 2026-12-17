@@ -47,7 +47,10 @@ package body Ricemath_Frame.Band is
       return (Success, 0, 0);
    end Band_From_Dense;
 
-   --  Factor in place; Band starts at index zero of the caller's band.
+   --  Factor in place; row zero starts at Band'First.
+   function Factor
+     (Band : in out N.Real_Array; Count, Bw : Natural) return Error;
+
    function Factor
      (Band : in out N.Real_Array; Count, Bw : Natural) return Error
    is
