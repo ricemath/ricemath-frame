@@ -28,7 +28,9 @@ cargo build --release -p ricemath-frame-capi
 Build your program with the static library:
 
 ```sh
-cobc -x -free -fstatic-call -I cobol/copybooks -o beam cobol/examples/beam.cob \
+cobc -x -free -fstatic-call -fno-gen-c-decl-static-call -I cobol/copybooks \
+  -A -include -A cobol/include/callproto.h \
+  -o beam cobol/examples/beam.cob \
   -L target/release -l:libricemath_frame_capi.a -ldl -lpthread -lm
 ./beam
 ```
@@ -36,7 +38,9 @@ cobc -x -free -fstatic-call -I cobol/copybooks -o beam cobol/examples/beam.cob \
 Or use the shared library:
 
 ```sh
-cobc -x -free -fstatic-call -I cobol/copybooks -o beam cobol/examples/beam.cob \
+cobc -x -free -fstatic-call -fno-gen-c-decl-static-call -I cobol/copybooks \
+  -A -include -A cobol/include/callproto.h \
+  -o beam cobol/examples/beam.cob \
   -L target/release -lricemath_frame_capi
 LD_LIBRARY_PATH=target/release ./beam
 ```
@@ -113,6 +117,10 @@ The copybooks in `cobol/copybooks` describe the data of the C library.
 | `size_t` | `BINARY-DOUBLE UNSIGNED` | `BY VALUE` |
 | arrays, structs and results | a table or a record | `BY REFERENCE` |
 | `const char *` result | `USAGE POINTER` | `RETURNING` |
+
+Compile with `-fno-gen-c-decl-static-call` and `-include cobol/include/callproto.h`, as the
+commands above do. That header gives each function its C types. Without it, a `COMP-1` value
+reaches the library as zero.
 
 - `RMCONST.cpy` has the status codes and constants, such as `RM-FRAME-OK`.
 - `RMDETAIL.cpy` is the error record.
