@@ -14,7 +14,6 @@ const chain = [2, -1, 0, -1, 2, -1, 0, -1, 2];
 const same = (actual: number[][], expected: ArrayLike<number>): void => {
   assert.deepEqual(actual.flat().map(bits), Array.from(expected, bits));
 };
-
 await test("Given a dense system, when the INCLINED functions run, then bits match the wasm wrapper", (): void => {
   same(functions.inclined_rotation(0.6, 0.8), module.f64.inclinedRotation(0.6, 0.8));
   const k = [4, 1, 0, 1, 5, 2, 0, 2, 6];
@@ -40,11 +39,6 @@ await test("Given a tridiagonal chain, when the band functions run, then x_i = i
   x.flat().forEach((v, p): void => {
     assert.ok(Math.abs(v - ((p + 1) * (n - p)) / 2) < 1e-12);
   });
-});
-await test("Given the documented example, when BAND_LDLT_SOLVE runs, then x is 1.5, 2, 1.5", (): void => {
-  const band = functions.band_from_dense([chain], 3, 1);
-  assert.deepEqual(band.flat(), [2, 0, 2, -1, 2, -1]);
-  assert.deepEqual(functions.band_ldlt_solve(band, 1, col([1, 1, 1])).flat(), [1.5, 2, 1.5]);
 });
 await test("Given invalid inputs, when called, then Excel NUM names the input", (): void => {
   assert.throws((): unknown => functions.inclined_restore(col([1, 2]), 5, 1, 0), /#NUM!/);

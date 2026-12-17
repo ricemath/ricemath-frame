@@ -16,7 +16,6 @@ end
 %! i = (1:n).';
 %! assert(x, i .* (n + 1 - i) / 2, 1e-12);
 %! assert(x, ricemath.frame.ldlt_solve(flat, ones(n, 1)), 1e-12);
-
 %!test
 %! % Single precision selects the _f32 exports.
 %! flat = single([2 -1 -1 2]);
@@ -25,7 +24,6 @@ end
 %! x = ricemath.frame.band_ldlt_solve(band, bw, single([1; 1]));
 %! assert(class(x), 'single');
 %! assert(x, single([1; 1]), 1e-6);
-
 %!test
 %! % Rotation is orthogonal; restore undoes the local axes of a free node.
 %! c = 0.6;
@@ -35,7 +33,6 @@ end
 %! v = ricemath.frame.inclined_restore([1; 0; 0; 0; 0; 0], 0, c, s);
 %! assert(numel(v), 6);
 %! assert(norm(v(1:2)), 1, 1e-14);
-
 %!test
 %! % Restrain keeps the shape [K; f], fixes the local y dof and keeps K symmetric.
 %! k = [2 0 0; 0 3 0; 0 0 4];
@@ -43,6 +40,5 @@ end
 %! assert(numel(out), 12);
 %! kk = reshape(out(1:9), 3, 3).';
 %! assert(kk, kk.', 1e-14);
-
 %!error id=ricemath:frame:unstable ricemath.frame.band_ldlt_solve([0 0], 0, [1; 1])
 %!error id=ricemath:frame:invalid_input ricemath.frame.inclined_restore([1; 2], 5, 1, 0)
