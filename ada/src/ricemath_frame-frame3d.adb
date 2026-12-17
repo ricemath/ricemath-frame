@@ -536,6 +536,11 @@ is
      (K        : in out Matrix_12;
       Original : Matrix_12;
       Fef      : in out Vector_12;
+      M        : Member3) return Error;
+   function Condense
+     (K        : in out Matrix_12;
+      Original : Matrix_12;
+      Fef      : in out Vector_12;
       M        : Member3) return Error
    is
       Limit : constant Real := Pivot_Ulps * Epsilon;
@@ -635,6 +640,12 @@ is
       Axial    : Real_Array;
       Free_Of  : Int_Array;
       Nf       : Natural;
+      Mat, Rhs : in out Real_Array) return Error;
+   function Assemble
+     (Item     : Frame3;
+      Axial    : Real_Array;
+      Free_Of  : Int_Array;
+      Nf       : Natural;
       Mat, Rhs : in out Real_Array) return Error
    is
       P    : Part;
@@ -697,6 +708,11 @@ is
       return Free_Of'Length;
    end Global_Free;
 
+   function Write_Disp
+     (U            : in out Real_Array;
+      Rhs          : Real_Array;
+      Free_Of      : Int_Array;
+      Change, Size : out Real) return Error;
    function Write_Disp
      (U            : in out Real_Array;
       Rhs          : Real_Array;
@@ -788,6 +804,11 @@ is
       end loop;
    end Clear;
 
+   function Step
+     (Item         : Frame3;
+      Axial        : Real_Array;
+      W, U, Rct    : in out Real_Array;
+      Change, Size : out Real) return Error;
    function Step
      (Item         : Frame3;
       Axial        : Real_Array;
