@@ -136,6 +136,12 @@ Index of functions:
 - [`fef_partial_uniform`](#fef_partial_uniform)
 - [`fef_point`](#fef_point)
 - [`fef_thermal`](#fef_thermal)
+- [`band_from_dense`](#band_from_dense)
+- [`band_ldlt_solve`](#band_ldlt_solve)
+- [`half_bandwidth`](#half_bandwidth)
+- [`inclined_restore`](#inclined_restore)
+- [`inclined_restrain`](#inclined_restrain)
+- [`inclined_rotation`](#inclined_rotation)
 - [`fef_uniform`](#fef_uniform)
 - [`frame3d_amplify_p_delta_af`](#frame3d_amplify_p_delta_af)
 - [`frame3d_combine`](#frame3d_combine)
@@ -232,6 +238,60 @@ disp(strtrim(sprintf('%.12g ', out)));
 ```
 
 - **Method:** It multiplies the elastic strain of each bar by `E A`, with the initial strain taken out.
+
+### `band_from_dense`
+
+**In plain words:** Copies the lower band of a symmetric matrix.
+
+- **Call:** `out = ricemath.frame.band_from_dense(a, n, bw)`. Pass a `single` argument to run in single precision.
+- **Inputs:** `a` has n² values in row order, `n` is the order, `bw` is the half-bandwidth.
+- **Result:** n (bw + 1) values; row i holds A[i][i-d] at i (bw + 1) + d.
+- **Errors:** the inputs are not valid. Identifiers: `ricemath:frame:<kind name>`.
+
+### `band_ldlt_solve`
+
+**In plain words:** Solves a symmetric positive definite banded system.
+
+- **Call:** `out = ricemath.frame.band_ldlt_solve(band, bw, b)`. Pass a `single` argument to run in single precision.
+- **Inputs:** `band` is as `band_from_dense` returns it; `b` has n values.
+- **Result:** one column with the solution.
+- **Errors:** the inputs are not valid. Identifiers: `ricemath:frame:<kind name>`.
+
+### `half_bandwidth`
+
+**In plain words:** Finds the half-bandwidth of a matrix.
+
+- **Call:** `out = ricemath.frame.half_bandwidth(a, n)`. Pass a `single` argument to run in single precision.
+- **Inputs:** `a` has n² values in row order.
+- **Result:** one integer value.
+- **Errors:** the inputs are not valid. Identifiers: `ricemath:frame:<kind name>`.
+
+### `inclined_restore`
+
+**In plain words:** Turns the values of a node from local to global axes.
+
+- **Call:** `out = ricemath.frame.inclined_restore(v, node, cos, sin)`. Pass a `single` argument to run in single precision.
+- **Inputs:** `v` has n values, `node` starts at zero, cos² + sin² = 1.
+- **Result:** n values.
+- **Errors:** the inputs are not valid. Identifiers: `ricemath:frame:<kind name>`.
+
+### `inclined_restrain`
+
+**In plain words:** Fixes the local y direction of a node on an inclined support.
+
+- **Call:** `out = ricemath.frame.inclined_restrain(k, f, node, cos, sin)`. Pass a `single` argument to run in single precision.
+- **Inputs:** `k` has n² values, `f` has n values, `node` starts at zero.
+- **Result:** the new k in row order, then the new f.
+- **Errors:** the inputs are not valid. Identifiers: `ricemath:frame:<kind name>`.
+
+### `inclined_rotation`
+
+**In plain words:** Builds the rotation matrix of an inclined support.
+
+- **Call:** `out = ricemath.frame.inclined_rotation(cos, sin)`. Pass a `single` argument to run in single precision.
+- **Inputs:** cos² + sin² = 1.
+- **Result:** 9 values in row order.
+- **Errors:** the inputs are not valid. Identifiers: `ricemath:frame:<kind name>`.
 
 ### `check_slices`
 
