@@ -1,8 +1,7 @@
 package frame
 
-// Inclined (skew) roller supports of a plane frame, by rotating the dofs of one node; the port
-// of src/inclined.rs. Local x runs along the surface with direction cosines (cos, sin), local y
-// is normal, and T = [[c, s, 0], [-s, c, 0], [0, 0, 1]].
+// Inclined (skew) roller supports of a plane frame (port of src/inclined.rs). Local x runs along
+// the surface with direction cosines (cos, sin), y is normal, T = [[c, s, 0], [-s, c, 0], [0, 0, 1]].
 
 func checkAxes[T Float](cos, sin T) error {
 	norm := T(cos*cos) + T(sin*sin)

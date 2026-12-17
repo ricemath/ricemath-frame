@@ -1,6 +1,4 @@
-package frame
-
-// The port of tests/inclined_band.rs: closed forms and input errors.
+package frame // closed forms and input errors, the port of tests/inclined_band.rs
 
 import (
 	"errors"
@@ -33,7 +31,6 @@ func testInclined[T Float](t *testing.T) {
 	d := p * c / (kx*c*c + ky*s*s)
 	near(t, f[0], d*c)
 	near(t, f[1], d*s)
-
 	rot, err := InclinedRotation(c, s)
 	modelError(t, err, "")
 	if rot != [3][3]T{{c, s, 0}, {-s, c, 0}, {0, 0, 1}} {
@@ -78,11 +75,10 @@ func testBand[T Float](t *testing.T) {
 	rhs := []T{4.5, 2, 4.5} // dense times [1, 1, 1]
 	modelError(t, BandFromDense(dense, 3, bw, out), "")
 	modelError(t, BandLdltSolve(out, bw, rhs), "")
+	modelError(t, BandLdltSolve([]T{}, 0, []T{}), "")
 	for _, x := range rhs {
 		near(t, x, 1)
 	}
-	modelError(t, BandLdltSolve([]T{}, 0, []T{}), "")
-
 	var got *UnstableError
 	if err = BandLdltSolve([]T{1, 0, 1, 1}, 1, []T{1, 1}); !errors.As(err, &got) || got.Dof != 1 {
 		t.Fatalf("error %v, want unstable at 1", err)

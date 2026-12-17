@@ -1,8 +1,7 @@
 package frame
 
-// Banded storage and a banded LDL^T solver for symmetric positive definite systems; the port of
-// src/band.rs. With half-bandwidth bw, row i of the lower triangle holds bw+1 values and
-// A[i][i-d] is at index i*(bw+1)+d (d = 0 is the diagonal).
+// Banded storage and LDL^T solver (port of src/band.rs). With half-bandwidth bw, row i of the
+// lower triangle holds bw+1 values and A[i][i-d] is at index i*(bw+1)+d (d = 0: diagonal).
 
 // HalfBandwidth returns the half-bandwidth of the symmetric n x n row-major matrix a (0 for a
 // diagonal one). InvalidInputError names a when it is short or n is negative.
