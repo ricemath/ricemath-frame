@@ -1,0 +1,14 @@
+name = "ricemath_frame"
+version = "0.1.1"
+license = "MIT OR Apache-2.0"
+author = "Kevin J. Rice"
+copyright = "Copyright (c) 2026 Kevin J. Rice"
+description = "Fortran binding of ricemath-frame: plane frame and truss mechanics."
+
+[build]
+link = ["ricemath_frame_capi"]
+
+[fortran]
+implicit-typing = false
+implicit-external = false
+source-form = "free"
