@@ -6,7 +6,7 @@ use std::process::Command;
 
 const SCRIPT: &str = r#"
 use strict; use warnings;
-use Math::RiceMath::Frame qw(:all);
+use Math::RiceMath::Frame;
 my @m = ( 200, 80, 5, 2, 3, 1 );
 my @g = ( [ 1, 1, 1 ], [ 3, 4, 7 ], [ 0, 0, 1 ] );
 for my $v (
