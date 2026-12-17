@@ -2896,3 +2896,69 @@ ok 1 - Given optional Ada tools, When gate runs, Then skips, errors and clean bu
    Compiling libm v0.2.16
    Compiling ricemath-frame v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-136785-fef9fb86213b4440936f64351f5ea2d9/demand-0d6cbcc93e4c4b3bafea7426e81ac36e-20261217-004442/work)
    Compiling ricemath-frame-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-136785-fef9fb86213b4440936f64351f5ea2d9/demand-0d6cbcc93e4c4b3bafea7426e81ac36e-20261217-004442/work/capi)
+   Compiling ricemath-frame-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-136785-fef9fb86213b4440936f64351f5ea2d9/demand-0d6cbcc93e4c4b3bafea7426e81ac36e-20261217-004442/work/wasm)
+    Finished `release` profile [optimized] target(s) in 14.10s
+types check: 3 value exports, 53 Functions members
+wasm replay: 8158 fixture rows with equal bits
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+TAP version 13
+# Subtest: README: each example prints the text block after it
+ok 1 - README: each example prints the text block after it
+  ---
+  duration_ms: 288.6674
+  type: 'test'
+  ...
+# Subtest: README: sections are in the order of the row
+ok 2 - README: sections are in the order of the row
+  ---
+  duration_ms: 3.898066
+  type: 'test'
+  ...
+# Subtest: README: each function has its own section with all parts
+ok 3 - README: each function has its own section with all parts
+  ---
+  duration_ms: 4.738143
+  type: 'test'
+  ...
+# Subtest: README: every link is https:// or a \# link; no line names ricemath-frame-rust
+ok 4 - README: every link is https:// or a \# link; no line names ricemath-frame-rust
+  ---
+  duration_ms: 4.062642
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 401.719378
+
+== Python: ruff check and ruff format --check (python/)
+All checks passed!
+17 files already formatted
+
+== Python: pyo3 module pyrmathframe._native_pyo3 (build, lint, exception class and API parity tests)
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling pyo3-build-config v0.30.1
+   Compiling libc v0.2.191
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling syn v3.0.10
+   Compiling heck v0.5.0
+   Compiling libm v0.2.16
+   Compiling pyo3 v0.30.1
+    Checking once_cell v1.21.4
+    Checking ricemath-frame v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-136785-fef9fb86213b4440936f64351f5ea2d9/demand-0d6cbcc93e4c4b3bafea7426e81ac36e-20261217-004442/work)
+   Compiling pyo3-macros v0.30.1
+    Checking pyrmathframe-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-136785-fef9fb86213b4440936f64351f5ea2d9/demand-0d6cbcc93e4c4b3bafea7426e81ac36e-20261217-004442/work/python/pyo3)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 18.72s
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
