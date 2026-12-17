@@ -21,10 +21,10 @@ type Matrix12[T Float] [12][12]T
 // Range: the six properties finite and greater than 0; Up not along the member.
 // A true Release component carries no force or moment at that local end component.
 type Member3[T Float] struct {
-	Start, End             int
-	E, G, Area, Iy, Iz, J  T
-	Up                     [3]T
-	Release                [12]bool
+	Start, End            int
+	E, G, Area, Iy, Iz, J T
+	Up                    [3]T
+	Release               [12]bool
 }
 
 // Support3 is a support of one node: rigid restraints and linear springs.
@@ -107,10 +107,10 @@ func axes[T Float](start, end, up [3]T) (T, [3][3]T, error) {
 	return l, [3][3]T{x, y, cross3(x, y)}, nil
 }
 
-// Rotation gives the local axes of a member as the rows x, y, z of a rotation matrix.
+// Rotation3 gives the local axes of a member as the rows x, y, z of a rotation matrix.
 // Units: start, end lengths; up any length; the result has no unit. InvalidInputError for a
 // value that is not finite, a length of zero, or up along the member.
-func Rotation[T Float](start, end, up [3]T) ([3][3]T, error) {
+func Rotation3[T Float](start, end, up [3]T) ([3][3]T, error) {
 	_, r, err := axes(start, end, up)
 	return r, err
 }
@@ -163,7 +163,7 @@ func addGeometric[T Float](k *Matrix12[T], axial, l T) {
 	bending(k, [4]int{2, 4, 8, 10}, block, -1)
 }
 
-func checkSection[T Float](e, g, area, iy, iz, j T) error {
+func checkSection3[T Float](e, g, area, iy, iz, j T) error {
 	for _, c := range []struct {
 		name string
 		v    T
@@ -184,13 +184,13 @@ func valuesMatrix[T Float](k *Matrix12[T]) error {
 	return nil
 }
 
-// LocalStiffness gives the 12 x 12 stiffness matrix of a member in local axes.
+// LocalStiffness3 gives the 12 x 12 stiffness matrix of a member in local axes.
 // Units: e, g force/length^2; area length^2; iy, iz, j length^4; l length. Range: all finite
 // and greater than 0. Order: [u,v,w,rx,ry,rz] of the start end, then of the end end.
 // InvalidInputError for a value out of range; NoValueError on overflow.
-func LocalStiffness[T Float](e, g, area, iy, iz, j, l T) (Matrix12[T], error) {
+func LocalStiffness3[T Float](e, g, area, iy, iz, j, l T) (Matrix12[T], error) {
 	var none Matrix12[T]
-	if err := checkSection(e, g, area, iy, iz, j); err != nil {
+	if err := checkSection3(e, g, area, iy, iz, j); err != nil {
 		return none, err
 	}
 	if err := checkPositive("l", l); err != nil {
@@ -247,15 +247,15 @@ func rotateMatrix[T Float](r *[3][3]T, k *Matrix12[T]) Matrix12[T] {
 	return transpose12(&t)
 }
 
-// GlobalStiffness gives the 12 x 12 stiffness matrix of a member in global axes.
-// Units and ranges as LocalStiffness and Rotation.
-func GlobalStiffness[T Float](e, g, area, iy, iz, j T, start, end, up [3]T) (Matrix12[T], error) {
+// GlobalStiffness3 gives the 12 x 12 stiffness matrix of a member in global axes.
+// Units and ranges as LocalStiffness3 and Rotation3.
+func GlobalStiffness3[T Float](e, g, area, iy, iz, j T, start, end, up [3]T) (Matrix12[T], error) {
 	var none Matrix12[T]
 	l, r, err := axes(start, end, up)
 	if err != nil {
 		return none, err
 	}
-	local, err := LocalStiffness(e, g, area, iy, iz, j, l)
+	local, err := LocalStiffness3(e, g, area, iy, iz, j, l)
 	if err != nil {
 		return none, err
 	}
@@ -284,7 +284,7 @@ func (f *Frame3[T]) check() error {
 		if m.Start < 0 || m.End < 0 || m.Start >= n || m.End >= n {
 			return invalid("members", "node index out of range")
 		}
-		if err := checkSection(m.E, m.G, m.Area, m.Iy, m.Iz, m.J); err != nil {
+		if err := checkSection3(m.E, m.G, m.Area, m.Iy, m.Iz, m.J); err != nil {
 			return err
 		}
 		if _, _, err := axes(f.node(m.Start), f.node(m.End), m.Up); err != nil {
@@ -567,13 +567,13 @@ func Solve3[T Float](frame *Frame3[T], work, disp, react []T) error {
 	return err
 }
 
-// SolvePDeltaGS solves to second order by the geometric-stiffness (gs) P-Delta iteration.
+// SolvePDeltaGS3 solves to second order by the geometric-stiffness (gs) P-Delta iteration.
 // Units: as Solve3; axial force, tension positive; tol no unit. Range: maxIter at least 1;
 // tol finite and greater than 0; one axial value per member. The consistent geometric
 // stiffness of bending in both planes is added to each member (no torsion term), and the
 // axial forces are updated until max|d_new - d_old| <= tol * max|d_new|. It returns the
 // number of solves. Errors as Solve3; NoValueError when it does not converge.
-func SolvePDeltaGS[T Float](frame *Frame3[T], maxIter int, tol T, axial, work, disp, react []T) (int, error) {
+func SolvePDeltaGS3[T Float](frame *Frame3[T], maxIter int, tol T, axial, work, disp, react []T) (int, error) {
 	if err := frame.check(); err != nil {
 		return 0, err
 	}
@@ -615,16 +615,16 @@ func SolvePDeltaGS[T Float](frame *Frame3[T], maxIter int, tol T, axial, work, d
 	return 0, &NoValueError{Reason: "P-Delta iteration did not converge"}
 }
 
-// SolvePDelta is the name that the reference tests use for SolvePDeltaGS.
-func SolvePDelta[T Float](frame *Frame3[T], maxIter int, tol T, axial, work, disp, react []T) (int, error) {
-	return SolvePDeltaGS(frame, maxIter, tol, axial, work, disp, react)
+// SolvePDelta3 is the name that the reference tests use for SolvePDeltaGS3.
+func SolvePDelta3[T Float](frame *Frame3[T], maxIter int, tol T, axial, work, disp, react []T) (int, error) {
+	return SolvePDeltaGS3(frame, maxIter, tol, axial, work, disp, react)
 }
 
-// AmplifyPDeltaAF amplifies a first-order sway value by the amplified first-order (af)
+// AmplifyPDeltaAF3 amplifies a first-order sway value by the amplified first-order (af)
 // P-Delta method: firstOrder / (1 - p / pCr). Units: firstOrder any, the result has the same
 // unit; p, pCr force. Range: 0 <= p < pCr, all finite. It is an approximation: use it for a
 // sway result only. InvalidInputError for a value out of range; NoValueError on overflow.
-func AmplifyPDeltaAF[T Float](firstOrder, p, pCr T) (T, error) {
+func AmplifyPDeltaAF3[T Float](firstOrder, p, pCr T) (T, error) {
 	if err := checkFinite("first_order", firstOrder); err != nil {
 		return 0, err
 	}
@@ -667,11 +667,11 @@ func MemberEndForces3[T Float](frame *Frame3[T], disp []T, out [][12]T) error {
 	return nil
 }
 
-// Combine adds result vectors of load cases, each times its factor (linear superposition).
+// Combine3 adds result vectors of load cases, each times its factor (linear superposition).
 // Units: each case in one unit set, factors no unit. Range: finite; one factor per case;
 // every case as long as out. Valid for first-order results only. The factors are the
 // caller's numbers.
-func Combine[T Float](cases [][]T, factors, out []T) error {
+func Combine3[T Float](cases [][]T, factors, out []T) error {
 	for _, c := range cases {
 		if len(c) != len(out) {
 			return invalid("cases", "each case must be as long as out")
