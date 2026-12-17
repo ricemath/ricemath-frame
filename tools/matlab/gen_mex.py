@@ -290,11 +290,9 @@ def band_call(name: str, scalar: str) -> tuple[list[str], list[str], list[str]]:
         pre = [f"  {scalar} *band = mxCalloc(band_len + 1U, sizeof *band);"]
         copy = ["  for (size_t j = 0; j < band_len; j++) { out[j] = band[j]; }"]
         return pre, ["a", "a_len", "n", "bw", "band", "band_len", detail], copy
-    if name == "inclined_restore":
-        copy = ["  for (size_t j = 0; j < v_len; j++) { out[j] = v[j]; }"]
-        return [], ["v", "v_len", "node", "cos", "sin", detail], copy
-    copy = ["  for (size_t j = 0; j < b_len; j++) { out[j] = b[j]; }"]
-    return [], ["band", "band_len", "bw", "b", "b_len", detail], copy
+    source = "v" if name == "inclined_restore" else "b"
+    head = ["v", "v_len", "node", "cos", "sin"] if source == "v" else ["band", "band_len", "bw", "b", "b_len"]
+    return [], [*head, detail], [f"  for (size_t j = 0; j < {source}_len; j++) {{ out[j] = {source}[j]; }}"]
 
 
 def band_adapter(name: str, suffix: str, scalar: str) -> str:
@@ -321,6 +319,7 @@ def band_adapter(name: str, suffix: str, scalar: str) -> str:
             "  if ((n != 0U) && ((bw + 1U) > (SIZE_MAX / n))) {",
             '    mexErrMsgIdAndTxt(RM_BAD, "band size overflows");', "  }",
             "  const size_t band_len = n * (bw + 1U);"]
+        vectors.append("band")
     lengths = {"inclined_restrain": "k_len + f_len", "inclined_restore": "v_len",
                "half_bandwidth": "1U", "band_from_dense": "band_len", "band_ldlt_solve": "b_len"}
     lines += [
@@ -328,8 +327,6 @@ def band_adapter(name: str, suffix: str, scalar: str) -> str:
         f"  {scalar} *out = mxGetData(result);", "  rm_frame_error_detail detail = {0};"]
     pre, call, post = band_call(name, scalar)
     lines += pre
-    if name == "band_from_dense":
-        vectors.append("band")
     lines.append(f"  rm_finish(rm_frame_{name}{suffix}({', '.join(call)}), &detail, err);")
     lines += post
     lines += [f"  mxFree({v});" for v in vectors]

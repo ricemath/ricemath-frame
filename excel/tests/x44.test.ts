@@ -15,10 +15,8 @@ const same = (actual: number[][], expected: ArrayLike<number>): void => {
   assert.deepEqual(actual.flat().map(bits), Array.from(expected, bits));
 };
 
-await test("Given a support angle, when INCLINED_ROTATION runs, then bits match the wasm wrapper", (): void => {
+await test("Given a dense system, when the INCLINED functions run, then bits match the wasm wrapper", (): void => {
   same(functions.inclined_rotation(0.6, 0.8), module.f64.inclinedRotation(0.6, 0.8));
-});
-await test("Given a dense system, when INCLINED_RESTRAIN and INCLINED_RESTORE run, then bits match", (): void => {
   const k = [4, 1, 0, 1, 5, 2, 0, 2, 6];
   const f = [1, 2, 3];
   same(
