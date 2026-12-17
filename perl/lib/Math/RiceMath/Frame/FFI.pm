@@ -76,14 +76,20 @@ sub combine_binding {
     };
 }
 
+# Lengths of the array arguments; points and vectors have three values in 3-D.
+sub widths {
+    my ($name) = @_;
+    return ( start => 3, end => 3, up => 3 ) if $name =~ /\Aframe3d_/msx;
+    return ( start => 2, end => 2, fef => 6, q => 6, d => 6, load => 4 );
+}
+
 sub array_binding {
     my ( $name, $cname, $names, $length, $single ) = @_;
     my $api   = ffi();
     my $float = $single ? 'float' : 'double';
     my @names = split /[ ]/msx, $names;
-    my %width = ( start => 2, end => 2, fef => 6, q => 6, d => 6, load => 4 );
+    my %width = widths($name);
     my $count = $name =~ /\A(?:work_len|check_slices)/msx;
-    @width{qw(start end up)} = ( 3, 3, 3 ) if $name =~ /\Aframe3d_/msx;
     my @types = map {
               $count          ? 'size_t'
             : $_ eq 'release' ? 'sint32'
