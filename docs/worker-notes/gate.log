@@ -2831,3 +2831,10 @@ Compile
    [Ada]          frame_tests.adb
    [Ada]          element_tests.adb
    [Ada]          fixture_reader.adb
+   [Ada]          inclined_band_tests.adb
+   [Ada]          model_tests.adb
+   [Ada]          release_tests.adb
+   [Ada]          replay_rules.adb
+   [Ada]          solver_tests.adb
+   [Ada]          thermal_truss_tests.adb
+   [Ada]          varying_diagram_tests.adb
