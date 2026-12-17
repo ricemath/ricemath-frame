@@ -291,7 +291,7 @@ def argument_name(text: str) -> str:
 def cobol_argument(text: str) -> str:
     """Return one parameter as cobc passes it. Pointers become void *."""
     text = " ".join(text.split())
-    if text == "void" or "*" not in text and "[" not in text:
+    if text == "void" or ("*" not in text and "[" not in text):
         return text
     return "void *" + argument_name(text)
 
