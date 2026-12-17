@@ -1,0 +1,4 @@
+# The C library is found through two folders given by the caller (tools/gate.sh sets them):
+# RICEMATH_FRAME_INCLUDE holds ricemath_frame.h; RICEMATH_FRAME_LIBDIR holds libricemath_frame_capi.
+PKG_CPPFLAGS = -I"$(RICEMATH_FRAME_INCLUDE)"
+PKG_LIBS = -L"$(RICEMATH_FRAME_LIBDIR)" -lricemath_frame_capi -Wl,-rpath,"$(RICEMATH_FRAME_LIBDIR)"
