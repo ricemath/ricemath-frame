@@ -2722,3 +2722,43 @@ test lanes_equal_scalar_f64 ... ok
 test fixture_rows_f64 ... ok
 test fixture_rows_f32 ... ok
 test common::validation_tests::fixture_numbers_keep_identical_bits ... ok
+test vector_edges_match_scalar ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.80s
+
+
+== cargo doc, warnings are errors
+    Checking ricemath-frame v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-136785-fef9fb86213b4440936f64351f5ea2d9/demand-0d6cbcc93e4c4b3bafea7426e81ac36e-20261217-004442/work)
+ Documenting ricemath-frame v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-136785-fef9fb86213b4440936f64351f5ea2d9/demand-0d6cbcc93e4c4b3bafea7426e81ac36e-20261217-004442/work)
+    Checking ricemath-frame-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-136785-fef9fb86213b4440936f64351f5ea2d9/demand-0d6cbcc93e4c4b3bafea7426e81ac36e-20261217-004442/work/capi)
+ Documenting ricemath-frame-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-136785-fef9fb86213b4440936f64351f5ea2d9/demand-0d6cbcc93e4c4b3bafea7426e81ac36e-20261217-004442/work/capi)
+ Documenting ricemath-frame-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-136785-fef9fb86213b4440936f64351f5ea2d9/demand-0d6cbcc93e4c4b3bafea7426e81ac36e-20261217-004442/work/wasm)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.98s
+   Generated /home/kevin/.cache/skybuild-keeper-runs/run-136785-fef9fb86213b4440936f64351f5ea2d9/demand-0d6cbcc93e4c4b3bafea7426e81ac36e-20261217-004442/work/target/doc/ricemath_frame/index.html and 2 other files
+
+== no_std build for a microcontroller target (thumbv7em-none-eabihf)
+   Compiling libm v0.2.16
+   Compiling ricemath-frame v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-136785-fef9fb86213b4440936f64351f5ea2d9/demand-0d6cbcc93e4c4b3bafea7426e81ac36e-20261217-004442/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.78s
+
+== C library: header is generated
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.02s
+
+== C library: C99 smoke test
+556 checks
+
+== C library: no_std static library for thumbv7em-none-eabihf
+   Compiling libm v0.2.16
+   Compiling ricemath-frame v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-136785-fef9fb86213b4440936f64351f5ea2d9/demand-0d6cbcc93e4c4b3bafea7426e81ac36e-20261217-004442/work)
+   Compiling ricemath-frame-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-136785-fef9fb86213b4440936f64351f5ea2d9/demand-0d6cbcc93e4c4b3bafea7426e81ac36e-20261217-004442/work/capi)
+    Finished `release` profile [optimized] target(s) in 6.34s
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
