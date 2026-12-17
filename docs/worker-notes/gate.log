@@ -3568,3 +3568,12 @@ ok 64 - Given wrapper members, when help is read, then each has one custom funct
     Finished `release` profile [optimized] target(s) in 8.62s
 
 == XLL: cross build with -Werror
+
+== XLL: clang-tidy and cppcheck
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-136785-fef9fb86213b4440936f64351f5ea2d9/demand-0d6cbcc93e4c4b3bafea7426e81ac36e-20261217-004442/work/excel-xll/src/xll.c.
+78308 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-136785-fef9fb86213b4440936f64351f5ea2d9/demand-0d6cbcc93e4c4b3bafea7426e81ac36e-20261217-004442/work/excel-xll/tests/harness.c.
+159192 warnings generated.
+
+== XLL: UDF harness under wine
+wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-136785-fef9fb86213b4440936f64351f5ea2d9/demand-0d6cbcc93e4c4b3bafea7426e81ac36e-20261217-004442/work/target/xll/wine'
