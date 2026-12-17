@@ -1792,51 +1792,6 @@ u, v: 0.0000 -0.2030
 
 - **Method:** It mixes the end movements with the beam shape functions and adds the double integral of the fixed-end moment divided by `E·I`.
 
-## Errors
-
-A C status that is not zero makes the module throw an object. Its class is a subclass of `Math::RiceMath::Frame::Error`: `InvalidInput`, `Unstable`, `NoValue`, `NullPointer`, `Panic` or `UnknownError`. Catch it with `eval`, and test it with `->isa`.
-
-| Method | Meaning |
-|---|---|
-| `status` | the C status number |
-| `kind`, `kind_name` | the kind of error, as a number and as a name |
-| `field` | the name of the wrong input |
-| `reason` | why the input is wrong |
-| `position` | the place in the input (counting from 0), or `undef` |
-| `expected`, `found` | the expected and the found length |
-| `index` | the index, for example the degree of freedom that failed |
-| `expected_value`, `found_value` | the expected and the found value |
-
-The object turns into a message when you print it.
-
-```perl
-my $ok = eval { frame_local_stiffness( 0.0, 0.01, 0.0001, 4.0 ); 1 };
-if ( !$ok && ref $@ && $@->isa('Math::RiceMath::Frame::Error') ) {
-    print $@->kind_name, "\n";
-}
-```
-
-## Number types
-
-A plain call works in `f64`. The twin with the ending `_f32` works in `f32`, for example `fef_uniform_f32`. Both take Perl numbers and return Perl numbers. A Perl number is an `f64`, so an `f32` result is rounded to `f32` first.
-
-## Accuracy
-
-The Perl module calls the C library of this repository, and the C library calls the Rust code. So a Perl result has the same bits as the Rust result.
-
-The Rust library was compared with a reference that uses 60 digits. The validation report holds 42 lines (21 functions, in `f64` and `f32`) and 4802 compared results. The largest measured error is 6578, for `truss_solve`. The unit of this number is the smallest step of the number type, times the size of the values. It is not a percentage and it is not a promise for each model.
-
-## Release notes
-
-- **Unreleased (newest).** The Perl module is in the repository. It is in no package registry yet. Build it from a checkout, as the Install section shows.
-- The numbers come from the Rust library `ricemath-frame`. That library has the releases 0.1.1 and 0.1.0 (both 2026-12-08) on crates.io.
-
-The full list of changes is in the [CHANGELOG.md](https://github.com/ricemath/ricemath-frame/blob/main/CHANGELOG.md).
-
-## Help
-
-To report a fault or ask a question, use the [issues page](https://github.com/ricemath/ricemath-frame/issues).
-
 ## Inclined supports and banded storage
 
 Arrays are row order. Each call returns new data and leaves the inputs as they are. Errors are thrown as for the other functions.
@@ -1882,6 +1837,51 @@ Solves the banded system. Returns a hash with new arrays band (the factors) and 
 
 - **Call:** `Math::RiceMath::Frame::band_ldlt_solve( $band, $bw, $b )`
 - **Single precision:** call `band_ldlt_solve_f32` with the same arguments. It works in `f32`.
+
+## Errors
+
+A C status that is not zero makes the module throw an object. Its class is a subclass of `Math::RiceMath::Frame::Error`: `InvalidInput`, `Unstable`, `NoValue`, `NullPointer`, `Panic` or `UnknownError`. Catch it with `eval`, and test it with `->isa`.
+
+| Method | Meaning |
+|---|---|
+| `status` | the C status number |
+| `kind`, `kind_name` | the kind of error, as a number and as a name |
+| `field` | the name of the wrong input |
+| `reason` | why the input is wrong |
+| `position` | the place in the input (counting from 0), or `undef` |
+| `expected`, `found` | the expected and the found length |
+| `index` | the index, for example the degree of freedom that failed |
+| `expected_value`, `found_value` | the expected and the found value |
+
+The object turns into a message when you print it.
+
+```perl
+my $ok = eval { frame_local_stiffness( 0.0, 0.01, 0.0001, 4.0 ); 1 };
+if ( !$ok && ref $@ && $@->isa('Math::RiceMath::Frame::Error') ) {
+    print $@->kind_name, "\n";
+}
+```
+
+## Number types
+
+A plain call works in `f64`. The twin with the ending `_f32` works in `f32`, for example `fef_uniform_f32`. Both take Perl numbers and return Perl numbers. A Perl number is an `f64`, so an `f32` result is rounded to `f32` first.
+
+## Accuracy
+
+The Perl module calls the C library of this repository, and the C library calls the Rust code. So a Perl result has the same bits as the Rust result.
+
+The Rust library was compared with a reference that uses 60 digits. The validation report holds 42 lines (21 functions, in `f64` and `f32`) and 4802 compared results. The largest measured error is 6578, for `truss_solve`. The unit of this number is the smallest step of the number type, times the size of the values. It is not a percentage and it is not a promise for each model.
+
+## Release notes
+
+- **Unreleased (newest).** The Perl module is in the repository. It is in no package registry yet. Build it from a checkout, as the Install section shows.
+- The numbers come from the Rust library `ricemath-frame`. That library has the releases 0.1.1 and 0.1.0 (both 2026-12-08) on crates.io.
+
+The full list of changes is in the [CHANGELOG.md](https://github.com/ricemath/ricemath-frame/blob/main/CHANGELOG.md).
+
+## Help
+
+To report a fault or ask a question, use the [issues page](https://github.com/ricemath/ricemath-frame/issues).
 
 ## Technical notes
 
