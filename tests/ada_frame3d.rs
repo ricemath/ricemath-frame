@@ -1,8 +1,6 @@
 //! Given/When/Then: the native Ada 3-D functions agree with Rust bit for bit.
 
-use ricemath_frame::frame3d::{
-    self, Frame3, Member3, MemberLoad3, NodalLoad3, Support3,
-};
+use ricemath_frame::frame3d::{self, Frame3, Member3, MemberLoad3, NodalLoad3, Support3};
 use std::path::Path;
 use std::process::Command;
 
@@ -171,8 +169,8 @@ fn expected() -> Vec<f64> {
     frame3d::member_end_forces(&frame, &u, &mut ends).unwrap();
     out.extend_from_slice(&ends[0]);
     let mut axial = [0.0];
-    let count = frame3d::solve_p_delta(&frame, 50, 1.0e-10, &mut axial, &mut work, &mut u, &mut r)
-        .unwrap();
+    let count =
+        frame3d::solve_p_delta(&frame, 50, 1.0e-10, &mut axial, &mut work, &mut u, &mut r).unwrap();
     out.extend_from_slice(&u);
     out.extend_from_slice(&r);
     out.extend_from_slice(&axial);
