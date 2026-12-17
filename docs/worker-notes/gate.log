@@ -1184,3 +1184,139 @@ test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
      Running tests/replay.rs (target/debug/build/ricemath-frame-capi/f6e786cceb81cc16/out/replay-f6e786cceb81cc16)
 
 running 2 tests
+test tests::double::replay ... ok
+test tests::single::replay ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+
+     Running tests/threads.rs (target/debug/build/ricemath-frame-capi/1b672aebde5c2c85/out/threads-1b672aebde5c2c85)
+
+running 1 test
+test tests::concurrent_replay ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.71s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-frame-wasm/3cc38052ce03bb24/out/ricemath_frame_wasm-3cc38052ce03bb24)
+
+running 9 tests
+test tests::core_errors_give_c_codes ... ok
+test tests::names_and_exports ... ok
+test tests::core_errors_and_wrong_counts_more_functions ... ok
+test tests::core_bits_inclined_band ... ok
+test tests::wrong_calls_give_100_and_no_result ... ok
+test tests::slice_errors_keep_c_argument_positions ... ok
+test tests::core_bits_f64_and_f32 ... ok
+test tests::core_bits_frame3d ... ok
+test tests::core_bits_more_functions ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ricemath_frame
+
+running 69 tests
+test src/band.rs - band::band_from_dense (line 58) ... ok
+test src/batch.rs - batch::fef_uniform_batch (line 70) ... ok
+test src/band.rs - band::band_ldlt_solve (line 101) ... ok
+test src/band.rs - band::half_bandwidth (line 29) ... ok
+test src/batch.rs - batch::fef_couple_batch (line 152) ... ok
+test src/batch.rs - batch::fef_point_batch (line 112) ... ok
+test src/batch/kernel.rs - batch::kernel::batch_kernel (line 24) ... ok
+test src/diagram.rs - diagram::section_deflection (line 126) ... ok
+test src/diagram.rs - diagram::section_deflection_couple (line 402) ... ok
+test src/diagram.rs - diagram::section_deflection_linear (line 461) ... ok
+test src/diagram.rs - diagram::section_forces (line 76) ... ok
+test src/diagram.rs - diagram::section_forces_linear (line 240) ... ok
+test src/element.rs - element::frame_global_stiffness (line 168) ... ok
+test src/element.rs - element::frame_local_geometric_stiffness (line 279) ... ok
+test src/diagram.rs - diagram::section_forces_point (line 187) ... ok
+test src/diagram.rs - diagram::section_forces_couple (line 321) ... ok
+test src/element.rs - element::truss_global_stiffness (line 232) ... ok
+test src/element.rs - element::frame_local_stiffness (line 117) ... ok
+test src/diagram.rs - diagram::section_deflection_point (line 359) ... ok
+test src/fixed_end.rs - fixed_end::fef_couple (line 235) ... ok
+test src/fixed_end.rs - fixed_end::fef_partial_uniform (line 153) ... ok
+test src/element.rs - element::frame_global_geometric_stiffness (line 312) ... ok
+test src/fixed_end.rs - fixed_end::fef_uniform (line 111) ... ok
+test src/frame.rs - frame::frame_solve_prescribed (line 494) ... ok
+test src/frame.rs - frame::member_end_forces (line 370) ... ok
+test src/frame3d.rs - frame3d::Member3 (line 28) ... ok
+test src/frame.rs - frame::frame_solve (line 182) ... ok
+test src/frame3d.rs - frame3d::NodalLoad3 (line 88) ... ok
+test src/frame3d.rs - frame3d::MemberLoad3 (line 108) ... ok
+test src/frame3d.rs - frame3d::Frame3 (line 131) ... ok
+test src/frame3d.rs - frame3d::Support3 (line 66) ... ok
+test src/fixed_end.rs - fixed_end::fef_point (line 195) ... ok
+test src/frame3d.rs - frame3d::amplify_p_delta_af (line 759) ... ok
+test src/frame3d.rs - frame3d::member_end_forces (line 794) ... ok
+test src/frame3d.rs - frame3d::local_stiffness (line 305) ... ok
+test src/frame3d.rs - frame3d::global_stiffness (line 374) ... ok
+test src/frame3d.rs - frame3d::rotation (line 218) ... ok
+test src/frame3d.rs - frame3d::combine (line 841) ... ok
+test src/frame3d.rs - frame3d::solve (line 630) ... ok
+test src/frame3d.rs - frame3d::solve_p_delta_gs (line 682) ... ok
+test src/frame3d.rs - frame3d::solve_p_delta (line 732) ... ok
+test src/inclined.rs - inclined::inclined_restrain (line 61) ... ok
+test src/lib.rs - (line 38) ... ok
+test src/inclined.rs - inclined::inclined_rotation (line 37) ... ok
+test src/inclined.rs - inclined::inclined_restore (line 115) ... ok
+test src/lib.rs - (line 22) ... ok
+test src/linalg.rs - linalg::ldlt_solve (line 48) ... ok
+test src/model.rs - model::Frame<'_,T>::dofs (line 321) ... ok
+test src/model.rs - model::Truss<'_,T>::dofs (line 250) ... ok
+test src/model.rs - model::Truss<'_,T>::check (line 286) ... ok
+test src/model.rs - model::Frame<'_,T>::check (line 359) ... ok
+test src/model.rs - model::work_len (line 135) ... ok
+test src/model.rs - model::check_slices (line 409) ... ok
+test src/projection.rs - projection::local_load (line 60) ... ok
+test src/release.rs - release::released_fixed_end (line 264) ... ok
+test src/projection.rs - projection::projected_load (line 95) ... ok
+test src/release.rs - release::timoshenko_local_stiffness (line 128) ... ok
+test src/release.rs - release::released_local_stiffness (line 72) ... ok
+test src/release.rs - release::spring_fixed_end (line 356) ... ok
+test src/release.rs - release::spring_local_stiffness (line 315) ... ok
+test src/truss.rs - truss::bar_forces_imposed (line 366) ... ok
+test src/truss.rs - truss::truss_solve_imposed (line 327) ... ok
+test src/truss.rs - truss::truss_solve (line 138) ... ok
+test src/varying.rs - varying::fef_axial_point (line 230) ... ok
+test src/truss.rs - truss::bar_forces (line 284) ... ok
+test src/thermal.rs - thermal::fef_thermal (line 63) ... ok
+test src/varying.rs - varying::fef_axial_uniform (line 193) ... ok
+test src/release.rs - release::timoshenko_global_stiffness (line 186) ... ok
+test src/varying.rs - varying::fef_linear (line 154) ... ok
+
+test result: ok. 69 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+all doctests ran in 1.14s; merged doctests compilation took 1.10s
+   Doc-tests ricemath_frame_capi
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ricemath_frame_wasm
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+== batch benchmark document and README checks
+   Compiling ricemath-frame v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-136785-fef9fb86213b4440936f64351f5ea2d9/demand-0d6cbcc93e4c4b3bafea7426e81ac36e-20261217-004442/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.86s
+     Running benches/batch.rs (target/debug/build/ricemath-frame/f5c01b8d90b0985d/out/batch-f5c01b8d90b0985d)
+
+running 3 tests
+test tests::measure ... ignored, explicit timing run; the gate runs only the document checks
+test tests::readme_simd_instructions ... ok
+test tests::measured_table_and_commands ... ok
+
+test result: ok. 2 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+== validation report equals docs/validation-report.json
+    Blocking waiting for file lock on package cache
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running `target/debug/examples/validation_report target/validation-report.json`
+
+== cargo test --no-default-features (no_std mode on the host)
+   Compiling ricemath-frame v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-136785-fef9fb86213b4440936f64351f5ea2d9/demand-0d6cbcc93e4c4b3bafea7426e81ac36e-20261217-004442/work)
