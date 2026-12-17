@@ -2785,3 +2785,49 @@ ok  	ricemath.com/frame/cgo	0.027s
 ?   	ricemath.com/frame/internal/fixture	[no test files]
 
 == Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== Go: the module alone (a copy of go/ outside the repository)
+ok  	ricemath.com/frame	1.391s
+?   	ricemath.com/frame/cgo	[no test files]
+?   	ricemath.com/frame/internal/fixture	[no test files]
+
+== Ada: crate, lint, SPARK and AUnit
+Setup
+   [mkdir]        object directory for project Ricemath_Frame
+   [mkdir]        library directory for project Ricemath_Frame
+Compile
+   [Ada]          ricemath_frame-float_helpers.adb
+   [Ada]          ricemath_frame-projection.adb
+   [Ada]          ricemath_frame-libm.adb
+   [Ada]          ricemath_frame-trusses.adb
+   [Ada]          ricemath_frame-band.adb
+   [Ada]          ricemath_frame-element.adb
+   [Ada]          ricemath_frame-model.adb
+   [Ada]          ricemath_frame.adb
+   [Ada]          ricemath_frame-fixed_end.adb
+   [Ada]          ricemath_frame-linalg.adb
+   [Ada]          ricemath_frame-diagram.adb
+   [Ada]          ricemath_frame-releases.adb
+   [Ada]          ricemath_frame-inclined.adb
+   [Ada]          ricemath_frame-frames.adb
+   [Ada]          ricemath_frame-thermal.adb
+   [Ada]          ricemath_frame-varying.adb
+Build Libraries
+   [gprlib]       ricemath_frame.lexch
+   [archive]      libricemath_frame.a
+   [index]        libricemath_frame.a
+SKIPPED: gnatcheck
+Phase 1 of 3: generation of data representation information ...
+Phase 2 of 3: generation of Global contracts ...
+Phase 3 of 3: flow analysis and proof ...
+Success: all checks proved (15 checks).
+Summary logged in /home/kevin/.cache/skybuild-keeper-runs/run-136785-fef9fb86213b4440936f64351f5ea2d9/demand-0d6cbcc93e4c4b3bafea7426e81ac36e-20261217-004442/work/target/ada/obj/gnatprove/gnatprove.out
+Setup
+   [mkdir]        object directory for project Ada_Tests
+   [mkdir]        exec directory for project Ada_Tests
+Compile
+   [Ada]          run_tests.adb
+   [Ada]          fixture_tests.adb
+   [Ada]          frame_tests.adb
+   [Ada]          element_tests.adb
+   [Ada]          fixture_reader.adb
