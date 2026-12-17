@@ -110,9 +110,7 @@ my %skew_band = (
         sub {
             my ( $call, $k, $f, $node, $cos, $sin ) = @_;
             my ( $matrix, $load ) = ( [ @{$k} ], [ @{$f} ] );
-            $call->(
-                $matrix, scalar @{$matrix}, $load, scalar @{$load}, $node, $cos, $sin
-            );
+            $call->( $matrix, scalar @{$matrix}, $load, scalar @{$load}, $node, $cos, $sin );
             return { k => $matrix, f => $load };
         }
     ],
