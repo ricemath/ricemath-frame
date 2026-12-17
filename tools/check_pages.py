@@ -131,7 +131,8 @@ def check(root: Path) -> list[str]:
         elif not plain[norm(f)]:
             faults.append(f"{FN}: no In plain words paragraph for {f}")
     found = list((root / "docs").glob("*.md")) + list((root / "docs/pages").glob("*.md"))
-    pages = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md", "cobol/README.md"]
+    pages = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md"]
+    pages += ["r/README.md", "cobol/README.md"]
     pages += ["fortran/README.md"]
     pages += sorted(str(p.relative_to(root)) for p in found)
     for rel in dict.fromkeys(pages):
