@@ -4,8 +4,10 @@
 
 #include "ricemath_frame.h"
 
-void rm_dump(const char *label, int rc, const void *data, size_t n);
-void rm_dump_text(const char *label, const char *text);
+int rm_num(void *text, void *out);
+int rm_numf(void *text, void *out);
+int rm_dump(void *label, int rc, void *data, size_t n);
+int rm_dump_text(void *label, void *text);
 
 static double VD[401], VDO[3001];
 static float VF[401], VFO[3001];

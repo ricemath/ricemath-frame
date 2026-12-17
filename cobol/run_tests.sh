@@ -15,24 +15,8 @@ cobc_flags+=(-A -include -A "$proto")
 build() { # build NAME SOURCE...
   local name=$1
   shift
-  local cob=() cfiles=() src
-  for src in "$@"; do
-    case "$src" in
-      *.c) cfiles+=("$src") ;;
-      *) cob+=("$src") ;;
-    esac
-  done
-  # The C helpers stay a separate translation unit: their definitions return
-  # void, while cobc assigns every CALL and needs an int prototype.
-  cobc -c "${cobc_flags[@]}" -o "$out/$name.o" "${cob[@]}"
-  if [ ${#cfiles[@]} -eq 0 ]; then
-    cobc -x -o "$out/$name" "$out/$name.o" \
-      -L "$lib" -l:libricemath_frame_capi.a -ldl -lpthread -lm
-  else
-    cc -std=c99 -c "${cfiles[@]}" -o "$out/$name-c.o"
-    cobc -x -o "$out/$name" "$out/$name.o" "$out/$name-c.o" \
-      -L "$lib" -l:libricemath_frame_capi.a -ldl -lpthread -lm
-  fi
+  cobc -x "${cobc_flags[@]}" -o "$out/$name" "$@" \
+    -L "$lib" -l:libricemath_frame_capi.a -ldl -lpthread -lm
 }
 
 python3 -I cobol/tests/gen_tests.py "$out"

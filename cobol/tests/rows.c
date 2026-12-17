@@ -21,8 +21,8 @@ static void pad(char out[32], const char *text) {
     memcpy(out, text, n < 32 ? n : 32);
 }
 
-int rm_open(const char *path) {
-    rows_file = fopen(path, "r");
+int rm_open(void *path) {
+    rows_file = fopen((const char *)path, "r");
     if (!rows_file) return 1;
     while (fgets(line, LINE, rows_file))
         if (strncmp(line, "function\t", 9) == 0) return 0;
@@ -30,7 +30,10 @@ int rm_open(const char *path) {
 }
 
 /* Read one row. Returns 1 for a row and 0 at the end of the file. */
-int rm_next(char name[32], double *a, float *f) {
+int rm_next(void *name, void *a, void *f) {
+    char *name_bytes = name;
+    double *values = a;
+    float *narrow = f;
     char *part[9];
     char *at = line;
     int count = 0;
@@ -40,15 +43,15 @@ int rm_next(char name[32], double *a, float *f) {
         at += strcspn(at, "\t\n");
         if (*at) *at++ = 0;
     }
-    pad(name, part[0]);
+    pad(name_bytes, part[0]);
     snprintf(want, sizeof want, "%s", part[2]);
     expect_o = strtod(part[3], NULL);
     expect_scale = strtod(part[4], NULL);
     expect_k = strtod(part[5], NULL);
     for (char *v = part[1]; *v && count < MAXARG; count++) {
         char *end;
-        a[count] = strtod(v, &end);
-        f[count] = (float)a[count];
+        values[count] = strtod(v, &end);
+        narrow[count] = (float)values[count];
         v = *end == ',' ? end + 1 : end;
     }
     return 1;
@@ -76,10 +79,10 @@ static int wanted_code(const char *names) {
 }
 
 /* out holds count values, all 91 before the call. A rejected call must not change them. */
-void rm_judge(int rc, const void *out, int count, int index, int single, const char *names) {
+int rm_judge(int rc, void *out, int count, int index, int single, void *names) {
     const double *d = out;
     const float *s = out;
-    int ok = rc == wanted_code(names);
+    int ok = rc == wanted_code((const char *)names);
     total++;
     if (ok && rc == 0) {
         double eps = ldexp(1.0, single ? -23 : -52);
@@ -90,25 +93,34 @@ void rm_judge(int rc, const void *out, int count, int index, int single, const c
         for (int i = 0; i < count; i++) ok &= (single ? (double)s[i] : d[i]) == 91.0;
     }
     if (!ok && ++failures <= 20) printf("FAIL row %d: status %d, want %s\n", total, rc, want);
+    return 0;
 }
 
 /* Decimal text to the exact C number. */
-void rm_num(const char *text, double *out) { *out = strtod(text, NULL); }
+int rm_num(void *text, void *out) {
+    *(double *)out = strtod((const char *)text, NULL);
+    return 0;
+}
 
-void rm_numf(const char *text, float *out) { *out = strtof(text, NULL); }
+int rm_numf(void *text, void *out) {
+    *(float *)out = strtof((const char *)text, NULL);
+    return 0;
+}
 
 int rm_summary(void) {
     printf("%d rows replayed, %d failures\n", total, failures);
     return failures != 0 || total == 0;
 }
 
-void rm_dump(const char *label, int rc, const void *data, size_t n) {
+int rm_dump(void *label, int rc, void *data, size_t n) {
     const unsigned char *p = data;
-    printf("%s %d ", label, rc);
+    printf("%s %d ", (const char *)label, rc);
     for (size_t i = 0; i < n; i++) printf("%02x", p[i]);
     printf("\n");
+    return 0;
 }
 
-void rm_dump_text(const char *label, const char *text) {
-    printf("%s %s\n", label, text);
+int rm_dump_text(void *label, void *text) {
+    printf("%s %s\n", (const char *)label, (const char *)text);
+    return 0;
 }
