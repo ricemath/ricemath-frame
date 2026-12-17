@@ -75,6 +75,11 @@ fix flags are **0 free, 1 fixed**. Counts, indices and enum arguments must be in
 | `FRAME.TRUSS_SOLVE` | `model_input`: Counts [nodes,bars,supports,loads], then rows [x,y], [start,end,e,area], [node,fixX,fixY,fixR,kX,kY,kR], [node,fx,fy,mz] (fixR, kR and mz must be zero); finite coordinates (length), positive e (force/length²), area (length²), nonnegative springs (force/length), finite forces, valid indices, flags 0 or 1.<br>`work`: Workspace range, at least n(n+1) values; consistent units.<br>`disp`: Displacement range, n values (length, radians for frames).<br>`react`: Reaction range, n values (force, force times length for frames). | `rm_frame_truss_solve` |
 | `FRAME.TRUSS_SOLVE_IMPOSED` | `model_input`: Counts [nodes,bars,supports,loads], then rows [x,y], [start,end,e,area], [node,fixX,fixY,fixR,kX,kY,kR], [node,fx,fy,mz] (fixR, kR and mz must be zero); finite coordinates (length), positive e (force/length²), area (length²), nonnegative springs (force/length), finite forces, valid indices, flags 0 or 1.<br>`strain`: One finite initial strain per bar (unitless), elongation positive.<br>`prescribed`: Finite displacement per dof (length, radians for frames), nonzero only at fixed components.<br>`work`: Workspace range, at least n(n+1) values; consistent units.<br>`disp`: Displacement range, n values (length, radians for frames).<br>`react`: Reaction range, n values (force, force times length for frames). | `rm_frame_truss_solve_imposed` |
 | `FRAME.WORK_LEN` | `n`: Dimensionless, nonnegative integer representable as size_t; n(n+1) must fit size_t. | `rm_frame_work_len` |
+| `FRAME.FRAME3D_ROTATION` | `start`, `end`: Points [x, y, z] (length), finite and distinct.<br>`up`: Vector [x, y, z], finite and not along the member.<br>Returns 9 row-major values. | `rm_frame_frame3d_rotation` |
+| `FRAME.FRAME3D_LOCAL_STIFFNESS` | `e`, `g`: Moduli (force/length²).<br>`area`: Area (length²).<br>`iy`, `iz`, `j`: Inertias (length⁴).<br>`l`: Length.<br>All finite and positive. Returns 144 row-major values. | `rm_frame_frame3d_local_stiffness` |
+| `FRAME.FRAME3D_GLOBAL_STIFFNESS` | `e`, `g`, `area`, `iy`, `iz`, `j`: As FRAME3D_LOCAL_STIFFNESS.<br>`start`, `end`, `up`: As FRAME3D_ROTATION.<br>Returns 144 row-major values. | `rm_frame_frame3d_global_stiffness` |
+| `FRAME.FRAME3D_AMPLIFY_P_DELTA_AF` | `first_order`: First-order sway result.<br>`p`, `p_cr`: Forces, finite, 0 <= p < p_cr. | `rm_frame_frame3d_amplify_p_delta_af` |
+| `FRAME.FRAME3D_COMBINE` | `factors`: One finite factor per case, at most 64 cases.<br>`cases`: The values of the first case, then of the second, and so on; equal lengths. | `rm_frame_frame3d_combine` |
 | `FRAME.INCLINED_ROTATION` | `cos`, `sin`: unitless, cos² + sin² = 1. | `rm_frame_inclined_rotation` |
 | `FRAME.INCLINED_RESTRAIN` | `k`: n² stiffness values; `f`: n loads; `node`: index from zero; `cos`, `sin`. Returns k then f. | `rm_frame_inclined_restrain` |
 | `FRAME.INCLINED_RESTORE` | `v`: n values; `node`: index from zero; `cos`, `sin`. | `rm_frame_inclined_restore` |
@@ -175,7 +180,7 @@ Exceptions use only `// NOLINT(<check>): <reason>` or
 
 The harness includes `replay.c` and `docs.c` in the existing translation unit, so the
 same lint and compilation steps cover them. It replays fixture records through loaded
-exports, compares native result bits and error kinds, checks all 47 registrations,
+exports, compares native result bits and error kinds, checks all 52 registrations,
 and checks every function table row and the example below. The document path is
 relative to the repository root, which is the gate's working folder.
 The gate generates native replay records, then runs:
