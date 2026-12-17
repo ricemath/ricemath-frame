@@ -239,7 +239,7 @@ static int CAT(dispatch, SUF)(int fn, const double *raw, size_t n, double **res,
     FIX(15, 10, 3, F(section_forces)(a, a[6], a[7], a[8], a[9], o, d))
     FIX(16, 11, 2, F(section_deflection)(a, a[6], a[7], a[8], a[9], a[10], o, d))
     FIX(25, 10, 3, F(section_forces_point)(a, a[6], a[7], a[8], a[9], o, d))
-    FIX(26, 13, 3, F(section_forces_linear)(a, a[6], a[7], a[8], a[9], a[10], a[11], a[12], o, d))
+    FIX(26, 12, 3, F(section_forces_linear)(a, a[6], a[7], a[8], a[9], a[10], a[11], o, d))
     FIX(27, 10, 3, F(section_forces_couple)(a, a[6], a[7], a[8], a[9], o, d))
     FIX(28, 12, 2, F(section_deflection_point)(a, a[6], a[7], a[8], a[9], a[10], a[11], o, d))
     FIX(29, 12, 2, F(section_deflection_couple)(a, a[6], a[7], a[8], a[9], a[10], a[11], o, d))

@@ -9,6 +9,8 @@
 #define RMF_BAD_LENGTH (-1)
 #define RMF_BAD_VALUE (-2)
 #define RMF_UNKNOWN (-3)
+/* work_len counts degrees of freedom and has no single-precision form. */
+#define rm_frame_work_len_f32 rm_frame_work_len
 
 static int rmf_count(double v, size_t *out) {
   if (!(v >= 0.0 && v <= 1e9 && v == floor(v))) return 0;
