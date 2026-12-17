@@ -53,6 +53,7 @@ const tools = [
   "Rscript",
   "gfortran",
   "fpm",
+  "cobc",
 ];
 const targets = [
   "aarch64-unknown-linux-gnu",
@@ -99,6 +100,7 @@ function probe({
         ? `[[ "$1" != "-M${module.slice(5)}" ]]`
         : "exit 0",
       python3: module === "Python pytest" ? "exit 1" : "exit 0",
+      cobc: "echo \"cobc (GnuCOBOL) 3.2.0\"",
     };
     if (component || versionsAvailable) {
       scripts.cargo = `if [[ "$*" == "${component} --version" ]]; then exit 1; fi\nif [[ "$*" == *"--version" ]]; then exit 0; fi\necho "unexpected cargo invocation" >&2; exit 73`;
@@ -559,6 +561,7 @@ test("gate-setup.sh names the prerequisite installs", () => {
     "cppcheck",
     "gcc-mingw-w64-x86-64",
     "gfortran",
+    "gnucobol",
     "libffi-platypus-perl",
     "octave-dev",
     "libperl-critic-perl",
@@ -636,6 +639,7 @@ test("gate-setup.sh provides every tool that tools/gate.sh requires", () => {
     Rscript: "r-base",
     gfortran: "gfortran",
     fpm: "fpm==",
+    cobc: "gnucobol",
   };
   for (const tool of required) {
     if (image.has(tool)) continue;

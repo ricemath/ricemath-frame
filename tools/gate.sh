@@ -28,7 +28,7 @@ require_target() {
 for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove \
   python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc eslint prettier \
-  qemu-aarch64 aarch64-linux-gnu-gcc R Rscript gfortran fpm; do
+  qemu-aarch64 aarch64-linux-gnu-gcc R Rscript gfortran fpm cobc; do
   require_tool "$tool"
 done
 for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu \
@@ -249,6 +249,16 @@ python3 -I tools/check_specs.py
 step "plain-language pages: self-test and check (standard-library check)"
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
+
+step "COBOL: fixtures and C results through GnuCOBOL 3 or later, static and shared library"
+require_tool cobc
+cobc_line=$(cobc --version) || fail "cannot run cobc --version"
+cobc_line=${cobc_line%%$'\n'*}
+cobc_version=${cobc_line##* }
+cobc_version=${cobc_version%%.*}
+[[ "$cobc_version" =~ ^[0-9]+$ ]] && [ "$cobc_version" -ge 3 ] || fail "required tool cobc is older than GnuCOBOL 3"
+cargo build --offline --locked $J --release -p ricemath-frame-capi
+bash cobol/run_tests.sh
 
 step "workflow files name no retired macOS runner (standard-library check)"
 python3 -I tools/check_runners.py
