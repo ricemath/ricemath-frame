@@ -31,6 +31,7 @@ this work), **left out** (not built, with the reason).
 | torsion term in the geometric stiffness | left out | `solve_p_delta_gs` adds bending in both planes only |
 | C ABI (`capi/`) and wasm/TypeScript (`wasm/`) exports | built | `rotation`, `local_stiffness`, `global_stiffness`, `amplify_p_delta_af`, `combine` (at most 64 cases), `f64` and `f32`, compared with Rust bit for bit |
 | Python (ctypes layer and pyo3 module) | built | `frame3d_rotation`, `frame3d_local_stiffness`, `frame3d_global_stiffness`, `frame3d_amplify_p_delta_af`, `frame3d_combine`, each with an `_f32` twin; they call the C exports above; `tests/python_frame3d.rs` checks the declarations |
+| Go (`go/frame3d.go`) | built | native port of every function marked built above, with a `3` suffix (`Rotation3`, `LocalStiffness3`, `GlobalStiffness3`, `Solve3`, `SolvePDeltaGS3`, `SolvePDelta3`, `AmplifyPDeltaAF3`, `MemberEndForces3`, `Combine3`) and the types `Frame3`, `Member3`, `Support3`, `NodalLoad3`, `MemberLoad3`; `go/frame3d_test.go` runs the closed-form references of `tests/frame3d.rs` |
 | Python `solve`, `solve_p_delta_gs`, `member_end_forces` | left out | the C ABI has no export for them (see the next row) |
 | C ABI and wasm exports of `solve`, `solve_p_delta_gs`, `member_end_forces` | left out | not yet written: they take the 3-D model types, for which the C ABI and wasm have no layout; a continuation task is needed |
 | load combination factors of any standard | left out | D13: the caller gives the factors |
