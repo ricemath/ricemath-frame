@@ -1,0 +1,30 @@
+int ref_models@s@(const rm_frame_frame@s@ *frame, const rm_frame_truss@s@ *truss, @C@ *res) {
+  int m = 0;
+  @C@ work[1000], disp[9] = {0}, react[9] = {0}, axial[2] = {-20, 10};
+  @C@ presc[9] = {0}, strain[3] = {0}, bf[3] = {0};
+  size_t iterations = 0;
+  rm_frame_frame_solve_with_axial@s@(frame, axial, 2, work, 1000, disp, 9, react, 9, NULL);
+  for (int i = 0; i < 9; i++) res[m++] = disp[i];
+  for (int i = 0; i < 9; i++) res[m++] = react[i];
+  for (int i = 0; i < 9; i++) disp[i] = react[i] = 0;
+  presc[1] = (@C@)0.01;
+  rm_frame_frame_solve_prescribed@s@(frame, presc, 9, work, 1000, disp, 9, react, 9, NULL);
+  for (int i = 0; i < 9; i++) res[m++] = disp[i];
+  for (int i = 0; i < 9; i++) res[m++] = react[i];
+  for (int i = 0; i < 9; i++) disp[i] = react[i] = 0;
+  strain[0] = (@C@)0.001;
+  rm_frame_truss_solve_imposed@s@(truss, strain, 3, presc, 6, work, 1000, disp, 6, react, 6, NULL);
+  for (int i = 0; i < 6; i++) res[m++] = disp[i];
+  for (int i = 0; i < 6; i++) res[m++] = react[i];
+  rm_frame_bar_forces_imposed@s@(truss, strain, 3, disp, 6, bf, 3, NULL);
+  for (int i = 0; i < 3; i++) res[m++] = bf[i];
+  axial[0] = axial[1] = 0;
+  for (int i = 0; i < 9; i++) disp[i] = react[i] = 0;
+  rm_frame_frame_solve_p_delta@s@(frame, 50, (@C@)0.001, axial, 2, work, 1000, disp, 9, react, 9,
+      &iterations, NULL);
+  for (int i = 0; i < 2; i++) res[m++] = axial[i];
+  for (int i = 0; i < 9; i++) res[m++] = disp[i];
+  for (int i = 0; i < 9; i++) res[m++] = react[i];
+  res[m++] = (@C@)iterations;
+  return m;
+}

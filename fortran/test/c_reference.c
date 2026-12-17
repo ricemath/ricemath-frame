@@ -719,3 +719,65 @@ int ref_rm_frame_check_slices_f32(double *res) {
   res[m++] = (double)v_out;
   return m;
 }
+
+int ref_models(const rm_frame_frame *frame, const rm_frame_truss *truss, double *res) {
+  int m = 0;
+  double work[1000], disp[9] = {0}, react[9] = {0}, axial[2] = {-20, 10};
+  double presc[9] = {0}, strain[3] = {0}, bf[3] = {0};
+  size_t iterations = 0;
+  rm_frame_frame_solve_with_axial(frame, axial, 2, work, 1000, disp, 9, react, 9, NULL);
+  for (int i = 0; i < 9; i++) res[m++] = disp[i];
+  for (int i = 0; i < 9; i++) res[m++] = react[i];
+  for (int i = 0; i < 9; i++) disp[i] = react[i] = 0;
+  presc[1] = (double)0.01;
+  rm_frame_frame_solve_prescribed(frame, presc, 9, work, 1000, disp, 9, react, 9, NULL);
+  for (int i = 0; i < 9; i++) res[m++] = disp[i];
+  for (int i = 0; i < 9; i++) res[m++] = react[i];
+  for (int i = 0; i < 9; i++) disp[i] = react[i] = 0;
+  strain[0] = (double)0.001;
+  rm_frame_truss_solve_imposed(truss, strain, 3, presc, 6, work, 1000, disp, 6, react, 6, NULL);
+  for (int i = 0; i < 6; i++) res[m++] = disp[i];
+  for (int i = 0; i < 6; i++) res[m++] = react[i];
+  rm_frame_bar_forces_imposed(truss, strain, 3, disp, 6, bf, 3, NULL);
+  for (int i = 0; i < 3; i++) res[m++] = bf[i];
+  axial[0] = axial[1] = 0;
+  for (int i = 0; i < 9; i++) disp[i] = react[i] = 0;
+  rm_frame_frame_solve_p_delta(frame, 50, (double)0.001, axial, 2, work, 1000, disp, 9, react, 9,
+      &iterations, NULL);
+  for (int i = 0; i < 2; i++) res[m++] = axial[i];
+  for (int i = 0; i < 9; i++) res[m++] = disp[i];
+  for (int i = 0; i < 9; i++) res[m++] = react[i];
+  res[m++] = (double)iterations;
+  return m;
+}
+
+int ref_models_f32(const rm_frame_frame_f32 *frame, const rm_frame_truss_f32 *truss, float *res) {
+  int m = 0;
+  float work[1000], disp[9] = {0}, react[9] = {0}, axial[2] = {-20, 10};
+  float presc[9] = {0}, strain[3] = {0}, bf[3] = {0};
+  size_t iterations = 0;
+  rm_frame_frame_solve_with_axial_f32(frame, axial, 2, work, 1000, disp, 9, react, 9, NULL);
+  for (int i = 0; i < 9; i++) res[m++] = disp[i];
+  for (int i = 0; i < 9; i++) res[m++] = react[i];
+  for (int i = 0; i < 9; i++) disp[i] = react[i] = 0;
+  presc[1] = (float)0.01;
+  rm_frame_frame_solve_prescribed_f32(frame, presc, 9, work, 1000, disp, 9, react, 9, NULL);
+  for (int i = 0; i < 9; i++) res[m++] = disp[i];
+  for (int i = 0; i < 9; i++) res[m++] = react[i];
+  for (int i = 0; i < 9; i++) disp[i] = react[i] = 0;
+  strain[0] = (float)0.001;
+  rm_frame_truss_solve_imposed_f32(truss, strain, 3, presc, 6, work, 1000, disp, 6, react, 6, NULL);
+  for (int i = 0; i < 6; i++) res[m++] = disp[i];
+  for (int i = 0; i < 6; i++) res[m++] = react[i];
+  rm_frame_bar_forces_imposed_f32(truss, strain, 3, disp, 6, bf, 3, NULL);
+  for (int i = 0; i < 3; i++) res[m++] = bf[i];
+  axial[0] = axial[1] = 0;
+  for (int i = 0; i < 9; i++) disp[i] = react[i] = 0;
+  rm_frame_frame_solve_p_delta_f32(frame, 50, (float)0.001, axial, 2, work, 1000, disp, 9, react, 9,
+      &iterations, NULL);
+  for (int i = 0; i < 2; i++) res[m++] = axial[i];
+  for (int i = 0; i < 9; i++) res[m++] = disp[i];
+  for (int i = 0; i < 9; i++) res[m++] = react[i];
+  res[m++] = (float)iterations;
+  return m;
+}

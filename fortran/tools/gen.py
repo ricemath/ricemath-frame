@@ -290,6 +290,15 @@ def main():
         "fortran/test/c_reference.c": cref,
         "fortran/test/all_functions.f90": ftest,
     }
+    here = ROOT / "fortran/tools"
+    for suffix, kind, ctype in (("", "c_double", "double"), ("_f32", "c_float", "float")):
+        for source, target in (("suite.f90.in", f"suite{suffix}.f90"), ("models.c.in", None)):
+            text = (here / source).read_text()
+            text = text.replace("@s@", suffix).replace("@T@", kind).replace("@C@", ctype)
+            if target:
+                files[f"fortran/test/{target}"] = f"! {BANNER}\n{text}"
+            else:
+                files["fortran/test/c_reference.c"] += "\n" + text
     stale = []
     for rel, text in files.items():
         path = ROOT / rel
