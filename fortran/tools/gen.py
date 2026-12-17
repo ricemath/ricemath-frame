@@ -76,9 +76,7 @@ def declare(arg):
         return f"type({t}), intent({intent}){opt} :: {n}"
     if form == "val":
         return f"{KINDS[t][0]}, value :: {n}"
-    scalar = n in ("iterations",) or (n == "out" and t == "size_t")
-    scalar = scalar or (form == "ptr" and n == "out" and t in ("double", "float") and const is False
-                        and arg[4] == -1)
+    scalar = n == "iterations" or (n == "out" and t == "size_t")
     return f"{KINDS[t][0]}, intent({intent}) :: {n}" + ("" if scalar else "(*)")
 
 
@@ -94,7 +92,10 @@ def module(consts, structs, funcs):
     for ret, name, args in funcs:
         res = "type(c_ptr)" if "char" in ret else "integer(c_int32_t)"
         head = f"function {name}({', '.join(a[1] for a in args)}) bind(c, name=\"{name}\") result(res)"
-        body = ["import", "implicit none"] + [declare(a) for a in args] + [f"{res} :: res"]
+        decls = [declare(a) for a in args]
+        if "amplify" in name:
+            decls = [d.replace("out(*)", "out") for d in decls]
+        body = ["import", "implicit none"] + decls + [f"{res} :: res"]
         for i, x in enumerate([head] + body + [f"end function {name}"]):
             pad = "    " if i in (0, len(body) + 1) else "      "
             lines += [pad + w for w in wrap(x)]

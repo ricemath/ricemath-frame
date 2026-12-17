@@ -812,7 +812,7 @@ module ricemath_frame
       real(c_double), value :: first_order
       real(c_double), value :: p
       real(c_double), value :: p_cr
-      real(c_double), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out
       type(rm_frame_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: res
     end function rm_frame_frame3d_amplify_p_delta_af
@@ -878,7 +878,7 @@ module ricemath_frame
       real(c_float), value :: first_order
       real(c_float), value :: p
       real(c_float), value :: p_cr
-      real(c_float), intent(inout) :: out(*)
+      real(c_float), intent(inout) :: out
       type(rm_frame_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: res
     end function rm_frame_frame3d_amplify_p_delta_af_f32
