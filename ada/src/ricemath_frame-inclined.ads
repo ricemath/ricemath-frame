@@ -6,8 +6,7 @@ package Ricemath_Frame.Inclined with SPARK_Mode => Off is
    --  Cos and Sin must be finite with cos^2 + sin^2 = 1 within 64 eps.
    type Matrix_3 is array (Natural range 0 .. 2) of N.Vector_3;
    --  The node rotation T. Errors: invalid cos. T is zero on error.
-   function Inclined_Rotation
-     (Cos, Sin : Real; T : out Matrix_3) return Error;
+   function Inclined_Rotation (Cos, Sin : Real; T : out Matrix_3) return Error;
    --  Rotate node Node of the dense row-major system (order F'Length) and fix
    --  its local y dof. Errors: invalid cos, k (short) or node.
    function Inclined_Restrain

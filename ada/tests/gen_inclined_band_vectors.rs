@@ -1,8 +1,6 @@
 //! Prints the Rust results of the inclined and band functions as bit patterns.
-//! Build against the release library, run, and save the output as
-//! `ada/tests/inclined_band_vectors.tsv` and `perl/t/inclined_band.tsv`:
-//! `cargo build --release && rustc --edition 2024 ada/tests/gen_inclined_band_vectors.rs
-//! --extern ricemath_frame=target/release/libricemath_frame.rlib -L target/release/deps`
+//! Run it as the `main.rs` of a scratch crate that depends on `ricemath-frame` by path, and
+//! save the output as `ada/tests/inclined_band_vectors.tsv` and `perl/t/inclined_band.tsv`.
 use ricemath_frame::{band, inclined};
 
 macro_rules! vectors {
@@ -49,6 +47,7 @@ macro_rules! vectors {
 }
 
 fn main() {
+    println!("type\tname\tbits");
     vectors!(f64, "f64");
     vectors!(f32, "f32");
 }

@@ -1,5 +1,6 @@
 with Varying_Diagram_Tests;
 with Thermal_Truss_Tests;
+with Inclined_Band_Tests;
 with Solver_Tests;
 with Element_Tests;
 with Release_Tests;
@@ -247,6 +248,14 @@ package body Fixture_Tests is
            (Caller.Create
               ("Given member loads, When evaluated, Then mechanics",
                Varying_Diagram_Tests.Properties'Access));
+         Result.Add_Test
+           (Caller.Create
+              ("Given Rust vectors, When rotated and banded, Then same bits",
+               Inclined_Band_Tests.Agreement'Access));
+         Result.Add_Test
+           (Caller.Create
+              ("Given bad inputs, When rotated or banded, Then Rust errors",
+               Inclined_Band_Tests.Errors'Access));
          return Result;
       end Suite;
       function Execute is new AUnit.Run.Test_Runner_With_Status (Suite);

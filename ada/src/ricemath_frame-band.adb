@@ -1,6 +1,4 @@
 package body Ricemath_Frame.Band is
-   use type N.Real_Array;
-
    function Invalid (Name, Reason : String) return Error
    is ((Invalid_Input, Name'Length, Reason'Length, Name, Reason));
 
@@ -36,8 +34,7 @@ package body Ricemath_Frame.Band is
          return Invalid ("a", Short_A);
       end if;
       if Count > 0
-        and then (Bw >= Band'Length
-                  or else Short (Band'Length, Count, Bw + 1))
+        and then (Bw >= Band'Length or else Short (Band'Length, Count, Bw + 1))
       then
          return Invalid ("band", Short_Band);
       end if;
