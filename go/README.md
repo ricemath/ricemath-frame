@@ -1707,6 +1707,223 @@ u, v: [0 -0.203]
 
 - **Method:** It mixes the end movements with the beam shape functions and adds the double integral of the fixed-end moment divided by `E·I`.
 
+### `InclinedRotation`
+
+**In plain words:** Gives the matrix that turns the axes of one node to the axes of a sloped surface.
+
+- **Call:** `func InclinedRotation[T Float](cos, sin T) ([3][3]T, error)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `cos`, `sin` | `T` | none | direction of the sliding surface | `cos^2 + sin^2 = 1` within 64 eps |
+
+- **Result:** the 3 by 3 rotation matrix.
+- **Errors:**
+  - `*InvalidInputError` (test: `errors.Is(err, frame.ErrInvalidInput)`): `cos` and `sin` are not a unit direction.
+- **Single precision:** call `InclinedRotation[float32](...)` with `float32` values.
+- **Example:**
+
+```go
+t, err := frame.InclinedRotation(0.6, 0.8)
+if err != nil {
+	panic(err)
+}
+fmt.Println(t)
+```
+
+```text
+[[0.6 0.8 0] [-0.8 0.6 0] [0 0 1]]
+```
+
+- **Method:** It writes `[[c, s, 0], [-s, c, 0], [0, 0, 1]]`.
+
+#### inclined_rotation (the name of this function in the other languages)
+
+### `InclinedRestrain`
+
+**In plain words:** Puts a roller on a sloped surface at one node: the node can slide along the surface but cannot leave it.
+
+- **Call:** `func InclinedRestrain[T Float](k, f []T, node int, cos, sin T) error`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `k` | `[]T` | as the system | stiffness matrix, row by row (changed) | at least n * n numbers |
+| `f` | `[]T` | force and moment | load list; its length is n (changed) | 3 numbers for each node |
+| `node` | `int` | count | node with the sloped support | from 0, inside the system |
+| `cos`, `sin` | `T` | none | direction of the sliding surface | `cos^2 + sin^2 = 1` within 64 eps |
+
+- **Result:** nothing (only `error`). Solve with `LdltSolve`, then call `InclinedRestore`.
+- **Errors:**
+  - `*InvalidInputError` (test: `errors.Is(err, frame.ErrInvalidInput)`): `Name` is `cos`, `k` or `node`. The lists are not changed.
+- **Single precision:** call `InclinedRestrain[float32](...)` with `float32` values.
+- **Example:**
+
+```go
+k := []float64{10, 0, 0, 0, 20, 0, 0, 0, 5}
+f := []float64{7, 0, 0}
+if err := frame.InclinedRestrain(k, f, 0, 0.6, 0.8); err != nil {
+	panic(err)
+}
+if err := frame.LdltSolve(k, f); err != nil {
+	panic(err)
+}
+if err := frame.InclinedRestore(f, 0, 0.6, 0.8); err != nil {
+	panic(err)
+}
+fmt.Printf("%.10g\n", f)
+```
+
+```text
+[0.1536585366 0.2048780488 0]
+```
+
+- **Method:** It rotates the system to the axes of the surface and removes the movement normal to the surface.
+
+#### inclined_restrain (the name of this function in the other languages)
+
+### `InclinedRestore`
+
+**In plain words:** Turns the results of a sloped support back to the usual horizontal and vertical axes.
+
+- **Call:** `func InclinedRestore[T Float](v []T, node int, cos, sin T) error`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `v` | `[]T` | as the values | values in surface axes (changed) | 3 numbers for each node |
+| `node` | `int` | count | node with the sloped support | from 0, inside the system |
+| `cos`, `sin` | `T` | none | direction of the sliding surface | `cos^2 + sin^2 = 1` within 64 eps |
+
+- **Result:** nothing (only `error`). `v` holds the values in global axes.
+- **Errors:**
+  - `*InvalidInputError` (test: `errors.Is(err, frame.ErrInvalidInput)`): `Name` is `cos` or `node`.
+- **Single precision:** call `InclinedRestore[float32](...)` with `float32` values.
+- **Example:**
+
+```go
+v := []float64{1, 0, 0}
+if err := frame.InclinedRestore(v, 0, 0.6, 0.8); err != nil {
+	panic(err)
+}
+fmt.Println(v)
+```
+
+```text
+[0.6 0.8 0]
+```
+
+- **Method:** It multiplies the pair of movements by the transposed rotation matrix.
+
+#### inclined_restore (the name of this function in the other languages)
+
+### `HalfBandwidth`
+
+**In plain words:** Tells you how far from the diagonal a symmetric matrix has numbers other than zero.
+
+- **Call:** `func HalfBandwidth[T Float](a []T, n int) (int, error)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `[]T` | any | square matrix, row by row | at least n * n numbers |
+| `n` | `int` | count | number of rows | 0 or more |
+
+- **Result:** the half-bandwidth (0 for a diagonal matrix).
+- **Errors:**
+  - `*InvalidInputError` (test: `errors.Is(err, frame.ErrInvalidInput)`): `a` is too short.
+- **Single precision:** call `HalfBandwidth[float32](...)` with `float32` values.
+- **Example:**
+
+```go
+bw, err := frame.HalfBandwidth([]float64{2, -1, 0, -1, 2, -1, 0, -1, 2}, 3)
+if err != nil {
+	panic(err)
+}
+fmt.Println(bw)
+```
+
+```text
+1
+```
+
+- **Method:** It looks at each number below the diagonal.
+
+#### half_bandwidth (the name of this function in the other languages)
+
+### `BandFromDense`
+
+**In plain words:** Copies the band of a symmetric matrix into a smaller list.
+
+- **Call:** `func BandFromDense[T Float](a []T, n, bw int, band []T) error`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `[]T` | any | square matrix, row by row | at least n * n numbers |
+| `n` | `int` | count | number of rows | 0 or more |
+| `bw` | `int` | count | half-bandwidth | 0 or more |
+| `band` | `[]T` | as `a` | result list (the function fills it) | at least n * (bw + 1) numbers |
+
+- **Result:** nothing (only `error`). `band[i*(bw+1)+d]` holds `a` at row i, column i - d.
+- **Errors:**
+  - `*InvalidInputError` (test: `errors.Is(err, frame.ErrInvalidInput)`): `Name` is `a` or `band`.
+- **Single precision:** call `BandFromDense[float32](...)` with `float32` values.
+- **Example:**
+
+```go
+band := make([]float64, 4)
+if err := frame.BandFromDense([]float64{2, -1, -1, 2}, 2, 1, band); err != nil {
+	panic(err)
+}
+fmt.Println(band)
+```
+
+```text
+[2 0 2 -1]
+```
+
+- **Method:** It copies the diagonal and the `bw` numbers left of it in each row.
+
+#### band_from_dense (the name of this function in the other languages)
+
+### `BandLdltSolve`
+
+**In plain words:** Solves a large set of equations fast when the numbers lie near the diagonal.
+
+- **Call:** `func BandLdltSolve[T Float](band []T, bw int, b []T) error`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `band` | `[]T` | as the system | band of the matrix (changed to the factors) | at least n * (bw + 1) numbers |
+| `bw` | `int` | count | half-bandwidth | 0 or more |
+| `b` | `[]T` | as the system | right side; its length is n (changed to the solution) | none |
+
+- **Result:** nothing (only `error`). `b` holds the solution.
+- **Errors:**
+  - `*InvalidInputError` (test: `errors.Is(err, frame.ErrInvalidInput)`): `band` is too short.
+  - `*UnstableError` (test: `errors.Is(err, frame.ErrUnstable)`): the matrix is not positive definite. The field `Dof` gives the row that failed.
+- **Single precision:** call `BandLdltSolve[float32](...)` with `float32` values.
+- **Example:**
+
+```go
+band, b := []float64{2, 0, 2, -1}, []float64{1, 1}
+if err := frame.BandLdltSolve(band, 1, b); err != nil {
+	panic(err)
+}
+fmt.Println(b)
+```
+
+```text
+[1 1]
+```
+
+- **Method:** Banded LDLT factorization without pivoting, with the pivot test of `LdltSolve`.
+
+#### band_ldlt_solve (the name of this function in the other languages)
+
 ## Errors
 
 Each function that can fail returns an `error`. The error has one of three types. Test the group with `errors.Is`. Read the fields with `errors.As`.

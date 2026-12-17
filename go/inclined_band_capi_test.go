@@ -51,7 +51,18 @@ func TestInclinedBandBitsEqualRust(t *testing.T) {
 	}
 	sameBits(t, "restrain k", k, rk)
 	sameBits(t, "restrain f", g, rg)
+	bandBits(t, k, g, rg, n)
 
+	modelError(t, InclinedRestore(g, node, c, s), "")
+	if !capiref.Restore(rg, node, c, s) {
+		t.Fatal("restore failed")
+	}
+	sameBits(t, "restore", g, rg)
+}
+
+// bandBits solves the same system banded in Go and in Rust; g and rg become the solutions.
+func bandBits(t *testing.T, k, g, rg []float64, n int) {
+	t.Helper()
 	bw, err := HalfBandwidth(k, n)
 	modelError(t, err, "")
 	if want, ok := capiref.HalfBandwidth(k, n); !ok || want != bw {
@@ -71,10 +82,4 @@ func TestInclinedBandBitsEqualRust(t *testing.T) {
 	}
 	sameBits(t, "factors", band, rband)
 	sameBits(t, "solution", g, rg)
-
-	modelError(t, InclinedRestore(g, node, c, s), "")
-	if !capiref.Restore(rg, node, c, s) {
-		t.Fatal("restore failed")
-	}
-	sameBits(t, "restore", g, rg)
 }
