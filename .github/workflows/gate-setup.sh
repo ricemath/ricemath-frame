@@ -21,6 +21,8 @@ sudo apt-get install -y \
   perl \
   perltidy \
   python3-pip \
+  r-base \
+  r-cran-testthat \
   wine \
   wine64
 
