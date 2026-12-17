@@ -1,0 +1,109 @@
+/* Helpers of the COBOL tests: fixture rows, the pass rule and a hex dump of results. */
+#include <math.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define LINE 65536
+#define MAXARG 512
+
+static FILE *rows_file;
+static char line[LINE];
+static char want[64];
+static double expect_o, expect_scale, expect_k;
+static int total, failures;
+
+/* A COBOL table of 32 bytes: the text, then spaces. */
+static void pad(char out[32], const char *text) {
+    size_t n = strlen(text);
+    memset(out, ' ', 32);
+    memcpy(out, text, n < 32 ? n : 32);
+}
+
+int rm_open(const char *path) {
+    rows_file = fopen(path, "r");
+    if (!rows_file) return 1;
+    while (fgets(line, LINE, rows_file))
+        if (strncmp(line, "function\t", 9) == 0) return 0;
+    return 1;
+}
+
+/* Read one row. Returns 1 for a row and 0 at the end of the file. */
+int rm_next(char name[32], double *a, float *f) {
+    char *part[9];
+    char *at = line;
+    int count = 0;
+    if (!fgets(line, LINE, rows_file)) return 0;
+    for (int i = 0; i < 9; i++) {
+        part[i] = at;
+        at += strcspn(at, "\t\n");
+        if (*at) *at++ = 0;
+    }
+    pad(name, part[0]);
+    snprintf(want, sizeof want, "%s", part[2]);
+    expect_o = strtod(part[3], NULL);
+    expect_scale = strtod(part[4], NULL);
+    expect_k = strtod(part[5], NULL);
+    for (char *v = part[1]; *v && count < MAXARG; count++) {
+        char *end;
+        a[count] = strtod(v, &end);
+        f[count] = (float)a[count];
+        v = *end == ',' ? end + 1 : end;
+    }
+    return 1;
+}
+
+/* The status that the row asks for. names: the C arguments, comma-separated. */
+static int wanted_code(const char *names) {
+    static const char *model[] = {"nodes", "bars", "members", "supports", "loads", "member_loads"};
+    const char *bad;
+    int position = 1;
+    if (strcmp(want, "-") == 0) return 0;
+    if (strcmp(want, "Unstable") == 0) return 2;
+    if (strcmp(want, "NoValue") == 0) return 3;
+    bad = strchr(want, ':');
+    if (!bad) return -1;
+    bad++;
+    for (int i = 0; i < 6; i++)
+        if (strcmp(bad, model[i]) == 0) bad = "model";
+    for (const char *p = names; *p; position++) {
+        size_t n = strcspn(p, ",");
+        if (n == strlen(bad) && strncmp(p, bad, n) == 0) return 1 + 256 * position;
+        p += p[n] ? n + 1 : n;
+    }
+    return -1;
+}
+
+/* out holds count values, all 91 before the call. A rejected call must not change them. */
+void rm_judge(int rc, const void *out, int count, int index, int single, const char *names) {
+    const double *d = out;
+    const float *s = out;
+    int ok = rc == wanted_code(names);
+    total++;
+    if (ok && rc == 0) {
+        double eps = ldexp(1.0, single ? -23 : -52);
+        double tiny = ldexp(1.0, single ? -126 : -1022);
+        double y = single ? (double)s[index] : d[index];
+        ok = fabs(y - expect_o) <= expect_k * (eps * expect_scale + tiny);
+    } else if (ok) {
+        for (int i = 0; i < count; i++) ok &= (single ? (double)s[i] : d[i]) == 91.0;
+    }
+    if (!ok && ++failures <= 20) printf("FAIL row %d: status %d, want %s\n", total, rc, want);
+}
+
+int rm_summary(void) {
+    printf("%d rows replayed, %d failures\n", total, failures);
+    return failures != 0 || total == 0;
+}
+
+void rm_dump(const char *label, int rc, const void *data, size_t n) {
+    const unsigned char *p = data;
+    printf("%s %d ", label, rc);
+    for (size_t i = 0; i < n; i++) printf("%02x", p[i]);
+    printf("\n");
+}
+
+void rm_dump_text(const char *label, const char *text) {
+    printf("%s %s\n", label, text);
+}
