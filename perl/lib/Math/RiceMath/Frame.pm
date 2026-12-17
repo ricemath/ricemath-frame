@@ -151,6 +151,22 @@ for my $row (@functions) {
     }
 }
 
+# Inclined supports and banded storage take arrays with lengths, not fixed records.
+for my $base (
+    qw(inclined_rotation inclined_restrain inclined_restore half_bandwidth band_from_dense band_ldlt_solve)
+    )
+{
+    for my $name ( $base, "${base}_f32" ) {
+        push @EXPORT_OK, $name;
+        my $call;
+        no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install entries by public name.
+        *{$name} = sub {
+            $call //= Math::RiceMath::Frame::FFI::skew_band_binding($name);
+            return $call->(@_);
+        };
+    }
+}
+
 1;
 
 __END__
@@ -527,6 +543,54 @@ Call: C<section_deflection_linear( $d, $e, $i, $load, $l, $x )>. Tells you how f
 =head2 section_deflection_linear_f32
 
 Single-precision version of L</section_deflection_linear>. Use the same inputs, limits and return shape. The same errors apply. Example: C<section_deflection_linear_f32( [ 0, 0, 0, 0, -0.01, -0.004 ], 200000.0, 0.0001, [ 0, -12, 0, 4 ], 4.0, 2.0 )>.
+
+=head2 inclined_rotation
+
+C<inclined_rotation( $cos, $sin )>. Gives the node rotation matrix as nine numbers in row order. cos^2 + sin^2 must be 1.
+
+=head2 inclined_rotation_f32
+
+C<inclined_rotation_f32( $cos, $sin )>. Gives the node rotation matrix as nine numbers in row order. cos^2 + sin^2 must be 1. It works in f32.
+
+=head2 inclined_restrain
+
+C<inclined_restrain( $k, $f, $node, $cos, $sin )>. Rotates node $node (from 0) of the dense row-order system and fixes its local y movement. Returns a hash with new arrays k and f.
+
+=head2 inclined_restrain_f32
+
+C<inclined_restrain_f32( $k, $f, $node, $cos, $sin )>. Rotates node $node (from 0) of the dense row-order system and fixes its local y movement. Returns a hash with new arrays k and f. It works in f32.
+
+=head2 inclined_restore
+
+C<inclined_restore( $v, $node, $cos, $sin )>. Returns a new array with the values of node $node turned back to global axes.
+
+=head2 inclined_restore_f32
+
+C<inclined_restore_f32( $v, $node, $cos, $sin )>. Returns a new array with the values of node $node turned back to global axes. It works in f32.
+
+=head2 half_bandwidth
+
+C<half_bandwidth( $a, $n )>. Gives the half-bandwidth of the symmetric n by n matrix in row order.
+
+=head2 half_bandwidth_f32
+
+C<half_bandwidth_f32( $a, $n )>. Gives the half-bandwidth of the symmetric n by n matrix in row order. It works in f32.
+
+=head2 band_from_dense
+
+C<band_from_dense( $a, $n, $bw )>. Returns the lower band of the matrix, n * (bw + 1) numbers.
+
+=head2 band_from_dense_f32
+
+C<band_from_dense_f32( $a, $n, $bw )>. Returns the lower band of the matrix, n * (bw + 1) numbers. It works in f32.
+
+=head2 band_ldlt_solve
+
+C<band_ldlt_solve( $band, $bw, $b )>. Solves the banded system. Returns a hash with new arrays band (the factors) and b (the solution).
+
+=head2 band_ldlt_solve_f32
+
+C<band_ldlt_solve_f32( $band, $bw, $b )>. Solves the banded system. Returns a hash with new arrays band (the factors) and b (the solution). It works in f32.
 
 =head1 ERRORS
 
