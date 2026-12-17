@@ -28,7 +28,7 @@ require_target() {
 for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove \
   python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc eslint prettier \
-  qemu-aarch64 aarch64-linux-gnu-gcc R Rscript; do
+  qemu-aarch64 aarch64-linux-gnu-gcc R Rscript gfortran fpm; do
   require_tool "$tool"
 done
 for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu \
@@ -371,6 +371,24 @@ target/capi/example > target/capi/example.actual
 diff -u target/capi/example.expected target/capi/example.actual
 LD_LIBRARY_PATH=target/release target/capi/example-shared > target/capi/example-shared.actual
 diff -u target/capi/example.expected target/capi/example-shared.actual
+
+step "Fortran: generated files are current, build, tests and README example (fortran/)"
+python3 -I fortran/tools/gen.py --check
+F_LIB="$PWD/target/release"
+F_LINK="-L$F_LIB -Wl,-rpath,$F_LIB"
+(cd fortran && fpm test --c-flag "-I$PWD/../capi/include" --link-flag "$F_LINK")
+(cd fortran && fpm run --example cantilever --link-flag "$F_LINK") > /dev/null
+awk '
+  $0 == "<!-- expected output of fortran/example/cantilever.f90 -->" { marker = 1; next }
+  marker && $0 == "```text" { block = 1; marker = 0; next }
+  block && $0 == "```" { exit }
+  block { print }
+' fortran/README.md > target/capi/fortran.expected
+test -s target/capi/fortran.expected
+# The second run builds nothing; the filter drops any progress line of fpm.
+(cd fortran && fpm run --example cantilever --link-flag "$F_LINK") \
+  | grep -E '^(tip|wall|rejected|error)' > target/capi/fortran.actual
+diff -u target/capi/fortran.expected target/capi/fortran.actual
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
 export RICEMATH_REPO_TESTS=1
