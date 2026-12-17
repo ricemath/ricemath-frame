@@ -268,7 +268,7 @@ def replay_program(out: Path, *, single: bool) -> None:
     (out / f"replay{suffix}.cob").write_text(text)
 
 
-FUNC_LINE = re.compile(r"^(int32_t|const char \*) (rm_frame_\w+)\((.*)\);$")
+FUNC_LINE = re.compile(r"^(int32_t|const char \*) ?(rm_frame_\w+)\((.*)\);$")
 HELPERS = (
     "int rm_open(void *path);",
     "int rm_next(void *name, void *a, void *f);",

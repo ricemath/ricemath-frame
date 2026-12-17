@@ -47,8 +47,8 @@ int main(void) {
     const rm_frame_frame_f32 M_FRAMEF32 = {nodesf, 2, &memberf, 1, &fsupf, 1, &loadf, 1, &mloadf, 1};
     int rc;
 
-    rm_dump_text("version", rm_frame_version());
-    rm_dump_text("kind_name", rm_frame_error_kind_name(513));
+    rm_dump_text("version", (void *)rm_frame_version());
+    rm_dump_text("kind_name", (void *)rm_frame_error_kind_name(513));
     rc = rm_frame_error_kind(513);
     rm_dump("kind", rc, &rc, sizeof rc);
 @CALLS@

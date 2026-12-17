@@ -4,6 +4,8 @@
 #include <stddef.h>
 #include <stdint.h>
 int32_t rm_frame_error_kind(int32_t code);
+void * rm_frame_error_kind_name(int32_t code);
+void * rm_frame_version(void);
 int32_t rm_frame_frame_local_stiffness(double e, double a, double i, double l, void *out, void *detail);
 int32_t rm_frame_frame_local_stiffness_f32(float e, float a, float i, float l, void *out, void *detail);
 int32_t rm_frame_frame_global_stiffness(double e, double a, double i, void *start, void *end, void *out, void *detail);
