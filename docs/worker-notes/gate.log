@@ -2762,3 +2762,10 @@ test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fin
 == Go: gofumpt -l and goimports -l print nothing
 
 == Go: staticcheck and golangci-lint
+0 issues.
+
+== Go: tests with the race detector, benchmarks once
+ok  	ricemath.com/frame	5.247s
+ok  	ricemath.com/frame/cgo	1.468s
+?   	ricemath.com/frame/internal/capiref	[no test files]
+?   	ricemath.com/frame/internal/fixture	[no test files]
