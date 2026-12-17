@@ -80,7 +80,7 @@ func cross3[T Float](a, b [3]T) [3]T {
 }
 
 // axes returns the length and the local axes (rows) of a member.
-func axes[T Float](start, end, up [3]T) (T, [3][3]T, error) {
+func axes[T Float](start, end, up [3]T) (length T, rows [3][3]T, err error) {
 	var none [3][3]T
 	for _, c := range []struct {
 		name string
@@ -412,7 +412,7 @@ func (f *Frame3[T]) parts(i int, m *Member3[T], axial T) (parts3[T], error) {
 }
 
 // forces returns the local end forces k T u + fef.
-func (p *parts3[T]) forces(ds [12]int, u []T) ([12]T, error) {
+func (p *parts3[T]) forces(ds *[12]int, u []T) ([12]T, error) {
 	var v [12]T
 	for i, d := range ds {
 		v[i] = frameGet(u, d)
@@ -426,7 +426,7 @@ func (p *parts3[T]) forces(ds [12]int, u []T) ([12]T, error) {
 }
 
 // assemble builds the reduced matrix and right-hand side of the free dofs.
-func (f *Frame3[T]) assemble(axial []T, matrix, rhs []T) error {
+func (f *Frame3[T]) assemble(axial, matrix, rhs []T) error {
 	for i := range f.Members {
 		m := &f.Members[i]
 		p, err := f.parts(i, m, frameGet(axial, i))
@@ -478,10 +478,10 @@ func (f *Frame3[T]) step(axial, work, disp, react []T) (change, size T, err erro
 	matrix, rhs := work[:nf*nf], work[nf*nf:nf*nf+nf]
 	clear(matrix)
 	clear(rhs)
-	if err = f.assemble(axial, matrix, rhs); err != nil {
+	if err := f.assemble(axial, matrix, rhs); err != nil {
 		return 0, 0, err
 	}
-	if err = LdltSolve(matrix, rhs); err != nil {
+	if err := LdltSolve(matrix, rhs); err != nil {
 		var u *UnstableError
 		if errors.As(err, &u) {
 			return 0, 0, &UnstableError{Dof: f.nthFree(u.Dof, n)}
@@ -493,7 +493,7 @@ func (f *Frame3[T]) step(axial, work, disp, react []T) (change, size T, err erro
 		if a := f.free(d); a >= 0 {
 			next = rhs[a]
 		}
-		if err = values([]T{next}); err != nil {
+		if err := values([]T{next}); err != nil {
 			return 0, 0, err
 		}
 		change = max(change, abs(next-disp[d]))
@@ -526,7 +526,7 @@ func (f *Frame3[T]) reactions(axial, disp, react []T) error {
 			return err
 		}
 		ds := dofs3(m)
-		local, err := p.forces(ds, disp)
+		local, err := p.forces(&ds, disp)
 		if err != nil {
 			return err
 		}
@@ -602,7 +602,8 @@ func SolvePDeltaGS3[T Float](frame *Frame3[T], maxIter int, tol T, axial, work, 
 			if err != nil {
 				return 0, err
 			}
-			q, err := p.forces(dofs3(m), disp)
+			ds := dofs3(m)
+			q, err := p.forces(&ds, disp)
 			if err != nil {
 				return 0, err
 			}
@@ -660,7 +661,8 @@ func MemberEndForces3[T Float](frame *Frame3[T], disp []T, out [][12]T) error {
 		if err != nil {
 			return err
 		}
-		if out[i], err = p.forces(dofs3(m), disp); err != nil {
+		ds := dofs3(m)
+		if out[i], err = p.forces(&ds, disp); err != nil {
 			return err
 		}
 	}
