@@ -533,6 +533,46 @@ Call: C<section_deflection_linear( $d, $e, $i, $load, $l, $x )>. Tells you how f
 
 Single-precision version of L</section_deflection_linear>. Use the same inputs, limits and return shape. The same errors apply. Example: C<section_deflection_linear_f32( [ 0, 0, 0, 0, -0.01, -0.004 ], 200000.0, 0.0001, [ 0, -12, 0, 4 ], 4.0, 2.0 )>.
 
+=head2 frame3d_rotation
+
+Call: C<frame3d_rotation( $start, $end, $up )>. Gives the local axes of a space member as a flat 3 by 3 matrix, one axis per row. C<$start>, C<$end> and C<$up> are array references of 3 numbers. The ends must differ and C<$up> must not lie along the member. B<Errors:> C<InvalidInput> for inputs outside these limits; C<NoValue> for a result that is not finite. Example: C<frame3d_rotation( [0,0,0], [2,3,6], [0,0,1] )>.
+
+=head2 frame3d_rotation_f32
+
+Single-precision version of L</frame3d_rotation>. Use the same inputs, limits and return shape. The same errors apply. Example: C<frame3d_rotation_f32( [0,0,0], [2,3,6], [0,0,1] )>.
+
+=head2 frame3d_local_stiffness
+
+Call: C<frame3d_local_stiffness( $e, $g, $area, $iy, $iz, $j, $l )>. Gives the 12 by 12 stiffness of a space member in its local axes, as a flat array of 144 numbers. All inputs are finite and more than 0, in one consistent set of units. B<Errors:> C<InvalidInput> for inputs outside these limits; C<NoValue> for a result that is not finite. Example: C<frame3d_local_stiffness( 200, 80, 5, 2, 3, 1, 4 )>.
+
+=head2 frame3d_local_stiffness_f32
+
+Single-precision version of L</frame3d_local_stiffness>. Use the same inputs, limits and return shape. The same errors apply. Example: C<frame3d_local_stiffness_f32( 200, 80, 5, 2, 3, 1, 4 )>.
+
+=head2 frame3d_global_stiffness
+
+Call: C<frame3d_global_stiffness( $e, $g, $area, $iy, $iz, $j, $start, $end, $up )>. Gives the stiffness of a space member in global axes, as a flat array of 144 numbers. B<Errors:> C<InvalidInput> for inputs outside these limits; C<NoValue> for a result that is not finite. Example: C<frame3d_global_stiffness( 200, 80, 5, 2, 3, 1, [0,0,0], [2,3,6], [0,0,1] )>.
+
+=head2 frame3d_global_stiffness_f32
+
+Single-precision version of L</frame3d_global_stiffness>. Use the same inputs, limits and return shape. The same errors apply. Example: C<frame3d_global_stiffness_f32( 200, 80, 5, 2, 3, 1, [0,0,0], [2,3,6], [0,0,1] )>.
+
+=head2 frame3d_amplify_p_delta_af
+
+Call: C<frame3d_amplify_p_delta_af( $first_order, $p, $p_cr )>. Returns an array reference of one number, C<$first_order / (1 - $p / $p_cr)>. C<$p> is at least 0 and less than C<$p_cr>. B<Errors:> C<InvalidInput> for inputs outside these limits; C<NoValue> for a result that is not finite. Example: C<frame3d_amplify_p_delta_af( 2, 30, 100 )>.
+
+=head2 frame3d_amplify_p_delta_af_f32
+
+Single-precision version of L</frame3d_amplify_p_delta_af>. Use the same inputs, limits and return shape. The same errors apply. Example: C<frame3d_amplify_p_delta_af_f32( 2, 30, 100 )>.
+
+=head2 frame3d_combine
+
+Call: C<frame3d_combine( $cases, $factors )>. Adds result vectors times factors. C<$cases> is an array of equally long array references and C<$factors> holds one number per case. B<Errors:> C<InvalidInput> for inputs outside these limits; C<NoValue> for a result that is not finite. Example: C<frame3d_combine( [[1,2],[3,4]], [2,-1] )>.
+
+=head2 frame3d_combine_f32
+
+Single-precision version of L</frame3d_combine>. Use the same inputs, limits and return shape. The same errors apply. Example: C<frame3d_combine_f32( [[1,2],[3,4]], [2,-1] )>.
+
 =head1 ERRORS
 
 Catch errors with C<eval>. A nonzero C status throws an object derived from L<Math::RiceMath::Frame::Error>. Test its class with C<isa>. The subclasses are C<Math::RiceMath::Frame::Error::InvalidInput> (invalid input), C<Math::RiceMath::Frame::Error::Unstable> (a failed pivot or a mechanism), C<Math::RiceMath::Frame::Error::NoValue> (no finite result or no convergence), C<Math::RiceMath::Frame::Error::NullPointer> (a required C pointer is null), C<Math::RiceMath::Frame::Error::Panic> (a caught Rust panic), and C<Math::RiceMath::Frame::Error::UnknownError> (an unrecognized C status kind). Each native error owns its detail. C<status> gives the C status number. C<kind> and C<kind_name> give its numeric kind and name. C<field> names the input. C<reason> explains the failure. C<position> gives the zero-based C argument position, or C<undef>. C<expected> and C<found> give lengths. C<index> gives an index, such as the failed degree of freedom. C<expected_value> and C<found_value> give values. Unset numeric details are C<undef>. C<message> gives the printable message. The object also converts to that message when printed. C<Math::RiceMath::Frame::Error::LibraryNotFound> is thrown when discovery fails. Its C<message> names C<RICEMATH_FRAME_LIB>, the filenames and the release URL. Its native detail accessors return C<undef>. Wrong argument counts, record widths and reference types can throw plain Perl messages from the binding. FFI::Platypus can also report loading errors.

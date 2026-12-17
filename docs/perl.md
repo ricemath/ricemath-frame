@@ -1786,6 +1786,18 @@ u, v: 0.0000 -0.2030
 
 - **Method:** It mixes the end movements with the beam shape functions and adds the double integral of the fixed-end moment divided by `E·I`.
 
+## 3-D frame functions
+
+These functions work on space members. Each has an `_f32` twin. The 3-D solver, P-Delta iteration and member end forces are not in the C library, so they are not in Perl.
+
+| Function | Single precision | Call |
+|---|---|---|
+| `frame3d_rotation` | `frame3d_rotation_f32` | `frame3d_rotation( $start, $end, $up )` |
+| `frame3d_local_stiffness` | `frame3d_local_stiffness_f32` | `frame3d_local_stiffness( $e, $g, $area, $iy, $iz, $j, $l )` |
+| `frame3d_global_stiffness` | `frame3d_global_stiffness_f32` | `frame3d_global_stiffness( $e, $g, $area, $iy, $iz, $j, $start, $end, $up )` |
+| `frame3d_amplify_p_delta_af` | `frame3d_amplify_p_delta_af_f32` | `frame3d_amplify_p_delta_af( $first_order, $p, $p_cr )` |
+| `frame3d_combine` | `frame3d_combine_f32` | `frame3d_combine( $cases, $factors )` |
+
 ## Errors
 
 A C status that is not zero makes the module throw an object. Its class is a subclass of `Math::RiceMath::Frame::Error`: `InvalidInput`, `Unstable`, `NoValue`, `NullPointer`, `Panic` or `UnknownError`. Catch it with `eval`, and test it with `->isa`.

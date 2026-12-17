@@ -83,6 +83,7 @@ sub array_binding {
     my @names = split /[ ]/msx, $names;
     my %width = ( start => 2, end => 2, fef => 6, q => 6, d => 6, load => 4 );
     my $count = $name =~ /\A(?:work_len|check_slices)/msx;
+    @width{qw(start end up)} = ( 3, 3, 3 ) if $name =~ /\Aframe3d_/msx;
     my @types = map {
               $count          ? 'size_t'
             : $_ eq 'release' ? 'sint32'
