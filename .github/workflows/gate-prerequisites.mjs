@@ -51,6 +51,8 @@ const tools = [
   "prettier",
   "R",
   "Rscript",
+  "gfortran",
+  "fpm",
 ];
 const targets = [
   "aarch64-unknown-linux-gnu",
@@ -630,6 +632,8 @@ test("gate-setup.sh provides every tool that tools/gate.sh requires", () => {
     maturin: "maturin==",
     R: "r-base",
     Rscript: "r-base",
+    gfortran: "gfortran",
+    fpm: "fpm==",
   };
   for (const tool of required) {
     if (image.has(tool)) continue;

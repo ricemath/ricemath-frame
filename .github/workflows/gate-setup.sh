@@ -13,6 +13,7 @@ sudo apt-get install -y \
   clang-tidy \
   cppcheck \
   gcc-mingw-w64-x86-64 \
+  gfortran \
   libffi-platypus-perl \
   octave-dev \
   libperl-critic-perl \
@@ -32,6 +33,7 @@ sudo npm install --global typescript@5.9.3
 
 python3 -m pip install --user --break-system-packages \
   ruff==0.17.6 \
+  fpm==0.14.0 \
   pytest==9.2.0 \
   miss_hit==0.9.44 \
   maturin==1.9.6 \
