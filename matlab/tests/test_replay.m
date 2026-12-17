@@ -53,7 +53,7 @@ function test_replay()
     assert(isscalar(ending) && count == ending, 'record count differs from END');
     % Check functions without native R records separately, including the fixed exports.
     % The 3-D functions (44 to 48) have no native R records; capi/ and wasm/ tests compare them.
-    % The inclined and band functions (49 to 54) have no native R records; test_x44 and capi/ check them.
+    % Inclined and band functions (49 to 54): no native R records; test_x44 and capi/ check them.
     assert(all(all(seen(:, setdiff(1:numel(names), [20 21 44:54])))), 'missing bound function');
     probe_checks();
     fprintf('Octave replay: %d R lines, %d differences, %.3f seconds\n', ...
