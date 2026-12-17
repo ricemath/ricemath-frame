@@ -1,3 +1,9 @@
+with Varying_Diagram_Tests;
+with Thermal_Truss_Tests;
+with Solver_Tests;
+with Element_Tests;
+with Release_Tests;
+with Model_Tests;
 with Ada.Command_Line;
 with Ada.Exceptions;
 with Ada.Strings.Fixed;
@@ -189,6 +195,58 @@ package body Fixture_Tests is
            (Caller.Create
               ("Given libm vectors, When ported code runs, Then Rust bits",
                Libm_Bits'Access));
+         Result.Add_Test
+           (Caller.Create
+              ("Given fixtures, When replayed, Then values and errors pass",
+               Element_Tests.Replay'Access));
+         Result.Add_Test
+           (Caller.Create
+              ("Given mechanics, When transformed, Then properties hold",
+               Element_Tests.Properties'Access));
+         Result.Add_Test
+           (Caller.Create
+              ("Given loads, When applied, Then balance and superposition",
+               Element_Tests.Loads'Access));
+         Result.Add_Test
+           (Caller.Create
+              ("Given invalid inputs, When checked, Then Rust errors in order",
+               Element_Tests.Errors'Access));
+         Result.Add_Test
+           (Caller.Create
+              ("Given axial forces, When scaled, Then geometric properties",
+               Element_Tests.Geometry'Access));
+         Result.Add_Test
+           (Caller.Create
+              ("Given models and systems, When checked, Then Rust rules",
+               Model_Tests.Run'Access));
+         Result.Add_Test
+           (Caller.Create
+              ("Given releases, When transformed, Then Rust properties",
+               Release_Tests.Properties'Access));
+         Result.Add_Test
+           (Caller.Create
+              ("Given edge inputs, When released, Then limits match",
+               Release_Tests.Limits'Access));
+         Result.Add_Test
+           (Caller.Create
+              ("Given frames, When solved in both reals, Then fixture bounds",
+               Solver_Tests.Replay'Access));
+         Result.Add_Test
+           (Caller.Create
+              ("Given frames, When solved, Then mechanics and errors",
+               Solver_Tests.Properties'Access));
+         Result.Add_Test
+           (Caller.Create
+              ("Given a loaded portal, When solved, Then equilibrium holds",
+               Solver_Tests.Portal'Access));
+         Result.Add_Test
+           (Caller.Create
+              ("Given thermal loads, When recovered, Then mechanics",
+               Thermal_Truss_Tests.Properties'Access));
+         Result.Add_Test
+           (Caller.Create
+              ("Given member loads, When evaluated, Then mechanics",
+               Varying_Diagram_Tests.Properties'Access));
          return Result;
       end Suite;
       function Execute is new AUnit.Run.Test_Runner_With_Status (Suite);
