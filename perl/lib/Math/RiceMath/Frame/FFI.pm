@@ -46,7 +46,7 @@ sub ffi {
 sub binding {
     my ( $name, $cname, $names, $length, $single ) = @_;
     return model_binding( $name, $cname, $names, $single ) if $names =~ /\A(?:frame|truss) /msx;
-    return combine_binding( $cname, $single ) if $name =~ /\Aframe3d_combine/msx;
+    return combine_binding( $cname, $single )              if $name  =~ /\Aframe3d_combine/msx;
     return array_binding( $name, $cname, $names, $length, $single );
 }
 
@@ -54,7 +54,9 @@ sub binding {
 sub combine_binding {
     my ( $cname, $single ) = @_;
     my $float = $single ? 'float' : 'double';
-    my $fun   = ffi()->function( $cname,
+    my $fun
+        = ffi()
+        ->function( $cname,
         [ "$float\[\]", "$float\[\]", 'size_t', 'size_t', "$float\[\]", 'uint8[208]' ], 'sint32' );
     return sub {
         my @args = @_;
