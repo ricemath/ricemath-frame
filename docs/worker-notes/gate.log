@@ -3148,3 +3148,19 @@ test_errors: 4 of 4 passed
 test_frame3d: 1 of 1 passed
 test_part1: 6 of 6 passed
 test_pkg: 1 of 1 passed
+Octave replay: 8158 R lines, 0 differences, 29.438 seconds
+test_replay: 2 of 2 passed
+test_shapes: 6 of 6 passed
+
+== Excel: functions.json matches the JSDoc
+
+== Excel: tsc --strict --noEmit
+
+== Excel: eslint (typescript-eslint strict) and prettier --check
+Checking formatting...
+All matched files use Prettier code style!
+
+== Excel: manifest check
+
+== Excel: custom functions under Node over the wasm module
+TAP version 13
