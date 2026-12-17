@@ -4,7 +4,7 @@ use ricemath_frame::frame3d;
 use std::path::Path;
 use std::process::Command;
 
-const SCRIPT: &str = r#"
+const SCRIPT: &str = r"
 use strict; use warnings;
 use Math::RiceMath::Frame;
 my @m = ( 200, 80, 5, 2, 3, 1 );
@@ -18,7 +18,7 @@ for my $v (
 ) {
     print join( q{ }, map { unpack 'H16', pack 'd>', $_ } @{$v} ), "\n";
 }
-"#;
+";
 
 fn hex(values: &[f64]) -> String {
     let words: Vec<String> = values

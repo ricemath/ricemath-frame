@@ -14,9 +14,9 @@ project Dump is
       for Default_Switches ("Ada") use ("-gnat2022", "-ffp-contract=off");
    end Compiler;
 end Dump;
-"#;
+";
 
-const PROGRAM: &str = r#"with Ada.Text_IO; use Ada.Text_IO;
+const PROGRAM: &str = r"with Ada.Text_IO; use Ada.Text_IO;
 with Ada.Unchecked_Conversion;
 with Interfaces; use Interfaces;
 with Ricemath_Frame; use Ricemath_Frame;
@@ -108,7 +108,7 @@ begin
         ([First'Unchecked_Access, Second'Unchecked_Access], [0.3, -0.7], Sum));
    Put_Array (Sum);
 end Dump;
-"#;
+";
 
 fn expected() -> Vec<f64> {
     let (start, end, up) = ([1.0, 1.0, 1.0], [3.0, 4.0, 7.0], [0.0, 0.0, 1.0]);
@@ -174,7 +174,7 @@ fn expected() -> Vec<f64> {
     out.extend_from_slice(&u);
     out.extend_from_slice(&r);
     out.extend_from_slice(&axial);
-    out.push(count as f64);
+    out.push(f64::from(u32::try_from(count).unwrap()));
     out.push(frame3d::amplify_p_delta_af(2.0, 30.0, 100.0).unwrap());
     let cases: [&[f64]; 2] = [&[1.0, 2.0], &[3.0, 5.0]];
     let mut sum = [0.0; 2];
