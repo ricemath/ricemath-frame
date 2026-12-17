@@ -100,7 +100,7 @@ func axes[T Float](start, end, up [3]T) (T, [3][3]T, error) {
 	along := dot3(up[:], x[:])
 	p := [3]T{up[0] - T(along*x[0]), up[1] - T(along*x[1]), up[2] - T(along*x[2])}
 	height := norm3(p)
-	if !(isFinite(size) && height > T(64)*epsilon[T]()*size) {
+	if !isFinite(size) || !isFinite(height) || height <= T(64)*epsilon[T]()*size {
 		return 0, none, invalid("up", "must not be zero or along the member")
 	}
 	y := [3]T{p[0] / height, p[1] / height, p[2] / height}
@@ -631,7 +631,7 @@ func AmplifyPDeltaAF3[T Float](firstOrder, p, pCr T) (T, error) {
 	if err := checkPositive("p_cr", pCr); err != nil {
 		return 0, err
 	}
-	if !(p >= 0 && p < pCr) {
+	if !isFinite(p) || p < 0 || p >= pCr {
 		return 0, invalid("p", "must be at least 0 and less than p_cr")
 	}
 	v := firstOrder / (1 - p/pCr)
