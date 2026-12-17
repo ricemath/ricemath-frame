@@ -2,7 +2,7 @@
 # replayed through the package, then status, field and result bits agree.
 hex_to_double <- function(h) {
   if (length(h) == 0L) return(numeric(0))
-  pairs <- matrix(strtoi(substring(h, rep(seq(1, 15, 2), times = length(h)), rep(seq(2, 16, 2), times = length(h))), 16L), nrow = 8L)
+  pairs <- matrix(strtoi(substring(rep(h, each = 8L), rep(seq(1, 15, 2), times = length(h)), rep(seq(2, 16, 2), times = length(h))), 16L), nrow = 8L)
   bytes <- as.raw(pairs[8:1, , drop = FALSE])
   readBin(bytes, "double", n = length(h), endian = "little")
 }
