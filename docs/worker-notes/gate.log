@@ -3164,3 +3164,407 @@ All matched files use Prettier code style!
 
 == Excel: custom functions under Node over the wasm module
 TAP version 13
+# Subtest: Given JSDoc, when checked, then 46 generated functions match
+ok 1 - Given JSDoc, when checked, then 46 generated functions match
+  ---
+  duration_ms: 96.264391
+  type: 'test'
+  ...
+# Subtest: Given changed param text, when checked, then the function and first line are named without writing
+ok 2 - Given changed param text, when checked, then the function and first line are named without writing
+  ---
+  duration_ms: 110.027342
+  type: 'test'
+  ...
+# Subtest: Given missing documentation The local stiffness of a plane frame element., when generated, then the function is named
+ok 3 - Given missing documentation The local stiffness of a plane frame element., when generated, then the function is named
+  ---
+  duration_ms: 85.311611
+  type: 'test'
+  ...
+# Subtest: Given missing documentation @param e Elastic modulus (kN/m²), finite and positive., when generated, then the function is named
+ok 4 - Given missing documentation @param e Elastic modulus (kN/m²), finite and positive., when generated, then the function is named
+  ---
+  duration_ms: 68.478939
+  type: 'test'
+  ...
+# Subtest: Given the manifest, when validated, then namespace and resources pass
+ok 5 - Given the manifest, when validated, then namespace and resources pass
+  ---
+  duration_ms: 72.131194
+  type: 'test'
+  ...
+# Subtest: Given invalid manifest DefaultValue="WRONG", when checked, then rejected
+ok 6 - Given invalid manifest DefaultValue="WRONG", when checked, then rejected
+  ---
+  duration_ms: 143.020543
+  type: 'test'
+  ...
+# Subtest: Given invalid manifest /missing.html, when checked, then rejected
+ok 7 - Given invalid manifest /missing.html, when checked, then rejected
+  ---
+  duration_ms: 148.060744
+  type: 'test'
+  ...
+# Subtest: Given invalid manifest </Wrong>, when checked, then rejected
+ok 8 - Given invalid manifest </Wrong>, when checked, then rejected
+  ---
+  duration_ms: 135.241387
+  type: 'test'
+  ...
+# Subtest: Given invalid manifest 9.0.0.0, when checked, then rejected
+ok 9 - Given invalid manifest 9.0.0.0, when checked, then rejected
+  ---
+  duration_ms: 108.435491
+  type: 'test'
+  ...
+# Subtest: Given invalid manifest <1Invalid /><Permissions>, when checked, then rejected
+ok 10 - Given invalid manifest <1Invalid /><Permissions>, when checked, then rejected
+  ---
+  duration_ms: 109.444229
+  type: 'test'
+  ...
+# Subtest: Given invalid manifest <!-- invalid -- localhost, when checked, then rejected
+ok 11 - Given invalid manifest <!-- invalid -- localhost, when checked, then rejected
+  ---
+  duration_ms: 128.559529
+  type: 'test'
+  ...
+# Subtest: Given a build, when Office starts, then engine and all associations load with Excel errors
+ok 12 - Given a build, when Office starts, then engine and all associations load with Excel errors
+  ---
+  duration_ms: 5383.053894
+  type: 'test'
+  ...
+# Subtest: Given no engine, when read, then initialization is required
+ok 13 - Given no engine, when read, then initialization is required
+  ---
+  duration_ms: 2.632809
+  type: 'test'
+  ...
+# Subtest: Given wasm, when stiffness functions run, then every result bit matches
+ok 14 - Given wasm, when stiffness functions run, then every result bit matches
+  ---
+  duration_ms: 5.822294
+  type: 'test'
+  ...
+# Subtest: Given invalid input, when dispatched, then NUM names the input
+ok 15 - Given invalid input, when dispatched, then NUM names the input
+  ---
+  duration_ms: 1.419498
+  type: 'test'
+  ...
+# Subtest: Given FrameError kinds, when caught, then Excel codes are passed
+ok 16 - Given FrameError kinds, when caught, then Excel codes are passed
+  ---
+  duration_ms: 1.370239
+  type: 'test'
+  ...
+# Subtest: Given bad gate inputs, when checked, then reject
+ok 17 - Given bad gate inputs, when checked, then reject
+  ---
+  duration_ms: 73.55513
+  type: 'test'
+  ...
+# Subtest: Given the document, when the wasm example runs, then its output matches
+ok 18 - Given the document, when the wasm example runs, then its output matches
+  ---
+  duration_ms: 185.016814
+  type: 'test'
+  ...
+# Subtest: Given changed output lines, when compared, then the document line is named
+ok 19 - Given changed output lines, when compared, then the document line is named
+  ---
+  duration_ms: 5.215378
+  type: 'test'
+  ...
+# Subtest: Given the source block, when compared, then it equals the example source
+ok 20 - Given the source block, when compared, then it equals the example source
+  ---
+  duration_ms: 0.583658
+  type: 'test'
+  ...
+# Subtest: Given functions.json, when the document is read, then every ID has a table row
+ok 21 - Given functions.json, when the document is read, then every ID has a table row
+  ---
+  duration_ms: 5.19711
+  type: 'test'
+  ...
+# Subtest: Given the document, when read, then sections and owner sideload steps are present
+ok 22 - Given the document, when read, then sections and owner sideload steps are present
+  ---
+  duration_ms: 1.551646
+  type: 'test'
+  ...
+# Subtest: Given input 1, when fef_thermal runs, then wrapper bits match
+ok 23 - Given input 1, when fef_thermal runs, then wrapper bits match
+  ---
+  duration_ms: 7.207355
+  type: 'test'
+  ...
+# Subtest: Given input 1, when fef_linear runs, then wrapper bits match
+ok 24 - Given input 1, when fef_linear runs, then wrapper bits match
+  ---
+  duration_ms: 1.134515
+  type: 'test'
+  ...
+# Subtest: Given input 1, when fef_axial_uniform runs, then wrapper bits match
+ok 25 - Given input 1, when fef_axial_uniform runs, then wrapper bits match
+  ---
+  duration_ms: 0.69858
+  type: 'test'
+  ...
+# Subtest: Given input 1, when fef_axial_point runs, then wrapper bits match
+ok 26 - Given input 1, when fef_axial_point runs, then wrapper bits match
+  ---
+  duration_ms: 0.682584
+  type: 'test'
+  ...
+# Subtest: Given input 1, when section_forces runs, then wrapper bits match
+ok 27 - Given input 1, when section_forces runs, then wrapper bits match
+  ---
+  duration_ms: 1.273596
+  type: 'test'
+  ...
+# Subtest: Given input 1, when section_deflection runs, then wrapper bits match
+ok 28 - Given input 1, when section_deflection runs, then wrapper bits match
+  ---
+  duration_ms: 0.974652
+  type: 'test'
+  ...
+# Subtest: Given input 1, when section_forces_point runs, then wrapper bits match
+ok 29 - Given input 1, when section_forces_point runs, then wrapper bits match
+  ---
+  duration_ms: 0.588347
+  type: 'test'
+  ...
+# Subtest: Given input 1, when section_forces_linear runs, then wrapper bits match
+ok 30 - Given input 1, when section_forces_linear runs, then wrapper bits match
+  ---
+  duration_ms: 0.675285
+  type: 'test'
+  ...
+# Subtest: Given input 1, when section_forces_couple runs, then wrapper bits match
+ok 31 - Given input 1, when section_forces_couple runs, then wrapper bits match
+  ---
+  duration_ms: 1.045988
+  type: 'test'
+  ...
+# Subtest: Given input 1, when section_deflection_point runs, then wrapper bits match
+ok 32 - Given input 1, when section_deflection_point runs, then wrapper bits match
+  ---
+  duration_ms: 0.7775
+  type: 'test'
+  ...
+# Subtest: Given input 1, when section_deflection_couple runs, then wrapper bits match
+ok 33 - Given input 1, when section_deflection_couple runs, then wrapper bits match
+  ---
+  duration_ms: 0.609574
+  type: 'test'
+  ...
+# Subtest: Given input 1, when section_deflection_linear runs, then wrapper bits match
+ok 34 - Given input 1, when section_deflection_linear runs, then wrapper bits match
+  ---
+  duration_ms: 0.584802
+  type: 'test'
+  ...
+# Subtest: Given input 1, when frame_solve_p_delta runs, then wrapper bits match
+ok 35 - Given input 1, when frame_solve_p_delta runs, then wrapper bits match
+  ---
+  duration_ms: 5.296959
+  type: 'test'
+  ...
+# Subtest: Given input 1, when frame_solve_prescribed runs, then wrapper bits match
+ok 36 - Given input 1, when frame_solve_prescribed runs, then wrapper bits match
+  ---
+  duration_ms: 0.998587
+  type: 'test'
+  ...
+# Subtest: Given input 1, when truss_solve runs, then wrapper bits match
+ok 37 - Given input 1, when truss_solve runs, then wrapper bits match
+  ---
+  duration_ms: 2.447002
+  type: 'test'
+  ...
+# Subtest: Given input 1, when bar_forces runs, then wrapper bits match
+ok 38 - Given input 1, when bar_forces runs, then wrapper bits match
+  ---
+  duration_ms: 0.620673
+  type: 'test'
+  ...
+# Subtest: Given input 1, when truss_solve_imposed runs, then wrapper bits match
+ok 39 - Given input 1, when truss_solve_imposed runs, then wrapper bits match
+  ---
+  duration_ms: 0.840635
+  type: 'test'
+  ...
+# Subtest: Given input 1, when bar_forces_imposed runs, then wrapper bits match
+ok 40 - Given input 1, when bar_forces_imposed runs, then wrapper bits match
+  ---
+  duration_ms: 0.607393
+  type: 'test'
+  ...
+# Subtest: Given input -2, when fef_thermal runs, then wrapper bits match
+ok 41 - Given input -2, when fef_thermal runs, then wrapper bits match
+  ---
+  duration_ms: 0.460636
+  type: 'test'
+  ...
+# Subtest: Given input -2, when fef_linear runs, then wrapper bits match
+ok 42 - Given input -2, when fef_linear runs, then wrapper bits match
+  ---
+  duration_ms: 0.304827
+  type: 'test'
+  ...
+# Subtest: Given input -2, when fef_axial_uniform runs, then wrapper bits match
+ok 43 - Given input -2, when fef_axial_uniform runs, then wrapper bits match
+  ---
+  duration_ms: 0.301648
+  type: 'test'
+  ...
+# Subtest: Given input -2, when fef_axial_point runs, then wrapper bits match
+ok 44 - Given input -2, when fef_axial_point runs, then wrapper bits match
+  ---
+  duration_ms: 0.300073
+  type: 'test'
+  ...
+# Subtest: Given input -2, when section_forces runs, then wrapper bits match
+ok 45 - Given input -2, when section_forces runs, then wrapper bits match
+  ---
+  duration_ms: 0.302791
+  type: 'test'
+  ...
+# Subtest: Given input -2, when section_deflection runs, then wrapper bits match
+ok 46 - Given input -2, when section_deflection runs, then wrapper bits match
+  ---
+  duration_ms: 0.309987
+  type: 'test'
+  ...
+# Subtest: Given input -2, when section_forces_point runs, then wrapper bits match
+ok 47 - Given input -2, when section_forces_point runs, then wrapper bits match
+  ---
+  duration_ms: 0.285162
+  type: 'test'
+  ...
+# Subtest: Given input -2, when section_forces_linear runs, then wrapper bits match
+ok 48 - Given input -2, when section_forces_linear runs, then wrapper bits match
+  ---
+  duration_ms: 0.290695
+  type: 'test'
+  ...
+# Subtest: Given input -2, when section_forces_couple runs, then wrapper bits match
+ok 49 - Given input -2, when section_forces_couple runs, then wrapper bits match
+  ---
+  duration_ms: 0.31545
+  type: 'test'
+  ...
+# Subtest: Given input -2, when section_deflection_point runs, then wrapper bits match
+ok 50 - Given input -2, when section_deflection_point runs, then wrapper bits match
+  ---
+  duration_ms: 0.315306
+  type: 'test'
+  ...
+# Subtest: Given input -2, when section_deflection_couple runs, then wrapper bits match
+ok 51 - Given input -2, when section_deflection_couple runs, then wrapper bits match
+  ---
+  duration_ms: 0.324935
+  type: 'test'
+  ...
+# Subtest: Given input -2, when section_deflection_linear runs, then wrapper bits match
+ok 52 - Given input -2, when section_deflection_linear runs, then wrapper bits match
+  ---
+  duration_ms: 0.330819
+  type: 'test'
+  ...
+# Subtest: Given input -2, when frame_solve_p_delta runs, then wrapper bits match
+ok 53 - Given input -2, when frame_solve_p_delta runs, then wrapper bits match
+  ---
+  duration_ms: 0.598964
+  type: 'test'
+  ...
+# Subtest: Given input -2, when frame_solve_prescribed runs, then wrapper bits match
+ok 54 - Given input -2, when frame_solve_prescribed runs, then wrapper bits match
+  ---
+  duration_ms: 0.478773
+  type: 'test'
+  ...
+# Subtest: Given input -2, when truss_solve runs, then wrapper bits match
+ok 55 - Given input -2, when truss_solve runs, then wrapper bits match
+  ---
+  duration_ms: 0.491627
+  type: 'test'
+  ...
+# Subtest: Given input -2, when bar_forces runs, then wrapper bits match
+ok 56 - Given input -2, when bar_forces runs, then wrapper bits match
+  ---
+  duration_ms: 0.360773
+  type: 'test'
+  ...
+# Subtest: Given input -2, when truss_solve_imposed runs, then wrapper bits match
+ok 57 - Given input -2, when truss_solve_imposed runs, then wrapper bits match
+  ---
+  duration_ms: 0.638101
+  type: 'test'
+  ...
+# Subtest: Given input -2, when bar_forces_imposed runs, then wrapper bits match
+ok 58 - Given input -2, when bar_forces_imposed runs, then wrapper bits match
+  ---
+  duration_ms: 0.393722
+  type: 'test'
+  ...
+# Subtest: Given invalid module inputs, when called, then Excel NUM names the input
+ok 59 - Given invalid module inputs, when called, then Excel NUM names the input
+  ---
+  duration_ms: 2.907633
+  type: 'test'
+  ...
+# Excel replayed 4127 f64 R lines across 41 custom functions
+# Subtest: Given native records, when bound functions run, then bits and Excel errors match
+ok 60 - Given native records, when bound functions run, then bits and Excel errors match
+  ---
+  duration_ms: 507.888076
+  type: 'test'
+  ...
+# Subtest: Given frame3d inputs, when bound functions run, then bits match the wasm engine
+ok 61 - Given frame3d inputs, when bound functions run, then bits match the wasm engine
+  ---
+  duration_ms: 4.014418
+  type: 'test'
+  ...
+# Subtest: Given integer and buffer edge cases, when called, then Excel errors or TRUE result
+ok 62 - Given integer and buffer edge cases, when called, then Excel errors or TRUE result
+  ---
+  duration_ms: 1.02436
+  type: 'test'
+  ...
+# Subtest: Given a missing binding, when coverage runs, then it names the wrapper member
+ok 63 - Given a missing binding, when coverage runs, then it names the wrapper member
+  ---
+  duration_ms: 1.754371
+  type: 'test'
+  ...
+# Subtest: Given wrapper members, when help is read, then each has one custom function ID
+ok 64 - Given wrapper members, when help is read, then each has one custom function ID
+  ---
+  duration_ms: 10.456503
+  type: 'test'
+  ...
+1..64
+# tests 64
+# suites 0
+# pass 64
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6780.725727
+
+== Excel: add-in build
+
+== XLL: capi static library (windows-gnu)
+   Compiling libm v0.2.16
+   Compiling ricemath-frame v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-136785-fef9fb86213b4440936f64351f5ea2d9/demand-0d6cbcc93e4c4b3bafea7426e81ac36e-20261217-004442/work)
+   Compiling ricemath-frame-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-136785-fef9fb86213b4440936f64351f5ea2d9/demand-0d6cbcc93e4c4b3bafea7426e81ac36e-20261217-004442/work/capi)
+    Finished `release` profile [optimized] target(s) in 8.62s
+
+== XLL: cross build with -Werror
