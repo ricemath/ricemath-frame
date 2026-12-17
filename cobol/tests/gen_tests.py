@@ -82,7 +82,8 @@ def one_call(  # noqa: PLR0913
 ) -> None:
     """Add one call of one function to both programs, then the dump of what it wrote."""
     single = name.endswith("_f32")
-    num, ctype, fmt = ("SF", "float", "%f") if single else ("SD", "double", "%lf")
+    num, ctype, fmt = ("VF", "float", "%f") if single else ("VD", "double", "%lf")
+    reader = "rm_numf" if single else "rm_num"
     n = 4 if "truss" in name or "bar_forces" in name else 6
     cob.append("PERFORM RESET-DATA")
     c.append("    { reset();")
@@ -92,7 +93,7 @@ def one_call(  # noqa: PLR0913
     for arg, kind, size in params:
         if kind == "float":
             text = "0" if zero else SCALARS.get(arg, "1.5")
-            cob.append(f'CALL "sscanf" USING z"{text}" z"{fmt}" BY REFERENCE {num}({slot})')
+            cob.append(f'CALL "{reader}" USING z"{text}" BY REFERENCE {num}({slot})')
             c.append(f'    sscanf("{text}", "{fmt}", &{num}[{slot}]);')
             using.append(f"BY VALUE {num}({slot})")
             args.append(f"{num}[{slot}]")
@@ -114,7 +115,7 @@ def one_call(  # noqa: PLR0913
             base = slot * 20
             for k, text in enumerate(values(name, arg, size, sizes)):
                 cob.append(
-                    f'CALL "sscanf" USING z"{text}" z"{fmt}" BY REFERENCE {num}({base + k})'
+                    f'CALL "{reader}" USING z"{text}" BY REFERENCE {num}({base + k})'
                 )
                 c.append(f'    sscanf("{text}", "{fmt}", &{num}[{base + k}]);')
             using.append(f"BY REFERENCE {num}({base})")
@@ -132,7 +133,7 @@ def one_call(  # noqa: PLR0913
                 base = slot * 20
                 for k, text in enumerate(values(name, arg, 0 if arg != "a" else size, sizes)):
                     cob.append(
-                        f'CALL "sscanf" USING z"{text}" z"{fmt}" BY REFERENCE {num}({base + k})'
+                        f'CALL "{reader}" USING z"{text}" BY REFERENCE {num}({base + k})'
                     )
                     c.append(f'    sscanf("{text}", "{fmt}", &{num}[{base + k}]);')
                 using.append(f"BY REFERENCE {num}({base})")
@@ -176,7 +177,7 @@ def calls_programs(out: Path) -> None:
 def replay_element(name: str, params: list, single: bool) -> list[str]:
     """Return the COBOL branch that replays the fixture rows of one element function."""
     num = "FARG" if single else "ARG"
-    res = "SFO" if single else "SDO"
+    res = "VFO" if single else "VDO"
     full = f"rm_frame_{name}" + ("_f32" if single else "")
     using, pos, count, release = [], 2, 0, None
     for arg, kind, size in params:
@@ -222,7 +223,7 @@ def replay_program(out: Path, single: bool) -> None:
     text = text.replace("@ELEMENTS@", "\n".join(branches))
     text = text.replace("@F32@", "F32" if single else "").replace("@_F32@", "_f32" if single else "")
     text = text.replace("@NUM@", "FARG" if single else "ARG")
-    text = text.replace("@RES@", "SFO" if single else "SDO")
+    text = text.replace("@RES@", "VFO" if single else "VDO")
     text = text.replace("@TYPE@", "COMP-1" if single else "COMP-2")
     text = text.replace("@SINGLE@", "1" if single else "0")
     (out / ("replay_f32.cob" if single else "replay.cob")).write_text(text)

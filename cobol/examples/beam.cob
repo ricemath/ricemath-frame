@@ -1,4 +1,4 @@
-*> A cantilever: length 4 m, point load 10 kN downward at the free end.
+*> A beam held at both ends: length 4 m, load 5 kN/m downward.
 *> Units: kN and m.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. beam.
@@ -15,6 +15,7 @@ COPY RMCONST.
 01 RC         BINARY-LONG SIGNED.
 01 K          BINARY-LONG SIGNED.
 01 SHOWN      PIC -(6)9.999.
+01 STATUS-SHOWN PIC -(9)9.
 
 PROCEDURE DIVISION.
 MAIN.
@@ -33,6 +34,6 @@ MAIN.
     MOVE 0 TO SPAN-L
     CALL "rm_frame_fef_uniform" USING BY VALUE LOAD-W SPAN-L
         BY REFERENCE END-FORCES DETAIL-AREA RETURNING RC
-    MOVE RC TO SHOWN
-    DISPLAY "status for length 0: " FUNCTION TRIM(SHOWN)
+    MOVE RC TO STATUS-SHOWN
+    DISPLAY "status for length 0: " FUNCTION TRIM(STATUS-SHOWN)
     STOP RUN RETURNING 0.

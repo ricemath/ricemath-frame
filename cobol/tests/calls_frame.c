@@ -7,8 +7,8 @@
 void rm_dump(const char *label, int rc, const void *data, size_t n);
 void rm_dump_text(const char *label, const char *text);
 
-static double SD[401], SDO[3001];
-static float SF[401], SFO[3001];
+static double VD[401], VDO[3001];
+static float VF[401], VFO[3001];
 static size_t OUT_SIZE;
 static rm_frame_error_detail detail;
 
@@ -28,11 +28,11 @@ static const rm_frame_member_load mload = {0, {0, 1, 1, 0, 1, -1}};
 static const rm_frame_member_load_f32 mloadf = {0, {0, 1, 1, 0, 1, -1}};
 
 static void reset(void) {
-    memset(SD, 0, sizeof SD);
-    memset(SF, 0, sizeof SF);
+    memset(VD, 0, sizeof VD);
+    memset(VF, 0, sizeof VF);
     for (int i = 0; i < 3001; i++) {
-        SDO[i] = 91;
-        SFO[i] = 91;
+        VDO[i] = 91;
+        VFO[i] = 91;
     }
     OUT_SIZE = 91;
     memset(&detail, 0, sizeof detail);

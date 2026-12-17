@@ -47,7 +47,7 @@ The program asks for the forces at the ends. Then it gives a length of zero, to 
 The program is in `cobol/examples/beam.cob`:
 
 ```cobol
-*> A cantilever: length 4 m, point load 10 kN downward at the free end.
+*> A beam held at both ends: length 4 m, load 5 kN/m downward.
 *> Units: kN and m.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. beam.
@@ -64,6 +64,7 @@ COPY RMCONST.
 01 RC         BINARY-LONG SIGNED.
 01 K          BINARY-LONG SIGNED.
 01 SHOWN      PIC -(6)9.999.
+01 STATUS-SHOWN PIC -(9)9.
 
 PROCEDURE DIVISION.
 MAIN.
@@ -82,8 +83,8 @@ MAIN.
     MOVE 0 TO SPAN-L
     CALL "rm_frame_fef_uniform" USING BY VALUE LOAD-W SPAN-L
         BY REFERENCE END-FORCES DETAIL-AREA RETURNING RC
-    MOVE RC TO SHOWN
-    DISPLAY "status for length 0: " FUNCTION TRIM(SHOWN)
+    MOVE RC TO STATUS-SHOWN
+    DISPLAY "status for length 0: " FUNCTION TRIM(STATUS-SHOWN)
     STOP RUN RETURNING 0.
 ```
 
@@ -98,7 +99,7 @@ fixed end forces N1 V1 M1 N2 V2 M2:
 0.000
 10.000
 -6.667
-status for length 0: 1025
+status for length 0: 513
 ```
 
 ## How to pass values
@@ -130,7 +131,7 @@ Each function returns a number, the status. Get it with `RETURNING`.
 Your program does not stop.
 
 The status is `kind + 256 * (k + 1)`. Here `k` is the position of the bad argument, counted
-from 0. The status `1025` in the example is kind 1 (invalid input) at `k = 3`, the fourth
+from 0. The status `513` in the example is kind 1 (invalid input) at `k = 1`, the second
 argument, which is the length. Call `rm_frame_error_kind` to get the kind alone.
 
 | Kind | Meaning |

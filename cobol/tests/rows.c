@@ -92,6 +92,11 @@ void rm_judge(int rc, const void *out, int count, int index, int single, const c
     if (!ok && ++failures <= 20) printf("FAIL row %d: status %d, want %s\n", total, rc, want);
 }
 
+/* Decimal text to the exact C number. */
+void rm_num(const char *text, double *out) { *out = strtod(text, NULL); }
+
+void rm_numf(const char *text, float *out) { *out = strtof(text, NULL); }
+
 int rm_summary(void) {
     printf("%d rows replayed, %d failures\n", total, failures);
     return failures != 0 || total == 0;
