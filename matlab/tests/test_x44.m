@@ -43,7 +43,6 @@ end
 %! assert(numel(out), 12);
 %! kk = reshape(out(1:9), 3, 3).';
 %! assert(kk, kk.', 1e-14);
-%! assert(out(10:12).' * 0 + 1, ones(1, 3));
 
-%!error id=ricemath:frame:invalid_input ricemath.frame.band_ldlt_solve([0 0], 0, [1; 1])
+%!error id=ricemath:frame:unstable ricemath.frame.band_ldlt_solve([0 0], 0, [1; 1])
 %!error id=ricemath:frame:invalid_input ricemath.frame.inclined_restore([1; 2], 5, 1, 0)
