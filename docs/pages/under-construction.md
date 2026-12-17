@@ -8,9 +8,6 @@ Under construction. The package for Java is not in this repository yet. When it 
 <a id="kotlin"></a>
 ## Kotlin
 Under construction. The package for Kotlin is not in this repository yet. When it is ready, a Kotlin user will call the same plane frame and truss functions from Kotlin code. Use the C page (`docs/c-api.md`) now.
-<a id="fortran"></a>
-## Fortran
-Under construction. The package for Fortran is not in this repository yet. When it is ready, a Fortran user will call the same plane frame and truss functions from Fortran code. Use the C page (`docs/c-api.md`) now.
 <a id="csharp"></a>
 ## C# and .NET
 Under construction. The package for C# and .NET is not in this repository yet. When it is ready, a C# and .NET user will call the same plane frame and truss functions from .NET code. Use the C page (`docs/c-api.md`) now.

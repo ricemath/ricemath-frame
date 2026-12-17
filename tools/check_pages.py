@@ -10,7 +10,7 @@ U = B + "docs/pages/under-construction.md#"
 ITEMS = (
     "Rust|README.md,Go|go/README.md,Python|python/README.md,"
     "JavaScript and TypeScript|wasm/js/README.md,C|docs/c-api.md,R|r/README.md,Perl|docs/perl.md,"
-    "Java|#java,Ada|docs/ada.md,Kotlin|#kotlin,Fortran|#fortran,MATLAB and Octave|docs/matlab.md,"
+    "Java|#java,Ada|docs/ada.md,Kotlin|#kotlin,Fortran|fortran/README.md,MATLAB and Octave|docs/matlab.md,"
     "C# and .NET|#csharp,Excel|docs/excel.md,PHP|#php,Swift|#swift,Visual Basic|#vb"
 )
 LINKS = []
@@ -130,6 +130,7 @@ def check(root: Path) -> list[str]:
             faults.append(f"{FN}: no In plain words paragraph for {f}")
     found = list((root / "docs").glob("*.md")) + list((root / "docs/pages").glob("*.md"))
     pages = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md"]
+    pages += ["fortran/README.md"]
     pages += sorted(str(p.relative_to(root)) for p in found)
     for rel in dict.fromkeys(pages):
         if (root / rel).exists():
