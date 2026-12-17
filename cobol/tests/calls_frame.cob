@@ -1,4 +1,4 @@
-*> The COBOL results of every function: tests/gen_tests.py puts the calls at @CALLS@.
+*> The COBOL results of every function: tests/gen_tests.py puts the calls at the mark below.
 *> Given each function, when COBOL and C call it with the same input, then the bytes agree.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. calls.

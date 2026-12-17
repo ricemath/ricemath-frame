@@ -1,4 +1,4 @@
-/* The C results of every function: tests/gen_tests.py puts the calls at @CALLS@. */
+/* The C results of every function: tests/gen_tests.py puts the calls at the mark below. */
 #include <stdio.h>
 #include <string.h>
 
