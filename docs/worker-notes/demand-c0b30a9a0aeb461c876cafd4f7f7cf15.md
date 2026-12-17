@@ -1,1 +1,0 @@
-Added r/README.md user page (generated from functions.md), R entry in check_pages.py and Languages lines, removed R section from under-construction.md. check_pages ok. Could not run R or gate here (command approval denied).
