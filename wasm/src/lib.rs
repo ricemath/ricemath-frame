@@ -11,7 +11,10 @@ use ricemath_frame::{
     thermal::fef_thermal,
     truss, varying,
 };
-use ricemath_frame_capi::{RmFrameErrorDetail, fault_of};
+use ricemath_frame_capi::{
+    RmFrameErrorDetail, checked_band_from_dense, checked_band_ldlt_solve, checked_half_bandwidth,
+    checked_inclined_restore, checked_inclined_restrain, fault_of,
+};
 
 /// Status of a call with a wrong count, an unknown number or a number not yet served.
 pub const RM_FRAME_WASM_BAD_CALL: i32 = 100;
@@ -19,7 +22,7 @@ pub const RM_FRAME_WASM_BAD_CALL: i32 = 100;
 pub const MAX_VALUES: usize = 16_777_216;
 
 /// Names of the functions; the index is the function number.
-pub const FUNCTION_NAMES: [&CStr; 43] = [
+pub const FUNCTION_NAMES: [&CStr; 54] = [
     c"frame_local_stiffness",
     c"frame_global_stiffness",
     c"truss_global_stiffness",
@@ -63,10 +66,21 @@ pub const FUNCTION_NAMES: [&CStr; 43] = [
     c"spring_fixed_end",
     c"truss_solve_imposed",
     c"bar_forces_imposed",
+    c"frame3d_rotation",
+    c"frame3d_local_stiffness",
+    c"frame3d_global_stiffness",
+    c"frame3d_amplify_p_delta_af",
+    c"frame3d_combine",
+    c"inclined_rotation",
+    c"inclined_restrain",
+    c"inclined_restore",
+    c"half_bandwidth",
+    c"band_from_dense",
+    c"band_ldlt_solve",
 ];
 
 /// Number of functions that the C library exports (per precision).
-pub const C_EXPORT_COUNT: usize = 43;
+pub const C_EXPORT_COUNT: usize = 54;
 
 /// Why a call failed.
 #[derive(Clone, Copy, Debug)]
@@ -192,6 +206,143 @@ fn work_len(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
     })?;
     out.push(f64::from(len));
     Ok(())
+}
+
+/// Numbers 43 to 47: the 3-D functions that need no model. `combine` takes
+/// `[count, len, factors (count), cases (count * len, row-major)]`.
+fn frame3d_call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    use ricemath_frame::frame3d;
+    match function {
+        43 => {
+            let [a, b, c, d, e, f, g, h, i] = fixed::<T, 9>(args)?;
+            let names = &["start", "end", "up", "out"];
+            matrix(
+                out,
+                frame3d::rotation([a, b, c], [d, e, f], [g, h, i]),
+                names,
+            )
+        }
+        44 => {
+            let [e, g, area, iy, iz, j, l] = fixed::<T, 7>(args)?;
+            let names = &["e", "g", "area", "iy", "iz", "j", "l", "out"];
+            matrix(
+                out,
+                frame3d::local_stiffness(e, g, area, iy, iz, j, l),
+                names,
+            )
+        }
+        45 => {
+            let [e, g, area, iy, iz, j, sx, sy, sz, ex, ey, ez, ux, uy, uz] = fixed::<T, 15>(args)?;
+            let names = &[
+                "e", "g", "area", "iy", "iz", "j", "start", "end", "up", "out",
+            ];
+            let result = frame3d::global_stiffness(
+                e,
+                g,
+                area,
+                iy,
+                iz,
+                j,
+                [sx, sy, sz],
+                [ex, ey, ez],
+                [ux, uy, uz],
+            );
+            matrix(out, result, names)
+        }
+        46 => {
+            let [first, p, p_cr] = fixed::<T, 3>(args)?;
+            let names = &["first_order", "p", "p_cr", "out"];
+            out.push(core(frame3d::amplify_p_delta_af(first, p, p_cr), names)?.to_f64());
+            Ok(())
+        }
+        _ => {
+            let (head, rest) = args.split_at_checked(2).ok_or(COUNT)?;
+            let (count, len) = match *head {
+                [c, l] => (counted(c)?, counted(l)?),
+                _ => return Err(COUNT),
+            };
+            let total = count.checked_mul(len).ok_or(COUNT)?;
+            let (factors, cases) = rest.split_at_checked(count).ok_or(COUNT)?;
+            if cases.len() != total {
+                return Err(COUNT);
+            }
+            let (factors, cases) = (values::<T>(factors), values::<T>(cases));
+            let rows: Vec<&[T]> = if len == 0 {
+                vec![&[][..]; count]
+            } else {
+                cases.chunks_exact(len).collect()
+            };
+            let mut result = vec![T::from_f64(0.0); len];
+            let names = &["cases", "factors", "out"];
+            core(frame3d::combine(&rows, &factors, &mut result), names)?;
+            out.extend(result.iter().map(|v| v.to_f64()));
+            Ok(())
+        }
+    }
+}
+
+/// Numbers 48 to 50: inclined supports. The lists are `rotation [cos, sin]`,
+/// `restrain [n, node, cos, sin, k (n * n), f (n)]` giving `k` then `f`, and
+/// `restore [node, cos, sin, v]`.
+#[rustfmt::skip]
+fn inclined_call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    match function {
+        48 => {
+            let [cos, sin] = fixed::<T, 2>(args)?;
+            matrix(out, ricemath_frame::inclined::inclined_rotation(cos, sin), &["cos", "sin", "out"])
+        }
+        49 => {
+            let (&[n, node, cos, sin], rest) = args.split_first_chunk().ok_or(COUNT)?;
+            let n = counted(n)?;
+            let (k, f) = n.checked_mul(n).and_then(|len| rest.split_at_checked(len)).filter(|(_, f)| f.len() == n).ok_or(COUNT)?;
+            let (mut k, mut f) = (values::<T>(k), values::<T>(f));
+            let done = checked_inclined_restrain(&mut k, &mut f, counted(node)?, T::from_f64(cos), T::from_f64(sin));
+            core(done, &["k", "k_len", "f", "n", "node", "cos", "sin"])?;
+            emit(out, k.into_iter().chain(f));
+            Ok(())
+        }
+        _ => {
+            let (&[node, cos, sin], v) = args.split_first_chunk().ok_or(COUNT)?;
+            let mut v = values::<T>(v);
+            let done = checked_inclined_restore(&mut v, counted(node)?, T::from_f64(cos), T::from_f64(sin));
+            core(done, &["v", "n", "node", "cos", "sin"])?;
+            emit(out, v);
+            Ok(())
+        }
+    }
+}
+
+/// Numbers 51 to 53: banded storage. The lists are `half_bandwidth [n, a]`,
+/// `band_from_dense [n, bw, a (n * n)]` and
+/// `band_ldlt_solve [bw, n, band (n * (bw + 1)), b (n)]` giving `x`.
+#[rustfmt::skip]
+fn band_call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    match function {
+        51 => {
+            let (n, a) = args.split_first().ok_or(COUNT)?;
+            let bw = core(checked_half_bandwidth(&values::<T>(a), counted(*n)?), &["a", "a_len", "n", "out"])?;
+            out.push(f64::from(u32::try_from(bw).map_err(|_| COUNT)?));
+            Ok(())
+        }
+        52 => {
+            let (&[n, bw], a) = args.split_first_chunk().ok_or(COUNT)?;
+            let (n, bw) = (counted(n)?, counted(bw)?);
+            // The result is allocated here, so its size is limited first.
+            let len = bw.checked_add(1).and_then(|w| n.checked_mul(w)).filter(|len| *len <= MAX_VALUES).ok_or_else(|| bad("the list is too long"))?;
+            let mut band = vec![T::from_f64(0.0); len];
+            core(checked_band_from_dense(&values::<T>(a), n, bw, &mut band), &["a", "a_len", "n", "bw", "band", "band_len"])?;
+            emit(out, band);
+            Ok(())
+        }
+        _ => {
+            let (&[bw, n], rest) = args.split_first_chunk().ok_or(COUNT)?;
+            let (band, b) = rest.len().checked_sub(counted(n)?).and_then(|at| rest.split_at_checked(at)).ok_or(COUNT)?;
+            let (mut band, mut b) = (values::<T>(band), values::<T>(b));
+            core(checked_band_ldlt_solve(&mut band, counted(bw)?, &mut b), &["band", "band_len", "bw", "b", "n"])?;
+            emit(out, b);
+            Ok(())
+        }
+    }
 }
 
 fn check_slices<T: Float>(args: &[f64]) -> Result<(), Fault> {
@@ -608,6 +759,9 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
         15 | 16 | 25..=30 => diagram_call::<T>(function, args, out),
         21 | 41 | 42 | 22 => truss_call::<T>(function, args, out),
         23 | 24 | 33..=35 => frame_call::<T>(function, args, out),
+        43..=47 => frame3d_call::<T>(function, args, out),
+        48..=50 => inclined_call::<T>(function, args, out),
+        51..=53 => band_call::<T>(function, args, out),
         _ => Err(bad("unknown function number")),
     }
 }
@@ -1044,6 +1198,88 @@ mod tests {
         eq::<T>(35, &[&head[..], &presc].concat(), Ok(ds));
     }
 
+    fn frame3d_cases<T: Float>() {
+        use ricemath_frame::frame3d as f3;
+        let v = |a: [f64; 3]| a.map(p::<T>);
+        let (s, t, up) = ([0.0, 0.0, 0.0], [2.0, 3.0, 6.0], [0.0, 0.0, 1.0]);
+        let sec = [2e8, 8e7, 0.004, 1e-5, 2e-5, 3e-6];
+        let q = sec.map(p::<T>);
+        let rot = f3::rotation(v(s), v(t), v(up)).map(|m| m.into_iter().flatten());
+        eq::<T>(43, &[s, t, up].concat(), rot);
+        let local = f3::local_stiffness(q[0], q[1], q[2], q[3], q[4], q[5], p::<T>(3.0));
+        eq::<T>(
+            44,
+            &[&sec[..], &[3.0]].concat(),
+            local.map(|m| m.into_iter().flatten()),
+        );
+        let global = f3::global_stiffness(q[0], q[1], q[2], q[3], q[4], q[5], v(s), v(t), v(up));
+        eq::<T>(
+            45,
+            &[&sec[..], &s, &t, &up].concat(),
+            global.map(|m| m.into_iter().flatten()),
+        );
+        eq::<T>(
+            46,
+            &[2.0, 100.0, 400.0],
+            f3::amplify_p_delta_af(p::<T>(2.0), p(100.0), p(400.0)).map(|x| [x]),
+        );
+        let cases = [1.0, 2.0, 3.0, 4.0, 5.0, 6.0];
+        let cs = cases.map(p::<T>);
+        let mut want = [p::<T>(0.0); 3];
+        let result =
+            f3::combine(&[&cs[..3], &cs[3..]], &[p(1.5), p(-2.0)], &mut want).map(|()| want);
+        eq::<T>(47, &[&[2.0, 3.0, 1.5, -2.0][..], &cases].concat(), result);
+        // A short list, a bad length and an invalid member are refused.
+        assert_eq!(got_status::<T>(47, &[2.0, 3.0, 1.5, -2.0, 1.0]), 100);
+        assert_ne!(
+            got_status::<T>(44, &[2e8, 8e7, 0.004, 1e-5, 2e-5, 3e-6, 0.0]),
+            0
+        );
+    }
+
+    #[rustfmt::skip]
+    fn inclined_band_cases<T: Float>() {
+        use ricemath_frame::{band, inclined};
+        let v = |a: &[f64]| a.iter().map(|x| p::<T>(*x)).collect::<Vec<T>>();
+        let (cos, sin) = (p::<T>(0.6), p::<T>(0.8));
+        eq::<T>(48, &[0.6, 0.8], inclined::inclined_rotation(cos, sin).map(|m| m.into_iter().flatten()));
+        let k = [10.0, 2.0, 0.0, 2.0, 20.0, 1.0, 0.0, 1.0, 5.0];
+        let f = [7.0, 3.0, 1.0];
+        let (mut rk, mut rf, mut back, mut low, mut x) = (v(&k), v(&f), v(&f), v(&[0.0; 6]), v(&f));
+        let done = inclined::inclined_restrain(&mut rk, &mut rf, 0, cos, sin);
+        eq::<T>(49, &[&[3.0, 0.0, 0.6, 0.8][..], &k, &f].concat(), done.map(|()| rk.into_iter().chain(rf)));
+        let done = inclined::inclined_restore(&mut back, 0, cos, sin);
+        eq::<T>(50, &[&[0.0, 0.6, 0.8][..], &f].concat(), done.map(|()| back));
+        let bw = band::half_bandwidth(&v(&k), 3).map(|n| [p::<T>(f64::from(u32::try_from(n).unwrap()))]);
+        eq::<T>(51, &[&[3.0][..], &k].concat(), bw);
+        let done = band::band_from_dense(&v(&k), 3, 1, &mut low);
+        eq::<T>(52, &[&[3.0, 1.0][..], &k].concat(), done.map(|()| low.clone()));
+        let list: Vec<f64> = low.iter().map(|x| x.to_f64()).collect();
+        let done = band::band_ldlt_solve(&mut low, 1, &mut x);
+        eq::<T>(53, &[&[1.0, 3.0][..], &list, &f].concat(), done.map(|()| x));
+        // A node outside the system and a bad axis pair give core codes.
+        assert_eq!(got_status::<T>(50, &[1.0, 0.6, 0.8, 1.0, 2.0, 3.0]), 769);
+        assert_eq!(got_status::<T>(48, &[1.0, 1.0]), 257);
+        assert_eq!(got_status::<T>(53, &[1.0]), 100);
+    }
+
+    #[test]
+    fn core_bits_inclined_band() {
+        inclined_band_cases::<f64>();
+        inclined_band_cases::<f32>();
+    }
+
+    fn got_status<T: Float>(function: u32, args: &[f64]) -> i32 {
+        STATE.with_borrow_mut(|s| s.args = args.to_vec());
+        run::<T>(function)
+    }
+
+    #[test]
+    fn core_bits_frame3d() {
+        frame3d_cases::<f64>();
+        frame3d_cases::<f32>();
+    }
+
     #[test]
     fn core_bits_more_functions() {
         more_cases::<f64>();
@@ -1109,7 +1345,9 @@ mod tests {
         for (function, args) in [
             (0_u32, vec![1.0]),
             (0, vec![0.0; 5]),
-            (43, vec![]),
+            (54, vec![]),
+            (49, vec![3.0, 0.0, 1.0, 0.0]),
+            (52, vec![1.0]),
             (19, vec![]),
             (20, vec![]),
             (7, vec![]),
@@ -1127,8 +1365,8 @@ mod tests {
     #[test]
     fn names_and_exports() {
         assert_eq!(FUNCTION_NAMES.len(), C_EXPORT_COUNT);
-        assert_eq!(rm_frame_wasm_function_count(), 43);
-        assert_eq!(rm_frame_wasm_function_name(43), 0);
+        assert_eq!(rm_frame_wasm_function_count(), 54);
+        assert_eq!(rm_frame_wasm_function_name(54), 0);
         // Native addresses do not fit in 32 bits, so only the size limit is checked here.
         assert_eq!(rm_frame_wasm_args(16_777_217), 0);
     }

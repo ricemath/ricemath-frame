@@ -1,6 +1,6 @@
 # FRAME functions, for Excel
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-frame/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-frame/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-frame/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-frame/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-frame/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-frame/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-frame/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-frame/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-frame/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-frame/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-frame/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-frame/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-frame/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-frame/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-frame/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-frame/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-frame/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-frame/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#vb)
 
 This library tells you how a structure of beams or bars bends and what forces it carries.
 You describe the structure: where the joints are, which bars join them, and which joints are held in place.
@@ -139,6 +139,8 @@ per member but starts from zero. A failed positive-pivot test reports a mechanis
 
 Index of functions:
 
+- [`BAND_FROM_DENSE`](#band_from_dense)
+- [`BAND_LDLT_SOLVE`](#band_ldlt_solve)
 - [`BAR_FORCES`](#bar_forces)
 - [`BAR_FORCES_IMPOSED`](#bar_forces_imposed)
 - [`CHECK_SLICES`](#check_slices)
@@ -150,14 +152,23 @@ Index of functions:
 - [`FEF_POINT`](#fef_point)
 - [`FEF_THERMAL`](#fef_thermal)
 - [`FEF_UNIFORM`](#fef_uniform)
+- [`FRAME3D_AMPLIFY_P_DELTA_AF`](#frame3d_amplify_p_delta_af)
+- [`FRAME3D_COMBINE`](#frame3d_combine)
+- [`FRAME3D_GLOBAL_STIFFNESS`](#frame3d_global_stiffness)
+- [`FRAME3D_LOCAL_STIFFNESS`](#frame3d_local_stiffness)
+- [`FRAME3D_ROTATION`](#frame3d_rotation)
 - [`FRAME_GLOBAL_GEOMETRIC_STIFFNESS`](#frame_global_geometric_stiffness)
 - [`FRAME_GLOBAL_STIFFNESS`](#frame_global_stiffness)
 - [`FRAME_LOCAL_GEOMETRIC_STIFFNESS`](#frame_local_geometric_stiffness)
 - [`FRAME_LOCAL_STIFFNESS`](#frame_local_stiffness)
 - [`FRAME_SOLVE`](#frame_solve)
-- [`FRAME_SOLVE_P_DELTA`](#frame_solve_p_delta)
 - [`FRAME_SOLVE_PRESCRIBED`](#frame_solve_prescribed)
+- [`FRAME_SOLVE_P_DELTA`](#frame_solve_p_delta)
 - [`FRAME_SOLVE_WITH_AXIAL`](#frame_solve_with_axial)
+- [`HALF_BANDWIDTH`](#half_bandwidth)
+- [`INCLINED_RESTORE`](#inclined_restore)
+- [`INCLINED_RESTRAIN`](#inclined_restrain)
+- [`INCLINED_ROTATION`](#inclined_rotation)
 - [`LDLT_SOLVE`](#ldlt_solve)
 - [`LOCAL_LOAD`](#local_load)
 - [`MEMBER_END_FORCES`](#member_end_forces)
@@ -484,6 +495,178 @@ TRUE
 ```
 
 - **Method:** It uses the closed formula for a beam with both ends held.
+
+### `FRAME3D_AMPLIFY_P_DELTA_AF`
+
+**In plain words:** Makes a first-order sway value larger, to include the effect of a compression force.
+
+- **Call:** `=FRAME.FRAME3D_AMPLIFY_P_DELTA_AF(first_order, p, p_cr)`. The add-in uses double precision (`f64`) only.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `first_order` | number | deflection or moment | First-order sway value | finite |
+  | `p` | number | force | Compression force | 0 <= p < p_cr |
+  | `p_cr` | number | force | Elastic critical load of the sway mode | finite |
+
+- **Result:** One value in the unit of `first_order`.
+- **Errors:** an input is not finite or is out of its limits. `#NUM!` shows an input that is not valid or a result that is not finite: read the hover text, then correct the input that it names.
+- **Example:**
+
+```excel
+=FRAME.FRAME3D_AMPLIFY_P_DELTA_AF(10,25,100)
+```
+
+```text
+13.3333333333
+```
+
+- **Method:** It divides `first_order` by `1 - p / p_cr`.
+
+### `FRAME3D_COMBINE`
+
+**In plain words:** Adds the results of load cases, each times its factor.
+
+- **Call:** `=FRAME.FRAME3D_COMBINE(factors, cases)`. The add-in uses double precision (`f64`) only.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `factors` | cell or range (values are read row by row) | unitless | One factor per load case | finite |
+  | `cases` | cell or range (values are read row by row) | any one set of units | The values of the first case, then of the second, and so on | finite, equal lengths |
+
+- **Result:** The combined values as a column.
+- **Errors:** the cases do not have equal lengths, or a value is not finite. `#NUM!` shows an input that is not valid or a result that is not finite: read the hover text, then correct the input that it names.
+- **Example:**
+
+```excel
+=FRAME.FRAME3D_COMBINE({2,3},{1,2,10,20})
+```
+
+```text
+32.0000000000, 64.0000000000
+```
+
+- **Method:** It adds each value of each case, times the factor of that case.
+
+### `INCLINED_ROTATION`
+
+**In plain words:** Gives the rotation matrix of an inclined support.
+
+`=FRAME.INCLINED_ROTATION(cos, sin)`: `cos`² + `sin`² = 1. Result: the 3 by 3 T, row by row.
+
+### `INCLINED_RESTRAIN`
+
+**In plain words:** Rotates a dense system at one node and fixes the local y dof.
+
+`=FRAME.INCLINED_RESTRAIN(k, f, node, cos, sin)`: `k` (n²), `f` (n), `node` from zero, `cos` and `sin` of the support angle. Result: k then f.
+
+### `INCLINED_RESTORE`
+
+**In plain words:** Rotates the values of a node from local to global axes.
+
+`=FRAME.INCLINED_RESTORE(v, node, cos, sin)`: `v` (n), `node` from zero, `cos` and `sin` of the support angle. Result: n values.
+
+### `HALF_BANDWIDTH`
+
+**In plain words:** Gives the half-bandwidth of a dense matrix.
+
+`=FRAME.HALF_BANDWIDTH(a, n)`: `a` (n² values, row by row), order `n`. Result: one value.
+
+### `BAND_FROM_DENSE`
+
+**In plain words:** Copies the lower band of a dense matrix.
+
+`=FRAME.BAND_FROM_DENSE(a, n, bw)`: `a` (n²), `n`, half-bandwidth `bw`. Result: n (bw + 1) values.
+
+### `BAND_LDLT_SOLVE`
+
+**In plain words:** Solves a symmetric positive definite banded system.
+
+`=FRAME.BAND_LDLT_SOLVE(band, bw, b)`: `band` from BAND_FROM_DENSE, `bw`, `b` (n). Result: x.
+
+### `FRAME3D_GLOBAL_STIFFNESS`
+
+**In plain words:** Tells you how stiff one space frame member is, in the global directions.
+
+- **Call:** `=FRAME.FRAME3D_GLOBAL_STIFFNESS(e, g, area, iy, iz, j, start, end, up)`. The add-in uses double precision (`f64`) only.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `e` | number | force/length² | Elastic modulus | finite and positive |
+  | `g` | number | force/length² | Shear modulus | finite and positive |
+  | `area` | number | length² | Area | finite and positive |
+  | `iy` | number | length⁴ | Second moment of area about local y | finite and positive |
+  | `iz` | number | length⁴ | Second moment of area about local z | finite and positive |
+  | `j` | number | length⁴ | Torsion constant | finite and positive |
+  | `start` | cell or range (three values) | length | Start coordinates [x, y, z] | finite |
+  | `end` | cell or range (three values) | length | End coordinates [x, y, z] | finite, distinct from `start` |
+  | `up` | cell or range (three values) | unitless | Direction that sets local z | finite, not along the member |
+
+- **Result:** Row-major 12 by 12 entries as a column (144 values), consistent units.
+- **Errors:** an input is not valid or a result is not finite. `#NUM!` shows an input that is not valid or a result that is not finite: read the hover text, then correct the input that it names. `#VALUE!` shows a wrong call: correct the argument ranges.
+- **Example:**
+
+```excel
+=FRAME.FRAME3D_GLOBAL_STIFFNESS(200,80,3,2,4,1,{0,0,0},{2,0,0},{0,0,1})
+```
+
+- **Method:** It rotates the local stiffness table of the member to the global directions.
+
+### `FRAME3D_LOCAL_STIFFNESS`
+
+**In plain words:** Tells you how stiff one space frame member is, in its own directions.
+
+- **Call:** `=FRAME.FRAME3D_LOCAL_STIFFNESS(e, g, area, iy, iz, j, l)`. The add-in uses double precision (`f64`) only.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `e` | number | force/length² | Elastic modulus | finite and positive |
+  | `g` | number | force/length² | Shear modulus | finite and positive |
+  | `area` | number | length² | Area | finite and positive |
+  | `iy` | number | length⁴ | Second moment of area about local y | finite and positive |
+  | `iz` | number | length⁴ | Second moment of area about local z | finite and positive |
+  | `j` | number | length⁴ | Torsion constant | finite and positive |
+  | `l` | number | length | Member length | finite and positive |
+
+- **Result:** Row-major 12 by 12 entries as a column (144 values), consistent units.
+- **Errors:** an input is not valid or a result is not finite. `#NUM!` shows an input that is not valid or a result that is not finite: read the hover text, then correct the input that it names.
+- **Example:**
+
+```excel
+=FRAME.FRAME3D_LOCAL_STIFFNESS(200,80,3,2,4,1,2)
+```
+
+- **Method:** It builds the table of axial, torsion and bending stiffness terms of the member.
+
+### `FRAME3D_ROTATION`
+
+**In plain words:** Tells you the three local directions of a space frame member.
+
+- **Call:** `=FRAME.FRAME3D_ROTATION(start, end, up)`. The add-in uses double precision (`f64`) only.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `start` | cell or range (three values) | length | Start coordinates [x, y, z] | finite |
+  | `end` | cell or range (three values) | length | End coordinates [x, y, z] | finite, distinct from `start` |
+  | `up` | cell or range (three values) | unitless | Direction that sets local z | finite, not along the member |
+
+- **Result:** Rows x, y, z of the rotation matrix as a column (9 values).
+- **Errors:** an input is not valid or a result is not finite. `#NUM!` shows an input that is not valid or a result that is not finite: read the hover text, then correct the input that it names. `#VALUE!` shows a wrong call: correct the argument ranges.
+- **Example:**
+
+```excel
+=FRAME.FRAME3D_ROTATION({0,0,0},{3,4,0},{0,0,1})
+```
+
+```text
+0.600000000000, 0.800000000000, 0.00000000000, 0.00000000000, 0.00000000000, 1.00000000000, 0.800000000000, -0.600000000000, 0.00000000000
+```
+
+- **Method:** It takes local x along the member and builds y and z at right angles to it from `up`.
 
 ### `FRAME_GLOBAL_GEOMETRIC_STIFFNESS`
 
@@ -1437,3 +1620,7 @@ The test `excel/tests/page.test.ts` runs each `excel` block of the function sect
 ### Quick start source
 
 `excel/examples/example.ts` takes the wasm path as its first argument. Run it with Node 22 and `--experimental-strip-types`. Results have 12 significant digits. Semicolons separate spill rows and commas separate columns.
+
+The batch functions are in the Rust library only.
+
+Not in this language: fef_uniform_batch, fef_point_batch, fef_couple_batch, batch_kernel

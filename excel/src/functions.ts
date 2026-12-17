@@ -520,3 +520,146 @@ export function bar_forces_imposed(truss: R, strain: R, disp: R, out: R): R {
     return column(result);
   });
 }
+function point3(values: R, name: string): number[] {
+  const flat = values.flat();
+  if (flat.length !== 3) throw new FrameError(1, "invalid_input", name, "three values required");
+  return flat;
+}
+/** Local axes of a space frame member. @customfunction FRAME3D_ROTATION
+ * @param start Start coordinates [x, y, z] (length), finite.
+ * @param end End coordinates [x, y, z] (length), finite and distinct from start.
+ * @param up Direction [x, y, z], finite and not along the member. @returns Rows x, y, z of the rotation matrix as a column. */
+export function frame3d_rotation(start: R, end: R, up: R): R {
+  return call(() =>
+    column(
+      engine().f64.frame3dRotation(
+        ...point3(start, "start"),
+        ...point3(end, "end"),
+        ...point3(up, "up"),
+      ),
+    ),
+  );
+}
+/** Local stiffness of a space frame member. @customfunction FRAME3D_LOCAL_STIFFNESS
+ * @param e Elastic modulus (force/length²), finite and positive.
+ * @param g Shear modulus (force/length²), finite and positive.
+ * @param area Area (length²), finite and positive.
+ * @param iy Second moment of area about local y (length⁴), finite and positive.
+ * @param iz Second moment of area about local z (length⁴), finite and positive.
+ * @param j Torsion constant (length⁴), finite and positive.
+ * @param l Member length (length), finite and positive. @returns Row-major 12 by 12 entries as a column, consistent units. */
+export function frame3d_local_stiffness(e: N, g: N, area: N, iy: N, iz: N, j: N, l: N): R {
+  return call(() => column(engine().f64.frame3dLocalStiffness(e, g, area, iy, iz, j, l)));
+}
+/** Global stiffness of a space frame member. @customfunction FRAME3D_GLOBAL_STIFFNESS
+ * @param e Elastic modulus (force/length²), finite and positive.
+ * @param g Shear modulus (force/length²), finite and positive.
+ * @param area Area (length²), finite and positive.
+ * @param iy Second moment of area about local y (length⁴), finite and positive.
+ * @param iz Second moment of area about local z (length⁴), finite and positive.
+ * @param j Torsion constant (length⁴), finite and positive.
+ * @param start Start coordinates [x, y, z] (length), finite.
+ * @param end End coordinates [x, y, z] (length), finite and distinct from start.
+ * @param up Direction [x, y, z], finite and not along the member. @returns Row-major 12 by 12 entries as a column, consistent units. */
+export function frame3d_global_stiffness(
+  e: N,
+  g: N,
+  area: N,
+  iy: N,
+  iz: N,
+  j: N,
+  start: R,
+  end: R,
+  up: R,
+): R {
+  return call(() =>
+    column(
+      engine().f64.frame3dGlobalStiffness(
+        e,
+        g,
+        area,
+        iy,
+        iz,
+        j,
+        ...point3(start, "start"),
+        ...point3(end, "end"),
+        ...point3(up, "up"),
+      ),
+    ),
+  );
+}
+/** Amplify a first-order sway value for P-Delta. @customfunction FRAME3D_AMPLIFY_P_DELTA_AF
+ * @param first_order First-order sway deflection or moment, finite.
+ * @param p Compression force (force), 0 <= p < p_cr.
+ * @param p_cr Elastic critical load of the sway mode (force), finite. @returns One value in the unit of first_order. */
+export function frame3d_amplify_p_delta_af(first_order: N, p: N, p_cr: N): R {
+  return call(() => column(engine().f64.frame3dAmplifyPDeltaAf(first_order, p, p_cr)));
+}
+/** Add load case results, each times its factor. @customfunction FRAME3D_COMBINE
+ * @param factors One finite factor per load case.
+ * @param cases The values of the first case, then of the second, and so on; equal lengths. @returns The combined values as a column. */
+export function frame3d_combine(factors: R, cases: R): R {
+  return call(() => {
+    const weights = factors.flat();
+    const values = cases.flat();
+    const length = values.length / weights.length;
+    if (!Number.isInteger(length))
+      throw new FrameError(1, "invalid_input", "cases", "cases of equal length required");
+    return column(engine().f64.frame3dCombine(weights.length, length, weights, values));
+  });
+}
+/** Rotation matrix of an inclined support. @customfunction INCLINED_ROTATION
+ * @param cos Cosine of the support angle, finite (unitless).
+ * @param sin Sine of the support angle, finite, cos² + sin² = 1 (unitless). @returns Row-major 3 by 3 rotation T as a column (unitless). */
+export function inclined_rotation(cos: N, sin: N): R {
+  return call(() => column(engine().f64.inclinedRotation(cos, sin)));
+}
+/** Restrain the local y dof of a node with an inclined support, in a dense system. @customfunction INCLINED_RESTRAIN
+ * @param k Row-major n by n stiffness range, n² values; consistent units.
+ * @param f Load range, n values; consistent units.
+ * @param node Unitless node index from zero, integer, 3 node + 2 < n.
+ * @param cos Cosine of the support angle, finite (unitless).
+ * @param sin Sine of the support angle, finite (unitless). @returns The rotated k (n² values), then the rotated f (n values), as a column. */
+export function inclined_restrain(k: R, f: R, node: N, cos: N, sin: N): R {
+  return call(() => {
+    const load = f.flat();
+    return column(
+      engine().f64.inclinedRestrain(load.length, integer(node, "node"), cos, sin, k.flat(), load),
+    );
+  });
+}
+/** Rotate the values of a node from local to global axes. @customfunction INCLINED_RESTORE
+ * @param v Value range, n values (length, radians or force); consistent units.
+ * @param node Unitless node index from zero, integer, 3 node + 2 < n.
+ * @param cos Cosine of the support angle, finite (unitless).
+ * @param sin Sine of the support angle, finite (unitless). @returns The values in global axes as a column, same units as v. */
+export function inclined_restore(v: R, node: N, cos: N, sin: N): R {
+  return call(() =>
+    column(engine().f64.inclinedRestore(integer(node, "node"), cos, sin, v.flat())),
+  );
+}
+/** Half-bandwidth of a dense matrix. @customfunction HALF_BANDWIDTH
+ * @param a Row-major n by n matrix range, n² values; consistent units.
+ * @param n Unitless order of the matrix, safe nonnegative integer. @returns The half-bandwidth as one value (unitless integer). */
+export function half_bandwidth(a: R, n: N): R {
+  return call(() => column(engine().f64.halfBandwidth(integer(n, "n"), a.flat())));
+}
+/** Copy the lower band of a dense matrix. @customfunction BAND_FROM_DENSE
+ * @param a Row-major n by n matrix range, n² values; consistent units.
+ * @param n Unitless order of the matrix, safe nonnegative integer.
+ * @param bw Unitless half-bandwidth, safe nonnegative integer, not below that of a. @returns Band rows of n (bw + 1) values as a column; row i holds A[i][i-d] at i (bw + 1) + d. */
+export function band_from_dense(a: R, n: N, bw: N): R {
+  return call(() =>
+    column(engine().f64.bandFromDense(integer(n, "n"), integer(bw, "bw"), a.flat())),
+  );
+}
+/** Solve a symmetric positive definite banded system. @customfunction BAND_LDLT_SOLVE
+ * @param band Lower band range, n (bw + 1) values, as BAND_FROM_DENSE gives; consistent units.
+ * @param bw Unitless half-bandwidth, safe nonnegative integer.
+ * @param b Right-hand side range, n values; consistent units. @returns Solution x as a column, units consistent with the band and b. */
+export function band_ldlt_solve(band: R, bw: N, b: R): R {
+  const rhs = b.flat();
+  return call(() =>
+    column(engine().f64.bandLdltSolve(integer(bw, "bw"), rhs.length, band.flat(), rhs)),
+  );
+}

@@ -46,7 +46,43 @@ sub ffi {
 sub binding {
     my ( $name, $cname, $names, $length, $single ) = @_;
     return model_binding( $name, $cname, $names, $single ) if $names =~ /\A(?:frame|truss) /msx;
+    return combine_binding( $cname, $single )              if $name  =~ /\Aframe3d_combine/msx;
     return array_binding( $name, $cname, $names, $length, $single );
+}
+
+# The C export takes the cases as one row-major block of count rows of len values.
+sub combine_binding {
+    my ( $cname, $single ) = @_;
+    my $float = $single ? 'float' : 'double';
+    my $fun
+        = ffi()
+        ->function( $cname,
+        [ "$float\[\]", "$float\[\]", 'size_t', 'size_t', "$float\[\]", 'uint8[208]' ], 'sint32' );
+    return sub {
+        my @args = @_;
+        croak "wrong argument count for frame3d_combine\n" if @args != 2;
+        my ( $cases, $factors ) = @args;
+        croak "cases must be an array of array references\n"
+            if ref $cases ne 'ARRAY' || grep { ref ne 'ARRAY' } @{$cases};
+        croak "factors must hold one value per case\n"
+            if ref $factors ne 'ARRAY' || @{$factors} != @{$cases};
+        my $len = @{$cases} ? @{ $cases->[0] } : 0;
+        croak "each case must have the same length\n" if grep { @{$_} != $len } @{$cases};
+        my @flat   = map { @{$_} } @{$cases};
+        my $out    = [ (0) x $len ];
+        my $bytes  = [ (0) x Math::RiceMath::Frame::FFI::Detail->size ];
+        my $status = $fun->call( \@flat, $factors, scalar @{$cases}, $len, $out, $bytes );
+        Math::RiceMath::Frame::Error->throw( Math::RiceMath::Frame::FFI::Detail->decode($bytes) )
+            if $status;
+        return $out;
+    };
+}
+
+# Lengths of the array arguments; points and vectors have three values in 3-D.
+sub widths {
+    my ($name) = @_;
+    return ( start => 3, end => 3, up => 3 ) if $name =~ /\Aframe3d_/msx;
+    return ( start => 2, end => 2, fef => 6, q => 6, d => 6, load => 4 );
 }
 
 sub array_binding {
@@ -54,7 +90,7 @@ sub array_binding {
     my $api   = ffi();
     my $float = $single ? 'float' : 'double';
     my @names = split /[ ]/msx, $names;
-    my %width = ( start => 2, end => 2, fef => 6, q => 6, d => 6, load => 4 );
+    my %width = widths($name);
     my $count = $name =~ /\A(?:work_len|check_slices)/msx;
     my @types = map {
               $count          ? 'size_t'
@@ -89,6 +125,92 @@ sub array_binding {
         Math::RiceMath::Frame::Error->throw( Math::RiceMath::Frame::FFI::Detail->decode($bytes) )
             if $status;
         return $linear ? { a => $matrix, b => $rhs } : $out;
+    };
+}
+
+# Each entry: argument count, C types, and the code that makes the call and the result.
+my %skew_band = (
+    inclined_rotation => [
+        2,
+        [qw(real real real[9])],
+        sub {
+            my ( $call, $cos, $sin ) = @_;
+            my $out = [ (0) x 9 ];
+            $call->( $cos, $sin, $out );
+            return $out;
+        }
+    ],
+    inclined_restrain => [
+        5,
+        [qw(real[] size_t real[] size_t size_t real real)],
+        sub {
+            my ( $call, $k, $f, $node, $cos, $sin ) = @_;
+            my ( $matrix, $load ) = ( [ @{$k} ], [ @{$f} ] );
+            $call->( $matrix, scalar @{$matrix}, $load, scalar @{$load}, $node, $cos, $sin );
+            return { k => $matrix, f => $load };
+        }
+    ],
+    inclined_restore => [
+        4,
+        [qw(real[] size_t size_t real real)],
+        sub {
+            my ( $call, $v, $node, $cos, $sin ) = @_;
+            my $values = [ @{$v} ];
+            $call->( $values, scalar @{$values}, $node, $cos, $sin );
+            return $values;
+        }
+    ],
+    half_bandwidth => [
+        2,
+        [qw(real[] size_t size_t size_t*)],
+        sub {
+            my ( $call, $a, $n ) = @_;
+            my $width = 0;
+            $call->( [ @{$a} ], scalar @{$a}, $n, \$width );
+            return $width;
+        }
+    ],
+    band_from_dense => [
+        3,
+        [qw(real[] size_t size_t size_t real[] size_t)],
+        sub {
+            my ( $call, $a, $n, $bw ) = @_;
+            my $band = [ (0) x ( $n * ( $bw + 1 ) ) ];
+            $call->( [ @{$a} ], scalar @{$a}, $n, $bw, $band, scalar @{$band} );
+            return $band;
+        }
+    ],
+    band_ldlt_solve => [
+        3,
+        [qw(real[] size_t size_t real[] size_t)],
+        sub {
+            my ( $call, $band, $bw, $b ) = @_;
+            my ( $factors, $x ) = ( [ @{$band} ], [ @{$b} ] );
+            $call->( $factors, scalar @{$factors}, $bw, $x, scalar @{$x} );
+            return { band => $factors, b => $x };
+        }
+    ],
+);
+
+sub skew_band_binding {
+    my ($name) = @_;
+    my $single = $name =~ /_f32\z/msx;
+    my $float  = $single ? 'float' : 'double';
+    my ( $count, $types, $body ) = @{ $skew_band{ $name =~ s/_f32\z//msxr } };
+    my @types = map {s/\Areal/$float/msxr} @{$types};
+    my $fun   = ffi()->function( "rm_frame_$name", [ @types, 'uint8[208]' ], 'sint32' );
+    my $call  = sub {
+        my @args   = @_;
+        my $bytes  = [ (0) x Math::RiceMath::Frame::FFI::Detail->size ];
+        my $status = $fun->call( @args, $bytes );
+        Math::RiceMath::Frame::Error->throw( Math::RiceMath::Frame::FFI::Detail->decode($bytes) )
+            if $status;
+        return;
+    };
+    return sub {
+        my @args = @_;
+        croak "wrong argument count for $name\n" if @args != $count;
+        return $body->( $call, @args );
     };
 }
 

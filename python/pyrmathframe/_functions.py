@@ -5,6 +5,7 @@ from __future__ import annotations
 import ctypes
 import enum
 import inspect
+from itertools import chain
 from typing import TYPE_CHECKING, cast
 
 from ._errors import check
@@ -42,6 +43,10 @@ PARAMETERS: dict[str, tuple[str, ...]] = {
     "released_fixed_end": ("l", "fef", "release"),
     "spring_local_stiffness": ("e", "a", "i", "l", "k1", "k2"),
     "spring_fixed_end": ("e", "i", "l", "k1", "k2", "fef"),
+    "frame3d_rotation": ("start", "end", "up"),
+    "frame3d_local_stiffness": ("e", "g", "area", "iy", "iz", "j", "l"),
+    "frame3d_global_stiffness": ("e", "g", "area", "iy", "iz", "j", "start", "end", "up"),
+    "frame3d_amplify_p_delta_af": ("first_order", "p", "p_cr"),
 }
 PART2 = {
     "frame_solve": ("frame work disp react", "PWWW", 0),
@@ -67,10 +72,10 @@ PART2 = {
     "section_deflection_linear": ("d e i load l x", "vffhff", 2),
 }
 PART2 = {name: (tuple(args.split()), kinds, out) for name, (args, kinds, out) in PART2.items()}
-PARAMETERS.update({name: row[0] for name, row in PART2.items()})
 _KINDS = {name: (kinds, out) for name, kinds, out in PROTOTYPES}
-_KINDS.update({name: row[1:] for name, row in PART2.items()})
-_ANNOTATION = {"f": float, "p": "Sequence[float]", "v": "Sequence[float]", "i": int, "n": "int"}
+for _name, (_names, *_rest) in PART2.items():
+    PARAMETERS[_name], _KINDS[_name] = _names, tuple(_rest)
+_ANNOTATION = {"f": float, "i": int, "n": "int"}
 
 
 def _length(value: Sequence[float] | int) -> int:
@@ -117,8 +122,8 @@ def _argument(kind: str, value: object, ctype: type[Scalar]) -> object:
         return float(cast("str | float", value))
     if kind == "i":
         return int(cast("str | int", value))
-    if kind in "pvh":
-        length = {"p": 2, "v": 6, "h": 4}[kind]
+    if kind in "pvht":
+        length = {"p": 2, "v": 6, "h": 4, "t": 3}[kind]
         values = cast("Sequence[float]", value)
         if len(values) != length:
             message = f"expected {length} values"
@@ -171,16 +176,20 @@ def _make(name: str, suffix: str) -> Callable[..., object]:
         if not size:
             return tuple(keep[1]) if name == "ldlt_solve" else None
         values = tuple(result)
-        side = {36: 6, 16: 4}.get(size)
+        if name == "frame3d_amplify_p_delta_af":
+            return values[0]
+        side = {36: 6, 16: 4, 144: 12, 9: 3}.get(size)
         return tuple(values[k : k + side] for k in range(0, size, side)) if side else values
 
     doc = f"Call `rm_frame_{name}{suffix}` and return its result."
     if "P" in kinds:
         doc += (
             " Models map C field names to rows: nodes (x,y), bars or members in C order, "
-            "supports (node,fix[3],spring[3]), loads (node,force[3]), and member_loads "
-            "(member,fef[6]). Writable arguments are flat lists updated on success; "
-            "member_end_forces uses six output values per member. P-delta returns iterations."
+            "supports (node,fix[3],spring[3]), loads (node,force[3]), "
+            "member_loads (member,fef[6]). "
+            "Writable arguments are flat lists updated on success; "
+            "member_end_forces uses six values per member. "
+            "P-delta returns iterations."
         )
     signature = inspect.Signature(
         [
@@ -195,7 +204,6 @@ def _make(name: str, suffix: str) -> Callable[..., object]:
     # Set by name: the attributes are read by `inspect` and `help`, not by this package.
     for attribute, value in (
         ("__name__", name + suffix),
-        ("__qualname__", name + suffix),
         ("__doc__", doc),
         ("__signature__", signature),
     ):
@@ -203,11 +211,36 @@ def _make(name: str, suffix: str) -> Callable[..., object]:
     return call
 
 
+def _make_combine(suffix: str) -> Callable[..., object]:
+    """Build `frame3d_combine`: the linear superposition of result vectors."""
+    ctype = ctypes.c_float if suffix else ctypes.c_double
+    function = getattr(LIB, f"rm_frame_frame3d_combine{suffix}")
+    pointer = ctypes.POINTER(ctype)
+    size = ctypes.c_size_t
+    function.argtypes = [pointer, pointer, size, size, pointer, ctypes.POINTER(ErrorDetail)]
+    function.restype = ctypes.c_int32
+
+    def call(cases: Sequence[Sequence[float]], factors: Sequence[float]) -> tuple[float, ...]:
+        """Sum of the cases times the factors."""
+        rows = [list(row) for row in cases]
+        length = len(rows[0]) if rows else 0
+        if any(len(row) != length for row in rows):
+            message = "every case needs the same length"
+            raise ValueError(message)
+        flat = (ctype * (length * len(rows)))(*chain.from_iterable(rows))
+        weights = (ctype * len(factors))(*factors)
+        result = (ctype * length)()
+        detail = ErrorDetail()
+        status = function(flat, weights, len(rows), length, result, ctypes.byref(detail))
+        check(status, detail)
+        return tuple(result)
+
+    call.__name__ = "frame3d_combine" + suffix
+    return call
+
+
 def public() -> dict[str, Callable[..., object]]:
     """Every public function with its `_f32` twin (`work_len` has none)."""
-    return {
-        name + suffix: _make(name, suffix)
-        for name in PARAMETERS
-        for suffix in ("", "_f32")
-        if not (name == "work_len" and suffix)
-    }
+    sfx = ("", "_f32")
+    table = {n + s: _make(n, s) for n in PARAMETERS for s in sfx if (n, s) != ("work_len", "_f32")}
+    return table | {"frame3d_combine" + s: _make_combine(s) for s in sfx}

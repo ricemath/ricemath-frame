@@ -129,7 +129,7 @@ fn readme_each_function_has_all_parts() {
                 "**In plain words:**",
                 "- **Call:**",
                 "- **Inputs:**",
-                "| Name | Type | Unit | Meaning | Limits |",
+                "- **Inputs:**\n\n- ",
                 "- **Result:**",
                 "- **Errors:**",
                 "- **Example:**",

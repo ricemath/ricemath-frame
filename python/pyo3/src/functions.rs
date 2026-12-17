@@ -111,6 +111,11 @@ fn vector<T: Value>(py: Python<'_>, v: &[T]) -> PyResult<Py<PyAny>> {
         .unbind())
 }
 
+/// The value `v` as a Python float.
+fn real<T: Value>(py: Python<'_>, v: &T) -> PyResult<Py<PyAny>> {
+    Ok(v.to_f64().into_pyobject(py)?.into_any().unbind())
+}
+
 /// A tuple of the rows of `m`, each a tuple of Python floats.
 fn matrix<T: Value, const N: usize>(py: Python<'_>, m: &[[T; N]; N]) -> PyResult<Py<PyAny>> {
     let rows = m
@@ -142,6 +147,9 @@ macro_rules! convert {
     };
     (six, $t:ty, $arg:ident, $py:ident, $inputs:ident) => {
         fixed::<$t, 6>($arg)?
+    };
+    (triple, $t:ty, $arg:ident, $py:ident, $inputs:ident) => {
+        fixed::<$t, 3>($arg)?
     };
     (release, $t:ty, $arg:ident, $py:ident, $inputs:ident) => {
         release($py, $arg.extract::<i32>()?, $inputs)?
@@ -283,6 +291,82 @@ fn ldlt<T: Value>(
     vector(py, &x)
 }
 pair!(ldlt, ldlt_solve, ldlt_solve_f32, (a, b));
+
+// Source module `frame3d`.
+#[rustfmt::skip]
+export!(ricemath_frame::frame3d::rotation, matrix, frame3d_rotation, frame3d_rotation_f32, (start: triple, end: triple, up: triple));
+#[rustfmt::skip]
+export!(ricemath_frame::frame3d::local_stiffness, matrix, frame3d_local_stiffness, frame3d_local_stiffness_f32, (e: scalar, g: scalar, area: scalar, iy: scalar, iz: scalar, j: scalar, l: scalar));
+/// The global stiffness of a 3-D member from the nine arguments in `args`.
+///
+/// It takes the arguments as a tuple: a function of nine arguments is too long for the lint.
+fn global3<T: Value>(py: Python<'_>, args: &Bound<'_, PyTuple>) -> PyResult<Py<PyAny>> {
+    let inputs = &[
+        "e", "g", "area", "iy", "iz", "j", "start", "end", "up", "out",
+    ];
+    if args.len() != 9 {
+        return Err(PyTypeError::new_err("expected 9 arguments"));
+    }
+    let number = |k: usize| args.get_item(k).and_then(|v| scalar::<T>(&v));
+    let point = |k: usize| args.get_item(k).and_then(|v| fixed::<T, 3>(&v));
+    let [e, g, area, iy, iz, j] = [0, 1, 2, 3, 4, 5].map(number);
+    let (start, end, up) = (point(6)?, point(7)?, point(8)?);
+    let (e, g, area, iy, iz, j) = (e?, g?, area?, iy?, iz?, j?);
+    let value = py
+        .detach(move || {
+            ricemath_frame::frame3d::global_stiffness(e, g, area, iy, iz, j, start, end, up)
+        })
+        .map_err(|error| fail(py, &error, inputs))?;
+    matrix(py, &value)
+}
+/// The f64 form of `frame3d_global_stiffness`.
+#[pyfunction]
+#[pyo3(signature = (*args), text_signature = "(e, g, area, iy, iz, j, start, end, up)")]
+fn frame3d_global_stiffness(py: Python<'_>, args: &Bound<'_, PyTuple>) -> PyResult<Py<PyAny>> {
+    global3::<f64>(py, args)
+}
+/// The f32 form of `frame3d_global_stiffness`.
+#[pyfunction]
+#[pyo3(signature = (*args), text_signature = "(e, g, area, iy, iz, j, start, end, up)")]
+fn frame3d_global_stiffness_f32(py: Python<'_>, args: &Bound<'_, PyTuple>) -> PyResult<Py<PyAny>> {
+    global3::<f32>(py, args)
+}
+#[rustfmt::skip]
+export!(ricemath_frame::frame3d::amplify_p_delta_af, real, frame3d_amplify_p_delta_af, frame3d_amplify_p_delta_af_f32, (first_order: scalar, p: scalar, p_cr: scalar));
+
+/// Linear superposition of the result vectors `cases` with `factors`; at most 64 cases.
+fn combine<T: Value>(
+    py: Python<'_>,
+    cases: &Bound<'_, PyAny>,
+    factors: &Bound<'_, PyAny>,
+) -> PyResult<Py<PyAny>> {
+    let inputs = &["cases", "factors", "count", "len", "out"];
+    let rows = cases
+        .try_iter()?
+        .map(|row| row.and_then(|r| values::<T>(&r)))
+        .collect::<PyResult<Vec<_>>>()?;
+    let factors = values::<T>(factors)?;
+    let len = rows.first().map_or(0, Vec::len);
+    if rows.len() > 64 {
+        let error = Error::InvalidInput {
+            name: "count",
+            reason: "at most 64 cases are allowed",
+        };
+        return Err(fail(py, &error, inputs));
+    }
+    let mut out = vec![T::from_f64(0.0); len];
+    let result = py.detach(move || {
+        let used: Vec<&[T]> = rows.iter().map(Vec::as_slice).collect();
+        ricemath_frame::frame3d::combine(&used, &factors, &mut out).map(|()| out)
+    });
+    vector(py, &result.map_err(|e| fail(py, &e, inputs))?)
+}
+pair!(
+    combine,
+    frame3d_combine,
+    frame3d_combine_f32,
+    (cases, factors)
+);
 
 // Source module `model`.
 /// The work slice length for `n` degrees of freedom.
@@ -814,6 +898,16 @@ fn add_first(module: &Bound<'_, PyModule>) -> PyResult<()> {
         spring_fixed_end,
         spring_fixed_end_f32,
         frame_solve,
+        frame3d_rotation,
+        frame3d_rotation_f32,
+        frame3d_local_stiffness,
+        frame3d_local_stiffness_f32,
+        frame3d_global_stiffness,
+        frame3d_global_stiffness_f32,
+        frame3d_amplify_p_delta_af,
+        frame3d_amplify_p_delta_af_f32,
+        frame3d_combine,
+        frame3d_combine_f32,
     );
     Ok(())
 }

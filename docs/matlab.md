@@ -1,6 +1,6 @@
 # ricemath.frame, for MATLAB and Octave
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-frame/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-frame/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-frame/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-frame/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-frame/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-frame/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-frame/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-frame/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-frame/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-frame/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-frame/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-frame/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-frame/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-frame/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-frame/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-frame/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-frame/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-frame/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#vb)
 
 This library tells you how a structure of beams or bars bends and what forces it carries.
 You describe the structure: where the joints are, which bars join them, and which joints are held in place.
@@ -136,7 +136,18 @@ Index of functions:
 - [`fef_partial_uniform`](#fef_partial_uniform)
 - [`fef_point`](#fef_point)
 - [`fef_thermal`](#fef_thermal)
+- [`band_from_dense`](#band_from_dense)
+- [`band_ldlt_solve`](#band_ldlt_solve)
+- [`half_bandwidth`](#half_bandwidth)
+- [`inclined_restore`](#inclined_restore)
+- [`inclined_restrain`](#inclined_restrain)
+- [`inclined_rotation`](#inclined_rotation)
 - [`fef_uniform`](#fef_uniform)
+- [`frame3d_amplify_p_delta_af`](#frame3d_amplify_p_delta_af)
+- [`frame3d_combine`](#frame3d_combine)
+- [`frame3d_global_stiffness`](#frame3d_global_stiffness)
+- [`frame3d_local_stiffness`](#frame3d_local_stiffness)
+- [`frame3d_rotation`](#frame3d_rotation)
 - [`frame_check`](#frame_check)
 - [`frame_global_geometric_stiffness`](#frame_global_geometric_stiffness)
 - [`frame_global_stiffness`](#frame_global_stiffness)
@@ -227,6 +238,42 @@ disp(strtrim(sprintf('%.12g ', out)));
 ```
 
 - **Method:** It multiplies the elastic strain of each bar by `E A`, with the initial strain taken out.
+
+### `band_from_dense`
+
+**In plain words:** Copies the lower band of a symmetric matrix.
+
+`out = ricemath.frame.band_from_dense(a, n, bw)`: `a` has n² values in row order. Result: n (bw + 1) values.
+
+### `band_ldlt_solve`
+
+**In plain words:** Solves a symmetric positive definite banded system.
+
+`out = ricemath.frame.band_ldlt_solve(band, bw, b)`: `band` as `band_from_dense` returns it. Result: x.
+
+### `half_bandwidth`
+
+**In plain words:** Finds the half-bandwidth of a matrix.
+
+`out = ricemath.frame.half_bandwidth(a, n)`: `a` has n² values in row order. Result: one integer.
+
+### `inclined_restore`
+
+**In plain words:** Turns the values of a node from local to global axes.
+
+`out = ricemath.frame.inclined_restore(v, node, cos, sin)`: `node` starts at zero. Result: n values.
+
+### `inclined_restrain`
+
+**In plain words:** Fixes the local y direction of a node on an inclined support.
+
+`out = ricemath.frame.inclined_restrain(k, f, node, cos, sin)`: result is the new k, then the new f.
+
+### `inclined_rotation`
+
+**In plain words:** Builds the rotation matrix of an inclined support.
+
+`out = ricemath.frame.inclined_rotation(cos, sin)`: cos² + sin² = 1. Result: 9 values in row order.
 
 ### `check_slices`
 
@@ -511,6 +558,101 @@ disp(strtrim(sprintf('%.12g ', out)));
 ```
 
 - **Method:** It uses the closed formula for a beam with both ends held.
+
+### `frame3d_amplify_p_delta_af`
+
+**In plain words:** Makes a sway result larger to allow for the effect of a squeezing load.
+
+- **Call:** `out = ricemath.frame.frame3d_amplify_p_delta_af(first_order, p, p_cr)`. Pass a `single` argument to run in single precision.
+- **Inputs:** `first_order` is a sway deflection or moment from a first-order solve. `p` is the compression force and `p_cr` is the elastic critical load of the same sway mode, with `0 <= p < p_cr`.
+- **Result:** `first_order / (1 - p / p_cr)`, in the unit of `first_order`. It is an approximation for sway results only.
+- **Errors:** an input is out of range or the result is not finite. Identifiers: `ricemath:frame:<kind name>`.
+- **Example:**
+
+```matlab
+out = ricemath.frame.frame3d_amplify_p_delta_af(10, 25, 100);
+disp(strtrim(sprintf('%.12g ', out)));
+```
+
+```text
+13.3333333333
+```
+
+### `frame3d_combine`
+
+**In plain words:** Adds the results of several load cases, each times its own factor.
+
+- **Call:** `out = ricemath.frame.frame3d_combine(factors, cases)`. Pass a `single` argument to run in single precision.
+- **Inputs:** `factors` has one value per load case. `cases` is one column that holds the values of the first case, then of the second case, and so on. All cases have the same length.
+- **Result:** one column with the length of one case.
+- **Errors:** the inputs are not valid or the result is not finite. Identifiers: `ricemath:frame:<kind name>`.
+- **Example:**
+
+```matlab
+out = ricemath.frame.frame3d_combine([1.5; 2], [1; 2; 3; 4]);
+disp(strtrim(sprintf('%.12g ', out)));
+```
+
+```text
+7.5 11
+```
+
+### `frame3d_global_stiffness`
+
+**In plain words:** Builds the stiffness table of one member of a space frame, in the global axes.
+
+- **Call:** `out = ricemath.frame.frame3d_global_stiffness(e, g, area, iy, iz, j, start_point, end_point, up)`. Pass a `single` argument to run in single precision.
+- **Inputs:** `e` and `g` are moduli (force/length²), `area` is in length², `iy`, `iz` and `j` are in length⁴, all greater than 0. `start_point`, `end_point` and `up` are `3×1` columns; `up` must not be along the member.
+- **Result:** 144 values, the 12×12 matrix in row order.
+- **Errors:** an input is out of range or a result is not finite. Identifiers: `ricemath:frame:<kind name>`.
+- **Example:** it shows four diagonal entries.
+
+```matlab
+out = ricemath.frame.frame3d_global_stiffness(200, 80, 10, 3, 4, 2, [0; 0; 0], [0; 0; 2], [1; 0; 0]);
+disp(strtrim(sprintf('%.12g ', out([1 14 27 40]))));
+```
+
+```text
+1200 900 1000 1200
+```
+
+### `frame3d_local_stiffness`
+
+**In plain words:** Builds the stiffness table of one member of a space frame, in the axes of the member.
+
+- **Call:** `out = ricemath.frame.frame3d_local_stiffness(e, g, area, iy, iz, j, l)`. Pass a `single` argument to run in single precision.
+- **Inputs:** `e` and `g` are moduli (force/length²), `area` is in length², `iy`, `iz` and `j` are in length⁴, `l` is the member length. All are greater than 0.
+- **Result:** 144 values, the 12×12 matrix in row order. The order is `[u, v, w, rx, ry, rz]` of the start end, then of the end end.
+- **Errors:** an input is out of range or a result is not finite. Identifiers: `ricemath:frame:<kind name>`.
+- **Example:** it shows four diagonal entries.
+
+```matlab
+out = ricemath.frame.frame3d_local_stiffness(200, 80, 10, 3, 4, 2, 2);
+disp(strtrim(sprintf('%.12g ', out([1 14 27 40]))));
+```
+
+```text
+1000 1200 900 80
+```
+
+### `frame3d_rotation`
+
+**In plain words:** Gives the three axis directions of a member of a space frame.
+
+- **Call:** `out = ricemath.frame.frame3d_rotation(start_point, end_point, up)`. Pass a `single` argument to run in single precision.
+- **Inputs:** three `3×1` columns. The two points must differ and `up` must not be along the member.
+- **Result:** 9 values, the rows `x`, `y`, `z` of the rotation matrix.
+- **Errors:** an input is not finite, the length is zero, or `up` is along the member. Identifiers: `ricemath:frame:<kind name>`.
+- **Example:**
+
+```matlab
+out = ricemath.frame.frame3d_rotation([0; 0; 0], [4; 0; 0], [0; 0; 1]);
+disp(strtrim(sprintf('%.12g ', out)));
+```
+
+```text
+1 0 0 0 0 1 0 -1 0
+```
 
 ### `frame_check`
 
@@ -1593,3 +1735,7 @@ or `% mh:ignore_style -- <reason>`. Gateway exceptions use `// NOLINT(<check>): 
 or `// cppcheck-suppress <id> ; <reason>`.
 
 Per-function examples: the page test runs each `matlab` block that a `text` block follows, and compares the printed output with the page.
+
+The batch functions are in the Rust library only.
+
+Not in this language: fef_uniform_batch, fef_point_batch, fef_couple_batch, batch_kernel

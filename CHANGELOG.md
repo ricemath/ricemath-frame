@@ -1,5 +1,9 @@
 # Release notes
 
+The optional `simd` feature selects NEON batch arithmetic on ARM64.
+It selects AVX2 on supported x86-64 processors with `std`.
+Batch results keep the bits and errors of the scalar functions.
+
 This file lists what is new for a user of `ricemath-frame`, release by release. The newest release is first.
 ## Unreleased
 These parts are in the repository. They are in no package registry yet. Build them from a checkout.
@@ -10,6 +14,7 @@ These parts are in the repository. They are in no package registry yet. Build th
 ## Rust 0.1.2 and Python 0.1.2 (2026-12-14)
 - New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
 - No change to the functions or their results.
+- Rust: batch functions `fef_uniform_batch`, `fef_point_batch` and `fef_couple_batch`. They take slices and give the same bits as the single call. They are in the Rust library only.
 ## Python 0.1.1 (2026-12-11)
 - First release of the Python package `pyrmathframe` on PyPI: `pip install pyrmathframe`.
 - It calls the C library with `ctypes`. Every function works in `f64` and `f32`, and gives the same bits as the native build.

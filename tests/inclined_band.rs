@@ -1,0 +1,90 @@
+//! Inclined supports and banded storage against closed forms: the free-direction spring
+//! balance, and `x_i = i (n + 1 - i) / 2` for the tridiagonal system `[-1, 2, -1] x = 1`.
+use ricemath_frame::Error;
+use ricemath_frame::band::{band_from_dense, band_ldlt_solve, half_bandwidth};
+use ricemath_frame::inclined::{inclined_restore, inclined_restrain, inclined_rotation};
+use ricemath_frame::linalg::ldlt_solve;
+
+#[test]
+fn inclined_roller_on_springs_moves_along_the_surface() {
+    let (c, s) = (0.6_f64, 0.8_f64);
+    let (kx, ky, kr, p) = (10.0_f64, 20.0, 5.0, 7.0);
+    let mut k = [kx, 0.0, 0.0, 0.0, ky, 0.0, 0.0, 0.0, kr];
+    let mut f = [p, 0.0, 0.0];
+    inclined_restrain(&mut k, &mut f, 0, c, s).unwrap();
+    ldlt_solve(&mut k, &mut f).unwrap();
+    inclined_restore(&mut f, 0, c, s).unwrap();
+    // Balance along the surface: p c = d (kx c^2 + ky s^2); u = d (c, s).
+    let d = p * c / (kx * c * c + ky * s * s);
+    assert!((f[0] - d * c).abs() < 1e-14);
+    assert!((f[1] - d * s).abs() < 1e-14);
+}
+
+#[test]
+fn rotation_matrix_and_input_errors() {
+    let t = inclined_rotation(0.6_f64, 0.8).unwrap();
+    assert_eq!(t, [[0.6, 0.8, 0.0], [-0.8, 0.6, 0.0], [0.0, 0.0, 1.0]]);
+    assert!(matches!(
+        inclined_rotation(1.0_f64, 1.0),
+        Err(Error::InvalidInput { name: "cos", .. })
+    ));
+    let mut k = [1.0_f64; 9];
+    let mut f = [0.0_f64; 3];
+    let r = inclined_restrain(&mut k, &mut f, 1, 1.0, 0.0);
+    assert!(matches!(r, Err(Error::InvalidInput { name: "node", .. })));
+    let r = inclined_restore(&mut f, 2, 1.0, 0.0);
+    assert!(matches!(r, Err(Error::InvalidInput { name: "node", .. })));
+}
+
+#[test]
+fn tridiagonal_band_matches_closed_form() {
+    let n = 6_u32;
+    let mut band: Vec<f64> = (0..n)
+        .flat_map(|i| [2.0, if i > 0 { -1.0 } else { 0.0 }])
+        .collect();
+    let mut b = vec![1.0_f64; n as usize];
+    band_ldlt_solve(&mut band, 1, &mut b).unwrap();
+    for (i, x) in (1..=n).zip(&b) {
+        let want = f64::from(i * (n + 1 - i)) / 2.0;
+        assert!((x - want).abs() < 1e-13, "{i} {x}");
+    }
+}
+
+#[test]
+fn pentadiagonal_band_recovers_a_chosen_solution() {
+    let n = 9_usize;
+    let coef = |i: usize, j: usize| [6.0, -2.0, 0.5, 0.0][i.abs_diff(j).min(3)];
+    let a: Vec<f64> = (0..n * n).map(|k| coef(k / n, k % n)).collect();
+    let x: Vec<f64> = (0..9_u32).map(|i| f64::from(i) - 3.5).collect();
+    let mut b: Vec<f64> = (0..n)
+        .map(|i| (0..n).map(|j| a[i * n + j] * x[j]).sum())
+        .collect();
+    let bw = half_bandwidth(&a, n).unwrap();
+    assert_eq!(bw, 2);
+    let mut band = vec![0.0_f64; n * (bw + 1)];
+    band_from_dense(&a, n, bw, &mut band).unwrap();
+    band_ldlt_solve(&mut band, bw, &mut b).unwrap();
+    for (got, want) in b.iter().zip(&x) {
+        assert!((got - want).abs() < 1e-12);
+    }
+}
+
+#[test]
+fn band_reports_mechanism_and_short_slices_and_f32() {
+    let mut band = [1.0_f64, 0.0, 1.0, 1.0];
+    let mut b = [1.0_f64, 1.0];
+    assert_eq!(
+        band_ldlt_solve(&mut band, 1, &mut b),
+        Err(Error::Unstable { dof: 1 })
+    );
+    let mut band = [1.0_f64; 3];
+    assert!(matches!(
+        band_ldlt_solve(&mut band, 1, &mut b),
+        Err(Error::InvalidInput { name: "band", .. })
+    ));
+    let r = half_bandwidth(&[1.0_f64; 3], 2);
+    assert!(matches!(r, Err(Error::InvalidInput { name: "a", .. })));
+    let mut out = [0.0_f64; 3];
+    let r = band_from_dense(&[1.0_f64; 4], 2, 1, &mut out);
+    assert!(matches!(r, Err(Error::InvalidInput { name: "band", .. })));
+}
