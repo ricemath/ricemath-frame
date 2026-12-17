@@ -46,6 +46,12 @@ SHAPE(frame3d_local_stiffness,S44,(double e, double g, double area, double iy, d
 SHAPE(frame3d_global_stiffness,S45,(double e, double g, double area, double iy, double iz, double j, XLOPER12 *start, XLOPER12 *end, XLOPER12 *up),(e, g, area, iy, iz, j, start, end, up),"QBBBBBBQQQ$","e,g,area,iy,iz,j,start,end,up")
 SHAPE(frame3d_amplify_p_delta_af,S46,(double first_order, double p, double p_cr),(first_order, p, p_cr),"QBBB$","first_order,p,p_cr")
 SHAPE(frame3d_combine,S47,(XLOPER12 *factors, XLOPER12 *cases),(factors, cases),"QQQ$","factors,cases")
+SHAPE(inclined_rotation,S48,(double cos, double sin),(cos, sin),"QBB$","cos,sin")
+SHAPE(inclined_restrain,S49,(XLOPER12 *k, XLOPER12 *f, double node, double cos, double sin),(k, f, node, cos, sin),"QQQBBB$","k,f,node,cos,sin")
+SHAPE(inclined_restore,S50,(XLOPER12 *v, double node, double cos, double sin),(v, node, cos, sin),"QQBBB$","v,node,cos,sin")
+SHAPE(half_bandwidth,S51,(XLOPER12 *a, double n),(a, n),"QQB$","a,n")
+SHAPE(band_from_dense,S52,(XLOPER12 *a, double n, double bw),(a, n, bw),"QQBB$","a,n,bw")
+SHAPE(band_ldlt_solve,S53,(XLOPER12 *band, double bw, XLOPER12 *b),(band, bw, b),"QQBQ$","band,bw,b")
 #endif
 #ifdef UDF
 UDF(frame_local_stiffness, FRAME_LOCAL_STIFFNESS, S0, "Consistent units: length m, force kN, moment kN m; E/G kN/m^2, area m^2, inertia m^4.")
@@ -94,4 +100,10 @@ UDF(frame3d_local_stiffness, FRAME3D_LOCAL_STIFFNESS, S44, "3-D local stiffness,
 UDF(frame3d_global_stiffness, FRAME3D_GLOBAL_STIFFNESS, S45, "3-D global stiffness, 144 row-major values; consistent units.")
 UDF(frame3d_amplify_p_delta_af, FRAME3D_AMPLIFY_P_DELTA_AF, S46, "first_order / (1 - p / p_cr), with 0 <= p < p_cr.")
 UDF(frame3d_combine, FRAME3D_COMBINE, S47, "Sum of the cases times their factors; cases are listed one after another.")
+UDF(inclined_rotation, INCLINED_ROTATION, S48, "Dense or banded arrays in consistent caller units; cos and sin unitless.")
+UDF(inclined_restrain, INCLINED_RESTRAIN, S49, "Dense or banded arrays in consistent caller units; cos and sin unitless.")
+UDF(inclined_restore, INCLINED_RESTORE, S50, "Dense or banded arrays in consistent caller units; cos and sin unitless.")
+UDF(half_bandwidth, HALF_BANDWIDTH, S51, "Dense or banded arrays in consistent caller units; cos and sin unitless.")
+UDF(band_from_dense, BAND_FROM_DENSE, S52, "Dense or banded arrays in consistent caller units; cos and sin unitless.")
+UDF(band_ldlt_solve, BAND_LDLT_SOLVE, S53, "Dense or banded arrays in consistent caller units; cos and sin unitless.")
 #endif

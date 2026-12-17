@@ -1,6 +1,64 @@
 {
   "functions": [
     {
+      "id": "BAND_FROM_DENSE",
+      "name": "BAND_FROM_DENSE",
+      "description": "Copy the lower band of a dense matrix.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Row-major n by n matrix range, n² values; consistent units.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "n",
+          "description": "Unitless order of the matrix, safe nonnegative integer.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "bw",
+          "description": "Unitless half-bandwidth, safe nonnegative integer, not below that of a.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BAND_LDLT_SOLVE",
+      "name": "BAND_LDLT_SOLVE",
+      "description": "Solve a symmetric positive definite banded system.",
+      "parameters": [
+        {
+          "name": "band",
+          "description": "Lower band range, n (bw + 1) values, as BAND_FROM_DENSE gives; consistent units.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "bw",
+          "description": "Unitless half-bandwidth, safe nonnegative integer.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Right-hand side range, n values; consistent units.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "BAR_FORCES",
       "name": "BAR_FORCES",
       "description": "Recover tension-positive axial bar forces.",
@@ -851,6 +909,128 @@
           "description": "Direction [x, y, z], finite and not along the member.",
           "type": "number",
           "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HALF_BANDWIDTH",
+      "name": "HALF_BANDWIDTH",
+      "description": "Half-bandwidth of a dense matrix.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Row-major n by n matrix range, n² values; consistent units.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "n",
+          "description": "Unitless order of the matrix, safe nonnegative integer.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "INCLINED_RESTORE",
+      "name": "INCLINED_RESTORE",
+      "description": "Rotate the values of a node from local to global axes.",
+      "parameters": [
+        {
+          "name": "v",
+          "description": "Value range, n values (length, radians or force); consistent units.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "node",
+          "description": "Unitless node index from zero, integer, 3 node + 2 < n.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cos",
+          "description": "Cosine of the support angle, finite (unitless).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sin",
+          "description": "Sine of the support angle, finite (unitless).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "INCLINED_RESTRAIN",
+      "name": "INCLINED_RESTRAIN",
+      "description": "Restrain the local y dof of a node with an inclined support, in a dense system.",
+      "parameters": [
+        {
+          "name": "k",
+          "description": "Row-major n by n stiffness range, n² values; consistent units.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "f",
+          "description": "Load range, n values; consistent units.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "node",
+          "description": "Unitless node index from zero, integer, 3 node + 2 < n.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cos",
+          "description": "Cosine of the support angle, finite (unitless).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sin",
+          "description": "Sine of the support angle, finite (unitless).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "INCLINED_ROTATION",
+      "name": "INCLINED_ROTATION",
+      "description": "Rotation matrix of an inclined support.",
+      "parameters": [
+        {
+          "name": "cos",
+          "description": "Cosine of the support angle, finite (unitless).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sin",
+          "description": "Sine of the support angle, finite, cos² + sin² = 1 (unitless).",
+          "type": "number",
+          "dimensionality": "scalar"
         }
       ],
       "result": {

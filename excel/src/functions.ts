@@ -608,3 +608,58 @@ export function frame3d_combine(factors: R, cases: R): R {
     return column(engine().f64.frame3dCombine(weights.length, length, weights, values));
   });
 }
+/** Rotation matrix of an inclined support. @customfunction INCLINED_ROTATION
+ * @param cos Cosine of the support angle, finite (unitless).
+ * @param sin Sine of the support angle, finite, cos² + sin² = 1 (unitless). @returns Row-major 3 by 3 rotation T as a column (unitless). */
+export function inclined_rotation(cos: N, sin: N): R {
+  return call(() => column(engine().f64.inclinedRotation(cos, sin)));
+}
+/** Restrain the local y dof of a node with an inclined support, in a dense system. @customfunction INCLINED_RESTRAIN
+ * @param k Row-major n by n stiffness range, n² values; consistent units.
+ * @param f Load range, n values; consistent units.
+ * @param node Unitless node index from zero, integer, 3 node + 2 < n.
+ * @param cos Cosine of the support angle, finite (unitless).
+ * @param sin Sine of the support angle, finite (unitless). @returns The rotated k (n² values), then the rotated f (n values), as a column. */
+export function inclined_restrain(k: R, f: R, node: N, cos: N, sin: N): R {
+  return call(() => {
+    const load = f.flat();
+    return column(
+      engine().f64.inclinedRestrain(load.length, integer(node, "node"), cos, sin, k.flat(), load),
+    );
+  });
+}
+/** Rotate the values of a node from local to global axes. @customfunction INCLINED_RESTORE
+ * @param v Value range, n values (length, radians or force); consistent units.
+ * @param node Unitless node index from zero, integer, 3 node + 2 < n.
+ * @param cos Cosine of the support angle, finite (unitless).
+ * @param sin Sine of the support angle, finite (unitless). @returns The values in global axes as a column, same units as v. */
+export function inclined_restore(v: R, node: N, cos: N, sin: N): R {
+  return call(() =>
+    column(engine().f64.inclinedRestore(integer(node, "node"), cos, sin, v.flat())),
+  );
+}
+/** Half-bandwidth of a dense matrix. @customfunction HALF_BANDWIDTH
+ * @param a Row-major n by n matrix range, n² values; consistent units.
+ * @param n Unitless order of the matrix, safe nonnegative integer. @returns The half-bandwidth as one value (unitless integer). */
+export function half_bandwidth(a: R, n: N): R {
+  return call(() => column(engine().f64.halfBandwidth(integer(n, "n"), a.flat())));
+}
+/** Copy the lower band of a dense matrix. @customfunction BAND_FROM_DENSE
+ * @param a Row-major n by n matrix range, n² values; consistent units.
+ * @param n Unitless order of the matrix, safe nonnegative integer.
+ * @param bw Unitless half-bandwidth, safe nonnegative integer, not below that of a. @returns Band rows of n (bw + 1) values as a column; row i holds A[i][i-d] at i (bw + 1) + d. */
+export function band_from_dense(a: R, n: N, bw: N): R {
+  return call(() =>
+    column(engine().f64.bandFromDense(integer(n, "n"), integer(bw, "bw"), a.flat())),
+  );
+}
+/** Solve a symmetric positive definite banded system. @customfunction BAND_LDLT_SOLVE
+ * @param band Lower band range, n (bw + 1) values, as BAND_FROM_DENSE gives; consistent units.
+ * @param bw Unitless half-bandwidth, safe nonnegative integer.
+ * @param b Right-hand side range, n values; consistent units. @returns Solution x as a column, units consistent with the band and b. */
+export function band_ldlt_solve(band: R, bw: N, b: R): R {
+  const rhs = b.flat();
+  return call(() =>
+    column(engine().f64.bandLdltSolve(integer(bw, "bw"), rhs.length, band.flat(), rhs)),
+  );
+}

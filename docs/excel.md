@@ -139,6 +139,8 @@ per member but starts from zero. A failed positive-pivot test reports a mechanis
 
 Index of functions:
 
+- [`BAND_FROM_DENSE`](#band_from_dense)
+- [`BAND_LDLT_SOLVE`](#band_ldlt_solve)
 - [`BAR_FORCES`](#bar_forces)
 - [`BAR_FORCES_IMPOSED`](#bar_forces_imposed)
 - [`CHECK_SLICES`](#check_slices)
@@ -160,9 +162,13 @@ Index of functions:
 - [`FRAME_LOCAL_GEOMETRIC_STIFFNESS`](#frame_local_geometric_stiffness)
 - [`FRAME_LOCAL_STIFFNESS`](#frame_local_stiffness)
 - [`FRAME_SOLVE`](#frame_solve)
-- [`FRAME_SOLVE_P_DELTA`](#frame_solve_p_delta)
 - [`FRAME_SOLVE_PRESCRIBED`](#frame_solve_prescribed)
+- [`FRAME_SOLVE_P_DELTA`](#frame_solve_p_delta)
 - [`FRAME_SOLVE_WITH_AXIAL`](#frame_solve_with_axial)
+- [`HALF_BANDWIDTH`](#half_bandwidth)
+- [`INCLINED_RESTORE`](#inclined_restore)
+- [`INCLINED_RESTRAIN`](#inclined_restrain)
+- [`INCLINED_ROTATION`](#inclined_rotation)
 - [`LDLT_SOLVE`](#ldlt_solve)
 - [`LOCAL_LOAD`](#local_load)
 - [`MEMBER_END_FORCES`](#member_end_forces)
@@ -542,6 +548,42 @@ TRUE
 ```
 
 - **Method:** It adds each value of each case, times the factor of that case.
+
+### `INCLINED_ROTATION`
+
+**In plain words:** Gives the rotation matrix of an inclined support.
+
+`=FRAME.INCLINED_ROTATION(cos, sin)`: `cos`² + `sin`² = 1. Result: the 3 by 3 T, row by row.
+
+### `INCLINED_RESTRAIN`
+
+**In plain words:** Rotates a dense system at one node and fixes the local y dof.
+
+`=FRAME.INCLINED_RESTRAIN(k, f, node, cos, sin)`: `k` (n²), `f` (n), `node` from zero, `cos` and `sin` of the support angle. Result: k then f.
+
+### `INCLINED_RESTORE`
+
+**In plain words:** Rotates the values of a node from local to global axes.
+
+`=FRAME.INCLINED_RESTORE(v, node, cos, sin)`: `v` (n), `node` from zero, `cos` and `sin` of the support angle. Result: n values.
+
+### `HALF_BANDWIDTH`
+
+**In plain words:** Gives the half-bandwidth of a dense matrix.
+
+`=FRAME.HALF_BANDWIDTH(a, n)`: `a` (n² values, row by row), order `n`. Result: one value.
+
+### `BAND_FROM_DENSE`
+
+**In plain words:** Copies the lower band of a dense matrix.
+
+`=FRAME.BAND_FROM_DENSE(a, n, bw)`: `a` (n²), `n`, half-bandwidth `bw`. Result: n (bw + 1) values.
+
+### `BAND_LDLT_SOLVE`
+
+**In plain words:** Solves a symmetric positive definite banded system.
+
+`=FRAME.BAND_LDLT_SOLVE(band, bw, b)`: `band` from BAND_FROM_DENSE, `bw`, `b` (n). Result: x.
 
 ### `FRAME3D_GLOBAL_STIFFNESS`
 

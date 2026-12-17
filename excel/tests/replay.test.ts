@@ -128,8 +128,9 @@ await test("Given native records, when bound functions run, then bits and Excel 
     }
     replayed++;
   }
-  // The frame3d_* functions have no native R records; the test below checks them.
-  for (const name of Object.keys(bound).filter((key): boolean => !key.startsWith("frame3d_")))
+  // The frame3d_*, inclined and band functions have no native R records; other tests check them.
+  const unrecorded = /^(frame3d_|inclined_|band_|half_bandwidth$)/;
+  for (const name of Object.keys(bound).filter((key): boolean => !unrecorded.test(key)))
     assert.ok(counts.get(name), `no R lines replayed for ${name}`);
   assert.equal(replayed, rows.length);
   assert.equal((await fixtureRows(results)).length, rows.length - 3);

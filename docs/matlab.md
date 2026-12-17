@@ -136,6 +136,12 @@ Index of functions:
 - [`fef_partial_uniform`](#fef_partial_uniform)
 - [`fef_point`](#fef_point)
 - [`fef_thermal`](#fef_thermal)
+- [`band_from_dense`](#band_from_dense)
+- [`band_ldlt_solve`](#band_ldlt_solve)
+- [`half_bandwidth`](#half_bandwidth)
+- [`inclined_restore`](#inclined_restore)
+- [`inclined_restrain`](#inclined_restrain)
+- [`inclined_rotation`](#inclined_rotation)
 - [`fef_uniform`](#fef_uniform)
 - [`frame3d_amplify_p_delta_af`](#frame3d_amplify_p_delta_af)
 - [`frame3d_combine`](#frame3d_combine)
@@ -232,6 +238,42 @@ disp(strtrim(sprintf('%.12g ', out)));
 ```
 
 - **Method:** It multiplies the elastic strain of each bar by `E A`, with the initial strain taken out.
+
+### `band_from_dense`
+
+**In plain words:** Copies the lower band of a symmetric matrix.
+
+`out = ricemath.frame.band_from_dense(a, n, bw)`: `a` has n² values in row order. Result: n (bw + 1) values.
+
+### `band_ldlt_solve`
+
+**In plain words:** Solves a symmetric positive definite banded system.
+
+`out = ricemath.frame.band_ldlt_solve(band, bw, b)`: `band` as `band_from_dense` returns it. Result: x.
+
+### `half_bandwidth`
+
+**In plain words:** Finds the half-bandwidth of a matrix.
+
+`out = ricemath.frame.half_bandwidth(a, n)`: `a` has n² values in row order. Result: one integer.
+
+### `inclined_restore`
+
+**In plain words:** Turns the values of a node from local to global axes.
+
+`out = ricemath.frame.inclined_restore(v, node, cos, sin)`: `node` starts at zero. Result: n values.
+
+### `inclined_restrain`
+
+**In plain words:** Fixes the local y direction of a node on an inclined support.
+
+`out = ricemath.frame.inclined_restrain(k, f, node, cos, sin)`: result is the new k, then the new f.
+
+### `inclined_rotation`
+
+**In plain words:** Builds the rotation matrix of an inclined support.
+
+`out = ricemath.frame.inclined_rotation(cos, sin)`: cos² + sin² = 1. Result: 9 values in row order.
 
 ### `check_slices`
 

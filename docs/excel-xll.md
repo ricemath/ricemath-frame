@@ -80,6 +80,12 @@ fix flags are **0 free, 1 fixed**. Counts, indices and enum arguments must be in
 | `FRAME.FRAME3D_GLOBAL_STIFFNESS` | `e`, `g`, `area`, `iy`, `iz`, `j`: As FRAME3D_LOCAL_STIFFNESS.<br>`start`, `end`, `up`: As FRAME3D_ROTATION.<br>Returns 144 row-major values. | `rm_frame_frame3d_global_stiffness` |
 | `FRAME.FRAME3D_AMPLIFY_P_DELTA_AF` | `first_order`: First-order sway result.<br>`p`, `p_cr`: Forces, finite, 0 <= p < p_cr. | `rm_frame_frame3d_amplify_p_delta_af` |
 | `FRAME.FRAME3D_COMBINE` | `factors`: One finite factor per case, at most 64 cases.<br>`cases`: The values of the first case, then of the second, and so on; equal lengths. | `rm_frame_frame3d_combine` |
+| `FRAME.INCLINED_ROTATION` | `cos`, `sin`: unitless, cos² + sin² = 1. | `rm_frame_inclined_rotation` |
+| `FRAME.INCLINED_RESTRAIN` | `k`: n² stiffness values; `f`: n loads; `node`: index from zero; `cos`, `sin`. Returns k then f. | `rm_frame_inclined_restrain` |
+| `FRAME.INCLINED_RESTORE` | `v`: n values; `node`: index from zero; `cos`, `sin`. | `rm_frame_inclined_restore` |
+| `FRAME.HALF_BANDWIDTH` | `a`: n² values; `n`: order. | `rm_frame_half_bandwidth` |
+| `FRAME.BAND_FROM_DENSE` | `a`: n² values; `n`: order; `bw`: half-bandwidth. | `rm_frame_band_from_dense` |
+| `FRAME.BAND_LDLT_SOLVE` | `band`: n (bw + 1) values; `bw`: half-bandwidth; `b`: n values. | `rm_frame_band_ldlt_solve` |
 
 The `load` range of SECTION_DEFLECTION_LINEAR is `[w1,w2,a,b]`.
 Model ranges contain the exact count-led records shown above, with no padding.
@@ -174,7 +180,7 @@ Exceptions use only `// NOLINT(<check>): <reason>` or
 
 The harness includes `replay.c` and `docs.c` in the existing translation unit, so the
 same lint and compilation steps cover them. It replays fixture records through loaded
-exports, compares native result bits and error kinds, checks all 46 registrations,
+exports, compares native result bits and error kinds, checks all 52 registrations,
 and checks every function table row and the example below. The document path is
 relative to the repository root, which is the gate's working folder.
 The gate generates native replay records, then runs:

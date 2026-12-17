@@ -160,6 +160,42 @@ static XLOPER12 *S47(int32_t (*fn)(const double *cases, const double *factors, s
     size_t len = length[1] / length[0];
     int32_t status = fn(buffer[1], buffer[0], length[0], len, out, NULL); return finish(status, out, len);
 }
+static XLOPER12 *S48(int32_t (*fn)(double c, double s, double t[9], rm_frame_error_detail *detail), double c, double s) {
+    int32_t status = fn(c, s, out, NULL);
+    return finish(status, out, 9);
+}
+static XLOPER12 *S49(int32_t (*fn)(double *k, size_t k_len, double *f, size_t n, size_t node, double c, double s, rm_frame_error_detail *detail), XLOPER12 *k, XLOPER12 *f, double node, double c, double s) {
+    size_t at = 0;
+    if (!(range(k, buffer[0], &length[0]) && range(f, buffer[1], &length[1]) && index_value(node, &at) && length[0] + length[1] <= CAPACITY)) { return finish(RM_FRAME_INVALID_INPUT, out, 0); }
+    int32_t status = fn(buffer[0], length[0], buffer[1], length[1], at, c, s, NULL);
+    if (status == 0) { memcpy(out, buffer[0], length[0] * sizeof(double)); memcpy(out + length[0], buffer[1], length[1] * sizeof(double)); }
+    return finish(status, out, length[0] + length[1]);
+}
+static XLOPER12 *S50(int32_t (*fn)(double *v, size_t n, size_t node, double c, double s, rm_frame_error_detail *detail), XLOPER12 *v, double node, double c, double s) {
+    size_t at = 0;
+    if (!(range(v, buffer[0], &length[0]) && index_value(node, &at))) { return finish(RM_FRAME_INVALID_INPUT, out, 0); }
+    int32_t status = fn(buffer[0], length[0], at, c, s, NULL);
+    return finish(status, buffer[0], length[0]);
+}
+static XLOPER12 *S51(int32_t (*fn)(const double *a, size_t a_len, size_t n, size_t *bw, rm_frame_error_detail *detail), XLOPER12 *a, double n) {
+    size_t order = 0; size_t width = 0;
+    if (!(range(a, buffer[0], &length[0]) && index_value(n, &order))) { return finish(RM_FRAME_INVALID_INPUT, out, 0); }
+    int32_t status = fn(buffer[0], length[0], order, &width, NULL);
+    return number_result(status, (double)width);
+}
+static XLOPER12 *S52(int32_t (*fn)(const double *a, size_t a_len, size_t n, size_t bw, double *band, size_t band_len, rm_frame_error_detail *detail), XLOPER12 *a, double n, double bw) {
+    size_t order = 0; size_t width = 0;
+    if (!(range(a, buffer[0], &length[0]) && index_value(n, &order) && index_value(bw, &width) && order <= CAPACITY && width < CAPACITY && order * (width + 1) <= CAPACITY)) { return finish(RM_FRAME_INVALID_INPUT, out, 0); }
+    size_t count = order * (width + 1);
+    int32_t status = fn(buffer[0], length[0], order, width, out, count, NULL);
+    return finish(status, out, count);
+}
+static XLOPER12 *S53(int32_t (*fn)(double *band, size_t band_len, size_t bw, double *b, size_t n, rm_frame_error_detail *detail), XLOPER12 *band, double bw, XLOPER12 *b) {
+    size_t width = 0;
+    if (!(range(band, buffer[0], &length[0]) && index_value(bw, &width) && range(b, buffer[1], &length[1]))) { return finish(RM_FRAME_INVALID_INPUT, out, 0); }
+    int32_t status = fn(buffer[0], length[0], width, buffer[1], length[1], NULL);
+    return finish(status, buffer[1], length[1]);
+}
 #define EXPAND(...) __VA_ARGS__
 #define SHAPE(name, shape, params, forward, type, names) \
     static const char shape##_type[] = {type}; static const char shape##_names[] = {names}; \
