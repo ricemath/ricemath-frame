@@ -276,6 +276,27 @@ def result_shape(name: str, scalar: str, call: list[str]) -> tuple[list[str], li
     return [], call, "1U"
 
 
+def band_call(name: str, scalar: str) -> tuple[list[str], list[str], list[str]]:
+    """Return declarations, C arguments and result copy lines of one band or inclined export."""
+    detail = "&detail"
+    if name == "inclined_restrain":
+        copy = ["  for (size_t j = 0; j < k_len; j++) { out[j] = k[j]; }",
+                "  for (size_t j = 0; j < f_len; j++) { out[k_len + j] = f[j]; }"]
+        return [], ["k", "k_len", "f", "f_len", "node", "cos", "sin", detail], copy
+    if name == "half_bandwidth":
+        return (["  size_t width = 0U;"], ["a", "a_len", "n", "&width", detail],
+                [f"  out[0] = ({scalar})width;"])
+    if name == "band_from_dense":
+        pre = [f"  {scalar} *band = mxCalloc(band_len + 1U, sizeof *band);"]
+        copy = ["  for (size_t j = 0; j < band_len; j++) { out[j] = band[j]; }"]
+        return pre, ["a", "a_len", "n", "bw", "band", "band_len", detail], copy
+    if name == "inclined_restore":
+        copy = ["  for (size_t j = 0; j < v_len; j++) { out[j] = v[j]; }"]
+        return [], ["v", "v_len", "node", "cos", "sin", detail], copy
+    copy = ["  for (size_t j = 0; j < b_len; j++) { out[j] = b[j]; }"]
+    return [], ["band", "band_len", "bw", "b", "b_len", detail], copy
+
+
 def band_adapter(name: str, suffix: str, scalar: str) -> str:
     """Generate one inclined-support or band export; vectors are copied, results are columns."""
     cast = "(float)" if scalar == "float" else ""
@@ -305,30 +326,12 @@ def band_adapter(name: str, suffix: str, scalar: str) -> str:
     lines += [
         f"  mxArray *result = rm_result({lengths[name]}, {'true' if suffix else 'false'});",
         f"  {scalar} *out = mxGetData(result);", "  rm_frame_error_detail detail = {0};"]
-    detail = "&detail"
-    if name == "inclined_restrain":
-        call = ["k", "k_len", "f", "f_len", "node", "cos", "sin", detail]
-    elif name == "inclined_restore":
-        call = ["v", "v_len", "node", "cos", "sin", detail]
-    elif name == "half_bandwidth":
-        lines.append("  size_t width = 0U;")
-        call = ["a", "a_len", "n", "&width", detail]
-    elif name == "band_from_dense":
-        lines.append(f"  {scalar} *band = mxCalloc(band_len + 1U, sizeof *band);")
+    pre, call, post = band_call(name, scalar)
+    lines += pre
+    if name == "band_from_dense":
         vectors.append("band")
-        call = ["a", "a_len", "n", "bw", "band", "band_len", detail]
-    else:
-        call = ["band", "band_len", "bw", "b", "b_len", detail]
     lines.append(f"  rm_finish(rm_frame_{name}{suffix}({', '.join(call)}), &detail, err);")
-    if name == "half_bandwidth":
-        lines.append(f"  out[0] = ({scalar})width;")
-    elif name == "inclined_restrain":
-        lines += ["  for (size_t j = 0; j < k_len; j++) { out[j] = k[j]; }",
-                  "  for (size_t j = 0; j < f_len; j++) { out[k_len + j] = f[j]; }"]
-    else:
-        src = {"inclined_restore": "v", "band_from_dense": "band", "band_ldlt_solve": "b"}[name]
-        count = "band_len" if src == "band" and name == "band_from_dense" else f"{src}_len"
-        lines.append(f"  for (size_t j = 0; j < {count}; j++) {{ out[j] = {src}[j]; }}")
+    lines += post
     lines += [f"  mxFree({v});" for v in vectors]
     lines += ["  return result;", "}"]
     return "\n".join(lines)
