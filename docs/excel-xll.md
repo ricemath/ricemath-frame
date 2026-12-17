@@ -75,6 +75,12 @@ fix flags are **0 free, 1 fixed**. Counts, indices and enum arguments must be in
 | `FRAME.TRUSS_SOLVE` | `model_input`: Counts [nodes,bars,supports,loads], then rows [x,y], [start,end,e,area], [node,fixX,fixY,fixR,kX,kY,kR], [node,fx,fy,mz] (fixR, kR and mz must be zero); finite coordinates (length), positive e (force/length²), area (length²), nonnegative springs (force/length), finite forces, valid indices, flags 0 or 1.<br>`work`: Workspace range, at least n(n+1) values; consistent units.<br>`disp`: Displacement range, n values (length, radians for frames).<br>`react`: Reaction range, n values (force, force times length for frames). | `rm_frame_truss_solve` |
 | `FRAME.TRUSS_SOLVE_IMPOSED` | `model_input`: Counts [nodes,bars,supports,loads], then rows [x,y], [start,end,e,area], [node,fixX,fixY,fixR,kX,kY,kR], [node,fx,fy,mz] (fixR, kR and mz must be zero); finite coordinates (length), positive e (force/length²), area (length²), nonnegative springs (force/length), finite forces, valid indices, flags 0 or 1.<br>`strain`: One finite initial strain per bar (unitless), elongation positive.<br>`prescribed`: Finite displacement per dof (length, radians for frames), nonzero only at fixed components.<br>`work`: Workspace range, at least n(n+1) values; consistent units.<br>`disp`: Displacement range, n values (length, radians for frames).<br>`react`: Reaction range, n values (force, force times length for frames). | `rm_frame_truss_solve_imposed` |
 | `FRAME.WORK_LEN` | `n`: Dimensionless, nonnegative integer representable as size_t; n(n+1) must fit size_t. | `rm_frame_work_len` |
+| `FRAME.INCLINED_ROTATION` | `cos`, `sin`: unitless, cos² + sin² = 1. | `rm_frame_inclined_rotation` |
+| `FRAME.INCLINED_RESTRAIN` | `k`: n² stiffness values; `f`: n loads; `node`: index from zero; `cos`, `sin`. Returns k then f. | `rm_frame_inclined_restrain` |
+| `FRAME.INCLINED_RESTORE` | `v`: n values; `node`: index from zero; `cos`, `sin`. | `rm_frame_inclined_restore` |
+| `FRAME.HALF_BANDWIDTH` | `a`: n² values; `n`: order. | `rm_frame_half_bandwidth` |
+| `FRAME.BAND_FROM_DENSE` | `a`: n² values; `n`: order; `bw`: half-bandwidth. | `rm_frame_band_from_dense` |
+| `FRAME.BAND_LDLT_SOLVE` | `band`: n (bw + 1) values; `bw`: half-bandwidth; `b`: n values. | `rm_frame_band_ldlt_solve` |
 
 The `load` range of SECTION_DEFLECTION_LINEAR is `[w1,w2,a,b]`.
 Model ranges contain the exact count-led records shown above, with no padding.

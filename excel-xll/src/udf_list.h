@@ -41,6 +41,12 @@ SHAPE(spring_local_stiffness,S39,(double e, double a, double i, double l, double
 SHAPE(spring_fixed_end,S40,(double e, double i, double l, double k1, double k2, XLOPER12 *fef),(e, i, l, k1, k2, fef),"QBBBBBQ$","e,i,l,k1,k2,fef")
 SHAPE(truss_solve_imposed,S41,(XLOPER12 *model_input, XLOPER12 *strain, XLOPER12 *prescribed, XLOPER12 *work, XLOPER12 *disp, XLOPER12 *react),(model_input, strain, prescribed, work, disp, react),"QQQQQQQ$","model_input,strain,prescribed,work,disp,react")
 SHAPE(bar_forces_imposed,S42,(XLOPER12 *model_input, XLOPER12 *strain, XLOPER12 *disp, XLOPER12 *output),(model_input, strain, disp, output),"QQQQQ$","model_input,strain,disp,output")
+SHAPE(inclined_rotation,S43,(double cos, double sin),(cos, sin),"QBB$","cos,sin")
+SHAPE(inclined_restrain,S44,(XLOPER12 *k, XLOPER12 *f, double node, double cos, double sin),(k, f, node, cos, sin),"QQQBBB$","k,f,node,cos,sin")
+SHAPE(inclined_restore,S45,(XLOPER12 *v, double node, double cos, double sin),(v, node, cos, sin),"QQBBB$","v,node,cos,sin")
+SHAPE(half_bandwidth,S46,(XLOPER12 *a, double n),(a, n),"QQB$","a,n")
+SHAPE(band_from_dense,S47,(XLOPER12 *a, double n, double bw),(a, n, bw),"QQBB$","a,n,bw")
+SHAPE(band_ldlt_solve,S48,(XLOPER12 *band, double bw, XLOPER12 *b),(band, bw, b),"QQBQ$","band,bw,b")
 #endif
 #ifdef UDF
 UDF(frame_local_stiffness, FRAME_LOCAL_STIFFNESS, S0, "Consistent units: length m, force kN, moment kN m; E/G kN/m^2, area m^2, inertia m^4.")
@@ -84,4 +90,10 @@ UDF(spring_local_stiffness, SPRING_LOCAL_STIFFNESS, S39, "Consistent units: leng
 UDF(spring_fixed_end, SPRING_FIXED_END, S40, "Consistent units: length m, force kN, moment kN m; E/G kN/m^2, area m^2, inertia m^4.")
 UDF(truss_solve_imposed, TRUSS_SOLVE_IMPOSED, S41, "Consistent units: length m, force kN, moment kN m; E/G kN/m^2, area m^2, inertia m^4.")
 UDF(bar_forces_imposed, BAR_FORCES_IMPOSED, S42, "Consistent units: length m, force kN, moment kN m; E/G kN/m^2, area m^2, inertia m^4.")
+UDF(inclined_rotation, INCLINED_ROTATION, S43, "Dense or banded arrays in consistent caller units; cos and sin unitless.")
+UDF(inclined_restrain, INCLINED_RESTRAIN, S44, "Dense or banded arrays in consistent caller units; cos and sin unitless.")
+UDF(inclined_restore, INCLINED_RESTORE, S45, "Dense or banded arrays in consistent caller units; cos and sin unitless.")
+UDF(half_bandwidth, HALF_BANDWIDTH, S46, "Dense or banded arrays in consistent caller units; cos and sin unitless.")
+UDF(band_from_dense, BAND_FROM_DENSE, S47, "Dense or banded arrays in consistent caller units; cos and sin unitless.")
+UDF(band_ldlt_solve, BAND_LDLT_SOLVE, S48, "Dense or banded arrays in consistent caller units; cos and sin unitless.")
 #endif

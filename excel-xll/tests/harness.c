@@ -11,7 +11,7 @@
 #include <winnls.h>
 #include <stringapiset.h>
 #include <errhandlingapi.h>
-static unsigned registered[41], failures, frees, coercions;
+static unsigned registered[47], failures, frees, coercions;
 static const char *const names[] = {
 #define UDF(name, id, shape, help) "FRAME." #id,
 #include "udf_list.h"
@@ -82,6 +82,7 @@ static int load_symbol(HMODULE dll, const char *name, void *destination, size_t 
 }
 #include "replay.c" // NOLINT(bugprone-suspicious-include): replay shares the harness callback and checks in one translation unit.
 #include "docs.c" // NOLINT(bugprone-suspicious-include): document checks share the loaded UDF dispatch and registrations.
+#include "x44.c" // NOLINT(bugprone-suspicious-include): x44 checks share the loaded UDF dispatch and comparisons.
 int main(int argc, char **argv) {
     if (argc < 2) { return 1; }
     WCHAR path[32768];
@@ -112,11 +113,12 @@ int main(int argc, char **argv) {
     check(rm_frame_frame_global_stiffness(20, 2, 3, start, end, out, NULL) == 0); compare(frame(20, 2, 3, &a, &b), out, 36); numeric_error(frame(-1, 2, 3, &a, &b));
     check(rm_frame_truss_global_stiffness(20, 2, start, end, out, NULL) == 0); compare(truss(20, 2, &a, &b), out, 16); numeric_error(truss(-1, 2, &a, &b));
     check(rm_frame_frame_local_geometric_stiffness(2, 5, out, NULL) == 0); compare(geometric(2, 5), out, 36); numeric_error(geometric(2, 0));
+    check(inclined_band(dll));
     a.val.array.columns = 0; numeric_error(truss(20, 2, &a, &b));
     XLOPER12 bad_cells[2] = {{.xltype = xltypeStr}, {.xltype = xltypeNum}};
     XLOPER12 bad = {.val.array = {bad_cells, 1, 2}, .xltype = xltypeMulti}; numeric_error(truss(20, 2, &bad, &b));
     check(coercions > 0 && frees == coercions + 1); check(close() == 1);
     check(FreeLibrary(dll) != 0);
-    (void)printf("XLL: 41 registrations and UDF checks, %u failures\n", failures);
+    (void)printf("XLL: 47 registrations and UDF checks, %u failures\n", failures);
     return failures == 0 ? 0 : 1;
 }
