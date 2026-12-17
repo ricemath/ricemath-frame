@@ -46,11 +46,16 @@ DYNAMIC = {
     "bar_forces_imposed": ["model", "strain", "disp"],
     "frame3d_combine": ["factors", "cases"],
 }
-# C and WebAssembly only: the MATLAB binding does not have these functions.
-EXCLUDED = frozenset({
-    "inclined_rotation", "inclined_restrain", "inclined_restore",
-    "half_bandwidth", "band_from_dense", "band_ldlt_solve",
-})
+# Inclined-support and band functions with sizes taken from their inputs; see band_adapter.
+BAND = {
+    "inclined_restrain": ["k", "f", "node", "cos", "sin"],
+    "inclined_restore": ["v", "node", "cos", "sin"],
+    "half_bandwidth": ["a", "n"],
+    "band_from_dense": ["a", "n", "bw"],
+    "band_ldlt_solve": ["band", "bw", "b"],
+}
+DYNAMIC |= BAND
+EXCLUDED = frozenset(BAND)
 
 
 Argument = tuple[str, int, str]
@@ -271,8 +276,68 @@ def result_shape(name: str, scalar: str, call: list[str]) -> tuple[list[str], li
     return [], call, "1U"
 
 
+def band_adapter(name: str, suffix: str, scalar: str) -> str:
+    """Generate one inclined-support or band export; vectors are copied, results are columns."""
+    cast = "(float)" if scalar == "float" else ""
+    lines = [
+        f"static mxArray *dynamic_{name}{suffix}(const mxArray *const *args, mxArray **err)", "{"]
+    vectors = []
+    for k, arg in enumerate(BAND[name]):
+        if arg in ("node", "n", "bw"):
+            lines.append(f"  const size_t {arg} = rm_scalar_count(args[{k}]);")
+        elif arg in ("cos", "sin"):
+            lines.append(f"  const {scalar} {arg} = {cast}rm_scalar(args[{k}]);")
+        else:
+            vectors.append(arg)
+            lines += [
+                f"  rm_vector(args[{k}]);",
+                f"  const size_t {arg}_len = mxGetNumberOfElements(args[{k}]);",
+                f"  {scalar} *{arg} = mxCalloc({arg}_len + 1U, sizeof *{arg});",
+                (f"  for (size_t j = 0; j < {arg}_len; j++) {{\n"
+                 f"    {arg}[j] = {cast}rm_value(args[{k}], j);\n  }}")]
+    if name == "band_from_dense":
+        lines += [
+            "  if ((n != 0U) && ((bw + 1U) > (SIZE_MAX / n))) {",
+            '    mexErrMsgIdAndTxt(RM_BAD, "band size overflows");', "  }",
+            "  const size_t band_len = n * (bw + 1U);"]
+    lengths = {"inclined_restrain": "k_len + f_len", "inclined_restore": "v_len",
+               "half_bandwidth": "1U", "band_from_dense": "band_len", "band_ldlt_solve": "b_len"}
+    lines += [
+        f"  mxArray *result = rm_result({lengths[name]}, {'true' if suffix else 'false'});",
+        f"  {scalar} *out = mxGetData(result);", "  rm_frame_error_detail detail = {0};"]
+    detail = "&detail"
+    if name == "inclined_restrain":
+        call = ["k", "k_len", "f", "f_len", "node", "cos", "sin", detail]
+    elif name == "inclined_restore":
+        call = ["v", "v_len", "node", "cos", "sin", detail]
+    elif name == "half_bandwidth":
+        lines.append("  size_t width = 0U;")
+        call = ["a", "a_len", "n", "&width", detail]
+    elif name == "band_from_dense":
+        lines.append(f"  {scalar} *band = mxCalloc(band_len + 1U, sizeof *band);")
+        vectors.append("band")
+        call = ["a", "a_len", "n", "bw", "band", "band_len", detail]
+    else:
+        call = ["band", "band_len", "bw", "b", "b_len", detail]
+    lines.append(f"  rm_finish(rm_frame_{name}{suffix}({', '.join(call)}), &detail, err);")
+    if name == "half_bandwidth":
+        lines.append(f"  out[0] = ({scalar})width;")
+    elif name == "inclined_restrain":
+        lines += ["  for (size_t j = 0; j < k_len; j++) { out[j] = k[j]; }",
+                  "  for (size_t j = 0; j < f_len; j++) { out[k_len + j] = f[j]; }"]
+    else:
+        src = {"inclined_restore": "v", "band_from_dense": "band", "band_ldlt_solve": "b"}[name]
+        count = "band_len" if src == "band" and name == "band_from_dense" else f"{src}_len"
+        lines.append(f"  for (size_t j = 0; j < {count}; j++) {{ out[j] = {src}[j]; }}")
+    lines += [f"  mxFree({v});" for v in vectors]
+    lines += ["  return result;", "}"]
+    return "\n".join(lines)
+
+
 def dynamic_adapter(name: str, suffix: str, scalar: str) -> str:
     """Generate allocation, C call and column output for one variable-size export."""
+    if name in BAND:
+        return band_adapter(name, suffix, scalar)
     lines = [
         f"static mxArray *dynamic_{name}{suffix}(const mxArray *const *args, mxArray **err)", "{"]
     call = []
