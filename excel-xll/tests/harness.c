@@ -80,8 +80,8 @@ static int load_symbol(HMODULE dll, const char *name, void *destination, size_t 
     if (address == NULL || size != sizeof(address)) { return 0; }
     memcpy(destination, (const void *)&address, size); return 1;
 }
-#include "replay.c" // NOLINT(bugprone-suspicious-include): replay shares the harness callback and checks in one translation unit.
-#include "docs.c" // NOLINT(bugprone-suspicious-include): document checks share the loaded UDF dispatch and registrations.
+#include "replay.h"
+#include "docs.h"
 #include "x44.h"
 #include "frame3d.h"
 int main(int argc, char **argv) {
