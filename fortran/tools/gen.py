@@ -285,7 +285,8 @@ def tests(funcs: list) -> tuple[str, str]:
         if "char" in ret or name == "rm_frame_error_kind" or MODEL.search(name[len("rm_frame_") :]):
             continue
         cdecl, fdecl, finit, cargs, fargs, cout, fout = calls(name, args)
-        c += [f"int ref_{name}(double *res);", f"int ref_{name}(double *res) {{", "  int m = 0;"] + ["  " + x for x in cdecl]
+        c += [f"int ref_{name}(double *res);", f"int ref_{name}(double *res) {{", "  int m = 0;"]
+        c += ["  " + x for x in cdecl]
         c += [f"  int32_t code = {name}({', '.join(cargs)});", "  res[m++] = code;"]
         c += ["  " + x for x in cout] + ["  return m;", "}", ""]
         sub = "t_" + name[len("rm_frame_") :]
