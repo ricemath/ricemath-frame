@@ -8,6 +8,16 @@
 #define LINE 65536
 #define MAXARG 512
 
+/* Prototypes of the entry points that the COBOL programs call. */
+int rm_open(void *path);
+int rm_next(void *name, void *a, void *f);
+int rm_judge(int rc, void *out, int count, int index, int single, void *names);
+int rm_num(void *text, void *out);
+int rm_numf(void *text, void *out);
+int rm_summary(void);
+int rm_dump(void *label, int rc, void *data, size_t n);
+int rm_dump_text(void *label, void *text);
+
 static FILE *rows_file;
 static char line[LINE];
 static char want[64];
