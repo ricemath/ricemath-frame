@@ -383,7 +383,7 @@ fn rotate_matrix<T: Float>(r: &[[T; 3]; 3], k: &Matrix<T>) -> Matrix<T> {
 /// [`local_stiffness`], [`rotation`].
 #[expect(
     clippy::too_many_arguments,
-    reason = "the section values and the two ends with their up vector"
+    reason = "stays: public signature (section values, two ends, up vector); a change would break the API"
 )]
 pub fn global_stiffness<T: Float>(
     e: T,
