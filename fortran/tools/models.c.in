@@ -1,3 +1,4 @@
+int ref_models@s@(const rm_frame_frame@s@ *frame, const rm_frame_truss@s@ *truss, @C@ *res);
 int ref_models@s@(const rm_frame_frame@s@ *frame, const rm_frame_truss@s@ *truss, @C@ *res) {
   int m = 0;
   @C@ work[1000], disp[9] = {0}, react[9] = {0}, axial[2] = {-20, 10};
