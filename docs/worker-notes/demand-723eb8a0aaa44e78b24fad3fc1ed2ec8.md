@@ -38,3 +38,4 @@ MATLAB package metadata is synchronized; replay and application-binding gate sta
 MATLAB package install and all replay tests pass; all 67 Excel tests pass. Remaining-stage run is building and testing the Windows XLL.
 XLL replay passed 4127 rows with zero differences and all 52 registration/UDF checks; final R package checks are running.
 All remaining stages ended GATE GREEN, including XLL zero-difference replay and R 8269 passes. Starting the final full tools/gate.sh run from its first stage.
+Final full gate is progressing; diff whitespace, lint baseline, and all fixture manifest checks pass on the completed file set.
