@@ -13,3 +13,6 @@ No_std replay tests passed so far; fixture manifest still matches all five files
 Gate passed Rust variants, documentation, microcontroller builds, 556 C smoke checks, and Fortran replays with zero failures; remaining language bindings are running.
 Gate stopped at Go staticcheck because its default cache is read-only. Rerunning with XDG_CACHE_HOME and Go lint caches under target/, without changing gate policy.
 Gate rerun is progressing with writable local caches; all source changes are complete and the direct lint checks pass.
+Writable-cache rerun has repeated the Rust checks successfully and continues toward language binding validation.
+Go staticcheck and golangci-lint now pass with 0 issues using writable caches; gate is running Go race tests and then the remaining bindings.
+Go TestVersionAndModule requires the Go version constant to follow Cargo.toml; updated it to 0.2.0. Rerunning the full gate with writable caches.
