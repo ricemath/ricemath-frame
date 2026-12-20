@@ -9,3 +9,6 @@ Corrected the comparison method to git diff (blob display is abbreviated in this
 Final focused run passes all 13 tests. API and fixture diff checks passed; the full gate has passed workspace fixture replay and Ada comparison so far.
 Workspace tests and all 70 Rust doctests passed; validation-report comparison is unchanged. Full gate is now testing no_std and SIMD variants.
 Waiting for no_std/SIMD build variants in the project gate; no further source changes are needed.
+No_std replay tests passed so far; fixture manifest still matches all five files. Waiting for remaining SIMD, cross-target, and binding gate checks.
+Gate passed Rust variants, documentation, microcontroller builds, 556 C smoke checks, and Fortran replays with zero failures; remaining language bindings are running.
+Gate stopped at Go staticcheck because its default cache is read-only. Rerunning with XDG_CACHE_HOME and Go lint caches under target/, without changing gate policy.
