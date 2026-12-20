@@ -31,3 +31,4 @@ Wasm README example also printed the old version; corrected that expected output
 Wasm documentation and README examples now pass; remaining-stage run is building and linting the PyO3 binding and testing packaging.
 PyO3 lint and release build pass. Shell extraction through the abbreviated display wrapper failed, so resumed unchanged gate stages using a direct file read instead.
 Wasm examples and PyO3 build/lint passed; running Python API parity, ctypes replay, and wheel tests before Perl and application bindings.
+Python API parity (24), package (216), and wheel (8) tests passed. Perl replay passed; synchronized its distribution version, revision entry, and tarball test/gate expectations to Cargo 0.2.0.

@@ -562,8 +562,8 @@ step "Perl: standalone CPAN tarball smoke test"
   perl Makefile.PL
   make -j 2 distcheck
   make -j 2 dist
-  tar -xzf Math-RiceMath-Frame-v0.1.1.tar.gz -C "$PERL_UNPACK_TMP"
-  cd "$PERL_UNPACK_TMP/Math-RiceMath-Frame-v0.1.1"
+  tar -xzf Math-RiceMath-Frame-v0.2.0.tar.gz -C "$PERL_UNPACK_TMP"
+  cd "$PERL_UNPACK_TMP/Math-RiceMath-Frame-v0.2.0"
   perl Makefile.PL
   env -u RICEMATH_FRAME_RESULTS RICEMATH_FRAME_LIB="$PERL_NATIVE" make -j 2 test
 )
