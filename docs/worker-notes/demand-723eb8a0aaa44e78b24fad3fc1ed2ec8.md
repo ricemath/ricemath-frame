@@ -34,3 +34,4 @@ Wasm examples and PyO3 build/lint passed; running Python API parity, ctypes repl
 Python API parity (24), package (216), and wheel (8) tests passed. Perl replay passed; synchronized its distribution version, revision entry, and tarball test/gate expectations to Cargo 0.2.0.
 Perl lint, replay, and standalone package checks are running with the synchronized distribution version; MATLAB and Excel checks follow.
 MATLAB replay matched all 8158 lines; test_pkg requires DESCRIPTION Version to match Cargo, now synchronized to 0.2.0. Continuing remaining gate stages.
+MATLAB package metadata is synchronized; replay and application-binding gate stages are running before the final complete gate command.
