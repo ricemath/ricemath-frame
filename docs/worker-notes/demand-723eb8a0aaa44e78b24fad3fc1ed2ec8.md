@@ -5,3 +5,5 @@ The new Rust test failed on the old API as expected; Section3 and all identified
 Focused frame3d tests pass (12); lint caught an 81-line Ada test helper, now shortened by naming its section. The gate reached clippy and will be rerun after this correction.
 Both workspace clippy modes pass; focused tests cover f32/f64 bits, all six invalid section fields, and geometry-first errors. Base API comparison checks C headers, TypeScript declarations, other core files, and unchanged arithmetic.
 The gate has passed language lints and is running workspace tests; all-features clippy passed after simplifying a test function reference.
+Corrected the comparison method to git diff (blob display is abbreviated in this environment): protected API source, headers, declarations, fixture files, and oracle generators have no diff from base 4b7b3b6a.
+Final focused run passes all 13 tests. API and fixture diff checks passed; the full gate has passed workspace fixture replay and Ada comparison so far.
