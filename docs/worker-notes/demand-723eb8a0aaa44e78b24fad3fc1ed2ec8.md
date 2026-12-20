@@ -20,3 +20,4 @@ Full gate rerun is checking the completed changes with the Go version synchroniz
 The full rerun continues without failures; section tests, clippy modes, fixture checks, and base API comparison remain passed.
 Go documentation test also requires its changelog top version to match the constant; added the 0.2.0 entry and will run Go tests before the full rerun.
 Ada gate explicitly compares both Ada metadata and Version against Cargo.toml, so synchronized those existing version fields to 0.2.0 as required.
+The full gate is rerunning with Go changelog and Ada version metadata synchronized to 0.2.0; all API edits remain restricted to Section3 and global_stiffness.
