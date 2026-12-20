@@ -30,3 +30,4 @@ Latest full gate rerun has passed Rust suites and continues through cross-target
 Wasm README example also printed the old version; corrected that expected output. Running the unchanged remaining gate stages before the final full pass.
 Wasm documentation and README examples now pass; remaining-stage run is building and linting the PyO3 binding and testing packaging.
 PyO3 lint and release build pass. Shell extraction through the abbreviated display wrapper failed, so resumed unchanged gate stages using a direct file read instead.
+Wasm examples and PyO3 build/lint passed; running Python API parity, ctypes replay, and wheel tests before Perl and application bindings.
