@@ -41,3 +41,4 @@ All remaining stages ended GATE GREEN, including XLL zero-difference replay and 
 Final full gate is progressing; diff whitespace, lint baseline, and all fixture manifest checks pass on the completed file set.
 Final full gate passed Rust suites and is progressing through ARM64 SIMD, Go, Ada, and remaining bindings with no source changes.
 Final full run passed ARM64 SIMD, Go, Ada, wasm replay/examples, and Python API parity. Package and application-binding checks are continuing.
+Final full run passed Python package and wheel tests; Perl lint and replay tests are proceeding successfully before MATLAB/Excel/XLL/R.
