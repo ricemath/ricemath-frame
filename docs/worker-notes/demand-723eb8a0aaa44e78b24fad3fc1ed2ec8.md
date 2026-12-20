@@ -25,3 +25,4 @@ Gate rerun continues through the cached Rust and cross-target checks after metad
 Go lint, race tests, and benchmarks pass with synchronized versions; gate is continuing through Go cross-builds and the remaining bindings.
 Go checks all passed, including standalone-module and cross-build checks; Ada built and proved all 15 SPARK checks, with AUnit building next.
 Ada AUnit and wasm 8158-row bit replay passed. Updated docs/wasm.md expected version output from 0.1.1 to 0.2.0 after its executable documentation check identified the stale line.
+Final full rerun is underway after correcting the wasm documentation version; arithmetic, fixtures, and external ABI signatures remain unchanged.
