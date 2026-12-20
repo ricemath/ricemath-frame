@@ -3,7 +3,7 @@ package Math::RiceMath::Frame;
 use 5.020;
 use strict;
 use warnings;
-our $VERSION = 'v0.1.1';
+our $VERSION = 'v0.2.0';
 use Carp           qw(croak);
 use Cwd            qw(abs_path);
 use File::Basename qw(dirname);
@@ -184,7 +184,7 @@ Math::RiceMath::Frame - Calculate plane frame and truss movements and forces
 
 =head1 VERSION
 
-Version v0.1.1.
+Version v0.2.0.
 
 =head1 SYNOPSIS
 

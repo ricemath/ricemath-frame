@@ -493,9 +493,9 @@ cp target/release/libricemath_frame_capi.so python/pyrmathframe/_lib/libricemath
 REPO="$PWD"
 (cd python && maturin build --quiet --release --offline --locked --target-dir "$REPO/target/pyo3-build" --out "$REPO/target/wheels")
 shopt -s nullglob
-WHEELS=(target/wheels/pyrmathframe-0.1.1-cp311-abi3-*.whl)
+WHEELS=(target/wheels/pyrmathframe-0.2.0-cp311-abi3-*.whl)
 shopt -u nullglob
-[ "${#WHEELS[@]}" -eq 1 ] || fail "expected exactly one pyrmathframe-0.1.1-cp311-abi3-*.whl, found ${#WHEELS[@]}"
+[ "${#WHEELS[@]}" -eq 1 ] || fail "expected exactly one pyrmathframe-0.2.0-cp311-abi3-*.whl, found ${#WHEELS[@]}"
 # The listing is read into a variable first: grep -q closing a pipe early makes zipfile -l fail on EPIPE.
 WHEEL_LISTING="$(python3 -m zipfile -l "${WHEELS[0]}")"
 grep -q '^pyrmathframe/_native_pyo3\.abi3\.so ' <<<"$WHEEL_LISTING" || fail "${WHEELS[0]} holds no pyo3 module"
@@ -562,8 +562,8 @@ step "Perl: standalone CPAN tarball smoke test"
   perl Makefile.PL
   make -j 2 distcheck
   make -j 2 dist
-  tar -xzf Math-RiceMath-Frame-v0.1.1.tar.gz -C "$PERL_UNPACK_TMP"
-  cd "$PERL_UNPACK_TMP/Math-RiceMath-Frame-v0.1.1"
+  tar -xzf Math-RiceMath-Frame-v0.2.0.tar.gz -C "$PERL_UNPACK_TMP"
+  cd "$PERL_UNPACK_TMP/Math-RiceMath-Frame-v0.2.0"
   perl Makefile.PL
   env -u RICEMATH_FRAME_RESULTS RICEMATH_FRAME_LIB="$PERL_NATIVE" make -j 2 test
 )
