@@ -366,18 +366,69 @@ fn section_struct_preserves_global_stiffness_bits_and_errors() {
                 assert_eq!(got.to_bits(), want.to_bits());
             }
             for bad in [0.0, -1.0, <$t>::NAN, <$t>::INFINITY] {
-                let invalid = Section3 { e: bad, ..section };
-                assert_eq!(
-                    global_stiffness(invalid, start, end, up),
-                    local_stiffness(bad, 80.0, 5.0, 2.0, 3.0, 1.0, 4.0)
-                );
-                assert_eq!(
-                    global_stiffness(invalid, start, start, up),
-                    global_stiffness(section, start, start, up)
-                );
+                for invalid in [
+                    Section3 { e: bad, ..section },
+                    Section3 { g: bad, ..section },
+                    Section3 {
+                        area: bad,
+                        ..section
+                    },
+                    Section3 { iy: bad, ..section },
+                    Section3 { iz: bad, ..section },
+                    Section3 { j: bad, ..section },
+                ] {
+                    let Section3 {
+                        e,
+                        g,
+                        area,
+                        iy,
+                        iz,
+                        j,
+                    } = invalid;
+                    assert_eq!(
+                        global_stiffness(invalid, start, end, up),
+                        local_stiffness(e, g, area, iy, iz, j, 4.0)
+                    );
+                    assert_eq!(
+                        global_stiffness(invalid, start, start, up),
+                        global_stiffness(section, start, start, up)
+                    );
+                }
             }
         }};
     }
     check!(f64);
     check!(f32);
+}
+
+// Given the section API, when compiled and checked, then the signature and release contract hold.
+#[test]
+fn section_api_and_breaking_release_contract() {
+    let section = Section3 {
+        e: E,
+        g: G,
+        area: A,
+        iy: IY,
+        iz: IZ,
+        j: J,
+    };
+    let stiffness: fn(Section3<f64>, [f64; 3], [f64; 3], [f64; 3]) -> _ = global_stiffness;
+    assert!(stiffness(section, BAR[0], BAR[1], UP).is_ok());
+    assert_eq!(ricemath_frame::VERSION, "0.2.0");
+    let notes = include_str!("../CHANGELOG.md");
+    let release = notes
+        .split("## Rust 0.2.0\n")
+        .nth(1)
+        .unwrap()
+        .split("\n## ")
+        .next()
+        .unwrap();
+    assert!(release.contains("Breaking:") && release.contains("frame3d::global_stiffness"));
+    assert!(release.contains("frame3d::Section3<T>"));
+    assert!(
+        !include_str!("../tools/lint/baseline.txt")
+            .lines()
+            .any(|line| line.starts_with("src/frame3d.rs "))
+    );
+    assert!(!include_str!("../src/frame3d.rs").contains("clippy::too_many_arguments"));
 }
