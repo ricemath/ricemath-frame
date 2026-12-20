@@ -318,3 +318,41 @@ fn combination_equals_solution_of_combined_loads() {
     let extra = combine(&[&dead], &factors, &mut [0.0; 6]);
     assert!(matches!(extra, Err(Error::InvalidInput { .. })));
 }
+
+#[test]
+fn section_struct_preserves_global_stiffness_bits_and_errors() {
+    // Given the six section properties, when grouped, then both precisions retain local-axis bits.
+    macro_rules! check {
+        ($t:ty) => {{
+            let section = ricemath_frame::frame3d::Section3 {
+                e: 200.0 as $t,
+                g: 80.0,
+                area: 5.0,
+                iy: 2.0,
+                iz: 3.0,
+                j: 1.0,
+            };
+            let start = [0.0; 3];
+            let end = [4.0, 0.0, 0.0];
+            let up = [0.0, 1.0, 0.0];
+            let got = global_stiffness(section, start, end, up).unwrap();
+            let local = local_stiffness(200.0 as $t, 80.0, 5.0, 2.0, 3.0, 1.0, 4.0).unwrap();
+            for (got, want) in got.as_flattened().iter().zip(local.as_flattened()) {
+                assert_eq!(got.to_bits(), want.to_bits());
+            }
+            for bad in [0.0, -1.0, <$t>::NAN, <$t>::INFINITY] {
+                let invalid = ricemath_frame::frame3d::Section3 { e: bad, ..section };
+                assert_eq!(
+                    global_stiffness(invalid, start, end, up),
+                    local_stiffness(bad, 80.0, 5.0, 2.0, 3.0, 1.0, 4.0)
+                );
+                assert_eq!(
+                    global_stiffness(invalid, start, start, up),
+                    global_stiffness(section, start, start, up)
+                );
+            }
+        }};
+    }
+    check!(f64);
+    check!(f32);
+}
