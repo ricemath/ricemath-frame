@@ -7,3 +7,4 @@ Both workspace clippy modes pass; focused tests cover f32/f64 bits, all six inva
 The gate has passed language lints and is running workspace tests; all-features clippy passed after simplifying a test function reference.
 Corrected the comparison method to git diff (blob display is abbreviated in this environment): protected API source, headers, declarations, fixture files, and oracle generators have no diff from base 4b7b3b6a.
 Final focused run passes all 13 tests. API and fixture diff checks passed; the full gate has passed workspace fixture replay and Ada comparison so far.
+Workspace tests and all 70 Rust doctests passed; validation-report comparison is unchanged. Full gate is now testing no_std and SIMD variants.
