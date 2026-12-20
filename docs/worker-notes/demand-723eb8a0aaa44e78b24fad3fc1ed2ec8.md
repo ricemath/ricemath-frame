@@ -12,3 +12,4 @@ Waiting for no_std/SIMD build variants in the project gate; no further source ch
 No_std replay tests passed so far; fixture manifest still matches all five files. Waiting for remaining SIMD, cross-target, and binding gate checks.
 Gate passed Rust variants, documentation, microcontroller builds, 556 C smoke checks, and Fortran replays with zero failures; remaining language bindings are running.
 Gate stopped at Go staticcheck because its default cache is read-only. Rerunning with XDG_CACHE_HOME and Go lint caches under target/, without changing gate policy.
+Gate rerun is progressing with writable local caches; all source changes are complete and the direct lint checks pass.
