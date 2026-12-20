@@ -35,3 +35,6 @@ Python API parity (24), package (216), and wheel (8) tests passed. Perl replay p
 Perl lint, replay, and standalone package checks are running with the synchronized distribution version; MATLAB and Excel checks follow.
 MATLAB replay matched all 8158 lines; test_pkg requires DESCRIPTION Version to match Cargo, now synchronized to 0.2.0. Continuing remaining gate stages.
 MATLAB package metadata is synchronized; replay and application-binding gate stages are running before the final complete gate command.
+MATLAB package install and all replay tests pass; all 67 Excel tests pass. Remaining-stage run is building and testing the Windows XLL.
+XLL replay passed 4127 rows with zero differences and all 52 registration/UDF checks; final R package checks are running.
+All remaining stages ended GATE GREEN, including XLL zero-difference replay and R 8269 passes. Starting the final full tools/gate.sh run from its first stage.
