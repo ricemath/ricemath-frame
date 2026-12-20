@@ -16,3 +16,4 @@ Gate rerun is progressing with writable local caches; all source changes are com
 Writable-cache rerun has repeated the Rust checks successfully and continues toward language binding validation.
 Go staticcheck and golangci-lint now pass with 0 issues using writable caches; gate is running Go race tests and then the remaining bindings.
 Go TestVersionAndModule requires the Go version constant to follow Cargo.toml; updated it to 0.2.0. Rerunning the full gate with writable caches.
+Full gate rerun is checking the completed changes with the Go version synchronized; no fixtures or external ABI declarations changed.
