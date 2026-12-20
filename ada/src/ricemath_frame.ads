@@ -1,7 +1,7 @@
 package Ricemath_Frame
   with SPARK_Mode => On
 is
-   Version : constant String := "0.1.1";
+   Version : constant String := "0.2.0";
    type Status_Kind is (Success, Invalid_Input, Unstable, No_Value);
    --  Length discriminants keep error text in the value without allocation.
    type Error

@@ -4,6 +4,10 @@ All notable changes to this module are in this file. The form follows [Keep a Ch
 
 Each release is the git tag `go/v<version>`.
 
+## [0.2.0]
+
+- Match the Rust crate version for the `frame3d::Section3` API change; the Go API is unchanged.
+
 ## [0.1.1]
 
 First Go release.
