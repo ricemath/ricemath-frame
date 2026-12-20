@@ -28,3 +28,5 @@ Ada AUnit and wasm 8158-row bit replay passed. Updated docs/wasm.md expected ver
 Final full rerun is underway after correcting the wasm documentation version; arithmetic, fixtures, and external ABI signatures remain unchanged.
 Latest full gate rerun has passed Rust suites and continues through cross-target and binding checks; awaiting the final packaging/application stages.
 Wasm README example also printed the old version; corrected that expected output. Running the unchanged remaining gate stages before the final full pass.
+Wasm documentation and README examples now pass; remaining-stage run is building and linting the PyO3 binding and testing packaging.
+PyO3 lint and release build pass. Shell extraction through the abbreviated display wrapper failed, so resumed unchanged gate stages using a direct file read instead.
