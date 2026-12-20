@@ -22,3 +22,4 @@ Go documentation test also requires its changelog top version to match the const
 Ada gate explicitly compares both Ada metadata and Version against Cargo.toml, so synchronized those existing version fields to 0.2.0 as required.
 The full gate is rerunning with Go changelog and Ada version metadata synchronized to 0.2.0; all API edits remain restricted to Section3 and global_stiffness.
 Gate rerun continues through the cached Rust and cross-target checks after metadata synchronization; no new failure reported.
+Go lint, race tests, and benchmarks pass with synchronized versions; gate is continuing through Go cross-builds and the remaining bindings.
