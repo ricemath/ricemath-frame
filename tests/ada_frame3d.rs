@@ -116,8 +116,20 @@ fn expected() -> Vec<f64> {
     out.extend_from_slice(frame3d::rotation(start, end, up).unwrap().as_flattened());
     let local = frame3d::local_stiffness(200.0, 80.0, 5.0, 2.0, 3.0, 1.0, 4.0).unwrap();
     out.extend_from_slice(local.as_flattened());
-    let global =
-        frame3d::global_stiffness(200.0, 80.0, 5.0, 2.0, 3.0, 1.0, start, end, up).unwrap();
+    let global = frame3d::global_stiffness(
+        frame3d::Section3 {
+            e: 200.0,
+            g: 80.0,
+            area: 5.0,
+            iy: 2.0,
+            iz: 3.0,
+            j: 1.0,
+        },
+        start,
+        end,
+        up,
+    )
+    .unwrap();
     out.extend_from_slice(global.as_flattened());
 
     let nodes = [start, end];

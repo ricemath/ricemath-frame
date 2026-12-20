@@ -5,7 +5,7 @@
 //! Local y lies in the plane of x and `up`, z = x cross y. End: `[u, v, w, rx, ry, rz]`.
 
 use ricemath_frame::frame3d::{
-    Frame3, Member3, MemberLoad3, NodalLoad3, Support3, amplify_p_delta_af, combine,
+    Frame3, Member3, MemberLoad3, NodalLoad3, Section3, Support3, amplify_p_delta_af, combine,
     global_stiffness, local_stiffness, member_end_forces, rotation, solve, solve_p_delta,
 };
 use ricemath_frame::{Error, work_len};
@@ -108,7 +108,20 @@ fn rotation_and_global_stiffness_follow_local_axes() {
     let got = rotation(start, end, up).unwrap();
     close(got.as_flattened(), skew.as_flattened(), 1e-12);
     // Source E1, E2: the stiffness along each local axis of this member of length 7.
-    let k = global_stiffness(E, G, A, IY, IZ, J, start, end, up).unwrap();
+    let k = global_stiffness(
+        Section3 {
+            e: E,
+            g: G,
+            area: A,
+            iy: IY,
+            iz: IZ,
+            j: J,
+        },
+        start,
+        end,
+        up,
+    )
+    .unwrap();
     let along = [E * A / 7.0, 12.0 * E * IZ / 343.0, 12.0 * E * IY / 343.0];
     for (axis, stiffness) in skew.iter().zip(along) {
         for row in 0..3 {
@@ -124,7 +137,19 @@ fn zero_length_member_and_parallel_up_are_refused() {
     // Source: a member of length zero, or with `up` along it, has no local axes.
     let local = local_stiffness(E, G, A, IY, IZ, J, 0.0);
     assert!(matches!(local, Err(Error::InvalidInput { .. })));
-    let global = global_stiffness(E, G, A, IY, IZ, J, p, p, UP);
+    let global = global_stiffness(
+        Section3 {
+            e: E,
+            g: G,
+            area: A,
+            iy: IY,
+            iz: IZ,
+            j: J,
+        },
+        p,
+        p,
+        UP,
+    );
     assert!(matches!(global, Err(Error::InvalidInput { .. })));
     let parallel = rotation(BAR[0], [0.0, 2.0, 0.0], UP);
     assert!(matches!(parallel, Err(Error::InvalidInput { .. })));
@@ -324,8 +349,8 @@ fn section_struct_preserves_global_stiffness_bits_and_errors() {
     // Given the six section properties, when grouped, then both precisions retain local-axis bits.
     macro_rules! check {
         ($t:ty) => {{
-            let section = ricemath_frame::frame3d::Section3 {
-                e: 200.0 as $t,
+            let section: Section3<$t> = Section3 {
+                e: 200.0,
                 g: 80.0,
                 area: 5.0,
                 iy: 2.0,
@@ -336,12 +361,12 @@ fn section_struct_preserves_global_stiffness_bits_and_errors() {
             let end = [4.0, 0.0, 0.0];
             let up = [0.0, 1.0, 0.0];
             let got = global_stiffness(section, start, end, up).unwrap();
-            let local = local_stiffness(200.0 as $t, 80.0, 5.0, 2.0, 3.0, 1.0, 4.0).unwrap();
+            let local = local_stiffness::<$t>(200.0, 80.0, 5.0, 2.0, 3.0, 1.0, 4.0).unwrap();
             for (got, want) in got.as_flattened().iter().zip(local.as_flattened()) {
                 assert_eq!(got.to_bits(), want.to_bits());
             }
             for bad in [0.0, -1.0, <$t>::NAN, <$t>::INFINITY] {
-                let invalid = ricemath_frame::frame3d::Section3 { e: bad, ..section };
+                let invalid = Section3 { e: bad, ..section };
                 assert_eq!(
                     global_stiffness(invalid, start, end, up),
                     local_stiffness(bad, 80.0, 5.0, 2.0, 3.0, 1.0, 4.0)

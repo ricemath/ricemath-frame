@@ -17,6 +17,34 @@ use crate::model::check_slices;
 
 type Matrix<T> = [[T; 12]; 12];
 
+/// Material and section properties for [`global_stiffness`].
+///
+/// Units: `e`, `g` force/length^2; `area` length^2; `iy`, `iz`, `j` length^4.
+/// All six properties must be finite and greater than zero when used.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_frame::frame3d::Section3;
+/// let section = Section3 { e: 200.0_f64, g: 80.0, area: 1.0, iy: 1.0, iz: 1.0, j: 1.0 };
+/// assert_eq!(section.area, 1.0);
+/// ```
+#[derive(Clone, Copy, Debug)]
+pub struct Section3<T> {
+    /// Young's modulus.
+    pub e: T,
+    /// Shear modulus.
+    pub g: T,
+    /// Cross-section area.
+    pub area: T,
+    /// Second moment of area about local `y`.
+    pub iy: T,
+    /// Second moment of area about local `z`.
+    pub iz: T,
+    /// Torsion constant.
+    pub j: T,
+}
+
 /// A prismatic member of a space frame.
 ///
 /// Units: `e`, `g` force/length^2; `area` length^2; `iy`, `iz`, `j` length^4; `up` any length.
@@ -372,8 +400,9 @@ fn rotate_matrix<T: Float>(r: &[[T; 3]; 3], k: &Matrix<T>) -> Matrix<T> {
 /// # Examples
 ///
 /// ```
-/// use ricemath_frame::frame3d::global_stiffness;
-/// let k = global_stiffness(200.0_f64, 80.0, 1.0, 1.0, 1.0, 1.0, [0.0; 3], [0.0, 2.0, 0.0],
+/// use ricemath_frame::frame3d::{Section3, global_stiffness};
+/// let section = Section3 { e: 200.0_f64, g: 80.0, area: 1.0, iy: 1.0, iz: 1.0, j: 1.0 };
+/// let k = global_stiffness(section, [0.0; 3], [0.0, 2.0, 0.0],
 ///     [1.0, 0.0, 0.0]).unwrap();
 /// assert_eq!(k[1][1], 100.0); // EA / l along global Y
 /// ```
@@ -381,22 +410,21 @@ fn rotate_matrix<T: Float>(r: &[[T; 3]; 3], k: &Matrix<T>) -> Matrix<T> {
 /// # See also
 ///
 /// [`local_stiffness`], [`rotation`].
-#[expect(
-    clippy::too_many_arguments,
-    reason = "stays: public signature (section values, two ends, up vector); a change would break the API"
-)]
 pub fn global_stiffness<T: Float>(
-    e: T,
-    g: T,
-    area: T,
-    iy: T,
-    iz: T,
-    j: T,
+    section: Section3<T>,
     start: [T; 3],
     end: [T; 3],
     up: [T; 3],
 ) -> Result<[[T; 12]; 12], Error> {
     let (l, r) = axes(start, end, up)?;
+    let Section3 {
+        e,
+        g,
+        area,
+        iy,
+        iz,
+        j,
+    } = section;
     let k = rotate_matrix(&r, &local_stiffness(e, g, area, iy, iz, j, l)?);
     for row in k {
         values(row)?;

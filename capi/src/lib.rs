@@ -253,7 +253,7 @@ pub extern "C" fn rm_frame_version() -> *const c_char {
 
 macro_rules! export {
     ($doc:literal, $name:ident, $core:path, $t:ty, ($($arg:ident: $ty:ty),*), $out:ty,
-     [$($pointer:ident),*], [$($release:ident)?], [$($value:ident),*]) => {
+     [$($pointer:ident),*], [$($release:ident)?], [$($value:expr),*]) => {
         #[doc = $doc]
         /// Returns a status code; the output is written only on success.
         /// # Safety
@@ -466,7 +466,7 @@ macro_rules! frame3d_exports {
         #[rustfmt::skip]
         export!("Local stiffness of a 3-D member, row-major 12 x 12, in consistent caller units.", $local, ricemath_frame::frame3d::local_stiffness, $t, (e: $t, g: $t, area: $t, iy: $t, iz: $t, j: $t, l: $t), [[$t; 12]; 12], [], [], [e, g, area, iy, iz, j, l]);
         #[rustfmt::skip]
-        export!("Global stiffness of a 3-D member, row-major 12 x 12, in consistent caller units.", $global, ricemath_frame::frame3d::global_stiffness, $t, (e: $t, g: $t, area: $t, iy: $t, iz: $t, j: $t, start: *const [$t; 3], end: *const [$t; 3], up: *const [$t; 3]), [[$t; 12]; 12], [start, end, up], [], [e, g, area, iy, iz, j, start, end, up]);
+        export!("Global stiffness of a 3-D member, row-major 12 x 12, in consistent caller units.", $global, ricemath_frame::frame3d::global_stiffness, $t, (e: $t, g: $t, area: $t, iy: $t, iz: $t, j: $t, start: *const [$t; 3], end: *const [$t; 3], up: *const [$t; 3]), [[$t; 12]; 12], [start, end, up], [], [ricemath_frame::frame3d::Section3 { e, g, area, iy, iz, j }, start, end, up]);
         #[rustfmt::skip]
         export!("Amplified first-order P-Delta result, `first_order` / (1 - p / `p_cr`).", $amp, ricemath_frame::frame3d::amplify_p_delta_af, $t, (first_order: $t, p: $t, p_cr: $t), $t, [], [], [first_order, p, p_cr]);
         /// Linear combination of `count` result vectors of `len` entries each.
@@ -1100,9 +1100,21 @@ mod tests {
                 assert_eq!(code, RM_FRAME_OK);
                 assert_eq!(
                     m.map(|v| v.map(<$t>::to_bits)),
-                    f3::global_stiffness(e, g, a, iy, iz, j, s, t, up)
-                        .unwrap()
-                        .map(|v| v.map(<$t>::to_bits))
+                    f3::global_stiffness(
+                        f3::Section3 {
+                            e,
+                            g,
+                            area: a,
+                            iy,
+                            iz,
+                            j
+                        },
+                        s,
+                        t,
+                        up
+                    )
+                    .unwrap()
+                    .map(|v| v.map(<$t>::to_bits))
                 );
                 let mut amp: $t = 0.0;
                 // SAFETY: live aligned value; null detail is allowed.

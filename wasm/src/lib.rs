@@ -237,12 +237,14 @@ fn frame3d_call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Re
                 "e", "g", "area", "iy", "iz", "j", "start", "end", "up", "out",
             ];
             let result = frame3d::global_stiffness(
-                e,
-                g,
-                area,
-                iy,
-                iz,
-                j,
+                frame3d::Section3 {
+                    e,
+                    g,
+                    area,
+                    iy,
+                    iz,
+                    j,
+                },
                 [sx, sy, sz],
                 [ex, ey, ez],
                 [ux, uy, uz],
@@ -1212,7 +1214,19 @@ mod tests {
             &[&sec[..], &[3.0]].concat(),
             local.map(|m| m.into_iter().flatten()),
         );
-        let global = f3::global_stiffness(q[0], q[1], q[2], q[3], q[4], q[5], v(s), v(t), v(up));
+        let global = f3::global_stiffness(
+            f3::Section3 {
+                e: q[0],
+                g: q[1],
+                area: q[2],
+                iy: q[3],
+                iz: q[4],
+                j: q[5],
+            },
+            v(s),
+            v(t),
+            v(up),
+        );
         eq::<T>(
             45,
             &[&sec[..], &s, &t, &up].concat(),

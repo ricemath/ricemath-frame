@@ -12,6 +12,8 @@ These parts are in the repository. They are in no package registry yet. Build th
 - Go package: build it from a checkout, as `docs/go.md` shows. `go get` does not work yet.
 - Perl, MATLAB and Octave, and Excel: each has a page in `docs/` that shows how to build it from a checkout.
 - Rust: batch functions `fef_uniform_batch`, `fef_point_batch` and `fef_couple_batch`. They take slices and give the same bits as the single call. They are in the Rust library only.
+## Rust 0.2.0
+- Breaking: `frame3d::global_stiffness(section: Section3<T>, start: [T; 3], end: [T; 3], up: [T; 3])` groups `e`, `g`, `area`, `iy`, `iz`, and `j` in the new public `frame3d::Section3<T>` struct. Arithmetic and the C and TypeScript signatures are unchanged.
 ## Python 0.1.1 (2026-12-11)
 - First release of the Python package `pyrmathframe` on PyPI: `pip install pyrmathframe`.
 - It calls the C library with `ctypes`. Every function works in `f64` and `f32`, and gives the same bits as the native build.

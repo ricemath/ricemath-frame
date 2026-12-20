@@ -314,7 +314,19 @@ fn global3<T: Value>(py: Python<'_>, args: &Bound<'_, PyTuple>) -> PyResult<Py<P
     let (e, g, area, iy, iz, j) = (e?, g?, area?, iy?, iz?, j?);
     let value = py
         .detach(move || {
-            ricemath_frame::frame3d::global_stiffness(e, g, area, iy, iz, j, start, end, up)
+            ricemath_frame::frame3d::global_stiffness(
+                ricemath_frame::frame3d::Section3 {
+                    e,
+                    g,
+                    area,
+                    iy,
+                    iz,
+                    j,
+                },
+                start,
+                end,
+                up,
+            )
         })
         .map_err(|error| fail(py, &error, inputs))?;
     matrix(py, &value)
