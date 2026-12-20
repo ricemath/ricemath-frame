@@ -3,3 +3,4 @@ I will preserve arithmetic order, update callers and API documentation, and remo
 I will prove the change with Rust tests, lint checks, and the configured project gate.
 The new Rust test failed on the old API as expected; Section3 and all identified callers are now updated without changing arithmetic.
 Focused frame3d tests pass (12); lint caught an 81-line Ada test helper, now shortened by naming its section. The gate reached clippy and will be rerun after this correction.
+Both workspace clippy modes pass; focused tests cover f32/f64 bits, all six invalid section fields, and geometry-first errors. Base API comparison checks C headers, TypeScript declarations, other core files, and unchanged arithmetic.

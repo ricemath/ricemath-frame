@@ -412,7 +412,7 @@ fn section_api_and_breaking_release_contract() {
         iz: IZ,
         j: J,
     };
-    let stiffness: fn(Section3<f64>, [f64; 3], [f64; 3], [f64; 3]) -> _ = global_stiffness;
+    let stiffness = global_stiffness::<f64>;
     assert!(stiffness(section, BAR[0], BAR[1], UP).is_ok());
     assert_eq!(ricemath_frame::VERSION, "0.2.0");
     let notes = include_str!("../CHANGELOG.md");
