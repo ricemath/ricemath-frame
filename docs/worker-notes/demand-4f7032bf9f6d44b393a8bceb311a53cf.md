@@ -19,3 +19,5 @@ The gate rerun passed staticcheck and golangci-lint with writable cache paths. I
 Go lint, race tests and cross builds passed. Ada checks are running; Python wheel validation remains in the same gate run.
 
 Ada and WebAssembly checks passed, including 8158 fixture rows with equal bits. Python module API and error tests passed (24 tests); package and installed-wheel checks are next.
+
+Python package tests passed (228), and the built wheel installed and passed all 8 replay/packaging tests. Perl and MATLAB passed. Excel checks are running.
