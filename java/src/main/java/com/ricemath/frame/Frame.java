@@ -97,11 +97,16 @@ public final class Frame {
      * @param memberLoads member loads in consistent caller units
      */
     public record FrameF32(float[] nodes, MemberF32[] members, SupportF32[] supports, NodalLoadF32[] loads, MemberLoadF32[] memberLoads) { }
-    /** Error category decoded from a C error code. @param code encoded C error @return category */
+    /** Error category decoded from a C error code.
+     * @param code encoded C error
+     * @return category */
     public static FrameException.Kind errorKind(int code) { return FrameException.Kind.from(Native.fixedInt("error_kind", code)); }
-    /** Error category name. @param code encoded C error @return name */
+    /** Error category name.
+     * @param code encoded C error
+     * @return name */
     public static String errorKindName(int code) { return Native.fixedString("error_kind_name", code); }
-    /** Library version. @return version */
+    /** Library version.
+     * @return version */
     public static String version() { return Native.fixedString("version"); }
     /** frame local stiffness in consistent caller units.
      * @param e e (arrays use C row-major order; lengths are counts)

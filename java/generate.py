@@ -40,7 +40,7 @@ for name, fields in structs.items():
     params = ', '.join(jt + ' ' + camel(n) for n,jt,_,_ in fields)
     doc = '\n'.join('     * @param ' + camel(n) + ' ' + ('flat x,y coordinates' if n == 'nodes' else n.replace('_',' ') + ' in consistent caller units') for n,_,_,_ in fields)
     lines += ['    /** C model value.\n' + doc + '\n     */', '    public record ' + cls(name) + '(' + params + ') { }']
-lines += ['    /** Error category decoded from a C error code. @param code encoded C error @return category */', '    public static FrameException.Kind errorKind(int code) { return FrameException.Kind.from(Native.fixedInt("error_kind", code)); }', '    /** Error category name. @param code encoded C error @return name */', '    public static String errorKindName(int code) { return Native.fixedString("error_kind_name", code); }', '    /** Library version. @return version */', '    public static String version() { return Native.fixedString("version"); }']
+lines += ['    /** Error category decoded from a C error code.\n     * @param code encoded C error\n     * @return category */', '    public static FrameException.Kind errorKind(int code) { return FrameException.Kind.from(Native.fixedInt("error_kind", code)); }', '    /** Error category name.\n     * @param code encoded C error\n     * @return name */', '    public static String errorKindName(int code) { return Native.fixedString("error_kind_name", code); }', '    /** Library version.\n     * @return version */', '    public static String version() { return Native.fixedString("version"); }']
 protos = re.findall(r'int32_t rm_frame_(\w+)\(([^;]+)\);',header)
 metadata = []
 for name, sig in protos:
