@@ -1,6 +1,6 @@
 //! Given/When/Then acceptance tests for lint standard v1.
 
-mod common;
+mod outside_program;
 use std::path::Path;
 use std::process::{Command, Output};
 
@@ -34,7 +34,7 @@ fn exceptions(source: &str) -> String {
 // Given the repository, when checked, then fixed configs and both baselines agree.
 #[test]
 fn repository_matches_standard_and_gate_runs_all_languages() {
-    if !common::program_starts("python3") {
+    if !outside_program::program_starts("python3") {
         return;
     }
     let output = checker(&[]);
@@ -61,7 +61,7 @@ fn repository_matches_standard_and_gate_runs_all_languages() {
 // Given a valid copy, when mutated, then allow, weakened tables and unlisted expects fail.
 #[test]
 fn self_test_rejects_each_regression() {
-    if !common::program_starts("python3") {
+    if !outside_program::program_starts("python3") {
         return;
     }
     let output = checker(&["--self-test"]);
@@ -71,7 +71,7 @@ fn self_test_rejects_each_regression() {
 // Given Rust attributes, when scanned, then conditional bans and per-lint counts apply.
 #[test]
 fn counts_lints_and_rejects_missing_reasons_and_conditional_allow() {
-    if !common::program_starts("python3") {
+    if !outside_program::program_starts("python3") {
         return;
     }
     assert_eq!(
@@ -95,7 +95,7 @@ fn counts_lints_and_rejects_missing_reasons_and_conditional_allow() {
 // Given descriptive attribute strings, when scanned, then their words are not lint attributes.
 #[test]
 fn ignores_lint_words_inside_attribute_strings() {
-    if !common::program_starts("python3") {
+    if !outside_program::program_starts("python3") {
         return;
     }
     assert_eq!(
@@ -118,7 +118,7 @@ fn ignores_lint_words_inside_attribute_strings() {
 // Given commented policy guards, when checked, then source text alone cannot satisfy the policy.
 #[test]
 fn commented_simd_guards_do_not_satisfy_policy() {
-    if !common::program_starts("python3") {
+    if !outside_program::program_starts("python3") {
         return;
     }
     let output = Command::new("python3")
