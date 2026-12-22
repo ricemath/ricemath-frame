@@ -111,8 +111,9 @@ No native model or array memory survives a call. A call does not retain a Java a
 Independent calls may run from multiple threads. Do not change the same array during a call.
 
 The header has no callback parameter, so no callback interface is required.
-Every header function is available. The two `check_slices` entries take only counts,
-so their Java names are `checkSlices` and `checkSlicesF32` rather than an overload.
+Every header function is available. The C functions `rm_frame_check_slices` and
+`rm_frame_check_slices_f32` take only counts, so their signatures cannot form distinct
+Java overloads. Their Java names are `checkSlices` and `checkSlicesF32`.
 Use `double` arguments (for example `3.0`) for f64 and `float` arguments (`3.0f`) for f32.
 Java can select the float overload for integer literals.
 
