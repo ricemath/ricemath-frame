@@ -292,6 +292,127 @@ fn ldlt<T: Value>(
 }
 pair!(ldlt, ldlt_solve, ldlt_solve_f32, (a, b));
 
+// Source modules `inclined` and `band`. Each works on copies and returns new tuples.
+/// The count `v` as a `usize`, or `ValueError` when it is negative.
+fn count(v: &Bound<'_, PyAny>) -> PyResult<usize> {
+    v.extract::<usize>()
+        .map_err(|_| PyValueError::new_err("a count must be a non-negative integer"))
+}
+
+/// The rotation matrix of an inclined support.
+fn rotation<T: Value>(
+    py: Python<'_>,
+    cos: &Bound<'_, PyAny>,
+    sin: &Bound<'_, PyAny>,
+) -> PyResult<Py<PyAny>> {
+    let inputs = &["cos", "sin", "out"];
+    let (cos, sin) = (scalar::<T>(cos)?, scalar::<T>(sin)?);
+    let value = ricemath_frame::inclined::inclined_rotation(cos, sin)
+        .map_err(|e| fail(py, &e, inputs))?;
+    matrix(py, &value)
+}
+pair!(rotation, inclined_rotation, inclined_rotation_f32, (cos, sin));
+
+/// Rotates one node of a copy of the system; returns the new `(k, f)`.
+fn restrain<T: Value>(
+    py: Python<'_>,
+    k: &Bound<'_, PyAny>,
+    f: &Bound<'_, PyAny>,
+    node: &Bound<'_, PyAny>,
+    cos: &Bound<'_, PyAny>,
+    sin: &Bound<'_, PyAny>,
+) -> PyResult<Py<PyAny>> {
+    let inputs = &["k", "k_len", "f", "n", "node", "cos", "sin"];
+    let (mut k, mut f) = (values::<T>(k)?, values::<T>(f)?);
+    let (node, cos, sin) = (count(node)?, scalar::<T>(cos)?, scalar::<T>(sin)?);
+    let (k, f) = py
+        .detach(move || {
+            ricemath_frame::inclined::inclined_restrain(&mut k, &mut f, node, cos, sin)
+                .map(|()| (k, f))
+        })
+        .map_err(|e| fail(py, &e, inputs))?;
+    Ok(PyTuple::new(py, [vector(py, &k)?, vector(py, &f)?])?
+        .into_any()
+        .unbind())
+}
+pair!(restrain, inclined_restrain, inclined_restrain_f32, (k, f, node, cos, sin));
+
+/// Rotates the local values of one node of a copy of `v` back to global axes.
+fn restore<T: Value>(
+    py: Python<'_>,
+    v: &Bound<'_, PyAny>,
+    node: &Bound<'_, PyAny>,
+    cos: &Bound<'_, PyAny>,
+    sin: &Bound<'_, PyAny>,
+) -> PyResult<Py<PyAny>> {
+    let inputs = &["v", "n", "node", "cos", "sin"];
+    let mut v = values::<T>(v)?;
+    let (node, cos, sin) = (count(node)?, scalar::<T>(cos)?, scalar::<T>(sin)?);
+    let v = py
+        .detach(move || {
+            ricemath_frame::inclined::inclined_restore(&mut v, node, cos, sin).map(|()| v)
+        })
+        .map_err(|e| fail(py, &e, inputs))?;
+    vector(py, &v)
+}
+pair!(restore, inclined_restore, inclined_restore_f32, (v, node, cos, sin));
+
+/// The half-bandwidth of the dense `n x n` matrix `a`.
+fn bandwidth<T: Value>(
+    py: Python<'_>,
+    a: &Bound<'_, PyAny>,
+    n: &Bound<'_, PyAny>,
+) -> PyResult<Py<PyAny>> {
+    let inputs = &["a", "a_len", "n", "out"];
+    let (a, n) = (values::<T>(a)?, count(n)?);
+    let bw = py
+        .detach(move || ricemath_frame::band::half_bandwidth(&a, n))
+        .map_err(|e| fail(py, &e, inputs))?;
+    Ok(bw.into_pyobject(py)?.into_any().unbind())
+}
+pair!(bandwidth, half_bandwidth, half_bandwidth_f32, (a, n));
+
+/// The lower band of the dense `n x n` matrix `a` as a new tuple of `n * (bw + 1)` values.
+fn from_dense<T: Value>(
+    py: Python<'_>,
+    a: &Bound<'_, PyAny>,
+    n: &Bound<'_, PyAny>,
+    bw: &Bound<'_, PyAny>,
+) -> PyResult<Py<PyAny>> {
+    let inputs = &["a", "a_len", "n", "bw", "band", "band_len"];
+    let (a, n, bw) = (values::<T>(a)?, count(n)?, count(bw)?);
+    let size = bw
+        .checked_add(1)
+        .and_then(|w| w.checked_mul(n))
+        .ok_or_else(|| PyValueError::new_err("n * (bw + 1) is too large"))?;
+    let band = py
+        .detach(move || {
+            let mut band = vec![T::from_f64(0.0); size];
+            ricemath_frame::band::band_from_dense(&a, n, bw, &mut band).map(|()| band)
+        })
+        .map_err(|e| fail(py, &e, inputs))?;
+    vector(py, &band)
+}
+pair!(from_dense, band_from_dense, band_from_dense_f32, (a, n, bw));
+
+/// Solves the banded system on copies and returns `x`.
+fn band_solve<T: Value>(
+    py: Python<'_>,
+    band: &Bound<'_, PyAny>,
+    bw: &Bound<'_, PyAny>,
+    b: &Bound<'_, PyAny>,
+) -> PyResult<Py<PyAny>> {
+    let inputs = &["band", "band_len", "bw", "b", "n"];
+    let (mut band, bw, mut b) = (values::<T>(band)?, count(bw)?, values::<T>(b)?);
+    let x = py
+        .detach(move || {
+            ricemath_frame::band::band_ldlt_solve(&mut band, bw, &mut b).map(|()| b)
+        })
+        .map_err(|e| fail(py, &e, inputs))?;
+    vector(py, &x)
+}
+pair!(band_solve, band_ldlt_solve, band_ldlt_solve_f32, (band, bw, b));
+
 // Source module `frame3d`.
 #[rustfmt::skip]
 export!(ricemath_frame::frame3d::rotation, matrix, frame3d_rotation, frame3d_rotation_f32, (start: triple, end: triple, up: triple));
@@ -890,6 +1011,18 @@ fn add_first(module: &Bound<'_, PyModule>) -> PyResult<()> {
         fef_couple_f32,
         ldlt_solve,
         ldlt_solve_f32,
+        inclined_rotation,
+        inclined_rotation_f32,
+        inclined_restrain,
+        inclined_restrain_f32,
+        inclined_restore,
+        inclined_restore_f32,
+        half_bandwidth,
+        half_bandwidth_f32,
+        band_from_dense,
+        band_from_dense_f32,
+        band_ldlt_solve,
+        band_ldlt_solve_f32,
         work_len,
         check_slices,
         check_slices_f32,

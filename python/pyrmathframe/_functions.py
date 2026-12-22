@@ -239,8 +239,87 @@ def _make_combine(suffix: str) -> Callable[..., object]:
     return call
 
 
+def _make_inclined(name: str, suffix: str) -> Callable[..., object]:
+    """Build one inclined-support or banded function; input arrays are never changed."""
+    ctype = ctypes.c_float if suffix else ctypes.c_double
+    function = getattr(LIB, f"rm_frame_{name}{suffix}")
+    pointer, size, detail_type = ctypes.POINTER(ctype), ctypes.c_size_t, ctypes.POINTER(ErrorDetail)
+    shapes = {
+        "inclined_rotation": ([ctype, ctype, pointer], ("cos", "sin")),
+        "inclined_restrain": ([pointer, size, pointer, size, size, ctype, ctype], ("k", "f", "node", "cos", "sin")),
+        "inclined_restore": ([pointer, size, size, ctype, ctype], ("v", "node", "cos", "sin")),
+        "half_bandwidth": ([pointer, size, size, ctypes.POINTER(size)], ("a", "n")),
+        "band_from_dense": ([pointer, size, size, size, pointer, size], ("a", "n", "bw")),
+        "band_ldlt_solve": ([pointer, size, size, pointer, size], ("band", "bw", "b")),
+    }
+    types, names = shapes[name]
+    function.argtypes = [*types, detail_type]
+    function.restype = ctypes.c_int32
+
+    def index(value: int) -> int:
+        if value < 0:
+            message = "a count must not be negative"
+            raise ValueError(message)
+        return value
+
+    def call(*args: object, **kwargs: object) -> object:
+        bound = signature.bind(*args, **kwargs)
+        given = dict(bound.arguments)
+        detail = ErrorDetail()
+        arrays = {k: (ctype * len(v))(*v) for k, v in given.items() if k in {"k", "f", "v", "a", "band", "b"}}
+        scalars = {k: float(v) for k, v in given.items() if k in {"cos", "sin"}}
+        counts = {k: index(int(v)) for k, v in given.items() if k in {"node", "n", "bw"}}
+        if name == "inclined_rotation":
+            out = (ctype * 9)()
+            check(function(scalars["cos"], scalars["sin"], out, ctypes.byref(detail)), detail)
+            return tuple(tuple(out[r : r + 3]) for r in (0, 3, 6))
+        if name == "inclined_restrain":
+            k, f = arrays["k"], arrays["f"]
+            status = function(
+                k, len(k), f, len(f), counts["node"], scalars["cos"], scalars["sin"], ctypes.byref(detail)
+            )
+            check(status, detail)
+            return tuple(k), tuple(f)
+        if name == "inclined_restore":
+            v = arrays["v"]
+            check(function(v, len(v), counts["node"], scalars["cos"], scalars["sin"], ctypes.byref(detail)), detail)
+            return tuple(v)
+        if name == "half_bandwidth":
+            a, result = arrays["a"], size()
+            check(function(a, len(a), counts["n"], ctypes.byref(result), ctypes.byref(detail)), detail)
+            return result.value
+        if name == "band_from_dense":
+            a, bw = arrays["a"], counts["bw"]
+            band = (ctype * (counts["n"] * (bw + 1)))()
+            status = function(a, len(a), counts["n"], bw, band, len(band), ctypes.byref(detail))
+            check(status, detail)
+            return tuple(band)
+        band, b = arrays["band"], arrays["b"]
+        check(function(band, len(band), counts["bw"], b, len(b), ctypes.byref(detail)), detail)
+        return tuple(b)
+
+    signature = inspect.Signature(
+        [inspect.Parameter(n, inspect.Parameter.POSITIONAL_OR_KEYWORD) for n in names]
+    )
+    doc = f"Call `rm_frame_{name}{suffix}`; returns new values and leaves the inputs unchanged."
+    for attribute, value in (("__name__", name + suffix), ("__doc__", doc), ("__signature__", signature)):
+        setattr(call, attribute, value)
+    return call
+
+
+INCLINED = (
+    "inclined_rotation",
+    "inclined_restrain",
+    "inclined_restore",
+    "half_bandwidth",
+    "band_from_dense",
+    "band_ldlt_solve",
+)
+
+
 def public() -> dict[str, Callable[..., object]]:
     """Every public function with its `_f32` twin (`work_len` has none)."""
     sfx = ("", "_f32")
     table = {n + s: _make(n, s) for n in PARAMETERS for s in sfx if (n, s) != ("work_len", "_f32")}
-    return table | {"frame3d_combine" + s: _make_combine(s) for s in sfx}
+    table |= {"frame3d_combine" + s: _make_combine(s) for s in sfx}
+    return table | {n + s: _make_inclined(n, s) for n in INCLINED for s in sfx}
