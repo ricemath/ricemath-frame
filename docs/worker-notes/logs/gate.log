@@ -3580,3 +3580,20 @@ All checks passed!
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.09s
    Compiling pyo3-ffi v0.30.1
    Compiling pyo3 v0.30.1
+   Compiling pyrmathframe-pyo3 v0.2.0 (/home/kevin/.cache/skybuild-keeper-runs/run-145878-56cb9f31550441b99d75b53a5ceb5353/demand-fd01c03d8f7b43ecb8268e24bce49c09-20261222-161542/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 15.07s
+........................                                                 [100%]
+24 passed in 0.25s
+
+== Python: package tests under pytest (ctypes over the C library)
+........................................................................ [ 31%]
+........................................................................ [ 63%]
+........................................................................ [ 94%]
+............                                                             [100%]
+228 passed in 13.72s
+
+== Python: maturin wheel (pyo3 module and ctypes layer), install and replay through pyrmathframe._native_pyo3
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options features, bindings from pyproject.toml
