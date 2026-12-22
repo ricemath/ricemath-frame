@@ -4217,3 +4217,15 @@ x86_64-conda-linux-gnu-cc -shared -L/home/kevin/.local/rlang/lib/R/lib -Wl,-O2 -
 installing to /home/kevin/.cache/skybuild-keeper-runs/run-145878-56cb9f31550441b99d75b53a5ceb5353/demand-fd01c03d8f7b43ecb8268e24bce49c09-20261222-161542/work/target/r/lib/00LOCK-pkg/00new/ricemathframe/libs
 ** R
 ** byte-compile and prepare package for lazy loading
+** help
+*** installing help indices
+** building package indices
+** testing if installed package can be loaded from temporary location
+Warning: failed to assign RegisteredNativeSymbol for rmf_version to rmf_version since rmf_version is already defined in the ‘ricemathframe’ namespace
+** checking absolute paths in shared objects and dynamic libraries
+** testing if installed package can be loaded from final location
+Warning: failed to assign RegisteredNativeSymbol for rmf_version to rmf_version since rmf_version is already defined in the ‘ricemathframe’ namespace
+** testing if installed package keeps a record of temporary installation path
+* DONE (ricemathframe)
+Warning message:
+failed to assign RegisteredNativeSymbol for rmf_version to rmf_version since rmf_version is already defined in the ‘ricemathframe’ namespace 
