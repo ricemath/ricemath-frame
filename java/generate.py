@@ -57,6 +57,8 @@ for name, sig in protos:
         elif m:
             const,typ,ptr,n,count=m.groups(); count=int(count or 0)
         else: raise ValueError(part)
+        if n == 'out' and name.startswith('member_end_forces'):
+            count = 0
         parsed.append((typ,n,bool(ptr or count),count,const))
     for typ,n,ptr,count,const in parsed:
         jn=camel(n)
@@ -71,7 +73,8 @@ for name, sig in protos:
         if ptr and typ not in structs:
             need=str(count) if count else None
             lens=dict((pn, pn) for _,pn,_,_,_ in parsed)
-            if n+'_len' in lens: need=camel(n+'_len') + (' * 6L' if matrix and n=='out' else '')
+            if n+'_len' in lens: need=camel(n+'_len')
+            if n == 'out' and name.startswith('member_end_forces'): need='Math.multiplyExact(outLen, 6L)'
             if n=='b': need='n'
             if n=='f': need='n'
             if n=='v': need='n'

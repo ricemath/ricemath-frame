@@ -1500,18 +1500,16 @@ public final class Frame {
      * @param model model (arrays use C row-major order; lengths are counts)
      * @param disp disp (arrays use C row-major order; lengths are counts)
      * @param dispLen dispLen (arrays use C row-major order; lengths are counts)
+     * @param out out (arrays use C row-major order; lengths are counts)
      * @param outLen outLen (arrays use C row-major order; lengths are counts)
-     * @return output values
      * @throws FrameException if the C library rejects the input
      */
-    public static double[] memberEndForces(FrameModel model, double[] disp, long dispLen, long outLen) {
-        double[] out = new double[6];
+    public static void memberEndForces(FrameModel model, double[] disp, long dispLen, double[] out, long outLen) {
         Native.requireLength(disp, dispLen, "disp");
         Native.requireCount(dispLen, "disp_len");
-        Native.requireLength(out, outLen, "out");
+        Native.requireLength(out, Math.multiplyExact(outLen, 6L), "out");
         Native.requireCount(outLen, "out_len");
         Native.call("member_end_forces", "PPzPz", model, disp, dispLen, out, outLen);
-        return out;
     }
     /** frame solve with axial in consistent caller units.
      * @param model model (arrays use C row-major order; lengths are counts)
@@ -1676,18 +1674,16 @@ public final class Frame {
      * @param model model (arrays use C row-major order; lengths are counts)
      * @param disp disp (arrays use C row-major order; lengths are counts)
      * @param dispLen dispLen (arrays use C row-major order; lengths are counts)
+     * @param out out (arrays use C row-major order; lengths are counts)
      * @param outLen outLen (arrays use C row-major order; lengths are counts)
-     * @return output values
      * @throws FrameException if the C library rejects the input
      */
-    public static float[] memberEndForces(FrameF32 model, float[] disp, long dispLen, long outLen) {
-        float[] out = new float[6];
+    public static void memberEndForces(FrameF32 model, float[] disp, long dispLen, float[] out, long outLen) {
         Native.requireLength(disp, dispLen, "disp");
         Native.requireCount(dispLen, "disp_len");
-        Native.requireLength(out, outLen, "out");
+        Native.requireLength(out, Math.multiplyExact(outLen, 6L), "out");
         Native.requireCount(outLen, "out_len");
         Native.call("member_end_forces_f32", "PPzPz", model, disp, dispLen, out, outLen);
-        return out;
     }
     /** frame solve with axial f32 in consistent caller units.
      * @param model model (arrays use C row-major order; lengths are counts)

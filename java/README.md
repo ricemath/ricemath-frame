@@ -615,9 +615,9 @@ Check the model records and indices. The method returns normally for valid input
 
 ### memberEndForces
 
-`memberEndForces(FrameModel model, double[] disp, long dispLen, long outLen)` → `double[]`
+`memberEndForces(FrameModel model, double[] disp, long dispLen, double[] out, long outLen)` → `void`
 
-`memberEndForces(FrameF32 model, float[] disp, long dispLen, long outLen)` → `float[]`
+`memberEndForces(FrameF32 model, float[] disp, long dispLen, float[] out, long outLen)` → `void`
 
 **In plain words:** Tells you the forces at both ends of each member after you solved a frame. Use it to see what each beam carries.
 - **Inputs:** `frame` is the model. `disp` is the result of `frame_solve` (exactly `Frame::dofs` numbers). `out` is a list of 6-number rows that the function fills, one row for each member.

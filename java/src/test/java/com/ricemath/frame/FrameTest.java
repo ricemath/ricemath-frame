@@ -66,7 +66,7 @@ public final class FrameTest {
                 Matcher p = PARAM.matcher(raw);
                 check(p.matches(), "unrecognized header argument: " + raw);
                 Parameter param = new Parameter(p.group(1), p.group(3), p.group(2) != null || p.group(4) != null,
-                    p.group(4) == null ? 0 : Integer.parseInt(p.group(4)));
+                    p.group(4) == null || name.startsWith("member_end_forces") ? 0 : Integer.parseInt(p.group(4)));
                 params.add(param);
                 if (param.name().equals("out") && (param.width() != 0 || param.type().equals("size_t") || name.startsWith("frame3d_amplify"))) returned = true;
                 else types.add(type(param));
@@ -166,7 +166,7 @@ public final class FrameTest {
         int n = nn * (truss ? 2 : 3);
         Object work=array(new double[n*(n+1)], single), disp=array(new double[n], single), react=array(new double[n], single);
         String solveName = truss ? "trussSolve" : "frameSolve";
-        Frame.class.getMethod(truss ? "trussCheck" : "frameCheck", model.getClass()).invoke(null, model);
+        invoke(Frame.class.getMethod(truss ? "trussCheck" : "frameCheck", model.getClass()), model);
         invoke(Frame.class.getMethod(solveName, model.getClass(), work.getClass(), long.class, disp.getClass(), long.class, react.getClass(), long.class),
             model, work, (long)Array.getLength(work), disp, (long)n, react, (long)n);
         int kind=(int)a[0], index=(int)a[1];
@@ -223,7 +223,6 @@ public final class FrameTest {
         check(Frame.workLen(3)==12, "work length");
         check(Frame.checkSlices(3,12,3,3)==3, "slice lengths");
         check(Frame.checkSlicesF32(3,12,3,3)==3, "slice lengths f32");
-        System.out.println("errors: passed");
     }
     // Given four callers, when native calls run concurrently, then results and error details stay separate.
     private static void threads() throws Exception {
@@ -243,7 +242,10 @@ public final class FrameTest {
         System.out.println("threads: 4 passed");
     }
     private static void check(boolean condition, String message) { if (!condition) throw new AssertionError(message); }
-    /** Run all criteria. @param args unused @throws Exception on a failed test */
+    /** Run all criteria.
+     * @param args unused
+     * @throws Exception on a failed test
+     */
     public static void main(String[] args) throws Exception {
         Map<String, Function> functions=coverage();
         replay(functions,false); replay(functions,true); errors(); threads();
