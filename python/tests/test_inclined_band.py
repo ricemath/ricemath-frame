@@ -5,8 +5,8 @@ from __future__ import annotations
 import struct
 from pathlib import Path
 
-import pytest
 import pyrmathframe as frame
+import pytest
 
 TSV = Path(__file__).resolve().parents[2] / "ada" / "tests" / "inclined_band_vectors.tsv"
 AXES = (0.6, 0.8)
