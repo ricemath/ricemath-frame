@@ -3438,3 +3438,145 @@ Project is up to date
 == Go: gofumpt -l and goimports -l print nothing
 
 == Go: staticcheck and golangci-lint
+0 issues.
+
+== Go: tests with the race detector, benchmarks once
+ok  	ricemath.com/frame	4.236s
+ok  	ricemath.com/frame/cgo	1.382s
+?   	ricemath.com/frame/internal/capiref	[no test files]
+?   	ricemath.com/frame/internal/fixture	[no test files]
+PASS
+ok  	ricemath.com/frame	0.008s
+goos: linux
+goarch: amd64
+pkg: ricemath.com/frame/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
+BenchmarkFrameLocalStiffnessGo-88     	       1	     35289 ns/op
+BenchmarkFrameLocalStiffnessCgo-88    	       1	     32167 ns/op
+BenchmarkFefLinearGo-88               	       1	      3547 ns/op
+BenchmarkFefLinearCgo-88              	       1	      6985 ns/op
+PASS
+ok  	ricemath.com/frame/cgo	0.026s
+?   	ricemath.com/frame/internal/capiref	[no test files]
+?   	ricemath.com/frame/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== Go: the module alone (a copy of go/ outside the repository)
+ok  	ricemath.com/frame	1.254s
+?   	ricemath.com/frame/cgo	[no test files]
+?   	ricemath.com/frame/internal/fixture	[no test files]
+
+== Ada: crate, lint, SPARK and AUnit
+SKIPPED: gnatcheck
+Phase 1 of 3: generation of data representation information ...
+Phase 2 of 3: generation of Global contracts ...
+Phase 3 of 3: flow analysis and proof ...
+Success: all checks proved (15 checks).
+Summary logged in /home/kevin/.cache/skybuild-keeper-runs/run-145878-56cb9f31550441b99d75b53a5ceb5353/demand-fd01c03d8f7b43ecb8268e24bce49c09-20261222-161542/work/target/ada/obj/gnatprove/gnatprove.out
+Compile
+   [Ada]          run_tests.adb
+   [Ada]          frame_tests.adb
+Bind
+   [gprbind]      run_tests.bexch
+   [Ada]          run_tests.ali
+Link
+   [link]         run_tests.adb
+
+OK Given Rust values, When read in both reals, Then equal
+
+Total Tests Run:   1
+Successful Tests:  1
+Failed Assertions: 0
+Unexpected Errors: 0
+
+OK Given each fixture file, When read, Then the Go row count
+OK Given a bad row, When parsed, Then the error names the line
+OK Given special values, When parsed, Then the Rust rules
+OK Given libm vectors, When ported code runs, Then Rust bits
+OK Given fixtures, When replayed, Then values and errors pass
+OK Given mechanics, When transformed, Then properties hold
+OK Given loads, When applied, Then balance and superposition
+OK Given invalid inputs, When checked, Then Rust errors in order
+OK Given axial forces, When scaled, Then geometric properties
+OK Given models and systems, When checked, Then Rust rules
+OK Given releases, When transformed, Then Rust properties
+OK Given edge inputs, When released, Then limits match
+OK Given frames, When solved in both reals, Then fixture bounds
+OK Given frames, When solved, Then mechanics and errors
+OK Given a loaded portal, When solved, Then equilibrium holds
+OK Given thermal loads, When recovered, Then mechanics
+OK Given member loads, When evaluated, Then mechanics
+OK Given Rust vectors, When rotated and banded, Then same bits
+OK Given bad inputs, When rotated or banded, Then Rust errors
+
+Total Tests Run:   19
+Successful Tests:  19
+Failed Assertions: 0
+Unexpected Errors: 0
+TAP version 13
+# Subtest: Given optional Ada tools, When gate runs, Then skips, errors and clean builds agree
+ok 1 - Given optional Ada tools, When gate runs, Then skips, errors and clean builds agree
+  ---
+  duration_ms: 6014.490869
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6024.825575
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+    Finished `release` profile [optimized] target(s) in 0.03s
+types check: 3 value exports, 53 Functions members
+wasm replay: 8158 fixture rows with equal bits
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+TAP version 13
+# Subtest: README: each example prints the text block after it
+ok 1 - README: each example prints the text block after it
+  ---
+  duration_ms: 227.709361
+  type: 'test'
+  ...
+# Subtest: README: sections are in the order of the row
+ok 2 - README: sections are in the order of the row
+  ---
+  duration_ms: 5.614121
+  type: 'test'
+  ...
+# Subtest: README: each function has its own section with all parts
+ok 3 - README: each function has its own section with all parts
+  ---
+  duration_ms: 6.743468
+  type: 'test'
+  ...
+# Subtest: README: every link is https:// or a \# link; no line names ricemath-frame-rust
+ok 4 - README: every link is https:// or a \# link; no line names ricemath-frame-rust
+  ---
+  duration_ms: 5.922527
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 337.577571
+
+== Python: ruff check and ruff format --check (python/)
+All checks passed!
+18 files already formatted
+
+== Python: pyo3 module pyrmathframe._native_pyo3 (build, lint, exception class and API parity tests)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.09s
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
