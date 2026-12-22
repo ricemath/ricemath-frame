@@ -1,5 +1,6 @@
 //! Runs the version check of tools/gate.sh on small trees: the Python version follows the crate.
 
+mod common;
 use std::fs;
 use std::path::Path;
 use std::process::Command;
@@ -42,12 +43,18 @@ fn check_passes(name: &str, crate_version: &str, python_version: &str) -> bool {
 // Given equal versions, when the gate check runs, then it passes.
 #[test]
 fn equal_versions_pass() {
+    if !common::program_starts("python3") {
+        return;
+    }
     assert!(check_passes("version_equal", "2.3.4", "2.3.4"));
 }
 
 // Given a pyproject version that differs from Cargo.toml, when the gate check runs, then it fails.
 #[test]
 fn different_versions_fail() {
+    if !common::program_starts("python3") {
+        return;
+    }
     assert!(!check_passes("version_older", "2.3.4", "2.3.3"));
     assert!(!check_passes("version_newer", "2.3.4", "2.3.5"));
     assert!(!check_passes("version_longer", "2.3.4", "2.3.40"));

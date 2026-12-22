@@ -1,5 +1,6 @@
 //! Checks that python/README.md, the package page on `PyPI`, is written for Python users.
 
+mod common;
 use std::path::Path;
 use std::process::Command;
 
@@ -140,6 +141,9 @@ fn python_readme_example_output_matches_rust_core() {
 // Given a built C library, when python3 runs the README example, then it prints the README output.
 #[test]
 fn python_readme_example_runs() {
+    if !common::program_starts("python3") {
+        return;
+    }
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let library = root.join("target/release/libricemath_frame_capi.so");
     if !library.is_file() {
