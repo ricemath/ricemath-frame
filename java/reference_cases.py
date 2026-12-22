@@ -25,13 +25,13 @@ for name,parsed,ret in metadata:
     if model:
         truss=base.startswith(('truss','bar_')); n=4 if truss else 6
         suffix='_f32' if single else ''
-        c += [f'const {t} nodes[2][2] = {{{{0,0}},{{4,0}}}};',f'rm_frame_support{suffix} support = {{0, {{1,1,1}}, {{0,0,0}}}};',f'rm_frame_nodal_load{suffix} load = {{1, {{-1,-2,0}}}};']
+        c += [f'const {t} nodes[2][2] = {{{{0,0}},{{4,0}}}};',f'rm_frame_support{suffix} support = {{0, {{1,1,{0 if truss else 1}}}, {{0,0,0}}}};',f'rm_frame_nodal_load{suffix} load = {{1, {{-1,-2,0}}}};']
         if truss:
             # Fix both transverse degrees so the one-bar model is stable.
             c += [f'rm_frame_support{suffix} supports[2] = {{support, {{1, {{0,1,0}}, {{0,0,0}}}}}};',f'rm_frame_bar{suffix} bar = {{0,1,200,2}};',f'rm_frame_truss{suffix} model = {{nodes,2,&bar,1,supports,2,&load,1}};']
             cn='TrussF32' if single else 'Truss'; bar='BarF32' if single else 'Bar'
             st='SupportF32' if single else 'Support';ld='NodalLoadF32' if single else 'NodalLoad'
-            j += [f'Frame.{cn} model = new Frame.{cn}(new {t}[] {{0,0,4,0}}, new Frame.{bar}[] {{new Frame.{bar}(0,1,200,2)}}, new Frame.{st}[] {{new Frame.{st}(0,new int[] {{1,1,1}},new {t}[3]),new Frame.{st}(1,new int[] {{0,1,0}},new {t}[3])}},new Frame.{ld}[] {{new Frame.{ld}(1,new {t}[] {{-1,-2,0}})}});']
+            j += [f'Frame.{cn} model = new Frame.{cn}(new {t}[] {{0,0,4,0}}, new Frame.{bar}[] {{new Frame.{bar}(0,1,200,2)}}, new Frame.{st}[] {{new Frame.{st}(0,new int[] {{1,1,0}},new {t}[3]),new Frame.{st}(1,new int[] {{0,1,0}},new {t}[3])}},new Frame.{ld}[] {{new Frame.{ld}(1,new {t}[] {{-1,-2,0}})}});']
         else:
             c += [f'rm_frame_member{suffix} member = {{0,1,200,2,3,0}};', f'rm_frame_member_load{suffix} ml = {{0, {{0,1,0,0,1,0}}}};',f'rm_frame_frame{suffix} model = {{nodes,2,&member,1,&support,1,&load,1,&ml,1}};']
             cn='FrameF32' if single else 'FrameModel';m='MemberF32' if single else 'Member';st='SupportF32' if single else 'Support';ld='NodalLoadF32' if single else 'NodalLoad';ml='MemberLoadF32' if single else 'MemberLoad'

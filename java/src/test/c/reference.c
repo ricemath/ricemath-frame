@@ -763,7 +763,7 @@ printf("\n");
 }
 {
 const double nodes[2][2] = {{0,0},{4,0}};
-rm_frame_support support = {0, {1,1,1}, {0,0,0}};
+rm_frame_support support = {0, {1,1,0}, {0,0,0}};
 rm_frame_nodal_load load = {1, {-1,-2,0}};
 rm_frame_support supports[2] = {support, {1, {0,1,0}, {0,0,0}}};
 rm_frame_bar bar = {0,1,200,2};
@@ -787,7 +787,7 @@ printf("\n");
 }
 {
 const double nodes[2][2] = {{0,0},{4,0}};
-rm_frame_support support = {0, {1,1,1}, {0,0,0}};
+rm_frame_support support = {0, {1,1,0}, {0,0,0}};
 rm_frame_nodal_load load = {1, {-1,-2,0}};
 rm_frame_support supports[2] = {support, {1, {0,1,0}, {0,0,0}}};
 rm_frame_bar bar = {0,1,200,2};
@@ -804,7 +804,7 @@ printf("\n");
 }
 {
 const double nodes[2][2] = {{0,0},{4,0}};
-rm_frame_support support = {0, {1,1,1}, {0,0,0}};
+rm_frame_support support = {0, {1,1,0}, {0,0,0}};
 rm_frame_nodal_load load = {1, {-1,-2,0}};
 rm_frame_support supports[2] = {support, {1, {0,1,0}, {0,0,0}}};
 rm_frame_bar bar = {0,1,200,2};
@@ -887,7 +887,7 @@ printf("\n");
 }
 {
 const double nodes[2][2] = {{0,0},{4,0}};
-rm_frame_support support = {0, {1,1,1}, {0,0,0}};
+rm_frame_support support = {0, {1,1,0}, {0,0,0}};
 rm_frame_nodal_load load = {1, {-1,-2,0}};
 rm_frame_support supports[2] = {support, {1, {0,1,0}, {0,0,0}}};
 rm_frame_bar bar = {0,1,200,2};
@@ -906,7 +906,7 @@ printf("\n");
 }
 {
 const double nodes[2][2] = {{0,0},{4,0}};
-rm_frame_support support = {0, {1,1,1}, {0,0,0}};
+rm_frame_support support = {0, {1,1,0}, {0,0,0}};
 rm_frame_nodal_load load = {1, {-1,-2,0}};
 rm_frame_support supports[2] = {support, {1, {0,1,0}, {0,0,0}}};
 rm_frame_bar bar = {0,1,200,2};
@@ -922,7 +922,7 @@ printf("\n");
 }
 {
 const float nodes[2][2] = {{0,0},{4,0}};
-rm_frame_support_f32 support = {0, {1,1,1}, {0,0,0}};
+rm_frame_support_f32 support = {0, {1,1,0}, {0,0,0}};
 rm_frame_nodal_load_f32 load = {1, {-1,-2,0}};
 rm_frame_support_f32 supports[2] = {support, {1, {0,1,0}, {0,0,0}}};
 rm_frame_bar_f32 bar = {0,1,200,2};
@@ -946,7 +946,7 @@ printf("\n");
 }
 {
 const float nodes[2][2] = {{0,0},{4,0}};
-rm_frame_support_f32 support = {0, {1,1,1}, {0,0,0}};
+rm_frame_support_f32 support = {0, {1,1,0}, {0,0,0}};
 rm_frame_nodal_load_f32 load = {1, {-1,-2,0}};
 rm_frame_support_f32 supports[2] = {support, {1, {0,1,0}, {0,0,0}}};
 rm_frame_bar_f32 bar = {0,1,200,2};
@@ -963,7 +963,7 @@ printf("\n");
 }
 {
 const float nodes[2][2] = {{0,0},{4,0}};
-rm_frame_support_f32 support = {0, {1,1,1}, {0,0,0}};
+rm_frame_support_f32 support = {0, {1,1,0}, {0,0,0}};
 rm_frame_nodal_load_f32 load = {1, {-1,-2,0}};
 rm_frame_support_f32 supports[2] = {support, {1, {0,1,0}, {0,0,0}}};
 rm_frame_bar_f32 bar = {0,1,200,2};
@@ -1046,7 +1046,7 @@ printf("\n");
 }
 {
 const float nodes[2][2] = {{0,0},{4,0}};
-rm_frame_support_f32 support = {0, {1,1,1}, {0,0,0}};
+rm_frame_support_f32 support = {0, {1,1,0}, {0,0,0}};
 rm_frame_nodal_load_f32 load = {1, {-1,-2,0}};
 rm_frame_support_f32 supports[2] = {support, {1, {0,1,0}, {0,0,0}}};
 rm_frame_bar_f32 bar = {0,1,200,2};
@@ -1065,7 +1065,7 @@ printf("\n");
 }
 {
 const float nodes[2][2] = {{0,0},{4,0}};
-rm_frame_support_f32 support = {0, {1,1,1}, {0,0,0}};
+rm_frame_support_f32 support = {0, {1,1,0}, {0,0,0}};
 rm_frame_nodal_load_f32 load = {1, {-1,-2,0}};
 rm_frame_support_f32 supports[2] = {support, {1, {0,1,0}, {0,0,0}}};
 rm_frame_bar_f32 bar = {0,1,200,2};

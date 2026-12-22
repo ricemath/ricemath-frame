@@ -451,7 +451,7 @@ long result = Frame.checkSlicesF32(3L, 12L, 3L, 3L);
 compare("check_slices_f32", new long[] {result});
 }
 {
-Frame.Truss model = new Frame.Truss(new double[] {0,0,4,0}, new Frame.Bar[] {new Frame.Bar(0,1,200,2)}, new Frame.Support[] {new Frame.Support(0,new int[] {1,1,1},new double[3]),new Frame.Support(1,new int[] {0,1,0},new double[3])},new Frame.NodalLoad[] {new Frame.NodalLoad(1,new double[] {-1,-2,0})});
+Frame.Truss model = new Frame.Truss(new double[] {0,0,4,0}, new Frame.Bar[] {new Frame.Bar(0,1,200,2)}, new Frame.Support[] {new Frame.Support(0,new int[] {1,1,0},new double[3]),new Frame.Support(1,new int[] {0,1,0},new double[3])},new Frame.NodalLoad[] {new Frame.NodalLoad(1,new double[] {-1,-2,0})});
 Frame.trussCheck(model);
 compare("truss_check");
 }
@@ -461,7 +461,7 @@ Frame.frameCheck(model);
 compare("frame_check");
 }
 {
-Frame.Truss model = new Frame.Truss(new double[] {0,0,4,0}, new Frame.Bar[] {new Frame.Bar(0,1,200,2)}, new Frame.Support[] {new Frame.Support(0,new int[] {1,1,1},new double[3]),new Frame.Support(1,new int[] {0,1,0},new double[3])},new Frame.NodalLoad[] {new Frame.NodalLoad(1,new double[] {-1,-2,0})});
+Frame.Truss model = new Frame.Truss(new double[] {0,0,4,0}, new Frame.Bar[] {new Frame.Bar(0,1,200,2)}, new Frame.Support[] {new Frame.Support(0,new int[] {1,1,0},new double[3]),new Frame.Support(1,new int[] {0,1,0},new double[3])},new Frame.NodalLoad[] {new Frame.NodalLoad(1,new double[] {-1,-2,0})});
 double[] work = new double[] {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
 double[] disp = new double[] {0.0, 0.0, 0.0, 0.0};
 double[] react = new double[] {0.0, 0.0, 0.0, 0.0};
@@ -469,7 +469,7 @@ Frame.trussSolve(model, work, 20L, disp, 4L, react, 4L);
 compare("truss_solve", disp, react);
 }
 {
-Frame.Truss model = new Frame.Truss(new double[] {0,0,4,0}, new Frame.Bar[] {new Frame.Bar(0,1,200,2)}, new Frame.Support[] {new Frame.Support(0,new int[] {1,1,1},new double[3]),new Frame.Support(1,new int[] {0,1,0},new double[3])},new Frame.NodalLoad[] {new Frame.NodalLoad(1,new double[] {-1,-2,0})});
+Frame.Truss model = new Frame.Truss(new double[] {0,0,4,0}, new Frame.Bar[] {new Frame.Bar(0,1,200,2)}, new Frame.Support[] {new Frame.Support(0,new int[] {1,1,0},new double[3]),new Frame.Support(1,new int[] {0,1,0},new double[3])},new Frame.NodalLoad[] {new Frame.NodalLoad(1,new double[] {-1,-2,0})});
 double[] disp = new double[] {0.0, 0.0, 0.0, 0.0};
 double[] out = new double[] {0.0};
 Frame.barForces(model, disp, 4L, out, 1L);
@@ -509,7 +509,7 @@ Frame.frameSolvePrescribed(model, prescribed, 6L, work, 42L, disp, 6L, react, 6L
 compare("frame_solve_prescribed", disp, react);
 }
 {
-Frame.Truss model = new Frame.Truss(new double[] {0,0,4,0}, new Frame.Bar[] {new Frame.Bar(0,1,200,2)}, new Frame.Support[] {new Frame.Support(0,new int[] {1,1,1},new double[3]),new Frame.Support(1,new int[] {0,1,0},new double[3])},new Frame.NodalLoad[] {new Frame.NodalLoad(1,new double[] {-1,-2,0})});
+Frame.Truss model = new Frame.Truss(new double[] {0,0,4,0}, new Frame.Bar[] {new Frame.Bar(0,1,200,2)}, new Frame.Support[] {new Frame.Support(0,new int[] {1,1,0},new double[3]),new Frame.Support(1,new int[] {0,1,0},new double[3])},new Frame.NodalLoad[] {new Frame.NodalLoad(1,new double[] {-1,-2,0})});
 double[] strain = new double[] {0.01};
 double[] prescribed = new double[] {0.0, 0.0, 0.0, 0.0};
 double[] work = new double[] {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
@@ -519,7 +519,7 @@ Frame.trussSolveImposed(model, strain, 1L, prescribed, 4L, work, 20L, disp, 4L, 
 compare("truss_solve_imposed", disp, react);
 }
 {
-Frame.Truss model = new Frame.Truss(new double[] {0,0,4,0}, new Frame.Bar[] {new Frame.Bar(0,1,200,2)}, new Frame.Support[] {new Frame.Support(0,new int[] {1,1,1},new double[3]),new Frame.Support(1,new int[] {0,1,0},new double[3])},new Frame.NodalLoad[] {new Frame.NodalLoad(1,new double[] {-1,-2,0})});
+Frame.Truss model = new Frame.Truss(new double[] {0,0,4,0}, new Frame.Bar[] {new Frame.Bar(0,1,200,2)}, new Frame.Support[] {new Frame.Support(0,new int[] {1,1,0},new double[3]),new Frame.Support(1,new int[] {0,1,0},new double[3])},new Frame.NodalLoad[] {new Frame.NodalLoad(1,new double[] {-1,-2,0})});
 double[] strain = new double[] {0.01};
 double[] disp = new double[] {0.0, 0.0, 0.0, 0.0};
 double[] out = new double[] {0.0};
@@ -527,7 +527,7 @@ Frame.barForcesImposed(model, strain, 1L, disp, 4L, out, 1L);
 compare("bar_forces_imposed", out);
 }
 {
-Frame.TrussF32 model = new Frame.TrussF32(new float[] {0,0,4,0}, new Frame.BarF32[] {new Frame.BarF32(0,1,200,2)}, new Frame.SupportF32[] {new Frame.SupportF32(0,new int[] {1,1,1},new float[3]),new Frame.SupportF32(1,new int[] {0,1,0},new float[3])},new Frame.NodalLoadF32[] {new Frame.NodalLoadF32(1,new float[] {-1,-2,0})});
+Frame.TrussF32 model = new Frame.TrussF32(new float[] {0,0,4,0}, new Frame.BarF32[] {new Frame.BarF32(0,1,200,2)}, new Frame.SupportF32[] {new Frame.SupportF32(0,new int[] {1,1,0},new float[3]),new Frame.SupportF32(1,new int[] {0,1,0},new float[3])},new Frame.NodalLoadF32[] {new Frame.NodalLoadF32(1,new float[] {-1,-2,0})});
 Frame.trussCheck(model);
 compare("truss_check_f32");
 }
@@ -537,7 +537,7 @@ Frame.frameCheck(model);
 compare("frame_check_f32");
 }
 {
-Frame.TrussF32 model = new Frame.TrussF32(new float[] {0,0,4,0}, new Frame.BarF32[] {new Frame.BarF32(0,1,200,2)}, new Frame.SupportF32[] {new Frame.SupportF32(0,new int[] {1,1,1},new float[3]),new Frame.SupportF32(1,new int[] {0,1,0},new float[3])},new Frame.NodalLoadF32[] {new Frame.NodalLoadF32(1,new float[] {-1,-2,0})});
+Frame.TrussF32 model = new Frame.TrussF32(new float[] {0,0,4,0}, new Frame.BarF32[] {new Frame.BarF32(0,1,200,2)}, new Frame.SupportF32[] {new Frame.SupportF32(0,new int[] {1,1,0},new float[3]),new Frame.SupportF32(1,new int[] {0,1,0},new float[3])},new Frame.NodalLoadF32[] {new Frame.NodalLoadF32(1,new float[] {-1,-2,0})});
 float[] work = new float[] {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f};
 float[] disp = new float[] {0.0f, 0.0f, 0.0f, 0.0f};
 float[] react = new float[] {0.0f, 0.0f, 0.0f, 0.0f};
@@ -545,7 +545,7 @@ Frame.trussSolve(model, work, 20L, disp, 4L, react, 4L);
 compare("truss_solve_f32", disp, react);
 }
 {
-Frame.TrussF32 model = new Frame.TrussF32(new float[] {0,0,4,0}, new Frame.BarF32[] {new Frame.BarF32(0,1,200,2)}, new Frame.SupportF32[] {new Frame.SupportF32(0,new int[] {1,1,1},new float[3]),new Frame.SupportF32(1,new int[] {0,1,0},new float[3])},new Frame.NodalLoadF32[] {new Frame.NodalLoadF32(1,new float[] {-1,-2,0})});
+Frame.TrussF32 model = new Frame.TrussF32(new float[] {0,0,4,0}, new Frame.BarF32[] {new Frame.BarF32(0,1,200,2)}, new Frame.SupportF32[] {new Frame.SupportF32(0,new int[] {1,1,0},new float[3]),new Frame.SupportF32(1,new int[] {0,1,0},new float[3])},new Frame.NodalLoadF32[] {new Frame.NodalLoadF32(1,new float[] {-1,-2,0})});
 float[] disp = new float[] {0.0f, 0.0f, 0.0f, 0.0f};
 float[] out = new float[] {0.0f};
 Frame.barForces(model, disp, 4L, out, 1L);
@@ -585,7 +585,7 @@ Frame.frameSolvePrescribed(model, prescribed, 6L, work, 42L, disp, 6L, react, 6L
 compare("frame_solve_prescribed_f32", disp, react);
 }
 {
-Frame.TrussF32 model = new Frame.TrussF32(new float[] {0,0,4,0}, new Frame.BarF32[] {new Frame.BarF32(0,1,200,2)}, new Frame.SupportF32[] {new Frame.SupportF32(0,new int[] {1,1,1},new float[3]),new Frame.SupportF32(1,new int[] {0,1,0},new float[3])},new Frame.NodalLoadF32[] {new Frame.NodalLoadF32(1,new float[] {-1,-2,0})});
+Frame.TrussF32 model = new Frame.TrussF32(new float[] {0,0,4,0}, new Frame.BarF32[] {new Frame.BarF32(0,1,200,2)}, new Frame.SupportF32[] {new Frame.SupportF32(0,new int[] {1,1,0},new float[3]),new Frame.SupportF32(1,new int[] {0,1,0},new float[3])},new Frame.NodalLoadF32[] {new Frame.NodalLoadF32(1,new float[] {-1,-2,0})});
 float[] strain = new float[] {0.01f};
 float[] prescribed = new float[] {0.0f, 0.0f, 0.0f, 0.0f};
 float[] work = new float[] {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f};
@@ -595,7 +595,7 @@ Frame.trussSolveImposed(model, strain, 1L, prescribed, 4L, work, 20L, disp, 4L, 
 compare("truss_solve_imposed_f32", disp, react);
 }
 {
-Frame.TrussF32 model = new Frame.TrussF32(new float[] {0,0,4,0}, new Frame.BarF32[] {new Frame.BarF32(0,1,200,2)}, new Frame.SupportF32[] {new Frame.SupportF32(0,new int[] {1,1,1},new float[3]),new Frame.SupportF32(1,new int[] {0,1,0},new float[3])},new Frame.NodalLoadF32[] {new Frame.NodalLoadF32(1,new float[] {-1,-2,0})});
+Frame.TrussF32 model = new Frame.TrussF32(new float[] {0,0,4,0}, new Frame.BarF32[] {new Frame.BarF32(0,1,200,2)}, new Frame.SupportF32[] {new Frame.SupportF32(0,new int[] {1,1,0},new float[3]),new Frame.SupportF32(1,new int[] {0,1,0},new float[3])},new Frame.NodalLoadF32[] {new Frame.NodalLoadF32(1,new float[] {-1,-2,0})});
 float[] strain = new float[] {0.01f};
 float[] disp = new float[] {0.0f, 0.0f, 0.0f, 0.0f};
 float[] out = new float[] {0.0f};
