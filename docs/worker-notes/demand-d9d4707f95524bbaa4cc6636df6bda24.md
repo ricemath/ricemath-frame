@@ -10,3 +10,4 @@ The no_std Rust tests and doctests passed. The gate is now checking SIMD and the
 - 2026-12-22T20:44:21Z launcher: no commit for 60 s; 303 s elapsed. Files changed so far: docs/worker-notes/demand-d9d4707f95524bbaa4cc6636df6bda24.md, java/src/test/c/reference.c.
 Continued monitoring the full gate; verification is still in progress with the focused Java reference check and strict C compilation already green.
 The full gate passed Java, C and Fortran, then stopped at Go staticcheck because its shared cache is read-only and references another checkout. Retrying with writable checkout-local lint caches to verify the actual source without changing the gate.
+Monitoring the gate retry with writable checkout-local lint caches; the corrected Java reference inputs remain the only source change.
