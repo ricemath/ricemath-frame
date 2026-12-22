@@ -5,3 +5,5 @@ I will run focused tests and the declared gate, then record evidence for each re
 Focused tests started; existing workflow implementation and skip helper are present. Checking the retained scope findings and running the gate next.
 
 The 22 focused Rust tests passed. All four retained template hashes match. Missing-python3 runs passed and printed SKIP reasons. No source change is needed so far; the full gate is running.
+
+All seven workflows pass the external-workflow, retired-runner and CPU-flag checks. Action pin check passed. The named check_pypi_publish.py is absent; the gate uses its inline publish check, which passed.
