@@ -111,6 +111,11 @@ SIMD exception: the off-by-default `simd` feature permits unsafe intrinsics only
     followed by `pragma Annotate (GNATcheck, Exempt_Off, "rule");` around the smallest scope.
     Each subprogram has at most 80 lines. Ada crate rows may add up to 800 lines.
 
+13. Java rows edit `java/`, the gate and the user pages named by the row. Use Java 22 FFM,
+    no JNI and no third-party dependency. Compile with all warnings as errors, run plain
+    Java main tests and javadoc with full doclint. Use a confined arena per call; copy
+    error details before it closes. Java binding rows may add up to 30 files.
+
 ## 7. Where things are
 
 | Path | Content |

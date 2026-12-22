@@ -375,6 +375,13 @@ diff -u target/capi/example.expected target/capi/example.actual
 LD_LIBRARY_PATH=target/release target/capi/example-shared > target/capi/example-shared.actual
 diff -u target/capi/example.expected target/capi/example-shared.actual
 
+step "Java: Java 22 FFM, header coverage, fixture replay, errors, threads and javadoc"
+require_tool javac
+require_tool java
+require_tool javadoc
+require_tool jar
+bash java/run_tests.sh
+
 step "Fortran: generated files are current, build, tests and README example (fortran/)"
 python3 -I fortran/tools/gen.py --check
 F_LIB="$PWD/target/release"
