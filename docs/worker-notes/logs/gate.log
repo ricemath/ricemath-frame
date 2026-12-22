@@ -4229,3 +4229,6 @@ Warning: failed to assign RegisteredNativeSymbol for rmf_version to rmf_version 
 * DONE (ricemathframe)
 Warning message:
 failed to assign RegisteredNativeSymbol for rmf_version to rmf_version since rmf_version is already defined in the ‘ricemathframe’ namespace 
+[ FAIL 0 | WARN 0 | SKIP 0 | PASS 8269 ]
+
+GATE GREEN

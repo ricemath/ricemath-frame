@@ -8,3 +8,4 @@ Plan: check the 9 out-of-scope files against dev-001; decide revert or keep; run
 - 2026-12-22T22:23:17Z launcher: no commit for 60 s; 452 s elapsed. Files changed so far: docs/worker-notes/demand-fd01c03d8f7b43ecb8268e24bce49c09.md, java/src/test/c/reference.c.
 - 2026-12-22T22:24:17Z launcher: no commit for 60 s; 512 s elapsed. Files changed so far: docs/worker-notes/demand-fd01c03d8f7b43ecb8268e24bce49c09.md, java/src/test/c/reference.c.
 - 2026-12-22T22:25:17Z launcher: no commit for 60 s; 573 s elapsed. Files changed so far: docs/worker-notes/demand-fd01c03d8f7b43ecb8268e24bce49c09.md, java/src/test/c/reference.c.
+gate: GATE GREEN; 9 files kept (owner widened scope)
