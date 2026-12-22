@@ -4192,3 +4192,28 @@ ok 67 - Given invalid inputs, when called, then Excel NUM names the input
 
 == XLL: clang-tidy and cppcheck
 [1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-145878-56cb9f31550441b99d75b53a5ceb5353/demand-fd01c03d8f7b43ecb8268e24bce49c09-20261222-161542/work/excel-xll/src/xll.c.
+78308 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-145878-56cb9f31550441b99d75b53a5ceb5353/demand-fd01c03d8f7b43ecb8268e24bce49c09-20261222-161542/work/excel-xll/tests/harness.c.
+159192 warnings generated.
+
+== XLL: UDF harness under wine
+wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-145878-56cb9f31550441b99d75b53a5ceb5353/demand-fd01c03d8f7b43ecb8268e24bce49c09-20261222-161542/work/target/xll/wine'
+XLL replay: 4127 f64 rows, 4031 skipped, 0 differences
+FRAME.FRAME_LOCAL_STIFFNESS(20,2,3,5)[1] = 8
+FRAME.FEF_UNIFORM(2,5)[2] = -5
+FRAME.WORK_LEN(6) = 42
+FRAME.FEF_UNIFORM(2,0) = #NUM!
+XLL: 52 registrations and UDF checks, 0 failures
+XLL harness seconds: 11
+
+== R: build the package of r/ and run its testthat tests
+* installing *source* package ‘ricemathframe’ ...
+** this is package ‘ricemathframe’ version ‘0.1.1’
+** using staged installation
+** libs
+using C compiler: ‘x86_64-conda-linux-gnu-cc (conda-forge gcc 15.3.0-8) 15.3.0’
+x86_64-conda-linux-gnu-cc -I"/home/kevin/.local/rlang/lib/R/include" -DNDEBUG -I"/home/kevin/.cache/skybuild-keeper-runs/run-145878-56cb9f31550441b99d75b53a5ceb5353/demand-fd01c03d8f7b43ecb8268e24bce49c09-20261222-161542/work/capi/include"  -DNDEBUG -D_FORTIFY_SOURCE=2 -O2 -isystem /home/kevin/.local/rlang/include -I/home/kevin/.local/rlang/include -Wl,-rpath-link,/home/kevin/.local/rlang/lib    -fpic  -march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -fno-merge-constants -isystem /home/kevin/.local/rlang/include -fdebug-prefix-map=/home/conda/feedstock_root/build_artifacts/r-base-split_1796332145915/work=/usr/local/src/conda/r-base-4.6.2 -fdebug-prefix-map=/home/kevin/.local/rlang=/usr/local/src/conda-prefix  -c rmf.c -o rmf.o
+x86_64-conda-linux-gnu-cc -shared -L/home/kevin/.local/rlang/lib/R/lib -Wl,-O2 -Wl,--sort-common -Wl,--as-needed -Wl,-z,relro -Wl,-z,now -Wl,--disable-new-dtags -Wl,--gc-sections -Wl,--allow-shlib-undefined -Wl,-rpath,/home/kevin/.local/rlang/lib -Wl,-rpath-link,/home/kevin/.local/rlang/lib -L/home/kevin/.local/rlang/lib -o ricemathframe.so rmf.o -L/home/kevin/.cache/skybuild-keeper-runs/run-145878-56cb9f31550441b99d75b53a5ceb5353/demand-fd01c03d8f7b43ecb8268e24bce49c09-20261222-161542/work/target/release -lricemath_frame_capi -Wl,-rpath,/home/kevin/.cache/skybuild-keeper-runs/run-145878-56cb9f31550441b99d75b53a5ceb5353/demand-fd01c03d8f7b43ecb8268e24bce49c09-20261222-161542/work/target/release -L/home/kevin/.local/rlang/lib/R/lib -lR
+installing to /home/kevin/.cache/skybuild-keeper-runs/run-145878-56cb9f31550441b99d75b53a5ceb5353/demand-fd01c03d8f7b43ecb8268e24bce49c09-20261222-161542/work/target/r/lib/00LOCK-pkg/00new/ricemathframe/libs
+** R
+** byte-compile and prepare package for lazy loading
