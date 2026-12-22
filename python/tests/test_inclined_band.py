@@ -106,7 +106,9 @@ def test_invalid_inputs_name_the_argument(suffix: str) -> None:
     )
     assert _name(get("half_bandwidth"), [1.0] * 3, 2) == (frame.InvalidInputError, "a")
     assert _name(get("band_from_dense"), [1.0] * 3, 2, 1) == (frame.InvalidInputError, "a")
-    assert _name(get("band_ldlt_solve"), [1.0, 0.0, 1.0, 1.0], 1, [1.0, 1.0])[0] is frame.UnstableError
+    assert (
+        _name(get("band_ldlt_solve"), [1.0, 0.0, 1.0, 1.0], 1, [1.0, 1.0])[0] is frame.UnstableError
+    )
     assert _name(get("band_ldlt_solve"), [1.0] * 3, 1, [1.0, 1.0]) == (
         frame.InvalidInputError,
         "band",

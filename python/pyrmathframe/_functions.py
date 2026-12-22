@@ -246,7 +246,10 @@ def _make_inclined(name: str, suffix: str) -> Callable[..., object]:
     pointer, size, detail_type = ctypes.POINTER(ctype), ctypes.c_size_t, ctypes.POINTER(ErrorDetail)
     shapes = {
         "inclined_rotation": ([ctype, ctype, pointer], ("cos", "sin")),
-        "inclined_restrain": ([pointer, size, pointer, size, size, ctype, ctype], ("k", "f", "node", "cos", "sin")),
+        "inclined_restrain": (
+            [pointer, size, pointer, size, size, ctype, ctype],
+            ("k", "f", "node", "cos", "sin"),
+        ),
         "inclined_restore": ([pointer, size, size, ctype, ctype], ("v", "node", "cos", "sin")),
         "half_bandwidth": ([pointer, size, size, ctypes.POINTER(size)], ("a", "n")),
         "band_from_dense": ([pointer, size, size, size, pointer, size], ("a", "n", "bw")),
@@ -266,7 +269,11 @@ def _make_inclined(name: str, suffix: str) -> Callable[..., object]:
         bound = signature.bind(*args, **kwargs)
         given = dict(bound.arguments)
         detail = ErrorDetail()
-        arrays = {k: (ctype * len(v))(*v) for k, v in given.items() if k in {"k", "f", "v", "a", "band", "b"}}
+        arrays = {
+            k: (ctype * len(v))(*v)
+            for k, v in given.items()
+            if k in {"k", "f", "v", "a", "band", "b"}
+        }
         scalars = {k: float(v) for k, v in given.items() if k in {"cos", "sin"}}
         counts = {k: index(int(v)) for k, v in given.items() if k in {"node", "n", "bw"}}
         if name == "inclined_rotation":
@@ -276,17 +283,31 @@ def _make_inclined(name: str, suffix: str) -> Callable[..., object]:
         if name == "inclined_restrain":
             k, f = arrays["k"], arrays["f"]
             status = function(
-                k, len(k), f, len(f), counts["node"], scalars["cos"], scalars["sin"], ctypes.byref(detail)
+                k,
+                len(k),
+                f,
+                len(f),
+                counts["node"],
+                scalars["cos"],
+                scalars["sin"],
+                ctypes.byref(detail),
             )
             check(status, detail)
             return tuple(k), tuple(f)
         if name == "inclined_restore":
             v = arrays["v"]
-            check(function(v, len(v), counts["node"], scalars["cos"], scalars["sin"], ctypes.byref(detail)), detail)
+            check(
+                function(
+                    v, len(v), counts["node"], scalars["cos"], scalars["sin"], ctypes.byref(detail)
+                ),
+                detail,
+            )
             return tuple(v)
         if name == "half_bandwidth":
             a, result = arrays["a"], size()
-            check(function(a, len(a), counts["n"], ctypes.byref(result), ctypes.byref(detail)), detail)
+            check(
+                function(a, len(a), counts["n"], ctypes.byref(result), ctypes.byref(detail)), detail
+            )
             return result.value
         if name == "band_from_dense":
             a, bw = arrays["a"], counts["bw"]
@@ -302,7 +323,11 @@ def _make_inclined(name: str, suffix: str) -> Callable[..., object]:
         [inspect.Parameter(n, inspect.Parameter.POSITIONAL_OR_KEYWORD) for n in names]
     )
     doc = f"Call `rm_frame_{name}{suffix}`; returns new values and leaves the inputs unchanged."
-    for attribute, value in (("__name__", name + suffix), ("__doc__", doc), ("__signature__", signature)):
+    for attribute, value in (
+        ("__name__", name + suffix),
+        ("__doc__", doc),
+        ("__signature__", signature),
+    ):
         setattr(call, attribute, value)
     return call
 
