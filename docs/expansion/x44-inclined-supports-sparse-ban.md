@@ -24,7 +24,7 @@ MATLAB/Octave (`matlab/tests/test_x44.m`, f64 and f32), Excel Office.js
 The Ada port (`ada/`, packages `Ricemath_Frame.Inclined` and `Ricemath_Frame.Band`) and the Perl
 binding (`perl/`) have the six functions marked built, in f64 and f32. Their tests compare the bits
 with Rust results made by `ada/tests/gen_inclined_band_vectors.rs`.
-Python support (ctypes and pyo3) is not added: the six functions are not callable from `python/`.
+The Python package (`python/`, ctypes and pyo3) has the six functions marked built, in f64 and f32. They return new tuples and do not change their inputs. `python/tests/test_inclined_band.py` compares them with the Rust results in `ada/tests/inclined_band_vectors.tsv`.
 The Go port (`go/`) has the six functions marked built, in f64 and f32. With the tag `ricemath_capi`,
 a test compares their f64 bits with the C library.
 ## Reference sources (`tests/inclined_band.rs`)

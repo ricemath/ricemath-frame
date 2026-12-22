@@ -95,6 +95,12 @@ Each function has its own section below. Select a name to go to its section. Eac
 | [`work_len`](#work_len) | Set up and check | Tells you how much work space the solvers need. |
 | [`check_slices`](#check_slices) | Set up and check | Checks the lengths of the lists before a solve. |
 | [`ldlt_solve`](#ldlt_solve) | Set up and check | Solves a set of linear equations with a symmetric matrix. |
+| [`inclined_rotation`](#inclined_rotation) | Inclined supports and band | Gives the matrix for an inclined support. |
+| [`inclined_restrain`](#inclined_restrain) | Inclined supports and band | Turns one node of a system to an inclined support. |
+| [`inclined_restore`](#inclined_restore) | Inclined supports and band | Turns the values of one node back to the global axes. |
+| [`half_bandwidth`](#half_bandwidth) | Inclined supports and band | Finds the half-bandwidth of a matrix. |
+| [`band_from_dense`](#band_from_dense) | Inclined supports and band | Copies the band of a matrix into compact storage. |
+| [`band_ldlt_solve`](#band_ldlt_solve) | Inclined supports and band | Solves a set of equations with a band matrix. |
 | [`frame_local_stiffness`](#frame_local_stiffness) | Stiffness of one member | Tells you how stiff one beam is, in the axes of the beam. |
 | [`frame_global_stiffness`](#frame_global_stiffness) | Stiffness of one member | Tells you how stiff one beam is, when it lies at any angle in the structure. |
 | [`truss_global_stiffness`](#truss_global_stiffness) | Stiffness of one member | Tells you how stiff one truss bar is, when it lies at any angle. |
@@ -236,6 +242,211 @@ Output:
 ```
 
 - **Method:** It splits the matrix into `L D Lᵀ` and solves by substitution.
+
+### `inclined_rotation`
+
+**In plain words:** Gives the 3 × 3 matrix that turns the axes of one node to the axes of an inclined support.
+
+- **Call:** `inclined_rotation(cos: float, sin: float) -> Matrix`
+- **Single precision:** `inclined_rotation_f32` has the same inputs and result. It calculates in f32.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `cos` | `float` | none | cosine of the angle of the surface | finite; `cos² + sin² = 1` within 64 eps |
+  | `sin` | `float` | none | sine of the angle of the surface | finite; `cos² + sin² = 1` within 64 eps |
+
+- **Result:** `Matrix`, unit: none. A tuple of three rows of three floats.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is outside its limits (`cos` names the pair when it is not a unit pair). `error.name` names the input and `error.reason` gives the cause. Correct that input.
+- **Example:**
+
+```python
+import pyrmathframe as pf
+
+print(pf.inclined_rotation(0.6, 0.8))
+```
+
+Output:
+
+```text
+((0.6, 0.8, 0.0), (-0.8, 0.6, 0.0), (0.0, 0.0, 1.0))
+```
+
+- **Method:** It builds the rotation of the plane and keeps the third value.
+
+### `inclined_restrain`
+
+**In plain words:** Turns one node of a system to the axes of an inclined support and fixes the local y direction. Use it after you build the matrix and before `ldlt_solve`.
+
+- **Call:** `inclined_restrain(k: Sequence[float], f: Sequence[float], node: int, cos: float, sin: float) -> tuple[Vector, Vector]`
+- **Single precision:** `inclined_restrain_f32` has the same inputs and result. It calculates in f32.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `k` | `Sequence[float]` | units of the matrix | the matrix, row by row, both triangles | at least `n × n` values |
+  | `f` | `Sequence[float]` | units of the load | the load; `n` is its length | a multiple of 3 |
+  | `node` | `int` | none | the node, counted from 0 | not negative; `3 × node + 3` is at most the number of values |
+  | `cos` | `float` | none | cosine of the angle of the surface | finite; `cos² + sin² = 1` within 64 eps |
+  | `sin` | `float` | none | sine of the angle of the surface | finite; `cos² + sin² = 1` within 64 eps |
+
+- **Result:** A tuple `(k, f)` of two tuples of floats: the new matrix and the new load. The call does not change your input lists.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is outside its limits (`cos`, `k`, `node`). `error.name` names the input and `error.reason` gives the cause. Correct that input.
+- **Example:**
+
+```python
+import pyrmathframe as pf
+
+k = [10.0, 0.0, 0.0, 0.0, 20.0, 0.0, 0.0, 0.0, 5.0]
+f = [7.0, 0.0, 0.0]
+k, f = pf.inclined_restrain(k, f, 0, 0.6, 0.8)
+print(k)
+print(f)
+```
+
+Output:
+
+```text
+(16.4, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 5.0)
+(4.2, 0.0, 0.0)
+```
+
+- **Method:** It rotates the rows and the columns of the node, then sets the local y row, column and load to the unit pair.
+
+### `inclined_restore`
+
+**In plain words:** Turns the values of one node from the axes of an inclined support back to the global axes. Use it on the result of `ldlt_solve`.
+
+- **Call:** `inclined_restore(v: Sequence[float], node: int, cos: float, sin: float) -> Vector`
+- **Single precision:** `inclined_restore_f32` has the same inputs and result. It calculates in f32.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `v` | `Sequence[float]` | units of the values | the values of all nodes | a multiple of 3 values |
+  | `node` | `int` | none | the node, counted from 0 | not negative; `3 × node + 3` is at most the number of values |
+  | `cos` | `float` | none | cosine of the angle of the surface | finite; `cos² + sin² = 1` within 64 eps |
+  | `sin` | `float` | none | sine of the angle of the surface | finite; `cos² + sin² = 1` within 64 eps |
+
+- **Result:** `Vector`. A tuple of floats: the new values. The call does not change your input list.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is outside its limits (`cos`, `node`). `error.name` names the input and `error.reason` gives the cause. Correct that input.
+- **Example:**
+
+```python
+import pyrmathframe as pf
+
+print(pf.inclined_restore([1.0, 0.0, 0.0], 0, 0.6, 0.8))
+```
+
+Output:
+
+```text
+(0.6, 0.8, 0.0)
+```
+
+- **Method:** It multiplies the node values by the transpose of the rotation.
+
+### `half_bandwidth`
+
+**In plain words:** Finds how far the non-zero values of a matrix are from the diagonal. Use it to choose `bw` for `band_from_dense`.
+
+- **Call:** `half_bandwidth(a: Sequence[float], n: int) -> int`
+- **Single precision:** `half_bandwidth_f32` has the same inputs and result. It calculates in f32.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `a` | `Sequence[float]` | units of the matrix | the matrix, row by row | at least `n × n` values |
+  | `n` | `int` | none | the number of rows | not negative |
+
+- **Result:** `int`, unit: none. The half-bandwidth: 0 for a diagonal matrix.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is outside its limits (`a`). `error.name` names the input and `error.reason` gives the cause. Correct that input.
+- **Example:**
+
+```python
+import pyrmathframe as pf
+
+print(pf.half_bandwidth([2.0, -1.0, 0.0, -1.0, 2.0, -1.0, 0.0, -1.0, 2.0], 3))
+```
+
+Output:
+
+```text
+1
+```
+
+- **Method:** It scans the lower triangle for the non-zero value that is farthest from the diagonal.
+
+### `band_from_dense`
+
+**In plain words:** Copies the lower band of a matrix into the compact storage of `band_ldlt_solve`.
+
+- **Call:** `band_from_dense(a: Sequence[float], n: int, bw: int) -> Vector`
+- **Single precision:** `band_from_dense_f32` has the same inputs and result. It calculates in f32.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `a` | `Sequence[float]` | units of the matrix | the matrix, row by row | at least `n × n` values |
+  | `n` | `int` | none | the number of rows | not negative |
+  | `bw` | `int` | none | the half-bandwidth, from `half_bandwidth` | not negative |
+
+- **Result:** `Vector`. A tuple of `n × (bw + 1)` floats, row by row: the diagonal and `bw` values to its left. The call does not change your input list.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is outside its limits (`a`, `band`). `error.name` names the input and `error.reason` gives the cause. Correct that input.
+- **Example:**
+
+```python
+import pyrmathframe as pf
+
+print(pf.band_from_dense([2.0, -1.0, -1.0, 2.0], 2, 1))
+```
+
+Output:
+
+```text
+(2.0, 0.0, 2.0, -1.0)
+```
+
+- **Method:** It copies the diagonal and `bw` lower diagonals of each row, and fills the rest with zeros.
+
+### `band_ldlt_solve`
+
+**In plain words:** Solves a set of linear equations with a symmetric positive definite band matrix. It is faster than `ldlt_solve` for a long band.
+
+- **Call:** `band_ldlt_solve(band: Sequence[float], bw: int, b: Sequence[float]) -> Vector`
+- **Single precision:** `band_ldlt_solve_f32` has the same inputs and result. It calculates in f32.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `band` | `Sequence[float]` | units of the matrix | the band, from `band_from_dense` | at least `n × (bw + 1)` values |
+  | `bw` | `int` | none | the half-bandwidth | not negative |
+  | `b` | `Sequence[float]` | units of the load | the right side; `n` is its length | finite values |
+
+- **Result:** `Vector`. A tuple of floats: the solution `x`. The call does not change your input lists.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is outside its limits (`band`). `error.name` names the input and `error.reason` gives the cause. Correct that input.
+  - `UnstableError` (also an `ArithmeticError`): the system is a mechanism and has no answer. `error.index` is the degree of freedom that failed. Add supports.
+- **Example:**
+
+```python
+import pyrmathframe as pf
+
+print(pf.band_ldlt_solve([2.0, 0.0, 2.0, -1.0], 1, [1.0, 1.0]))
+```
+
+Output:
+
+```text
+(1.0, 1.0)
+```
+
+- **Method:** It splits the band into `L D Lᵀ` inside the band and solves by substitution.
 
 ### `frame_local_stiffness`
 

@@ -110,6 +110,12 @@ the signature of each function. `work_len` has one precision only.
 | `frame_solve_prescribed` | `frame_solve_prescribed_f32` | `rm_frame_frame_solve_prescribed` |
 | `frame_solve_with_axial` | `frame_solve_with_axial_f32` | `rm_frame_frame_solve_with_axial` |
 | `ldlt_solve` | `ldlt_solve_f32` | `rm_frame_ldlt_solve` |
+| `band_from_dense` | `band_from_dense_f32` | `rm_frame_band_from_dense` |
+| `band_ldlt_solve` | `band_ldlt_solve_f32` | `rm_frame_band_ldlt_solve` |
+| `half_bandwidth` | `half_bandwidth_f32` | `rm_frame_half_bandwidth` |
+| `inclined_restore` | `inclined_restore_f32` | `rm_frame_inclined_restore` |
+| `inclined_restrain` | `inclined_restrain_f32` | `rm_frame_inclined_restrain` |
+| `inclined_rotation` | `inclined_rotation_f32` | `rm_frame_inclined_rotation` |
 | `local_load` | `local_load_f32` | `rm_frame_local_load` |
 | `member_end_forces` | `member_end_forces_f32` | `rm_frame_member_end_forces` |
 | `projected_load` | `projected_load_f32` | `rm_frame_projected_load` |

@@ -40,6 +40,15 @@ FAILING = {
     "R": [],
     "W": [],
 }
+# Arguments that make each inclined or band function fail (these functions have no _KINDS row).
+INCLINED_FAILING: dict[str, list[object]] = {
+    "inclined_rotation": [1.0, 1.0],
+    "inclined_restrain": [[1.0] * 9, [0.0] * 3, 1, 1.0, 0.0],
+    "inclined_restore": [[0.0] * 3, 2, 1.0, 0.0],
+    "half_bandwidth": [[1.0] * 3, 2],
+    "band_from_dense": [[1.0] * 3, 2, 1],
+    "band_ldlt_solve": [[1.0, 0.0, 1.0, 1.0], 1, [1.0, 1.0]],
+}
 
 
 def native() -> ModuleType:
@@ -64,6 +73,8 @@ def failing_args(name: str) -> list[object]:
     base = name.removesuffix("_f32")
     if base == "frame3d_combine":
         return [[[1.0]], [NAN]]
+    if base in INCLINED_FAILING:
+        return INCLINED_FAILING[base]
     kinds = vars(_functions)["_KINDS"][base][0]
     args: list[object] = [FAILING[kind] for kind in kinds]
     if base == "work_len":
