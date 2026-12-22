@@ -88,7 +88,7 @@ public final class Frame {
      * @param loads loads in consistent caller units
      * @param memberLoads member loads in consistent caller units
      */
-    public record Frame(double[] nodes, Member[] members, Support[] supports, NodalLoad[] loads, MemberLoad[] memberLoads) { }
+    public record FrameModel(double[] nodes, Member[] members, Support[] supports, NodalLoad[] loads, MemberLoad[] memberLoads) { }
     /** C model value.
      * @param nodes flat x,y coordinates
      * @param members members in consistent caller units
@@ -1407,23 +1407,6 @@ public final class Frame {
         Native.call("check_slices", "zzzzP", n, work, disp, react, out);
         return out[0];
     }
-    /** check slices f32 in consistent caller units.
-     * @param n n (arrays use C row-major order; lengths are counts)
-     * @param work work (arrays use C row-major order; lengths are counts)
-     * @param disp disp (arrays use C row-major order; lengths are counts)
-     * @param react react (arrays use C row-major order; lengths are counts)
-     * @return output value
-     * @throws FrameException if the C library rejects the input
-     */
-    public static long checkSlices(long n, long work, long disp, long react) {
-        long[] out = new long[1];
-        Native.requireCount(n, "n");
-        Native.requireCount(work, "work");
-        Native.requireCount(disp, "disp");
-        Native.requireCount(react, "react");
-        Native.call("check_slices_f32", "zzzzP", n, work, disp, react, out);
-        return out[0];
-    }
     /** truss check in consistent caller units.
      * @param model model (arrays use C row-major order; lengths are counts)
      * @throws FrameException if the C library rejects the input
@@ -1435,7 +1418,7 @@ public final class Frame {
      * @param model model (arrays use C row-major order; lengths are counts)
      * @throws FrameException if the C library rejects the input
      */
-    public static void frameCheck(Frame model) {
+    public static void frameCheck(FrameModel model) {
         Native.call("frame_check", "P", model);
     }
     /** truss solve in consistent caller units.
@@ -1482,7 +1465,7 @@ public final class Frame {
      * @param reactLen reactLen (arrays use C row-major order; lengths are counts)
      * @throws FrameException if the C library rejects the input
      */
-    public static void frameSolve(Frame model, double[] work, long workLen, double[] disp, long dispLen, double[] react, long reactLen) {
+    public static void frameSolve(FrameModel model, double[] work, long workLen, double[] disp, long dispLen, double[] react, long reactLen) {
         Native.requireLength(work, workLen, "work");
         Native.requireCount(workLen, "work_len");
         Native.requireLength(disp, dispLen, "disp");
@@ -1499,7 +1482,7 @@ public final class Frame {
      * @return output values
      * @throws FrameException if the C library rejects the input
      */
-    public static double[] memberEndForces(Frame model, double[] disp, long dispLen, long outLen) {
+    public static double[] memberEndForces(FrameModel model, double[] disp, long dispLen, long outLen) {
         double[] out = new double[6];
         Native.requireLength(disp, dispLen, "disp");
         Native.requireCount(dispLen, "disp_len");
@@ -1520,7 +1503,7 @@ public final class Frame {
      * @param reactLen reactLen (arrays use C row-major order; lengths are counts)
      * @throws FrameException if the C library rejects the input
      */
-    public static void frameSolveWithAxial(Frame model, double[] axial, long axialLen, double[] work, long workLen, double[] disp, long dispLen, double[] react, long reactLen) {
+    public static void frameSolveWithAxial(FrameModel model, double[] axial, long axialLen, double[] work, long workLen, double[] disp, long dispLen, double[] react, long reactLen) {
         Native.requireLength(axial, axialLen, "axial");
         Native.requireCount(axialLen, "axial_len");
         Native.requireLength(work, workLen, "work");
@@ -1543,7 +1526,7 @@ public final class Frame {
      * @param reactLen reactLen (arrays use C row-major order; lengths are counts)
      * @throws FrameException if the C library rejects the input
      */
-    public static void frameSolvePrescribed(Frame model, double[] prescribed, long prescribedLen, double[] work, long workLen, double[] disp, long dispLen, double[] react, long reactLen) {
+    public static void frameSolvePrescribed(FrameModel model, double[] prescribed, long prescribedLen, double[] work, long workLen, double[] disp, long dispLen, double[] react, long reactLen) {
         Native.requireLength(prescribed, prescribedLen, "prescribed");
         Native.requireCount(prescribedLen, "prescribed_len");
         Native.requireLength(work, workLen, "work");
@@ -1791,7 +1774,7 @@ public final class Frame {
      * @param iterations iterations (arrays use C row-major order; lengths are counts)
      * @throws FrameException if the C library rejects the input
      */
-    public static void frameSolvePDelta(Frame model, long maxIter, double tol, double[] axial, long axialLen, double[] work, long workLen, double[] disp, long dispLen, double[] react, long reactLen, long[] iterations) {
+    public static void frameSolvePDelta(FrameModel model, long maxIter, double tol, double[] axial, long axialLen, double[] work, long workLen, double[] disp, long dispLen, double[] react, long reactLen, long[] iterations) {
         Native.requireCount(maxIter, "max_iter");
         Native.requireLength(axial, axialLen, "axial");
         Native.requireCount(axialLen, "axial_len");

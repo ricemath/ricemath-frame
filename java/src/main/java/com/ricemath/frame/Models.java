@@ -49,7 +49,7 @@ final class Models {
             if (v.nodes().length % 2 != 0) throw new IllegalArgumentException("nodes must contain x,y pairs");
             return new Native.Struct("PzPzPzPz", new Object[] {v.nodes(), Long.valueOf(v.nodes().length / 2), v.bars(), Long.valueOf(v.bars().length), v.supports(), Long.valueOf(v.supports().length), v.loads(), Long.valueOf(v.loads().length)});
         }
-        if (value instanceof Frame.Frame v) {
+        if (value instanceof Frame.FrameModel v) {
             if (v.nodes().length % 2 != 0) throw new IllegalArgumentException("nodes must contain x,y pairs");
             return new Native.Struct("PzPzPzPzPz", new Object[] {v.nodes(), Long.valueOf(v.nodes().length / 2), v.members(), Long.valueOf(v.members().length), v.supports(), Long.valueOf(v.supports().length), v.loads(), Long.valueOf(v.loads().length), v.memberLoads(), Long.valueOf(v.memberLoads().length)});
         }

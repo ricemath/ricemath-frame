@@ -8,7 +8,7 @@ def camel(s):
     a = s.split('_')
     return a[0] + ''.join(x.title() for x in a[1:])
 def cls(s):
-    return ''.join(x.title() for x in s.removeprefix('rm_frame_').split('_'))
+    return ''.join(x.title() for x in s.removeprefix('rm_frame_').split('_')) + ('Model' if s == 'rm_frame_frame' else '')
 structs = {}
 for body, name in re.findall(r'typedef struct \{([^}]+)\}\s*(rm_frame_\w+);', header):
     if name == 'rm_frame_error_detail':
@@ -44,7 +44,7 @@ lines += ['    /** Error category decoded from a C error code. @param code encod
 protos = re.findall(r'int32_t rm_frame_(\w+)\(([^;]+)\);',header)
 metadata = []
 for name, sig in protos:
-    if name == 'error_kind': continue
+    if name in {'error_kind', 'check_slices_f32'}: continue
     params=[]; args=[]; codes=[]; checks=[]; ret='void'; outvar=None; fixed=None
     parsed=[]
     for part in sig.split(','):
