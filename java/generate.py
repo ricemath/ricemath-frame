@@ -117,3 +117,168 @@ for name,fields in structs.items():
     model+=['            return new Native.Struct("'+codes+'", new Object[] {'+', '.join(values)+'});','        }']
 model+=['        throw new IllegalArgumentException("unknown model record: " + value.getClass());','    }','}']
 (OUT/'Models.java').write_text('\n'.join(model)+'\n')
+# The Java page keeps the shared plain words and adds exact Java signatures.
+shared = (ROOT / 'docs/pages/functions.md').read_text()
+sections = {}
+for match in re.finditer(r'^### (\w+)[^\n]*\n(.*?)(?=^##|\Z)', shared, re.M | re.S):
+    sections[match.group(1)] = match.group(2).strip()
+reference = (ROOT / 'python/README.md').read_text()
+languages = next(line for line in reference.splitlines() if line.startswith('**Languages:**'))
+languages = languages.replace('[Java (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#java)', '[Java](https://github.com/ricemath/ricemath-frame/blob/main/java/README.md)')
+footer = reference[reference.rfind('\n---\n'):]
+page = '''# ricemath-frame for Java
+
+''' + languages + '''
+
+This library tells you how beams and bars move and what forces they carry.
+It returns displacements, support reactions and member forces.
+It calculates mechanics. A qualified person must check each structural use.
+It does not decide whether a design is safe.
+
+Use Java 22 or later. The package has no third-party dependency.
+
+## Install
+
+Download the [Java sources](https://github.com/ricemath/ricemath-frame/tree/main/java)
+and a matching C shared library, or build the C library with Cargo:
+
+```sh
+cargo build --offline --locked -j 2 --release -p ricemath-frame-capi
+mkdir -p target/java
+javac --release 22 -Xlint:all -Werror -d target/java java/src/main/java/com/ricemath/frame/*.java
+jar --create --file target/ricemath-frame.jar -C target/java com/ricemath/frame
+```
+
+Add the jar to your class path. The native file is `libricemath_frame_capi.so` on Linux,
+`libricemath_frame_capi.dylib` on macOS, or `ricemath_frame_capi.dll` on Windows.
+Its platform and architecture must match your JVM.
+The loader tries `-Dricemath.frame.lib=/absolute/path/to/the/file`, then
+`RICEMATH_FRAME_LIB`, then a jar resource, then the system library path.
+Jar resources may be at the jar root or at
+`com/ricemath/frame/native/<platform>-<architecture>/<filename>`.
+The platform is the lowercase `os.name` with non-alphanumeric characters removed;
+the architecture is `os.arch` (for example `linux-amd64`).
+The loader extracts a resource to a temporary file and removes it when the JVM exits.
+If all attempts fail, the error names the property and expected file.
+Always run Java with `--enable-native-access=ALL-UNNAMED`.
+
+## Example
+
+Save this complete program as `Example.java`:
+
+```java
+import com.ricemath.frame.Frame;
+import com.ricemath.frame.FrameException;
+import java.util.Arrays;
+
+public class Example {
+    public static void main(String[] args) {
+        System.out.println(Arrays.toString(Frame.fefUniform(-2.0, 3.0)));
+        try {
+            Frame.fefUniform(1.0, -1.0);
+        } catch (FrameException error) {
+            System.out.println(error.kind + ": " + error.field);
+        }
+    }
+}
+```
+
+```sh
+javac --release 22 -cp target/ricemath-frame.jar Example.java
+java --enable-native-access=ALL-UNNAMED -cp target/ricemath-frame.jar:. -Dricemath.frame.lib="$PWD/target/release/libricemath_frame_capi.so" Example
+```
+
+Output:
+
+```text
+[0.0, 3.0, 1.5, 0.0, 3.0, -1.5]
+INVALID_INPUT: l
+```
+
+## Errors
+
+`FrameException` is unchecked. Its `kind` is an enum: `INVALID_INPUT`, `UNSTABLE`,
+`NO_VALUE`, `NULL_POINTER`, `PANIC`, or `UNKNOWN_ERROR`.
+Its message includes the kind, field and reason. Its public fields copy the C detail:
+`code`, `set`, `expected`, `found`, `index`, `expectedValue`, `foundValue`, `field`, `reason`.
+`set` uses bits 1, 2, 4, 8 and 16 for the five optional numeric fields in that order.
+Unsigned integer fields keep the C bits; use `Long.toUnsignedString` to display them.
+A bad Java array length fails with `IllegalArgumentException` before a C call.
+Null Java objects fail with `NullPointerException` before a C call.
+A missing library raises `UnsatisfiedLinkError` (possibly wrapped by class initialization).
+No status number is returned by a fallible method.
+
+## Inputs and results
+
+All methods are static on `Frame`. Use one consistent set of length and force units.
+Use radians for rotations, force per area for elastic moduli, area for cross sections,
+length to the fourth power for second moments, and force per length for distributed loads.
+Use the same temperature unit for thermal coefficients and temperature changes.
+Matrices are flat arrays in row-major order. Nodes are flat `[x, y, x, y, ...]` arrays.
+The local x axis runs from start to end; local y is turned by +90 degrees.
+Global x points right, y points up. Positive moments turn counterclockwise.
+End forces are `[N1, V1, M1, N2, V2, M2]`, acting on the member.
+
+Each C model struct is an immutable Java record on `Frame`: `Bar`, `Member`, `Support`,
+`NodalLoad`, `MemberLoad`, `Truss`, `FrameModel`, and matching records ending in `F32`.
+The single-precision frame model is `FrameF32`.
+Record array components remain caller-owned. Supports use three integer fix flags and
+three spring stiffnesses. Nodal loads use three force components; the third is a moment.
+Trusses ignore the rotation component. Release codes are 0 neither, 1 start, 2 end, 3 both.
+Model array counts come from array lengths. Node indices start at zero.
+
+Fixed-size C outputs are returned as Java arrays. A scalar C output is returned as a scalar.
+For a solve, supply work, displacement and reaction arrays and their lengths.
+Use `workLen(n)` for work space, where `n` is the total degree count.
+Trusses have two degrees per node; frames have three.
+Other slice methods keep the C argument order and explicit lengths in counts of values.
+`memberEndForces` has `outLen` member rows and needs `6 * outLen` values.
+Mutable slice methods return `void` and write Java arrays on success only.
+Input and output arrays are copied through a confined arena for each call.
+No native model or array memory survives a call. A call does not retain a Java array.
+Independent calls may run from multiple threads. Do not change the same array during a call.
+
+The header has no callback parameter, so no callback interface is required.
+Every header function is available. The two `check_slices` entries take only counts,
+so their Java names are `checkSlices` and `checkSlicesF32` rather than an overload.
+Methods with float inputs select the `_f32` C entry; other numeric inputs select f64.
+
+## Functions
+
+'''
+for fixed_name, signature, text in [
+ ('errorKind','FrameException.Kind errorKind(int code)','Decode a C error code to an error enum. The input is an encoded C error; this is a diagnostic utility, not a fallible operation.'),
+ ('errorKindName','String errorKindName(int code)','Return the static C name for an encoded C error.'),
+ ('version','String version()','Return the C library version as text.')]:
+    page += '### '+fixed_name+'\n\n`'+signature+'`\n\n'+text+'\n\n'
+for name,parsed,ret in metadata:
+    method = camel(name if name == 'check_slices_f32' else name.removesuffix('_f32'))
+    base = name.removesuffix('_f32')
+    if name.endswith('_f32') and name != 'check_slices_f32':
+        continue
+    sigs=[]
+    for other,ps,r in metadata:
+        if other.removesuffix('_f32') != base: continue
+        if base == 'check_slices' and other != name: continue
+        types=[]
+        for t,n,ptr,width,_ in ps:
+            if n=='out' and r!='void': continue
+            jt={'size_t':'long','int32_t':'int'}.get(t, cls(t) if t in structs else t)
+            if ptr and t not in structs: jt+='[]'
+            types.append(jt+' '+camel(n))
+        sigs.append('`'+method+'('+', '.join(types)+')` → `'+r+'`')
+    page+='### '+method+'\n\n'+'\n\n'.join(sigs)+'\n\n'
+    if base in sections: page+=sections[base]+'\n\n'
+    elif base in {'truss_check','frame_check'}: page+='Check the model records and indices. The method returns normally for valid input and throws `FrameException` on an error. Counts and indices have no units.\n\n'
+    elif base == 'check_slices': page+='Check work, displacement and reaction slice lengths for `n` degrees of freedom. Return the required degree count. All inputs and the result are counts.\n\n'
+    else: page+='Inputs use the units and array order described above. The result follows the C function of the same name; a mutable slice is copied back only on success.\n\n'
+# Public Rust helpers that have no C entry are not part of the Java API.
+exports=[]
+for body in re.findall(r'^pub use [\w:]+::\{?([^;]*?)\}?;', (ROOT/'src/lib.rs').read_text(), re.M):
+    exports += [n.strip() for n in body.split(',') if re.fullmatch(r'[a-z][a-z0-9_]*',n.strip())]
+available={n.removesuffix('_f32') for n,_,_ in metadata}
+missing=[n for n in exports if n not in available]
+if missing:
+    page+='Not in this language: '+', '.join(missing)+'\n\nThese Rust helpers have no C entry in this library.\n\n'
+page+='## Release notes\n\n### 0.2.0\n\nJava 22 bindings for all C functions, both precisions, model records, and detailed errors.\n'+footer
+(ROOT/'java/README.md').write_text(page)
