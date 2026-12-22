@@ -274,7 +274,23 @@ for name,parsed,ret in metadata:
     if base in sections: page+=sections[base]+'\n\n'
     elif base in {'truss_check','frame_check'}: page+='Check the model records and indices. The method returns normally for valid input and throws `FrameException` on an error. Counts and indices have no units.\n\n'
     elif base == 'check_slices': page+='Check work, displacement and reaction slice lengths for `n` degrees of freedom. Return the required degree count. All inputs and the result are counts.\n\n'
-    else: page+='Inputs use the units and array order described above. The result follows the C function of the same name; a mutable slice is copied back only on success.\n\n'
+    else:
+        extra = {
+            'ldlt_solve': 'Solve the symmetric positive definite system A x = b. Supply a flat n by n matrix in a (aLen entries) and n right-hand-side entries in b. Only the lower triangle is read. The method factors a in place and replaces b with x. The units of x are those of b divided by those of a.',
+            'frame3d_rotation': 'Give three length-three vectors: start and end positions in length units, and an up direction. Up must not be parallel to the member. Return a flat 3 by 3 rotation matrix with the local axes as rows. Rotation entries are dimensionless.',
+            'frame3d_local_stiffness': 'Give elastic moduli e and g (force per area), area (length squared), iy, iz and torsion constant j (length to the fourth power), and length l. Return the flat 12 by 12 local stiffness matrix. Each node has x, y, z translations followed by x, y, z rotations.',
+            'frame3d_global_stiffness': 'Give e, g, area, iy, iz and j as for frame3dLocalStiffness, plus start, end and up vectors as for frame3dRotation. Return the flat 12 by 12 stiffness matrix in global axes.',
+            'frame3d_amplify_p_delta_af': 'Give a first-order result, compressive force p and critical force pCr in the same force units. Return firstOrder divided by (1 - p/pCr), in the units of firstOrder. The force p must be below pCr.',
+            'frame3d_combine': 'Give count load cases, each with len values, flattened in cases, and count dimensionless factors. Write len values to out: the sum of each case times its factor. Each output keeps the units of its case values.',
+            'inclined_rotation': 'Give dimensionless direction cosine cos and sine sin. Return a flat 3 by 3 node rotation matrix, acting on x, y and rotation. The direction must have unit length.',
+            'inclined_restrain': 'Give the flat dense stiffness matrix k (kLen entries), n load entries f, zero-based node, and direction cosine and sine. Rotate that node into the inclined axes and restrain local y. Update k and f in place. Matrix and load units are unchanged.',
+            'inclined_restore': 'Give n displacement values v in inclined axes, the zero-based node, and direction cosine and sine. Rotate the node values back to global axes in place. Translations keep length units and rotation keeps radians.',
+            'half_bandwidth': 'Give a flat n by n dense matrix a, with aLen entries. Return the greatest distance from the diagonal of a nonzero lower-triangle entry. The result is a count.',
+            'band_from_dense': 'Give a flat n by n dense matrix a (aLen entries) and half-bandwidth bw. Write its lower band to band, whose bandLen must be at least n times (bw + 1). In each row the diagonal comes first, then the entries moving left. Values keep the units of a.',
+            'band_ldlt_solve': 'Give lower-band storage band (bandLen entries), half-bandwidth bw, and n right-hand-side entries b. Factor band and replace b with the solution. Storage has n rows of bw + 1 entries, with the diagonal first. Solution units are those of b divided by those of the stiffness.',
+        }
+        page += extra.get(base, 'Use the typed inputs shown in the signature, in the consistent units described above. Array outputs follow the C row-major order.') + '\n\n'
+
 # Public Rust helpers that have no C entry are not part of the Java API.
 exports=[]
 for body in re.findall(r'^pub use [\w:]+::\{?([^;]*?)\}?;', (ROOT/'src/lib.rs').read_text(), re.M):

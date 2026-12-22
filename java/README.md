@@ -353,7 +353,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 `sectionForcesPoint(float[] q, float p, float a, float l, float x)` → `float[]`
 
-Inputs use the units and array order described above. The result follows the C function of the same name; a mutable slice is copied back only on success.
+Use the typed inputs shown in the signature, in the consistent units described above. Array outputs follow the C row-major order.
 
 ### sectionForcesLinear
 
@@ -361,7 +361,7 @@ Inputs use the units and array order described above. The result follows the C f
 
 `sectionForcesLinear(float[] q, float w1, float w2, float a, float b, float l, float x)` → `float[]`
 
-Inputs use the units and array order described above. The result follows the C function of the same name; a mutable slice is copied back only on success.
+Use the typed inputs shown in the signature, in the consistent units described above. Array outputs follow the C row-major order.
 
 ### sectionForcesCouple
 
@@ -369,7 +369,7 @@ Inputs use the units and array order described above. The result follows the C f
 
 `sectionForcesCouple(float[] q, float m, float a, float l, float x)` → `float[]`
 
-Inputs use the units and array order described above. The result follows the C function of the same name; a mutable slice is copied back only on success.
+Use the typed inputs shown in the signature, in the consistent units described above. Array outputs follow the C row-major order.
 
 ### sectionDeflectionPoint
 
@@ -377,7 +377,7 @@ Inputs use the units and array order described above. The result follows the C f
 
 `sectionDeflectionPoint(float[] d, float e, float i, float p, float a, float l, float x)` → `float[]`
 
-Inputs use the units and array order described above. The result follows the C function of the same name; a mutable slice is copied back only on success.
+Use the typed inputs shown in the signature, in the consistent units described above. Array outputs follow the C row-major order.
 
 ### sectionDeflectionCouple
 
@@ -385,7 +385,7 @@ Inputs use the units and array order described above. The result follows the C f
 
 `sectionDeflectionCouple(float[] d, float e, float i, float m, float a, float l, float x)` → `float[]`
 
-Inputs use the units and array order described above. The result follows the C function of the same name; a mutable slice is copied back only on success.
+Use the typed inputs shown in the signature, in the consistent units described above. Array outputs follow the C row-major order.
 
 ### sectionDeflectionLinear
 
@@ -393,7 +393,7 @@ Inputs use the units and array order described above. The result follows the C f
 
 `sectionDeflectionLinear(float[] d, float e, float i, float[] load, float l, float x)` → `float[]`
 
-Inputs use the units and array order described above. The result follows the C function of the same name; a mutable slice is copied back only on success.
+Use the typed inputs shown in the signature, in the consistent units described above. Array outputs follow the C row-major order.
 
 ### ldltSolve
 
@@ -401,7 +401,7 @@ Inputs use the units and array order described above. The result follows the C f
 
 `ldltSolve(float[] a, long aLen, float[] b, long n)` → `void`
 
-Inputs use the units and array order described above. The result follows the C function of the same name; a mutable slice is copied back only on success.
+Solve the symmetric positive definite system A x = b. Supply a flat n by n matrix in a (aLen entries) and n right-hand-side entries in b. Only the lower triangle is read. The method factors a in place and replaces b with x. The units of x are those of b divided by those of a.
 
 ### frame3dRotation
 
@@ -409,7 +409,7 @@ Inputs use the units and array order described above. The result follows the C f
 
 `frame3dRotation(float[] start, float[] end, float[] up)` → `float[]`
 
-Inputs use the units and array order described above. The result follows the C function of the same name; a mutable slice is copied back only on success.
+Give three length-three vectors: start and end positions in length units, and an up direction. Up must not be parallel to the member. Return a flat 3 by 3 rotation matrix with the local axes as rows. Rotation entries are dimensionless.
 
 ### frame3dLocalStiffness
 
@@ -417,7 +417,7 @@ Inputs use the units and array order described above. The result follows the C f
 
 `frame3dLocalStiffness(float e, float g, float area, float iy, float iz, float j, float l)` → `float[]`
 
-Inputs use the units and array order described above. The result follows the C function of the same name; a mutable slice is copied back only on success.
+Give elastic moduli e and g (force per area), area (length squared), iy, iz and torsion constant j (length to the fourth power), and length l. Return the flat 12 by 12 local stiffness matrix. Each node has x, y, z translations followed by x, y, z rotations.
 
 ### frame3dGlobalStiffness
 
@@ -425,7 +425,7 @@ Inputs use the units and array order described above. The result follows the C f
 
 `frame3dGlobalStiffness(float e, float g, float area, float iy, float iz, float j, float[] start, float[] end, float[] up)` → `float[]`
 
-Inputs use the units and array order described above. The result follows the C function of the same name; a mutable slice is copied back only on success.
+Give e, g, area, iy, iz and j as for frame3dLocalStiffness, plus start, end and up vectors as for frame3dRotation. Return the flat 12 by 12 stiffness matrix in global axes.
 
 ### frame3dAmplifyPDeltaAf
 
@@ -433,7 +433,7 @@ Inputs use the units and array order described above. The result follows the C f
 
 `frame3dAmplifyPDeltaAf(float firstOrder, float p, float pCr)` → `float`
 
-Inputs use the units and array order described above. The result follows the C function of the same name; a mutable slice is copied back only on success.
+Give a first-order result, compressive force p and critical force pCr in the same force units. Return firstOrder divided by (1 - p/pCr), in the units of firstOrder. The force p must be below pCr.
 
 ### frame3dCombine
 
@@ -441,7 +441,7 @@ Inputs use the units and array order described above. The result follows the C f
 
 `frame3dCombine(float[] cases, float[] factors, long count, long len, float[] out)` → `void`
 
-Inputs use the units and array order described above. The result follows the C function of the same name; a mutable slice is copied back only on success.
+Give count load cases, each with len values, flattened in cases, and count dimensionless factors. Write len values to out: the sum of each case times its factor. Each output keeps the units of its case values.
 
 ### inclinedRotation
 
@@ -449,7 +449,7 @@ Inputs use the units and array order described above. The result follows the C f
 
 `inclinedRotation(float cos, float sin)` → `float[]`
 
-Inputs use the units and array order described above. The result follows the C function of the same name; a mutable slice is copied back only on success.
+Give dimensionless direction cosine cos and sine sin. Return a flat 3 by 3 node rotation matrix, acting on x, y and rotation. The direction must have unit length.
 
 ### inclinedRestrain
 
@@ -457,7 +457,7 @@ Inputs use the units and array order described above. The result follows the C f
 
 `inclinedRestrain(float[] k, long kLen, float[] f, long n, long node, float cos, float sin)` → `void`
 
-Inputs use the units and array order described above. The result follows the C function of the same name; a mutable slice is copied back only on success.
+Give the flat dense stiffness matrix k (kLen entries), n load entries f, zero-based node, and direction cosine and sine. Rotate that node into the inclined axes and restrain local y. Update k and f in place. Matrix and load units are unchanged.
 
 ### inclinedRestore
 
@@ -465,7 +465,7 @@ Inputs use the units and array order described above. The result follows the C f
 
 `inclinedRestore(float[] v, long n, long node, float cos, float sin)` → `void`
 
-Inputs use the units and array order described above. The result follows the C function of the same name; a mutable slice is copied back only on success.
+Give n displacement values v in inclined axes, the zero-based node, and direction cosine and sine. Rotate the node values back to global axes in place. Translations keep length units and rotation keeps radians.
 
 ### halfBandwidth
 
@@ -473,7 +473,7 @@ Inputs use the units and array order described above. The result follows the C f
 
 `halfBandwidth(float[] a, long aLen, long n)` → `long`
 
-Inputs use the units and array order described above. The result follows the C function of the same name; a mutable slice is copied back only on success.
+Give a flat n by n dense matrix a, with aLen entries. Return the greatest distance from the diagonal of a nonzero lower-triangle entry. The result is a count.
 
 ### bandFromDense
 
@@ -481,7 +481,7 @@ Inputs use the units and array order described above. The result follows the C f
 
 `bandFromDense(float[] a, long aLen, long n, long bw, float[] band, long bandLen)` → `void`
 
-Inputs use the units and array order described above. The result follows the C function of the same name; a mutable slice is copied back only on success.
+Give a flat n by n dense matrix a (aLen entries) and half-bandwidth bw. Write its lower band to band, whose bandLen must be at least n times (bw + 1). In each row the diagonal comes first, then the entries moving left. Values keep the units of a.
 
 ### bandLdltSolve
 
@@ -489,7 +489,7 @@ Inputs use the units and array order described above. The result follows the C f
 
 `bandLdltSolve(float[] band, long bandLen, long bw, float[] b, long n)` → `void`
 
-Inputs use the units and array order described above. The result follows the C function of the same name; a mutable slice is copied back only on success.
+Give lower-band storage band (bandLen entries), half-bandwidth bw, and n right-hand-side entries b. Factor band and replace b with the solution. Storage has n rows of bw + 1 entries, with the diagonal first. Solution units are those of b divided by those of the stiffness.
 
 ### workLen
 
@@ -507,7 +507,7 @@ Inputs use the units and array order described above. The result follows the C f
 
 `frameLocalGeometricStiffness(float n, float l)` → `float[]`
 
-Inputs use the units and array order described above. The result follows the C function of the same name; a mutable slice is copied back only on success.
+Use the typed inputs shown in the signature, in the consistent units described above. Array outputs follow the C row-major order.
 
 ### frameGlobalGeometricStiffness
 
@@ -515,7 +515,7 @@ Inputs use the units and array order described above. The result follows the C f
 
 `frameGlobalGeometricStiffness(float n, float[] start, float[] end)` → `float[]`
 
-Inputs use the units and array order described above. The result follows the C function of the same name; a mutable slice is copied back only on success.
+Use the typed inputs shown in the signature, in the consistent units described above. Array outputs follow the C row-major order.
 
 ### timoshenkoLocalStiffness
 
@@ -523,7 +523,7 @@ Inputs use the units and array order described above. The result follows the C f
 
 `timoshenkoLocalStiffness(float e, float g, float a, float aShear, float i, float l)` → `float[]`
 
-Inputs use the units and array order described above. The result follows the C function of the same name; a mutable slice is copied back only on success.
+Use the typed inputs shown in the signature, in the consistent units described above. Array outputs follow the C row-major order.
 
 ### timoshenkoGlobalStiffness
 
@@ -531,7 +531,7 @@ Inputs use the units and array order described above. The result follows the C f
 
 `timoshenkoGlobalStiffness(float e, float g, float a, float aShear, float i, float[] start, float[] end)` → `float[]`
 
-Inputs use the units and array order described above. The result follows the C function of the same name; a mutable slice is copied back only on success.
+Use the typed inputs shown in the signature, in the consistent units described above. Array outputs follow the C row-major order.
 
 ### springLocalStiffness
 
@@ -539,7 +539,7 @@ Inputs use the units and array order described above. The result follows the C f
 
 `springLocalStiffness(float e, float a, float i, float l, float k1, float k2)` → `float[]`
 
-Inputs use the units and array order described above. The result follows the C function of the same name; a mutable slice is copied back only on success.
+Use the typed inputs shown in the signature, in the consistent units described above. Array outputs follow the C row-major order.
 
 ### springFixedEnd
 
@@ -547,7 +547,7 @@ Inputs use the units and array order described above. The result follows the C f
 
 `springFixedEnd(float e, float i, float l, float k1, float k2, float[] fef)` → `float[]`
 
-Inputs use the units and array order described above. The result follows the C function of the same name; a mutable slice is copied back only on success.
+Use the typed inputs shown in the signature, in the consistent units described above. Array outputs follow the C row-major order.
 
 ### checkSlices
 
@@ -631,7 +631,7 @@ Check the model records and indices. The method returns normally for valid input
 
 `frameSolveWithAxial(FrameF32 model, float[] axial, long axialLen, float[] work, long workLen, float[] disp, long dispLen, float[] react, long reactLen)` → `void`
 
-Inputs use the units and array order described above. The result follows the C function of the same name; a mutable slice is copied back only on success.
+Use the typed inputs shown in the signature, in the consistent units described above. Array outputs follow the C row-major order.
 
 ### frameSolvePrescribed
 
@@ -639,7 +639,7 @@ Inputs use the units and array order described above. The result follows the C f
 
 `frameSolvePrescribed(FrameF32 model, float[] prescribed, long prescribedLen, float[] work, long workLen, float[] disp, long dispLen, float[] react, long reactLen)` → `void`
 
-Inputs use the units and array order described above. The result follows the C function of the same name; a mutable slice is copied back only on success.
+Use the typed inputs shown in the signature, in the consistent units described above. Array outputs follow the C row-major order.
 
 ### trussSolveImposed
 
@@ -647,7 +647,7 @@ Inputs use the units and array order described above. The result follows the C f
 
 `trussSolveImposed(TrussF32 model, float[] strain, long strainLen, float[] prescribed, long prescribedLen, float[] work, long workLen, float[] disp, long dispLen, float[] react, long reactLen)` → `void`
 
-Inputs use the units and array order described above. The result follows the C function of the same name; a mutable slice is copied back only on success.
+Use the typed inputs shown in the signature, in the consistent units described above. Array outputs follow the C row-major order.
 
 ### barForcesImposed
 
@@ -655,7 +655,7 @@ Inputs use the units and array order described above. The result follows the C f
 
 `barForcesImposed(TrussF32 model, float[] strain, long strainLen, float[] disp, long dispLen, float[] out, long outLen)` → `void`
 
-Inputs use the units and array order described above. The result follows the C function of the same name; a mutable slice is copied back only on success.
+Use the typed inputs shown in the signature, in the consistent units described above. Array outputs follow the C row-major order.
 
 ### frameSolvePDelta
 
@@ -663,7 +663,7 @@ Inputs use the units and array order described above. The result follows the C f
 
 `frameSolvePDelta(FrameF32 model, long maxIter, float tol, float[] axial, long axialLen, float[] work, long workLen, float[] disp, long dispLen, float[] react, long reactLen, long[] iterations)` → `void`
 
-Inputs use the units and array order described above. The result follows the C function of the same name; a mutable slice is copied back only on success.
+Use the typed inputs shown in the signature, in the consistent units described above. Array outputs follow the C row-major order.
 
 Not in this language: batch_kernel, fef_couple_batch, fef_point_batch, fef_uniform_batch
 

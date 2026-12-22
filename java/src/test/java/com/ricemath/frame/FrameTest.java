@@ -78,6 +78,7 @@ public final class FrameTest {
         }
         check(functions.size() > 100, "header parsing missed functions");
         check(Frame.version().matches("\\d+\\.\\d+\\.\\d+.*"), "version");
+        check(Frame.errorKind(0) == FrameException.Kind.OK, "success kind");
         check(Frame.errorKind(257) == FrameException.Kind.INVALID_INPUT, "kind");
         check(Frame.errorKindName(257).equals("invalid_input"), "kind name");
         check(readme.contains("## Example") && readme.contains("## Errors") && readme.contains("## Release notes")
@@ -233,7 +234,13 @@ public final class FrameTest {
                 jobs.add(pool.submit(() -> {
                     for (int i=0; i<100; i++) {
                         check(Frame.fefUniform(-(id+1.0), 2.0)[1]==id+1.0, "thread output");
-                        errors();
+                        try {
+                            Frame.frameLocalStiffness(id==0 ? -1.0 : 1.0, id==1 ? -1.0 : 1.0,
+                                id==2 ? -1.0 : 1.0, id==3 ? -1.0 : 1.0);
+                            throw new AssertionError("missing concurrent error");
+                        } catch (FrameException e) {
+                            check(e.field.equals(new String[] {"e","a","i","l"}[id]), "thread error detail");
+                        }
                     }
                 }));
             }
