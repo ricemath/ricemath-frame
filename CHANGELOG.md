@@ -11,6 +11,7 @@ These parts are in the repository. They are in no package registry yet. Build th
 - C library: static, shared and `no_std` static library, with a generated header. Every function works in `f64` and `f32`, and the models are C structs.
 - Go package: build it from a checkout, as `docs/go.md` shows. `go get` does not work yet.
 - Perl, MATLAB and Octave, and Excel: each has a page in `docs/` that shows how to build it from a checkout.
+- Python: `inclined_rotation`, `inclined_restrain`, `inclined_restore`, `half_bandwidth`, `band_from_dense` and `band_ldlt_solve` (and `_f32` forms) in the ctypes and pyo3 modules. They return new tuples and do not change the input lists.
 - Rust: batch functions `fef_uniform_batch`, `fef_point_batch` and `fef_couple_batch`. They take slices and give the same bits as the single call. They are in the Rust library only.
 ## Rust 0.2.0
 - Breaking: `frame3d::global_stiffness(section: Section3<T>, start: [T; 3], end: [T; 3], up: [T; 3])` groups `e`, `g`, `area`, `iy`, `iz`, and `j` in the new public `frame3d::Section3<T>` struct. Arithmetic and the C and TypeScript signatures are unchanged.
