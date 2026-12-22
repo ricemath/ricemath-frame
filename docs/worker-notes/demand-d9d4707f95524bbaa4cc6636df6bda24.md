@@ -6,3 +6,4 @@ Reproduced the retained truss_solve_imposed assertion after building the library
 Focused Java checks now pass: 107 C reference functions, 110-function coverage, both fixture precisions, four threads and six loader paths. The full project gate is running; no API, arithmetic expression, fixture or lint baseline was changed.
 Strict GCC v1 compilation with -fanalyzer passes without diagnostics. Fixture manifest verification passes; full-gate clippy, lint policy and language lint checks passed and the gate is now running Rust tests.
 The gate passed standard Rust tests, doctests, batch document checks and the validation-report comparison; it is progressing through no_std and platform checks. The two strain literal corrections remain the only source edits.
+The no_std Rust tests and doctests passed. The gate is now checking SIMD and the remaining platform and language bindings; no further correction has been needed.
