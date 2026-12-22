@@ -44,7 +44,7 @@ lines += ['    /** Error category decoded from a C error code. @param code encod
 protos = re.findall(r'int32_t rm_frame_(\w+)\(([^;]+)\);',header)
 metadata = []
 for name, sig in protos:
-    if name in {'error_kind', 'check_slices_f32'}: continue
+    if name == 'error_kind': continue
     params=[]; args=[]; codes=[]; checks=[]; ret='void'; outvar=None; fixed=None
     parsed=[]
     for part in sig.split(','):
@@ -89,7 +89,7 @@ for name, sig in protos:
     docs += ['     * @param '+p.split()[-1]+' '+p.split()[-1]+' (arrays use C row-major order; lengths are counts)' for p in params]
     if ret!='void': docs+=['     * @return '+('output values' if ret.endswith('[]') else 'output value')]
     docs += ['     * @throws FrameException if the C library rejects the input','     */']
-    lines += docs + ['    public static '+ret+' '+camel(name.removesuffix('_f32'))+'('+', '.join(params)+') {']
+    lines += docs + ['    public static '+ret+' '+camel(name if name == 'check_slices_f32' else name.removesuffix('_f32'))+'('+', '.join(params)+') {']
     if outvar: lines+=['        '+({'double':'double','float':'float','size_t':'long'}[next(t for t,n,_,_,_ in parsed if n=='out')])+'[] out = new '+({'double':'double','float':'float','size_t':'long'}[next(t for t,n,_,_,_ in parsed if n=='out')])+'['+str(fixed)+'];']
     lines += ['        '+c for c in checks]
     lines += ['        Native.call("'+name+'", "'+''.join(codes)+'", '+', '.join(args)+');']

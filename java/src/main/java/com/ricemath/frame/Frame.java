@@ -1407,6 +1407,23 @@ public final class Frame {
         Native.call("check_slices", "zzzzP", n, work, disp, react, out);
         return out[0];
     }
+    /** check slices f32 in consistent caller units.
+     * @param n n (arrays use C row-major order; lengths are counts)
+     * @param work work (arrays use C row-major order; lengths are counts)
+     * @param disp disp (arrays use C row-major order; lengths are counts)
+     * @param react react (arrays use C row-major order; lengths are counts)
+     * @return output value
+     * @throws FrameException if the C library rejects the input
+     */
+    public static long checkSlicesF32(long n, long work, long disp, long react) {
+        long[] out = new long[1];
+        Native.requireCount(n, "n");
+        Native.requireCount(work, "work");
+        Native.requireCount(disp, "disp");
+        Native.requireCount(react, "react");
+        Native.call("check_slices_f32", "zzzzP", n, work, disp, react, out);
+        return out[0];
+    }
     /** truss check in consistent caller units.
      * @param model model (arrays use C row-major order; lengths are counts)
      * @throws FrameException if the C library rejects the input

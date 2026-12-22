@@ -25,6 +25,8 @@ final class Native {
     private static final class Library {
         private static final SymbolLookup SYMBOLS = load();
     }
+    // FFM access is confined here; callers enable native access explicitly.
+    @SuppressWarnings("restricted")
     private static SymbolLookup load() {
         String file = System.mapLibraryName("ricemath_frame_capi");
         List<Throwable> failures = new ArrayList<>();
@@ -82,6 +84,8 @@ final class Native {
             default -> throw new IllegalArgumentException("unknown ABI type " + code);
         };
     }
+    // FFM access is confined here; callers enable native access explicitly.
+    @SuppressWarnings("restricted")
     private static MethodHandle handle(String name, String codes, boolean string) {
         return CALLS.computeIfAbsent(name, key -> {
             MemoryLayout[] args = codes.chars().mapToObj(c -> scalar((char)c))
@@ -103,6 +107,8 @@ final class Native {
     static int fixedInt(String name, int code) {
         return (int)invoke(name, "i", false, code);
     }
+    // FFM access is confined here; callers enable native access explicitly.
+    @SuppressWarnings("restricted")
     static String fixedString(String name, Object... args) {
         MemorySegment result = (MemorySegment)invoke(name, args.length == 0 ? "" : "i", true, args);
         return result.reinterpret(1024).getString(0);
