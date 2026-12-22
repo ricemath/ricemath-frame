@@ -113,7 +113,8 @@ Independent calls may run from multiple threads. Do not change the same array du
 The header has no callback parameter, so no callback interface is required.
 Every header function is available. The two `check_slices` entries take only counts,
 so their Java names are `checkSlices` and `checkSlicesF32` rather than an overload.
-Methods with float inputs select the `_f32` C entry; other numeric inputs select f64.
+Use `double` arguments (for example `3.0`) for f64 and `float` arguments (`3.0f`) for f32.
+Java can select the float overload for integer literals.
 
 ## Functions
 
