@@ -1,2 +1,3 @@
 Plan: check the 9 out-of-scope files against dev-001; decide revert or keep; run gate.
 - 2026-12-22T22:17:14Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-fd01c03d8f7b43ecb8268e24bce49c09.md, java/src/test/c/reference.c.
+- 2026-12-22T22:18:15Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-fd01c03d8f7b43ecb8268e24bce49c09.md, java/src/test/c/reference.c.
