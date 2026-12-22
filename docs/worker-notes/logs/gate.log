@@ -3597,3 +3597,49 @@ All checks passed!
 🐍 Found CPython 3.14 at /usr/bin/python3
 🔗 Found pyo3 bindings with abi3-py3.11 support
 📡 Using build options features, bindings from pyproject.toml
+📦 Including files matching "pyrmathframe/_lib/*"
+📦 Built wheel for abi3 Python ≥ 3.11 to /home/kevin/.cache/skybuild-keeper-runs/run-145878-56cb9f31550441b99d75b53a5ceb5353/demand-fd01c03d8f7b43ecb8268e24bce49c09-20261222-161542/work/target/wheels/pyrmathframe-0.2.0-cp311-abi3-manylinux_2_34_x86_64.whl
+wheel: target/wheels/pyrmathframe-0.2.0-cp311-abi3-manylinux_2_34_x86_64.whl
+imported from /home/kevin/.cache/skybuild-keeper-runs/run-145878-56cb9f31550441b99d75b53a5ceb5353/demand-fd01c03d8f7b43ecb8268e24bce49c09-20261222-161542/work/target/wheel-venv/lib/python3.14/site-packages/pyrmathframe/__init__.py native /home/kevin/.cache/skybuild-keeper-runs/run-145878-56cb9f31550441b99d75b53a5ceb5353/demand-fd01c03d8f7b43ecb8268e24bce49c09-20261222-161542/work/target/wheel-venv/lib/python3.14/site-packages/pyrmathframe/_native_pyo3.abi3.so
+........                                                                 [100%]
+8 passed in 2.54s
+
+== Perl: perl -c and podchecker (perl/)
+perl/examples/example.pl syntax OK
+perl/lib/Math/RiceMath/Frame/Error.pm syntax OK
+perl/lib/Math/RiceMath/Frame/FFI.pm syntax OK
+perl/lib/Math/RiceMath/Frame.pm syntax OK
+perl/Makefile.PL syntax OK
+perl/t/00-dist.t syntax OK
+Name "Alien::RiceMath::dynamic_libs" used only once: possible typo at perl/t/01-smoke.t line 54.
+perl/t/01-smoke.t syntax OK
+perl/t/02-part2.t syntax OK
+perl/t/03-part3.t syntax OK
+perl/t/04-inclined-band.t syntax OK
+perl/t/10-replay.t syntax OK
+perl/t/20-docs.t syntax OK
+perl/t/21-dist.t syntax OK
+perl/t/22-pod.t syntax OK
+perl/t/lib/Replay.pm syntax OK
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
+perl/examples/example.pl source OK
+perl/lib/Math/RiceMath/Frame/Error.pm source OK
+perl/lib/Math/RiceMath/Frame/FFI.pm source OK
+perl/lib/Math/RiceMath/Frame.pm source OK
+perl/Makefile.PL source OK
+perl/t/00-dist.t source OK
+perl/t/01-smoke.t source OK
+perl/t/02-part2.t source OK
+perl/t/03-part3.t source OK
+perl/t/04-inclined-band.t source OK
+perl/t/10-replay.t source OK
+perl/t/20-docs.t source OK
+perl/t/21-dist.t source OK
+perl/t/22-pod.t source OK
+perl/t/lib/Replay.pm source OK
+
+== Perl: perltidy -st shows no change
+
+== Perl: tests under prove
+    Finished `release` profile [optimized] target(s) in 0.01s
