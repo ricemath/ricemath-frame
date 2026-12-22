@@ -255,7 +255,7 @@ printf("\n");
 }
 {
 float out[6] = {1.0, 2.0, 3.0, 4.0, 5.0, 6.0};
-int status = rm_frame_fef_thermal_f32(200.0, 1.0, 3.0, 0.001, 3.0, 2.0, 2.0, out, &detail);
+int status = rm_frame_fef_thermal_f32(200.0, 1.0, 3.0, 0.001f, 3.0, 2.0, 2.0, out, &detail);
 if (status != 0) { fprintf(stderr, "fef_thermal_f32: %d %s\n", status, detail.reason); return 1; }
 printf("fef_thermal_f32");
 for (size_t i = 0; i < 6; i++) printf("\t%.17g", (double)out[i]);
@@ -289,7 +289,7 @@ for (size_t i = 0; i < 2; i++) printf("\t%.17g", (double)out[i]);
 printf("\n");
 }
 {
-float d[6] = {0.0, 0.0, 0.0, 0.1, 0.2, 0.3};
+float d[6] = {0.0, 0.0, 0.0, 0.1f, 0.2f, 0.3f};
 float out[2] = {1.0, 2.0};
 int status = rm_frame_section_deflection_f32(d, 200.0, 3.0, -2.0, 4.0, 2.0, out, &detail);
 if (status != 0) { fprintf(stderr, "section_deflection_f32: %d %s\n", status, detail.reason); return 1; }
@@ -361,7 +361,7 @@ for (size_t i = 0; i < 2; i++) printf("\t%.17g", (double)out[i]);
 printf("\n");
 }
 {
-float d[6] = {0.0, 0.0, 0.0, 0.1, 0.2, 0.3};
+float d[6] = {0.0, 0.0, 0.0, 0.1f, 0.2f, 0.3f};
 float out[2] = {1.0, 2.0};
 int status = rm_frame_section_deflection_point_f32(d, 200.0, 3.0, 1.0, 1.0, 4.0, 2.0, out, &detail);
 if (status != 0) { fprintf(stderr, "section_deflection_point_f32: %d %s\n", status, detail.reason); return 1; }
@@ -379,7 +379,7 @@ for (size_t i = 0; i < 2; i++) printf("\t%.17g", (double)out[i]);
 printf("\n");
 }
 {
-float d[6] = {0.0, 0.0, 0.0, 0.1, 0.2, 0.3};
+float d[6] = {0.0, 0.0, 0.0, 0.1f, 0.2f, 0.3f};
 float out[2] = {1.0, 2.0};
 int status = rm_frame_section_deflection_couple_f32(d, 200.0, 3.0, 1.0, 1.0, 4.0, 2.0, out, &detail);
 if (status != 0) { fprintf(stderr, "section_deflection_couple_f32: %d %s\n", status, detail.reason); return 1; }
@@ -398,7 +398,7 @@ for (size_t i = 0; i < 2; i++) printf("\t%.17g", (double)out[i]);
 printf("\n");
 }
 {
-float d[6] = {0.0, 0.0, 0.0, 0.1, 0.2, 0.3};
+float d[6] = {0.0, 0.0, 0.0, 0.1f, 0.2f, 0.3f};
 float load[4] = {-1.0, -2.0, 1.0, 3.0};
 float out[2] = {1.0, 2.0};
 int status = rm_frame_section_deflection_linear_f32(d, 200.0, 3.0, load, 4.0, 2.0, out, &detail);
@@ -579,7 +579,7 @@ printf("\n");
 }
 {
 float out[9] = {1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0};
-int status = rm_frame_inclined_rotation_f32(0.6, 0.8, out, &detail);
+int status = rm_frame_inclined_rotation_f32(0.6f, 0.8f, out, &detail);
 if (status != 0) { fprintf(stderr, "inclined_rotation_f32: %d %s\n", status, detail.reason); return 1; }
 printf("inclined_rotation_f32");
 for (size_t i = 0; i < 9; i++) printf("\t%.17g", (double)out[i]);
@@ -588,7 +588,7 @@ printf("\n");
 {
 float k[36] = {1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0};
 float f[6] = {1.0, 2.0, 3.0, 4.0, 5.0, 6.0};
-int status = rm_frame_inclined_restrain_f32(k, 36, f, 6, 1, 0.6, 0.8, &detail);
+int status = rm_frame_inclined_restrain_f32(k, 36, f, 6, 1, 0.6f, 0.8f, &detail);
 if (status != 0) { fprintf(stderr, "inclined_restrain_f32: %d %s\n", status, detail.reason); return 1; }
 printf("inclined_restrain_f32");
 for (size_t i = 0; i < 36; i++) printf("\t%.17g", (double)k[i]);
@@ -597,7 +597,7 @@ printf("\n");
 }
 {
 float v[6] = {1.0, 2.0, 3.0, 4.0, 5.0, 6.0};
-int status = rm_frame_inclined_restore_f32(v, 6, 1, 0.6, 0.8, &detail);
+int status = rm_frame_inclined_restore_f32(v, 6, 1, 0.6f, 0.8f, &detail);
 if (status != 0) { fprintf(stderr, "inclined_restore_f32: %d %s\n", status, detail.reason); return 1; }
 printf("inclined_restore_f32");
 for (size_t i = 0; i < 6; i++) printf("\t%.17g", (double)v[i]);
@@ -892,7 +892,7 @@ rm_frame_nodal_load load = {1, {-1,-2,0}};
 rm_frame_support supports[2] = {support, {1, {0,1,0}, {0,0,0}}};
 rm_frame_bar bar = {0,1,200,2};
 rm_frame_truss model = {nodes,2,&bar,1,supports,2,&load,1};
-double strain[1] = {0.01};
+double strain[1] = {0.01f};
 double prescribed[4] = {0.0, 0.0, 0.0, 0.0};
 double work[20] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
 double disp[4] = {0.0, 0.0, 0.0, 0.0};
@@ -911,7 +911,7 @@ rm_frame_nodal_load load = {1, {-1,-2,0}};
 rm_frame_support supports[2] = {support, {1, {0,1,0}, {0,0,0}}};
 rm_frame_bar bar = {0,1,200,2};
 rm_frame_truss model = {nodes,2,&bar,1,supports,2,&load,1};
-double strain[1] = {0.01};
+double strain[1] = {0.01f};
 double disp[4] = {0.0, 0.0, 0.0, 0.0};
 double out[1] = {0.0};
 int status = rm_frame_bar_forces_imposed(&model, strain, 1, disp, 4, out, 1, &detail);
@@ -1051,7 +1051,7 @@ rm_frame_nodal_load_f32 load = {1, {-1,-2,0}};
 rm_frame_support_f32 supports[2] = {support, {1, {0,1,0}, {0,0,0}}};
 rm_frame_bar_f32 bar = {0,1,200,2};
 rm_frame_truss_f32 model = {nodes,2,&bar,1,supports,2,&load,1};
-float strain[1] = {0.01};
+float strain[1] = {0.01f};
 float prescribed[4] = {0.0, 0.0, 0.0, 0.0};
 float work[20] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
 float disp[4] = {0.0, 0.0, 0.0, 0.0};
@@ -1070,7 +1070,7 @@ rm_frame_nodal_load_f32 load = {1, {-1,-2,0}};
 rm_frame_support_f32 supports[2] = {support, {1, {0,1,0}, {0,0,0}}};
 rm_frame_bar_f32 bar = {0,1,200,2};
 rm_frame_truss_f32 model = {nodes,2,&bar,1,supports,2,&load,1};
-float strain[1] = {0.01};
+float strain[1] = {0.01f};
 float disp[4] = {0.0, 0.0, 0.0, 0.0};
 float out[1] = {0.0};
 int status = rm_frame_bar_forces_imposed_f32(&model, strain, 1, disp, 4, out, 1, &detail);
@@ -1112,7 +1112,7 @@ float work[42] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.
 float disp[6] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
 float react[6] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
 size_t iterations[1] = {0};
-int status = rm_frame_frame_solve_p_delta_f32(&model, 20, 0.001, axial, 1, work, 42, disp, 6, react, 6, iterations, &detail);
+int status = rm_frame_frame_solve_p_delta_f32(&model, 20, 0.001f, axial, 1, work, 42, disp, 6, react, 6, iterations, &detail);
 if (status != 0) { fprintf(stderr, "frame_solve_p_delta_f32: %d %s\n", status, detail.reason); return 1; }
 printf("frame_solve_p_delta_f32");
 for (size_t i = 0; i < 1; i++) printf("\t%.17g", (double)axial[i]);
