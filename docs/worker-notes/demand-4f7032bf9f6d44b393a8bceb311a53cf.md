@@ -13,3 +13,5 @@ Workspace and no_std tests passed; gate is running SIMD checks. The nine files n
 SIMD, C smoke, Java and Fortran replay checks passed. The gate reached Go validation; no source edits were needed.
 
 The gate stopped because staticcheck tried to write its cache outside the writable checkout. Rerunning with XDG_CACHE_HOME and Go lint cache paths under target; no source change is required.
+
+The gate rerun passed staticcheck and golangci-lint with writable cache paths. It is now running Go race tests and binding checks.
