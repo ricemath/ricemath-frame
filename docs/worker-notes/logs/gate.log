@@ -1,0 +1,1630 @@
+
+== gate prerequisite regression tests
+TAP version 13
+# Subtest: requires tool aarch64-linux-gnu-gcc
+ok 1 - requires tool aarch64-linux-gnu-gcc
+  ---
+  duration_ms: 15.723451
+  type: 'test'
+  ...
+# Subtest: requires tool qemu-aarch64
+ok 2 - requires tool qemu-aarch64
+  ---
+  duration_ms: 9.710766
+  type: 'test'
+  ...
+# Subtest: requires tool c++
+ok 3 - requires tool c++
+  ---
+  duration_ms: 8.852737
+  type: 'test'
+  ...
+# Subtest: requires tool cargo
+ok 4 - requires tool cargo
+  ---
+  duration_ms: 8.443377
+  type: 'test'
+  ...
+# Subtest: requires tool cc
+ok 5 - requires tool cc
+  ---
+  duration_ms: 7.522612
+  type: 'test'
+  ...
+# Subtest: requires tool clang-tidy
+ok 6 - requires tool clang-tidy
+  ---
+  duration_ms: 8.067606
+  type: 'test'
+  ...
+# Subtest: requires tool cppcheck
+ok 7 - requires tool cppcheck
+  ---
+  duration_ms: 7.501785
+  type: 'test'
+  ...
+# Subtest: requires tool g++
+ok 8 - requires tool g++
+  ---
+  duration_ms: 7.746204
+  type: 'test'
+  ...
+# Subtest: requires tool gcc
+ok 9 - requires tool gcc
+  ---
+  duration_ms: 8.917072
+  type: 'test'
+  ...
+# Subtest: requires tool go
+ok 10 - requires tool go
+  ---
+  duration_ms: 9.185097
+  type: 'test'
+  ...
+# Subtest: requires tool gofumpt
+ok 11 - requires tool gofumpt
+  ---
+  duration_ms: 9.954957
+  type: 'test'
+  ...
+# Subtest: requires tool goimports
+ok 12 - requires tool goimports
+  ---
+  duration_ms: 12.658681
+  type: 'test'
+  ...
+# Subtest: requires tool golangci-lint
+ok 13 - requires tool golangci-lint
+  ---
+  duration_ms: 14.726272
+  type: 'test'
+  ...
+# Subtest: requires tool mh_lint
+ok 14 - requires tool mh_lint
+  ---
+  duration_ms: 12.122616
+  type: 'test'
+  ...
+# Subtest: requires tool mh_metric
+ok 15 - requires tool mh_metric
+  ---
+  duration_ms: 12.710706
+  type: 'test'
+  ...
+# Subtest: requires tool mh_style
+ok 16 - requires tool mh_style
+  ---
+  duration_ms: 12.07108
+  type: 'test'
+  ...
+# Subtest: requires tool mkoctfile
+ok 17 - requires tool mkoctfile
+  ---
+  duration_ms: 9.882057
+  type: 'test'
+  ...
+# Subtest: requires tool node
+ok 18 - requires tool node
+  ---
+  duration_ms: 9.728767
+  type: 'test'
+  ...
+# Subtest: requires tool octave
+ok 19 - requires tool octave
+  ---
+  duration_ms: 9.495022
+  type: 'test'
+  ...
+# Subtest: requires tool perl
+ok 20 - requires tool perl
+  ---
+  duration_ms: 8.908892
+  type: 'test'
+  ...
+# Subtest: requires tool perlcritic
+ok 21 - requires tool perlcritic
+  ---
+  duration_ms: 9.482846
+  type: 'test'
+  ...
+# Subtest: requires tool perltidy
+ok 22 - requires tool perltidy
+  ---
+  duration_ms: 10.217614
+  type: 'test'
+  ...
+# Subtest: requires tool prove
+ok 23 - requires tool prove
+  ---
+  duration_ms: 14.211742
+  type: 'test'
+  ...
+# Subtest: requires tool python3
+ok 24 - requires tool python3
+  ---
+  duration_ms: 14.090695
+  type: 'test'
+  ...
+# Subtest: requires tool ruff
+ok 25 - requires tool ruff
+  ---
+  duration_ms: 14.354889
+  type: 'test'
+  ...
+# Subtest: requires tool rustup
+ok 26 - requires tool rustup
+  ---
+  duration_ms: 9.965135
+  type: 'test'
+  ...
+# Subtest: requires tool staticcheck
+ok 27 - requires tool staticcheck
+  ---
+  duration_ms: 9.236995
+  type: 'test'
+  ...
+# Subtest: requires tool tsc
+ok 28 - requires tool tsc
+  ---
+  duration_ms: 10.890633
+  type: 'test'
+  ...
+# Subtest: requires tool wine
+ok 29 - requires tool wine
+  ---
+  duration_ms: 10.02079
+  type: 'test'
+  ...
+# Subtest: requires tool x86_64-w64-mingw32-gcc
+ok 30 - requires tool x86_64-w64-mingw32-gcc
+  ---
+  duration_ms: 8.44873
+  type: 'test'
+  ...
+# Subtest: requires tool eslint
+ok 31 - requires tool eslint
+  ---
+  duration_ms: 8.671663
+  type: 'test'
+  ...
+# Subtest: requires tool prettier
+ok 32 - requires tool prettier
+  ---
+  duration_ms: 8.594492
+  type: 'test'
+  ...
+# Subtest: requires tool R
+ok 33 - requires tool R
+  ---
+  duration_ms: 10.477762
+  type: 'test'
+  ...
+# Subtest: requires tool Rscript
+ok 34 - requires tool Rscript
+  ---
+  duration_ms: 11.689788
+  type: 'test'
+  ...
+# Subtest: requires tool gfortran
+ok 35 - requires tool gfortran
+  ---
+  duration_ms: 11.489307
+  type: 'test'
+  ...
+# Subtest: requires tool fpm
+ok 36 - requires tool fpm
+  ---
+  duration_ms: 13.017301
+  type: 'test'
+  ...
+# Subtest: requires tool cobc
+ok 37 - requires tool cobc
+  ---
+  duration_ms: 11.303589
+  type: 'test'
+  ...
+# Subtest: requires target aarch64-unknown-linux-gnu
+ok 38 - requires target aarch64-unknown-linux-gnu
+  ---
+  duration_ms: 18.366308
+  type: 'test'
+  ...
+# Subtest: requires target thumbv7em-none-eabihf
+ok 39 - requires target thumbv7em-none-eabihf
+  ---
+  duration_ms: 12.042745
+  type: 'test'
+  ...
+# Subtest: requires target wasm32-unknown-unknown
+ok 40 - requires target wasm32-unknown-unknown
+  ---
+  duration_ms: 17.553719
+  type: 'test'
+  ...
+# Subtest: requires target x86_64-pc-windows-gnu
+ok 41 - requires target x86_64-pc-windows-gnu
+  ---
+  duration_ms: 16.588288
+  type: 'test'
+  ...
+# Subtest: reports rustup failure
+ok 42 - reports rustup failure
+  ---
+  duration_ms: 13.410732
+  type: 'test'
+  ...
+# Subtest: requires Perl FFI::Platypus
+ok 43 - requires Perl FFI::Platypus
+  ---
+  duration_ms: 32.354066
+  type: 'test'
+  ...
+# Subtest: requires Perl Test2::V0
+ok 44 - requires Perl Test2::V0
+  ---
+  duration_ms: 23.776358
+  type: 'test'
+  ...
+# Subtest: requires Python pytest
+ok 45 - requires Python pytest
+  ---
+  duration_ms: 23.520852
+  type: 'test'
+  ...
+# Subtest: requires rustfmt component
+ok 46 - requires rustfmt component
+  ---
+  duration_ms: 34.032482
+  type: 'test'
+  ...
+# Subtest: requires clippy component
+ok 47 - requires clippy component
+  ---
+  duration_ms: 37.048564
+  type: 'test'
+  ...
+# Subtest: requires JavaScript package @types/node
+ok 48 - requires JavaScript package @types/node
+  ---
+  duration_ms: 33.145026
+  type: 'test'
+  ...
+# Subtest: requires JavaScript package typescript-eslint
+ok 49 - requires JavaScript package typescript-eslint
+  ---
+  duration_ms: 30.710366
+  type: 'test'
+  ...
+# Subtest: all prerequisites allow the gate to reach cargo checks
+ok 50 - all prerequisites allow the gate to reach cargo checks
+  ---
+  duration_ms: 66.377509
+  type: 'test'
+  ...
+# Subtest: workflow pins: no workflow folder
+ok 51 - workflow pins: no workflow folder
+  ---
+  duration_ms: 86.618035
+  type: 'test'
+  ...
+# Subtest: workflow pins: empty workflow folder
+ok 52 - workflow pins: empty workflow folder
+  ---
+  duration_ms: 72.052319
+  type: 'test'
+  ...
+# Subtest: workflow pins: no actions
+ok 53 - workflow pins: no actions
+  ---
+  duration_ms: 85.9561
+  type: 'test'
+  ...
+# Subtest: workflow pins: unpinned action
+ok 54 - workflow pins: unpinned action
+  ---
+  duration_ms: 88.121872
+  type: 'test'
+  ...
+# Subtest: workflow pins: pinned action
+ok 55 - workflow pins: pinned action
+  ---
+  duration_ms: 112.587332
+  type: 'test'
+  ...
+# Subtest: workflow pins: pinned subpath
+ok 56 - workflow pins: pinned subpath
+  ---
+  duration_ms: 93.982221
+  type: 'test'
+  ...
+# Subtest: workflow pins: missing tag
+ok 57 - workflow pins: missing tag
+  ---
+  duration_ms: 76.109388
+  type: 'test'
+  ...
+# Subtest: workflow pins: invalid hex
+ok 58 - workflow pins: invalid hex
+  ---
+  duration_ms: 89.739648
+  type: 'test'
+  ...
+# Subtest: workflow pins: missing owner
+ok 59 - workflow pins: missing owner
+  ---
+  duration_ms: 91.028129
+  type: 'test'
+  ...
+# Subtest: workflow pins: no final newline
+ok 60 - workflow pins: no final newline
+  ---
+  duration_ms: 82.309624
+  type: 'test'
+  ...
+# Subtest: workflow pins: unpinned after pinned
+ok 61 - workflow pins: unpinned after pinned
+  ---
+  duration_ms: 82.668215
+  type: 'test'
+  ...
+# Subtest: workflow pins: short hash
+ok 62 - workflow pins: short hash
+  ---
+  duration_ms: 81.202878
+  type: 'test'
+  ...
+# Subtest: only repository-file guards can skip checks
+ok 63 - only repository-file guards can skip checks
+  ---
+  duration_ms: 1.22731
+  type: 'test'
+  ...
+# Subtest: release files: real CITATION.cff and .zenodo.json pass
+ok 64 - release files: real CITATION.cff and .zenodo.json pass
+  ---
+  duration_ms: 48.293199
+  type: 'test'
+  ...
+# Subtest: release files: filled doi in .zenodo.json fails
+ok 65 - release files: filled doi in .zenodo.json fails
+  ---
+  duration_ms: 81.500378
+  type: 'test'
+  ...
+# Subtest: release files: filled doi in CITATION.cff fails
+ok 66 - release files: filled doi in CITATION.cff fails
+  ---
+  duration_ms: 51.453293
+  type: 'test'
+  ...
+# Subtest: release files: empty doi passes
+ok 67 - release files: empty doi passes
+  ---
+  duration_ms: 53.437503
+  type: 'test'
+  ...
+# Subtest: release files: filled publication_date fails
+ok 68 - release files: filled publication_date fails
+  ---
+  duration_ms: 41.845263
+  type: 'test'
+  ...
+# Subtest: release files: filled creator orcid fails
+ok 69 - release files: filled creator orcid fails
+  ---
+  duration_ms: 49.75803
+  type: 'test'
+  ...
+# Subtest: release files: filled date-released fails
+ok 70 - release files: filled date-released fails
+  ---
+  duration_ms: 51.360246
+  type: 'test'
+  ...
+# Subtest: release files: invalid json fails
+ok 71 - release files: invalid json fails
+  ---
+  duration_ms: 67.160349
+  type: 'test'
+  ...
+# Subtest: release files: missing .zenodo.json fails
+ok 72 - release files: missing .zenodo.json fails
+  ---
+  duration_ms: 49.139787
+  type: 'test'
+  ...
+# Subtest: release files: different title fails
+ok 73 - release files: different title fails
+  ---
+  duration_ms: 50.649231
+  type: 'test'
+  ...
+# Subtest: crates.io package: list of this repository passes
+ok 74 - crates.io package: list of this repository passes
+  ---
+  duration_ms: 380.599917
+  type: 'test'
+  ...
+# Subtest: crates.io package: extra path fails and is named
+ok 75 - crates.io package: extra path fails and is named
+  ---
+  duration_ms: 156.132503
+  type: 'test'
+  ...
+# Subtest: crates.io package: missing LICENSE-MIT fails
+ok 76 - crates.io package: missing LICENSE-MIT fails
+  ---
+  duration_ms: 154.289991
+  type: 'test'
+  ...
+# Subtest: crates.io package: failing cargo fails
+ok 77 - crates.io package: failing cargo fails
+  ---
+  duration_ms: 80.90648
+  type: 'test'
+  ...
+# Subtest: release.yml: tag trigger, no id-token, one secret in the publish step, pinned actions
+ok 78 - release.yml: tag trigger, no id-token, one secret in the publish step, pinned actions
+  ---
+  duration_ms: 2.450622
+  type: 'test'
+  ...
+# Subtest: release.yml: token at job level or in a second step fails
+ok 79 - release.yml: token at job level or in a second step fails
+  ---
+  duration_ms: 5.45882
+  type: 'test'
+  ...
+# Subtest: ci.yml runs the gate and pins every action
+ok 80 - ci.yml runs the gate and pins every action
+  ---
+  duration_ms: 96.127456
+  type: 'test'
+  ...
+# Subtest: gate-setup.sh names the prerequisite installs
+ok 81 - gate-setup.sh names the prerequisite installs
+  ---
+  duration_ms: 5.821637
+  type: 'test'
+  ...
+# Subtest: gate-setup.sh provides every tool that tools/gate.sh requires
+ok 82 - gate-setup.sh provides every tool that tools/gate.sh requires
+  ---
+  duration_ms: 1.341101
+  type: 'test'
+  ...
+1..82
+# tests 82
+# suites 0
+# pass 82
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3381.191423
+
+== workflow actions are pinned by full commit hash
+
+== wheels workflow publishes on py-v tags with trusted publishing
+
+== python/pyproject.toml has the version of the root Cargo.toml
+
+== release files: CITATION.cff and .zenodo.json
+
+== crates.io package: file list and size
+crates.io package: 93 files, archive 322967 bytes
+
+== fixtures match tests/fixtures/MANIFEST (standard-library check)
+check_fixtures: 5 files match tests/fixtures/MANIFEST
+
+== each public function is in a spec, each spec names a function module (standard-library check)
+check_specs: 17 specs, 38 functions, 38 implemented, all consistent
+
+== plain-language pages: self-test and check (standard-library check)
+self-test ok
+
+check_pages: ok
+
+== COBOL: fixtures and C results through GnuCOBOL 3 or later, static and shared library
+    Finished `release` profile [optimized] target(s) in 0.01s
+target/cobol/replay.cob: in paragraph 'ONE-ROW':
+target/cobol/replay.cob:88: warning: duplicate USING BY REFERENCE item 'ARG (7)' [-Wothers]
+   86 |     CALL "rm_judge" USING BY VALUE RC BY REFERENCE VDO(1) BY VALUE 36 ENT..
+   87 | WHEN "frame_global_stiffness"
+   88 >     CALL "rm_frame_frame_global_stiffness" USING BY VALUE ARG(2) BY VALUE..
+   89 |     CALL "rm_judge" USING BY VALUE RC BY REFERENCE VDO(1) BY VALUE 36 ENT..
+   90 | WHEN "truss_global_stiffness"
+target/cobol/replay.cob:91: warning: duplicate USING BY REFERENCE item 'ARG (6)' [-Wothers]
+   89 |     CALL "rm_judge" USING BY VALUE RC BY REFERENCE VDO(1) BY VALUE 36 ENT..
+   90 | WHEN "truss_global_stiffness"
+   91 >     CALL "rm_frame_truss_global_stiffness" USING BY VALUE ARG(2) BY VALUE..
+   92 |     CALL "rm_judge" USING BY VALUE RC BY REFERENCE VDO(1) BY VALUE 16 ENT..
+   93 | WHEN "released_local_stiffness"
+target/cobol/replay.cob:126: warning: duplicate USING BY REFERENCE item 'ARG (6)' [-Wothers]
+  124 |     CALL "rm_judge" USING BY VALUE RC BY REFERENCE VDO(1) BY VALUE 6 ENTR..
+  125 | WHEN "local_load"
+  126 >     CALL "rm_frame_local_load" USING BY VALUE ARG(2) BY VALUE ARG(3) BY R..
+  127 |     CALL "rm_judge" USING BY VALUE RC BY REFERENCE VDO(1) BY VALUE 2 ENTR..
+  128 | WHEN "projected_load"
+target/cobol/replay.cob:129: warning: duplicate USING BY REFERENCE item 'ARG (5)' [-Wothers]
+  127 |     CALL "rm_judge" USING BY VALUE RC BY REFERENCE VDO(1) BY VALUE 2 ENTR..
+  128 | WHEN "projected_load"
+  129 >     CALL "rm_frame_projected_load" USING BY VALUE ARG(2) BY REFERENCE ARG..
+  130 |     CALL "rm_judge" USING BY VALUE RC BY REFERENCE VDO(1) BY VALUE 2 ENTR..
+  131 | WHEN "section_forces"
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+2449 rows replayed, 0 failures
+target/cobol/replay_f32.cob: in paragraph 'ONE-ROW':
+target/cobol/replay_f32.cob:88: warning: duplicate USING BY REFERENCE item 'FARG (7)' [-Wothers]
+   86 |     CALL "rm_judge" USING BY VALUE RC BY REFERENCE VFO(1) BY VALUE 36 ENT..
+   87 | WHEN "frame_global_stiffness"
+   88 >     CALL "rm_frame_frame_global_stiffness_f32" USING BY VALUE FARG(2) BY..
+   89 |     CALL "rm_judge" USING BY VALUE RC BY REFERENCE VFO(1) BY VALUE 36 ENT..
+   90 | WHEN "truss_global_stiffness"
+target/cobol/replay_f32.cob:91: warning: duplicate USING BY REFERENCE item 'FARG (6)' [-Wothers]
+   89 |     CALL "rm_judge" USING BY VALUE RC BY REFERENCE VFO(1) BY VALUE 36 ENT..
+   90 | WHEN "truss_global_stiffness"
+   91 >     CALL "rm_frame_truss_global_stiffness_f32" USING BY VALUE FARG(2) BY..
+   92 |     CALL "rm_judge" USING BY VALUE RC BY REFERENCE VFO(1) BY VALUE 16 ENT..
+   93 | WHEN "released_local_stiffness"
+target/cobol/replay_f32.cob:126: warning: duplicate USING BY REFERENCE item 'FARG (6)' [-Wothers]
+  124 |     CALL "rm_judge" USING BY VALUE RC BY REFERENCE VFO(1) BY VALUE 6 ENTR..
+  125 | WHEN "local_load"
+  126 >     CALL "rm_frame_local_load_f32" USING BY VALUE FARG(2) BY VALUE FARG(3..
+  127 |     CALL "rm_judge" USING BY VALUE RC BY REFERENCE VFO(1) BY VALUE 2 ENTR..
+  128 | WHEN "projected_load"
+target/cobol/replay_f32.cob:129: warning: duplicate USING BY REFERENCE item 'FARG (5)' [-Wothers]
+  127 |     CALL "rm_judge" USING BY VALUE RC BY REFERENCE VFO(1) BY VALUE 2 ENTR..
+  128 | WHEN "projected_load"
+  129 >     CALL "rm_frame_projected_load_f32" USING BY VALUE FARG(2) BY REFERENC..
+  130 |     CALL "rm_judge" USING BY VALUE RC BY REFERENCE VFO(1) BY VALUE 2 ENTR..
+  131 | WHEN "section_forces"
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+2353 rows replayed, 0 failures
+target/cobol/calls.cob: in paragraph 'MAIN':
+target/cobol/calls.cob:127: warning: duplicate USING BY REFERENCE item 'VD (100)' [-Wothers]
+  125 | CALL "rm_num" USING z"3" BY REFERENCE VD(100)
+  126 | CALL "rm_num" USING z"4" BY REFERENCE VD(101)
+  127 > CALL "rm_frame_frame_global_stiffness" USING BY VALUE VD(1) BY VALUE VD(2..
+  128 | CALL "rm_dump" USING z"rm_frame_frame_global_stiffness.0" BY VALUE RC BY..
+  129 | CALL "rm_dump" USING z"rm_frame_frame_global_stiffness.1" BY VALUE RC BY..
+target/cobol/calls.cob:140: warning: duplicate USING BY REFERENCE item 'VD (100)' [-Wothers]
+  138 | CALL "rm_num" USING z"3" BY REFERENCE VD(100)
+  139 | CALL "rm_num" USING z"4" BY REFERENCE VD(101)
+  140 > CALL "rm_frame_frame_global_stiffness" USING BY VALUE VD(1) BY VALUE VD(2..
+  141 | CALL "rm_dump" USING z"rm_frame_frame_global_stiffness.zero.0" BY VALUE R..
+  142 | CALL "rm_dump" USING z"rm_frame_frame_global_stiffness.zero.1" BY VALUE R..
+target/cobol/calls.cob:153: warning: duplicate USING BY REFERENCE item 'VF (100)' [-Wothers]
+  151 | CALL "rm_numf" USING z"3" BY REFERENCE VF(100)
+  152 | CALL "rm_numf" USING z"4" BY REFERENCE VF(101)
+  153 > CALL "rm_frame_frame_global_stiffness_f32" USING BY VALUE VF(1) BY VALUE..
+  154 | CALL "rm_dump" USING z"rm_frame_frame_global_stiffness_f32.0" BY VALUE RC..
+  155 | CALL "rm_dump" USING z"rm_frame_frame_global_stiffness_f32.1" BY VALUE RC..
+target/cobol/calls.cob:166: warning: duplicate USING BY REFERENCE item 'VF (100)' [-Wothers]
+  164 | CALL "rm_numf" USING z"3" BY REFERENCE VF(100)
+  165 | CALL "rm_numf" USING z"4" BY REFERENCE VF(101)
+  166 > CALL "rm_frame_frame_global_stiffness_f32" USING BY VALUE VF(1) BY VALUE..
+  167 | CALL "rm_dump" USING z"rm_frame_frame_global_stiffness_f32.zero.0" BY VAL..
+  168 | CALL "rm_dump" USING z"rm_frame_frame_global_stiffness_f32.zero.1" BY VAL..
+target/cobol/calls.cob:178: warning: duplicate USING BY REFERENCE item 'VD (80)' [-Wothers]
+  176 | CALL "rm_num" USING z"3" BY REFERENCE VD(80)
+  177 | CALL "rm_num" USING z"4" BY REFERENCE VD(81)
+  178 > CALL "rm_frame_truss_global_stiffness" USING BY VALUE VD(1) BY VALUE VD(2..
+  179 | CALL "rm_dump" USING z"rm_frame_truss_global_stiffness.0" BY VALUE RC BY..
+  180 | CALL "rm_dump" USING z"rm_frame_truss_global_stiffness.1" BY VALUE RC BY..
+target/cobol/calls.cob:190: warning: duplicate USING BY REFERENCE item 'VD (80)' [-Wothers]
+  188 | CALL "rm_num" USING z"3" BY REFERENCE VD(80)
+  189 | CALL "rm_num" USING z"4" BY REFERENCE VD(81)
+  190 > CALL "rm_frame_truss_global_stiffness" USING BY VALUE VD(1) BY VALUE VD(2..
+  191 | CALL "rm_dump" USING z"rm_frame_truss_global_stiffness.zero.0" BY VALUE R..
+  192 | CALL "rm_dump" USING z"rm_frame_truss_global_stiffness.zero.1" BY VALUE R..
+target/cobol/calls.cob:202: warning: duplicate USING BY REFERENCE item 'VF (80)' [-Wothers]
+  200 | CALL "rm_numf" USING z"3" BY REFERENCE VF(80)
+  201 | CALL "rm_numf" USING z"4" BY REFERENCE VF(81)
+  202 > CALL "rm_frame_truss_global_stiffness_f32" USING BY VALUE VF(1) BY VALUE..
+  203 | CALL "rm_dump" USING z"rm_frame_truss_global_stiffness_f32.0" BY VALUE RC..
+  204 | CALL "rm_dump" USING z"rm_frame_truss_global_stiffness_f32.1" BY VALUE RC..
+target/cobol/calls.cob:214: warning: duplicate USING BY REFERENCE item 'VF (80)' [-Wothers]
+  212 | CALL "rm_numf" USING z"3" BY REFERENCE VF(80)
+  213 | CALL "rm_numf" USING z"4" BY REFERENCE VF(81)
+  214 > CALL "rm_frame_truss_global_stiffness_f32" USING BY VALUE VF(1) BY VALUE..
+  215 | CALL "rm_dump" USING z"rm_frame_truss_global_stiffness_f32.zero.0" BY VAL..
+  216 | CALL "rm_dump" USING z"rm_frame_truss_global_stiffness_f32.zero.1" BY VAL..
+target/cobol/calls.cob:318: warning: duplicate USING BY REFERENCE item 'VD (80)' [-Wothers]
+  316 | CALL "rm_num" USING z"3" BY REFERENCE VD(80)
+  317 | CALL "rm_num" USING z"4" BY REFERENCE VD(81)
+  318 > CALL "rm_frame_local_load" USING BY VALUE VD(1) BY VALUE VD(2) BY REFEREN..
+  319 | CALL "rm_dump" USING z"rm_frame_local_load.0" BY VALUE RC BY REFERENCE VD..
+  320 | CALL "rm_dump" USING z"rm_frame_local_load.1" BY VALUE RC BY REFERENCE VD..
+target/cobol/calls.cob:330: warning: duplicate USING BY REFERENCE item 'VD (80)' [-Wothers]
+  328 | CALL "rm_num" USING z"3" BY REFERENCE VD(80)
+  329 | CALL "rm_num" USING z"4" BY REFERENCE VD(81)
+  330 > CALL "rm_frame_local_load" USING BY VALUE VD(1) BY VALUE VD(2) BY REFEREN..
+  331 | CALL "rm_dump" USING z"rm_frame_local_load.zero.0" BY VALUE RC BY REFEREN..
+  332 | CALL "rm_dump" USING z"rm_frame_local_load.zero.1" BY VALUE RC BY REFEREN..
+target/cobol/calls.cob:342: warning: duplicate USING BY REFERENCE item 'VF (80)' [-Wothers]
+  340 | CALL "rm_numf" USING z"3" BY REFERENCE VF(80)
+  341 | CALL "rm_numf" USING z"4" BY REFERENCE VF(81)
+  342 > CALL "rm_frame_local_load_f32" USING BY VALUE VF(1) BY VALUE VF(2) BY REF..
+  343 | CALL "rm_dump" USING z"rm_frame_local_load_f32.0" BY VALUE RC BY REFERENC..
+  344 | CALL "rm_dump" USING z"rm_frame_local_load_f32.1" BY VALUE RC BY REFERENC..
+target/cobol/calls.cob:354: warning: duplicate USING BY REFERENCE item 'VF (80)' [-Wothers]
+  352 | CALL "rm_numf" USING z"3" BY REFERENCE VF(80)
+  353 | CALL "rm_numf" USING z"4" BY REFERENCE VF(81)
+  354 > CALL "rm_frame_local_load_f32" USING BY VALUE VF(1) BY VALUE VF(2) BY REF..
+  355 | CALL "rm_dump" USING z"rm_frame_local_load_f32.zero.0" BY VALUE RC BY REF..
+  356 | CALL "rm_dump" USING z"rm_frame_local_load_f32.zero.1" BY VALUE RC BY REF..
+target/cobol/calls.cob:365: warning: duplicate USING BY REFERENCE item 'VD (60)' [-Wothers]
+  363 | CALL "rm_num" USING z"3" BY REFERENCE VD(60)
+  364 | CALL "rm_num" USING z"4" BY REFERENCE VD(61)
+  365 > CALL "rm_frame_projected_load" USING BY VALUE VD(1) BY REFERENCE VD(40) B..
+  366 | CALL "rm_dump" USING z"rm_frame_projected_load.0" BY VALUE RC BY REFERENC..
+  367 | CALL "rm_dump" USING z"rm_frame_projected_load.1" BY VALUE RC BY REFERENC..
+target/cobol/calls.cob:376: warning: duplicate USING BY REFERENCE item 'VD (60)' [-Wothers]
+  374 | CALL "rm_num" USING z"3" BY REFERENCE VD(60)
+  375 | CALL "rm_num" USING z"4" BY REFERENCE VD(61)
+  376 > CALL "rm_frame_projected_load" USING BY VALUE VD(1) BY REFERENCE VD(40) B..
+  377 | CALL "rm_dump" USING z"rm_frame_projected_load.zero.0" BY VALUE RC BY REF..
+  378 | CALL "rm_dump" USING z"rm_frame_projected_load.zero.1" BY VALUE RC BY REF..
+target/cobol/calls.cob:387: warning: duplicate USING BY REFERENCE item 'VF (60)' [-Wothers]
+  385 | CALL "rm_numf" USING z"3" BY REFERENCE VF(60)
+  386 | CALL "rm_numf" USING z"4" BY REFERENCE VF(61)
+  387 > CALL "rm_frame_projected_load_f32" USING BY VALUE VF(1) BY REFERENCE VF(4..
+  388 | CALL "rm_dump" USING z"rm_frame_projected_load_f32.0" BY VALUE RC BY REFE..
+  389 | CALL "rm_dump" USING z"rm_frame_projected_load_f32.1" BY VALUE RC BY REFE..
+target/cobol/calls.cob:398: warning: duplicate USING BY REFERENCE item 'VF (60)' [-Wothers]
+  396 | CALL "rm_numf" USING z"3" BY REFERENCE VF(60)
+  397 | CALL "rm_numf" USING z"4" BY REFERENCE VF(61)
+  398 > CALL "rm_frame_projected_load_f32" USING BY VALUE VF(1) BY REFERENCE VF(4..
+  399 | CALL "rm_dump" USING z"rm_frame_projected_load_f32.zero.0" BY VALUE RC BY..
+  400 | CALL "rm_dump" USING z"rm_frame_projected_load_f32.zero.1" BY VALUE RC BY..
+target/cobol/calls.cob:1202: warning: duplicate USING BY REFERENCE item 'VD (80)' [-Wothers]
+ 1200 | CALL "rm_num" USING z"4" BY REFERENCE VD(5)
+ 1201 | CALL "rm_num" USING z"2" BY REFERENCE VD(6)
+ 1202 > CALL "rm_frame_section_deflection_linear" USING BY REFERENCE VD(20) BY VA..
+ 1203 | CALL "rm_dump" USING z"rm_frame_section_deflection_linear.0" BY VALUE RC..
+ 1204 | CALL "rm_dump" USING z"rm_frame_section_deflection_linear.1" BY VALUE RC..
+target/cobol/calls.cob:1222: warning: duplicate USING BY REFERENCE item 'VD (80)' [-Wothers]
+ 1220 | CALL "rm_num" USING z"0" BY REFERENCE VD(5)
+ 1221 | CALL "rm_num" USING z"0" BY REFERENCE VD(6)
+ 1222 > CALL "rm_frame_section_deflection_linear" USING BY REFERENCE VD(20) BY VA..
+ 1223 | CALL "rm_dump" USING z"rm_frame_section_deflection_linear.zero.0" BY VALU..
+ 1224 | CALL "rm_dump" USING z"rm_frame_section_deflection_linear.zero.1" BY VALU..
+target/cobol/calls.cob:1242: warning: duplicate USING BY REFERENCE item 'VF (80)' [-Wothers]
+ 1240 | CALL "rm_numf" USING z"4" BY REFERENCE VF(5)
+ 1241 | CALL "rm_numf" USING z"2" BY REFERENCE VF(6)
+ 1242 > CALL "rm_frame_section_deflection_linear_f32" USING BY REFERENCE VF(20) B..
+ 1243 | CALL "rm_dump" USING z"rm_frame_section_deflection_linear_f32.0" BY VALUE..
+ 1244 | CALL "rm_dump" USING z"rm_frame_section_deflection_linear_f32.1" BY VALUE..
+target/cobol/calls.cob:1262: warning: duplicate USING BY REFERENCE item 'VF (80)' [-Wothers]
+ 1260 | CALL "rm_numf" USING z"0" BY REFERENCE VF(5)
+ 1261 | CALL "rm_numf" USING z"0" BY REFERENCE VF(6)
+ 1262 > CALL "rm_frame_section_deflection_linear_f32" USING BY REFERENCE VF(20) B..
+ 1263 | CALL "rm_dump" USING z"rm_frame_section_deflection_linear_f32.zero.0" BY..
+ 1264 | CALL "rm_dump" USING z"rm_frame_section_deflection_linear_f32.zero.1" BY..
+target/cobol/calls.cob:1285: warning: duplicate USING BY REFERENCE item 'VD (40)' [-Wothers]
+ 1283 | CALL "rm_num" USING z"1" BY REFERENCE VD(45)
+ 1284 | MOVE 3 TO SZ(2)
+ 1285 > CALL "rm_frame_ldlt_solve" USING BY REFERENCE VD(20) BY VALUE SZ(1) BY RE..
+ 1286 | CALL "rm_dump" USING z"rm_frame_ldlt_solve.0" BY VALUE RC BY REFERENCE VD..
+ 1287 | CALL "rm_dump" USING z"rm_frame_ldlt_solve.1" BY VALUE RC BY REFERENCE VD..
+target/cobol/calls.cob:1308: warning: duplicate USING BY REFERENCE item 'VD (40)' [-Wothers]
+ 1306 | CALL "rm_num" USING z"1" BY REFERENCE VD(45)
+ 1307 | MOVE 3 TO SZ(2)
+ 1308 > CALL "rm_frame_ldlt_solve" USING BY REFERENCE VD(20) BY VALUE SZ(1) BY RE..
+ 1309 | CALL "rm_dump" USING z"rm_frame_ldlt_solve.zero.0" BY VALUE RC BY REFEREN..
+ 1310 | CALL "rm_dump" USING z"rm_frame_ldlt_solve.zero.1" BY VALUE RC BY REFEREN..
+target/cobol/calls.cob:1331: warning: duplicate USING BY REFERENCE item 'VF (40)' [-Wothers]
+ 1329 | CALL "rm_numf" USING z"1" BY REFERENCE VF(45)
+ 1330 | MOVE 3 TO SZ(2)
+ 1331 > CALL "rm_frame_ldlt_solve_f32" USING BY REFERENCE VF(20) BY VALUE SZ(1) B..
+ 1332 | CALL "rm_dump" USING z"rm_frame_ldlt_solve_f32.0" BY VALUE RC BY REFERENC..
+ 1333 | CALL "rm_dump" USING z"rm_frame_ldlt_solve_f32.1" BY VALUE RC BY REFERENC..
+target/cobol/calls.cob:1354: warning: duplicate USING BY REFERENCE item 'VF (40)' [-Wothers]
+ 1352 | CALL "rm_numf" USING z"1" BY REFERENCE VF(45)
+ 1353 | MOVE 3 TO SZ(2)
+ 1354 > CALL "rm_frame_ldlt_solve_f32" USING BY REFERENCE VF(20) BY VALUE SZ(1) B..
+ 1355 | CALL "rm_dump" USING z"rm_frame_ldlt_solve_f32.zero.0" BY VALUE RC BY REF..
+ 1356 | CALL "rm_dump" USING z"rm_frame_ldlt_solve_f32.zero.1" BY VALUE RC BY REF..
+target/cobol/calls.cob:1369: warning: duplicate USING BY REFERENCE item 'VD (40)' [-Wothers]
+ 1367 | CALL "rm_num" USING z"1" BY REFERENCE VD(61)
+ 1368 | CALL "rm_num" USING z"0" BY REFERENCE VD(62)
+ 1369 > CALL "rm_frame_frame3d_rotation" USING BY REFERENCE VD(20) BY REFERENCE V..
+ 1370 | CALL "rm_dump" USING z"rm_frame_frame3d_rotation.0" BY VALUE RC BY REFERE..
+ 1371 | CALL "rm_dump" USING z"rm_frame_frame3d_rotation.1" BY VALUE RC BY REFERE..
+target/cobol/calls.cob:1369: warning: duplicate USING BY REFERENCE item 'VD (60)' [-Wothers]
+target/cobol/calls.cob:1384: warning: duplicate USING BY REFERENCE item 'VD (40)' [-Wothers]
+ 1382 | CALL "rm_num" USING z"1" BY REFERENCE VD(61)
+ 1383 | CALL "rm_num" USING z"0" BY REFERENCE VD(62)
+ 1384 > CALL "rm_frame_frame3d_rotation" USING BY REFERENCE VD(20) BY REFERENCE V..
+ 1385 | CALL "rm_dump" USING z"rm_frame_frame3d_rotation.zero.0" BY VALUE RC BY R..
+ 1386 | CALL "rm_dump" USING z"rm_frame_frame3d_rotation.zero.1" BY VALUE RC BY R..
+target/cobol/calls.cob:1384: warning: duplicate USING BY REFERENCE item 'VD (60)' [-Wothers]
+target/cobol/calls.cob:1431: warning: duplicate USING BY REFERENCE item 'VD (160)' [-Wothers]
+ 1429 | CALL "rm_num" USING z"1" BY REFERENCE VD(181)
+ 1430 | CALL "rm_num" USING z"0" BY REFERENCE VD(182)
+ 1431 > CALL "rm_frame_frame3d_global_stiffness" USING BY VALUE VD(1) BY VALUE VD..
+ 1432 | CALL "rm_dump" USING z"rm_frame_frame3d_global_stiffness.0" BY VALUE RC B..
+ 1433 | CALL "rm_dump" USING z"rm_frame_frame3d_global_stiffness.1" BY VALUE RC B..
+target/cobol/calls.cob:1431: warning: duplicate USING BY REFERENCE item 'VD (180)' [-Wothers]
+target/cobol/calls.cob:1452: warning: duplicate USING BY REFERENCE item 'VD (160)' [-Wothers]
+ 1450 | CALL "rm_num" USING z"1" BY REFERENCE VD(181)
+ 1451 | CALL "rm_num" USING z"0" BY REFERENCE VD(182)
+ 1452 > CALL "rm_frame_frame3d_global_stiffness" USING BY VALUE VD(1) BY VALUE VD..
+ 1453 | CALL "rm_dump" USING z"rm_frame_frame3d_global_stiffness.zero.0" BY VALUE..
+ 1454 | CALL "rm_dump" USING z"rm_frame_frame3d_global_stiffness.zero.1" BY VALUE..
+target/cobol/calls.cob:1452: warning: duplicate USING BY REFERENCE item 'VD (180)' [-Wothers]
+target/cobol/calls.cob:1490: warning: duplicate USING BY REFERENCE item 'VD (40)' [-Wothers]
+ 1488 | MOVE 2 TO SZ(1)
+ 1489 | MOVE 3 TO SZ(2)
+ 1490 > CALL "rm_frame_frame3d_combine" USING BY REFERENCE VD(20) BY REFERENCE VD..
+ 1491 | CALL "rm_dump" USING z"rm_frame_frame3d_combine.0" BY VALUE RC BY REFEREN..
+ 1492 | CALL "rm_dump" USING z"rm_frame_frame3d_combine.1" BY VALUE RC BY REFEREN..
+target/cobol/calls.cob:1510: warning: duplicate USING BY REFERENCE item 'VD (40)' [-Wothers]
+ 1508 | MOVE 2 TO SZ(1)
+ 1509 | MOVE 3 TO SZ(2)
+ 1510 > CALL "rm_frame_frame3d_combine" USING BY REFERENCE VD(20) BY REFERENCE VD..
+ 1511 | CALL "rm_dump" USING z"rm_frame_frame3d_combine.zero.0" BY VALUE RC BY RE..
+ 1512 | CALL "rm_dump" USING z"rm_frame_frame3d_combine.zero.1" BY VALUE RC BY RE..
+target/cobol/calls.cob:1525: warning: duplicate USING BY REFERENCE item 'VF (40)' [-Wothers]
+ 1523 | CALL "rm_numf" USING z"1" BY REFERENCE VF(61)
+ 1524 | CALL "rm_numf" USING z"0" BY REFERENCE VF(62)
+ 1525 > CALL "rm_frame_frame3d_rotation_f32" USING BY REFERENCE VF(20) BY REFEREN..
+ 1526 | CALL "rm_dump" USING z"rm_frame_frame3d_rotation_f32.0" BY VALUE RC BY RE..
+ 1527 | CALL "rm_dump" USING z"rm_frame_frame3d_rotation_f32.1" BY VALUE RC BY RE..
+target/cobol/calls.cob:1525: warning: duplicate USING BY REFERENCE item 'VF (60)' [-Wothers]
+target/cobol/calls.cob:1540: warning: duplicate USING BY REFERENCE item 'VF (40)' [-Wothers]
+ 1538 | CALL "rm_numf" USING z"1" BY REFERENCE VF(61)
+ 1539 | CALL "rm_numf" USING z"0" BY REFERENCE VF(62)
+ 1540 > CALL "rm_frame_frame3d_rotation_f32" USING BY REFERENCE VF(20) BY REFEREN..
+ 1541 | CALL "rm_dump" USING z"rm_frame_frame3d_rotation_f32.zero.0" BY VALUE RC..
+ 1542 | CALL "rm_dump" USING z"rm_frame_frame3d_rotation_f32.zero.1" BY VALUE RC..
+target/cobol/calls.cob:1540: warning: duplicate USING BY REFERENCE item 'VF (60)' [-Wothers]
+target/cobol/calls.cob:1587: warning: duplicate USING BY REFERENCE item 'VF (160)' [-Wothers]
+ 1585 | CALL "rm_numf" USING z"1" BY REFERENCE VF(181)
+ 1586 | CALL "rm_numf" USING z"0" BY REFERENCE VF(182)
+ 1587 > CALL "rm_frame_frame3d_global_stiffness_f32" USING BY VALUE VF(1) BY VALU..
+ 1588 | CALL "rm_dump" USING z"rm_frame_frame3d_global_stiffness_f32.0" BY VALUE..
+ 1589 | CALL "rm_dump" USING z"rm_frame_frame3d_global_stiffness_f32.1" BY VALUE..
+target/cobol/calls.cob:1587: warning: duplicate USING BY REFERENCE item 'VF (180)' [-Wothers]
+target/cobol/calls.cob:1608: warning: duplicate USING BY REFERENCE item 'VF (160)' [-Wothers]
+ 1606 | CALL "rm_numf" USING z"1" BY REFERENCE VF(181)
+ 1607 | CALL "rm_numf" USING z"0" BY REFERENCE VF(182)
+ 1608 > CALL "rm_frame_frame3d_global_stiffness_f32" USING BY VALUE VF(1) BY VALU..
+ 1609 | CALL "rm_dump" USING z"rm_frame_frame3d_global_stiffness_f32.zero.0" BY V..
+ 1610 | CALL "rm_dump" USING z"rm_frame_frame3d_global_stiffness_f32.zero.1" BY V..
+target/cobol/calls.cob:1608: warning: duplicate USING BY REFERENCE item 'VF (180)' [-Wothers]
+target/cobol/calls.cob:1646: warning: duplicate USING BY REFERENCE item 'VF (40)' [-Wothers]
+ 1644 | MOVE 2 TO SZ(1)
+ 1645 | MOVE 3 TO SZ(2)
+ 1646 > CALL "rm_frame_frame3d_combine_f32" USING BY REFERENCE VF(20) BY REFERENC..
+ 1647 | CALL "rm_dump" USING z"rm_frame_frame3d_combine_f32.0" BY VALUE RC BY REF..
+ 1648 | CALL "rm_dump" USING z"rm_frame_frame3d_combine_f32.1" BY VALUE RC BY REF..
+target/cobol/calls.cob:1666: warning: duplicate USING BY REFERENCE item 'VF (40)' [-Wothers]
+ 1664 | MOVE 2 TO SZ(1)
+ 1665 | MOVE 3 TO SZ(2)
+ 1666 > CALL "rm_frame_frame3d_combine_f32" USING BY REFERENCE VF(20) BY REFERENC..
+ 1667 | CALL "rm_dump" USING z"rm_frame_frame3d_combine_f32.zero.0" BY VALUE RC B..
+ 1668 | CALL "rm_dump" USING z"rm_frame_frame3d_combine_f32.zero.1" BY VALUE RC B..
+target/cobol/calls.cob:1708: warning: duplicate USING BY REFERENCE item 'VD (40)' [-Wothers]
+ 1706 | CALL "rm_num" USING z"0.6" BY REFERENCE VD(3)
+ 1707 | CALL "rm_num" USING z"0.8" BY REFERENCE VD(4)
+ 1708 > CALL "rm_frame_inclined_restrain" USING BY REFERENCE VD(20) BY VALUE SZ(1..
+ 1709 | CALL "rm_dump" USING z"rm_frame_inclined_restrain.0" BY VALUE RC BY REFER..
+ 1710 | CALL "rm_dump" USING z"rm_frame_inclined_restrain.1" BY VALUE RC BY REFER..
+target/cobol/calls.cob:1734: warning: duplicate USING BY REFERENCE item 'VD (40)' [-Wothers]
+ 1732 | CALL "rm_num" USING z"0" BY REFERENCE VD(3)
+ 1733 | CALL "rm_num" USING z"0" BY REFERENCE VD(4)
+ 1734 > CALL "rm_frame_inclined_restrain" USING BY REFERENCE VD(20) BY VALUE SZ(1..
+ 1735 | CALL "rm_dump" USING z"rm_frame_inclined_restrain.zero.0" BY VALUE RC BY..
+ 1736 | CALL "rm_dump" USING z"rm_frame_inclined_restrain.zero.1" BY VALUE RC BY..
+target/cobol/calls.cob:1825: warning: duplicate USING BY REFERENCE item 'VD (40)' [-Wothers]
+ 1823 | CALL "rm_num" USING z"1" BY REFERENCE VD(45)
+ 1824 | MOVE 6 TO SZ(4)
+ 1825 > CALL "rm_frame_band_from_dense" USING BY REFERENCE VD(20) BY VALUE SZ(1)..
+ 1826 | CALL "rm_dump" USING z"rm_frame_band_from_dense.0" BY VALUE RC BY REFEREN..
+ 1827 | CALL "rm_dump" USING z"rm_frame_band_from_dense.1" BY VALUE RC BY REFEREN..
+target/cobol/calls.cob:1850: warning: duplicate USING BY REFERENCE item 'VD (40)' [-Wothers]
+ 1848 | CALL "rm_num" USING z"1" BY REFERENCE VD(45)
+ 1849 | MOVE 6 TO SZ(4)
+ 1850 > CALL "rm_frame_band_from_dense" USING BY REFERENCE VD(20) BY VALUE SZ(1)..
+ 1851 | CALL "rm_dump" USING z"rm_frame_band_from_dense.zero.0" BY VALUE RC BY RE..
+ 1852 | CALL "rm_dump" USING z"rm_frame_band_from_dense.zero.1" BY VALUE RC BY RE..
+target/cobol/calls.cob:1871: warning: duplicate USING BY REFERENCE item 'VD (40)' [-Wothers]
+ 1869 | CALL "rm_num" USING z"1" BY REFERENCE VD(45)
+ 1870 | MOVE 3 TO SZ(3)
+ 1871 > CALL "rm_frame_band_ldlt_solve" USING BY REFERENCE VD(20) BY VALUE SZ(1)..
+ 1872 | CALL "rm_dump" USING z"rm_frame_band_ldlt_solve.0" BY VALUE RC BY REFEREN..
+ 1873 | CALL "rm_dump" USING z"rm_frame_band_ldlt_solve.1" BY VALUE RC BY REFEREN..
+target/cobol/calls.cob:1892: warning: duplicate USING BY REFERENCE item 'VD (40)' [-Wothers]
+ 1890 | CALL "rm_num" USING z"1" BY REFERENCE VD(45)
+ 1891 | MOVE 3 TO SZ(3)
+ 1892 > CALL "rm_frame_band_ldlt_solve" USING BY REFERENCE VD(20) BY VALUE SZ(1)..
+ 1893 | CALL "rm_dump" USING z"rm_frame_band_ldlt_solve.zero.0" BY VALUE RC BY RE..
+ 1894 | CALL "rm_dump" USING z"rm_frame_band_ldlt_solve.zero.1" BY VALUE RC BY RE..
+target/cobol/calls.cob:1934: warning: duplicate USING BY REFERENCE item 'VF (40)' [-Wothers]
+ 1932 | CALL "rm_numf" USING z"0.6" BY REFERENCE VF(3)
+ 1933 | CALL "rm_numf" USING z"0.8" BY REFERENCE VF(4)
+ 1934 > CALL "rm_frame_inclined_restrain_f32" USING BY REFERENCE VF(20) BY VALUE..
+ 1935 | CALL "rm_dump" USING z"rm_frame_inclined_restrain_f32.0" BY VALUE RC BY R..
+ 1936 | CALL "rm_dump" USING z"rm_frame_inclined_restrain_f32.1" BY VALUE RC BY R..
+target/cobol/calls.cob:1960: warning: duplicate USING BY REFERENCE item 'VF (40)' [-Wothers]
+ 1958 | CALL "rm_numf" USING z"0" BY REFERENCE VF(3)
+ 1959 | CALL "rm_numf" USING z"0" BY REFERENCE VF(4)
+ 1960 > CALL "rm_frame_inclined_restrain_f32" USING BY REFERENCE VF(20) BY VALUE..
+ 1961 | CALL "rm_dump" USING z"rm_frame_inclined_restrain_f32.zero.0" BY VALUE RC..
+ 1962 | CALL "rm_dump" USING z"rm_frame_inclined_restrain_f32.zero.1" BY VALUE RC..
+target/cobol/calls.cob:2051: warning: duplicate USING BY REFERENCE item 'VF (40)' [-Wothers]
+ 2049 | CALL "rm_numf" USING z"1" BY REFERENCE VF(45)
+ 2050 | MOVE 6 TO SZ(4)
+ 2051 > CALL "rm_frame_band_from_dense_f32" USING BY REFERENCE VF(20) BY VALUE SZ..
+ 2052 | CALL "rm_dump" USING z"rm_frame_band_from_dense_f32.0" BY VALUE RC BY REF..
+ 2053 | CALL "rm_dump" USING z"rm_frame_band_from_dense_f32.1" BY VALUE RC BY REF..
+target/cobol/calls.cob:2076: warning: duplicate USING BY REFERENCE item 'VF (40)' [-Wothers]
+ 2074 | CALL "rm_numf" USING z"1" BY REFERENCE VF(45)
+ 2075 | MOVE 6 TO SZ(4)
+ 2076 > CALL "rm_frame_band_from_dense_f32" USING BY REFERENCE VF(20) BY VALUE SZ..
+ 2077 | CALL "rm_dump" USING z"rm_frame_band_from_dense_f32.zero.0" BY VALUE RC B..
+ 2078 | CALL "rm_dump" USING z"rm_frame_band_from_dense_f32.zero.1" BY VALUE RC B..
+target/cobol/calls.cob:2097: warning: duplicate USING BY REFERENCE item 'VF (40)' [-Wothers]
+ 2095 | CALL "rm_numf" USING z"1" BY REFERENCE VF(45)
+ 2096 | MOVE 3 TO SZ(3)
+ 2097 > CALL "rm_frame_band_ldlt_solve_f32" USING BY REFERENCE VF(20) BY VALUE SZ..
+ 2098 | CALL "rm_dump" USING z"rm_frame_band_ldlt_solve_f32.0" BY VALUE RC BY REF..
+ 2099 | CALL "rm_dump" USING z"rm_frame_band_ldlt_solve_f32.1" BY VALUE RC BY REF..
+target/cobol/calls.cob:2118: warning: duplicate USING BY REFERENCE item 'VF (40)' [-Wothers]
+ 2116 | CALL "rm_numf" USING z"1" BY REFERENCE VF(45)
+ 2117 | MOVE 3 TO SZ(3)
+ 2118 > CALL "rm_frame_band_ldlt_solve_f32" USING BY REFERENCE VF(20) BY VALUE SZ..
+ 2119 | CALL "rm_dump" USING z"rm_frame_band_ldlt_solve_f32.zero.0" BY VALUE RC B..
+ 2120 | CALL "rm_dump" USING z"rm_frame_band_ldlt_solve_f32.zero.1" BY VALUE RC B..
+target/cobol/calls.cob:2175: warning: duplicate USING BY REFERENCE item 'VD (60)' [-Wothers]
+ 2173 | CALL "rm_num" USING z"3" BY REFERENCE VD(60)
+ 2174 | CALL "rm_num" USING z"4" BY REFERENCE VD(61)
+ 2175 > CALL "rm_frame_frame_global_geometric_stiffness" USING BY VALUE VD(1) BY..
+ 2176 | CALL "rm_dump" USING z"rm_frame_frame_global_geometric_stiffness.0" BY VA..
+ 2177 | CALL "rm_dump" USING z"rm_frame_frame_global_geometric_stiffness.1" BY VA..
+target/cobol/calls.cob:2186: warning: duplicate USING BY REFERENCE item 'VD (60)' [-Wothers]
+ 2184 | CALL "rm_num" USING z"3" BY REFERENCE VD(60)
+ 2185 | CALL "rm_num" USING z"4" BY REFERENCE VD(61)
+ 2186 > CALL "rm_frame_frame_global_geometric_stiffness" USING BY VALUE VD(1) BY..
+ 2187 | CALL "rm_dump" USING z"rm_frame_frame_global_geometric_stiffness.zero.0"..
+ 2188 | CALL "rm_dump" USING z"rm_frame_frame_global_geometric_stiffness.zero.1"..
+target/cobol/calls.cob:2197: warning: duplicate USING BY REFERENCE item 'VF (60)' [-Wothers]
+ 2195 | CALL "rm_numf" USING z"3" BY REFERENCE VF(60)
+ 2196 | CALL "rm_numf" USING z"4" BY REFERENCE VF(61)
+ 2197 > CALL "rm_frame_frame_global_geometric_stiffness_f32" USING BY VALUE VF(1)..
+ 2198 | CALL "rm_dump" USING z"rm_frame_frame_global_geometric_stiffness_f32.0" B..
+ 2199 | CALL "rm_dump" USING z"rm_frame_frame_global_geometric_stiffness_f32.1" B..
+target/cobol/calls.cob:2208: warning: duplicate USING BY REFERENCE item 'VF (60)' [-Wothers]
+ 2206 | CALL "rm_numf" USING z"3" BY REFERENCE VF(60)
+ 2207 | CALL "rm_numf" USING z"4" BY REFERENCE VF(61)
+ 2208 > CALL "rm_frame_frame_global_geometric_stiffness_f32" USING BY VALUE VF(1)..
+ 2209 | CALL "rm_dump" USING z"rm_frame_frame_global_geometric_stiffness_f32.zero..
+ 2210 | CALL "rm_dump" USING z"rm_frame_frame_global_geometric_stiffness_f32.zero..
+target/cobol/calls.cob:2271: warning: duplicate USING BY REFERENCE item 'VD (140)' [-Wothers]
+ 2269 | CALL "rm_num" USING z"3" BY REFERENCE VD(140)
+ 2270 | CALL "rm_num" USING z"4" BY REFERENCE VD(141)
+ 2271 > CALL "rm_frame_timoshenko_global_stiffness" USING BY VALUE VD(1) BY VALUE..
+ 2272 | CALL "rm_dump" USING z"rm_frame_timoshenko_global_stiffness.0" BY VALUE R..
+ 2273 | CALL "rm_dump" USING z"rm_frame_timoshenko_global_stiffness.1" BY VALUE R..
+target/cobol/calls.cob:2286: warning: duplicate USING BY REFERENCE item 'VD (140)' [-Wothers]
+ 2284 | CALL "rm_num" USING z"3" BY REFERENCE VD(140)
+ 2285 | CALL "rm_num" USING z"4" BY REFERENCE VD(141)
+ 2286 > CALL "rm_frame_timoshenko_global_stiffness" USING BY VALUE VD(1) BY VALUE..
+ 2287 | CALL "rm_dump" USING z"rm_frame_timoshenko_global_stiffness.zero.0" BY VA..
+ 2288 | CALL "rm_dump" USING z"rm_frame_timoshenko_global_stiffness.zero.1" BY VA..
+target/cobol/calls.cob:2301: warning: duplicate USING BY REFERENCE item 'VF (140)' [-Wothers]
+ 2299 | CALL "rm_numf" USING z"3" BY REFERENCE VF(140)
+ 2300 | CALL "rm_numf" USING z"4" BY REFERENCE VF(141)
+ 2301 > CALL "rm_frame_timoshenko_global_stiffness_f32" USING BY VALUE VF(1) BY V..
+ 2302 | CALL "rm_dump" USING z"rm_frame_timoshenko_global_stiffness_f32.0" BY VAL..
+ 2303 | CALL "rm_dump" USING z"rm_frame_timoshenko_global_stiffness_f32.1" BY VAL..
+target/cobol/calls.cob:2316: warning: duplicate USING BY REFERENCE item 'VF (140)' [-Wothers]
+ 2314 | CALL "rm_numf" USING z"3" BY REFERENCE VF(140)
+ 2315 | CALL "rm_numf" USING z"4" BY REFERENCE VF(141)
+ 2316 > CALL "rm_frame_timoshenko_global_stiffness_f32" USING BY VALUE VF(1) BY V..
+ 2317 | CALL "rm_dump" USING z"rm_frame_timoshenko_global_stiffness_f32.zero.0" B..
+ 2318 | CALL "rm_dump" USING z"rm_frame_timoshenko_global_stiffness_f32.zero.1" B..
+target/cobol/calls.cob:2505: warning: duplicate USING BY REFERENCE item 'VDO (601)' [-Wothers]
+ 2503 | MOVE 4 TO SZ(2)
+ 2504 | MOVE 4 TO SZ(3)
+ 2505 > CALL "rm_frame_truss_solve" USING BY REFERENCE M-TRUSS BY REFERENCE VDO(1..
+ 2506 | CALL "rm_dump" USING z"rm_frame_truss_solve.0" BY VALUE RC BY REFERENCE V..
+ 2507 | CALL "rm_dump" USING z"rm_frame_truss_solve.1" BY VALUE RC BY REFERENCE V..
+target/cobol/calls.cob:2505: warning: duplicate USING BY REFERENCE item 'VDO (1201)' [-Wothers]
+target/cobol/calls.cob:2514: warning: duplicate USING BY REFERENCE item 'VDO (601)' [-Wothers]
+ 2512 | MOVE 4 TO SZ(2)
+ 2513 | MOVE 4 TO SZ(3)
+ 2514 > CALL "rm_frame_truss_solve" USING BY REFERENCE M-TRUSS BY REFERENCE VDO(1..
+ 2515 | CALL "rm_dump" USING z"rm_frame_truss_solve.zero.0" BY VALUE RC BY REFERE..
+ 2516 | CALL "rm_dump" USING z"rm_frame_truss_solve.zero.1" BY VALUE RC BY REFERE..
+target/cobol/calls.cob:2514: warning: duplicate USING BY REFERENCE item 'VDO (1201)' [-Wothers]
+target/cobol/calls.cob:2551: warning: duplicate USING BY REFERENCE item 'VDO (601)' [-Wothers]
+ 2549 | MOVE 6 TO SZ(2)
+ 2550 | MOVE 6 TO SZ(3)
+ 2551 > CALL "rm_frame_frame_solve" USING BY REFERENCE M-FRAME BY REFERENCE VDO(1..
+ 2552 | CALL "rm_dump" USING z"rm_frame_frame_solve.0" BY VALUE RC BY REFERENCE V..
+ 2553 | CALL "rm_dump" USING z"rm_frame_frame_solve.1" BY VALUE RC BY REFERENCE V..
+target/cobol/calls.cob:2551: warning: duplicate USING BY REFERENCE item 'VDO (1201)' [-Wothers]
+target/cobol/calls.cob:2560: warning: duplicate USING BY REFERENCE item 'VDO (601)' [-Wothers]
+ 2558 | MOVE 6 TO SZ(2)
+ 2559 | MOVE 6 TO SZ(3)
+ 2560 > CALL "rm_frame_frame_solve" USING BY REFERENCE M-FRAME BY REFERENCE VDO(1..
+ 2561 | CALL "rm_dump" USING z"rm_frame_frame_solve.zero.0" BY VALUE RC BY REFERE..
+ 2562 | CALL "rm_dump" USING z"rm_frame_frame_solve.zero.1" BY VALUE RC BY REFERE..
+target/cobol/calls.cob:2560: warning: duplicate USING BY REFERENCE item 'VDO (1201)' [-Wothers]
+target/cobol/calls.cob:2604: warning: duplicate USING BY REFERENCE item 'VDO (601)' [-Wothers]
+ 2602 | MOVE 6 TO SZ(3)
+ 2603 | MOVE 6 TO SZ(4)
+ 2604 > CALL "rm_frame_frame_solve_with_axial" USING BY REFERENCE M-FRAME BY REFE..
+ 2605 | CALL "rm_dump" USING z"rm_frame_frame_solve_with_axial.0" BY VALUE RC BY..
+ 2606 | CALL "rm_dump" USING z"rm_frame_frame_solve_with_axial.1" BY VALUE RC BY..
+target/cobol/calls.cob:2604: warning: duplicate USING BY REFERENCE item 'VDO (1201)' [-Wothers]
+target/cobol/calls.cob:2620: warning: duplicate USING BY REFERENCE item 'VDO (601)' [-Wothers]
+ 2618 | MOVE 6 TO SZ(3)
+ 2619 | MOVE 6 TO SZ(4)
+ 2620 > CALL "rm_frame_frame_solve_with_axial" USING BY REFERENCE M-FRAME BY REFE..
+ 2621 | CALL "rm_dump" USING z"rm_frame_frame_solve_with_axial.zero.0" BY VALUE R..
+ 2622 | CALL "rm_dump" USING z"rm_frame_frame_solve_with_axial.zero.1" BY VALUE R..
+target/cobol/calls.cob:2620: warning: duplicate USING BY REFERENCE item 'VDO (1201)' [-Wothers]
+target/cobol/calls.cob:2636: warning: duplicate USING BY REFERENCE item 'VDO (601)' [-Wothers]
+ 2634 | MOVE 6 TO SZ(3)
+ 2635 | MOVE 6 TO SZ(4)
+ 2636 > CALL "rm_frame_frame_solve_prescribed" USING BY REFERENCE M-FRAME BY REFE..
+ 2637 | CALL "rm_dump" USING z"rm_frame_frame_solve_prescribed.0" BY VALUE RC BY..
+ 2638 | CALL "rm_dump" USING z"rm_frame_frame_solve_prescribed.1" BY VALUE RC BY..
+target/cobol/calls.cob:2636: warning: duplicate USING BY REFERENCE item 'VDO (1201)' [-Wothers]
+target/cobol/calls.cob:2652: warning: duplicate USING BY REFERENCE item 'VDO (601)' [-Wothers]
+ 2650 | MOVE 6 TO SZ(3)
+ 2651 | MOVE 6 TO SZ(4)
+ 2652 > CALL "rm_frame_frame_solve_prescribed" USING BY REFERENCE M-FRAME BY REFE..
+ 2653 | CALL "rm_dump" USING z"rm_frame_frame_solve_prescribed.zero.0" BY VALUE R..
+ 2654 | CALL "rm_dump" USING z"rm_frame_frame_solve_prescribed.zero.1" BY VALUE R..
+target/cobol/calls.cob:2652: warning: duplicate USING BY REFERENCE item 'VDO (1201)' [-Wothers]
+target/cobol/calls.cob:2675: warning: duplicate USING BY REFERENCE item 'VD (40)' [-Wothers]
+ 2673 | MOVE 4 TO SZ(4)
+ 2674 | MOVE 4 TO SZ(5)
+ 2675 > CALL "rm_frame_truss_solve_imposed" USING BY REFERENCE M-TRUSS BY REFEREN..
+ 2676 | CALL "rm_dump" USING z"rm_frame_truss_solve_imposed.0" BY VALUE RC BY REF..
+ 2677 | CALL "rm_dump" USING z"rm_frame_truss_solve_imposed.1" BY VALUE RC BY REF..
+target/cobol/calls.cob:2675: warning: duplicate USING BY REFERENCE item 'VDO (601)' [-Wothers]
+target/cobol/calls.cob:2675: warning: duplicate USING BY REFERENCE item 'VDO (1201)' [-Wothers]
+target/cobol/calls.cob:2698: warning: duplicate USING BY REFERENCE item 'VD (40)' [-Wothers]
+ 2696 | MOVE 4 TO SZ(4)
+ 2697 | MOVE 4 TO SZ(5)
+ 2698 > CALL "rm_frame_truss_solve_imposed" USING BY REFERENCE M-TRUSS BY REFEREN..
+ 2699 | CALL "rm_dump" USING z"rm_frame_truss_solve_imposed.zero.0" BY VALUE RC B..
+ 2700 | CALL "rm_dump" USING z"rm_frame_truss_solve_imposed.zero.1" BY VALUE RC B..
+target/cobol/calls.cob:2698: warning: duplicate USING BY REFERENCE item 'VDO (601)' [-Wothers]
+target/cobol/calls.cob:2698: warning: duplicate USING BY REFERENCE item 'VDO (1201)' [-Wothers]
+target/cobol/calls.cob:2719: warning: duplicate USING BY REFERENCE item 'VD (40)' [-Wothers]
+ 2717 | MOVE 4 TO SZ(2)
+ 2718 | MOVE 1 TO SZ(3)
+ 2719 > CALL "rm_frame_bar_forces_imposed" USING BY REFERENCE M-TRUSS BY REFERENC..
+ 2720 | CALL "rm_dump" USING z"rm_frame_bar_forces_imposed.0" BY VALUE RC BY REFE..
+ 2721 | CALL "rm_dump" USING z"rm_frame_bar_forces_imposed.1" BY VALUE RC BY REFE..
+target/cobol/calls.cob:2740: warning: duplicate USING BY REFERENCE item 'VD (40)' [-Wothers]
+ 2738 | MOVE 4 TO SZ(2)
+ 2739 | MOVE 1 TO SZ(3)
+ 2740 > CALL "rm_frame_bar_forces_imposed" USING BY REFERENCE M-TRUSS BY REFERENC..
+ 2741 | CALL "rm_dump" USING z"rm_frame_bar_forces_imposed.zero.0" BY VALUE RC BY..
+ 2742 | CALL "rm_dump" USING z"rm_frame_bar_forces_imposed.zero.1" BY VALUE RC BY..
+target/cobol/calls.cob:2773: warning: duplicate USING BY REFERENCE item 'VFO (601)' [-Wothers]
+ 2771 | MOVE 4 TO SZ(2)
+ 2772 | MOVE 4 TO SZ(3)
+ 2773 > CALL "rm_frame_truss_solve_f32" USING BY REFERENCE M-TRUSSF32 BY REFERENC..
+ 2774 | CALL "rm_dump" USING z"rm_frame_truss_solve_f32.0" BY VALUE RC BY REFEREN..
+ 2775 | CALL "rm_dump" USING z"rm_frame_truss_solve_f32.1" BY VALUE RC BY REFEREN..
+target/cobol/calls.cob:2773: warning: duplicate USING BY REFERENCE item 'VFO (1201)' [-Wothers]
+target/cobol/calls.cob:2782: warning: duplicate USING BY REFERENCE item 'VFO (601)' [-Wothers]
+ 2780 | MOVE 4 TO SZ(2)
+ 2781 | MOVE 4 TO SZ(3)
+ 2782 > CALL "rm_frame_truss_solve_f32" USING BY REFERENCE M-TRUSSF32 BY REFERENC..
+ 2783 | CALL "rm_dump" USING z"rm_frame_truss_solve_f32.zero.0" BY VALUE RC BY RE..
+ 2784 | CALL "rm_dump" USING z"rm_frame_truss_solve_f32.zero.1" BY VALUE RC BY RE..
+target/cobol/calls.cob:2782: warning: duplicate USING BY REFERENCE item 'VFO (1201)' [-Wothers]
+target/cobol/calls.cob:2819: warning: duplicate USING BY REFERENCE item 'VFO (601)' [-Wothers]
+ 2817 | MOVE 6 TO SZ(2)
+ 2818 | MOVE 6 TO SZ(3)
+ 2819 > CALL "rm_frame_frame_solve_f32" USING BY REFERENCE M-FRAMEF32 BY REFERENC..
+ 2820 | CALL "rm_dump" USING z"rm_frame_frame_solve_f32.0" BY VALUE RC BY REFEREN..
+ 2821 | CALL "rm_dump" USING z"rm_frame_frame_solve_f32.1" BY VALUE RC BY REFEREN..
+target/cobol/calls.cob:2819: warning: duplicate USING BY REFERENCE item 'VFO (1201)' [-Wothers]
+target/cobol/calls.cob:2828: warning: duplicate USING BY REFERENCE item 'VFO (601)' [-Wothers]
+ 2826 | MOVE 6 TO SZ(2)
+ 2827 | MOVE 6 TO SZ(3)
+ 2828 > CALL "rm_frame_frame_solve_f32" USING BY REFERENCE M-FRAMEF32 BY REFERENC..
+ 2829 | CALL "rm_dump" USING z"rm_frame_frame_solve_f32.zero.0" BY VALUE RC BY RE..
+ 2830 | CALL "rm_dump" USING z"rm_frame_frame_solve_f32.zero.1" BY VALUE RC BY RE..
+target/cobol/calls.cob:2828: warning: duplicate USING BY REFERENCE item 'VFO (1201)' [-Wothers]
+target/cobol/calls.cob:2872: warning: duplicate USING BY REFERENCE item 'VFO (601)' [-Wothers]
+ 2870 | MOVE 6 TO SZ(3)
+ 2871 | MOVE 6 TO SZ(4)
+ 2872 > CALL "rm_frame_frame_solve_with_axial_f32" USING BY REFERENCE M-FRAMEF32..
+ 2873 | CALL "rm_dump" USING z"rm_frame_frame_solve_with_axial_f32.0" BY VALUE RC..
+ 2874 | CALL "rm_dump" USING z"rm_frame_frame_solve_with_axial_f32.1" BY VALUE RC..
+target/cobol/calls.cob:2872: warning: duplicate USING BY REFERENCE item 'VFO (1201)' [-Wothers]
+target/cobol/calls.cob:2888: warning: duplicate USING BY REFERENCE item 'VFO (601)' [-Wothers]
+ 2886 | MOVE 6 TO SZ(3)
+ 2887 | MOVE 6 TO SZ(4)
+ 2888 > CALL "rm_frame_frame_solve_with_axial_f32" USING BY REFERENCE M-FRAMEF32..
+ 2889 | CALL "rm_dump" USING z"rm_frame_frame_solve_with_axial_f32.zero.0" BY VAL..
+ 2890 | CALL "rm_dump" USING z"rm_frame_frame_solve_with_axial_f32.zero.1" BY VAL..
+target/cobol/calls.cob:2888: warning: duplicate USING BY REFERENCE item 'VFO (1201)' [-Wothers]
+target/cobol/calls.cob:2904: warning: duplicate USING BY REFERENCE item 'VFO (601)' [-Wothers]
+ 2902 | MOVE 6 TO SZ(3)
+ 2903 | MOVE 6 TO SZ(4)
+ 2904 > CALL "rm_frame_frame_solve_prescribed_f32" USING BY REFERENCE M-FRAMEF32..
+ 2905 | CALL "rm_dump" USING z"rm_frame_frame_solve_prescribed_f32.0" BY VALUE RC..
+ 2906 | CALL "rm_dump" USING z"rm_frame_frame_solve_prescribed_f32.1" BY VALUE RC..
+target/cobol/calls.cob:2904: warning: duplicate USING BY REFERENCE item 'VFO (1201)' [-Wothers]
+target/cobol/calls.cob:2920: warning: duplicate USING BY REFERENCE item 'VFO (601)' [-Wothers]
+ 2918 | MOVE 6 TO SZ(3)
+ 2919 | MOVE 6 TO SZ(4)
+ 2920 > CALL "rm_frame_frame_solve_prescribed_f32" USING BY REFERENCE M-FRAMEF32..
+ 2921 | CALL "rm_dump" USING z"rm_frame_frame_solve_prescribed_f32.zero.0" BY VAL..
+ 2922 | CALL "rm_dump" USING z"rm_frame_frame_solve_prescribed_f32.zero.1" BY VAL..
+target/cobol/calls.cob:2920: warning: duplicate USING BY REFERENCE item 'VFO (1201)' [-Wothers]
+target/cobol/calls.cob:2943: warning: duplicate USING BY REFERENCE item 'VF (40)' [-Wothers]
+ 2941 | MOVE 4 TO SZ(4)
+ 2942 | MOVE 4 TO SZ(5)
+ 2943 > CALL "rm_frame_truss_solve_imposed_f32" USING BY REFERENCE M-TRUSSF32 BY..
+ 2944 | CALL "rm_dump" USING z"rm_frame_truss_solve_imposed_f32.0" BY VALUE RC BY..
+ 2945 | CALL "rm_dump" USING z"rm_frame_truss_solve_imposed_f32.1" BY VALUE RC BY..
+target/cobol/calls.cob:2943: warning: duplicate USING BY REFERENCE item 'VFO (601)' [-Wothers]
+target/cobol/calls.cob:2943: warning: duplicate USING BY REFERENCE item 'VFO (1201)' [-Wothers]
+target/cobol/calls.cob:2966: warning: duplicate USING BY REFERENCE item 'VF (40)' [-Wothers]
+ 2964 | MOVE 4 TO SZ(4)
+ 2965 | MOVE 4 TO SZ(5)
+ 2966 > CALL "rm_frame_truss_solve_imposed_f32" USING BY REFERENCE M-TRUSSF32 BY..
+ 2967 | CALL "rm_dump" USING z"rm_frame_truss_solve_imposed_f32.zero.0" BY VALUE..
+ 2968 | CALL "rm_dump" USING z"rm_frame_truss_solve_imposed_f32.zero.1" BY VALUE..
+target/cobol/calls.cob:2966: warning: duplicate USING BY REFERENCE item 'VFO (601)' [-Wothers]
+target/cobol/calls.cob:2966: warning: duplicate USING BY REFERENCE item 'VFO (1201)' [-Wothers]
+target/cobol/calls.cob:2987: warning: duplicate USING BY REFERENCE item 'VF (40)' [-Wothers]
+ 2985 | MOVE 4 TO SZ(2)
+ 2986 | MOVE 1 TO SZ(3)
+ 2987 > CALL "rm_frame_bar_forces_imposed_f32" USING BY REFERENCE M-TRUSSF32 BY R..
+ 2988 | CALL "rm_dump" USING z"rm_frame_bar_forces_imposed_f32.0" BY VALUE RC BY..
+ 2989 | CALL "rm_dump" USING z"rm_frame_bar_forces_imposed_f32.1" BY VALUE RC BY..
+target/cobol/calls.cob:3008: warning: duplicate USING BY REFERENCE item 'VF (40)' [-Wothers]
+ 3006 | MOVE 4 TO SZ(2)
+ 3007 | MOVE 1 TO SZ(3)
+ 3008 > CALL "rm_frame_bar_forces_imposed_f32" USING BY REFERENCE M-TRUSSF32 BY R..
+ 3009 | CALL "rm_dump" USING z"rm_frame_bar_forces_imposed_f32.zero.0" BY VALUE R..
+ 3010 | CALL "rm_dump" USING z"rm_frame_bar_forces_imposed_f32.zero.1" BY VALUE R..
+target/cobol/calls.cob:3020: warning: duplicate USING BY REFERENCE item 'VDO (601)' [-Wothers]
+ 3018 | MOVE 6 TO SZ(4)
+ 3019 | MOVE 6 TO SZ(5)
+ 3020 > CALL "rm_frame_frame_solve_p_delta" USING BY REFERENCE M-FRAME BY VALUE S..
+ 3021 | CALL "rm_dump" USING z"rm_frame_frame_solve_p_delta.0" BY VALUE RC BY REF..
+ 3022 | CALL "rm_dump" USING z"rm_frame_frame_solve_p_delta.1" BY VALUE RC BY REF..
+target/cobol/calls.cob:3020: warning: duplicate USING BY REFERENCE item 'VDO (1201)' [-Wothers]
+target/cobol/calls.cob:3020: warning: duplicate USING BY REFERENCE item 'VDO (1801)' [-Wothers]
+target/cobol/calls.cob:3032: warning: duplicate USING BY REFERENCE item 'VDO (601)' [-Wothers]
+ 3030 | MOVE 6 TO SZ(4)
+ 3031 | MOVE 6 TO SZ(5)
+ 3032 > CALL "rm_frame_frame_solve_p_delta" USING BY REFERENCE M-FRAME BY VALUE S..
+ 3033 | CALL "rm_dump" USING z"rm_frame_frame_solve_p_delta.zero.0" BY VALUE RC B..
+ 3034 | CALL "rm_dump" USING z"rm_frame_frame_solve_p_delta.zero.1" BY VALUE RC B..
+target/cobol/calls.cob:3032: warning: duplicate USING BY REFERENCE item 'VDO (1201)' [-Wothers]
+target/cobol/calls.cob:3032: warning: duplicate USING BY REFERENCE item 'VDO (1801)' [-Wothers]
+target/cobol/calls.cob:3044: warning: duplicate USING BY REFERENCE item 'VFO (601)' [-Wothers]
+ 3042 | MOVE 6 TO SZ(4)
+ 3043 | MOVE 6 TO SZ(5)
+ 3044 > CALL "rm_frame_frame_solve_p_delta_f32" USING BY REFERENCE M-FRAMEF32 BY..
+ 3045 | CALL "rm_dump" USING z"rm_frame_frame_solve_p_delta_f32.0" BY VALUE RC BY..
+ 3046 | CALL "rm_dump" USING z"rm_frame_frame_solve_p_delta_f32.1" BY VALUE RC BY..
+target/cobol/calls.cob:3044: warning: duplicate USING BY REFERENCE item 'VFO (1201)' [-Wothers]
+target/cobol/calls.cob:3044: warning: duplicate USING BY REFERENCE item 'VFO (1801)' [-Wothers]
+target/cobol/calls.cob:3056: warning: duplicate USING BY REFERENCE item 'VFO (601)' [-Wothers]
+ 3054 | MOVE 6 TO SZ(4)
+ 3055 | MOVE 6 TO SZ(5)
+ 3056 > CALL "rm_frame_frame_solve_p_delta_f32" USING BY REFERENCE M-FRAMEF32 BY..
+ 3057 | CALL "rm_dump" USING z"rm_frame_frame_solve_p_delta_f32.zero.0" BY VALUE..
+ 3058 | CALL "rm_dump" USING z"rm_frame_frame_solve_p_delta_f32.zero.1" BY VALUE..
+target/cobol/calls.cob:3056: warning: duplicate USING BY REFERENCE item 'VFO (1201)' [-Wothers]
+target/cobol/calls.cob:3056: warning: duplicate USING BY REFERENCE item 'VFO (1801)' [-Wothers]
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+
+== workflow files name no retired macOS runner (standard-library check)
+check_runners self-test: retired runners rejected, current runners accepted
+
+== before-script-linux keeps the shell in its folder (standard-library check)
+
+== npm workflow publishes only from tag npm-v with environment npm (standard-library check)
+
+== public function rustdoc sections (standard-library check)
+check_fn_docs: public function sections OK
+
+== cargo fmt --check
+
+== cargo clippy -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.07s
+
+== lint standard v1
+lint standard v1: ok, 1 baseline exceptions
+lint standard v1: ok, 1 baseline exceptions
+
+== C lint v1
+    Finished `release` profile [optimized] target(s) in 0.07s
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-145878-56cb9f31550441b99d75b53a5ceb5353/demand-fd01c03d8f7b43ecb8268e24bce49c09-20261222-161542/work/capi/examples/example.c.
+1693 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-145878-56cb9f31550441b99d75b53a5ceb5353/demand-fd01c03d8f7b43ecb8268e24bce49c09-20261222-161542/work/capi/tests/smoke.c.
+5792 warnings generated.
+
+== JavaScript lint v1
+
+== Python: package name prefix is pyrmath
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== cargo test
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running unittests src/lib.rs (target/debug/build/ricemath-frame/1ebbdabd640f4daf/out/ricemath_frame-1ebbdabd640f4daf)
+
+running 20 tests
+test diagram::mutants_2_tests::past_at_signed_zero_returns_positive_zero ... ok
+test element::tests::direction_checks_the_points ... ok
+test error::tests::checks ... ok
+test element::tests::overflow_is_no_value ... ok
+test error::tests::errors_display ... ok
+test error::tests::value_checks ... ok
+test float::tests::conversions_constants_and_flags ... ok
+test float::tests::libm_functions_are_used ... ok
+test float::tests::narrowing_has_no_lint_exception ... ok
+test float::tests::narrowing_preserves_special_values ... ok
+test linalg::tests::reports_the_failed_pivot ... ok
+test linalg::tests::reads_only_the_lower_triangle ... ok
+test linalg::tests::solves_a_symmetric_positive_definite_system ... ok
+test model::tests::endpoint_check_rejects_equal_and_missing_indices ... ok
+test model::tests::output_checks ... ok
+test model::tests::frame_checks ... ok
+test model::tests::truss_checks ... ok
+test tests::version_is_set ... ok
+test varying::tests::shapes_at_midspan_and_the_ends ... ok
+test float::tests::narrowing_rounds_boundaries_to_even ... ok
+
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/ada_frame3d.rs (target/debug/build/ricemath-frame/d18c974b57aab72a/out/ada_frame3d-d18c974b57aab72a)
+
+running 1 test
+test ada_matches_rust ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.45s
+
+     Running tests/batch.rs (target/debug/build/ricemath-frame/515b57b71011368c/out/batch-515b57b71011368c)
+
+running 10 tests
+test common::validation_tests::malformed_fixture_rows_fail_before_replay ... ok
+test common::validation_tests::malformed_decoders_fail ... ok
+test lanes_equal_scalar_f32 ... ok
+test kernel_name_matches_dispatch ... ok
+test wrong_lengths_write_nothing ... ok
+test lanes_equal_scalar_f64 ... ok
+test fixture_rows_f32 ... ok
+test fixture_rows_f64 ... ok
+test common::validation_tests::fixture_numbers_keep_identical_bits ... ok
+test vector_edges_match_scalar ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/diagram.rs (target/debug/build/ricemath-frame/11393d6a891aa509/out/diagram-11393d6a891aa509)
+
+running 13 tests
+test common::validation_tests::malformed_fixture_rows_fail_before_replay ... ok
+test deflection_endpoints_and_fixed_beam_midpoint ... ok
+test input_errors_follow_signature_order ... ok
+test common::validation_tests::malformed_decoders_fail ... ok
+test moment_derivative_is_midpoint_shear ... ok
+test nonfinite_results_are_no_value ... ok
+test simply_supported_midpoint_moment ... ok
+test start_forces_and_unused_end_forces ... ok
+test section_deflection_replays_f32 ... ok
+test section_forces_replays_f64 ... ok
+test section_deflection_replays_f64 ... ok
+test section_forces_replays_f32 ... ok
+test common::validation_tests::fixture_numbers_keep_identical_bits ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/diagram_deflection.rs (target/debug/build/ricemath-frame/376ccb15f99ec8b1/out/diagram_deflection-376ccb15f99ec8b1)
+
+running 4 tests
+test fixed_ends_midpoint_and_uniform_equivalence ... ok
+test couple_jump_and_moment_derivative ... ok
+test replays_f64 ... ok
+test replays_f32 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/diagram_loads.rs (target/debug/build/ricemath-frame/507a1f0754a3439d/out/diagram_loads-507a1f0754a3439d)
+
+running 6 tests
+test full_span_uniform_linear_equals_section_forces ... ok
+test moment_derivative_is_shear ... ok
+test station_at_the_point_load_is_left_of_it ... ok
+test zero_point_load_equals_no_load ... ok
+test replays_f32 ... ok
+test replays_f64 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-frame/10dad9cd77090d6f/out/doc_examples-10dad9cd77090d6f)
+
+running 33 tests
+test beam_section_forces_and_deflection_block_1 ... ok
+test element_stiffness_and_end_releases_block_1 ... ok
+test fixed_end_forces_from_member_loads_block_1 ... ok
+test package_search_metadata_limits ... ok
+test guide_index_maps_every_task_page_and_function ... ok
+test readme_examples::example_fef_axial_uniform ... ok
+test readme_examples::example_fef_axial_point ... ok
+test readme_examples::example_bar_forces ... ok
+test readme_examples::example_fef_linear ... ok
+test readme_examples::example_fef_partial_uniform ... ok
+test readme_examples::example_fef_couple ... ok
+test readme_examples::example_frame_global_stiffness ... ok
+test readme_examples::example_fef_uniform ... ok
+test readme_examples::example_fef_thermal ... ok
+test readme_examples::example_fef_point ... ok
+test readme_examples::example_frame_local_stiffness ... ok
+test readme_examples::example_frame_solve ... ok
+test readme_examples::example_local_load ... ok
+test readme_examples::example_projected_load ... ok
+test readme_examples::example_member_end_forces ... ok
+test readme_examples::example_quick_start ... ok
+test readme_examples::example_quick_start_error ... ok
+test readme_examples::example_released_fixed_end ... ok
+test guides_cover_readme_tasks ... ok
+test readme_indexes_root_functions ... ok
+test readme_examples::example_released_local_stiffness ... ok
+test readme_and_guide_links_resolve ... ok
+test readme_examples::example_section_deflection ... ok
+test solve_plane_frames_and_trusses_block_1 ... ok
+test readme_examples::example_truss_global_stiffness ... ok
+test readme_examples::example_truss_solve ... ok
+test readme_examples::example_work_len ... ok
+test readme_examples::example_section_forces ... ok
+
+test result: ok. 33 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/element.rs (target/debug/build/ricemath-frame/38ba250420c056c5/out/element-38ba250420c056c5)
+
+running 13 tests
+test common::validation_tests::malformed_fixture_rows_fail_before_replay ... ok
+test common::validation_tests::malformed_decoders_fail ... ok
+test input_errors_name_the_argument ... ok
+test length_scaling ... ok
+test rotation_properties ... ok
+test symmetric_and_free_of_rigid_body_forces ... ok
+test truss_global_stiffness_replays_f64 ... ok
+test frame_local_stiffness_replays_f32 ... ok
+test frame_global_stiffness_replays_f64 ... ok
+test truss_global_stiffness_replays_f32 ... ok
+test frame_global_stiffness_replays_f32 ... ok
+test frame_local_stiffness_replays_f64 ... ok
+test common::validation_tests::fixture_numbers_keep_identical_bits ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/fixed_end.rs (target/debug/build/ricemath-frame/e92a606c0ce37503/out/fixed_end-e92a606c0ce37503)
+
+running 9 tests
+test input_errors_and_check_order ... ok
+test equilibrium_for_each_load ... ok
+test partial_loads_cover_and_split_whole ... ok
+test point_at_either_end_is_exact ... ok
+test common::validation_tests::malformed_fixture_rows_fail_before_replay ... ok
+test common::validation_tests::malformed_decoders_fail ... ok
+test common::validation_tests::fixture_numbers_keep_identical_bits ... ok
+test replays_f32 ... ok
+test replays_f64 ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/fixtures.rs (target/debug/build/ricemath-frame/8c46b3ce1113d9f3/out/fixtures-8c46b3ce1113d9f3)
+
+running 7 tests
+test common::validation_tests::malformed_fixture_rows_fail_before_replay ... ok
+test common::validation_tests::malformed_decoders_fail ... ok
+test both_files_hold_the_plan ... ok
+test the_oracle_replays ... ok
+test value_rows_have_a_bound_and_error_rows_have_none ... ok
+test the_hard_cases_have_rows ... ok
+test common::validation_tests::fixture_numbers_keep_identical_bits ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/fn_docs.rs (target/debug/build/ricemath-frame/4d426e136a06dc48/out/fn_docs-4d426e136a06dc48)
+
+running 4 tests
+test rejects_borrowed_and_fenced_headings ... ok
+test accepts_docs_and_ignores_non_items ... ok
+test crate_passes_and_gate_enforces_docs ... ok
+test rejects_missing_sections ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.41s
+
+     Running tests/frame.rs (target/debug/build/ricemath-frame/a0b5b5ced94af6dc/out/frame-a0b5b5ced94af6dc)
+
+running 7 tests
+test cantilever ... ok
+test common::validation_tests::malformed_decoders_fail ... ok
+test mechanism_and_slice_errors ... ok
+test portal_equilibrium_and_release ... ok
+test common::validation_tests::malformed_fixture_rows_fail_before_replay ... ok
+test common::validation_tests::fixture_numbers_keep_identical_bits ... ok
+test replay ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+     Running tests/frame3d.rs (target/debug/build/ricemath-frame/1717230a812e7dfb/out/frame3d-1717230a812e7dfb)
+
+running 13 tests
+test p_delta_af_matches_its_formula_and_the_beam_column ... ok
+test local_stiffness_matches_closed_forms ... ok
+test cantilever_displacements_reactions_and_end_forces ... ok
+test released_end_gives_propped_cantilever_under_uniform_load ... ok
+test rotation_and_global_stiffness_follow_local_axes ... ok
+test zero_length_member_and_parallel_up_are_refused ... ok
+test section_api_and_breaking_release_contract ... ok
+test spring_support_shares_the_load ... ok
+test right_angle_bent_couples_bending_and_torsion ... ok
+test section_struct_preserves_global_stiffness_bits_and_errors ... ok
+test unsupported_and_released_mechanisms_are_unstable ... ok
+test combination_equals_solution_of_combined_loads ... ok
+test p_delta_compression_amplifies_and_tension_stiffens ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/frame_prescribed.rs (target/debug/build/ricemath-frame/f67265531ac23289/out/frame_prescribed-f67265531ac23289)
+
+running 4 tests
+test common::validation_tests::malformed_fixture_rows_fail_before_replay ... ok
+test common::validation_tests::malformed_decoders_fail ... ok
+test common::validation_tests::fixture_numbers_keep_identical_bits ... ok
+test oracle_bounds_errors_and_properties ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/geometric.rs (target/debug/build/ricemath-frame/8ca6bdf2005e08e2/out/geometric-8ca6bdf2005e08e2)
+
+running 2 tests
+test extreme_lengths_and_overflow ... ok
+test fixture_bounds_and_errors ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/inclined_band.rs (target/debug/build/ricemath-frame/d0068f76d62de4b0/out/inclined_band-d0068f76d62de4b0)
+
+running 5 tests
+test band_reports_mechanism_and_short_slices_and_f32 ... ok
+test inclined_roller_on_springs_moves_along_the_surface ... ok
+test rotation_matrix_and_input_errors ... ok
+test pentadiagonal_band_recovers_a_chosen_solution ... ok
+test tridiagonal_band_matches_closed_form ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/lint_standard.rs (target/debug/build/ricemath-frame/b00df644760dfe9a/out/lint_standard-b00df644760dfe9a)
+
+running 5 tests
+test commented_simd_guards_do_not_satisfy_policy ... ok
+test repository_matches_standard_and_gate_runs_all_languages ... ok
+test ignores_lint_words_inside_attribute_strings ... ok
+test counts_lints_and_rejects_missing_reasons_and_conditional_allow ... ok
+test self_test_rejects_each_regression ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.08s
+
+     Running tests/load_identities.rs (target/debug/build/ricemath-frame/071a57081d500f5f/out/load_identities-071a57081d500f5f)
+
+running 12 tests
+test equilibrium_identities_f32 ... ok
+test equilibrium_identities_f64 ... ok
+test horizontal_projection_f32 ... ok
+test horizontal_projection_f64 ... ok
+test linear_identities_f32 ... ok
+test linear_identities_f64 ... ok
+test span_superposition_f32 ... ok
+test thermal_identities_f32 ... ok
+test span_superposition_f64 ... ok
+test thermal_identities_f64 ... ok
+test frame_solve_linearity_f64 ... ok
+test frame_solve_linearity_f32 ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_1_diagram_linalg.rs (target/debug/build/ricemath-frame/9c1933133e178385/out/mutants_1_diagram_linalg-9c1933133e178385)
+
+running 7 tests
+test diagram_rejects_each_invalid_bound_in_both_precisions ... ok
+test fixed_frame_load_uses_its_node_and_opposite_sign ... ok
+test ldlt_scales_pivot_by_its_original_diagonal ... ok
+test frame_and_truss_springs_balance_loads_in_both_precisions ... ok
+test load_node_equal_to_node_count_is_invalid ... ok
+test truss_recovers_force_at_the_fixed_end_node ... ok
+test zero_start_spring_has_exactly_zero_moment_coupling ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_2_diagram_release.rs (target/debug/build/ricemath-frame/7596f2a571bc9beb/out/mutants_2_diagram_release-7596f2a571bc9beb)
+
+running 5 tests
+test displacement_inputs_precede_invalid_loads ... ok
+test loaded_end_displacements_preserve_bits ... ok
+test partial_linear_load_deflects_after_its_end ... ok
+test rotated_stiffness_is_symmetric_and_annihilates_translations ... ok
+test start_displacement_skips_unneeded_overflowing_slope ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_3_diagram_float.rs (target/debug/build/ricemath-frame/5a6003f1f53e1b43/out/mutants_3_diagram_float-5a6003f1f53e1b43)
+
+running 3 tests
+test deflection_at_member_start_is_the_end_displacement ... ok
+test f32_conversion_rounds_to_nearest_even_at_boundaries ... ok
+test linear_load_station_at_end_of_load_matches_station_just_inside ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_4_float.rs (target/debug/build/ricemath-frame/70a70345075e8ed4/out/mutants_4_float-70a70345075e8ed4)
+
+running 4 tests
+test rounding_carry_from_largest_finite_reaches_infinity_with_sign ... ok
+test sign_bit_is_kept_in_every_exponent_range ... ok
+test hidden_bit_with_all_fraction_bits_set_and_clear ... ok
+test deterministic_bit_sweep_matches_exact_decimal_parse ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.70s
+
+     Running tests/mutants_5_diagram_float.rs (target/debug/build/ricemath-frame/bbd3928f35c92a96/out/mutants_5_diagram_float-bbd3928f35c92a96)
+
+running 4 tests
+test deflection_at_start_is_positive_zero_for_negative_zero_displacement ... ok
+test deflection_at_start_keeps_nonzero_end_displacement_bits ... ok
+test f32_conversion_sign_bit_is_independent_of_magnitude ... ok
+test linear_load_station_exactly_at_end_of_load_has_full_resultant ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_6_diagram_float.rs (target/debug/build/ricemath-frame/7957ddd750ec4dbe/out/mutants_6_diagram_float-7957ddd750ec4dbe)
+
+running 3 tests
+test f32_conversion_of_exact_powers_of_two_has_exact_bits ... ok
+test linear_load_at_end_station_gives_exact_resultant_and_moment ... ok
+test deflection_at_start_matches_unloaded_member_bits ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_7_diagram_float.rs (target/debug/build/ricemath-frame/d72ff96403ddfd1f/out/mutants_7_diagram_float-d72ff96403ddfd1f)
+
+running 2 tests
+test couple_deflection_at_start_equals_end_value_bits ... ok
+test point_load_deflection_at_start_equals_end_value_bits ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_8_diagram_float.rs (target/debug/build/ricemath-frame/42a4ea48220e6f3d/out/mutants_8_diagram_float-42a4ea48220e6f3d)
+
+running 2 tests
+test deflection_at_zero_keeps_base_sign_of_zero ... ok
+test f64_nan_to_f32_keeps_quiet_bit_and_payload ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/p_delta.rs (target/debug/build/ricemath-frame/096aa0ca0a4b23d0/out/p_delta-096aa0ca0a4b23d0)
+
+running 4 tests
+test common::validation_tests::malformed_fixture_rows_fail_before_replay ... ok
+test common::validation_tests::malformed_decoders_fail ... ok
+test common::validation_tests::fixture_numbers_keep_identical_bits ... ok
+test oracle_bounds_and_errors ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+
+     Running tests/perl_frame3d.rs (target/debug/build/ricemath-frame/df025bb81987abd8/out/perl_frame3d-df025bb81987abd8)
+
+running 1 test
+    Finished `release` profile [optimized] target(s) in 0.01s
+test perl_matches_rust ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/python_frame3d.rs (target/debug/build/ricemath-frame/b2c7797f4b447812/out/python_frame3d-b2c7797f4b447812)
+
+running 2 tests
+test the_left_out_functions_have_no_python_name ... ok
+test every_built_function_is_declared_in_each_python_layer ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/python_version.rs (target/debug/build/ricemath-frame/ce9a4ad2cee6de8e/out/python_version-ce9a4ad2cee6de8e)
+
+running 2 tests
+gate: ERROR: python/pyproject.toml version 2.3.3 differs from Cargo.toml version 2.3.4
+test equal_versions_pass ... ok
+gate: ERROR: python/pyproject.toml version 2.3.5 differs from Cargo.toml version 2.3.4
+gate: ERROR: python/pyproject.toml version 2.3.40 differs from Cargo.toml version 2.3.4
+test different_versions_fail ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/readme_for_python.rs (target/debug/build/ricemath-frame/4d0d4ab2cbdb71ba/out/readme_for_python-4d0d4ab2cbdb71ba)
+
+running 8 tests
+test pyproject_uses_readme_file_and_urls ... ok
+test python_doc_has_install_section ... ok
+test python_readme_starts_with_package_name ... ok
+test python_readme_example_output_matches_rust_core ... ok
+test python_readme_links_are_absolute ... ok
+test python_readme_has_no_factory_text ... ok
+test python_readme_headings_in_order ... ok
+test python_readme_example_runs ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/readme_for_users.rs (target/debug/build/ricemath-frame/2231bbfca00bb891/out/readme_for_users-2231bbfca00bb891)
+
+running 8 tests
+test readme_languages_line_and_description_before_install ... ok
+test readme_introduction_describes_the_crate ... ok
+test readme_starts_with_crate_name ... ok
+test readme_links_are_absolute ... ok
+test readme_has_release_notes_and_footer ... ok
+test readme_has_no_factory_text ... ok
+test readme_main_headings_in_order ... ok
+test readme_each_function_has_all_parts ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/release.rs (target/debug/build/ricemath-frame/3d984cca454f6c04/out/release-3d984cca454f6c04)
+
+running 12 tests
+test fixed_end_releases_preserve_equilibrium ... ok
+test common::validation_tests::malformed_decoders_fail ... ok
+test invalid_inputs_and_overflow ... ok
+test common::validation_tests::malformed_fixture_rows_fail_before_replay ... ok
+test neither_preserves_bits ... ok
+test start_bending_matches_closed_form ... ok
+test released_rows_columns_and_symmetry ... ok
+test fixed_end_replays_f32 ... ok
+test stiffness_replays_f32 ... ok
+test stiffness_replays_f64 ... ok
+test fixed_end_replays_f64 ... ok
+test common::validation_tests::fixture_numbers_keep_identical_bits ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-frame/d57dad01e8f8a226/out/replay_guard-d57dad01e8f8a226)
+
+running 11 tests
+test common::validation_tests::malformed_fixture_rows_fail_before_replay ... ok
+test common::validation_tests::malformed_decoders_fail ... ok
+test replay_rejects_a_wrong_error_name - should panic ... ok
+test replay_rejects_the_plain_cube_in_f32 - should panic ... ok
+test replay_rejects_a_missing_input_check - should panic ... ok
+test replay_rejects_an_f32_value_off_by_a_small_factor - should panic ... ok
+test replay_rejects_the_plain_length_in_f32 - should panic ... ok
+test replay_rejects_a_value_off_by_a_small_factor - should panic ... ok
+test common::validation_tests::fixture_numbers_keep_identical_bits ... ok
+test helper_accepts_the_f64_oracle ... ok
