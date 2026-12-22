@@ -3204,3 +3204,237 @@ test the_musllinux_build_links_the_c_library_dynamically_against_musl ... ok
 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
    Doc-tests ricemath_frame
+
+running 70 tests
+test src/band.rs - band::band_from_dense (line 58) ... ok
+test src/band.rs - band::half_bandwidth (line 29) ... ok
+test src/batch.rs - batch::fef_couple_batch (line 152) ... ok
+test src/batch/kernel.rs - batch::kernel::batch_kernel (line 24) ... ok
+test src/batch.rs - batch::fef_uniform_batch (line 70) ... ok
+test src/band.rs - band::band_ldlt_solve (line 101) ... ok
+test src/diagram.rs - diagram::section_deflection (line 126) ... ok
+test src/batch.rs - batch::fef_point_batch (line 112) ... ok
+test src/diagram.rs - diagram::section_deflection_point (line 359) ... ok
+test src/diagram.rs - diagram::section_forces_couple (line 321) ... ok
+test src/diagram.rs - diagram::section_deflection_couple (line 402) ... ok
+test src/diagram.rs - diagram::section_deflection_linear (line 461) ... ok
+test src/diagram.rs - diagram::section_forces (line 76) ... ok
+test src/diagram.rs - diagram::section_forces_point (line 187) ... ok
+test src/element.rs - element::frame_global_geometric_stiffness (line 312) ... ok
+test src/diagram.rs - diagram::section_forces_linear (line 240) ... ok
+test src/element.rs - element::frame_global_stiffness (line 168) ... ok
+test src/fixed_end.rs - fixed_end::fef_couple (line 235) ... ok
+test src/element.rs - element::truss_global_stiffness (line 232) ... ok
+test src/fixed_end.rs - fixed_end::fef_partial_uniform (line 153) ... ok
+test src/fixed_end.rs - fixed_end::fef_uniform (line 111) ... ok
+test src/element.rs - element::frame_local_stiffness (line 117) ... ok
+test src/element.rs - element::frame_local_geometric_stiffness (line 279) ... ok
+test src/fixed_end.rs - fixed_end::fef_point (line 195) ... ok
+test src/frame.rs - frame::frame_solve_prescribed (line 494) ... ok
+test src/frame3d.rs - frame3d::Frame3 (line 159) ... ok
+test src/frame.rs - frame::member_end_forces (line 370) ... ok
+test src/frame3d.rs - frame3d::MemberLoad3 (line 136) ... ok
+test src/frame3d.rs - frame3d::Member3 (line 56) ... ok
+test src/frame.rs - frame::frame_solve (line 182) ... ok
+test src/frame3d.rs - frame3d::Section3 (line 27) ... ok
+test src/frame3d.rs - frame3d::NodalLoad3 (line 116) ... ok
+test src/frame3d.rs - frame3d::Support3 (line 94) ... ok
+test src/frame3d.rs - frame3d::combine (line 869) ... ok
+test src/frame3d.rs - frame3d::global_stiffness (line 402) ... ok
+test src/frame3d.rs - frame3d::amplify_p_delta_af (line 787) ... ok
+test src/frame3d.rs - frame3d::local_stiffness (line 333) ... ok
+test src/frame3d.rs - frame3d::rotation (line 246) ... ok
+test src/frame3d.rs - frame3d::solve_p_delta (line 760) ... ok
+test src/frame3d.rs - frame3d::solve (line 658) ... ok
+test src/inclined.rs - inclined::inclined_rotation (line 37) ... ok
+test src/frame3d.rs - frame3d::member_end_forces (line 822) ... ok
+test src/inclined.rs - inclined::inclined_restrain (line 61) ... ok
+test src/frame3d.rs - frame3d::solve_p_delta_gs (line 710) ... ok
+test src/lib.rs - (line 22) ... ok
+test src/inclined.rs - inclined::inclined_restore (line 115) ... ok
+test src/linalg.rs - linalg::ldlt_solve (line 48) ... ok
+test src/model.rs - model::Frame<'_,T>::check (line 359) ... ok
+test src/lib.rs - (line 38) ... ok
+test src/model.rs - model::Frame<'_,T>::dofs (line 321) ... ok
+test src/model.rs - model::Truss<'_,T>::check (line 286) ... ok
+test src/model.rs - model::check_slices (line 409) ... ok
+test src/model.rs - model::Truss<'_,T>::dofs (line 250) ... ok
+test src/model.rs - model::work_len (line 135) ... ok
+test src/projection.rs - projection::projected_load (line 95) ... ok
+test src/release.rs - release::released_fixed_end (line 264) ... ok
+test src/release.rs - release::spring_local_stiffness (line 315) ... ok
+test src/release.rs - release::released_local_stiffness (line 72) ... ok
+test src/projection.rs - projection::local_load (line 60) ... ok
+test src/release.rs - release::timoshenko_local_stiffness (line 128) ... ok
+test src/release.rs - release::spring_fixed_end (line 356) ... ok
+test src/truss.rs - truss::bar_forces (line 284) ... ok
+test src/release.rs - release::timoshenko_global_stiffness (line 186) ... ok
+test src/thermal.rs - thermal::fef_thermal (line 63) ... ok
+test src/truss.rs - truss::bar_forces_imposed (line 366) ... ok
+test src/truss.rs - truss::truss_solve (line 138) ... ok
+test src/truss.rs - truss::truss_solve_imposed (line 327) ... ok
+test src/varying.rs - varying::fef_axial_point (line 230) ... ok
+test src/varying.rs - varying::fef_axial_uniform (line 193) ... ok
+test src/varying.rs - varying::fef_linear (line 154) ... ok
+
+test result: ok. 70 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+all doctests ran in 1.06s; merged doctests compilation took 1.04s
+   Compiling ricemath-frame v0.2.0 (/home/kevin/.cache/skybuild-keeper-runs/run-145878-56cb9f31550441b99d75b53a5ceb5353/demand-fd01c03d8f7b43ecb8268e24bce49c09-20261222-161542/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.56s
+     Running tests/batch.rs (target/debug/build/ricemath-frame/5f0da31ff2f41094/out/batch-5f0da31ff2f41094)
+
+running 10 tests
+test common::validation_tests::malformed_fixture_rows_fail_before_replay ... ok
+test kernel_name_matches_dispatch ... ok
+test common::validation_tests::malformed_decoders_fail ... ok
+test wrong_lengths_write_nothing ... ok
+test lanes_equal_scalar_f32 ... ok
+test lanes_equal_scalar_f64 ... ok
+test fixture_rows_f64 ... ok
+test fixture_rows_f32 ... ok
+test common::validation_tests::fixture_numbers_keep_identical_bits ... ok
+test vector_edges_match_scalar ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running tests/batch.rs (target/debug/build/ricemath-frame/3a1080d79ac2a1e7/out/batch-3a1080d79ac2a1e7)
+
+running 10 tests
+test common::validation_tests::malformed_fixture_rows_fail_before_replay ... ok
+test common::validation_tests::malformed_decoders_fail ... ok
+test wrong_lengths_write_nothing ... ok
+test lanes_equal_scalar_f32 ... ok
+test kernel_name_matches_dispatch ... ok
+test lanes_equal_scalar_f64 ... ok
+test fixture_rows_f32 ... ok
+test fixture_rows_f64 ... ok
+test common::validation_tests::fixture_numbers_keep_identical_bits ... ok
+test vector_edges_match_scalar ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+
+== SIMD: ARM64 NEON lint and batch tests under QEMU
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.08s
+   Compiling ricemath-frame v0.2.0 (/home/kevin/.cache/skybuild-keeper-runs/run-145878-56cb9f31550441b99d75b53a5ceb5353/demand-fd01c03d8f7b43ecb8268e24bce49c09-20261222-161542/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.90s
+     Running tests/batch.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-frame/981dcad032f8ac77/out/batch-981dcad032f8ac77)
+
+running 11 tests
+test arm64_kernel_selection ... ok
+test kernel_name_matches_dispatch ... ok
+test common::validation_tests::malformed_fixture_rows_fail_before_replay ... ok
+test wrong_lengths_write_nothing ... ok
+test common::validation_tests::malformed_decoders_fail ... ok
+test lanes_equal_scalar_f64 ... ok
+test lanes_equal_scalar_f32 ... ok
+test fixture_rows_f64 ... ok
+test fixture_rows_f32 ... ok
+test common::validation_tests::fixture_numbers_keep_identical_bits ... ok
+test vector_edges_match_scalar ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.30s
+
+    Finished `release` profile [optimized] target(s) in 0.01s
+     Running tests/batch.rs (target/aarch64-unknown-linux-gnu/release/build/ricemath-frame/a6315446cc8fe700/out/batch-a6315446cc8fe700)
+
+running 11 tests
+test arm64_kernel_selection ... ok
+test kernel_name_matches_dispatch ... ok
+test common::validation_tests::malformed_fixture_rows_fail_before_replay ... ok
+test common::validation_tests::malformed_decoders_fail ... ok
+test lanes_equal_scalar_f32 ... ok
+test wrong_lengths_write_nothing ... ok
+test lanes_equal_scalar_f64 ... ok
+test fixture_rows_f32 ... ok
+test fixture_rows_f64 ... ok
+test vector_edges_match_scalar ... ok
+test common::validation_tests::fixture_numbers_keep_identical_bits ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.62s
+
+   Compiling ricemath-frame v0.2.0 (/home/kevin/.cache/skybuild-keeper-runs/run-145878-56cb9f31550441b99d75b53a5ceb5353/demand-fd01c03d8f7b43ecb8268e24bce49c09-20261222-161542/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.95s
+     Running tests/batch.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-frame/981dcad032f8ac77/out/batch-981dcad032f8ac77)
+
+running 11 tests
+test arm64_kernel_selection ... ok
+test kernel_name_matches_dispatch ... ok
+test common::validation_tests::malformed_fixture_rows_fail_before_replay ... ok
+test wrong_lengths_write_nothing ... ok
+test common::validation_tests::malformed_decoders_fail ... ok
+test lanes_equal_scalar_f64 ... ok
+test lanes_equal_scalar_f32 ... ok
+test fixture_rows_f32 ... ok
+test fixture_rows_f64 ... ok
+test common::validation_tests::fixture_numbers_keep_identical_bits ... ok
+test vector_edges_match_scalar ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.20s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running tests/batch.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-frame/82e598d751338d29/out/batch-82e598d751338d29)
+
+running 11 tests
+test arm64_kernel_selection ... ok
+test kernel_name_matches_dispatch ... ok
+test common::validation_tests::malformed_fixture_rows_fail_before_replay ... ok
+test wrong_lengths_write_nothing ... ok
+test common::validation_tests::malformed_decoders_fail ... ok
+test lanes_equal_scalar_f32 ... ok
+test lanes_equal_scalar_f64 ... ok
+test fixture_rows_f32 ... ok
+test fixture_rows_f64 ... ok
+test common::validation_tests::fixture_numbers_keep_identical_bits ... ok
+test vector_edges_match_scalar ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.15s
+
+
+== cargo doc, warnings are errors
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
+   Generated /home/kevin/.cache/skybuild-keeper-runs/run-145878-56cb9f31550441b99d75b53a5ceb5353/demand-fd01c03d8f7b43ecb8268e24bce49c09-20261222-161542/work/target/doc/ricemath_frame/index.html and 2 other files
+
+== no_std build for a microcontroller target (thumbv7em-none-eabihf)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
+
+== C library: header is generated
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.01s
+
+== C library: C99 smoke test
+556 checks
+
+== C library: no_std static library for thumbv7em-none-eabihf
+    Finished `release` profile [optimized] target(s) in 0.02s
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== Java: Java 22 FFM, header coverage, fixture replay, errors, threads and javadoc
+coverage: 110 C functions
+replay f64: 2449 rows, 63 errors
+replay f32: 2353 rows, 66 errors
+threads: 4 passed
+JAVA GREEN
+C reference: 107 functions passed
+loader: 6 paths passed; README example passed
+
+== Fortran: generated files are current, build, tests and README example (fortran/)
+Project is up to date
+all_functions: 73 functions agree with C
+../tests/fixtures/values.tsv: 2449 rows, 0 failures
+../tests/fixtures/values_f32.tsv: 2353 rows, 0 failures
+models: agree with C
+models_f32: agree with C
+replay: ok
+Project is up to date
+Project is up to date
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
