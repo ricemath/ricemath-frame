@@ -9,3 +9,5 @@ The 22 focused Rust tests passed. All four retained template hashes match. Missi
 All seven workflows pass the external-workflow, retired-runner and CPU-flag checks. Action pin check passed. The named check_pypi_publish.py is absent; the gate uses its inline publish check, which passed.
 
 Workspace and no_std tests passed; gate is running SIMD checks. The nine files named in the review are unchanged from the supplied source head.
+
+SIMD, C smoke, Java and Fortran replay checks passed. The gate reached Go validation; no source edits were needed.
