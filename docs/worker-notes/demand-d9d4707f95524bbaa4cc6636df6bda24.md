@@ -20,3 +20,5 @@ Monitoring the gate retry with writable checkout-local lint caches; the correcte
 Monitoring the gate retry with writable checkout-local lint caches; the corrected Java reference inputs remain the only source change.
 Monitoring the gate retry with writable checkout-local lint caches; the corrected Java reference inputs remain the only source change.
 Monitoring the gate retry with writable checkout-local lint caches; the corrected Java reference inputs remain the only source change.
+Monitoring the gate retry with writable checkout-local lint caches; the corrected Java reference inputs remain the only source change.
+Final verification: XDG_CACHE_HOME=$PWD/target/task-cache STATICCHECK_CACHE=$PWD/target/task-cache/staticcheck GOLANGCI_LINT_CACHE=$PWD/target/task-cache/golangci-lint nice -n 10 tools/gate.sh exited 0 and ended GATE GREEN. R reported 8269 passes, zero failures or warnings. The retained Java failure is resolved; the full gate, strict C analysis and fixture integrity checks pass.
