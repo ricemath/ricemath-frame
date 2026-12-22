@@ -11,3 +11,5 @@ All seven workflows pass the external-workflow, retired-runner and CPU-flag chec
 Workspace and no_std tests passed; gate is running SIMD checks. The nine files named in the review are unchanged from the supplied source head.
 
 SIMD, C smoke, Java and Fortran replay checks passed. The gate reached Go validation; no source edits were needed.
+
+The gate stopped because staticcheck tried to write its cache outside the writable checkout. Rerunning with XDG_CACHE_HOME and Go lint cache paths under target; no source change is required.
