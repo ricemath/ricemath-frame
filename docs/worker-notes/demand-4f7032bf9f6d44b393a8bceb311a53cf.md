@@ -15,3 +15,5 @@ SIMD, C smoke, Java and Fortran replay checks passed. The gate reached Go valida
 The gate stopped because staticcheck tried to write its cache outside the writable checkout. Rerunning with XDG_CACHE_HOME and Go lint cache paths under target; no source change is required.
 
 The gate rerun passed staticcheck and golangci-lint with writable cache paths. It is now running Go race tests and binding checks.
+
+Go lint, race tests and cross builds passed. Ada checks are running; Python wheel validation remains in the same gate run.
