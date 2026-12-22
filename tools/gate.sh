@@ -31,10 +31,6 @@ for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golang
   qemu-aarch64 aarch64-linux-gnu-gcc R Rscript gfortran fpm cobc; do
   require_tool "$tool"
 done
-require_tool javac
-require_tool java
-require_tool javadoc
-require_tool jar
 for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu \
   aarch64-unknown-linux-gnu; do
   require_target "$target"

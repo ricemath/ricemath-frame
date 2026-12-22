@@ -8,6 +8,7 @@ public final class FrameException extends RuntimeException {
     private static final long serialVersionUID = 1L;
     /** Error categories in the C header. */
     public enum Kind {
+        /** Successful operation. */ OK,
         /** Invalid input. */ INVALID_INPUT,
         /** Unstable model. */ UNSTABLE,
         /** No finite value. */ NO_VALUE,
@@ -15,7 +16,7 @@ public final class FrameException extends RuntimeException {
         /** Native panic. */ PANIC,
         /** Unknown category. */ UNKNOWN_ERROR;
         static Kind from(int kind) {
-            return kind >= 1 && kind <= 6 ? values()[kind - 1] : UNKNOWN_ERROR;
+            return kind >= 0 && kind <= 6 ? values()[kind] : UNKNOWN_ERROR;
         }
     }
     /** Error category. */ public final Kind kind;
