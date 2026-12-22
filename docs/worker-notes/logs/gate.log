@@ -3643,3 +3643,112 @@ perl/t/lib/Replay.pm source OK
 
 == Perl: tests under prove
     Finished `release` profile [optimized] target(s) in 0.01s
+perl/t/00-dist.t ........... ok
+Name "Alien::RiceMath::dynamic_libs" used only once: possible typo at perl/t/01-smoke.t line 54.
+perl/t/01-smoke.t .......... ok
+perl/t/02-part2.t .......... ok
+perl/t/03-part3.t .......... ok
+perl/t/04-inclined-band.t .. ok
+perl/t/10-replay.t ......... ok
+perl/t/20-docs.t ........... ok
+perl/t/21-dist.t ........... ok
+perl/t/22-pod.t ............ ok
+All tests successful.
+Files=9, Tests=2345,  8 wallclock secs ( 0.25 usr  0.03 sys +  7.01 cusr  1.08 csys =  8.37 CPU)
+Result: PASS
+
+== Perl: standalone CPAN tarball smoke test
+Checking if your kit is complete...
+Looks good
+Generating a Unix-style Makefile
+Writing Makefile for Math::RiceMath::Frame
+Writing MYMETA.yml and MYMETA.json
+"/usr/bin/perl" "-MExtUtils::Manifest=fullcheck" -e fullcheck
+rm -rf Math-RiceMath-Frame-v0.2.0
+"/usr/bin/perl" "-MExtUtils::Manifest=manicopy,maniread" \
+	-e "manicopy(maniread(),'Math-RiceMath-Frame-v0.2.0', 'best');"
+mkdir Math-RiceMath-Frame-v0.2.0
+mkdir Math-RiceMath-Frame-v0.2.0/t
+mkdir Math-RiceMath-Frame-v0.2.0/examples
+mkdir Math-RiceMath-Frame-v0.2.0/lib
+mkdir Math-RiceMath-Frame-v0.2.0/lib/Math
+mkdir Math-RiceMath-Frame-v0.2.0/lib/Math/RiceMath
+mkdir Math-RiceMath-Frame-v0.2.0/lib/Math/RiceMath/Frame
+mkdir Math-RiceMath-Frame-v0.2.0/t/lib
+Generating META.yml
+Generating META.json
+tar cvf Math-RiceMath-Frame-v0.2.0.tar Math-RiceMath-Frame-v0.2.0
+Math-RiceMath-Frame-v0.2.0/
+Math-RiceMath-Frame-v0.2.0/META.json
+Math-RiceMath-Frame-v0.2.0/META.yml
+Math-RiceMath-Frame-v0.2.0/Makefile.PL
+Math-RiceMath-Frame-v0.2.0/LICENSE
+Math-RiceMath-Frame-v0.2.0/README.md
+Math-RiceMath-Frame-v0.2.0/MANIFEST
+Math-RiceMath-Frame-v0.2.0/.perltidyrc
+Math-RiceMath-Frame-v0.2.0/Changes
+Math-RiceMath-Frame-v0.2.0/lib/
+Math-RiceMath-Frame-v0.2.0/lib/Math/
+Math-RiceMath-Frame-v0.2.0/lib/Math/RiceMath/
+Math-RiceMath-Frame-v0.2.0/lib/Math/RiceMath/Frame/
+Math-RiceMath-Frame-v0.2.0/lib/Math/RiceMath/Frame/Error.pm
+Math-RiceMath-Frame-v0.2.0/lib/Math/RiceMath/Frame/FFI.pm
+Math-RiceMath-Frame-v0.2.0/lib/Math/RiceMath/Frame.pm
+Math-RiceMath-Frame-v0.2.0/examples/
+Math-RiceMath-Frame-v0.2.0/examples/example.pl
+Math-RiceMath-Frame-v0.2.0/t/
+Math-RiceMath-Frame-v0.2.0/t/inclined_band.tsv
+Math-RiceMath-Frame-v0.2.0/t/20-docs.t
+Math-RiceMath-Frame-v0.2.0/t/lib/
+Math-RiceMath-Frame-v0.2.0/t/lib/Replay.pm
+Math-RiceMath-Frame-v0.2.0/t/22-pod.t
+Math-RiceMath-Frame-v0.2.0/t/03-part3.t
+Math-RiceMath-Frame-v0.2.0/t/00-dist.t
+Math-RiceMath-Frame-v0.2.0/t/10-replay.t
+Math-RiceMath-Frame-v0.2.0/t/21-dist.t
+Math-RiceMath-Frame-v0.2.0/t/02-part2.t
+Math-RiceMath-Frame-v0.2.0/t/01-smoke.t
+Math-RiceMath-Frame-v0.2.0/t/04-inclined-band.t
+Math-RiceMath-Frame-v0.2.0/.perlcriticrc
+rm -rf Math-RiceMath-Frame-v0.2.0
+gzip --best Math-RiceMath-Frame-v0.2.0.tar
+Created Math-RiceMath-Frame-v0.2.0.tar.gz
+Checking if your kit is complete...
+Looks good
+Generating a Unix-style Makefile
+Writing Makefile for Math::RiceMath::Frame
+Writing MYMETA.yml and MYMETA.json
+cp lib/Math/RiceMath/Frame/Error.pm blib/lib/Math/RiceMath/Frame/Error.pm
+cp lib/Math/RiceMath/Frame.pm blib/lib/Math/RiceMath/Frame.pm
+cp lib/Math/RiceMath/Frame/FFI.pm blib/lib/Math/RiceMath/Frame/FFI.pm
+PERL_DL_NONLAZY=1 "/usr/bin/perl" "-MExtUtils::Command::MM" "-MTest::Harness" "-e" "undef *Test::Harness::Switches; test_harness(0, 'blib/lib', 'blib/arch')" t/*.t
+t/00-dist.t ........... ok
+Name "Alien::RiceMath::dynamic_libs" used only once: possible typo at t/01-smoke.t line 54.
+t/01-smoke.t .......... ok
+t/02-part2.t .......... skipped: repository results required
+t/03-part3.t .......... skipped: repository results required
+t/04-inclined-band.t .. skipped: repository results required
+t/10-replay.t ......... skipped: repository results required
+t/20-docs.t ........... skipped: repository checkout required
+t/21-dist.t ........... skipped: repository checkout required
+t/22-pod.t ............ ok
+All tests successful.
+Files=9, Tests=55,  2 wallclock secs ( 0.05 usr  0.02 sys +  1.49 cusr  0.24 csys =  1.80 CPU)
+Result: PASS
+
+== MATLAB: generated files match the C header
+
+== MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)
+MISS_HIT Style Summary: 12 file(s) analysed, everything seems fine; 56 file(s) excluded from analysis
+MISS_HIT Lint Summary: 12 file(s) analysed, everything seems fine; 56 file(s) excluded from analysis
+MISS_HIT Metric Summary: 12 file(s) analysed, everything seems fine; 56 file(s) excluded from analysis
+
+== MATLAB: MEX gateway C lint
+4582 warnings generated.
+
+== MATLAB: mkoctfile --mex build and Octave tests
+    Finished `release` profile [optimized] target(s) in 0.01s
+test_docs: 1 of 1 passed
+test_errors: 4 of 4 passed
+test_frame3d: 1 of 1 passed
+test_part1: 6 of 6 passed
