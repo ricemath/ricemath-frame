@@ -30,7 +30,7 @@ Jar resources may be at the jar root or at
 `com/ricemath/frame/native/<platform>-<architecture>/<filename>`.
 The platform is the lowercase `os.name` with non-alphanumeric characters removed;
 the architecture is `os.arch` (for example `linux-amd64`).
-The loader extracts a resource to a temporary file and removes it when the JVM exits.
+The loader extracts a resource to a temporary file and marks it for deletion when the JVM exits.
 If all attempts fail, the error names the property and expected file.
 Always run Java with `--enable-native-access=ALL-UNNAMED`.
 
