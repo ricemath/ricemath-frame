@@ -387,7 +387,7 @@ fn from_dense<T: Value>(
         .ok_or_else(|| PyValueError::new_err("n * (bw + 1) is too large"))?;
     let band = py
         .detach(move || {
-            let mut band = vec![T::from_f64(0.0); size];
+            let mut band = vec![T::ZERO; size];
             ricemath_frame::band::band_from_dense(&a, n, bw, &mut band).map(|()| band)
         })
         .map_err(|e| fail(py, &e, inputs))?;
