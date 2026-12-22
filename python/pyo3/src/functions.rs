@@ -307,11 +307,16 @@ fn rotation<T: Value>(
 ) -> PyResult<Py<PyAny>> {
     let inputs = &["cos", "sin", "out"];
     let (cos, sin) = (scalar::<T>(cos)?, scalar::<T>(sin)?);
-    let value = ricemath_frame::inclined::inclined_rotation(cos, sin)
-        .map_err(|e| fail(py, &e, inputs))?;
+    let value =
+        ricemath_frame::inclined::inclined_rotation(cos, sin).map_err(|e| fail(py, &e, inputs))?;
     matrix(py, &value)
 }
-pair!(rotation, inclined_rotation, inclined_rotation_f32, (cos, sin));
+pair!(
+    rotation,
+    inclined_rotation,
+    inclined_rotation_f32,
+    (cos, sin)
+);
 
 /// Rotates one node of a copy of the system; returns the new `(k, f)`.
 fn restrain<T: Value>(
@@ -335,7 +340,12 @@ fn restrain<T: Value>(
         .into_any()
         .unbind())
 }
-pair!(restrain, inclined_restrain, inclined_restrain_f32, (k, f, node, cos, sin));
+pair!(
+    restrain,
+    inclined_restrain,
+    inclined_restrain_f32,
+    (k, f, node, cos, sin)
+);
 
 /// Rotates the local values of one node of a copy of `v` back to global axes.
 fn restore<T: Value>(
@@ -355,7 +365,12 @@ fn restore<T: Value>(
         .map_err(|e| fail(py, &e, inputs))?;
     vector(py, &v)
 }
-pair!(restore, inclined_restore, inclined_restore_f32, (v, node, cos, sin));
+pair!(
+    restore,
+    inclined_restore,
+    inclined_restore_f32,
+    (v, node, cos, sin)
+);
 
 /// The half-bandwidth of the dense `n x n` matrix `a`.
 fn bandwidth<T: Value>(
@@ -405,13 +420,16 @@ fn band_solve<T: Value>(
     let inputs = &["band", "band_len", "bw", "b", "n"];
     let (mut band, bw, mut b) = (values::<T>(band)?, count(bw)?, values::<T>(b)?);
     let x = py
-        .detach(move || {
-            ricemath_frame::band::band_ldlt_solve(&mut band, bw, &mut b).map(|()| b)
-        })
+        .detach(move || ricemath_frame::band::band_ldlt_solve(&mut band, bw, &mut b).map(|()| b))
         .map_err(|e| fail(py, &e, inputs))?;
     vector(py, &x)
 }
-pair!(band_solve, band_ldlt_solve, band_ldlt_solve_f32, (band, bw, b));
+pair!(
+    band_solve,
+    band_ldlt_solve,
+    band_ldlt_solve_f32,
+    (band, bw, b)
+);
 
 // Source module `frame3d`.
 #[rustfmt::skip]
