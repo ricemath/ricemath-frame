@@ -1,5 +1,6 @@
 # Release notes
 
+- Ada, Fortran and COBOL: `Ricemath_Frame.Uncertain`, `ricemath_frame_uncertain` and the copybook `RMUNCERT` take numbers with an uncertainty for the fixed-end, stiffness and rotation functions. Plain calls do not change.
 - Go: `FefUniformU`, `FefPartialUniformU`, `FefPointU`, `FefCoupleU`, `FefLinearU`, `FefAxialUniformU`, `FefAxialPointU`, `LocalStiffnessU` and their `Propagate` forms take and return numbers with an uncertainty. Plain calls do not change.
 
 The optional `simd` feature selects NEON batch arithmetic on ARM64.
