@@ -1,5 +1,5 @@
 //! Given/When/Then: the derivatives of the `_propagate` forms agree with the mpmath values of
-//! tests/data/uncertain_reference.tsv (made by tools/oracle/uncertain_reference.py).
+//! `tests/data/uncertain_reference.tsv` (made by `tools/oracle/uncertain_reference.py`).
 
 use ricemath_frame::element::frame_local_stiffness_propagate;
 use ricemath_frame::fixed_end::{
