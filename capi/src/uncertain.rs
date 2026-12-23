@@ -4,7 +4,7 @@
 //! nothing to the outputs. A warning or an unavailable output gives status 0 and a `note`.
 
 use super::{
-    Fault, RM_FRAME_INVALID_INPUT, RM_FRAME_NULL_POINTER, RM_FRAME_PANIC, RM_FRAME_UNKNOWN_ERROR,
+    Fault, RM_FRAME_INVALID_INPUT, RM_FRAME_NULL_POINTER, RM_FRAME_UNKNOWN_ERROR,
     RmFrameErrorDetail, argument_code, fault_of, finish, release_of,
 };
 use core::ffi::c_char;
@@ -116,7 +116,7 @@ fn guard<R>(names: &[&str], call: impl FnOnce() -> Result<R, UncertainError>) ->
     #[cfg(feature = "std")]
     let result =
         std::panic::catch_unwind(core::panic::AssertUnwindSafe(call)).map_err(|_| Fault {
-            code: RM_FRAME_PANIC,
+            code: crate::RM_FRAME_PANIC,
             field: "",
             reason: "the library had an internal error",
             index: None,
