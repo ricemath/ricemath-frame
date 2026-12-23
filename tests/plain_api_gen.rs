@@ -12,7 +12,7 @@ fn write_plain_api_data() {
          # Read by: tests/plain_api_unchanged.rs (never writes).\n",
     );
     for l in plain_api_common::current_lines() {
-        assert!(!plain_api_common::function_name(&l).is_empty());
+        assert_ne!(plain_api_common::function_name(&l).as_str(), "");
         text.push_str(&l);
         text.push('\n');
     }

@@ -2,6 +2,7 @@
 //! The pin test reads the data file; the generator test writes it. Nothing here is a fixture value:
 //! the results are produced by the crate itself and pinned to detect a later change.
 
+use core::fmt::Write as _;
 use ricemath_frame::element::frame_local_geometric_stiffness;
 use ricemath_frame::frame3d::amplify_p_delta_af;
 use ricemath_frame::inclined::inclined_rotation;
@@ -10,7 +11,6 @@ use ricemath_frame::{
     fef_point, fef_thermal, fef_uniform, frame_global_stiffness, frame_local_stiffness, local_load,
     projected_load, section_forces, truss_global_stiffness,
 };
-use std::fmt::Write as _;
 mod scan;
 pub(crate) use scan::{root, rust_signatures};
 
@@ -62,18 +62,21 @@ fn flat2<T: Float, const N: usize, const M: usize>(
     r.map(|a| a.iter().flat_map(|row| row.iter().copied()).collect())
 }
 
+const L3: [f64; 3] = [5.0, 2.5, 12.0];
+const A3: [f64; 3] = [1.5, 0.75, 4.0];
+const S3: [f64; 3] = [10.0, -3.5, 7.25];
+const KF: [f64; 3] = [0.0, 1.0, 2.0];
+const ENDS: [([f64; 2], [f64; 2]); 3] = [
+    ([0.0, 0.0], [4.0, 3.0]),
+    ([1.0, -2.0], [7.5, 2.5]),
+    ([-3.0, 1.0], [2.0, 9.0]),
+];
+
 fn rows<T: Bits>() -> Vec<Row<T>> {
     let c = T::from_f64;
     let mut v: Vec<Row<T>> = Vec::new();
     // Three or more normal points for each function; the values are inputs, not fixtures.
-    let l3 = [5.0, 2.5, 12.0];
-    let a3 = [1.5, 0.75, 4.0];
-    let s3 = [10.0, -3.5, 7.25];
-    let ends = [
-        ([0.0, 0.0], [4.0, 3.0]),
-        ([1.0, -2.0], [7.5, 2.5]),
-        ([-3.0, 1.0], [2.0, 9.0]),
-    ];
+    let (l3, a3, s3) = (L3, A3, S3);
     for k in 0..3 {
         let (w, a, l) = (c(s3[k]), c(a3[k]), c(l3[k]));
         let b = c(a3[k] + 1.25);
@@ -92,10 +95,19 @@ fn rows<T: Bits>() -> Vec<Row<T>> {
         ));
         v.push(("fef_axial_uniform", k, flat(fef_axial_uniform(w, l))));
         v.push(("fef_axial_point", k, flat(fef_axial_point(w, a, l))));
+    }
+    member_rows(&mut v);
+    v
+}
+
+fn member_rows<T: Bits>(v: &mut Vec<Row<T>>) {
+    let c = T::from_f64;
+    for k in 0..3 {
+        let (w, l) = (c(S3[k]), c(L3[k]));
         let (e, area, i) = (
-            c(200.0 + 10.0 * k as f64),
-            c(0.5 + 0.25 * k as f64),
-            c(0.125 + 0.0625 * k as f64),
+            c(200.0 + 10.0 * KF[k]),
+            c(0.5 + 0.25 * KF[k]),
+            c(0.125 + 0.0625 * KF[k]),
         );
         v.push((
             "fef_thermal",
@@ -105,7 +117,7 @@ fn rows<T: Bits>() -> Vec<Row<T>> {
                 area,
                 i,
                 c(0.0125),
-                c(20.0 + k as f64),
+                c(20.0 + KF[k]),
                 c(5.0),
                 c(0.5),
             )),
@@ -120,7 +132,7 @@ fn rows<T: Bits>() -> Vec<Row<T>> {
             k,
             flat2(frame_local_geometric_stiffness(w, l)),
         ));
-        let (s, t) = ends[k];
+        let (s, t) = ENDS[k];
         let (s, t) = ([c(s[0]), c(s[1])], [c(t[0]), c(t[1])]);
         v.push((
             "frame_global_stiffness",
@@ -135,7 +147,7 @@ fn rows<T: Bits>() -> Vec<Row<T>> {
         v.push((
             "local_load",
             k,
-            flat(local_load(w, c(s3[(k + 1) % 3]), s, t)),
+            flat(local_load(w, c(S3[(k + 1) % 3]), s, t)),
         ));
         v.push(("projected_load", k, flat(projected_load(w, s, t))));
         let (cs, sn) = ([0.6, 0.28, -0.8][k], [0.8, 0.96, 0.6][k]);
@@ -147,16 +159,15 @@ fn rows<T: Bits>() -> Vec<Row<T>> {
         v.push((
             "amplify_p_delta_af",
             k,
-            amplify_p_delta_af(w, c(2.0), c(100.0 + k as f64)).map(|x| vec![x]),
+            amplify_p_delta_af(w, c(2.0), c(100.0 + KF[k])).map(|x| vec![x]),
         ));
-        let q = [c(1.0), c(2.0 + k as f64), c(-3.0), c(-1.0), c(4.0), c(5.0)];
+        let q = [c(1.0), c(2.0 + KF[k]), c(-3.0), c(-1.0), c(4.0), c(5.0)];
         v.push((
             "section_forces",
             k,
             flat(section_forces(q, w, c(0.5), l, c(1.25))),
         ));
     }
-    v
 }
 
 /// One line per function and point and type: `R<TAB>name<TAB>type<TAB>point<TAB>bits`.

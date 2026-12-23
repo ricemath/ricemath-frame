@@ -30,7 +30,7 @@ fn broken(pinned: &[String], current: &[String]) -> Vec<String> {
 #[test]
 fn plain_calls_are_as_pinned() {
     let bad = broken(&pinned(), &plain_api_common::current_lines());
-    assert!(bad.is_empty(), "plain API changed or missing: {bad:?}");
+    assert_eq!(bad, Vec::<String>::new(), "plain API changed or missing");
 }
 
 #[test]
@@ -92,5 +92,5 @@ fn changed_signature_result_or_missing_function_is_named() {
 fn a_new_function_is_allowed() {
     let mut now = plain_api_common::current_lines();
     now.push("S\tsrc/new.rs\tpub fn brand_new(x: f64) -> f64".to_string());
-    assert!(broken(&pinned(), &now).is_empty());
+    assert_eq!(broken(&pinned(), &now), Vec::<String>::new());
 }
