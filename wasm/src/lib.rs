@@ -920,6 +920,15 @@ pub(crate) struct UPointers {
     pub(crate) detail: *mut RmFrameErrorDetail,
 }
 
+/// The release code is a small integer stored as an f64; 0 when it is missing or not a code.
+fn release_code(x: Option<&f64>) -> i32 {
+    x.map_or(0, |v| {
+        (0_i32..=63)
+            .find(|k| (f64::from(*k) - *v).abs() < 0.5)
+            .unwrap_or(0)
+    })
+}
+
 fn u_row(function: u32) -> Option<(&'static str, usize, usize, bool)> {
     let name = usize::try_from(function)
         .ok()
@@ -960,14 +969,17 @@ pub fn run_u(function: u32) -> i32 {
         let std_at = n + usize::from(rel);
         let ptrs = UPointers {
             value: args.as_ptr(),
-            std_dev: args[std_at..].as_ptr(),
-            corr: if args.len() > base {
-                args[base..].as_ptr()
-            } else {
-                core::ptr::null()
-            },
-            // The release code is a small integer stored as an f64.
-            release: if rel { args[n] as i32 } else { 0 },
+            std_dev: args
+                .get(std_at..)
+                .map_or(core::ptr::null(), <[f64]>::as_ptr),
+            corr: args.get(base..).map_or(core::ptr::null(), |t| {
+                if t.is_empty() {
+                    core::ptr::null()
+                } else {
+                    t.as_ptr()
+                }
+            }),
+            release: if rel { release_code(args.get(n)) } else { 0 },
             out_value: out_value.as_mut_ptr(),
             out_std_dev: out_std_dev.as_mut_ptr(),
             out_note: notes.as_mut_ptr(),
