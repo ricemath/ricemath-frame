@@ -11,7 +11,7 @@ use core::ffi::c_char;
 use ricemath_frame::Float;
 use ricemath_frame::uncertain::{PropagatedMany, UncertainError, Warning};
 
-/// A std_dev is negative, infinite or NaN.
+/// A `std_dev` is negative, infinite or NaN.
 pub const RM_FRAME_BAD_STD_DEV: i32 = 7;
 /// The correlation matrix is not valid.
 pub const RM_FRAME_BAD_CORRELATION: i32 = 8;
@@ -21,7 +21,7 @@ pub const RM_FRAME_UNAVAILABLE: i32 = 9;
 pub const RM_FRAME_NOTE_NONE: i32 = 0;
 /// Note kind: an input is near the end of its range; the result is valid.
 pub const RM_FRAME_NOTE_NEAR_LIMIT: i32 = 1;
-/// Note kind: the output is unavailable; value and std_dev are NaN.
+/// Note kind: the output is unavailable; value and `std_dev` are NaN.
 pub const RM_FRAME_NOTE_UNAVAILABLE: i32 = 2;
 
 /// An input with its standard deviation. The layout is frozen.
@@ -139,9 +139,10 @@ fn null_fault(name: &'static str, names: &[&str]) -> Fault {
 }
 
 /// The fault of a release code that is not 0, 1, 2 or 3.
-pub(crate) fn release_fault(names: &[&str]) -> Fault {
+pub(crate) fn release_fault(inputs: usize) -> Fault {
     Fault {
-        code: argument_code(RM_FRAME_INVALID_INPUT, "release", names),
+        code: RM_FRAME_INVALID_INPUT
+            .saturating_add(i32::try_from(inputs + 1).unwrap_or(0).saturating_mul(256)),
         field: "release",
         reason: "the code is not 0, 1, 2 or 3",
         index: None,
@@ -324,7 +325,7 @@ macro_rules! uncertain_export {
             $(let Some($rel) = release_of($rel) else {
                 // SAFETY: the caller guarantees that detail is null or a writable struct.
                 return unsafe {
-                    finish(Err(release_fault(&[$(stringify!($x),)+ "release"])), detail)
+                    finish(Err(release_fault(names.len())), detail)
                 };
             };)?
             // SAFETY: the caller guarantees the pointers as documented.
@@ -345,7 +346,7 @@ macro_rules! uncertain_export {
             let names = [$(stringify!($x)),+];
             $(let Some($rel) = release_of($rel) else {
                 // SAFETY: the caller guarantees that detail is null or a writable struct.
-                return unsafe { finish(Err(release_fault(&P_NAMES)), detail) };
+                return unsafe { finish(Err(release_fault(names.len())), detail) };
             };)?
             // SAFETY: the caller guarantees the pointers as documented.
             unsafe {
