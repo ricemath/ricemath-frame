@@ -1,8 +1,10 @@
 """Checks of the uncertain path of pyrmathframe with a small test class (no network).
 
-Run by tests/uncertain_python.rs with RICEMATH_FRAME_LIB and the python folder on the path.
-Prints one line `OK <name>` for each check that passes; any failure raises.
+Run by tests/uncertain_python.rs. Prints one line `OK <name>` for each check that passes;
+a failed check raises.
 """
+
+from __future__ import annotations
 
 import importlib
 import math
@@ -15,96 +17,99 @@ pf = importlib.import_module("pyrmathframe")
 
 
 class U:
-    """A number with a std_dev, with a first-order tracked set of sources (so x - x is exact)."""
+    """A number with a std_dev; the sources are tracked to first order, so x - x is exact."""
 
-    def __init__(self, nominal, std_dev, terms=None):
+    def __init__(self, nominal: float, std_dev: float, terms: dict | None = None) -> None:
+        """Keep the value, the std_dev and the sources with their coefficients."""
         self.nominal, self.std_dev = nominal, std_dev
         self.terms = terms if terms is not None else {id(self): (self, 1.0)}
 
-    @property
-    def sd(self):
-        return math.sqrt(sum((c * s.std_dev) ** 2 for s, c in self.terms.values()))
-
-    def _lift(self, other):
-        return other if isinstance(other, U) else U(float(other), 0.0, {})
-
-    def _lin(self, other, a, b, value):
-        other = self._lift(other)
-        merged = {}
-        for k, (s, c) in self.terms.items():
-            merged[k] = (s, a * c)
-        for k, (s, c) in other.terms.items():
-            old = merged.get(k, (s, 0.0))[1]
-            merged[k] = (s, old + b * c)
+    def _lin(self, other: object, sign: float, value: float) -> U:
+        """Combine the sources of self and of other with the sign of other."""
+        o = other if isinstance(other, U) else U(float(other), 0.0, {})  # type: ignore[arg-type]
+        merged = dict(self.terms)
+        for key, (source, coefficient) in o.terms.items():
+            merged[key] = (source, merged.get(key, (source, 0.0))[1] + sign * coefficient)
         result = U(value, 0.0, merged)
-        result.std_dev = result.sd
+        result.std_dev = math.sqrt(sum((c * s.std_dev) ** 2 for s, c in merged.values()))
         return result
 
-    def __add__(self, other):
-        return self._lin(other, 1.0, 1.0, self.nominal + self._lift(other).nominal)
+    def __add__(self, other: object) -> U:
+        """Add a number or an uncertain number."""
+        return self._lin(other, 1.0, self.nominal + getattr(other, "nominal", other))  # type: ignore[operator]
 
     __radd__ = __add__
 
-    def __sub__(self, other):
-        return self._lin(other, 1.0, -1.0, self.nominal - self._lift(other).nominal)
+    def __sub__(self, other: object) -> U:
+        """Subtract a number or an uncertain number."""
+        return self._lin(other, -1.0, self.nominal - getattr(other, "nominal", other))  # type: ignore[operator]
 
-    def __rsub__(self, other):
-        return self._lift(other).__sub__(self)
-
-    def __mul__(self, other):
-        o = self._lift(other)
-        if o.terms:
-            raise TypeError("only a plain factor")
-        return self._lin(U(0.0, 0.0, {}), o.nominal, 0.0, self.nominal * o.nominal)
+    def __mul__(self, factor: float) -> U:
+        """Multiply by a plain factor."""
+        scaled = U(
+            self.nominal * factor, 0.0, {k: (s, c * factor) for k, (s, c) in self.terms.items()}
+        )
+        scaled.std_dev = math.sqrt(sum((c * s.std_dev) ** 2 for s, c in scaled.terms.values()))
+        return scaled
 
     __rmul__ = __mul__
 
 
-def check(name, ok):
-    assert ok, name
+def check(name: str, *, ok: bool) -> None:
+    """Fail when the check does not hold; print its name when it does."""
+    if not ok:
+        sys.exit(f"FAILED {name}")
     print("OK", name)
 
 
-def main():
-    # Plain call: same types and bits; no uncertainty library is imported.
+def run_plain_checks() -> tuple[float, ...]:
+    """Check the plain call; return its result."""
     plain = pf.fef_uniform(2.0, 5.0)
-    check("plain_tuple", isinstance(plain, tuple) and not hasattr(plain, "unavailable"))
-    check("no_import", "pyrmathuncertain" not in sys.modules)
+    check("plain_tuple", ok=isinstance(plain, tuple) and not hasattr(plain, "unavailable"))
+    check("no_import", ok="pyrmathuncertain" not in sys.modules)
+    return plain
 
-    w, length = U(2.0, 0.1), U(5.0, 0.0)
-    out = pf.fef_uniform(w, length)
-    check("value_bits", [float(v.nominal) for v in out] == list(plain))
-    # fef_uniform is linear in w: the std_dev of each field is |field / w| * 0.1.
-    check("std_dev_linear", all(abs(v.std_dev - abs(p / 2.0) * 0.1) < 1e-12 for v, p in zip(out, plain)))
-    check("exact_inputs", pf.fef_uniform(U(2.0, 0.0), 5.0)[0].std_dev == 0.0)
 
-    # x - x: the same uncertain input in two calls; the difference is exact (all terms cancel).
+def run_value_checks(plain: tuple[float, ...]) -> None:
+    """Check the value bits, the std_dev and the x - x cancellation."""
+    w = U(2.0, 0.1)
+    out = pf.fef_uniform(w, 5.0)
+    check("value_bits", ok=[float(v.nominal) for v in out] == list(plain))
+    expected = [abs(p / 2.0) * 0.1 for p in plain]
+    close = all(abs(v.std_dev - e) < 1e-12 for v, e in zip(out, expected, strict=True))
+    check("std_dev_linear", ok=close)
+    check("exact_inputs", ok=pf.fef_uniform(U(2.0, 0.0), 5.0)[0].std_dev == 0.0)
     a, b = pf.fef_uniform(w, 5.0), pf.fef_uniform(w, 5.0)
-    check("x_minus_x", all((p - q).std_dev == 0.0 for p, q in zip(a, b)))
-    doubled = pf.fef_uniform(w, 5.0)[1] - 0.5 * pf.fef_uniform(w, 5.0)[1]
-    check("x_minus_half", abs(doubled.std_dev - 0.5 * abs(plain[1] / 2.0) * 0.1) < 1e-12)
+    check("x_minus_x", ok=all((p - q).std_dev == 0.0 for p, q in zip(a, b, strict=True)))
+    half = pf.fef_uniform(w, 5.0)[1] - pf.fef_uniform(w, 5.0)[1] * 0.5
+    check("x_minus_half", ok=abs(half.std_dev - 0.5 * abs(plain[1] / 2.0) * 0.1) < 1e-12)
 
-    # Errors name the input.
-    try:
-        pf.fef_uniform(U(2.0, -1.0), 5.0)
-    except pf.BadStdDevError as error:
-        check("bad_std_dev_name", error.name == "w")
-    else:
-        raise AssertionError("no error")
-    try:
-        pf.fef_uniform(U(-2.0, 0.1), U(-5.0, 0.1))
-    except pf.InvalidInputError as error:
-        check("plain_error_class", error.name == "l")
-    else:
-        raise AssertionError("no error")
 
-    # near_limit: l is within 2 std_dev of 0.
+def error_of(call: object) -> Exception | None:
+    """Return the exception that the call raises, or None."""
+    try:
+        call()  # type: ignore[operator]
+    except (ValueError, ArithmeticError) as error:
+        return error
+    return None
+
+
+def run_error_checks() -> None:
+    """Check that errors name the input and that near_limit warns."""
+    bad = error_of(lambda: pf.fef_uniform(U(2.0, -1.0), 5.0))
+    check("bad_std_dev_name", ok=isinstance(bad, pf.BadStdDevError) and bad.name == "w")
+    low = error_of(lambda: pf.fef_uniform(U(2.0, 0.1), U(-5.0, 0.1)))
+    check("plain_error_class", ok=isinstance(low, pf.InvalidInputError) and low.name == "l")
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
         near = pf.fef_uniform(2.0, U(0.1, 0.06))
-    check("near_limit", any(issubclass(c.category, pf.NearLimitWarning) and "'l'" in str(c.message) for c in caught))
-    check("near_limit_result", len(near) == 6)
-    check("warning_class", issubclass(pf.NearLimitWarning, UserWarning))
+    named = any(
+        issubclass(c.category, pf.NearLimitWarning) and "'l'" in str(c.message) for c in caught
+    )
+    check("near_limit", ok=named)
+    check("near_limit_result", ok=len(near) == 6)
+    check("warning_class", ok=issubclass(pf.NearLimitWarning, UserWarning))
 
 
-main()
+run_value_checks(run_plain_checks())
+run_error_checks()
