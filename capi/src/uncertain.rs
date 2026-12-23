@@ -112,10 +112,7 @@ fn fault_u(e: &UncertainError, names: &[&str]) -> Fault {
     }
 }
 
-fn guard<R>(
-    names: &[&str],
-    call: impl FnOnce() -> Result<R, UncertainError>,
-) -> Result<R, Fault> {
+fn guard<R>(names: &[&str], call: impl FnOnce() -> Result<R, UncertainError>) -> Result<R, Fault> {
     #[cfg(feature = "std")]
     let result =
         std::panic::catch_unwind(core::panic::AssertUnwindSafe(call)).map_err(|_| Fault {
@@ -158,15 +155,10 @@ unsafe fn read_arr<T: Float, const N: usize>(p: *const T) -> [T; N] {
 unsafe fn read_corr<T: Float, const N: usize>(p: *const T) -> [[T; N]; N] {
     // SAFETY: the caller guarantees a readable matrix of N x N entries; null was rejected.
     let s = unsafe { core::slice::from_raw_parts(p, N * N) };
-    core::array::from_fn(|i| {
-        core::array::from_fn(|j| s.get(i * N + j).copied().unwrap_or(T::ZERO))
-    })
+    core::array::from_fn(|i| core::array::from_fn(|j| s.get(i * N + j).copied().unwrap_or(T::ZERO)))
 }
 
-fn field_of<T: Float>(
-    f: &ricemath_frame::uncertain::Field<T>,
-    names: &[&str],
-) -> (T, T, i32) {
+fn field_of<T: Float>(f: &ricemath_frame::uncertain::Field<T>, names: &[&str]) -> (T, T, i32) {
     match f {
         Ok(u) => (u.value, u.std_dev, note_of(u.warning, names)),
         Err(_) => (
@@ -249,7 +241,11 @@ pub(crate) unsafe fn p_impl<T: Float, const N: usize, const M: usize>(
     names: &[&'static str; N],
     ptrs: PPointers<T>,
     detail: *mut RmFrameErrorDetail,
-    call: impl FnOnce([T; N], [T; N], Option<&[[T; N]; N]>) -> Result<PropagatedMany<T, M, N>, UncertainError>,
+    call: impl FnOnce(
+        [T; N],
+        [T; N],
+        Option<&[[T; N]; N]>,
+    ) -> Result<PropagatedMany<T, M, N>, UncertainError>,
 ) -> i32 {
     let PPointers {
         value,
