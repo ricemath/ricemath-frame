@@ -46,3 +46,7 @@ awk '
 test -s "$out/beam.expected"
 "$out/beam" | diff "$out/beam.expected" -
 LD_LIBRARY_PATH="$lib" "$out/beam-shared" | diff "$out/beam.expected" -
+
+# Numbers with an uncertainty: the example checks value, note and the bad std_dev error.
+build beam_u cobol/examples/beam_u.cob
+"$out/beam_u" | grep -q "^bad std_dev rejected$"
