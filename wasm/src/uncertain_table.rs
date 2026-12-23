@@ -26,97 +26,97 @@ pub(crate) const UNCERTAIN: [(&str, usize, usize, bool); 16] = [
 pub(crate) unsafe fn propagate(name: &str, p: &UPointers) -> Option<i32> {
     match name {
         "frame_local_stiffness" => Some(unsafe {
-            ricemath_frame_capi::rm_frame_frame_local_stiffness_propagate(
+            ricemath_frame_capi::uncertain::rm_frame_frame_local_stiffness_propagate(
                 p.value, p.std_dev, p.corr, p.out_value, p.out_std_dev, p.out_note,
                 p.out_grad, p.detail,
             )
         }),
         "frame_local_geometric_stiffness" => Some(unsafe {
-            ricemath_frame_capi::rm_frame_frame_local_geometric_stiffness_propagate(
+            ricemath_frame_capi::uncertain::rm_frame_frame_local_geometric_stiffness_propagate(
                 p.value, p.std_dev, p.corr, p.out_value, p.out_std_dev, p.out_note,
                 p.out_grad, p.detail,
             )
         }),
         "released_local_stiffness" => Some(unsafe {
-            ricemath_frame_capi::rm_frame_released_local_stiffness_propagate(
+            ricemath_frame_capi::uncertain::rm_frame_released_local_stiffness_propagate(
                 p.value, p.std_dev, p.corr, p.release, p.out_value, p.out_std_dev, p.out_note,
                 p.out_grad, p.detail,
             )
         }),
         "timoshenko_local_stiffness" => Some(unsafe {
-            ricemath_frame_capi::rm_frame_timoshenko_local_stiffness_propagate(
+            ricemath_frame_capi::uncertain::rm_frame_timoshenko_local_stiffness_propagate(
                 p.value, p.std_dev, p.corr, p.out_value, p.out_std_dev, p.out_note,
                 p.out_grad, p.detail,
             )
         }),
         "spring_local_stiffness" => Some(unsafe {
-            ricemath_frame_capi::rm_frame_spring_local_stiffness_propagate(
+            ricemath_frame_capi::uncertain::rm_frame_spring_local_stiffness_propagate(
                 p.value, p.std_dev, p.corr, p.out_value, p.out_std_dev, p.out_note,
                 p.out_grad, p.detail,
             )
         }),
         "inclined_rotation" => Some(unsafe {
-            ricemath_frame_capi::rm_frame_inclined_rotation_propagate(
+            ricemath_frame_capi::uncertain::rm_frame_inclined_rotation_propagate(
                 p.value, p.std_dev, p.corr, p.out_value, p.out_std_dev, p.out_note,
                 p.out_grad, p.detail,
             )
         }),
         "fef_uniform" => Some(unsafe {
-            ricemath_frame_capi::rm_frame_fef_uniform_propagate(
+            ricemath_frame_capi::uncertain::rm_frame_fef_uniform_propagate(
                 p.value, p.std_dev, p.corr, p.out_value, p.out_std_dev, p.out_note,
                 p.out_grad, p.detail,
             )
         }),
         "fef_partial_uniform" => Some(unsafe {
-            ricemath_frame_capi::rm_frame_fef_partial_uniform_propagate(
+            ricemath_frame_capi::uncertain::rm_frame_fef_partial_uniform_propagate(
                 p.value, p.std_dev, p.corr, p.out_value, p.out_std_dev, p.out_note,
                 p.out_grad, p.detail,
             )
         }),
         "fef_point" => Some(unsafe {
-            ricemath_frame_capi::rm_frame_fef_point_propagate(
+            ricemath_frame_capi::uncertain::rm_frame_fef_point_propagate(
                 p.value, p.std_dev, p.corr, p.out_value, p.out_std_dev, p.out_note,
                 p.out_grad, p.detail,
             )
         }),
         "fef_couple" => Some(unsafe {
-            ricemath_frame_capi::rm_frame_fef_couple_propagate(
+            ricemath_frame_capi::uncertain::rm_frame_fef_couple_propagate(
                 p.value, p.std_dev, p.corr, p.out_value, p.out_std_dev, p.out_note,
                 p.out_grad, p.detail,
             )
         }),
         "fef_linear" => Some(unsafe {
-            ricemath_frame_capi::rm_frame_fef_linear_propagate(
+            ricemath_frame_capi::uncertain::rm_frame_fef_linear_propagate(
                 p.value, p.std_dev, p.corr, p.out_value, p.out_std_dev, p.out_note,
                 p.out_grad, p.detail,
             )
         }),
         "fef_axial_uniform" => Some(unsafe {
-            ricemath_frame_capi::rm_frame_fef_axial_uniform_propagate(
+            ricemath_frame_capi::uncertain::rm_frame_fef_axial_uniform_propagate(
                 p.value, p.std_dev, p.corr, p.out_value, p.out_std_dev, p.out_note,
                 p.out_grad, p.detail,
             )
         }),
         "fef_axial_point" => Some(unsafe {
-            ricemath_frame_capi::rm_frame_fef_axial_point_propagate(
+            ricemath_frame_capi::uncertain::rm_frame_fef_axial_point_propagate(
                 p.value, p.std_dev, p.corr, p.out_value, p.out_std_dev, p.out_note,
                 p.out_grad, p.detail,
             )
         }),
         "fef_thermal" => Some(unsafe {
-            ricemath_frame_capi::rm_frame_fef_thermal_propagate(
+            ricemath_frame_capi::uncertain::rm_frame_fef_thermal_propagate(
                 p.value, p.std_dev, p.corr, p.out_value, p.out_std_dev, p.out_note,
                 p.out_grad, p.detail,
             )
         }),
         "frame3d_local_stiffness" => Some(unsafe {
-            ricemath_frame_capi::rm_frame_frame3d_local_stiffness_propagate(
+            ricemath_frame_capi::uncertain::rm_frame_frame3d_local_stiffness_propagate(
                 p.value, p.std_dev, p.corr, p.out_value, p.out_std_dev, p.out_note,
                 p.out_grad, p.detail,
             )
         }),
         "frame3d_amplify_p_delta_af" => Some(unsafe {
-            ricemath_frame_capi::rm_frame_frame3d_amplify_p_delta_af_propagate(
+            ricemath_frame_capi::uncertain::rm_frame_frame3d_amplify_p_delta_af_propagate(
                 p.value, p.std_dev, p.corr, p.out_value, p.out_std_dev, p.out_note,
                 p.out_grad, p.detail,
             )

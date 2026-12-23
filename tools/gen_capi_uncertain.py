@@ -163,7 +163,7 @@ def wasm_table() -> str:
         r = "p.release, " if rel else ""
         lines += [
             f'        "{name}" => Some(unsafe {{',
-            f"            ricemath_frame_capi::rm_frame_{name}_propagate(",
+            f"            ricemath_frame_capi::uncertain::rm_frame_{name}_propagate(",
             f"                p.value, p.std_dev, p.corr, {r}p.out_value, p.out_std_dev, p.out_note,",
             "                p.out_grad, p.detail,",
             "            )",

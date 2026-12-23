@@ -904,6 +904,105 @@ pub extern "C" fn rm_frame_wasm_version() -> u32 {
     address(ricemath_frame_capi::rm_frame_version())
 }
 
+mod uncertain_table;
+use uncertain_table::UNCERTAIN;
+
+/// The pointers of one propagate call.
+pub(crate) struct UPointers {
+    pub(crate) value: *const f64,
+    pub(crate) std_dev: *const f64,
+    pub(crate) corr: *const f64,
+    pub(crate) release: i32,
+    pub(crate) out_value: *mut f64,
+    pub(crate) out_std_dev: *mut f64,
+    pub(crate) out_note: *mut i32,
+    pub(crate) out_grad: *mut f64,
+    pub(crate) detail: *mut RmFrameErrorDetail,
+}
+
+fn u_row(function: u32) -> Option<(&'static str, usize, usize, bool)> {
+    let name = usize::try_from(function)
+        .ok()
+        .and_then(|k| FUNCTION_NAMES.get(k))?
+        .to_str()
+        .ok()?;
+    UNCERTAIN.iter().copied().find(|row| row.0 == name)
+}
+
+/// Runs the uncertain form on the stored argument list; gives the status (0, a C code or 100).
+///
+/// Argument list: N values, the release code when the function has one, N standard deviations,
+/// and optionally the N x N correlation matrix row by row. Result list: M values, M standard
+/// deviations, M notes, then the gradient (M x N, row by row).
+#[must_use]
+pub fn run_u(function: u32) -> i32 {
+    STATE.with_borrow_mut(|state| {
+        state.result.clear();
+        let State {
+            args,
+            result,
+            detail,
+        } = state;
+        *detail = clear_detail(0);
+        let Some((name, n, m, rel)) = u_row(function) else {
+            *detail = clear_detail(RM_FRAME_WASM_BAD_CALL);
+            return RM_FRAME_WASM_BAD_CALL;
+        };
+        let base = 2 * n + usize::from(rel);
+        if args.len() != base && args.len() != base + n * n {
+            *detail = clear_detail(RM_FRAME_WASM_BAD_CALL);
+            return RM_FRAME_WASM_BAD_CALL;
+        }
+        let mut notes = vec![0_i32; m];
+        let mut out = vec![0.0_f64; 2 * m + m * n];
+        let (out_value, rest) = out.split_at_mut(m);
+        let (out_std_dev, out_grad) = rest.split_at_mut(m);
+        let std_at = n + usize::from(rel);
+        let ptrs = UPointers {
+            value: args.as_ptr(),
+            std_dev: args[std_at..].as_ptr(),
+            corr: if args.len() > base {
+                args[base..].as_ptr()
+            } else {
+                core::ptr::null()
+            },
+            // The release code is a small integer stored as an f64.
+            release: if rel { args[n] as i32 } else { 0 },
+            out_value: out_value.as_mut_ptr(),
+            out_std_dev: out_std_dev.as_mut_ptr(),
+            out_note: notes.as_mut_ptr(),
+            out_grad: out_grad.as_mut_ptr(),
+            detail: &raw mut *detail,
+        };
+        // SAFETY: the buffers have the sizes of the table row and `detail` is a separate struct.
+        let status =
+            unsafe { uncertain_table::propagate(name, &ptrs) }.unwrap_or(RM_FRAME_WASM_BAD_CALL);
+        if status != 0 {
+            return status;
+        }
+        result.extend_from_slice(out_value);
+        result.extend_from_slice(out_std_dev);
+        result.extend(notes.iter().map(|k| f64::from(*k)));
+        result.extend_from_slice(out_grad);
+        0
+    })
+}
+
+/// Calls the uncertain form of a function; gives the status.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_frame_wasm_call_u(function: u32) -> i32 {
+    run_u(function)
+}
+
+/// Shape of the uncertain form: inputs + 256 * outputs + 2^24 if it takes a release code; 0 if
+/// the function has no uncertain form.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_frame_wasm_u_info(function: u32) -> u32 {
+    u_row(function).map_or(0, |(_, n, m, rel)| {
+        u32::try_from(n + 256 * m).unwrap_or(0) + if rel { 1 << 24 } else { 0 }
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
