@@ -8,7 +8,17 @@
 #include "second_measured.h"
 #include "ricemath_frame_uncertain.h"
 
-#define CHECK(c) do { if (!(c)) { fprintf(stderr, "line %d: %s\n", __LINE__, #c); return 1; } } while (0)
+/* A check adds 1 to the failure count and prints the line; there is no branch in the caller. */
+static int note_fail(int ok, int line, const char *text)
+{
+    if (ok) {
+        return 0;
+    }
+    fprintf(stderr, "line %d: %s\n", line, text);
+    return 1;
+}
+
+#define CHECK(c) failures += note_fail((c) ? 1 : 0, __LINE__, #c)
 
 static int same_bits(double a, double b)
 {
@@ -21,6 +31,7 @@ static int same_bits(double a, double b)
 
 static int check_values(void)
 {
+    int failures = 0;
     double plain[6];
     rm_measured_out out[6];
     rm_measured w = { -10.0, 0.5 };
@@ -37,11 +48,12 @@ static int check_values(void)
         CHECK(out[k].note == 0);
     }
     CHECK(fabs(out[1].std_dev - 1.0) < 1e-12);
-    return 0;
+    return failures;
 }
 
 static int check_notes_and_errors(void)
 {
+    int failures = 0;
     rm_measured_out out[6];
     rm_measured w = { -10.0, 0.5 };
     rm_measured l = { 4.0, 0.0 };
@@ -64,11 +76,12 @@ static int check_notes_and_errors(void)
     CHECK(out[0].value == 7.0 && out[0].note == 9);
     CHECK(detail.code == status);
     CHECK(rm_frame_fef_uniform_u(w, l, NULL, NULL) == RM_FRAME_NULL_POINTER + 256 * 3);
-    return 0;
+    return failures;
 }
 
 static int check_array_form(void)
 {
+    int failures = 0;
     const double value[2] = { -10.0, 4.0 };
     const double std_dev[2] = { 0.5, 0.0 };
     double ov[6];
@@ -80,12 +93,12 @@ static int check_array_form(void)
     CHECK(status == 0);
     CHECK(fabs(grad[2] + 2.0) < 1e-12 && fabs(grad[3] - 5.0) < 1e-12);
     CHECK(fabs(os[1] - 1.0) < 1e-12);
-    return 0;
+    return failures;
 }
 
 int main(void)
 {
-    if (check_values() != 0 || check_notes_and_errors() != 0 || check_array_form() != 0) {
+    if (check_values() + check_notes_and_errors() + check_array_form() != 0) {
         return 1;
     }
     puts("uncertain smoke ok");
