@@ -14,9 +14,12 @@ public final class FrameException extends RuntimeException {
         /** No finite value. */ NO_VALUE,
         /** Null pointer. */ NULL_POINTER,
         /** Native panic. */ PANIC,
-        /** Unknown category. */ UNKNOWN_ERROR;
+        /** Unknown category. */ UNKNOWN_ERROR,
+        /** A std_dev is negative, infinite or NaN. */ BAD_STD_DEV,
+        /** The correlation matrix is not valid. */ BAD_CORRELATION,
+        /** The output has no correct std_dev. */ UNAVAILABLE;
         static Kind from(int kind) {
-            return kind >= 0 && kind <= 6 ? values()[kind] : UNKNOWN_ERROR;
+            return kind >= 0 && kind <= 9 ? values()[kind] : UNKNOWN_ERROR;
         }
     }
     /** Error category. */ public final Kind kind;
@@ -29,6 +32,20 @@ public final class FrameException extends RuntimeException {
     /** Found floating value. */ public final double foundValue;
     /** Core argument field. */ public final String field;
     /** Reason text. */ public final String reason;
+    /** An error that Java finds before the C call (the same kinds as the C library). */
+    FrameException(Kind kind, String field, String reason) {
+        super(kind + ": " + field + ": " + reason);
+        this.kind = kind;
+        code = kind.ordinal();
+        set = 0;
+        expected = 0;
+        found = 0;
+        index = 0;
+        expectedValue = 0;
+        foundValue = 0;
+        this.field = field;
+        this.reason = reason;
+    }
     FrameException(int status, MemorySegment detail) {
         super(Kind.from(status & 255) + ": " + detail.asSlice(48, 32).getString(0)
               + ": " + detail.asSlice(80, 128).getString(0));

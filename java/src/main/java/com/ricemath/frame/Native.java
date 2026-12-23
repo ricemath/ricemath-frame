@@ -173,6 +173,11 @@ final class Native {
             MemorySegment.copy(a, 0, p, JAVA_FLOAT, 0, a.length);
             return p;
         }
+        if (value instanceof int[] a) {
+            MemorySegment p = arena.allocate(Math.max(4, (long)a.length * 4), 4);
+            MemorySegment.copy(a, 0, p, JAVA_INT, 0, a.length);
+            return p;
+        }
         if (value instanceof long[] a) {
             MemorySegment p = arena.allocate(Math.max(SIZE.byteSize(), a.length * SIZE.byteSize()), SIZE.byteAlignment());
             for (int i = 0; i < a.length; i++) {
@@ -203,7 +208,9 @@ final class Native {
             Object[] args = new Object[arguments.length + 1];
             for (int i = 0; i < arguments.length; i++) {
                 Object value = arguments[i];
-                if (codes.charAt(i) == 'P') {
+                if (codes.charAt(i) == 'P' && value == null) {
+                    args[i] = MemorySegment.NULL;
+                } else if (codes.charAt(i) == 'P') {
                     MemorySegment segment = encode(arena, value);
                     args[i] = segment;
                     copies.add(new Encoded(value, segment));
@@ -220,6 +227,7 @@ final class Native {
                 MemorySegment p = copy.segment();
                 if (value instanceof double[] a) MemorySegment.copy(p, JAVA_DOUBLE, 0, a, 0, a.length);
                 if (value instanceof float[] a) MemorySegment.copy(p, JAVA_FLOAT, 0, a, 0, a.length);
+                if (value instanceof int[] a) MemorySegment.copy(p, JAVA_INT, 0, a, 0, a.length);
                 if (value instanceof long[] a) {
                     for (int i = 0; i < a.length; i++) a[i] = SIZE.byteSize() == 8
                         ? p.getAtIndex(JAVA_LONG, i) : Integer.toUnsignedLong(p.getAtIndex(JAVA_INT, i));
