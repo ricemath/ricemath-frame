@@ -13,8 +13,8 @@ from __future__ import annotations
 
 import importlib.util
 import sys
-from pathlib import Path
 from itertools import chain
+from pathlib import Path
 from typing import Any
 
 import mpmath
@@ -45,7 +45,14 @@ def flat(m: list) -> list:
 
 def uniform(w: Any, el: Any) -> list:
     """Fixed-end forces of a uniform load on the whole member."""
-    return [mpf(0), -w * el / 2, -w * el * el / 12, mpf(0), -w * el / 2, w * el * el / 12]
+    return [
+        mpf(0),
+        -w * el / 2,
+        -w * el * el / 12,
+        mpf(0),
+        -w * el / 2,
+        w * el * el / 12,
+    ]
 
 
 def partial(w: Any, a: Any, b: Any, el: Any) -> list:
@@ -72,7 +79,10 @@ CASES = {
     "fef_linear": (linear, [(2.0, 6.0, 1.0, 3.0, 5.0), (-1.0, 4.0, 0.5, 4.0, 6.0)]),
     "fef_axial_uniform": (F.fef_axial_uniform_s, [(-4.0, 5.0), (2.5, 3.0)]),
     "fef_axial_point": (F.fef_axial_point_s, [(10.0, 1.5, 5.0), (-2.0, 4.0, 5.0)]),
-    "frame_local_stiffness": (stiffness, [(200.0, 0.01, 0.0002, 4.0), (70.0, 0.05, 0.001, 2.5)]),
+    "frame_local_stiffness": (
+        stiffness,
+        [(200.0, 0.01, 0.0002, 4.0), (70.0, 0.05, 0.001, 2.5)],
+    ),
 }
 
 
@@ -99,9 +109,13 @@ def write() -> None:
             for o in range(n_out):
                 for i in range(len(point)):
                     orders = [1 if k == i else 0 for k in range(len(point))]
-                    d = mpmath.diff(lambda *x, o=o: vec(*x)[o], base, orders, h=mpf(10) ** -15)
+                    d = mpmath.diff(
+                        lambda *x, o=o: vec(*x)[o], base, orders, h=mpf(10) ** -15
+                    )
                     text = "0" if abs(d) < mpf(10) ** -30 else mp.nstr(d, 40)
-                    out.append(f"{name}\t{','.join(repr(v) for v in point)}\t{o}\t{i}\t{text}")
+                    out.append(
+                        f"{name}\t{','.join(repr(v) for v in point)}\t{o}\t{i}\t{text}"
+                    )
     target = sys.argv[1] if len(sys.argv) > 1 else "tests/data/uncertain_reference.tsv"
     Path(target).write_text("\n".join(out) + "\n")
 
