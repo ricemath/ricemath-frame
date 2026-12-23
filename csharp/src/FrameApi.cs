@@ -44,39 +44,13 @@ public static unsafe class FrameApi
         return result;
     }
 
-    private static void Check(int status, in ErrorDetail detail)
-    {
-        if (status != 0)
-        {
-            throw FrameException.From(status, detail);
-        }
-    }
+    private static void Check(int status, in ErrorDetail detail) { if (status != 0) { throw FrameException.From(status, detail); } }
 
-    private static nuint ToSize(int value, string name)
-    {
-        if (value < 0)
-        {
-            throw new ArgumentOutOfRangeException(name, "The value must not be negative.");
-        }
+    private static nuint ToSize(int value, string name) => value < 0 ? throw new ArgumentOutOfRangeException(name, "The value must not be negative.") : (nuint)value;
 
-        return (nuint)value;
-    }
+    private static void CheckLength(int actual, int expected, string name) { if (actual != expected) { throw new ArgumentException($"The length must be {expected}, but it is {actual}.", name); } }
 
-    private static void CheckLength(int actual, int expected, string name)
-    {
-        if (actual != expected)
-        {
-            throw new ArgumentException($"The length must be {expected}, but it is {actual}.", name);
-        }
-    }
-
-    private static void CheckMultiple(int actual, int unit, string name)
-    {
-        if (actual % unit != 0)
-        {
-            throw new ArgumentException($"The length must be a multiple of {unit}, but it is {actual}.", name);
-        }
-    }
+    private static void CheckMultiple(int actual, int unit, string name) { if (actual % unit != 0) { throw new ArgumentException($"The length must be a multiple of {unit}, but it is {actual}.", name); } }
 
     /// <summary>Calls the C function <c>rm_frame_frame_local_stiffness</c>.</summary>
     public static unsafe double[] FrameLocalStiffness(double e, double a, double i, double l)
