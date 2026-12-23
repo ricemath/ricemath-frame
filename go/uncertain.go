@@ -141,33 +141,52 @@ func (a dual) scale(k float64) dual {
 }
 
 func checkCorrelation(r [][]float64, n int) error {
-	bad := func(s string) error { return &BadCorrelationError{Reason: s} }
+	if err := checkCorrelationShape(r, n); err != nil {
+		return err
+	}
+	if err := checkCorrelationEntries(r, n); err != nil {
+		return err
+	}
+	return checkPositiveSemidefinite(r, n)
+}
+
+func badCorrelation(s string) error { return &BadCorrelationError{Reason: s} }
+
+func checkCorrelationShape(r [][]float64, n int) error {
 	if len(r) != n {
-		return bad("must be square with one row for each input")
+		return badCorrelation("must be square with one row for each input")
 	}
 	for _, row := range r {
 		if len(row) != n {
-			return bad("must be square with one row for each input")
+			return badCorrelation("must be square with one row for each input")
 		}
 		for _, x := range row {
 			if math.IsNaN(x) || math.IsInf(x, 0) {
-				return bad("must hold finite values")
+				return badCorrelation("must hold finite values")
 			}
 		}
 	}
+	return nil
+}
+
+func checkCorrelationEntries(r [][]float64, n int) error {
 	for i := 0; i < n; i++ {
 		for j := 0; j < n; j++ {
 			switch {
 			case r[i][j] != r[j][i]:
-				return bad("is not symmetric")
+				return badCorrelation("is not symmetric")
 			case i == j && r[i][j] != 1:
-				return bad("must have 1 on the diagonal")
+				return badCorrelation("must have 1 on the diagonal")
 			case math.Abs(r[i][j]) > 1:
-				return bad("must have values in [-1, 1]")
+				return badCorrelation("must have values in [-1, 1]")
 			}
 		}
 	}
-	// Cholesky that allows a pivot of 0: the matrix must be positive semidefinite.
+	return nil
+}
+
+// checkPositiveSemidefinite is a Cholesky that allows a pivot of 0.
+func checkPositiveSemidefinite(r [][]float64, n int) error {
 	const tol = 1e-9
 	l := make([][]float64, n)
 	for i := range l {
@@ -179,7 +198,7 @@ func checkCorrelation(r [][]float64, n int) error {
 			s -= l[j][k] * l[j][k]
 		}
 		if s < -tol {
-			return bad("is not positive semidefinite")
+			return badCorrelation("is not positive semidefinite")
 		}
 		piv := 0.0
 		if s > tol {
@@ -193,7 +212,7 @@ func checkCorrelation(r [][]float64, n int) error {
 			if piv > 0 {
 				l[i][j] = t / piv
 			} else if math.Abs(t) > tol {
-				return bad("is not positive semidefinite")
+				return badCorrelation("is not positive semidefinite")
 			}
 		}
 	}
@@ -237,33 +256,40 @@ func propagate(names []string, limits []limit, values, stdDev []float64, corr []
 	}
 	res := make([]Uncertain, len(out))
 	for k, o := range out {
-		variance, noSlope := 0.0, false
-		for i := 0; i < n; i++ {
-			noSlope = noSlope || (stdDev[i] > 0 && (math.IsNaN(o.d[i]) || math.IsInf(o.d[i], 0)))
-			for j := 0; j < n; j++ {
-				r := 0.0
-				switch {
-				case i == j:
-					r = 1
-				case corr != nil:
-					r = corr[i][j]
-				}
-				variance += o.d[i] * o.d[j] * stdDev[i] * stdDev[j] * r
-			}
-		}
-		if noSlope {
-			res[k] = Uncertain{
-				Value: math.NaN(), StdDev: math.NaN(), Gradient: o.d,
-				Err: &UnavailableError{Reason: "a slope is not finite"},
-			}
-			continue
-		}
-		res[k] = Uncertain{Value: vals[k], StdDev: math.Sqrt(math.Max(variance, 0)), Gradient: o.d, Warning: warning}
+		res[k] = buildOutput(o, vals[k], stdDev, corr, warning)
 	}
 	if len(res) == 1 && res[0].Err != nil {
 		return nil, res[0].Err
 	}
 	return res, nil
+}
+
+// buildOutput gives the Uncertain of one output from its dual number.
+func buildOutput(o dual, value float64, stdDev []float64, corr [][]float64, warning string) Uncertain {
+	n := len(stdDev)
+	variance := 0.0
+	for i := 0; i < n; i++ {
+		if stdDev[i] > 0 && (math.IsNaN(o.d[i]) || math.IsInf(o.d[i], 0)) {
+			return Uncertain{
+				Value: math.NaN(), StdDev: math.NaN(), Gradient: o.d,
+				Err: &UnavailableError{Reason: "a slope is not finite"},
+			}
+		}
+		for j := 0; j < n; j++ {
+			variance += o.d[i] * o.d[j] * stdDev[i] * stdDev[j] * correlationAt(corr, i, j)
+		}
+	}
+	return Uncertain{Value: value, StdDev: math.Sqrt(math.Max(variance, 0)), Gradient: o.d, Warning: warning}
+}
+
+func correlationAt(corr [][]float64, i, j int) float64 {
+	switch {
+	case i == j:
+		return 1
+	case corr != nil:
+		return corr[i][j]
+	}
+	return 0
 }
 
 // splitMeasured returns the values and the standard deviations of the inputs.

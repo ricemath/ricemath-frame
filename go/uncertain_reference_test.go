@@ -16,7 +16,7 @@ func referenceGradient(t *testing.T, name string, x []float64) [][]float64 {
 		if err != nil {
 			t.Fatalf("%s %v: %v", name, x, err)
 		}
-		var g [][]float64
+		g := make([][]float64, 0, len(u))
 		for _, o := range u {
 			g = append(g, o.Gradient)
 		}

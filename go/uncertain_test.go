@@ -81,7 +81,7 @@ func TestUncertainCorrelation(t *testing.T) {
 		t.Fatal(err)
 	}
 	g := p[2].Gradient
-	want := math.Sqrt(math.Pow(g[0]*0.5, 2) + math.Pow(g[1]*0.1, 2) + 2*g[0]*g[1]*0.5*0.1*0.8)
+	want := math.Sqrt((g[0]*0.5)*(g[0]*0.5) + (g[1]*0.1)*(g[1]*0.1) + 2*g[0]*g[1]*0.5*0.1*0.8)
 	if math.Abs(p[2].StdDev-want) > 1e-12 {
 		t.Fatalf("%v vs %v", p[2].StdDev, want)
 	}
