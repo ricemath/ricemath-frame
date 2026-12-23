@@ -12,6 +12,7 @@ use Math::RiceMath::Frame ();
 # Given tests/data/uncertain_reference.tsv, when the uncertain calls run, then the gradient agrees
 # with it, also for an input with std_dev 0; the plain call keeps its result.
 my $tsv = File::Spec->catfile( $Bin, qw(.. .. tests data uncertain_reference.tsv) );
+skip_all('the reference table is outside this distribution') if !-f $tsv;
 open my $fh, '<', $tsv or croak "cannot open $tsv: $!";
 my ( %rows, @order );
 while ( my $line = <$fh> ) {
