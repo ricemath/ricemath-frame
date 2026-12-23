@@ -255,7 +255,7 @@ sub uncertain_binding {
         Math::RiceMath::Frame::Error->throw( Math::RiceMath::Frame::FFI::Detail->decode($bytes) )
             if $status;
         my ( @warnings, %unavailable, %seen );
-        my @grad = map { my $o = $_; [ @out_grad[ $o * $n .. $o * $n + $n - 1 ] ] } 0 .. $m - 1;
+        my @grad = map { [ @out_grad[ $_ * $n .. $_ * $n + $n - 1 ] ] } 0 .. $m - 1;
         for my $k ( 0 .. $m - 1 ) {
             my $kind = $out_note[$k] & 255;
             if ( $kind == 1 ) {

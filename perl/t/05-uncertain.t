@@ -1,6 +1,8 @@
+package main;
 use 5.020;
 use strict;
 use warnings;
+use Carp qw(croak);
 use Test2::V0;
 use FindBin qw($Bin);
 use File::Spec;
@@ -10,7 +12,7 @@ use Math::RiceMath::Frame ();
 # Given tests/data/uncertain_reference.tsv, when the uncertain calls run, then the gradient agrees
 # with it, also for an input with std_dev 0; the plain call keeps its result.
 my $tsv = File::Spec->catfile( $Bin, qw(.. .. tests data uncertain_reference.tsv) );
-open my $fh, '<', $tsv or die "cannot open $tsv: $!";
+open my $fh, '<', $tsv or croak "cannot open $tsv: $!";
 my ( %rows, @order );
 while ( my $line = <$fh> ) {
     chomp $line;
@@ -45,9 +47,8 @@ is( $exact->{std_dev}, [ (0) x 6 ], 'all inputs exact gives std_dev 0' );
 my $e = dies { Math::RiceMath::Frame::fef_uniform( { value => -10, std_dev => -1 }, 4 ) };
 like( "$e", qr/std_dev/msx, 'a negative std_dev gives an error that names std_dev' );
 
-package Uncertain { sub new { return bless { value => 1, std_dev => 0.1 }, shift } }
-package main;
-$e = dies { Math::RiceMath::Frame::fef_uniform( Uncertain->new, 4 ) };
+my $unc = bless { value => 1, std_dev => 0.1 }, 'Uncertain';
+$e = dies { Math::RiceMath::Frame::fef_uniform( $unc, 4 ) };
 like( $e, qr/Uncertain object would lose its correlations/ms, 'an Uncertain object gives a clear error' );
 
 my @warn;
@@ -55,7 +56,7 @@ my @warn;
     local $SIG{__WARN__} = sub { push @warn, @_ };
     my $r = Math::RiceMath::Frame::fef_point( 10, { value => 4.9, std_dev => 0.1 }, 5 );
     is( scalar @{ $r->{warnings} }, 1, 'near the end of the range: a near_limit warning' );
-    like( $r->{warnings}[0], qr/\Anear_limit: input a/ms, 'the warning names the input' );
+    like( $r->{warnings}[0], qr/\Anear_limit:[ ]input[ ]a/msx, 'the warning names the input' );
 }
 like( $warn[0], qr/near_limit/msx, 'carp is called' );
 
