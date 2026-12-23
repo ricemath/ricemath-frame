@@ -37,7 +37,7 @@ package Ricemath_Frame.Uncertain with SPARK_Mode => Off is
       Data : Matrix (1 .. Size, 1 .. Size);
    end record;
 
-   No_Correlation : constant Correlation (0) := (Size => 0, Data => <>);
+   No_Correlation : constant Correlation (0) := (Size => 0, Data => []);
    --  Independent inputs.
 
    function Kind (Item : Output) return Note_Kind;
