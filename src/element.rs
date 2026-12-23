@@ -25,7 +25,7 @@
 
 use crate::error::{Error, check_positive, invalid, values};
 use crate::float::Float;
-use crate::uncertain::{Limit, Measured};
+use crate::uncertain::Limit;
 
 /// `[p, q, g, h, h2] = [EA/l, 12EI/l^3, 6EI/l^2, 4EI/l, 2EI/l]` in the order of the module
 /// doc (no checks).

@@ -25,15 +25,15 @@ pub(crate) fn flat_one<D: Float>(r: D) -> [D; 1] {
 /// The outputs of a function with a vector result.
 pub(crate) fn shape_vec<T: Float, const M: usize, const N: usize>(
     p: PropagatedMany<T, M, N>,
-) -> [Field<T>; M] {
-    p.outputs
+) -> Result<[Field<T>; M], UncertainError> {
+    Ok(p.outputs)
 }
 
 /// The outputs of a function with a matrix result.
 pub(crate) fn shape_mat<T: Float, const R: usize, const C: usize, const M: usize, const N: usize>(
     p: PropagatedMany<T, M, N>,
-) -> [[Field<T>; C]; R] {
-    rows(&p.outputs, Err(Unavailable { reason: "" }))
+) -> Result<[[Field<T>; C]; R], UncertainError> {
+    Ok(rows(&p.outputs, Err(Unavailable { reason: "" })))
 }
 
 /// The output of a function with one output: an unavailable output is an error.
@@ -85,7 +85,7 @@ macro_rules! uncertain_fn {
         ) -> Result<$ret, $crate::uncertain::UncertainError> {
             let (values, std_dev) = $crate::uncertain::split([$($x),+]);
             let p = $p(values, std_dev, None, $($ex),*)?;
-            Ok($shape(p))
+            $shape(p)
         }
 
         #[doc = concat!("Gives the result of [`", stringify!($plain), "`] and its gradient from arrays.")]

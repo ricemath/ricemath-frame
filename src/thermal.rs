@@ -39,7 +39,7 @@
 
 use crate::error::{Error, check_finite, check_positive, values};
 use crate::float::Float;
-use crate::uncertain::{Limit, Measured};
+use crate::uncertain::Limit;
 
 /// Tells you the end forces that heat puts into a beam that cannot grow or bend. Use it when
 /// a beam is warmer than the air, or when its top is warmer than its bottom.

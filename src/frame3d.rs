@@ -13,7 +13,7 @@
 
 use crate::error::{Error, check_finite, check_positive, invalid, values};
 use crate::float::Float;
-use crate::uncertain::{Limit, Measured};
+use crate::uncertain::Limit;
 use crate::model::check_slices;
 
 type Matrix<T> = [[T; 12]; 12];

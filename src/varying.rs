@@ -48,7 +48,7 @@
 
 use crate::error::{Error, check_finite, check_positive, invalid, values};
 use crate::float::Float;
-use crate::uncertain::{Limit, Measured};
+use crate::uncertain::Limit;
 
 /// `v` is finite.
 fn finite<T: Float>(name: &'static str, v: T) -> Result<(), Error> {

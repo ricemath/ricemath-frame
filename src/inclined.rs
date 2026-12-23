@@ -9,7 +9,7 @@
 use crate::band::{get, set};
 use crate::error::{Error, invalid};
 use crate::float::Float;
-use crate::uncertain::{Limit, Measured};
+use crate::uncertain::Limit;
 
 fn check_axes<T: Float>(cos: T, sin: T) -> Result<(), Error> {
     let norm = cos * cos + sin * sin;

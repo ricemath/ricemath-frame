@@ -53,7 +53,7 @@
 
 use crate::error::{Error, check_finite, check_positive, invalid, values};
 use crate::float::Float;
-use crate::uncertain::{Limit, Measured};
+use crate::uncertain::Limit;
 
 /// The four factored Hermite shape functions at `xi = x/l`, `eta = (l-x)/l`.
 fn shape<T: Float>(xi: T, eta: T, l: T) -> [T; 4] {
