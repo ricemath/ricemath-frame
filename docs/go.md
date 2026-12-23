@@ -232,3 +232,20 @@ and standard-library-only use. Choose cgo when the Rust implementation's results
 required. Agreement tests replay both precision fixtures: equal bits on
 2282/2386 successful f64 rows and 2287/2287 successful f32 rows in this run;
 all results meet their oracle and cross-package tolerance bounds.
+
+## Numbers with an uncertainty
+
+A function with `U` at the end of its name takes one `Measured` (value, standard deviation) for
+each input, in the order of the plain function. Plain calls do not change.
+
+```go
+plain, _ := frame.FefUniform(-10.0, 4.0)
+out, _ := frame.FefUniformU(frame.Measured{Value: -10, StdDev: 0.5}, frame.Measured{Value: 4, StdDev: 0.1})
+// out[2].Value equals plain[2]; out[2].StdDev, out[2].Gradient and out[2].Warning are new.
+```
+
+The `Propagate` form (for example `FefUniformPropagate`) takes slices of values and standard
+deviations and an optional correlation matrix. An input within 2 standard deviations of its limit
+gives the result with a `near_limit: <input>` warning. A bad standard deviation gives a
+`*BadStdDevError`; a bad matrix gives a `*BadCorrelationError`. Today `FefUniform`,
+`FefPartialUniform`, `FefPoint` and `FefCouple` have a `U` form.
