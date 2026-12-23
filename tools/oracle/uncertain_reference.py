@@ -14,6 +14,7 @@ from __future__ import annotations
 import importlib.util
 import sys
 from pathlib import Path
+from typing import Any
 
 import mpmath
 from mpmath import mp, mpf
@@ -22,7 +23,8 @@ DPS = 50
 HERE = Path(__file__).resolve().parent
 
 
-def load_formulas():
+def load_formulas() -> Any:
+    """Load tools/oracle/formulas.py as a module."""
     spec = importlib.util.spec_from_file_location("formulas", HERE / "formulas.py")
     module = importlib.util.module_from_spec(spec)
     sys.modules["formulas"] = module
@@ -34,22 +36,27 @@ F = load_formulas()
 
 
 def flat(m: list) -> list:
+    """Flatten a matrix row by row."""
     return [v for row in m for v in row]
 
 
-def uniform(w, el):
+def uniform(w: Any, el: Any) -> list:
+    """Fixed-end forces of a uniform load on the whole member."""
     return [mpf(0), -w * el / 2, -w * el * el / 12, mpf(0), -w * el / 2, w * el * el / 12]
 
 
-def partial(w, a, b, el):
+def partial(w: Any, a: Any, b: Any, el: Any) -> list:
+    """Fixed-end forces of a uniform load from a to b."""
     return F.fef_partial_uniform(w, a, b, el)[0]
 
 
-def linear(*x):
+def linear(*x: Any) -> list:
+    """Fixed-end forces of a linear load."""
     return F.fef_linear(*x)[0]
 
 
-def stiffness(*x):
+def stiffness(*x: Any) -> list:
+    """The local stiffness matrix as a flat list."""
     return flat(F.frame_local_stiffness_s(*x))
 
 
@@ -67,13 +74,14 @@ CASES = {
 
 
 def main() -> None:
+    """Write the reference file."""
     mp.dps = DPS
     out = ["# function\tinputs\toutput\tinput\tderivative (50 digits, mpmath)"]
     for name, (fn, points) in CASES.items():
         for point in points:
             cache: dict = {}
 
-            def vec(*x, fn=fn, cache=cache):
+            def vec(*x: Any, fn: Any = fn, cache: dict = cache) -> list:
                 key = tuple(x)
                 if key not in cache:
                     cache[key] = fn(*x)
