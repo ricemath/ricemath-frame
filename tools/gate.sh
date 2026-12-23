@@ -360,7 +360,7 @@ target/capi/smoke
 step "C library: uncertain header, C99 and C++ programs with a second header of the same types"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include -I capi/tests capi/tests/uncertain_smoke.c target/release/libricemath_frame_capi.a -ldl -lpthread -lm -o target/capi/uncertain_smoke
 target/capi/uncertain_smoke
-g++ -std=c++11 -Wall -Wextra -Werror -I capi/include -I capi/tests -x c++ capi/tests/uncertain_smoke.c target/release/libricemath_frame_capi.a -ldl -lpthread -lm -o target/capi/uncertain_smoke_cpp
+g++ -std=c++11 -Wall -Wextra -Werror -I capi/include -I capi/tests -x c++ capi/tests/uncertain_smoke.c -x none target/release/libricemath_frame_capi.a -ldl -lpthread -lm -o target/capi/uncertain_smoke_cpp
 target/capi/uncertain_smoke_cpp
 
 step "C library: no_std static library for thumbv7em-none-eabihf"
