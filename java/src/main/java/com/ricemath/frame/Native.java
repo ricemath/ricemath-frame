@@ -41,11 +41,19 @@ final class Native {
         }
         String platform = System.getProperty("os.name").toLowerCase(java.util.Locale.ROOT)
             .replaceAll("[^a-z0-9]", "") + "-" + System.getProperty("os.arch");
-        for (String resource : new String[] {"/com/ricemath/frame/native/" + platform + "/" + file,
+        String osName = System.getProperty("os.name").toLowerCase(java.util.Locale.ROOT);
+        String osKey = osName.contains("win") ? "windows" : osName.contains("mac") || osName.contains("darwin") ? "macos" : "linux";
+        String arch = System.getProperty("os.arch").toLowerCase(java.util.Locale.ROOT);
+        String archKey = arch.equals("amd64") || arch.equals("x86_64") ? "x86_64" : arch.equals("arm64") || arch.equals("aarch64") ? "aarch64" : arch;
+        String jarPlatform = osKey + "-" + archKey;
+        for (String resource : new String[] {"/native/" + jarPlatform + "/" + file,
+                                            "/com/ricemath/frame/native/" + platform + "/" + file,
                                             "/" + file}) {
             try (InputStream in = Frame.class.getResourceAsStream(resource)) {
                 if (in == null) continue;
-                Path extracted = Files.createTempFile("ricemath-frame-", "-" + file);
+                Path folder = Files.createTempDirectory("ricemath-frame-");
+                Path extracted = folder.resolve(file);
+                folder.toFile().deleteOnExit();
                 extracted.toFile().deleteOnExit();
                 Files.copy(in, extracted, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
                 return SymbolLookup.libraryLookup(extracted, Arena.global());
@@ -59,7 +67,7 @@ final class Native {
         } catch (UnsatisfiedLinkError e) {
             failures.add(e);
         }
-        UnsatisfiedLinkError error = new UnsatisfiedLinkError("Cannot load " + file
+        UnsatisfiedLinkError error = new UnsatisfiedLinkError("Cannot load " + file + " for platform " + jarPlatform
             + "; set -Dricemath.frame.lib=/path/" + file + " or RICEMATH_FRAME_LIB");
         failures.forEach(error::addSuppressed);
         throw error;
