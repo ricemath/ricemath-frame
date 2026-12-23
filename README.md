@@ -607,7 +607,7 @@ println!("{}", out.len());
 
 ### `batch_kernel`
 
-**In plain words:** Tells you which kernel the batch functions use. It gives the text scalar.
+**In plain words:** Tells you which kernel the batch functions use. It gives the text `scalar`, `avx2` or `neon`.
 - **Call:**
 
 ```rust

@@ -281,14 +281,14 @@ Each function in this group gives six fixed-end forces in local axes. The order 
 - **It fails when:** a slice is not as long as the output slice. Nothing is written then.
 - **Method:** It calls the same arithmetic as `fef_couple` for each member, in the same order.
 ### batch_kernel
-**In plain words:** Tells you which kernel the batch functions use. It gives the text scalar.
+**In plain words:** Tells you which kernel the batch functions use. It gives the text `scalar`, `avx2` or `neon`.
 
 **More detail:** A kernel is the piece of code that does the arithmetic of the batch functions. The scalar kernel does one item after the other. When you build the library with the optional `simd` feature, the function can also give `neon` (on ARM64) or `avx2` (on supported x86-64 processors); these use [SIMD](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data) to work on several items at once. All kernels give the same bits.
 
 **How it fits:** Call it to learn which kernel runs behind [fef_uniform_batch](#fef_uniform_batch), [fef_point_batch](#fef_point_batch) and [fef_couple_batch](#fef_couple_batch).
 
-- **Result:** the text scalar.
-- **Method:** There is only the scalar kernel in this release.
+- **Result:** the text `scalar` when the `simd` feature is off or the processor does not support it; `avx2` (x86-64) or `neon` (ARM64) when the `simd` feature is on and the processor supports it.
+- **Method:** The function checks at run time whether the `simd` kernel can run. If it can, it names that kernel; if not, it names `scalar`.
 ### fef_linear
 **In plain words:** Tells you the end forces of a beam that carries a load that grows or falls in a straight line. Use it for the push of soil or water on a wall.
 
