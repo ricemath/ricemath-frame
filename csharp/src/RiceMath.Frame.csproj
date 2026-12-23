@@ -11,6 +11,8 @@
     <RepositoryType>git</RepositoryType>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- The many overloads of one function share the text of the C function; CS1591 is not an error here. -->
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
     <!-- The folder that holds <rid>/native/<library file> for each platform; set by the gate and by nuget.yml. -->
     <NativeStage></NativeStage>
   </PropertyGroup>
