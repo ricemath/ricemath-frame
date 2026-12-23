@@ -48,14 +48,14 @@ like( "$e", qr/std_dev/msx, 'a negative std_dev gives an error that names std_de
 package Uncertain { sub new { return bless { value => 1, std_dev => 0.1 }, shift } }
 package main;
 $e = dies { Math::RiceMath::Frame::fef_uniform( Uncertain->new, 4 ) };
-like( $e, qr/Uncertain object would lose its correlations/msx, 'an Uncertain object gives a clear error' );
+like( $e, qr/Uncertain object would lose its correlations/ms, 'an Uncertain object gives a clear error' );
 
 my @warn;
 {
     local $SIG{__WARN__} = sub { push @warn, @_ };
     my $r = Math::RiceMath::Frame::fef_point( 10, { value => 4.9, std_dev => 0.1 }, 5 );
     is( scalar @{ $r->{warnings} }, 1, 'near the end of the range: a near_limit warning' );
-    like( $r->{warnings}[0], qr/\Anear_limit: input a/msx, 'the warning names the input' );
+    like( $r->{warnings}[0], qr/\Anear_limit: input a/ms, 'the warning names the input' );
 }
 like( $warn[0], qr/near_limit/msx, 'carp is called' );
 
