@@ -89,6 +89,18 @@ internal static class Tests
         }
     }
 
+    private static double Num(string s)
+    {
+        string t = s.Trim();
+        return t switch
+        {
+            "inf" or "+inf" => double.PositiveInfinity,
+            "-inf" => double.NegativeInfinity,
+            "nan" => double.NaN,
+            _ => double.Parse(t, CultureInfo.InvariantCulture),
+        };
+    }
+
     private static string Pascal(string name) => string.Concat(name.Split('_').Select(p => p.Length == 0 ? p : char.ToUpperInvariant(p[0]) + p[1..]));
 
     private static void HeaderCoverage()
@@ -136,7 +148,7 @@ internal static class Tests
                 continue;
             }
 
-            double[] all = c[1].Split(',').Select(s => double.Parse(s, CultureInfo.InvariantCulture)).ToArray();
+            double[] all = c[1].Split(',').Select(s => Num(s)).ToArray();
             int entry = (int)all[0];
             T[] args = all[1..].Select(to).ToArray();
             rows++;
@@ -148,9 +160,9 @@ internal static class Tests
                 continue;
             }
 
-            double o = double.Parse(c[3], CultureInfo.InvariantCulture);
-            double scale = double.Parse(c[4], CultureInfo.InvariantCulture);
-            double k = double.Parse(c[5], CultureInfo.InvariantCulture);
+            double o = Num(c[3]);
+            double scale = Num(c[4]);
+            double k = Num(c[5]);
             double y = from(call(args)[entry]);
             double bound = k * ((eps * scale) + tiny);
             Expect(Math.Abs(y - o) <= bound, $"{c[0]} entry {entry}: {y} differs from {o} by more than {bound}");
