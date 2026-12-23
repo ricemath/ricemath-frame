@@ -155,6 +155,7 @@ jobs:
               *) tar -tzf "$f" > listing.txt ;;
             esac
             grep -q "include/$LIB_HEADER" listing.txt
+            grep -q "include/ricemath_frame_uncertain.h" listing.txt
             grep -q "LICENSE" listing.txt
             grep -q "lib/" listing.txt
             rm -f listing.txt
