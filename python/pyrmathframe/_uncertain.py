@@ -129,12 +129,18 @@ def _terms(grad: list[float], inputs: list[object], row: int) -> object:
     """The sum of g[i] * (x[i] - x[i].nominal), made with the operators of the caller's objects."""
     total = None
     count = len(inputs)
+    first = None
     for i, x in enumerate(inputs):
         g = grad[row * count + i]
-        if not is_measured(x) or g == 0.0:
+        if not is_measured(x):
+            continue
+        first = first or (g, x)
+        if g == 0.0:
             continue
         term = g * (x - x.nominal)  # type: ignore[operator, attr-defined]
         total = term if total is None else total + term
+    if total is None and first is not None:
+        total = first[0] * (first[1] - first[1].nominal)  # type: ignore[operator, attr-defined]
     return total
 
 
