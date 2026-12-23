@@ -84,7 +84,7 @@ def main() -> None:
             for o in range(n_out):
                 for i in range(len(point)):
                     orders = [1 if k == i else 0 for k in range(len(point))]
-                    d = mpmath.diff(lambda *x, o=o: vec(*x)[o], base, orders)
+                    d = mpmath.diff(lambda *x, o=o: vec(*x)[o], base, orders, h=mpf(10) ** -15)
                     text = "0" if abs(d) < mpf(10) ** -30 else mp.nstr(d, 40)
                     out.append(f"{name}\t{','.join(repr(v) for v in point)}\t{o}\t{i}\t{text}")
     target = sys.argv[1] if len(sys.argv) > 1 else "tests/data/uncertain_reference.tsv"
