@@ -9,6 +9,27 @@ It does not decide whether a design is safe.
 
 Use Java 22 or later. The package has no third-party dependency.
 
+## Maven and Gradle
+
+The jar on Maven Central holds the C library for each platform, so you install no library.
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-frame</artifactId>
+  <version>0.2.0</version>
+</dependency>
+```
+
+```groovy
+implementation 'com.ricemath:ricemath-frame:0.2.0'
+```
+
+Platforms in the jar (`native/<os>-<arch>/`): linux-x86_64, linux-aarch64, macos-x86_64,
+macos-aarch64 and windows-x86_64. On another platform the loader error names the platform and the
+property `ricemath.frame.lib`. The loader writes the library to a private temporary folder and removes it
+when the JVM exits.
+
 ## Install
 
 Download the [Java sources](https://github.com/ricemath/ricemath-frame/tree/main/java)
