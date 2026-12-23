@@ -26,17 +26,15 @@ function [out, err] = ricemath_frame_uncertain(name, varargin)
             error('ricemath:frame:invalid_input', 'argument %d must be a real number or a struct', k);
         end
     end
-    [r, err] = ricemath_frame_mex('ucall', name, values, sdev(1:min(count, numel(sdev))));
+    [r, err] = ricemath_frame_mex('ucall', name, values, sdev);
     if ~isempty(err)
         err.message = [err.kind_name ': ' err.field ': ' err.reason];
         return
     end
-    n = size(r.gradient, 2);
-    sdev = sdev(1:n);
     r.std_dev(r.note == 2) = NaN;
     out = struct('value', r.value, 'std_dev', r.std_dev, 'gradient', r.gradient, ...
                  'warnings', {{}}, 'unavailable', struct());
-    names = ricemath_frame_input_names(name);
+    names = strsplit(r.inputs, ' ');
     for j = 1:numel(r.note)
         kind = mod(r.note(j), 256);
         if kind == 1
