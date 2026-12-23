@@ -692,7 +692,31 @@ Not in this language: batch_kernel, fef_couple_batch, fef_point_batch, fef_unifo
 
 These Rust helpers have no C entry in this library.
 
+## Numbers with an uncertainty
+
+Plain calls do not change. This section is for a reader who has measured inputs.
+
+Each method that the C header `ricemath_frame_uncertain.h` lists has an overload with the same name. All its arguments are `Measured` (a value and a standard deviation), one for each real input, in the order of the plain method. `Measured.exact(x)` is an input without uncertainty. The result is one `Uncertain` for each output: `value()` has the bits of the plain result, `stdDev()` is the standard deviation and `gradient()` has the partial derivatives.
+
+| Plain call | Uncertain call |
+|---|---|
+| `double[] r = Frame.fefUniform(-10.0, 4.0);` | `Uncertain[] r = Frame.fefUniform(new Measured(-10.0, 0.5), Measured.exact(4.0));` |
+
+The method with the ending `Propagate` takes arrays and a correlation matrix (row-major, `null` for independent inputs), for linked inputs:
+
+```java
+double[] corr = {1.0, 0.5, 0.5, 1.0};
+Uncertain[] r = Frame.fefUniformPropagate(new double[] {-10.0, 4.0}, new double[] {0.5, 0.1}, corr);
+double sd = r[1].stdDev();
+```
+
+When the nominal value plus or minus 2 standard deviations of an input leaves its range, the result is complete. `warnings()` names the input (for example `near_limit: l`), `toString()` shows it and the library writes one `System.Logger` warning. An output that has no correct standard deviation is unavailable: `isAvailable()` tests it, and reading it throws `FrameException` with the reason. A standard deviation that is negative, infinite or NaN throws `FrameException` of kind `BAD_STD_DEV`. The new kinds are `BAD_STD_DEV`, `BAD_CORRELATION` and `UNAVAILABLE`.
+
 ## Release notes
+
+### Unreleased
+
+`Measured`, `Uncertain` and the overloads for numbers with an uncertainty. Plain calls do not change.
 
 ### 0.2.0
 

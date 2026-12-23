@@ -13,9 +13,11 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 FRAME = ROOT / "java/src/main/java/com/ricemath/frame/Frame.java"
 BEGIN = "    // BEGIN GENERATED UNCERTAIN (python3 -I tools/gen_java_uncertain.py)\n"
 END = "    // END GENERATED UNCERTAIN\n"
+FAIL = "     * @throws FrameException if the C library rejects the input"
 
 
-def load_table():
+def load_table() -> list[tuple]:
+    """Return the function table of the C header generator."""
     path = ROOT / "tools/gen_capi_uncertain.py"
     spec = importlib.util.spec_from_file_location("gen_capi_uncertain", path)
     module = importlib.util.module_from_spec(spec)
@@ -23,55 +25,68 @@ def load_table():
     return module.FUNCTIONS
 
 
-def camel(name):
+def camel(name: str) -> str:
+    """Make a Java name from a C name."""
     words = name.split("_")
     return words[0] + "".join(w[0].upper() + w[1:] for w in words[1:])
 
 
-def method(entry):
+def returns(outputs: int) -> str:
+    """Return the javadoc line for the result."""
+    plural = "s" if outputs != 1 else ""
+    return f"     * @return {outputs} output{plural}, in the order of the plain call"
+
+
+def method(entry: tuple) -> str:
+    """Return the Java source of the two overloads of one function."""
     name, _module, _rust, inputs, outputs, release = entry
     names = inputs.split()
     java = camel(name)
     words = " ".join(name.split("_"))
     params = [camel(n) for n in names]
-    plain_args = ", ".join(f"Measured {p}" for p in params)
+    signature = ", ".join(f"Measured {p}" for p in params)
     array = "new Measured[] {" + ", ".join(params) + "}"
-    names_literal = ", ".join(f'"{n}"' for n in names)
-    release_param = ", int release" if release else ""
-    release_arg = "release" if release else "-1"
-    lines = [f"    /** {words} with measured inputs (the plain call is above)."]
-    lines += [f"     * @param {p} measured input {n}, one measured number (value, std_dev)"
-              for p, n in zip(params, names)]
-    if release:
-        lines.append("     * @param release release code, exact, as in the plain call")
-    lines.append(f"     * @return {outputs} output{'s' if outputs != 1 else ''}, in the order of the plain call")
-    lines.append("     * @throws FrameException if the C library rejects the input")
-    lines.append("     */")
-    lines.append(f"    public static Uncertain[] {java}({plain_args}{release_param}) {{")
-    lines.append(f'        return Uncertainty.run("{name}", new String[] {{{names_literal}}}, {outputs},')
-    lines.append(f"            {array}, {release_arg});")
-    lines.append("    }")
-    lines.append(f"    /** {words} with arrays and a correlation matrix.")
-    lines.append("     * @param value nominal values, in the order of the plain call")
-    lines.append("     * @param stdDev standard deviations, same length; 0 is an exact input")
-    lines.append("     * @param corr correlation matrix, row-major, one row for each input; null is independent")
-    if release:
-        lines.append("     * @param release release code, exact, as in the plain call")
-    lines.append(f"     * @return {outputs} output{'s' if outputs != 1 else ''}, each with its full gradient")
-    lines.append("     * @throws FrameException if the C library rejects the input")
-    lines.append("     */")
-    lines.append(f"    public static Uncertain[] {java}Propagate(double[] value, double[] stdDev, double[] corr{release_param}) {{")
-    lines.append(f'        return Uncertainty.propagate("{name}", new String[] {{{names_literal}}}, {outputs},')
-    lines.append(f"            value, stdDev, corr, {release_arg});")
-    lines.append("    }")
-    return "\n".join(lines) + "\n"
+    literal = "new String[] {" + ", ".join(f'"{n}"' for n in names) + "}"
+    extra = ", int release" if release else ""
+    arg = "release" if release else "-1"
+    rel_doc = ["     * @param release release code, exact, as in the plain call"] if release else []
+    first = [f"    /** {words} with measured inputs (the plain call is above)."]
+    first += [
+        f"     * @param {p} measured input {n}, one measured number (value, std_dev)"
+        for p, n in zip(params, names, strict=True)
+    ]
+    first += [*rel_doc, returns(outputs), FAIL, "     */"]
+    first += [
+        f"    public static Uncertain[] {java}({signature}{extra}) {{",
+        f'        return Uncertainty.run("{name}", {literal}, {outputs},',
+        f"            {array}, {arg});",
+        "    }",
+    ]
+    second = [
+        f"    /** {words} with arrays and a correlation matrix.",
+        "     * @param value nominal values, in the order of the plain call",
+        "     * @param stdDev standard deviations, same length; 0 is an exact input",
+        "     * @param corr correlation matrix, row-major; null is independent",
+        *rel_doc,
+        returns(outputs).replace("in the order of the plain call", "each with its gradient"),
+        FAIL,
+        "     */",
+        f"    public static Uncertain[] {java}Propagate(double[] value, double[] stdDev,",
+        f"                                              double[] corr{extra}) {{",
+        f'        return Uncertainty.propagate("{name}", {literal}, {outputs},',
+        f"            value, stdDev, corr, {arg});",
+        "    }",
+    ]
+    return "\n".join(first + second) + "\n"
 
 
-def block():
+def block() -> str:
+    """Return the whole generated block."""
     return BEGIN + "".join(method(e) for e in load_table()) + END
 
 
-def main():
+def main() -> int:
+    """Rewrite the block, or check it."""
     text = FRAME.read_text()
     start = text.find(BEGIN)
     if start < 0:

@@ -1849,11 +1849,12 @@ public final class Frame {
     /** frame local stiffness with arrays and a correlation matrix.
      * @param value nominal values, in the order of the plain call
      * @param stdDev standard deviations, same length; 0 is an exact input
-     * @param corr correlation matrix, row-major, one row for each input; null is independent
-     * @return 36 outputs, each with its full gradient
+     * @param corr correlation matrix, row-major; null is independent
+     * @return 36 outputs, each with its gradient
      * @throws FrameException if the C library rejects the input
      */
-    public static Uncertain[] frameLocalStiffnessPropagate(double[] value, double[] stdDev, double[] corr) {
+    public static Uncertain[] frameLocalStiffnessPropagate(double[] value, double[] stdDev,
+                                              double[] corr) {
         return Uncertainty.propagate("frame_local_stiffness", new String[] {"e", "a", "i", "l"}, 36,
             value, stdDev, corr, -1);
     }
@@ -1870,11 +1871,12 @@ public final class Frame {
     /** frame local geometric stiffness with arrays and a correlation matrix.
      * @param value nominal values, in the order of the plain call
      * @param stdDev standard deviations, same length; 0 is an exact input
-     * @param corr correlation matrix, row-major, one row for each input; null is independent
-     * @return 36 outputs, each with its full gradient
+     * @param corr correlation matrix, row-major; null is independent
+     * @return 36 outputs, each with its gradient
      * @throws FrameException if the C library rejects the input
      */
-    public static Uncertain[] frameLocalGeometricStiffnessPropagate(double[] value, double[] stdDev, double[] corr) {
+    public static Uncertain[] frameLocalGeometricStiffnessPropagate(double[] value, double[] stdDev,
+                                              double[] corr) {
         return Uncertainty.propagate("frame_local_geometric_stiffness", new String[] {"n", "l"}, 36,
             value, stdDev, corr, -1);
     }
@@ -1894,12 +1896,13 @@ public final class Frame {
     /** released local stiffness with arrays and a correlation matrix.
      * @param value nominal values, in the order of the plain call
      * @param stdDev standard deviations, same length; 0 is an exact input
-     * @param corr correlation matrix, row-major, one row for each input; null is independent
+     * @param corr correlation matrix, row-major; null is independent
      * @param release release code, exact, as in the plain call
-     * @return 36 outputs, each with its full gradient
+     * @return 36 outputs, each with its gradient
      * @throws FrameException if the C library rejects the input
      */
-    public static Uncertain[] releasedLocalStiffnessPropagate(double[] value, double[] stdDev, double[] corr, int release) {
+    public static Uncertain[] releasedLocalStiffnessPropagate(double[] value, double[] stdDev,
+                                              double[] corr, int release) {
         return Uncertainty.propagate("released_local_stiffness", new String[] {"e", "a", "i", "l"}, 36,
             value, stdDev, corr, release);
     }
@@ -1920,11 +1923,12 @@ public final class Frame {
     /** timoshenko local stiffness with arrays and a correlation matrix.
      * @param value nominal values, in the order of the plain call
      * @param stdDev standard deviations, same length; 0 is an exact input
-     * @param corr correlation matrix, row-major, one row for each input; null is independent
-     * @return 36 outputs, each with its full gradient
+     * @param corr correlation matrix, row-major; null is independent
+     * @return 36 outputs, each with its gradient
      * @throws FrameException if the C library rejects the input
      */
-    public static Uncertain[] timoshenkoLocalStiffnessPropagate(double[] value, double[] stdDev, double[] corr) {
+    public static Uncertain[] timoshenkoLocalStiffnessPropagate(double[] value, double[] stdDev,
+                                              double[] corr) {
         return Uncertainty.propagate("timoshenko_local_stiffness", new String[] {"e", "g", "a", "a_shear", "i", "l"}, 36,
             value, stdDev, corr, -1);
     }
@@ -1945,11 +1949,12 @@ public final class Frame {
     /** spring local stiffness with arrays and a correlation matrix.
      * @param value nominal values, in the order of the plain call
      * @param stdDev standard deviations, same length; 0 is an exact input
-     * @param corr correlation matrix, row-major, one row for each input; null is independent
-     * @return 36 outputs, each with its full gradient
+     * @param corr correlation matrix, row-major; null is independent
+     * @return 36 outputs, each with its gradient
      * @throws FrameException if the C library rejects the input
      */
-    public static Uncertain[] springLocalStiffnessPropagate(double[] value, double[] stdDev, double[] corr) {
+    public static Uncertain[] springLocalStiffnessPropagate(double[] value, double[] stdDev,
+                                              double[] corr) {
         return Uncertainty.propagate("spring_local_stiffness", new String[] {"e", "a", "i", "l", "k1", "k2"}, 36,
             value, stdDev, corr, -1);
     }
@@ -1966,11 +1971,12 @@ public final class Frame {
     /** inclined rotation with arrays and a correlation matrix.
      * @param value nominal values, in the order of the plain call
      * @param stdDev standard deviations, same length; 0 is an exact input
-     * @param corr correlation matrix, row-major, one row for each input; null is independent
-     * @return 9 outputs, each with its full gradient
+     * @param corr correlation matrix, row-major; null is independent
+     * @return 9 outputs, each with its gradient
      * @throws FrameException if the C library rejects the input
      */
-    public static Uncertain[] inclinedRotationPropagate(double[] value, double[] stdDev, double[] corr) {
+    public static Uncertain[] inclinedRotationPropagate(double[] value, double[] stdDev,
+                                              double[] corr) {
         return Uncertainty.propagate("inclined_rotation", new String[] {"cos", "sin"}, 9,
             value, stdDev, corr, -1);
     }
@@ -1987,11 +1993,12 @@ public final class Frame {
     /** fef uniform with arrays and a correlation matrix.
      * @param value nominal values, in the order of the plain call
      * @param stdDev standard deviations, same length; 0 is an exact input
-     * @param corr correlation matrix, row-major, one row for each input; null is independent
-     * @return 6 outputs, each with its full gradient
+     * @param corr correlation matrix, row-major; null is independent
+     * @return 6 outputs, each with its gradient
      * @throws FrameException if the C library rejects the input
      */
-    public static Uncertain[] fefUniformPropagate(double[] value, double[] stdDev, double[] corr) {
+    public static Uncertain[] fefUniformPropagate(double[] value, double[] stdDev,
+                                              double[] corr) {
         return Uncertainty.propagate("fef_uniform", new String[] {"w", "l"}, 6,
             value, stdDev, corr, -1);
     }
@@ -2010,11 +2017,12 @@ public final class Frame {
     /** fef partial uniform with arrays and a correlation matrix.
      * @param value nominal values, in the order of the plain call
      * @param stdDev standard deviations, same length; 0 is an exact input
-     * @param corr correlation matrix, row-major, one row for each input; null is independent
-     * @return 6 outputs, each with its full gradient
+     * @param corr correlation matrix, row-major; null is independent
+     * @return 6 outputs, each with its gradient
      * @throws FrameException if the C library rejects the input
      */
-    public static Uncertain[] fefPartialUniformPropagate(double[] value, double[] stdDev, double[] corr) {
+    public static Uncertain[] fefPartialUniformPropagate(double[] value, double[] stdDev,
+                                              double[] corr) {
         return Uncertainty.propagate("fef_partial_uniform", new String[] {"w", "a", "b", "l"}, 6,
             value, stdDev, corr, -1);
     }
@@ -2032,11 +2040,12 @@ public final class Frame {
     /** fef point with arrays and a correlation matrix.
      * @param value nominal values, in the order of the plain call
      * @param stdDev standard deviations, same length; 0 is an exact input
-     * @param corr correlation matrix, row-major, one row for each input; null is independent
-     * @return 6 outputs, each with its full gradient
+     * @param corr correlation matrix, row-major; null is independent
+     * @return 6 outputs, each with its gradient
      * @throws FrameException if the C library rejects the input
      */
-    public static Uncertain[] fefPointPropagate(double[] value, double[] stdDev, double[] corr) {
+    public static Uncertain[] fefPointPropagate(double[] value, double[] stdDev,
+                                              double[] corr) {
         return Uncertainty.propagate("fef_point", new String[] {"p", "a", "l"}, 6,
             value, stdDev, corr, -1);
     }
@@ -2054,11 +2063,12 @@ public final class Frame {
     /** fef couple with arrays and a correlation matrix.
      * @param value nominal values, in the order of the plain call
      * @param stdDev standard deviations, same length; 0 is an exact input
-     * @param corr correlation matrix, row-major, one row for each input; null is independent
-     * @return 6 outputs, each with its full gradient
+     * @param corr correlation matrix, row-major; null is independent
+     * @return 6 outputs, each with its gradient
      * @throws FrameException if the C library rejects the input
      */
-    public static Uncertain[] fefCouplePropagate(double[] value, double[] stdDev, double[] corr) {
+    public static Uncertain[] fefCouplePropagate(double[] value, double[] stdDev,
+                                              double[] corr) {
         return Uncertainty.propagate("fef_couple", new String[] {"m", "a", "l"}, 6,
             value, stdDev, corr, -1);
     }
@@ -2078,11 +2088,12 @@ public final class Frame {
     /** fef linear with arrays and a correlation matrix.
      * @param value nominal values, in the order of the plain call
      * @param stdDev standard deviations, same length; 0 is an exact input
-     * @param corr correlation matrix, row-major, one row for each input; null is independent
-     * @return 6 outputs, each with its full gradient
+     * @param corr correlation matrix, row-major; null is independent
+     * @return 6 outputs, each with its gradient
      * @throws FrameException if the C library rejects the input
      */
-    public static Uncertain[] fefLinearPropagate(double[] value, double[] stdDev, double[] corr) {
+    public static Uncertain[] fefLinearPropagate(double[] value, double[] stdDev,
+                                              double[] corr) {
         return Uncertainty.propagate("fef_linear", new String[] {"w1", "w2", "a", "b", "l"}, 6,
             value, stdDev, corr, -1);
     }
@@ -2099,11 +2110,12 @@ public final class Frame {
     /** fef axial uniform with arrays and a correlation matrix.
      * @param value nominal values, in the order of the plain call
      * @param stdDev standard deviations, same length; 0 is an exact input
-     * @param corr correlation matrix, row-major, one row for each input; null is independent
-     * @return 6 outputs, each with its full gradient
+     * @param corr correlation matrix, row-major; null is independent
+     * @return 6 outputs, each with its gradient
      * @throws FrameException if the C library rejects the input
      */
-    public static Uncertain[] fefAxialUniformPropagate(double[] value, double[] stdDev, double[] corr) {
+    public static Uncertain[] fefAxialUniformPropagate(double[] value, double[] stdDev,
+                                              double[] corr) {
         return Uncertainty.propagate("fef_axial_uniform", new String[] {"n", "l"}, 6,
             value, stdDev, corr, -1);
     }
@@ -2121,11 +2133,12 @@ public final class Frame {
     /** fef axial point with arrays and a correlation matrix.
      * @param value nominal values, in the order of the plain call
      * @param stdDev standard deviations, same length; 0 is an exact input
-     * @param corr correlation matrix, row-major, one row for each input; null is independent
-     * @return 6 outputs, each with its full gradient
+     * @param corr correlation matrix, row-major; null is independent
+     * @return 6 outputs, each with its gradient
      * @throws FrameException if the C library rejects the input
      */
-    public static Uncertain[] fefAxialPointPropagate(double[] value, double[] stdDev, double[] corr) {
+    public static Uncertain[] fefAxialPointPropagate(double[] value, double[] stdDev,
+                                              double[] corr) {
         return Uncertainty.propagate("fef_axial_point", new String[] {"p", "a", "l"}, 6,
             value, stdDev, corr, -1);
     }
@@ -2147,11 +2160,12 @@ public final class Frame {
     /** fef thermal with arrays and a correlation matrix.
      * @param value nominal values, in the order of the plain call
      * @param stdDev standard deviations, same length; 0 is an exact input
-     * @param corr correlation matrix, row-major, one row for each input; null is independent
-     * @return 6 outputs, each with its full gradient
+     * @param corr correlation matrix, row-major; null is independent
+     * @return 6 outputs, each with its gradient
      * @throws FrameException if the C library rejects the input
      */
-    public static Uncertain[] fefThermalPropagate(double[] value, double[] stdDev, double[] corr) {
+    public static Uncertain[] fefThermalPropagate(double[] value, double[] stdDev,
+                                              double[] corr) {
         return Uncertainty.propagate("fef_thermal", new String[] {"e", "a", "i", "alpha", "dt", "dt_grad", "depth"}, 6,
             value, stdDev, corr, -1);
     }
@@ -2173,11 +2187,12 @@ public final class Frame {
     /** frame3d local stiffness with arrays and a correlation matrix.
      * @param value nominal values, in the order of the plain call
      * @param stdDev standard deviations, same length; 0 is an exact input
-     * @param corr correlation matrix, row-major, one row for each input; null is independent
-     * @return 144 outputs, each with its full gradient
+     * @param corr correlation matrix, row-major; null is independent
+     * @return 144 outputs, each with its gradient
      * @throws FrameException if the C library rejects the input
      */
-    public static Uncertain[] frame3dLocalStiffnessPropagate(double[] value, double[] stdDev, double[] corr) {
+    public static Uncertain[] frame3dLocalStiffnessPropagate(double[] value, double[] stdDev,
+                                              double[] corr) {
         return Uncertainty.propagate("frame3d_local_stiffness", new String[] {"e", "g", "area", "iy", "iz", "j", "l"}, 144,
             value, stdDev, corr, -1);
     }
@@ -2195,11 +2210,12 @@ public final class Frame {
     /** frame3d amplify p delta af with arrays and a correlation matrix.
      * @param value nominal values, in the order of the plain call
      * @param stdDev standard deviations, same length; 0 is an exact input
-     * @param corr correlation matrix, row-major, one row for each input; null is independent
-     * @return 1 output, each with its full gradient
+     * @param corr correlation matrix, row-major; null is independent
+     * @return 1 output, each with its gradient
      * @throws FrameException if the C library rejects the input
      */
-    public static Uncertain[] frame3dAmplifyPDeltaAfPropagate(double[] value, double[] stdDev, double[] corr) {
+    public static Uncertain[] frame3dAmplifyPDeltaAfPropagate(double[] value, double[] stdDev,
+                                              double[] corr) {
         return Uncertainty.propagate("frame3d_amplify_p_delta_af", new String[] {"first_order", "p", "p_cr"}, 1,
             value, stdDev, corr, -1);
     }
