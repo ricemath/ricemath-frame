@@ -382,6 +382,10 @@ require_tool javadoc
 require_tool jar
 bash java/run_tests.sh
 
+step "C#: .NET binding, header coverage, fixture replay, errors, threads (csharp/)"
+require_tool dotnet
+bash csharp/run_tests.sh
+
 step "Fortran: generated files are current, build, tests and README example (fortran/)"
 python3 -I fortran/tools/gen.py --check
 F_LIB="$PWD/target/release"
