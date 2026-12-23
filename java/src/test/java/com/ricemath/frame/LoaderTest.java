@@ -51,7 +51,7 @@ public final class LoaderTest {
         success(probe(classes,Map.of("RICEMATH_FRAME_LIB",nativePath)));
         success(probe(classes,Map.of(),"-Djava.library.path="+Path.of(nativePath).getParent()));
         Result missing=probe(classes,Map.of(),"-Dricemath.frame.lib=/nonexistent/library","-Djava.library.path=/nonexistent");
-        if (missing.status()==0 || !missing.output().contains("ricemath.frame.lib") || !missing.output().contains(filename)) throw new AssertionError(missing);
+        if (missing.status()==0 || !missing.output().contains("ricemath.frame.lib") || !missing.output().contains(filename) || !missing.output().contains("for platform")) throw new AssertionError(missing);
         String jar=Path.of(System.getProperty("java.home"),"bin","jar").toString();
         Result packed=process(List.of(jar,"--create","--file","target/java-loader.jar","-C",classes,".","-C",Path.of(nativePath).getParent().toString(),filename),Map.of());
         if (packed.status()!=0) throw new AssertionError(packed);
