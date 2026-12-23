@@ -40,6 +40,9 @@ use crate::element::direction;
 use crate::error::{Error, check_finite, values};
 use crate::float::Float;
 
+/// Turns a load that you know in global directions into the directions along and across a
+/// member. Use it before the `fef_` functions, when a load does not follow the member.
+///
 /// Rotates a global load per member length into local axes.
 ///
 /// # Usage
@@ -64,6 +67,14 @@ use crate::float::Float;
 /// assert_eq!(w[1].to_bits(), (-2.0_f64).to_bits());
 /// ```
 ///
+/// # How it fits
+///
+/// Call it before the `fef_` functions: give the second number (across) to
+/// [`fef_uniform`](crate::fef_uniform) and the first number (along) to
+/// [`fef_axial_uniform`](crate::fef_axial_uniform). For a vertical load that is given for each
+/// horizontal length use [`projected_load`]. The method is the
+/// [direction cosines](https://en.wikipedia.org/wiki/Direction_cosine).
+///
 /// # See also
 ///
 /// [`projected_load`] accounts for horizontal projection; [`crate::fef_uniform`]
@@ -75,6 +86,9 @@ pub fn local_load<T: Float>(qx: T, qy: T, start: [T; 2], end: [T; 2]) -> Result<
     values([c * qx + s * qy, c * qy - s * qx])
 }
 
+/// Turns a vertical load that is given for each horizontal length into a load for each member
+/// length. Use it for snow on a sloping roof rafter.
+///
 /// Converts a vertical load per horizontal projected length into local components.
 ///
 /// # Usage
@@ -97,6 +111,13 @@ pub fn local_load<T: Float>(qx: T, qy: T, start: [T; 2], end: [T; 2]) -> Result<
 /// let w = projected_load(-10.0_f64, [0.0, 0.0], [4.0, 0.0]).unwrap();
 /// assert_eq!(w[1], -10.0); // Horizontal member: no projection reduction.
 /// ```
+///
+/// # How it fits
+///
+/// Use it instead of [`local_load`] when the load is for each horizontal
+/// length. Give the second number (across) to [`fef_uniform`](crate::fef_uniform) and the first
+/// (along) to [`fef_axial_uniform`](crate::fef_axial_uniform). The method is the [direction
+/// cosines](https://en.wikipedia.org/wiki/Direction_cosine).
 ///
 /// # See also
 ///

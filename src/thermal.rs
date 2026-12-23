@@ -40,6 +40,9 @@
 use crate::error::{Error, check_finite, check_positive, values};
 use crate::float::Float;
 
+/// Tells you the end forces that heat puts into a beam that cannot grow or bend. Use it when
+/// a beam is warmer than the air, or when its top is warmer than its bottom.
+///
 /// The local fixed-end forces `[nn, 0, -mm, -nn, 0, mm]` of a thermal load.
 ///
 /// # Usage
@@ -66,6 +69,13 @@ use crate::float::Float;
 /// assert_eq!(f[0].to_bits(), 4.0_f64.to_bits());
 /// assert_eq!(f[2].to_bits(), (-8.0_f64).to_bits());
 /// ```
+///
+/// # How it fits
+///
+/// Use the result as a member load of [`frame_solve`](crate::frame_solve). For a mechanical
+/// axial load use [`fef_axial_uniform`](crate::fef_axial_uniform) instead. Use
+/// [`released_fixed_end`](crate::released_fixed_end) for a member with a hinge. The method is
+/// the [thermal expansion](https://en.wikipedia.org/wiki/Thermal_expansion).
 ///
 /// # See also
 ///

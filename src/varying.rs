@@ -131,6 +131,9 @@ fn gauss_load<T: Float>(w1: T, w2: T, a: T, b: T, l: T) -> [T; 4] {
     [half * c0, half * c1, half * c2, half * c3]
 }
 
+/// Tells you the end forces of a beam that carries a load that grows or falls in a straight
+/// line. Use it for the push of soil or water on a wall.
+///
 /// The fixed-end forces of a transverse load that varies linearly from `w1` at `a` to `w2` at `b`.
 ///
 /// # Usage
@@ -158,6 +161,13 @@ fn gauss_load<T: Float>(w1: T, w2: T, a: T, b: T, l: T) -> [T; 4] {
 /// assert!((f[1] + 36.0).abs() <= 16.0 * f64::EPSILON * 36.0);
 /// ```
 ///
+/// # How it fits
+///
+/// For a constant load on the same length use
+/// [`fef_partial_uniform`](crate::fef_partial_uniform). Pass the result as a member load to
+/// [`frame_solve`](crate::frame_solve). The method is the [Hermite
+/// interpolation](https://en.wikipedia.org/wiki/Hermite_interpolation).
+///
 /// # See also
 ///
 /// [`crate::fef_partial_uniform`] uses constant intensity over a partial span;
@@ -173,6 +183,9 @@ pub fn fef_linear<T: Float>(w1: T, w2: T, a: T, b: T, l: T) -> Result<[T; 6], Er
     values([z, -c0, -c1, z, -c2, -c3])
 }
 
+/// Tells you the end forces of a beam that carries an even load along its own axis. Use it
+/// for friction along a pipe.
+///
 /// The fixed-end forces of a uniform axial load `n` per unit length.
 ///
 /// # Usage
@@ -198,6 +211,12 @@ pub fn fef_linear<T: Float>(w1: T, w2: T, a: T, b: T, l: T) -> Result<[T; 6], Er
 /// assert_eq!(f[1].to_bits(), 0);
 /// ```
 ///
+/// # How it fits
+///
+/// For one axial force at one place use [`fef_axial_point`]. For a load
+/// across the beam use [`fef_uniform`](crate::fef_uniform). A heat load along the beam is
+/// [`fef_thermal`](crate::fef_thermal).
+///
 /// # See also
 ///
 /// [`fef_axial_point`] uses a concentrated force; [`crate::fef_uniform`] loads
@@ -210,6 +229,8 @@ pub fn fef_axial_uniform<T: Float>(n: T, l: T) -> Result<[T; 6], Error> {
     values([v, z, z, v, z, z])
 }
 
+/// Tells you the end forces of a beam that carries one push or pull along its axis at one place.
+///
 /// The fixed-end forces of an axial point load `p` at distance `a` from the start.
 ///
 /// # Usage
@@ -234,6 +255,11 @@ pub fn fef_axial_uniform<T: Float>(n: T, l: T) -> Result<[T; 6], Error> {
 /// assert_eq!(f[0].to_bits(), (-4.0_f64).to_bits());
 /// assert_eq!(f[3].to_bits(), (-4.0_f64).to_bits());
 /// ```
+///
+/// # How it fits
+///
+/// For a spread axial load use [`fef_axial_uniform`]. For a force
+/// across the beam use [`fef_point`](crate::fef_point).
 ///
 /// # See also
 ///
