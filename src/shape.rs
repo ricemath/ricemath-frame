@@ -2,7 +2,7 @@
 
 use crate::float::Float;
 use crate::uncertain::{
-    Field, PropagatedMany, Uncertain, UncertainError, Unavailable, flat, rows, single,
+    Field, PropagatedMany, Unavailable, Uncertain, UncertainError, flat, rows, single,
 };
 
 /// A flat array of outputs (identity).
@@ -30,7 +30,13 @@ pub(crate) fn shape_vec<T: Float, const M: usize, const N: usize>(
 }
 
 /// The outputs of a function with a matrix result.
-pub(crate) fn shape_mat<T: Float, const R: usize, const C: usize, const M: usize, const N: usize>(
+pub(crate) fn shape_mat<
+    T: Float,
+    const R: usize,
+    const C: usize,
+    const M: usize,
+    const N: usize,
+>(
     p: PropagatedMany<T, M, N>,
 ) -> [[Field<T>; C]; R] {
     rows(&p.outputs, Err(Unavailable { reason: "" }))

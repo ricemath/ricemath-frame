@@ -49,8 +49,8 @@
 use crate::element::{local_matrix, parts};
 use crate::error::{Error, check_finite, check_positive, values};
 use crate::float::Float;
-use crate::uncertain::Limit;
 use crate::model::Release;
+use crate::uncertain::Limit;
 
 /// Tells you how stiff a beam is when one or both ends have a hinge. Use it for a beam that
 /// is pinned to its neighbour.

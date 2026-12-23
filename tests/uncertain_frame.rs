@@ -1,16 +1,18 @@
 //! Given/When/Then tests of the uncertain forms of the frame functions.
 
+use ricemath_frame::Release;
 use ricemath_frame::element::{
     frame_local_geometric_stiffness, frame_local_geometric_stiffness_u, frame_local_stiffness,
     frame_local_stiffness_u,
 };
 use ricemath_frame::fixed_end::{
-    fef_partial_uniform_u, fef_point, fef_point_u, fef_uniform, fef_uniform_propagate,
-    fef_uniform_u, fef_point_propagate,
+    fef_partial_uniform_u, fef_point, fef_point_propagate, fef_point_u, fef_uniform,
+    fef_uniform_propagate, fef_uniform_u,
 };
-use ricemath_frame::frame3d::{amplify_p_delta_af, amplify_p_delta_af_u, local_stiffness, local_stiffness_u};
+use ricemath_frame::frame3d::{
+    amplify_p_delta_af, amplify_p_delta_af_u, local_stiffness, local_stiffness_u,
+};
 use ricemath_frame::inclined::{inclined_rotation, inclined_rotation_u};
-use ricemath_frame::Release;
 use ricemath_frame::release::{released_local_stiffness, released_local_stiffness_u};
 use ricemath_frame::uncertain::{Measured, UncertainError, WarningKind};
 
@@ -26,13 +28,7 @@ fn m(v: f64, s: f64) -> Measured<f64> {
 // result, and std_dev 0 for every input gives std_dev 0.
 #[test]
 fn value_bits_and_exact_inputs() {
-    let u = frame_local_stiffness_u(
-        ex(200.0),
-        ex(0.01),
-        ex(2e-4),
-        ex(4.0),
-    )
-    .unwrap();
+    let u = frame_local_stiffness_u(ex(200.0), ex(0.01), ex(2e-4), ex(4.0)).unwrap();
     let plain = frame_local_stiffness(200.0_f64, 0.01, 2e-4, 4.0).unwrap();
     for (ur, pr) in u.iter().zip(plain.iter()) {
         for (uf, pf) in ur.iter().zip(pr.iter()) {
@@ -71,7 +67,9 @@ fn monte_carlo_with_correlation() {
     let got = p.outputs[2].unwrap().std_dev;
     let mut seed = 12345_u64;
     let mut next = || {
-        seed = seed.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1_442_695_040_888_963_407);
+        seed = seed
+            .wrapping_mul(6_364_136_223_846_793_005)
+            .wrapping_add(1_442_695_040_888_963_407);
         f64::from(u32::try_from(seed >> 32).unwrap()) / 4_294_967_296.0
     };
     let mut gauss = || {
@@ -110,7 +108,10 @@ fn near_limit_names_the_input() {
 fn nominal_outside_range_is_an_error() {
     let e = fef_uniform_u(m(1.0, 0.0), m(-1.0, 0.1)).unwrap_err();
     assert!(matches!(e, UncertainError::Plain(_)));
-    assert_eq!(fef_uniform(1.0, -1.0).unwrap_err().to_string(), e.to_string());
+    assert_eq!(
+        fef_uniform(1.0, -1.0).unwrap_err().to_string(),
+        e.to_string()
+    );
 }
 
 // Given a single-output function, when p approaches p_cr, then it warns; the value matches plain.
@@ -133,7 +134,8 @@ fn bad_inputs() {
         fef_uniform_propagate([1.0, 1.0], [0.1, f64::INFINITY], None).unwrap_err(),
         UncertainError::BadStdDev { input: "l" }
     );
-    let bad = |r: [[f64; 2]; 2]| fef_uniform_propagate([1.0, 1.0], [0.1, 0.1], Some(&r)).unwrap_err();
+    let bad =
+        |r: [[f64; 2]; 2]| fef_uniform_propagate([1.0, 1.0], [0.1, 0.1], Some(&r)).unwrap_err();
     for r in [[[1.0, 0.5], [0.4, 1.0]], [[2.0, 0.0], [0.0, 1.0]]] {
         assert!(matches!(bad(r), UncertainError::BadCorrelation { .. }));
     }
@@ -150,12 +152,21 @@ fn bad_inputs() {
 #[test]
 fn matrices_and_f32() {
     let ex = Measured::exact;
-    let u = local_stiffness_u(ex(200.0), ex(80.0), ex(0.01), ex(2e-4), ex(3e-4), ex(1e-4), m(4.0, 0.1))
-        .unwrap();
+    let u = local_stiffness_u(
+        ex(200.0),
+        ex(80.0),
+        ex(0.01),
+        ex(2e-4),
+        ex(3e-4),
+        ex(1e-4),
+        m(4.0, 0.1),
+    )
+    .unwrap();
     let plain = local_stiffness(200.0_f64, 80.0, 0.01, 2e-4, 3e-4, 1e-4, 4.0).unwrap();
     assert_eq!(u[0][0].unwrap().value.to_bits(), plain[0][0].to_bits());
     assert!(u[0][0].unwrap().std_dev > 0.0);
-    let r = released_local_stiffness_u(ex(200.0), ex(0.01), ex(2e-4), m(4.0, 0.1), Release::Both).unwrap();
+    let r = released_local_stiffness_u(ex(200.0), ex(0.01), ex(2e-4), m(4.0, 0.1), Release::Both)
+        .unwrap();
     let pr = released_local_stiffness(200.0_f64, 0.01, 2e-4, 4.0, Release::Both).unwrap();
     assert_eq!(r[1][1].unwrap().value.to_bits(), pr[1][1].to_bits());
     let f = Measured::new(10.0_f32, 0.1).unwrap();
