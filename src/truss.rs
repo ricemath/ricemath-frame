@@ -112,6 +112,9 @@ fn axial<T: Float>(t: &Truss<'_, T>, b: &Bar<T>, u: &[T], strain: T) -> Result<[
     values([c, s, force])
 }
 
+/// Tells you how a whole truss moves under its loads, and what force each support gives. Use
+/// it when all members are pinned bars.
+///
 /// Solves the free stiffness equations `K u = P`, then recovers support reactions.
 ///
 /// # Usage
@@ -146,6 +149,14 @@ fn axial<T: Float>(t: &Truss<'_, T>, b: &Bar<T>, u: &[T], strain: T) -> Result<[
 /// assert_eq!(u, [3.0, 2.0]);
 /// assert_eq!(r, [-6.0, -8.0]);
 /// ```
+///
+/// # How it fits
+///
+/// Check the model with [`Truss::check`] and size the lists with
+/// [`Truss::dofs`] and [`work_len`](crate::work_len). Then call
+/// [`bar_forces`] with the `disp` result. For beams that bend use
+/// [`frame_solve`](crate::frame_solve). The method is the [direct stiffness
+/// method](https://en.wikipedia.org/wiki/Direct_stiffness_method).
 ///
 /// # See also
 ///
@@ -259,6 +270,9 @@ fn recover<T: Float>(t: &Truss<'_, T>, strain: &[T], u: &[T], r: &mut [T]) -> Re
     Ok(())
 }
 
+/// Tells you the pull or push in each bar of a truss after you solved it. Use it when you
+/// want to know which bars are in tension.
+///
 /// Returns each bar force `N = E (A/l) (c du + s dv)`, positive in tension.
 ///
 /// # Usage
@@ -291,6 +305,12 @@ fn recover<T: Float>(t: &Truss<'_, T>, strain: &[T], u: &[T], r: &mut [T]) -> Re
 /// bar_forces(&t, &[0.0, 0.0, 0.5, 0.0], &mut out).unwrap();
 /// assert_eq!(out, [2.0]); // Exact binary inputs and result.
 /// ```
+///
+/// # How it fits
+///
+/// Call it after [`truss_solve`], with the same truss and its `disp`. For
+/// frames use [`member_end_forces`](crate::member_end_forces). The method is the [Hooke's
+/// law](https://en.wikipedia.org/wiki/Hooke%27s_law).
 ///
 /// # See also
 ///

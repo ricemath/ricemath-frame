@@ -85,6 +85,9 @@ fn check_section<T: Float>(e: T, a: T, i: T) -> Result<(), Error> {
     check_positive("i", i)
 }
 
+/// Tells you how stiff one beam is, in the axes of the beam. Use it when you want the
+/// stiffness of a single beam of known length and material.
+///
 /// The local stiffness matrix of a plane frame element.
 ///
 /// With `p = EA/l`, `q = 12EI/l^3`, `g = 6EI/l^2`, `h = 4EI/l`, `h2 = 2EI/l`:
@@ -121,6 +124,14 @@ fn check_section<T: Float>(e: T, a: T, i: T) -> Result<(), Error> {
 /// assert!((k[1][1] - 3_000.0).abs() < 1e-9); // 12 EI / l^3
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`frame_global_stiffness`] when the beam is not along the
+/// X axis, and [`released_local_stiffness`](crate::released_local_stiffness) when an end has a
+/// hinge. [`frame_solve`](crate::frame_solve) builds these tables for you. The method is the
+/// [Euler–Bernoulli beam
+/// theory](https://en.wikipedia.org/wiki/Euler%E2%80%93Bernoulli_beam_theory).
+///
 /// # See also
 ///
 /// - [`frame_global_stiffness`]: same element, global axes.
@@ -135,6 +146,9 @@ pub fn frame_local_stiffness<T: Float>(e: T, a: T, i: T, l: T) -> Result<[[T; 6]
     Ok(k)
 }
 
+/// Tells you how stiff one beam is, when it lies at any angle in the structure. You give the
+/// two end points of the beam.
+///
 /// The stiffness matrix of a plane frame element in global axes, `T^T k T`.
 ///
 /// `start` and `end` are the coordinates of the end nodes; `c` and `s` are the direction
@@ -173,6 +187,12 @@ pub fn frame_local_stiffness<T: Float>(e: T, a: T, i: T, l: T) -> Result<[[T; 6]
 /// assert!((k[0][0] - 3_000.0).abs() < 1e-9);
 /// ```
 ///
+/// # How it fits
+///
+/// It is the global version of [`frame_local_stiffness`]. For a
+/// truss bar use [`truss_global_stiffness`]. The method is the
+/// [rotation matrix](https://en.wikipedia.org/wiki/Rotation_matrix).
+///
 /// # See also
 ///
 /// - [`frame_local_stiffness`]: local axes, from a length.
@@ -206,6 +226,9 @@ pub fn frame_global_stiffness<T: Float>(
     Ok(k)
 }
 
+/// Tells you how stiff one truss bar is, when it lies at any angle. A truss bar only pulls or
+/// pushes along its length.
+///
 /// The stiffness matrix of a truss bar in global axes (`[u1, v1, u2, v2]`).
 ///
 /// With `p = EA/l`: `[[cc, cs, -cc, -cs], [cs, ss, -cs, -ss], [-cc, -cs, cc, cs], [-cs,
@@ -235,6 +258,12 @@ pub fn frame_global_stiffness<T: Float>(
 /// let k = truss_global_stiffness(2.0e8_f64, 0.001, [0.0, 0.0], [3.0, 4.0]).unwrap();
 /// assert!((k[0][0] - 14_400.0).abs() < 1e-9 && (k[0][1] - 19_200.0).abs() < 1e-9);
 /// ```
+///
+/// # How it fits
+///
+/// [`truss_solve`](crate::truss_solve) builds this table for each bar. For a beam that bends,
+/// use [`frame_global_stiffness`]. The method is the [direction
+/// cosines](https://en.wikipedia.org/wiki/Direction_cosine).
 ///
 /// # See also
 ///

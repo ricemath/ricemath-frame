@@ -89,6 +89,9 @@ fn check_position<T: Float>(a: T, l: T) -> Result<(), Error> {
     }
 }
 
+/// Tells you the end forces of a beam that carries an even load along its whole length. Use
+/// it for the weight of a floor on a beam.
+///
 /// Fixed-end forces for a uniform transverse load over the whole member.
 ///
 /// Returns `[0, -wl/2, -wl²/12, 0, -wl/2, wl²/12]`.
@@ -115,6 +118,15 @@ fn check_position<T: Float>(a: T, l: T) -> Result<(), Error> {
 /// assert!((v[2] - 40.0 / 3.0).abs() < 1e-12); // -w l^2 / 12
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`fef_partial_uniform`] when the load covers only a part,
+/// and [`fef_linear`](crate::fef_linear) when it grows or falls along the member. Put the
+/// result in a member load of [`frame_solve`](crate::frame_solve), and call
+/// [`released_fixed_end`](crate::released_fixed_end) first for a member with a hinge.
+/// [`fef_uniform_batch`](crate::fef_uniform_batch) does many members at once. The method is the
+/// [fixed end moment](https://en.wikipedia.org/wiki/Fixed_end_moment).
+///
 /// # See also
 ///
 /// - [`fef_partial_uniform`]: uniform load on `[a, b]`.
@@ -129,6 +141,9 @@ pub fn fef_uniform<T: Float>(w: T, l: T) -> Result<[T; 6], Error> {
     values([T::ZERO, v, -m, T::ZERO, v, m])
 }
 
+/// Tells you the end forces of a beam when an even load covers only a part of it. Use it for
+/// a stack of goods on a part of a beam.
+///
 /// Fixed-end forces for a uniform transverse load on `[a, b]`.
 ///
 /// Returns minus the integrals of `w [N1, N2, N3, N4]`, with zero axial entries.
@@ -157,6 +172,13 @@ pub fn fef_uniform<T: Float>(w: T, l: T) -> Result<[T; 6], Error> {
 /// assert!((v[1] - 16.25).abs() < 1e-12 && (v[4] - 3.75).abs() < 1e-12);
 /// ```
 ///
+/// # How it fits
+///
+/// It is the general form of [`fef_uniform`]; for `a = 0` and `b = l` the
+/// two agree. For a load that changes along the member use [`fef_linear`](crate::fef_linear).
+/// The method is the [Gauss–Legendre
+/// quadrature](https://en.wikipedia.org/wiki/Gaussian_quadrature).
+///
 /// # See also
 ///
 /// - [`fef_uniform`]: uniform load on the whole member.
@@ -173,6 +195,9 @@ pub fn fef_partial_uniform<T: Float>(w: T, a: T, b: T, l: T) -> Result<[T; 6], E
     values([T::ZERO, -v1, -m1, T::ZERO, -v2, -m2])
 }
 
+/// Tells you the end forces of a beam that carries one force at one place. Use it for a
+/// machine that stands on a beam.
+///
 /// Fixed-end forces for a transverse point load `p` at distance `a`.
 ///
 /// Returns `[0, -p N1, -p N2, 0, -p N3, -p N4]` using the factored Hermite functions.
@@ -198,6 +223,14 @@ pub fn fef_partial_uniform<T: Float>(w: T, a: T, b: T, l: T) -> Result<[T; 6], E
 /// assert_eq!(v, [0.0, 4.0, 4.0, 0.0, 4.0, -4.0]);
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`fef_couple`] for a moment at a place,
+/// [`fef_axial_point`](crate::fef_axial_point) for a force along the beam, and
+/// [`fef_uniform`] for a load that spreads. A force on a node is a nodal
+/// load of [`frame_solve`](crate::frame_solve), not a member load. The method is the [Hermite
+/// interpolation](https://en.wikipedia.org/wiki/Hermite_interpolation).
+///
 /// # See also
 ///
 /// - [`fef_couple`]: applied couple.
@@ -211,6 +244,9 @@ pub fn fef_point<T: Float>(p: T, a: T, l: T) -> Result<[T; 6], Error> {
     values([T::ZERO, -(p * n1), -(p * n2), T::ZERO, -(p * n3), -(p * n4)])
 }
 
+/// Tells you the end forces of a beam that carries one turning force at one place. Use it for
+/// a bracket that pushes a moment into a beam.
+///
 /// Fixed-end forces for a counterclockwise couple `m` at distance `a`.
 ///
 /// Returns `[0, -m d1, -m d2, 0, -m d3, -m d4]`, where, for `xi = a/l`,
@@ -237,6 +273,12 @@ pub fn fef_point<T: Float>(p: T, a: T, l: T) -> Result<[T; 6], Error> {
 /// let v = fef_couple(8.0_f64, 2.0, 4.0).unwrap();
 /// assert_eq!(v, [0.0, 3.0, 2.0, 0.0, -3.0, 2.0]);
 /// ```
+///
+/// # How it fits
+///
+/// Use [`fef_point`] for a force at a place. A moment that acts on a node,
+/// and not on the member, is a nodal load of [`frame_solve`](crate::frame_solve). The method is
+/// the [Hermite interpolation](https://en.wikipedia.org/wiki/Hermite_interpolation).
 ///
 /// # See also
 ///

@@ -122,6 +122,9 @@ pub struct Frame<'a, T> {
     pub member_loads: &'a [MemberLoad<T>],
 }
 
+/// Tells you how much work space the solvers need. You give the number of degrees of freedom,
+/// and you get the size of the work list to prepare.
+///
 /// The length of the work slice of a structure with `n` degrees of freedom in all:
 /// `n * (n + 1)`.
 ///
@@ -136,6 +139,11 @@ pub struct Frame<'a, T> {
 /// use ricemath_frame::work_len;
 /// assert_eq!(work_len(6), 42);
 /// ```
+///
+/// # How it fits
+///
+/// Call it after [`Truss::dofs`] or [`Frame::dofs`] and
+/// before [`truss_solve`](crate::truss_solve) or [`frame_solve`](crate::frame_solve).
 ///
 /// # See also
 ///
@@ -238,6 +246,9 @@ fn check_loads<T: Float>(loads: &[NodalLoad<T>], n_nodes: usize, dofs: usize) ->
 }
 
 impl<T: Float> Truss<'_, T> {
+    /// Tells you how many ways the nodes of a truss can move. You need this number to size the
+    /// lists for `truss_solve`.
+    ///
     /// The number of degrees of freedom: `2 * nodes.len()`.
     ///
     /// # Usage
@@ -255,6 +266,11 @@ impl<T: Float> Truss<'_, T> {
     /// assert_eq!(truss.dofs(), 4);
     /// ```
     ///
+    /// # How it fits
+    ///
+    /// Use the result to size `disp` and `react` for [`truss_solve`](crate::truss_solve), and give
+    /// it to [`work_len`] to size `work`.
+    ///
     /// # See also
     ///
     /// - [`work_len`]: length of `work` for this count.
@@ -264,6 +280,9 @@ impl<T: Float> Truss<'_, T> {
         2 * self.nodes.len()
     }
 
+    /// Checks that a truss description is complete and makes sense. Use it before you trust the
+    /// data of a model.
+    ///
     /// Checks the input rules of the truss, in this order: nodes (finite); each bar (node
     /// indices in range and different, `e` and `area` finite and greater than 0, the ends not
     /// at one point); supports (node index, springs finite and at least 0, no spring on a
@@ -291,6 +310,12 @@ impl<T: Float> Truss<'_, T> {
     /// assert!(truss.check().is_ok());
     /// ```
     ///
+    /// # How it fits
+    ///
+    /// [`truss_solve`](crate::truss_solve) and [`bar_forces`](crate::bar_forces) call this check
+    /// themselves, so call it on its own only to find a fault early. The matching check for beams
+    /// is [`Frame::check`].
+    ///
     /// # See also
     ///
     /// - [`Frame::check`](crate::Frame::check): the frame rules.
@@ -309,6 +334,9 @@ impl<T: Float> Truss<'_, T> {
 }
 
 impl<T: Float> Frame<'_, T> {
+    /// Tells you how many ways the nodes of a frame can move. You need this number to size the
+    /// lists for `frame_solve`.
+    ///
     /// The number of degrees of freedom: `3 * nodes.len()`.
     ///
     /// # Usage
@@ -327,6 +355,11 @@ impl<T: Float> Frame<'_, T> {
     /// assert_eq!(frame.dofs(), 6);
     /// ```
     ///
+    /// # How it fits
+    ///
+    /// Use the result to size `disp` and `react` for [`frame_solve`](crate::frame_solve), and give
+    /// it to [`work_len`] to size `work`.
+    ///
     /// # See also
     ///
     /// - [`work_len`]: length of `work` for this count.
@@ -336,6 +369,9 @@ impl<T: Float> Frame<'_, T> {
         3 * self.nodes.len()
     }
 
+    /// Checks that a frame description is complete and makes sense. Use it before you trust the
+    /// data of a model.
+    ///
     /// Checks the input rules of the frame, in this order: nodes (finite); each member (node
     /// indices in range and different, `e`, `area` and `inertia` finite and greater than 0,
     /// the ends not at one point); supports (node index, springs finite and at least 0, no
@@ -364,6 +400,12 @@ impl<T: Float> Frame<'_, T> {
     /// let frame = Frame { nodes: &nodes, members: &[m], supports: &[], loads: &[], member_loads: &[] };
     /// assert!(frame.check().is_ok());
     /// ```
+    ///
+    /// # How it fits
+    ///
+    /// [`frame_solve`](crate::frame_solve) and [`member_end_forces`](crate::member_end_forces) call
+    /// this check themselves. The matching check for pinned bars is
+    /// [`Truss::check`].
     ///
     /// # See also
     ///

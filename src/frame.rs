@@ -160,6 +160,9 @@ fn forces<T: Float>(p: &Parts<T>, ds: [usize; 6], u: &[T]) -> Result<[T; 6], Err
     values(q)
 }
 
+/// Tells you how a whole frame moves under its loads, and what force and moment each support
+/// gives. Use it for any frame of beams, with or without hinges.
+///
 /// Solves `K u = P - sum(T^T fef)` and recovers support reactions.
 /// Checks `frame.check()`, then the lengths of `work`, `disp`, and `react` in order.
 ///
@@ -196,6 +199,15 @@ fn forces<T: Float>(p: &Parts<T>, ds: [usize; 6], u: &[T]) -> Result<[T; 6], Err
 /// assert!((disp[4] + 640.0 / 48_000.0).abs() < 1e-12); // -P l^3 / (3 EI)
 /// assert!((react[1] - 10.0).abs() < 1e-9 && (react[2] - 40.0).abs() < 1e-9);
 /// ```
+///
+/// # How it fits
+///
+/// Check the model with [`Frame::check`], size the lists with
+/// [`Frame::dofs`] and [`work_len`](crate::work_len), and make member loads
+/// with the `fef_` functions. After the solve call
+/// [`member_end_forces`]. For pinned bars only, use
+/// [`truss_solve`](crate::truss_solve). The method is the [direct stiffness
+/// method](https://en.wikipedia.org/wiki/Direct_stiffness_method).
 ///
 /// # See also
 ///
@@ -350,6 +362,9 @@ fn reactions<T: Float>(
     Ok(())
 }
 
+/// Tells you the forces at both ends of each member after you solved a frame. Use it to see
+/// what each beam carries.
+///
 /// Recovers local forces on each member, `q = k T u + fef`.
 /// Checks `frame.check()`, then `disp.len() == frame.dofs()` and one `out` per member.
 ///
@@ -385,6 +400,13 @@ fn reactions<T: Float>(
 /// member_end_forces(&frame, &disp, &mut out).unwrap();
 /// assert!((out[0][1] - 10.0).abs() < 1e-9 && (out[0][2] - 40.0).abs() < 1e-9);
 /// ```
+///
+/// # How it fits
+///
+/// Call it after [`frame_solve`], with the same frame. Then use the six
+/// numbers as `q` in [`section_forces`](crate::section_forces) to look inside the member. For a
+/// truss use [`bar_forces`](crate::bar_forces). The method is the [stiffness
+/// matrix](https://en.wikipedia.org/wiki/Stiffness_matrix).
 ///
 /// # See also
 ///

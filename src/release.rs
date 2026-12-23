@@ -51,6 +51,9 @@ use crate::error::{Error, check_finite, check_positive, values};
 use crate::float::Float;
 use crate::model::Release;
 
+/// Tells you how stiff a beam is when one or both ends have a hinge. Use it for a beam that
+/// is pinned to its neighbour.
+///
 /// The local stiffness with released end rotations removed by static condensation.
 ///
 /// # Usage
@@ -75,6 +78,13 @@ use crate::model::Release;
 /// assert_eq!(k[1][1], 3.0); // Exact binary inputs and result.
 /// assert_eq!(k[2][2].to_bits(), 0);
 /// ```
+///
+/// # How it fits
+///
+/// Use it instead of [`frame_local_stiffness`](crate::frame_local_stiffness) for a member with
+/// a hinge. Use [`released_fixed_end`] for the loads of the same
+/// member; [`frame_solve`](crate::frame_solve) does both for you. The method is the [static
+/// condensation](https://en.wikipedia.org/wiki/Guyan_reduction).
 ///
 /// # See also
 ///
@@ -243,6 +253,9 @@ fn condense<T: Float>(k: &mut [[T; 6]; 6], pivot: [T; 6], column: [T; 6], diagon
     }
 }
 
+/// Changes the end forces of a load when a member has a hinge. Use it after one of the `fef_`
+/// functions, for a member with a hinge.
+///
 /// The fixed-end forces with zero moment at each released end.
 ///
 /// # Usage
@@ -266,6 +279,13 @@ fn condense<T: Float>(k: &mut [[T; 6]; 6], pivot: [T; 6], column: [T; 6], diagon
 /// let f = released_fixed_end(2.0_f64, [0.0, 0.0, 4.0, 0.0, 0.0, 0.0], Release::Start).unwrap();
 /// assert_eq!(f, [0.0, -3.0, 0.0, 0.0, 3.0, -2.0]); // Exact binary values.
 /// ```
+///
+/// # How it fits
+///
+/// Call it once on the result of a `fef_` function such as [`fef_uniform`](crate::fef_uniform).
+/// The matching stiffness is [`released_local_stiffness`]. Do
+/// not apply it twice. The method is the [static
+/// condensation](https://en.wikipedia.org/wiki/Guyan_reduction).
 ///
 /// # See also
 ///

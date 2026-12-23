@@ -51,6 +51,9 @@
 use crate::error::{Error, check_finite, check_positive, invalid, values};
 use crate::float::Float;
 
+/// Tells you the axial force, shear force and moment at one place along a member. Use it to
+/// find the place where the moment is largest.
+///
 /// The section forces `[N, V, M]` at station `x` in local axes.
 ///
 /// From start end forces `[N1, V1, M1]`, the result is
@@ -81,6 +84,12 @@ use crate::float::Float;
 /// assert_eq!([n, v, m], [0.0, 0.0, 20.0]);
 /// ```
 ///
+/// # How it fits
+///
+/// Take `q` from [`member_end_forces`](crate::member_end_forces). Use
+/// [`section_deflection`] for how far the member bends at the same
+/// place. The method is the [bending moment](https://en.wikipedia.org/wiki/Bending_moment).
+///
 /// # See also
 ///
 /// - [`section_deflection`]: displacements at the station.
@@ -100,6 +109,9 @@ pub fn section_forces<T: Float>(q: [T; 6], w: T, n: T, l: T, x: T) -> Result<[T;
     ])
 }
 
+/// Tells you how far a member bends at one place along its length. Use it to check the sag of
+/// a beam.
+///
 /// The local displacements `[u, v]` at station `x`.
 ///
 /// With `xi = x/l`, `eta = (l-x)/l`, axial displacement is `u1*eta + u2*xi`.
@@ -130,6 +142,13 @@ pub fn section_forces<T: Float>(q: [T; 6], w: T, n: T, l: T, x: T) -> Result<[T;
 /// assert_eq!(u, 0.0);
 /// assert!((v + 2560.0 / 6_144_000.0).abs() < 1e-15);
 /// ```
+///
+/// # How it fits
+///
+/// The six end movements `d` are in the local axes of the member; take them from the `disp` of
+/// [`frame_solve`](crate::frame_solve) and turn them to those axes. Use
+/// [`section_forces`] for forces at the same place. The method is the
+/// [Hermite interpolation](https://en.wikipedia.org/wiki/Hermite_interpolation).
 ///
 /// # See also
 ///
