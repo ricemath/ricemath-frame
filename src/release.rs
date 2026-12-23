@@ -420,7 +420,7 @@ fn spring_inverse<T: Float>(c: T, k1: T, k2: T) -> Result<[T; 3], Error> {
 crate::shape::uncertain_fn! {
     module = "ricemath_frame::release", plain = released_local_stiffness, u = released_local_stiffness_u, propagate = released_local_stiffness_propagate,
     inputs = [e, a, i, l], n = 4, m = 36,
-    limits = |_: &[f64; 4]| [Limit::POSITIVE; 4], ret = [[crate::uncertain::Field<T>; 6]; 6], flat = crate::shape::flat_mat, shape = crate::shape::shape_mat,
+    limits = |_: &[f64; 4]| [Limit::POSITIVE; 4], ret = [[crate::uncertain::Field<T>; 6]; 6], flat = crate::shape::flat_mat, shape = |p| Ok(crate::shape::shape_mat(p)),
     margs = "Measured::new(200.0_f64, 0.01).unwrap(), Measured::new(0.01_f64, 0.01).unwrap(), Measured::new(0.0002_f64, 0.01).unwrap(), Measured::new(4.0_f64, 0.01).unwrap()", args = "200.0_f64, 0.01_f64, 0.0002_f64, 4.0_f64", eargs = ", Release::Start",
     peek = "u[0][0].unwrap().value.to_bits() == plain[0][0].to_bits()", extra = [release: Release], uses = "use ricemath_frame::Release;",
 }
@@ -428,7 +428,7 @@ crate::shape::uncertain_fn! {
 crate::shape::uncertain_fn! {
     module = "ricemath_frame::release", plain = timoshenko_local_stiffness, u = timoshenko_local_stiffness_u, propagate = timoshenko_local_stiffness_propagate,
     inputs = [e, g, a, a_shear, i, l], n = 6, m = 36,
-    limits = |_: &[f64; 6]| [Limit::POSITIVE; 6], ret = [[crate::uncertain::Field<T>; 6]; 6], flat = crate::shape::flat_mat, shape = crate::shape::shape_mat,
+    limits = |_: &[f64; 6]| [Limit::POSITIVE; 6], ret = [[crate::uncertain::Field<T>; 6]; 6], flat = crate::shape::flat_mat, shape = |p| Ok(crate::shape::shape_mat(p)),
     margs = "Measured::new(200.0_f64, 0.01).unwrap(), Measured::new(80.0_f64, 0.01).unwrap(), Measured::new(0.01_f64, 0.01).unwrap(), Measured::new(0.005_f64, 0.01).unwrap(), Measured::new(0.0002_f64, 0.01).unwrap(), Measured::new(4.0_f64, 0.01).unwrap()", args = "200.0_f64, 80.0_f64, 0.01_f64, 0.005_f64, 0.0002_f64, 4.0_f64", eargs = "",
     peek = "u[0][0].unwrap().value.to_bits() == plain[0][0].to_bits()", extra = [], uses = "",
 }
@@ -436,7 +436,7 @@ crate::shape::uncertain_fn! {
 crate::shape::uncertain_fn! {
     module = "ricemath_frame::release", plain = spring_local_stiffness, u = spring_local_stiffness_u, propagate = spring_local_stiffness_propagate,
     inputs = [e, a, i, l, k1, k2], n = 6, m = 36,
-    limits = |_: &[f64; 6]| [Limit::POSITIVE, Limit::POSITIVE, Limit::POSITIVE, Limit::POSITIVE, Limit::NONE, Limit::NONE], ret = [[crate::uncertain::Field<T>; 6]; 6], flat = crate::shape::flat_mat, shape = crate::shape::shape_mat,
+    limits = |_: &[f64; 6]| [Limit::POSITIVE, Limit::POSITIVE, Limit::POSITIVE, Limit::POSITIVE, Limit::NONE, Limit::NONE], ret = [[crate::uncertain::Field<T>; 6]; 6], flat = crate::shape::flat_mat, shape = |p| Ok(crate::shape::shape_mat(p)),
     margs = "Measured::new(200.0_f64, 0.01).unwrap(), Measured::new(0.01_f64, 0.01).unwrap(), Measured::new(0.0002_f64, 0.01).unwrap(), Measured::new(4.0_f64, 0.01).unwrap(), Measured::new(1000.0_f64, 0.01).unwrap(), Measured::new(2000.0_f64, 0.01).unwrap()", args = "200.0_f64, 0.01_f64, 0.0002_f64, 4.0_f64, 1000.0_f64, 2000.0_f64", eargs = "",
     peek = "u[0][0].unwrap().value.to_bits() == plain[0][0].to_bits()", extra = [], uses = "",
 }

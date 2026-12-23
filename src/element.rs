@@ -376,7 +376,7 @@ pub fn frame_global_geometric_stiffness<T: Float>(
 crate::shape::uncertain_fn! {
     module = "ricemath_frame::element", plain = frame_local_stiffness, u = frame_local_stiffness_u, propagate = frame_local_stiffness_propagate,
     inputs = [e, a, i, l], n = 4, m = 36,
-    limits = |_: &[f64; 4]| [Limit::POSITIVE; 4], ret = [[crate::uncertain::Field<T>; 6]; 6], flat = crate::shape::flat_mat, shape = crate::shape::shape_mat,
+    limits = |_: &[f64; 4]| [Limit::POSITIVE; 4], ret = [[crate::uncertain::Field<T>; 6]; 6], flat = crate::shape::flat_mat, shape = |p| Ok(crate::shape::shape_mat(p)),
     margs = "Measured::new(200.0_f64, 0.01).unwrap(), Measured::new(0.01_f64, 0.01).unwrap(), Measured::new(0.0002_f64, 0.01).unwrap(), Measured::new(4.0_f64, 0.01).unwrap()", args = "200.0_f64, 0.01_f64, 0.0002_f64, 4.0_f64", eargs = "",
     peek = "u[0][0].unwrap().value.to_bits() == plain[0][0].to_bits()", extra = [], uses = "",
 }
@@ -384,7 +384,7 @@ crate::shape::uncertain_fn! {
 crate::shape::uncertain_fn! {
     module = "ricemath_frame::element", plain = frame_local_geometric_stiffness, u = frame_local_geometric_stiffness_u, propagate = frame_local_geometric_stiffness_propagate,
     inputs = [n, l], n = 2, m = 36,
-    limits = |_: &[f64; 2]| [Limit::NONE, Limit::POSITIVE], ret = [[crate::uncertain::Field<T>; 6]; 6], flat = crate::shape::flat_mat, shape = crate::shape::shape_mat,
+    limits = |_: &[f64; 2]| [Limit::NONE, Limit::POSITIVE], ret = [[crate::uncertain::Field<T>; 6]; 6], flat = crate::shape::flat_mat, shape = |p| Ok(crate::shape::shape_mat(p)),
     margs = "Measured::new(-10.0_f64, 0.01).unwrap(), Measured::new(4.0_f64, 0.01).unwrap()", args = "-10.0_f64, 4.0_f64", eargs = "",
     peek = "u[1][1].unwrap().value.to_bits() == plain[1][1].to_bits()", extra = [], uses = "",
 }

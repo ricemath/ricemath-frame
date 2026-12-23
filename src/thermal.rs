@@ -106,7 +106,7 @@ pub fn fef_thermal<T: Float>(
 crate::shape::uncertain_fn! {
     module = "ricemath_frame::thermal", plain = fef_thermal, u = fef_thermal_u, propagate = fef_thermal_propagate,
     inputs = [e, a, i, alpha, dt, dt_grad, depth], n = 7, m = 6,
-    limits = |_: &[f64; 7]| [Limit::POSITIVE, Limit::POSITIVE, Limit::POSITIVE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::POSITIVE], ret = [crate::uncertain::Field<T>; 6], flat = crate::shape::flat_vec, shape = crate::shape::shape_vec,
+    limits = |_: &[f64; 7]| [Limit::POSITIVE, Limit::POSITIVE, Limit::POSITIVE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::POSITIVE], ret = [crate::uncertain::Field<T>; 6], flat = crate::shape::flat_vec, shape = |p| Ok(crate::shape::shape_vec(p)),
     margs = "Measured::new(200.0_f64, 0.01).unwrap(), Measured::new(0.01_f64, 0.01).unwrap(), Measured::new(0.0002_f64, 0.01).unwrap(), Measured::new(0.00001_f64, 0.01).unwrap(), Measured::new(20.0_f64, 0.01).unwrap(), Measured::new(10.0_f64, 0.01).unwrap(), Measured::new(0.3_f64, 0.01).unwrap()", args = "200.0_f64, 0.01_f64, 0.0002_f64, 0.00001_f64, 20.0_f64, 10.0_f64, 0.3_f64", eargs = "",
     peek = "u[0].unwrap().value.to_bits() == plain[0].to_bits()", extra = [], uses = "",
 }

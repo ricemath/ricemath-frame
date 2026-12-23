@@ -133,7 +133,7 @@ pub fn inclined_restore<T: Float>(v: &mut [T], node: usize, cos: T, sin: T) -> R
 crate::shape::uncertain_fn! {
     module = "ricemath_frame::inclined", plain = inclined_rotation, u = inclined_rotation_u, propagate = inclined_rotation_propagate,
     inputs = [cos, sin], n = 2, m = 9,
-    limits = |_: &[f64; 2]| [Limit::NONE, Limit::NONE], ret = [[crate::uncertain::Field<T>; 3]; 3], flat = crate::shape::flat_mat, shape = crate::shape::shape_mat,
+    limits = |_: &[f64; 2]| [Limit::NONE, Limit::NONE], ret = [[crate::uncertain::Field<T>; 3]; 3], flat = crate::shape::flat_mat, shape = |p| Ok(crate::shape::shape_mat(p)),
     margs = "Measured::new(0.6_f64, 0.0).unwrap(), Measured::new(0.8_f64, 0.0).unwrap()", args = "0.6_f64, 0.8_f64", eargs = "",
     peek = "u[0][0].unwrap().value.to_bits() == plain[0][0].to_bits()", extra = [], uses = "",
 }

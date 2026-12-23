@@ -40,7 +40,7 @@ impl<T: Float> Measured<T> {
     ///
     /// # See also
     ///
-    /// - [`Measured::exact`]: an input with std_dev 0.
+    /// - [`Measured::exact`]: an input with `std_dev` 0.
     pub fn new(value: T, std_dev: T) -> Result<Self, UncertainError> {
         if std_dev.is_finite() && std_dev >= T::ZERO {
             Ok(Self { value, std_dev })
@@ -49,7 +49,7 @@ impl<T: Float> Measured<T> {
         }
     }
 
-    /// Makes an exact input (std_dev 0).
+    /// Makes an exact input (`std_dev` 0).
     ///
     /// # Usage
     ///
@@ -68,7 +68,7 @@ impl<T: Float> Measured<T> {
     ///
     /// # See also
     ///
-    /// - [`Measured::new`]: an input with a std_dev.
+    /// - [`Measured::new`]: an input with a `std_dev`.
     #[must_use]
     pub fn exact(value: T) -> Self {
         Self {
@@ -195,7 +195,7 @@ pub type Field<T> = Result<Uncertain<T>, Unavailable>;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum UncertainError {
-    /// A std_dev is negative, infinite or NaN; `input` names it (empty for [`Measured::new`]).
+    /// A `std_dev` is negative, infinite or NaN; `input` names it (empty for [`Measured::new`]).
     BadStdDev {
         /// The input.
         input: &'static str,
@@ -214,7 +214,7 @@ pub enum UncertainError {
 impl fmt::Display for UncertainError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::BadStdDev { input } if input.is_empty() => {
+            Self::BadStdDev { input: "" } => {
                 write!(f, "std_dev is negative, infinite or NaN")
             }
             Self::BadStdDev { input } => {
@@ -471,10 +471,10 @@ fn check_correlation<T: Float, const N: usize>(r: &[[T; N]; N]) -> Result<(), Un
     for i in 0..N {
         for j in 0..N {
             let (a, b) = (at(&m, i, j), at(&m, j, i));
-            if a != b {
+            if (a - b).abs() > 0.0 {
                 return bad("is not symmetric");
             }
-            if i == j && a != 1.0 {
+            if i == j && (a - 1.0).abs() > 0.0 {
                 return bad("must have 1 on the diagonal");
             }
             if a.abs() > 1.0 {
@@ -509,7 +509,7 @@ fn check_correlation<T: Float, const N: usize>(r: &[[T; N]; N]) -> Result<(), Un
     Ok(())
 }
 
-/// Runs `f` on numbers that carry derivatives and builds the outputs with their std_dev.
+/// Runs `f` on numbers that carry derivatives and builds the outputs with their `std_dev`.
 pub(crate) fn propagate<T: Float, const N: usize, const M: usize, const S: bool>(
     names: &[&'static str; N],
     limits: &[Limit; N],
@@ -597,7 +597,7 @@ pub(crate) fn single<T: Float, const N: usize>(
     }
 }
 
-/// Splits `Measured` inputs into value and std_dev arrays.
+/// Splits `Measured` inputs into value and `std_dev` arrays.
 pub(crate) fn split<T: Float, const N: usize>(m: [Measured<T>; N]) -> ([T; N], [T; N]) {
     (m.map(|x| x.value), m.map(|x| x.std_dev))
 }

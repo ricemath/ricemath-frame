@@ -72,7 +72,7 @@ fn monte_carlo_with_correlation() {
     let mut seed = 12345_u64;
     let mut next = || {
         seed = seed.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1_442_695_040_888_963_407);
-        (seed >> 11) as f64 / (1_u64 << 53) as f64
+        f64::from(u32::try_from(seed >> 32).unwrap()) / 4_294_967_296.0
     };
     let mut gauss = || {
         let (a, b) = (next().max(1e-300), next());
