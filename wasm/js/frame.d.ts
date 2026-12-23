@@ -6,6 +6,9 @@ export const STATUS: Readonly<{
   NULL_POINTER: 4;
   PANIC: 5;
   UNKNOWN_ERROR: 6;
+  BAD_STD_DEV: 7;
+  BAD_CORRELATION: 8;
+  UNAVAILABLE: 9;
   BAD_CALL: 100;
 }>;
 
@@ -29,25 +32,45 @@ export type PDeltaResult = Readonly<{
   iterations: number;
 }>;
 type List = (...args: Arg[]) => Float64Array;
+/** A measured number: the value and its standard deviation (in the unit of the value). */
+export type Measured = Readonly<{ value: number; stdDev: number }>;
+/** An argument of the uncertain call: a plain number or a measured number. */
+export type UArg = number | Measured;
+/** Result of the uncertain call; the gradient has one row of inputs for each output, row by row. */
+export type UncertainResult = Readonly<{
+  value: Float64Array;
+  stdDev: Float64Array;
+  gradient: Float64Array;
+  inputs: number;
+  /** One text for each input that is near the end of its range (near_limit). */
+  warnings: string[];
+  /** Output number to the reason, for an output that has no correct standard deviation. */
+  unavailable: Record<string, string>;
+}>;
+/** The plain call comes first; a call with a measured number gives an uncertain result. */
+type UList = {
+  (...args: Arg[]): Float64Array;
+  (...args: (Arg | Measured)[]): UncertainResult;
+};
 type Solve = (...args: Arg[]) => SolveResult;
 
 export interface Functions {
   call(name: string, args: Arg[]): Float64Array;
-  frameLocalStiffness: List;
+  frameLocalStiffness: UList;
   frameGlobalStiffness: List;
   trussGlobalStiffness: List;
-  releasedLocalStiffness: List;
+  releasedLocalStiffness: UList;
   releasedFixedEnd: List;
   localLoad: List;
   projectedLoad: List;
-  fefUniform: List;
-  fefPartialUniform: List;
-  fefPoint: List;
-  fefCouple: List;
-  fefLinear: List;
-  fefAxialUniform: List;
-  fefAxialPoint: List;
-  fefThermal: List;
+  fefUniform: UList;
+  fefPartialUniform: UList;
+  fefPoint: UList;
+  fefCouple: UList;
+  fefLinear: UList;
+  fefAxialUniform: UList;
+  fefAxialPoint: UList;
+  fefThermal: UList;
   sectionForces: List;
   sectionDeflection: List;
   ldltSolve: List;
@@ -62,24 +85,24 @@ export interface Functions {
   sectionDeflectionPoint: List;
   sectionDeflectionCouple: List;
   sectionDeflectionLinear: List;
-  frameLocalGeometricStiffness: List;
+  frameLocalGeometricStiffness: UList;
   frameGlobalGeometricStiffness: List;
   frameSolveWithAxial: Solve;
   frameSolvePDelta: (...args: Arg[]) => PDeltaResult;
   frameSolvePrescribed: Solve;
   checkSlices: List;
-  timoshenkoLocalStiffness: List;
+  timoshenkoLocalStiffness: UList;
   timoshenkoGlobalStiffness: List;
-  springLocalStiffness: List;
+  springLocalStiffness: UList;
   springFixedEnd: List;
   trussSolveImposed: Solve;
   barForcesImposed: List;
   frame3dRotation: List;
-  frame3dLocalStiffness: List;
+  frame3dLocalStiffness: UList;
   frame3dGlobalStiffness: List;
-  frame3dAmplifyPDeltaAf: List;
+  frame3dAmplifyPDeltaAf: UList;
   frame3dCombine: List;
-  inclinedRotation: List;
+  inclinedRotation: UList;
   /** Gives the rotated `k` (n * n values) followed by the rotated `f` (n values). */
   inclinedRestrain: List;
   inclinedRestore: List;
