@@ -3,8 +3,7 @@
 
 use ricemath_frame::element::frame_local_stiffness_propagate;
 use ricemath_frame::fixed_end::{
-    fef_couple_propagate, fef_partial_uniform_propagate, fef_point_propagate,
-    fef_uniform_propagate,
+    fef_couple_propagate, fef_partial_uniform_propagate, fef_point_propagate, fef_uniform_propagate,
 };
 use ricemath_frame::varying::{
     fef_axial_point_propagate, fef_axial_uniform_propagate, fef_linear_propagate,
