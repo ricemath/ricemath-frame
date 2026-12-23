@@ -338,19 +338,19 @@ contains
     type(rm_frame_error_detail), intent(inout), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: res
-    real(c_double) :: v(4), s(4), g(4, 36)
-    real(c_double), target :: ct(4, 4)
-    type(c_ptr) :: cp
+    real(c_double) :: zv(4), zs(4), zg(4, 36)
+    real(c_double), target :: zt(4, 4)
+    type(c_ptr) :: zp
     allocate (out%value(36), out%std_dev(36), out%note(36), out%gradient(36, 4))
-    v = [e%value, a%value, i%value, l%value]
-    s = [e%std_dev, a%std_dev, i%std_dev, l%std_dev]
-    cp = c_null_ptr
+    zv = [e%value, a%value, i%value, l%value]
+    zs = [e%std_dev, a%std_dev, i%std_dev, l%std_dev]
+    zp = c_null_ptr
     if (present(corr)) then
-      ct = transpose(corr)
-      cp = c_loc(ct)
+      zt = transpose(corr)
+      zp = c_loc(zt)
     end if
-    res = c_frame_local_stiffness(v, s, cp, out%value, out%std_dev, out%note, g, detail)
-    out%gradient = transpose(g)
+    res = c_frame_local_stiffness(zv, zs, zp, out%value, out%std_dev, out%note, zg, detail)
+    out%gradient = transpose(zg)
   end function rm_frame_frame_local_stiffness_u
 
   function rm_frame_frame_local_geometric_stiffness_u(n, l, out, detail, corr) result(res)
@@ -359,19 +359,19 @@ contains
     type(rm_frame_error_detail), intent(inout), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: res
-    real(c_double) :: v(2), s(2), g(2, 36)
-    real(c_double), target :: ct(2, 2)
-    type(c_ptr) :: cp
+    real(c_double) :: zv(2), zs(2), zg(2, 36)
+    real(c_double), target :: zt(2, 2)
+    type(c_ptr) :: zp
     allocate (out%value(36), out%std_dev(36), out%note(36), out%gradient(36, 2))
-    v = [n%value, l%value]
-    s = [n%std_dev, l%std_dev]
-    cp = c_null_ptr
+    zv = [n%value, l%value]
+    zs = [n%std_dev, l%std_dev]
+    zp = c_null_ptr
     if (present(corr)) then
-      ct = transpose(corr)
-      cp = c_loc(ct)
+      zt = transpose(corr)
+      zp = c_loc(zt)
     end if
-    res = c_frame_local_geometric_stiffness(v, s, cp, out%value, out%std_dev, out%note, g, detail)
-    out%gradient = transpose(g)
+    res = c_frame_local_geometric_stiffness(zv, zs, zp, out%value, out%std_dev, out%note, zg, detail)
+    out%gradient = transpose(zg)
   end function rm_frame_frame_local_geometric_stiffness_u
 
   function rm_frame_released_local_stiffness_u(e, a, i, l, release, out, detail, corr) result(res)
@@ -381,19 +381,19 @@ contains
     type(rm_frame_error_detail), intent(inout), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: res
-    real(c_double) :: v(4), s(4), g(4, 36)
-    real(c_double), target :: ct(4, 4)
-    type(c_ptr) :: cp
+    real(c_double) :: zv(4), zs(4), zg(4, 36)
+    real(c_double), target :: zt(4, 4)
+    type(c_ptr) :: zp
     allocate (out%value(36), out%std_dev(36), out%note(36), out%gradient(36, 4))
-    v = [e%value, a%value, i%value, l%value]
-    s = [e%std_dev, a%std_dev, i%std_dev, l%std_dev]
-    cp = c_null_ptr
+    zv = [e%value, a%value, i%value, l%value]
+    zs = [e%std_dev, a%std_dev, i%std_dev, l%std_dev]
+    zp = c_null_ptr
     if (present(corr)) then
-      ct = transpose(corr)
-      cp = c_loc(ct)
+      zt = transpose(corr)
+      zp = c_loc(zt)
     end if
-    res = c_released_local_stiffness(v, s, cp, release, out%value, out%std_dev, out%note, g, detail)
-    out%gradient = transpose(g)
+    res = c_released_local_stiffness(zv, zs, zp, release, out%value, out%std_dev, out%note, zg, detail)
+    out%gradient = transpose(zg)
   end function rm_frame_released_local_stiffness_u
 
   function rm_frame_timoshenko_local_stiffness_u(e, g, a, a_shear, i, l, out, detail, corr) result(res)
@@ -402,19 +402,19 @@ contains
     type(rm_frame_error_detail), intent(inout), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: res
-    real(c_double) :: v(6), s(6), g(6, 36)
-    real(c_double), target :: ct(6, 6)
-    type(c_ptr) :: cp
+    real(c_double) :: zv(6), zs(6), zg(6, 36)
+    real(c_double), target :: zt(6, 6)
+    type(c_ptr) :: zp
     allocate (out%value(36), out%std_dev(36), out%note(36), out%gradient(36, 6))
-    v = [e%value, g%value, a%value, a_shear%value, i%value, l%value]
-    s = [e%std_dev, g%std_dev, a%std_dev, a_shear%std_dev, i%std_dev, l%std_dev]
-    cp = c_null_ptr
+    zv = [e%value, g%value, a%value, a_shear%value, i%value, l%value]
+    zs = [e%std_dev, g%std_dev, a%std_dev, a_shear%std_dev, i%std_dev, l%std_dev]
+    zp = c_null_ptr
     if (present(corr)) then
-      ct = transpose(corr)
-      cp = c_loc(ct)
+      zt = transpose(corr)
+      zp = c_loc(zt)
     end if
-    res = c_timoshenko_local_stiffness(v, s, cp, out%value, out%std_dev, out%note, g, detail)
-    out%gradient = transpose(g)
+    res = c_timoshenko_local_stiffness(zv, zs, zp, out%value, out%std_dev, out%note, zg, detail)
+    out%gradient = transpose(zg)
   end function rm_frame_timoshenko_local_stiffness_u
 
   function rm_frame_spring_local_stiffness_u(e, a, i, l, k1, k2, out, detail, corr) result(res)
@@ -423,19 +423,19 @@ contains
     type(rm_frame_error_detail), intent(inout), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: res
-    real(c_double) :: v(6), s(6), g(6, 36)
-    real(c_double), target :: ct(6, 6)
-    type(c_ptr) :: cp
+    real(c_double) :: zv(6), zs(6), zg(6, 36)
+    real(c_double), target :: zt(6, 6)
+    type(c_ptr) :: zp
     allocate (out%value(36), out%std_dev(36), out%note(36), out%gradient(36, 6))
-    v = [e%value, a%value, i%value, l%value, k1%value, k2%value]
-    s = [e%std_dev, a%std_dev, i%std_dev, l%std_dev, k1%std_dev, k2%std_dev]
-    cp = c_null_ptr
+    zv = [e%value, a%value, i%value, l%value, k1%value, k2%value]
+    zs = [e%std_dev, a%std_dev, i%std_dev, l%std_dev, k1%std_dev, k2%std_dev]
+    zp = c_null_ptr
     if (present(corr)) then
-      ct = transpose(corr)
-      cp = c_loc(ct)
+      zt = transpose(corr)
+      zp = c_loc(zt)
     end if
-    res = c_spring_local_stiffness(v, s, cp, out%value, out%std_dev, out%note, g, detail)
-    out%gradient = transpose(g)
+    res = c_spring_local_stiffness(zv, zs, zp, out%value, out%std_dev, out%note, zg, detail)
+    out%gradient = transpose(zg)
   end function rm_frame_spring_local_stiffness_u
 
   function rm_frame_inclined_rotation_u(cos, sin, out, detail, corr) result(res)
@@ -444,19 +444,19 @@ contains
     type(rm_frame_error_detail), intent(inout), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: res
-    real(c_double) :: v(2), s(2), g(2, 9)
-    real(c_double), target :: ct(2, 2)
-    type(c_ptr) :: cp
+    real(c_double) :: zv(2), zs(2), zg(2, 9)
+    real(c_double), target :: zt(2, 2)
+    type(c_ptr) :: zp
     allocate (out%value(9), out%std_dev(9), out%note(9), out%gradient(9, 2))
-    v = [cos%value, sin%value]
-    s = [cos%std_dev, sin%std_dev]
-    cp = c_null_ptr
+    zv = [cos%value, sin%value]
+    zs = [cos%std_dev, sin%std_dev]
+    zp = c_null_ptr
     if (present(corr)) then
-      ct = transpose(corr)
-      cp = c_loc(ct)
+      zt = transpose(corr)
+      zp = c_loc(zt)
     end if
-    res = c_inclined_rotation(v, s, cp, out%value, out%std_dev, out%note, g, detail)
-    out%gradient = transpose(g)
+    res = c_inclined_rotation(zv, zs, zp, out%value, out%std_dev, out%note, zg, detail)
+    out%gradient = transpose(zg)
   end function rm_frame_inclined_rotation_u
 
   function rm_frame_fef_uniform_u(w, l, out, detail, corr) result(res)
@@ -465,19 +465,19 @@ contains
     type(rm_frame_error_detail), intent(inout), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: res
-    real(c_double) :: v(2), s(2), g(2, 6)
-    real(c_double), target :: ct(2, 2)
-    type(c_ptr) :: cp
+    real(c_double) :: zv(2), zs(2), zg(2, 6)
+    real(c_double), target :: zt(2, 2)
+    type(c_ptr) :: zp
     allocate (out%value(6), out%std_dev(6), out%note(6), out%gradient(6, 2))
-    v = [w%value, l%value]
-    s = [w%std_dev, l%std_dev]
-    cp = c_null_ptr
+    zv = [w%value, l%value]
+    zs = [w%std_dev, l%std_dev]
+    zp = c_null_ptr
     if (present(corr)) then
-      ct = transpose(corr)
-      cp = c_loc(ct)
+      zt = transpose(corr)
+      zp = c_loc(zt)
     end if
-    res = c_fef_uniform(v, s, cp, out%value, out%std_dev, out%note, g, detail)
-    out%gradient = transpose(g)
+    res = c_fef_uniform(zv, zs, zp, out%value, out%std_dev, out%note, zg, detail)
+    out%gradient = transpose(zg)
   end function rm_frame_fef_uniform_u
 
   function rm_frame_fef_partial_uniform_u(w, a, b, l, out, detail, corr) result(res)
@@ -486,19 +486,19 @@ contains
     type(rm_frame_error_detail), intent(inout), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: res
-    real(c_double) :: v(4), s(4), g(4, 6)
-    real(c_double), target :: ct(4, 4)
-    type(c_ptr) :: cp
+    real(c_double) :: zv(4), zs(4), zg(4, 6)
+    real(c_double), target :: zt(4, 4)
+    type(c_ptr) :: zp
     allocate (out%value(6), out%std_dev(6), out%note(6), out%gradient(6, 4))
-    v = [w%value, a%value, b%value, l%value]
-    s = [w%std_dev, a%std_dev, b%std_dev, l%std_dev]
-    cp = c_null_ptr
+    zv = [w%value, a%value, b%value, l%value]
+    zs = [w%std_dev, a%std_dev, b%std_dev, l%std_dev]
+    zp = c_null_ptr
     if (present(corr)) then
-      ct = transpose(corr)
-      cp = c_loc(ct)
+      zt = transpose(corr)
+      zp = c_loc(zt)
     end if
-    res = c_fef_partial_uniform(v, s, cp, out%value, out%std_dev, out%note, g, detail)
-    out%gradient = transpose(g)
+    res = c_fef_partial_uniform(zv, zs, zp, out%value, out%std_dev, out%note, zg, detail)
+    out%gradient = transpose(zg)
   end function rm_frame_fef_partial_uniform_u
 
   function rm_frame_fef_point_u(p, a, l, out, detail, corr) result(res)
@@ -507,19 +507,19 @@ contains
     type(rm_frame_error_detail), intent(inout), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: res
-    real(c_double) :: v(3), s(3), g(3, 6)
-    real(c_double), target :: ct(3, 3)
-    type(c_ptr) :: cp
+    real(c_double) :: zv(3), zs(3), zg(3, 6)
+    real(c_double), target :: zt(3, 3)
+    type(c_ptr) :: zp
     allocate (out%value(6), out%std_dev(6), out%note(6), out%gradient(6, 3))
-    v = [p%value, a%value, l%value]
-    s = [p%std_dev, a%std_dev, l%std_dev]
-    cp = c_null_ptr
+    zv = [p%value, a%value, l%value]
+    zs = [p%std_dev, a%std_dev, l%std_dev]
+    zp = c_null_ptr
     if (present(corr)) then
-      ct = transpose(corr)
-      cp = c_loc(ct)
+      zt = transpose(corr)
+      zp = c_loc(zt)
     end if
-    res = c_fef_point(v, s, cp, out%value, out%std_dev, out%note, g, detail)
-    out%gradient = transpose(g)
+    res = c_fef_point(zv, zs, zp, out%value, out%std_dev, out%note, zg, detail)
+    out%gradient = transpose(zg)
   end function rm_frame_fef_point_u
 
   function rm_frame_fef_couple_u(m, a, l, out, detail, corr) result(res)
@@ -528,19 +528,19 @@ contains
     type(rm_frame_error_detail), intent(inout), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: res
-    real(c_double) :: v(3), s(3), g(3, 6)
-    real(c_double), target :: ct(3, 3)
-    type(c_ptr) :: cp
+    real(c_double) :: zv(3), zs(3), zg(3, 6)
+    real(c_double), target :: zt(3, 3)
+    type(c_ptr) :: zp
     allocate (out%value(6), out%std_dev(6), out%note(6), out%gradient(6, 3))
-    v = [m%value, a%value, l%value]
-    s = [m%std_dev, a%std_dev, l%std_dev]
-    cp = c_null_ptr
+    zv = [m%value, a%value, l%value]
+    zs = [m%std_dev, a%std_dev, l%std_dev]
+    zp = c_null_ptr
     if (present(corr)) then
-      ct = transpose(corr)
-      cp = c_loc(ct)
+      zt = transpose(corr)
+      zp = c_loc(zt)
     end if
-    res = c_fef_couple(v, s, cp, out%value, out%std_dev, out%note, g, detail)
-    out%gradient = transpose(g)
+    res = c_fef_couple(zv, zs, zp, out%value, out%std_dev, out%note, zg, detail)
+    out%gradient = transpose(zg)
   end function rm_frame_fef_couple_u
 
   function rm_frame_fef_linear_u(w1, w2, a, b, l, out, detail, corr) result(res)
@@ -549,19 +549,19 @@ contains
     type(rm_frame_error_detail), intent(inout), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: res
-    real(c_double) :: v(5), s(5), g(5, 6)
-    real(c_double), target :: ct(5, 5)
-    type(c_ptr) :: cp
+    real(c_double) :: zv(5), zs(5), zg(5, 6)
+    real(c_double), target :: zt(5, 5)
+    type(c_ptr) :: zp
     allocate (out%value(6), out%std_dev(6), out%note(6), out%gradient(6, 5))
-    v = [w1%value, w2%value, a%value, b%value, l%value]
-    s = [w1%std_dev, w2%std_dev, a%std_dev, b%std_dev, l%std_dev]
-    cp = c_null_ptr
+    zv = [w1%value, w2%value, a%value, b%value, l%value]
+    zs = [w1%std_dev, w2%std_dev, a%std_dev, b%std_dev, l%std_dev]
+    zp = c_null_ptr
     if (present(corr)) then
-      ct = transpose(corr)
-      cp = c_loc(ct)
+      zt = transpose(corr)
+      zp = c_loc(zt)
     end if
-    res = c_fef_linear(v, s, cp, out%value, out%std_dev, out%note, g, detail)
-    out%gradient = transpose(g)
+    res = c_fef_linear(zv, zs, zp, out%value, out%std_dev, out%note, zg, detail)
+    out%gradient = transpose(zg)
   end function rm_frame_fef_linear_u
 
   function rm_frame_fef_axial_uniform_u(n, l, out, detail, corr) result(res)
@@ -570,19 +570,19 @@ contains
     type(rm_frame_error_detail), intent(inout), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: res
-    real(c_double) :: v(2), s(2), g(2, 6)
-    real(c_double), target :: ct(2, 2)
-    type(c_ptr) :: cp
+    real(c_double) :: zv(2), zs(2), zg(2, 6)
+    real(c_double), target :: zt(2, 2)
+    type(c_ptr) :: zp
     allocate (out%value(6), out%std_dev(6), out%note(6), out%gradient(6, 2))
-    v = [n%value, l%value]
-    s = [n%std_dev, l%std_dev]
-    cp = c_null_ptr
+    zv = [n%value, l%value]
+    zs = [n%std_dev, l%std_dev]
+    zp = c_null_ptr
     if (present(corr)) then
-      ct = transpose(corr)
-      cp = c_loc(ct)
+      zt = transpose(corr)
+      zp = c_loc(zt)
     end if
-    res = c_fef_axial_uniform(v, s, cp, out%value, out%std_dev, out%note, g, detail)
-    out%gradient = transpose(g)
+    res = c_fef_axial_uniform(zv, zs, zp, out%value, out%std_dev, out%note, zg, detail)
+    out%gradient = transpose(zg)
   end function rm_frame_fef_axial_uniform_u
 
   function rm_frame_fef_axial_point_u(p, a, l, out, detail, corr) result(res)
@@ -591,19 +591,19 @@ contains
     type(rm_frame_error_detail), intent(inout), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: res
-    real(c_double) :: v(3), s(3), g(3, 6)
-    real(c_double), target :: ct(3, 3)
-    type(c_ptr) :: cp
+    real(c_double) :: zv(3), zs(3), zg(3, 6)
+    real(c_double), target :: zt(3, 3)
+    type(c_ptr) :: zp
     allocate (out%value(6), out%std_dev(6), out%note(6), out%gradient(6, 3))
-    v = [p%value, a%value, l%value]
-    s = [p%std_dev, a%std_dev, l%std_dev]
-    cp = c_null_ptr
+    zv = [p%value, a%value, l%value]
+    zs = [p%std_dev, a%std_dev, l%std_dev]
+    zp = c_null_ptr
     if (present(corr)) then
-      ct = transpose(corr)
-      cp = c_loc(ct)
+      zt = transpose(corr)
+      zp = c_loc(zt)
     end if
-    res = c_fef_axial_point(v, s, cp, out%value, out%std_dev, out%note, g, detail)
-    out%gradient = transpose(g)
+    res = c_fef_axial_point(zv, zs, zp, out%value, out%std_dev, out%note, zg, detail)
+    out%gradient = transpose(zg)
   end function rm_frame_fef_axial_point_u
 
   function rm_frame_fef_thermal_u(e, a, i, alpha, dt, dt_grad, depth, out, detail, corr) result(res)
@@ -612,19 +612,19 @@ contains
     type(rm_frame_error_detail), intent(inout), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: res
-    real(c_double) :: v(7), s(7), g(7, 6)
-    real(c_double), target :: ct(7, 7)
-    type(c_ptr) :: cp
+    real(c_double) :: zv(7), zs(7), zg(7, 6)
+    real(c_double), target :: zt(7, 7)
+    type(c_ptr) :: zp
     allocate (out%value(6), out%std_dev(6), out%note(6), out%gradient(6, 7))
-    v = [e%value, a%value, i%value, alpha%value, dt%value, dt_grad%value, depth%value]
-    s = [e%std_dev, a%std_dev, i%std_dev, alpha%std_dev, dt%std_dev, dt_grad%std_dev, depth%std_dev]
-    cp = c_null_ptr
+    zv = [e%value, a%value, i%value, alpha%value, dt%value, dt_grad%value, depth%value]
+    zs = [e%std_dev, a%std_dev, i%std_dev, alpha%std_dev, dt%std_dev, dt_grad%std_dev, depth%std_dev]
+    zp = c_null_ptr
     if (present(corr)) then
-      ct = transpose(corr)
-      cp = c_loc(ct)
+      zt = transpose(corr)
+      zp = c_loc(zt)
     end if
-    res = c_fef_thermal(v, s, cp, out%value, out%std_dev, out%note, g, detail)
-    out%gradient = transpose(g)
+    res = c_fef_thermal(zv, zs, zp, out%value, out%std_dev, out%note, zg, detail)
+    out%gradient = transpose(zg)
   end function rm_frame_fef_thermal_u
 
   function rm_frame_frame3d_local_stiffness_u(e, g, area, iy, iz, j, l, out, detail, corr) result(res)
@@ -633,19 +633,19 @@ contains
     type(rm_frame_error_detail), intent(inout), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: res
-    real(c_double) :: v(7), s(7), g(7, 144)
-    real(c_double), target :: ct(7, 7)
-    type(c_ptr) :: cp
+    real(c_double) :: zv(7), zs(7), zg(7, 144)
+    real(c_double), target :: zt(7, 7)
+    type(c_ptr) :: zp
     allocate (out%value(144), out%std_dev(144), out%note(144), out%gradient(144, 7))
-    v = [e%value, g%value, area%value, iy%value, iz%value, j%value, l%value]
-    s = [e%std_dev, g%std_dev, area%std_dev, iy%std_dev, iz%std_dev, j%std_dev, l%std_dev]
-    cp = c_null_ptr
+    zv = [e%value, g%value, area%value, iy%value, iz%value, j%value, l%value]
+    zs = [e%std_dev, g%std_dev, area%std_dev, iy%std_dev, iz%std_dev, j%std_dev, l%std_dev]
+    zp = c_null_ptr
     if (present(corr)) then
-      ct = transpose(corr)
-      cp = c_loc(ct)
+      zt = transpose(corr)
+      zp = c_loc(zt)
     end if
-    res = c_frame3d_local_stiffness(v, s, cp, out%value, out%std_dev, out%note, g, detail)
-    out%gradient = transpose(g)
+    res = c_frame3d_local_stiffness(zv, zs, zp, out%value, out%std_dev, out%note, zg, detail)
+    out%gradient = transpose(zg)
   end function rm_frame_frame3d_local_stiffness_u
 
   function rm_frame_frame3d_amplify_p_delta_af_u(first_order, p, p_cr, out, detail, corr) result(res)
@@ -654,19 +654,19 @@ contains
     type(rm_frame_error_detail), intent(inout), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: res
-    real(c_double) :: v(3), s(3), g(3, 1)
-    real(c_double), target :: ct(3, 3)
-    type(c_ptr) :: cp
+    real(c_double) :: zv(3), zs(3), zg(3, 1)
+    real(c_double), target :: zt(3, 3)
+    type(c_ptr) :: zp
     allocate (out%value(1), out%std_dev(1), out%note(1), out%gradient(1, 3))
-    v = [first_order%value, p%value, p_cr%value]
-    s = [first_order%std_dev, p%std_dev, p_cr%std_dev]
-    cp = c_null_ptr
+    zv = [first_order%value, p%value, p_cr%value]
+    zs = [first_order%std_dev, p%std_dev, p_cr%std_dev]
+    zp = c_null_ptr
     if (present(corr)) then
-      ct = transpose(corr)
-      cp = c_loc(ct)
+      zt = transpose(corr)
+      zp = c_loc(zt)
     end if
-    res = c_frame3d_amplify_p_delta_af(v, s, cp, out%value, out%std_dev, out%note, g, detail)
-    out%gradient = transpose(g)
+    res = c_frame3d_amplify_p_delta_af(zv, zs, zp, out%value, out%std_dev, out%note, zg, detail)
+    out%gradient = transpose(zg)
   end function rm_frame_frame3d_amplify_p_delta_af_u
 
   !> The text of a note.

@@ -94,19 +94,19 @@ BODY = """  function rm_frame_{name}_u({args}, out, detail, corr) result(res)
     type(rm_frame_error_detail), intent(inout), optional :: detail
     real(c_double), intent(in), optional :: corr(:, :)
     integer(c_int32_t) :: res
-    real(c_double) :: v({n}), s({n}), g({n}, {m})
-    real(c_double), target :: ct({n}, {n})
-    type(c_ptr) :: cp
+    real(c_double) :: zv({n}), zs({n}), zg({n}, {m})
+    real(c_double), target :: zt({n}, {n})
+    type(c_ptr) :: zp
     allocate (out%value({m}), out%std_dev({m}), out%note({m}), out%gradient({m}, {n}))
-    v = [{vals}]
-    s = [{sds}]
-    cp = c_null_ptr
+    zv = [{vals}]
+    zs = [{sds}]
+    zp = c_null_ptr
     if (present(corr)) then
-      ct = transpose(corr)
-      cp = c_loc(ct)
+      zt = transpose(corr)
+      zp = c_loc(zt)
     end if
-    res = c_{name}(v, s, cp, {relarg}out%value, out%std_dev, out%note, g, detail)
-    out%gradient = transpose(g)
+    res = c_{name}(zv, zs, zp, {relarg}out%value, out%std_dev, out%note, zg, detail)
+    out%gradient = transpose(zg)
   end function rm_frame_{name}_u
 """
 
