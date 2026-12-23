@@ -5,7 +5,8 @@
     <AssemblyName>RiceMath.Frame.PackageTests</AssemblyName>
     <IsPackable>false</IsPackable>
     <RestoreSources>$(PackageFolder)</RestoreSources>
-    <RestoreNoCache>true</RestoreNoCache>
+    <!-- A private package cache, so that the user cache never holds an older build of this version. -->
+    <RestorePackagesPath>$(PackageFolder)/../packages</RestorePackagesPath>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../tests/Program.cs" Link="Program.cs" />

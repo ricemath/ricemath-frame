@@ -19,6 +19,7 @@ test -n "$version" && test "$version" = "$project_version" || { printf 'C#: pack
 
 stage="$PWD/target/csharp/stage"
 pkg="$PWD/target/csharp/pkg"
+rm -rf "$PWD/target/csharp/stage" "$PWD/target/csharp/pkg" "$PWD/target/csharp/packages"
 mkdir -p "$stage/$rid/native" "$pkg"
 cp "target/release/$file" "$stage/$rid/native/$file"
 dotnet pack csharp/src/RiceMath.Frame.csproj --nologo -v q -c Release -p:NativeStage="$stage" -o "$pkg"
