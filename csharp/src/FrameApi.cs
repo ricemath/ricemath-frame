@@ -52,7 +52,6 @@ public static unsafe class FrameApi
 
     private static void CheckMultiple(int actual, int unit, string name) { if (actual % unit != 0) { throw new ArgumentException($"The length must be a multiple of {unit}, but it is {actual}.", name); } }
 
-    /// <summary>Calls the C function <c>rm_frame_frame_local_stiffness</c>.</summary>
     public static unsafe double[] FrameLocalStiffness(double e, double a, double i, double l)
     {
         var result = new double[36];
@@ -65,7 +64,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_frame_local_stiffness_f32</c>.</summary>
     public static unsafe float[] FrameLocalStiffness(float e, float a, float i, float l)
     {
         var result = new float[36];
@@ -78,7 +76,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_frame_global_stiffness</c>.</summary>
     public static unsafe double[] FrameGlobalStiffness(double e, double a, double i, ReadOnlySpan<double> start, ReadOnlySpan<double> end)
     {
         CheckLength(start.Length, 2, "start");
@@ -95,7 +92,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_frame_global_stiffness_f32</c>.</summary>
     public static unsafe float[] FrameGlobalStiffness(float e, float a, float i, ReadOnlySpan<float> start, ReadOnlySpan<float> end)
     {
         CheckLength(start.Length, 2, "start");
@@ -112,7 +108,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_truss_global_stiffness</c>.</summary>
     public static unsafe double[] TrussGlobalStiffness(double e, double a, ReadOnlySpan<double> start, ReadOnlySpan<double> end)
     {
         CheckLength(start.Length, 2, "start");
@@ -129,7 +124,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_truss_global_stiffness_f32</c>.</summary>
     public static unsafe float[] TrussGlobalStiffness(float e, float a, ReadOnlySpan<float> start, ReadOnlySpan<float> end)
     {
         CheckLength(start.Length, 2, "start");
@@ -146,7 +140,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_released_local_stiffness</c>.</summary>
     public static unsafe double[] ReleasedLocalStiffness(double e, double a, double i, double l, Release release)
     {
         var result = new double[36];
@@ -159,7 +152,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_released_local_stiffness_f32</c>.</summary>
     public static unsafe float[] ReleasedLocalStiffness(float e, float a, float i, float l, Release release)
     {
         var result = new float[36];
@@ -172,7 +164,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_released_fixed_end</c>.</summary>
     public static unsafe double[] ReleasedFixedEnd(double l, ReadOnlySpan<double> fef, Release release)
     {
         CheckLength(fef.Length, 6, "fef");
@@ -187,7 +178,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_released_fixed_end_f32</c>.</summary>
     public static unsafe float[] ReleasedFixedEnd(float l, ReadOnlySpan<float> fef, Release release)
     {
         CheckLength(fef.Length, 6, "fef");
@@ -202,7 +192,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_local_load</c>.</summary>
     public static unsafe double[] LocalLoad(double qx, double qy, ReadOnlySpan<double> start, ReadOnlySpan<double> end)
     {
         CheckLength(start.Length, 2, "start");
@@ -219,7 +208,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_local_load_f32</c>.</summary>
     public static unsafe float[] LocalLoad(float qx, float qy, ReadOnlySpan<float> start, ReadOnlySpan<float> end)
     {
         CheckLength(start.Length, 2, "start");
@@ -236,7 +224,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_projected_load</c>.</summary>
     public static unsafe double[] ProjectedLoad(double qy, ReadOnlySpan<double> start, ReadOnlySpan<double> end)
     {
         CheckLength(start.Length, 2, "start");
@@ -253,7 +240,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_projected_load_f32</c>.</summary>
     public static unsafe float[] ProjectedLoad(float qy, ReadOnlySpan<float> start, ReadOnlySpan<float> end)
     {
         CheckLength(start.Length, 2, "start");
@@ -270,7 +256,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_fef_uniform</c>.</summary>
     public static unsafe double[] FefUniform(double w, double l)
     {
         var result = new double[6];
@@ -283,7 +268,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_fef_uniform_f32</c>.</summary>
     public static unsafe float[] FefUniform(float w, float l)
     {
         var result = new float[6];
@@ -296,7 +280,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_fef_partial_uniform</c>.</summary>
     public static unsafe double[] FefPartialUniform(double w, double a, double b, double l)
     {
         var result = new double[6];
@@ -309,7 +292,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_fef_partial_uniform_f32</c>.</summary>
     public static unsafe float[] FefPartialUniform(float w, float a, float b, float l)
     {
         var result = new float[6];
@@ -322,7 +304,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_fef_point</c>.</summary>
     public static unsafe double[] FefPoint(double p, double a, double l)
     {
         var result = new double[6];
@@ -335,7 +316,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_fef_point_f32</c>.</summary>
     public static unsafe float[] FefPoint(float p, float a, float l)
     {
         var result = new float[6];
@@ -348,7 +328,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_fef_couple</c>.</summary>
     public static unsafe double[] FefCouple(double m, double a, double l)
     {
         var result = new double[6];
@@ -361,7 +340,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_fef_couple_f32</c>.</summary>
     public static unsafe float[] FefCouple(float m, float a, float l)
     {
         var result = new float[6];
@@ -374,7 +352,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_fef_linear</c>.</summary>
     public static unsafe double[] FefLinear(double w1, double w2, double a, double b, double l)
     {
         var result = new double[6];
@@ -387,7 +364,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_fef_linear_f32</c>.</summary>
     public static unsafe float[] FefLinear(float w1, float w2, float a, float b, float l)
     {
         var result = new float[6];
@@ -400,7 +376,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_fef_axial_uniform</c>.</summary>
     public static unsafe double[] FefAxialUniform(double n, double l)
     {
         var result = new double[6];
@@ -413,7 +388,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_fef_axial_uniform_f32</c>.</summary>
     public static unsafe float[] FefAxialUniform(float n, float l)
     {
         var result = new float[6];
@@ -426,7 +400,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_fef_axial_point</c>.</summary>
     public static unsafe double[] FefAxialPoint(double p, double a, double l)
     {
         var result = new double[6];
@@ -439,7 +412,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_fef_axial_point_f32</c>.</summary>
     public static unsafe float[] FefAxialPoint(float p, float a, float l)
     {
         var result = new float[6];
@@ -452,7 +424,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_fef_thermal</c>.</summary>
     public static unsafe double[] FefThermal(double e, double a, double i, double alpha, double dt, double dtGrad, double depth)
     {
         var result = new double[6];
@@ -465,7 +436,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_fef_thermal_f32</c>.</summary>
     public static unsafe float[] FefThermal(float e, float a, float i, float alpha, float dt, float dtGrad, float depth)
     {
         var result = new float[6];
@@ -478,7 +448,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_section_forces</c>.</summary>
     public static unsafe double[] SectionForces(ReadOnlySpan<double> q, double w, double n, double l, double x)
     {
         CheckLength(q.Length, 6, "q");
@@ -493,7 +462,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_section_forces_f32</c>.</summary>
     public static unsafe float[] SectionForces(ReadOnlySpan<float> q, float w, float n, float l, float x)
     {
         CheckLength(q.Length, 6, "q");
@@ -508,7 +476,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_section_deflection</c>.</summary>
     public static unsafe double[] SectionDeflection(ReadOnlySpan<double> d, double e, double i, double w, double l, double x)
     {
         CheckLength(d.Length, 6, "d");
@@ -523,7 +490,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_section_deflection_f32</c>.</summary>
     public static unsafe float[] SectionDeflection(ReadOnlySpan<float> d, float e, float i, float w, float l, float x)
     {
         CheckLength(d.Length, 6, "d");
@@ -538,7 +504,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_section_forces_point</c>.</summary>
     public static unsafe double[] SectionForcesPoint(ReadOnlySpan<double> q, double p, double a, double l, double x)
     {
         CheckLength(q.Length, 6, "q");
@@ -553,7 +518,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_section_forces_point_f32</c>.</summary>
     public static unsafe float[] SectionForcesPoint(ReadOnlySpan<float> q, float p, float a, float l, float x)
     {
         CheckLength(q.Length, 6, "q");
@@ -568,7 +532,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_section_forces_linear</c>.</summary>
     public static unsafe double[] SectionForcesLinear(ReadOnlySpan<double> q, double w1, double w2, double a, double b, double l, double x)
     {
         CheckLength(q.Length, 6, "q");
@@ -583,7 +546,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_section_forces_linear_f32</c>.</summary>
     public static unsafe float[] SectionForcesLinear(ReadOnlySpan<float> q, float w1, float w2, float a, float b, float l, float x)
     {
         CheckLength(q.Length, 6, "q");
@@ -598,7 +560,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_section_forces_couple</c>.</summary>
     public static unsafe double[] SectionForcesCouple(ReadOnlySpan<double> q, double m, double a, double l, double x)
     {
         CheckLength(q.Length, 6, "q");
@@ -613,7 +574,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_section_forces_couple_f32</c>.</summary>
     public static unsafe float[] SectionForcesCouple(ReadOnlySpan<float> q, float m, float a, float l, float x)
     {
         CheckLength(q.Length, 6, "q");
@@ -628,7 +588,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_section_deflection_point</c>.</summary>
     public static unsafe double[] SectionDeflectionPoint(ReadOnlySpan<double> d, double e, double i, double p, double a, double l, double x)
     {
         CheckLength(d.Length, 6, "d");
@@ -643,7 +602,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_section_deflection_point_f32</c>.</summary>
     public static unsafe float[] SectionDeflectionPoint(ReadOnlySpan<float> d, float e, float i, float p, float a, float l, float x)
     {
         CheckLength(d.Length, 6, "d");
@@ -658,7 +616,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_section_deflection_couple</c>.</summary>
     public static unsafe double[] SectionDeflectionCouple(ReadOnlySpan<double> d, double e, double i, double m, double a, double l, double x)
     {
         CheckLength(d.Length, 6, "d");
@@ -673,7 +630,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_section_deflection_couple_f32</c>.</summary>
     public static unsafe float[] SectionDeflectionCouple(ReadOnlySpan<float> d, float e, float i, float m, float a, float l, float x)
     {
         CheckLength(d.Length, 6, "d");
@@ -688,7 +644,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_section_deflection_linear</c>.</summary>
     public static unsafe double[] SectionDeflectionLinear(ReadOnlySpan<double> d, double e, double i, ReadOnlySpan<double> load, double l, double x)
     {
         CheckLength(d.Length, 6, "d");
@@ -705,7 +660,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_section_deflection_linear_f32</c>.</summary>
     public static unsafe float[] SectionDeflectionLinear(ReadOnlySpan<float> d, float e, float i, ReadOnlySpan<float> load, float l, float x)
     {
         CheckLength(d.Length, 6, "d");
@@ -722,7 +676,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_ldlt_solve</c>.</summary>
     public static unsafe void LdltSolve(Span<double> a, Span<double> b)
     {
         ErrorDetail detail;
@@ -734,7 +687,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_ldlt_solve_f32</c>.</summary>
     public static unsafe void LdltSolve(Span<float> a, Span<float> b)
     {
         ErrorDetail detail;
@@ -746,7 +698,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_frame3d_rotation</c>.</summary>
     public static unsafe double[] Frame3dRotation(ReadOnlySpan<double> start, ReadOnlySpan<double> end, ReadOnlySpan<double> up)
     {
         CheckLength(start.Length, 3, "start");
@@ -765,7 +716,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_frame3d_local_stiffness</c>.</summary>
     public static unsafe double[] Frame3dLocalStiffness(double e, double g, double area, double iy, double iz, double j, double l)
     {
         var result = new double[144];
@@ -778,7 +728,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_frame3d_global_stiffness</c>.</summary>
     public static unsafe double[] Frame3dGlobalStiffness(double e, double g, double area, double iy, double iz, double j, ReadOnlySpan<double> start, ReadOnlySpan<double> end, ReadOnlySpan<double> up)
     {
         CheckLength(start.Length, 3, "start");
@@ -797,7 +746,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_frame3d_amplify_p_delta_af</c>.</summary>
     public static unsafe double Frame3dAmplifyPDeltaAf(double firstOrder, double p, double pCr)
     {
         double result = 0;
@@ -807,7 +755,6 @@ public static unsafe class FrameApi
         return result;
     }
 
-    /// <summary>Calls the C function <c>rm_frame_frame3d_rotation_f32</c>.</summary>
     public static unsafe float[] Frame3dRotation(ReadOnlySpan<float> start, ReadOnlySpan<float> end, ReadOnlySpan<float> up)
     {
         CheckLength(start.Length, 3, "start");
@@ -826,7 +773,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_frame3d_local_stiffness_f32</c>.</summary>
     public static unsafe float[] Frame3dLocalStiffness(float e, float g, float area, float iy, float iz, float j, float l)
     {
         var result = new float[144];
@@ -839,7 +785,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_frame3d_global_stiffness_f32</c>.</summary>
     public static unsafe float[] Frame3dGlobalStiffness(float e, float g, float area, float iy, float iz, float j, ReadOnlySpan<float> start, ReadOnlySpan<float> end, ReadOnlySpan<float> up)
     {
         CheckLength(start.Length, 3, "start");
@@ -858,7 +803,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_frame3d_amplify_p_delta_af_f32</c>.</summary>
     public static unsafe float Frame3dAmplifyPDeltaAf(float firstOrder, float p, float pCr)
     {
         float result = 0;
@@ -868,7 +812,6 @@ public static unsafe class FrameApi
         return result;
     }
 
-    /// <summary>Calls the C function <c>rm_frame_inclined_rotation</c>.</summary>
     public static unsafe double[] InclinedRotation(double cos, double sin)
     {
         var result = new double[9];
@@ -881,7 +824,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_inclined_restrain</c>.</summary>
     public static unsafe void InclinedRestrain(Span<double> k, Span<double> f, int node, double cos, double sin)
     {
         ErrorDetail detail;
@@ -893,7 +835,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_inclined_restore</c>.</summary>
     public static unsafe void InclinedRestore(Span<double> v, int node, double cos, double sin)
     {
         ErrorDetail detail;
@@ -904,7 +845,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_half_bandwidth</c>.</summary>
     public static unsafe int HalfBandwidth(ReadOnlySpan<double> a, int n)
     {
         nuint result = 0;
@@ -917,7 +857,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_band_from_dense</c>.</summary>
     public static unsafe void BandFromDense(ReadOnlySpan<double> a, int n, int bw, Span<double> band)
     {
         ErrorDetail detail;
@@ -929,7 +868,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_band_ldlt_solve</c>.</summary>
     public static unsafe void BandLdltSolve(Span<double> band, int bw, Span<double> b)
     {
         ErrorDetail detail;
@@ -941,7 +879,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_inclined_rotation_f32</c>.</summary>
     public static unsafe float[] InclinedRotation(float cos, float sin)
     {
         var result = new float[9];
@@ -954,7 +891,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_inclined_restrain_f32</c>.</summary>
     public static unsafe void InclinedRestrain(Span<float> k, Span<float> f, int node, float cos, float sin)
     {
         ErrorDetail detail;
@@ -966,7 +902,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_inclined_restore_f32</c>.</summary>
     public static unsafe void InclinedRestore(Span<float> v, int node, float cos, float sin)
     {
         ErrorDetail detail;
@@ -977,7 +912,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_half_bandwidth_f32</c>.</summary>
     public static unsafe int HalfBandwidth(ReadOnlySpan<float> a, int n)
     {
         nuint result = 0;
@@ -990,7 +924,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_band_from_dense_f32</c>.</summary>
     public static unsafe void BandFromDense(ReadOnlySpan<float> a, int n, int bw, Span<float> band)
     {
         ErrorDetail detail;
@@ -1002,7 +935,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_band_ldlt_solve_f32</c>.</summary>
     public static unsafe void BandLdltSolve(Span<float> band, int bw, Span<float> b)
     {
         ErrorDetail detail;
@@ -1014,7 +946,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_work_len</c>.</summary>
     public static unsafe int WorkLen(int n)
     {
         nuint result = 0;
@@ -1024,7 +955,6 @@ public static unsafe class FrameApi
         return checked((int)result);
     }
 
-    /// <summary>Calls the C function <c>rm_frame_frame_local_geometric_stiffness</c>.</summary>
     public static unsafe double[] FrameLocalGeometricStiffness(double n, double l)
     {
         var result = new double[36];
@@ -1037,7 +967,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_frame_local_geometric_stiffness_f32</c>.</summary>
     public static unsafe float[] FrameLocalGeometricStiffness(float n, float l)
     {
         var result = new float[36];
@@ -1050,7 +979,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_frame_global_geometric_stiffness</c>.</summary>
     public static unsafe double[] FrameGlobalGeometricStiffness(double n, ReadOnlySpan<double> start, ReadOnlySpan<double> end)
     {
         CheckLength(start.Length, 2, "start");
@@ -1067,7 +995,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_frame_global_geometric_stiffness_f32</c>.</summary>
     public static unsafe float[] FrameGlobalGeometricStiffness(float n, ReadOnlySpan<float> start, ReadOnlySpan<float> end)
     {
         CheckLength(start.Length, 2, "start");
@@ -1084,7 +1011,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_timoshenko_local_stiffness</c>.</summary>
     public static unsafe double[] TimoshenkoLocalStiffness(double e, double g, double a, double aShear, double i, double l)
     {
         var result = new double[36];
@@ -1097,7 +1023,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_timoshenko_local_stiffness_f32</c>.</summary>
     public static unsafe float[] TimoshenkoLocalStiffness(float e, float g, float a, float aShear, float i, float l)
     {
         var result = new float[36];
@@ -1110,7 +1035,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_timoshenko_global_stiffness</c>.</summary>
     public static unsafe double[] TimoshenkoGlobalStiffness(double e, double g, double a, double aShear, double i, ReadOnlySpan<double> start, ReadOnlySpan<double> end)
     {
         CheckLength(start.Length, 2, "start");
@@ -1127,7 +1051,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_timoshenko_global_stiffness_f32</c>.</summary>
     public static unsafe float[] TimoshenkoGlobalStiffness(float e, float g, float a, float aShear, float i, ReadOnlySpan<float> start, ReadOnlySpan<float> end)
     {
         CheckLength(start.Length, 2, "start");
@@ -1144,7 +1067,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_spring_local_stiffness</c>.</summary>
     public static unsafe double[] SpringLocalStiffness(double e, double a, double i, double l, double k1, double k2)
     {
         var result = new double[36];
@@ -1157,7 +1079,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_spring_local_stiffness_f32</c>.</summary>
     public static unsafe float[] SpringLocalStiffness(float e, float a, float i, float l, float k1, float k2)
     {
         var result = new float[36];
@@ -1170,7 +1091,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_spring_fixed_end</c>.</summary>
     public static unsafe double[] SpringFixedEnd(double e, double i, double l, double k1, double k2, ReadOnlySpan<double> fef)
     {
         CheckLength(fef.Length, 6, "fef");
@@ -1185,7 +1105,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_spring_fixed_end_f32</c>.</summary>
     public static unsafe float[] SpringFixedEnd(float e, float i, float l, float k1, float k2, ReadOnlySpan<float> fef)
     {
         CheckLength(fef.Length, 6, "fef");
@@ -1200,7 +1119,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_check_slices</c>.</summary>
     public static unsafe int CheckSlices(int n, int work, int disp, int react)
     {
         nuint result = 0;
@@ -1210,7 +1128,6 @@ public static unsafe class FrameApi
         return checked((int)result);
     }
 
-    /// <summary>Calls the C function <c>rm_frame_check_slices_f32</c>.</summary>
     public static unsafe int CheckSlicesF32(int n, int work, int disp, int react)
     {
         nuint result = 0;
@@ -1220,7 +1137,6 @@ public static unsafe class FrameApi
         return checked((int)result);
     }
 
-    /// <summary>Calls the C function <c>rm_frame_truss_check</c>.</summary>
     public static unsafe void TrussCheck(TrussModel model)
     {
         using var native_model = model.Pin();
@@ -1229,7 +1145,6 @@ public static unsafe class FrameApi
         Check(status, detail);
     }
 
-    /// <summary>Calls the C function <c>rm_frame_frame_check</c>.</summary>
     public static unsafe void FrameCheck(FrameModel model)
     {
         using var native_model = model.Pin();
@@ -1238,7 +1153,6 @@ public static unsafe class FrameApi
         Check(status, detail);
     }
 
-    /// <summary>Calls the C function <c>rm_frame_truss_solve</c>.</summary>
     public static unsafe void TrussSolve(TrussModel model, Span<double> work, Span<double> disp, Span<double> react)
     {
         using var native_model = model.Pin();
@@ -1252,7 +1166,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_bar_forces</c>.</summary>
     public static unsafe void BarForces(TrussModel model, ReadOnlySpan<double> disp, Span<double> result)
     {
         using var native_model = model.Pin();
@@ -1265,7 +1178,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_frame_solve</c>.</summary>
     public static unsafe void FrameSolve(FrameModel model, Span<double> work, Span<double> disp, Span<double> react)
     {
         using var native_model = model.Pin();
@@ -1279,7 +1191,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_member_end_forces</c>.</summary>
     public static unsafe void MemberEndForces(FrameModel model, ReadOnlySpan<double> disp, Span<double> result)
     {
         using var native_model = model.Pin();
@@ -1293,7 +1204,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_frame_solve_with_axial</c>.</summary>
     public static unsafe void FrameSolveWithAxial(FrameModel model, ReadOnlySpan<double> axial, Span<double> work, Span<double> disp, Span<double> react)
     {
         using var native_model = model.Pin();
@@ -1308,7 +1218,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_frame_solve_prescribed</c>.</summary>
     public static unsafe void FrameSolvePrescribed(FrameModel model, ReadOnlySpan<double> prescribed, Span<double> work, Span<double> disp, Span<double> react)
     {
         using var native_model = model.Pin();
@@ -1323,7 +1232,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_truss_solve_imposed</c>.</summary>
     public static unsafe void TrussSolveImposed(TrussModel model, ReadOnlySpan<double> strain, ReadOnlySpan<double> prescribed, Span<double> work, Span<double> disp, Span<double> react)
     {
         using var native_model = model.Pin();
@@ -1339,7 +1247,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_bar_forces_imposed</c>.</summary>
     public static unsafe void BarForcesImposed(TrussModel model, ReadOnlySpan<double> strain, ReadOnlySpan<double> disp, Span<double> result)
     {
         using var native_model = model.Pin();
@@ -1353,7 +1260,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_truss_check_f32</c>.</summary>
     public static unsafe void TrussCheck(TrussModelF32 model)
     {
         using var native_model = model.Pin();
@@ -1362,7 +1268,6 @@ public static unsafe class FrameApi
         Check(status, detail);
     }
 
-    /// <summary>Calls the C function <c>rm_frame_frame_check_f32</c>.</summary>
     public static unsafe void FrameCheck(FrameModelF32 model)
     {
         using var native_model = model.Pin();
@@ -1371,7 +1276,6 @@ public static unsafe class FrameApi
         Check(status, detail);
     }
 
-    /// <summary>Calls the C function <c>rm_frame_truss_solve_f32</c>.</summary>
     public static unsafe void TrussSolve(TrussModelF32 model, Span<float> work, Span<float> disp, Span<float> react)
     {
         using var native_model = model.Pin();
@@ -1385,7 +1289,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_bar_forces_f32</c>.</summary>
     public static unsafe void BarForces(TrussModelF32 model, ReadOnlySpan<float> disp, Span<float> result)
     {
         using var native_model = model.Pin();
@@ -1398,7 +1301,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_frame_solve_f32</c>.</summary>
     public static unsafe void FrameSolve(FrameModelF32 model, Span<float> work, Span<float> disp, Span<float> react)
     {
         using var native_model = model.Pin();
@@ -1412,7 +1314,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_member_end_forces_f32</c>.</summary>
     public static unsafe void MemberEndForces(FrameModelF32 model, ReadOnlySpan<float> disp, Span<float> result)
     {
         using var native_model = model.Pin();
@@ -1426,7 +1327,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_frame_solve_with_axial_f32</c>.</summary>
     public static unsafe void FrameSolveWithAxial(FrameModelF32 model, ReadOnlySpan<float> axial, Span<float> work, Span<float> disp, Span<float> react)
     {
         using var native_model = model.Pin();
@@ -1441,7 +1341,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_frame_solve_prescribed_f32</c>.</summary>
     public static unsafe void FrameSolvePrescribed(FrameModelF32 model, ReadOnlySpan<float> prescribed, Span<float> work, Span<float> disp, Span<float> react)
     {
         using var native_model = model.Pin();
@@ -1456,7 +1355,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_truss_solve_imposed_f32</c>.</summary>
     public static unsafe void TrussSolveImposed(TrussModelF32 model, ReadOnlySpan<float> strain, ReadOnlySpan<float> prescribed, Span<float> work, Span<float> disp, Span<float> react)
     {
         using var native_model = model.Pin();
@@ -1472,7 +1370,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_bar_forces_imposed_f32</c>.</summary>
     public static unsafe void BarForcesImposed(TrussModelF32 model, ReadOnlySpan<float> strain, ReadOnlySpan<float> disp, Span<float> result)
     {
         using var native_model = model.Pin();
@@ -1486,7 +1383,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_frame_solve_p_delta</c>.</summary>
     public static unsafe void FrameSolvePDelta(FrameModel model, int maxIter, double tol, Span<double> axial, Span<double> work, Span<double> disp, Span<double> react, out int iterations)
     {
         using var native_model = model.Pin();
@@ -1503,7 +1399,6 @@ public static unsafe class FrameApi
         }
     }
 
-    /// <summary>Calls the C function <c>rm_frame_frame_solve_p_delta_f32</c>.</summary>
     public static unsafe void FrameSolvePDelta(FrameModelF32 model, int maxIter, float tol, Span<float> axial, Span<float> work, Span<float> disp, Span<float> react, out int iterations)
     {
         using var native_model = model.Pin();
