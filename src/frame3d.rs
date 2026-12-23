@@ -13,6 +13,7 @@
 
 use crate::error::{Error, check_finite, check_positive, invalid, values};
 use crate::float::Float;
+use crate::uncertain::{Limit, Measured};
 use crate::model::check_slices;
 
 type Matrix<T> = [[T; 12]; 12];
@@ -895,4 +896,20 @@ pub fn combine<T: Float>(cases: &[&[T]], factors: &[T], out: &mut [T]) -> Result
         [*x] = values([sum])?;
     }
     Ok(())
+}
+
+crate::shape::uncertain_fn! {
+    module = "ricemath_frame::frame3d", plain = local_stiffness, u = local_stiffness_u, propagate = local_stiffness_propagate,
+    inputs = [e, g, area, iy, iz, j, l], n = 7, m = 144,
+    limits = |_: &[f64; 7]| [Limit::POSITIVE; 7], ret = [[crate::uncertain::Field<T>; 12]; 12], flat = crate::shape::flat_mat, shape = crate::shape::shape_mat,
+    margs = "Measured::new(200.0_f64, 0.01).unwrap(), Measured::new(80.0_f64, 0.01).unwrap(), Measured::new(0.01_f64, 0.01).unwrap(), Measured::new(0.0002_f64, 0.01).unwrap(), Measured::new(0.0003_f64, 0.01).unwrap(), Measured::new(0.0001_f64, 0.01).unwrap(), Measured::new(4.0_f64, 0.01).unwrap()", args = "200.0_f64, 80.0_f64, 0.01_f64, 0.0002_f64, 0.0003_f64, 0.0001_f64, 4.0_f64", eargs = "",
+    peek = "u[0][0].unwrap().value.to_bits() == plain[0][0].to_bits()", extra = [], uses = "",
+}
+
+crate::shape::uncertain_fn! {
+    module = "ricemath_frame::frame3d", plain = amplify_p_delta_af, u = amplify_p_delta_af_u, propagate = amplify_p_delta_af_propagate,
+    inputs = [first_order, p, p_cr], n = 3, m = 1,
+    limits = |&[_f, p, p_cr]: &[f64; 3]| [Limit::NONE, Limit::between(0.0, false, p_cr, true), Limit { lo: Some((p, true)), hi: None }], ret = crate::uncertain::Uncertain<T>, flat = crate::shape::flat_one, shape = crate::shape::shape_one,
+    margs = "Measured::new(2.0_f64, 0.01).unwrap(), Measured::new(10.0_f64, 0.01).unwrap(), Measured::new(100.0_f64, 0.01).unwrap()", args = "2.0_f64, 10.0_f64, 100.0_f64", eargs = "",
+    peek = "u.value.to_bits() == plain.to_bits()", extra = [], uses = "",
 }

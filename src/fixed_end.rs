@@ -53,6 +53,7 @@
 
 use crate::error::{Error, check_finite, check_positive, invalid, values};
 use crate::float::Float;
+use crate::uncertain::{Limit, Measured};
 
 /// The four factored Hermite shape functions at `xi = x/l`, `eta = (l-x)/l`.
 fn shape<T: Float>(xi: T, eta: T, l: T) -> [T; 4] {
@@ -296,4 +297,36 @@ pub fn fef_couple<T: Float>(m: T, a: T, l: T) -> Result<[T; 6], Error> {
     let d3 = T::from_f64(6.0) * (xi * eta) / l;
     let d4 = xi * (((T::TWO * a - l) + (a - l)) / l);
     values([T::ZERO, -(m * d1), -(m * d2), T::ZERO, -(m * d3), -(m * d4)])
+}
+
+crate::shape::uncertain_fn! {
+    module = "ricemath_frame::fixed_end", plain = fef_uniform, u = fef_uniform_u, propagate = fef_uniform_propagate,
+    inputs = [w, l], n = 2, m = 6,
+    limits = |_: &[f64; 2]| [Limit::NONE, Limit::POSITIVE], ret = [crate::uncertain::Field<T>; 6], flat = crate::shape::flat_vec, shape = crate::shape::shape_vec,
+    margs = "Measured::new(-10.0_f64, 0.01).unwrap(), Measured::new(4.0_f64, 0.01).unwrap()", args = "-10.0_f64, 4.0_f64", eargs = "",
+    peek = "u[1].unwrap().value.to_bits() == plain[1].to_bits()", extra = [], uses = "",
+}
+
+crate::shape::uncertain_fn! {
+    module = "ricemath_frame::fixed_end", plain = fef_partial_uniform, u = fef_partial_uniform_u, propagate = fef_partial_uniform_propagate,
+    inputs = [w, a, b, l], n = 4, m = 6,
+    limits = |&[_w, a, b, l]: &[f64; 4]| [Limit::NONE, Limit::between(0.0, false, b, true), Limit::between(a, true, l, false), Limit { lo: Some((b, false)), hi: None }], ret = [crate::uncertain::Field<T>; 6], flat = crate::shape::flat_vec, shape = crate::shape::shape_vec,
+    margs = "Measured::new(-10.0_f64, 0.01).unwrap(), Measured::new(0.0_f64, 0.01).unwrap(), Measured::new(2.0_f64, 0.01).unwrap(), Measured::new(4.0_f64, 0.01).unwrap()", args = "-10.0_f64, 0.0_f64, 2.0_f64, 4.0_f64", eargs = "",
+    peek = "u[1].unwrap().value.to_bits() == plain[1].to_bits()", extra = [], uses = "",
+}
+
+crate::shape::uncertain_fn! {
+    module = "ricemath_frame::fixed_end", plain = fef_point, u = fef_point_u, propagate = fef_point_propagate,
+    inputs = [p, a, l], n = 3, m = 6,
+    limits = |&[_x, a, l]: &[f64; 3]| [Limit::NONE, Limit::between(0.0, false, l, false), Limit { lo: Some((a, a <= 0.0)), hi: None }], ret = [crate::uncertain::Field<T>; 6], flat = crate::shape::flat_vec, shape = crate::shape::shape_vec,
+    margs = "Measured::new(10.0_f64, 0.01).unwrap(), Measured::new(1.5_f64, 0.01).unwrap(), Measured::new(5.0_f64, 0.01).unwrap()", args = "10.0_f64, 1.5_f64, 5.0_f64", eargs = "",
+    peek = "u[1].unwrap().value.to_bits() == plain[1].to_bits()", extra = [], uses = "",
+}
+
+crate::shape::uncertain_fn! {
+    module = "ricemath_frame::fixed_end", plain = fef_couple, u = fef_couple_u, propagate = fef_couple_propagate,
+    inputs = [m, a, l], n = 3, m = 6,
+    limits = |&[_x, a, l]: &[f64; 3]| [Limit::NONE, Limit::between(0.0, false, l, false), Limit { lo: Some((a, a <= 0.0)), hi: None }], ret = [crate::uncertain::Field<T>; 6], flat = crate::shape::flat_vec, shape = crate::shape::shape_vec,
+    margs = "Measured::new(7.0_f64, 0.01).unwrap(), Measured::new(1.5_f64, 0.01).unwrap(), Measured::new(5.0_f64, 0.01).unwrap()", args = "7.0_f64, 1.5_f64, 5.0_f64", eargs = "",
+    peek = "u[1].unwrap().value.to_bits() == plain[1].to_bits()", extra = [], uses = "",
 }
