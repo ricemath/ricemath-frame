@@ -9,16 +9,20 @@ import importlib
 import os
 
 from ._errors import (
+    BadCorrelationError,
+    BadStdDevError,
     FrameError,
     InvalidInputError,
     NoValueError,
     NullPointerError,
     PanicError,
     UnknownError,
+    UnavailableError,
     UnstableError,
 )
 from ._functions import Release, public
 from ._native import LIB, LibraryNotFoundError
+from ._uncertain import SPECS, NearLimitWarning, UncertainResult, wrap
 
 
 def _pyo3() -> object | None:
@@ -46,16 +50,25 @@ if _NATIVE is not None:
         "UnstableError",
     ):
         globals()[_class] = getattr(_NATIVE, _class)
+_FUNCTIONS = {
+    name: wrap(name, function) if name.removesuffix("_f32") in SPECS else function
+    for name, function in _FUNCTIONS.items()
+}
 globals().update(_FUNCTIONS)
 __version__: str = LIB.rm_frame_version().decode()
 __all__ = [
+    "BadCorrelationError",
+    "BadStdDevError",
     "FrameError",
     "InvalidInputError",
     "LibraryNotFoundError",
+    "NearLimitWarning",
     "NoValueError",
     "NullPointerError",
     "PanicError",
     "Release",
+    "UncertainResult",
+    "UnavailableError",
     "UnknownError",
     "UnstableError",
 ]

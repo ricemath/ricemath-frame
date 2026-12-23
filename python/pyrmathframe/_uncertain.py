@@ -13,6 +13,7 @@ import sys
 import warnings
 from typing import TYPE_CHECKING
 
+from . import _errors
 from ._native import LIB, ErrorDetail
 
 if TYPE_CHECKING:
@@ -47,7 +48,7 @@ class NearLimitWarning(UserWarning):
     """An input is within 2 standard deviations of the end of its range; the result is valid."""
 
 
-class UncertainResult(tuple):  # noqa-free: a tuple with the reasons of the unavailable fields
+class UncertainResult(tuple):
     """A result with an uncertain value in each field; `unavailable` maps a field to its reason."""
 
     unavailable: dict[str, str]
@@ -116,8 +117,6 @@ def _correlation(values: list[object]) -> list[float] | None:
 
 def _raise(status: int, detail: ErrorDetail) -> None:
     """Raise the class of the binding that is loaded (ctypes or pyo3) for a failed call."""
-    from . import _errors  # noqa-free: late import, the package module is not complete yet
-
     package = sys.modules[__name__.rpartition(".")[0]]
     kind = LIB.rm_frame_error_kind(status)
     if kind >= _ERROR_KIND_STATUS_BAD:
@@ -137,6 +136,12 @@ def _terms(grad: list[float], inputs: list[object], row: int) -> object:
         term = g * (x - x.nominal)  # type: ignore[operator, attr-defined]
         total = term if total is None else total + term
     return total
+
+
+def _note_text(note: int) -> str:
+    LIB.rm_frame_note_text.argtypes = [ctypes.c_int32]
+    LIB.rm_frame_note_text.restype = ctypes.c_char_p
+    return LIB.rm_frame_note_text(note).decode()
 
 
 def _field_name(size: int, index: int) -> str:
@@ -171,7 +176,7 @@ def call(name: str, suffix: str, arguments: dict[str, object]) -> object:
     for k in range(size):
         note = out_note[k]
         if note & 255 == _NOTE_UNAVAILABLE:
-            unavailable[_field_name(size, k)] = LIB.rm_frame_note_text(note)  # placeholder
+            unavailable[_field_name(size, k)] = _note_text(note)
             fields.append(None)
             continue
         if note & 255 == _NOTE_NEAR_LIMIT and note >> 8:
