@@ -172,7 +172,10 @@ fn every_kind_has_exact_mask_and_exported_name() {
         (4, c"null_pointer"),
         (5, c"panic"),
         (6, c"unknown_error"),
-        (7, c"unknown"),
+        (7, c"bad_std_dev"),
+        (8, c"bad_correlation"),
+        (9, c"unavailable"),
+        (10, c"unknown"),
         (255, c"unknown"),
     ] {
         for offset in [0, 256, 1280, 0x7fff_ff00, -256] {
