@@ -48,6 +48,20 @@ A model for the solve functions is a list of numeric matrices, one row per item.
 
 The solve functions return a list with `disp` and `react`.
 
+## Numbers with an uncertainty
+
+Plain calls do not change. To add an uncertainty, pass an object of the S3 class `uncertain` (with the accessors `nominal` and `std_dev`) in place of a number. The package has no dependency on the package that makes the class.
+
+```r
+fef_uniform(2, 5)                  # plain call
+fef_uniform(Uncertain(2, 0.1), 5)  # the same call with one uncertain input
+```
+
+The value of each field has the bits of the plain result. The fields are made with the operators of the class, so a number that you use in two calls keeps its correlation.
+An input within 2 standard deviations of the end of its range gives the full result and a warning of class `ricemath_frame_near_limit` that names the input.
+A field with no correct standard deviation is `NA`, and the result has the attribute `unavailable` (field to reason); printing shows it.
+A bad `std_dev` stops with an error of class `ricemath_frame_bad_std_dev` that names the input.
+
 ## How to read an error
 
 When the library rejects an input, the function stops with an R error of class `ricemath_frame_error`.

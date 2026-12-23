@@ -1,5 +1,6 @@
 # Release notes
 
+- Python and R: the functions of `docs/uncertainty-scope.md` accept numbers with an uncertainty under the same names (`nominal` and `std_dev` in Python, the class `uncertain` in R). Plain calls do not change.
 - Go: `FefUniformU`, `FefPartialUniformU`, `FefPointU`, `FefCoupleU`, `FefLinearU`, `FefAxialUniformU`, `FefAxialPointU`, `LocalStiffnessU` and their `Propagate` forms take and return numbers with an uncertainty. Plain calls do not change.
 
 The optional `simd` feature selects NEON batch arithmetic on ARM64.

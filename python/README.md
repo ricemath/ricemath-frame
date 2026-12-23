@@ -86,6 +86,26 @@ Output:
 error: unstable at degree of freedom 3
 ```
 
+## Numbers with an uncertainty
+
+This section is for people who have a measured number, a value and its standard deviation. Plain calls do not change: a call with plain numbers has the same signature, the same result and the same errors as before.
+
+To add an uncertainty, pass an object that has the attributes `nominal` and `std_dev` (for example `pyrmathuncertain.Uncertain`) in place of the number. The package does not import that library and does not depend on it.
+
+```python
+import pyrmathframe as pf
+
+plain = pf.fef_uniform(2.0, 5.0)  # plain call
+measured = pf.fef_uniform(Uncertain(2.0, 0.1), 5.0)  # the same call with one uncertain input
+```
+
+- The value of each result field has the same bits as the plain result.
+- The result is made with the operators of your objects, so the correlation of one input that you use in two calls is kept.
+- An input within 2 standard deviations of the end of its range gives the full result and a `NearLimitWarning` (a `UserWarning`) that names the input.
+- A field that has no correct standard deviation is `None`, and the result has `unavailable`, a dict from the field to the reason. Printing the result shows it.
+- A negative, infinite or NaN `std_dev` raises `BadStdDevError`, which names the input.
+- Arrays of the batch functions do not take uncertain numbers.
+
 ## Functions
 
 Each function has its own section below. Select a name to go to its section. Each function also has a single precision form with the suffix `_f32`, except `work_len`.
