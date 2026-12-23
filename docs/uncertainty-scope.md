@@ -81,6 +81,12 @@ that do not call the crate. Test numbers: `q = [1, 2, -3, -1, 4, 5]`, `l = 5`, `
 | `src/varying.rs` | `fef_linear` | in scope | Use it for the push of soil or water on a wall. | none found in src/: one formula inside the input limits (the limits are errors, not seams). |
 | `src/varying.rs` | `fef_axial_uniform` | in scope | Use it for friction along a pipe. | none found in src/: one formula inside the input limits (the limits are errors, not seams). |
 | `src/varying.rs` | `fef_axial_point` | in scope | Use for a concentrated axial force; use [`fef_axial_uniform`] for a distributed axial load, or [`crate::fef_point`] for a transverse point force. | none found in src/: one formula inside the input limits (the limits are errors, not seams). |
+| `src/shape.rs` | `$u` | not in scope | macro template that generates the `_u` functions | none |
+| `src/shape.rs` | `$p` | not in scope | macro template that generates the `_propagate` functions | none |
+| `src/uncertain.rs` | `new` | not in scope | helper of the measured-number type, not a calculation | none |
+| `src/uncertain.rs` | `exact` | not in scope | helper of the measured-number type, not a calculation | none |
+| `src/uncertain.rs` | `value` | not in scope | helper of the measured-number type, not a calculation | none |
+| `src/uncertain.rs` | `std_dev` | not in scope | helper of the measured-number type, not a calculation | none |
 
 ## Seam table
 

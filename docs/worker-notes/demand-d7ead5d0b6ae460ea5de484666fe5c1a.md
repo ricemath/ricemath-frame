@@ -1,0 +1,1 @@
+Start: fix failing test uncertainty_scope_table every_public_function_is_in_the_table_with_scope_and_reason.
