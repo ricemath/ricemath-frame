@@ -9,21 +9,24 @@ from the doc comments of src/.
 import re
 from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
-from mpmath import diff, mp, mpf, quad
+from mpmath import diff, mp, quad
+from mpmath import mpf as num
 
 mp.dps = 50
+mpf = Any  # type name for the annotations; `num` builds the numbers
 ROOT = Path(__file__).resolve().parents[2]
-RULE_TOL = mpf("1e-4")  # corner when step <= 1 % of std_dev; std_dev = 1 % of the result
+RULE_TOL = num("1e-4")  # corner when step <= 1 % of std_dev; std_dev = 1 % of the result
 
 Fn = Callable[[mpf], mpf]
 Row = tuple[str, str, mpf, mpf | None, mpf, mpf]
 Func = tuple[str, str, str, str]
 
-Q = [mpf(1), mpf(2), mpf(-3), mpf(-1), mpf(4), mpf(5)]
-LEN, POS, END, LOAD, COUPLE = mpf(5), mpf(3) / 2, mpf(3), mpf(10), mpf(7)
-EI = mpf(100)
-W1, W2, LA, LB = mpf(2), mpf(6), mpf(1), mpf(3)
+Q = [num(1), num(2), num(-3), num(-1), num(4), num(5)]
+LEN, POS, LOAD, COUPLE = num(5), num(3) / 2, num(10), num(7)
+EI = num(100)
+W1, W2, LA, LB = num(2), num(6), num(1), num(3)
 
 
 def doc_above(lines: list[str], n: int) -> str:
@@ -131,7 +134,7 @@ def verdict(step: mpf, scale: mpf) -> str:
 
 def fmt(v: mpf) -> str:
     """Format a number with 12 digits."""
-    return mp.nstr(v, 12)
+    return str(mp.nstr(v, 12))
 
 
 def rows_point() -> list[Row]:
@@ -189,7 +192,7 @@ def lin(t_of: Fn, x: mpf) -> tuple[mpf, mpf]:
 
 def rows_linear() -> list[Row]:
     """Seams of section_forces_linear at x = a and x = b."""
-    pieces: list[Fn] = [lambda _x: mpf(0), lambda x: x - LA, lambda _x: LB - LA]
+    pieces: list[Fn] = [lambda _x: num(0), lambda x: x - LA, lambda _x: LB - LA]
     rows: list[Row] = []
     for at, (i0, i1) in ((LA, (0, 1)), (LB, (1, 2))):
         for k, nm in ((0, "V"), (1, "M")):
@@ -208,7 +211,7 @@ def rows_linear() -> list[Row]:
                     f1(at) - f0(at),
                     diff(f0, at),
                     diff(f1, at),
-                    max(abs(f0(at)), abs(f1(at)), mpf(1)),
+                    max(abs(f0(at)), abs(f1(at)), num(1)),
                 )
             )
     return rows
@@ -239,8 +242,8 @@ def deflection_curves() -> list[tuple[str, Fn]]:
     sl = (W2 - W1) / (LB - LA)
 
     def clr(x: mpf) -> mpf:
-        za = x - LA if x > LA else mpf(0)
-        zb = x - LB if x > LB else mpf(0)
+        za = x - LA if x > LA else num(0)
+        zb = x - LB if x > LB else num(0)
         ld = za**4 * (W1 / 24 + sl * za / 120) - zb**4 * (W2 / 24 + sl * zb / 120)
         return (moment_integral(ql, x) + ld) / EI
 
@@ -254,13 +257,17 @@ def deflection_curves() -> list[tuple[str, Fn]]:
 def rows_deflection() -> list[Row]:
     """Seams of the section_deflection functions at both ends and at the point load."""
     rows: list[Row] = []
-    zero = mpf(0)
+    zero = num(0)
     for nm, f in deflection_curves():
         scale = abs(f(LEN / 2))
         end = "x = l, v (load term dropped at the end)"
         start = "x = 0, v (load term dropped at the start)"
-        rows.append((nm, end, -f(LEN), None, diff(f, LEN), scale))
-        rows.append((nm, start, -f(zero), None, diff(f, zero), scale))
+        rows.extend(
+            (
+                (nm, end, -f(LEN), None, diff(f, LEN), scale),
+                (nm, start, -f(zero), None, diff(f, zero), scale),
+            )
+        )
     qp = point_end_forces()
 
     def f0(x: mpf) -> mpf:
