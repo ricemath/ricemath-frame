@@ -94,13 +94,14 @@ that do not call the crate. Test numbers: `q = [1, 2, -3, -1, 4, 5]`, `l = 5`, `
 | `section_forces_linear` | x = b, V | 0.0 | 6.0 | 0.0 | corner |
 | `section_forces_linear` | x = b, M | 0.0 | 10.0 | 10.0 | corner |
 | `section_deflection_point` | x = l, v (load term dropped at the end) | 1.71056941446e-51 | n/a | 0.0 | corner |
-| `section_deflection_point` | x = 0, v (load term dropped at the start) | 0.05625 | n/a | 0.1125 | jump |
+| `section_deflection_point` | x = 0, v (load term dropped at the start) | 0.0 | n/a | -2.22549367638e-110 | corner |
 | `section_deflection_couple` | x = l, v (load term dropped at the end) | 0.0 | n/a | 1.33638235505e-53 | corner |
-| `section_deflection_couple` | x = 0, v (load term dropped at the start) | 0.07875 | n/a | 0.105 | jump |
+| `section_deflection_couple` | x = 0, v (load term dropped at the start) | 0.0 | n/a | 5.00736077185e-111 | corner |
 | `section_deflection_linear` | x = l, v (load term dropped at the end) | -8.5528470723e-52 | n/a | 6.23645098889e-52 | corner |
 | `section_deflection_linear` | x = 0, v (load term dropped at the start) | 0.0 | n/a | -1.34801331255e-110 | corner |
 | `section_deflection_point` | x = a, v (cubic term starts) | 0.0 | 0.02205 | 0.02205 | corner |
 
 A `corner` row with a step of 0 has a continuous value and a slope that changes (or a higher
-derivative that changes). A `jump` row needs a rule in the uncertain-number layer: the result has
+derivative that changes). For the `section_deflection_*` rows the slope column is the slope of the load
+term at the seam (the dropped term), and the left slope is n/a. A `jump` row needs a rule in the uncertain-number layer: the result has
 no valid linear propagation across that point.
