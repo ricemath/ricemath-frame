@@ -45,26 +45,72 @@ type ReleaseFn = unsafe extern "C" fn(
 ) -> i32;
 
 const PLAIN: [(&str, PlainFn); 15] = [
-    ("frame_local_stiffness", ricemath_frame_capi::uncertain::rm_frame_frame_local_stiffness_propagate),
-    ("frame_local_geometric_stiffness", ricemath_frame_capi::uncertain::rm_frame_frame_local_geometric_stiffness_propagate),
-    ("timoshenko_local_stiffness", ricemath_frame_capi::uncertain::rm_frame_timoshenko_local_stiffness_propagate),
-    ("spring_local_stiffness", ricemath_frame_capi::uncertain::rm_frame_spring_local_stiffness_propagate),
-    ("inclined_rotation", ricemath_frame_capi::uncertain::rm_frame_inclined_rotation_propagate),
-    ("fef_uniform", ricemath_frame_capi::uncertain::rm_frame_fef_uniform_propagate),
-    ("fef_partial_uniform", ricemath_frame_capi::uncertain::rm_frame_fef_partial_uniform_propagate),
-    ("fef_point", ricemath_frame_capi::uncertain::rm_frame_fef_point_propagate),
-    ("fef_couple", ricemath_frame_capi::uncertain::rm_frame_fef_couple_propagate),
-    ("fef_linear", ricemath_frame_capi::uncertain::rm_frame_fef_linear_propagate),
-    ("fef_axial_uniform", ricemath_frame_capi::uncertain::rm_frame_fef_axial_uniform_propagate),
-    ("fef_axial_point", ricemath_frame_capi::uncertain::rm_frame_fef_axial_point_propagate),
-    ("fef_thermal", ricemath_frame_capi::uncertain::rm_frame_fef_thermal_propagate),
-    ("frame3d_local_stiffness", ricemath_frame_capi::uncertain::rm_frame_frame3d_local_stiffness_propagate),
-    ("frame3d_amplify_p_delta_af", ricemath_frame_capi::uncertain::rm_frame_frame3d_amplify_p_delta_af_propagate),
+    (
+        "frame_local_stiffness",
+        ricemath_frame_capi::uncertain::rm_frame_frame_local_stiffness_propagate,
+    ),
+    (
+        "frame_local_geometric_stiffness",
+        ricemath_frame_capi::uncertain::rm_frame_frame_local_geometric_stiffness_propagate,
+    ),
+    (
+        "timoshenko_local_stiffness",
+        ricemath_frame_capi::uncertain::rm_frame_timoshenko_local_stiffness_propagate,
+    ),
+    (
+        "spring_local_stiffness",
+        ricemath_frame_capi::uncertain::rm_frame_spring_local_stiffness_propagate,
+    ),
+    (
+        "inclined_rotation",
+        ricemath_frame_capi::uncertain::rm_frame_inclined_rotation_propagate,
+    ),
+    (
+        "fef_uniform",
+        ricemath_frame_capi::uncertain::rm_frame_fef_uniform_propagate,
+    ),
+    (
+        "fef_partial_uniform",
+        ricemath_frame_capi::uncertain::rm_frame_fef_partial_uniform_propagate,
+    ),
+    (
+        "fef_point",
+        ricemath_frame_capi::uncertain::rm_frame_fef_point_propagate,
+    ),
+    (
+        "fef_couple",
+        ricemath_frame_capi::uncertain::rm_frame_fef_couple_propagate,
+    ),
+    (
+        "fef_linear",
+        ricemath_frame_capi::uncertain::rm_frame_fef_linear_propagate,
+    ),
+    (
+        "fef_axial_uniform",
+        ricemath_frame_capi::uncertain::rm_frame_fef_axial_uniform_propagate,
+    ),
+    (
+        "fef_axial_point",
+        ricemath_frame_capi::uncertain::rm_frame_fef_axial_point_propagate,
+    ),
+    (
+        "fef_thermal",
+        ricemath_frame_capi::uncertain::rm_frame_fef_thermal_propagate,
+    ),
+    (
+        "frame3d_local_stiffness",
+        ricemath_frame_capi::uncertain::rm_frame_frame3d_local_stiffness_propagate,
+    ),
+    (
+        "frame3d_amplify_p_delta_af",
+        ricemath_frame_capi::uncertain::rm_frame_frame3d_amplify_p_delta_af_propagate,
+    ),
 ];
 
-const RELEASE: [(&str, ReleaseFn); 1] = [
-    ("released_local_stiffness", ricemath_frame_capi::uncertain::rm_frame_released_local_stiffness_propagate),
-];
+const RELEASE: [(&str, ReleaseFn); 1] = [(
+    "released_local_stiffness",
+    ricemath_frame_capi::uncertain::rm_frame_released_local_stiffness_propagate,
+)];
 
 /// Calls the propagate function of a name; None for an unknown name.
 ///
@@ -75,14 +121,31 @@ pub(crate) unsafe fn propagate(name: &str, p: &UPointers) -> Option<i32> {
         // SAFETY: the caller gives pointers valid for the sizes
         // of the table row.
         return Some(unsafe {
-            f(p.value, p.std_dev, p.corr, p.out_value, p.out_std_dev, p.out_note,
-            p.out_grad, p.detail)
+            f(
+                p.value,
+                p.std_dev,
+                p.corr,
+                p.out_value,
+                p.out_std_dev,
+                p.out_note,
+                p.out_grad,
+                p.detail,
+            )
         });
     }
     let (_, f) = RELEASE.iter().find(|row| row.0 == name)?;
     // SAFETY: the caller gives pointers valid for the sizes of the table row.
     Some(unsafe {
-        f(p.value, p.std_dev, p.corr, p.release, p.out_value, p.out_std_dev,
-        p.out_note, p.out_grad, p.detail)
+        f(
+            p.value,
+            p.std_dev,
+            p.corr,
+            p.release,
+            p.out_value,
+            p.out_std_dev,
+            p.out_note,
+            p.out_grad,
+            p.detail,
+        )
     })
 }

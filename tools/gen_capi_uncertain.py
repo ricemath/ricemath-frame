@@ -184,12 +184,20 @@ def wasm_table() -> str:
         f"const PLAIN: [(&str, PlainFn); {len(plain)}] = [",
     ]
     for name, *_ in plain:
-        lines.append(f'    ("{name}", ricemath_frame_capi::uncertain::rm_frame_{name}_propagate),')
-    lines += ["];", "", f"const RELEASE: [(&str, ReleaseFn); {len(rel)}] = ["]
+        lines += [
+            "    (",
+            f'        "{name}",',
+            f"        ricemath_frame_capi::uncertain::rm_frame_{name}_propagate,",
+            "    ),",
+        ]
+    lines += ["];", "", f"const RELEASE: [(&str, ReleaseFn); {len(rel)}] = [("]
     for name, *_ in rel:
-        lines.append(f'    ("{name}", ricemath_frame_capi::uncertain::rm_frame_{name}_propagate),')
+        lines += [
+            f'    "{name}",',
+            f"    ricemath_frame_capi::uncertain::rm_frame_{name}_propagate,",
+        ]
     lines += [
-        "];",
+        ")];",
         "",
         "/// Calls the propagate function of a name; None for an unknown name.",
         "///",
@@ -200,15 +208,32 @@ def wasm_table() -> str:
         "        // SAFETY: the caller gives pointers valid for the sizes",
         "        // of the table row.",
         "        return Some(unsafe {",
-        "            f(p.value, p.std_dev, p.corr, p.out_value, p.out_std_dev, p.out_note,",
-        "            p.out_grad, p.detail)",
+        "            f(",
+        "                p.value,",
+        "                p.std_dev,",
+        "                p.corr,",
+        "                p.out_value,",
+        "                p.out_std_dev,",
+        "                p.out_note,",
+        "                p.out_grad,",
+        "                p.detail,",
+        "            )",
         "        });",
         "    }",
         "    let (_, f) = RELEASE.iter().find(|row| row.0 == name)?;",
         "    // SAFETY: the caller gives pointers valid for the sizes of the table row.",
         "    Some(unsafe {",
-        "        f(p.value, p.std_dev, p.corr, p.release, p.out_value, p.out_std_dev,",
-        "        p.out_note, p.out_grad, p.detail)",
+        "        f(",
+        "            p.value,",
+        "            p.std_dev,",
+        "            p.corr,",
+        "            p.release,",
+        "            p.out_value,",
+        "            p.out_std_dev,",
+        "            p.out_note,",
+        "            p.out_grad,",
+        "            p.detail,",
+        "        )",
         "    })",
         "}",
     ]
