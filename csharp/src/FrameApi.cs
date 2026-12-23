@@ -21,10 +21,7 @@ public static unsafe class FrameApi
         fixed (double* pResult = result)
         {
             int status = Native.rm_frame_frame3d_combine(pCases, pFactors, ToSize(factors.Length, "factors"), ToSize(length, "length"), pResult, &detail);
-            if (status != 0)
-            {
-                throw FrameException.From(status, detail);
-            }
+            Check(status, detail);
         }
 
         return result;
@@ -41,13 +38,18 @@ public static unsafe class FrameApi
         fixed (float* pResult = result)
         {
             int status = Native.rm_frame_frame3d_combine_f32(pCases, pFactors, ToSize(factors.Length, "factors"), ToSize(length, "length"), pResult, &detail);
-            if (status != 0)
-            {
-                throw FrameException.From(status, detail);
-            }
+            Check(status, detail);
         }
 
         return result;
+    }
+
+    private static void Check(int status, in ErrorDetail detail)
+    {
+        if (status != 0)
+        {
+            throw FrameException.From(status, detail);
+        }
     }
 
     private static nuint ToSize(int value, string name)
@@ -84,10 +86,7 @@ public static unsafe class FrameApi
         fixed (double* p_result = result)
         {
             int status = Native.rm_frame_frame_local_stiffness(e, a, i, l, p_result, &detail);
-            if (status != 0)
-            {
-                throw FrameException.From(status, detail);
-            }
+            Check(status, detail);
             return result;
         }
     }
@@ -100,10 +99,7 @@ public static unsafe class FrameApi
         fixed (float* p_result = result)
         {
             int status = Native.rm_frame_frame_local_stiffness_f32(e, a, i, l, p_result, &detail);
-            if (status != 0)
-            {
-                throw FrameException.From(status, detail);
-            }
+            Check(status, detail);
             return result;
         }
     }
@@ -116,19 +112,12 @@ public static unsafe class FrameApi
         var result = new double[36];
         ErrorDetail detail;
         fixed (double* p_start = start)
+        fixed (double* p_end = end)
+        fixed (double* p_result = result)
         {
-            fixed (double* p_end = end)
-            {
-                fixed (double* p_result = result)
-                {
-                    int status = Native.rm_frame_frame_global_stiffness(e, a, i, p_start, p_end, p_result, &detail);
-                    if (status != 0)
-                    {
-                        throw FrameException.From(status, detail);
-                    }
-                    return result;
-                }
-            }
+            int status = Native.rm_frame_frame_global_stiffness(e, a, i, p_start, p_end, p_result, &detail);
+            Check(status, detail);
+            return result;
         }
     }
 
@@ -140,19 +129,12 @@ public static unsafe class FrameApi
         var result = new float[36];
         ErrorDetail detail;
         fixed (float* p_start = start)
+        fixed (float* p_end = end)
+        fixed (float* p_result = result)
         {
-            fixed (float* p_end = end)
-            {
-                fixed (float* p_result = result)
-                {
-                    int status = Native.rm_frame_frame_global_stiffness_f32(e, a, i, p_start, p_end, p_result, &detail);
-                    if (status != 0)
-                    {
-                        throw FrameException.From(status, detail);
-                    }
-                    return result;
-                }
-            }
+            int status = Native.rm_frame_frame_global_stiffness_f32(e, a, i, p_start, p_end, p_result, &detail);
+            Check(status, detail);
+            return result;
         }
     }
 
@@ -164,19 +146,12 @@ public static unsafe class FrameApi
         var result = new double[16];
         ErrorDetail detail;
         fixed (double* p_start = start)
+        fixed (double* p_end = end)
+        fixed (double* p_result = result)
         {
-            fixed (double* p_end = end)
-            {
-                fixed (double* p_result = result)
-                {
-                    int status = Native.rm_frame_truss_global_stiffness(e, a, p_start, p_end, p_result, &detail);
-                    if (status != 0)
-                    {
-                        throw FrameException.From(status, detail);
-                    }
-                    return result;
-                }
-            }
+            int status = Native.rm_frame_truss_global_stiffness(e, a, p_start, p_end, p_result, &detail);
+            Check(status, detail);
+            return result;
         }
     }
 
@@ -188,19 +163,12 @@ public static unsafe class FrameApi
         var result = new float[16];
         ErrorDetail detail;
         fixed (float* p_start = start)
+        fixed (float* p_end = end)
+        fixed (float* p_result = result)
         {
-            fixed (float* p_end = end)
-            {
-                fixed (float* p_result = result)
-                {
-                    int status = Native.rm_frame_truss_global_stiffness_f32(e, a, p_start, p_end, p_result, &detail);
-                    if (status != 0)
-                    {
-                        throw FrameException.From(status, detail);
-                    }
-                    return result;
-                }
-            }
+            int status = Native.rm_frame_truss_global_stiffness_f32(e, a, p_start, p_end, p_result, &detail);
+            Check(status, detail);
+            return result;
         }
     }
 
@@ -212,10 +180,7 @@ public static unsafe class FrameApi
         fixed (double* p_result = result)
         {
             int status = Native.rm_frame_released_local_stiffness(e, a, i, l, (int)release, p_result, &detail);
-            if (status != 0)
-            {
-                throw FrameException.From(status, detail);
-            }
+            Check(status, detail);
             return result;
         }
     }
@@ -228,10 +193,7 @@ public static unsafe class FrameApi
         fixed (float* p_result = result)
         {
             int status = Native.rm_frame_released_local_stiffness_f32(e, a, i, l, (int)release, p_result, &detail);
-            if (status != 0)
-            {
-                throw FrameException.From(status, detail);
-            }
+            Check(status, detail);
             return result;
         }
     }
@@ -243,16 +205,11 @@ public static unsafe class FrameApi
         var result = new double[6];
         ErrorDetail detail;
         fixed (double* p_fef = fef)
+        fixed (double* p_result = result)
         {
-            fixed (double* p_result = result)
-            {
-                int status = Native.rm_frame_released_fixed_end(l, p_fef, (int)release, p_result, &detail);
-                if (status != 0)
-                {
-                    throw FrameException.From(status, detail);
-                }
-                return result;
-            }
+            int status = Native.rm_frame_released_fixed_end(l, p_fef, (int)release, p_result, &detail);
+            Check(status, detail);
+            return result;
         }
     }
 
@@ -263,16 +220,11 @@ public static unsafe class FrameApi
         var result = new float[6];
         ErrorDetail detail;
         fixed (float* p_fef = fef)
+        fixed (float* p_result = result)
         {
-            fixed (float* p_result = result)
-            {
-                int status = Native.rm_frame_released_fixed_end_f32(l, p_fef, (int)release, p_result, &detail);
-                if (status != 0)
-                {
-                    throw FrameException.From(status, detail);
-                }
-                return result;
-            }
+            int status = Native.rm_frame_released_fixed_end_f32(l, p_fef, (int)release, p_result, &detail);
+            Check(status, detail);
+            return result;
         }
     }
 
@@ -284,19 +236,12 @@ public static unsafe class FrameApi
         var result = new double[2];
         ErrorDetail detail;
         fixed (double* p_start = start)
+        fixed (double* p_end = end)
+        fixed (double* p_result = result)
         {
-            fixed (double* p_end = end)
-            {
-                fixed (double* p_result = result)
-                {
-                    int status = Native.rm_frame_local_load(qx, qy, p_start, p_end, p_result, &detail);
-                    if (status != 0)
-                    {
-                        throw FrameException.From(status, detail);
-                    }
-                    return result;
-                }
-            }
+            int status = Native.rm_frame_local_load(qx, qy, p_start, p_end, p_result, &detail);
+            Check(status, detail);
+            return result;
         }
     }
 
@@ -308,19 +253,12 @@ public static unsafe class FrameApi
         var result = new float[2];
         ErrorDetail detail;
         fixed (float* p_start = start)
+        fixed (float* p_end = end)
+        fixed (float* p_result = result)
         {
-            fixed (float* p_end = end)
-            {
-                fixed (float* p_result = result)
-                {
-                    int status = Native.rm_frame_local_load_f32(qx, qy, p_start, p_end, p_result, &detail);
-                    if (status != 0)
-                    {
-                        throw FrameException.From(status, detail);
-                    }
-                    return result;
-                }
-            }
+            int status = Native.rm_frame_local_load_f32(qx, qy, p_start, p_end, p_result, &detail);
+            Check(status, detail);
+            return result;
         }
     }
 
@@ -332,19 +270,12 @@ public static unsafe class FrameApi
         var result = new double[2];
         ErrorDetail detail;
         fixed (double* p_start = start)
+        fixed (double* p_end = end)
+        fixed (double* p_result = result)
         {
-            fixed (double* p_end = end)
-            {
-                fixed (double* p_result = result)
-                {
-                    int status = Native.rm_frame_projected_load(qy, p_start, p_end, p_result, &detail);
-                    if (status != 0)
-                    {
-                        throw FrameException.From(status, detail);
-                    }
-                    return result;
-                }
-            }
+            int status = Native.rm_frame_projected_load(qy, p_start, p_end, p_result, &detail);
+            Check(status, detail);
+            return result;
         }
     }
 
@@ -356,19 +287,12 @@ public static unsafe class FrameApi
         var result = new float[2];
         ErrorDetail detail;
         fixed (float* p_start = start)
+        fixed (float* p_end = end)
+        fixed (float* p_result = result)
         {
-            fixed (float* p_end = end)
-            {
-                fixed (float* p_result = result)
-                {
-                    int status = Native.rm_frame_projected_load_f32(qy, p_start, p_end, p_result, &detail);
-                    if (status != 0)
-                    {
-                        throw FrameException.From(status, detail);
-                    }
-                    return result;
-                }
-            }
+            int status = Native.rm_frame_projected_load_f32(qy, p_start, p_end, p_result, &detail);
+            Check(status, detail);
+            return result;
         }
     }
 
@@ -380,10 +304,7 @@ public static unsafe class FrameApi
         fixed (double* p_result = result)
         {
             int status = Native.rm_frame_fef_uniform(w, l, p_result, &detail);
-            if (status != 0)
-            {
-                throw FrameException.From(status, detail);
-            }
+            Check(status, detail);
             return result;
         }
     }
@@ -396,10 +317,7 @@ public static unsafe class FrameApi
         fixed (float* p_result = result)
         {
             int status = Native.rm_frame_fef_uniform_f32(w, l, p_result, &detail);
-            if (status != 0)
-            {
-                throw FrameException.From(status, detail);
-            }
+            Check(status, detail);
             return result;
         }
     }
@@ -412,10 +330,7 @@ public static unsafe class FrameApi
         fixed (double* p_result = result)
         {
             int status = Native.rm_frame_fef_partial_uniform(w, a, b, l, p_result, &detail);
-            if (status != 0)
-            {
-                throw FrameException.From(status, detail);
-            }
+            Check(status, detail);
             return result;
         }
     }
@@ -428,10 +343,7 @@ public static unsafe class FrameApi
         fixed (float* p_result = result)
         {
             int status = Native.rm_frame_fef_partial_uniform_f32(w, a, b, l, p_result, &detail);
-            if (status != 0)
-            {
-                throw FrameException.From(status, detail);
-            }
+            Check(status, detail);
             return result;
         }
     }
@@ -444,10 +356,7 @@ public static unsafe class FrameApi
         fixed (double* p_result = result)
         {
             int status = Native.rm_frame_fef_point(p, a, l, p_result, &detail);
-            if (status != 0)
-            {
-                throw FrameException.From(status, detail);
-            }
+            Check(status, detail);
             return result;
         }
     }
@@ -460,10 +369,7 @@ public static unsafe class FrameApi
         fixed (float* p_result = result)
         {
             int status = Native.rm_frame_fef_point_f32(p, a, l, p_result, &detail);
-            if (status != 0)
-            {
-                throw FrameException.From(status, detail);
-            }
+            Check(status, detail);
             return result;
         }
     }
@@ -476,10 +382,7 @@ public static unsafe class FrameApi
         fixed (double* p_result = result)
         {
             int status = Native.rm_frame_fef_couple(m, a, l, p_result, &detail);
-            if (status != 0)
-            {
-                throw FrameException.From(status, detail);
-            }
+            Check(status, detail);
             return result;
         }
     }
@@ -492,10 +395,7 @@ public static unsafe class FrameApi
         fixed (float* p_result = result)
         {
             int status = Native.rm_frame_fef_couple_f32(m, a, l, p_result, &detail);
-            if (status != 0)
-            {
-                throw FrameException.From(status, detail);
-            }
+            Check(status, detail);
             return result;
         }
     }
@@ -508,10 +408,7 @@ public static unsafe class FrameApi
         fixed (double* p_result = result)
         {
             int status = Native.rm_frame_fef_linear(w1, w2, a, b, l, p_result, &detail);
-            if (status != 0)
-            {
-                throw FrameException.From(status, detail);
-            }
+            Check(status, detail);
             return result;
         }
     }
@@ -524,10 +421,7 @@ public static unsafe class FrameApi
         fixed (float* p_result = result)
         {
             int status = Native.rm_frame_fef_linear_f32(w1, w2, a, b, l, p_result, &detail);
-            if (status != 0)
-            {
-                throw FrameException.From(status, detail);
-            }
+            Check(status, detail);
             return result;
         }
     }
@@ -540,10 +434,7 @@ public static unsafe class FrameApi
         fixed (double* p_result = result)
         {
             int status = Native.rm_frame_fef_axial_uniform(n, l, p_result, &detail);
-            if (status != 0)
-            {
-                throw FrameException.From(status, detail);
-            }
+            Check(status, detail);
             return result;
         }
     }
@@ -556,10 +447,7 @@ public static unsafe class FrameApi
         fixed (float* p_result = result)
         {
             int status = Native.rm_frame_fef_axial_uniform_f32(n, l, p_result, &detail);
-            if (status != 0)
-            {
-                throw FrameException.From(status, detail);
-            }
+            Check(status, detail);
             return result;
         }
     }
@@ -572,10 +460,7 @@ public static unsafe class FrameApi
         fixed (double* p_result = result)
         {
             int status = Native.rm_frame_fef_axial_point(p, a, l, p_result, &detail);
-            if (status != 0)
-            {
-                throw FrameException.From(status, detail);
-            }
+            Check(status, detail);
             return result;
         }
     }
@@ -588,10 +473,7 @@ public static unsafe class FrameApi
         fixed (float* p_result = result)
         {
             int status = Native.rm_frame_fef_axial_point_f32(p, a, l, p_result, &detail);
-            if (status != 0)
-            {
-                throw FrameException.From(status, detail);
-            }
+            Check(status, detail);
             return result;
         }
     }
@@ -604,10 +486,7 @@ public static unsafe class FrameApi
         fixed (double* p_result = result)
         {
             int status = Native.rm_frame_fef_thermal(e, a, i, alpha, dt, dtGrad, depth, p_result, &detail);
-            if (status != 0)
-            {
-                throw FrameException.From(status, detail);
-            }
+            Check(status, detail);
             return result;
         }
     }
@@ -620,10 +499,7 @@ public static unsafe class FrameApi
         fixed (float* p_result = result)
         {
             int status = Native.rm_frame_fef_thermal_f32(e, a, i, alpha, dt, dtGrad, depth, p_result, &detail);
-            if (status != 0)
-            {
-                throw FrameException.From(status, detail);
-            }
+            Check(status, detail);
             return result;
         }
     }
@@ -635,16 +511,11 @@ public static unsafe class FrameApi
         var result = new double[3];
         ErrorDetail detail;
         fixed (double* p_q = q)
+        fixed (double* p_result = result)
         {
-            fixed (double* p_result = result)
-            {
-                int status = Native.rm_frame_section_forces(p_q, w, n, l, x, p_result, &detail);
-                if (status != 0)
-                {
-                    throw FrameException.From(status, detail);
-                }
-                return result;
-            }
+            int status = Native.rm_frame_section_forces(p_q, w, n, l, x, p_result, &detail);
+            Check(status, detail);
+            return result;
         }
     }
 
@@ -655,16 +526,11 @@ public static unsafe class FrameApi
         var result = new float[3];
         ErrorDetail detail;
         fixed (float* p_q = q)
+        fixed (float* p_result = result)
         {
-            fixed (float* p_result = result)
-            {
-                int status = Native.rm_frame_section_forces_f32(p_q, w, n, l, x, p_result, &detail);
-                if (status != 0)
-                {
-                    throw FrameException.From(status, detail);
-                }
-                return result;
-            }
+            int status = Native.rm_frame_section_forces_f32(p_q, w, n, l, x, p_result, &detail);
+            Check(status, detail);
+            return result;
         }
     }
 
@@ -675,16 +541,11 @@ public static unsafe class FrameApi
         var result = new double[2];
         ErrorDetail detail;
         fixed (double* p_d = d)
+        fixed (double* p_result = result)
         {
-            fixed (double* p_result = result)
-            {
-                int status = Native.rm_frame_section_deflection(p_d, e, i, w, l, x, p_result, &detail);
-                if (status != 0)
-                {
-                    throw FrameException.From(status, detail);
-                }
-                return result;
-            }
+            int status = Native.rm_frame_section_deflection(p_d, e, i, w, l, x, p_result, &detail);
+            Check(status, detail);
+            return result;
         }
     }
 
@@ -695,16 +556,11 @@ public static unsafe class FrameApi
         var result = new float[2];
         ErrorDetail detail;
         fixed (float* p_d = d)
+        fixed (float* p_result = result)
         {
-            fixed (float* p_result = result)
-            {
-                int status = Native.rm_frame_section_deflection_f32(p_d, e, i, w, l, x, p_result, &detail);
-                if (status != 0)
-                {
-                    throw FrameException.From(status, detail);
-                }
-                return result;
-            }
+            int status = Native.rm_frame_section_deflection_f32(p_d, e, i, w, l, x, p_result, &detail);
+            Check(status, detail);
+            return result;
         }
     }
 
@@ -715,16 +571,11 @@ public static unsafe class FrameApi
         var result = new double[3];
         ErrorDetail detail;
         fixed (double* p_q = q)
+        fixed (double* p_result = result)
         {
-            fixed (double* p_result = result)
-            {
-                int status = Native.rm_frame_section_forces_point(p_q, p, a, l, x, p_result, &detail);
-                if (status != 0)
-                {
-                    throw FrameException.From(status, detail);
-                }
-                return result;
-            }
+            int status = Native.rm_frame_section_forces_point(p_q, p, a, l, x, p_result, &detail);
+            Check(status, detail);
+            return result;
         }
     }
 
@@ -735,16 +586,11 @@ public static unsafe class FrameApi
         var result = new float[3];
         ErrorDetail detail;
         fixed (float* p_q = q)
+        fixed (float* p_result = result)
         {
-            fixed (float* p_result = result)
-            {
-                int status = Native.rm_frame_section_forces_point_f32(p_q, p, a, l, x, p_result, &detail);
-                if (status != 0)
-                {
-                    throw FrameException.From(status, detail);
-                }
-                return result;
-            }
+            int status = Native.rm_frame_section_forces_point_f32(p_q, p, a, l, x, p_result, &detail);
+            Check(status, detail);
+            return result;
         }
     }
 
@@ -755,16 +601,11 @@ public static unsafe class FrameApi
         var result = new double[3];
         ErrorDetail detail;
         fixed (double* p_q = q)
+        fixed (double* p_result = result)
         {
-            fixed (double* p_result = result)
-            {
-                int status = Native.rm_frame_section_forces_linear(p_q, w1, w2, a, b, l, x, p_result, &detail);
-                if (status != 0)
-                {
-                    throw FrameException.From(status, detail);
-                }
-                return result;
-            }
+            int status = Native.rm_frame_section_forces_linear(p_q, w1, w2, a, b, l, x, p_result, &detail);
+            Check(status, detail);
+            return result;
         }
     }
 
@@ -775,16 +616,11 @@ public static unsafe class FrameApi
         var result = new float[3];
         ErrorDetail detail;
         fixed (float* p_q = q)
+        fixed (float* p_result = result)
         {
-            fixed (float* p_result = result)
-            {
-                int status = Native.rm_frame_section_forces_linear_f32(p_q, w1, w2, a, b, l, x, p_result, &detail);
-                if (status != 0)
-                {
-                    throw FrameException.From(status, detail);
-                }
-                return result;
-            }
+            int status = Native.rm_frame_section_forces_linear_f32(p_q, w1, w2, a, b, l, x, p_result, &detail);
+            Check(status, detail);
+            return result;
         }
     }
 
@@ -795,16 +631,11 @@ public static unsafe class FrameApi
         var result = new double[3];
         ErrorDetail detail;
         fixed (double* p_q = q)
+        fixed (double* p_result = result)
         {
-            fixed (double* p_result = result)
-            {
-                int status = Native.rm_frame_section_forces_couple(p_q, m, a, l, x, p_result, &detail);
-                if (status != 0)
-                {
-                    throw FrameException.From(status, detail);
-                }
-                return result;
-            }
+            int status = Native.rm_frame_section_forces_couple(p_q, m, a, l, x, p_result, &detail);
+            Check(status, detail);
+            return result;
         }
     }
 
@@ -815,16 +646,11 @@ public static unsafe class FrameApi
         var result = new float[3];
         ErrorDetail detail;
         fixed (float* p_q = q)
+        fixed (float* p_result = result)
         {
-            fixed (float* p_result = result)
-            {
-                int status = Native.rm_frame_section_forces_couple_f32(p_q, m, a, l, x, p_result, &detail);
-                if (status != 0)
-                {
-                    throw FrameException.From(status, detail);
-                }
-                return result;
-            }
+            int status = Native.rm_frame_section_forces_couple_f32(p_q, m, a, l, x, p_result, &detail);
+            Check(status, detail);
+            return result;
         }
     }
 
@@ -835,16 +661,11 @@ public static unsafe class FrameApi
         var result = new double[2];
         ErrorDetail detail;
         fixed (double* p_d = d)
+        fixed (double* p_result = result)
         {
-            fixed (double* p_result = result)
-            {
-                int status = Native.rm_frame_section_deflection_point(p_d, e, i, p, a, l, x, p_result, &detail);
-                if (status != 0)
-                {
-                    throw FrameException.From(status, detail);
-                }
-                return result;
-            }
+            int status = Native.rm_frame_section_deflection_point(p_d, e, i, p, a, l, x, p_result, &detail);
+            Check(status, detail);
+            return result;
         }
     }
 
@@ -855,16 +676,11 @@ public static unsafe class FrameApi
         var result = new float[2];
         ErrorDetail detail;
         fixed (float* p_d = d)
+        fixed (float* p_result = result)
         {
-            fixed (float* p_result = result)
-            {
-                int status = Native.rm_frame_section_deflection_point_f32(p_d, e, i, p, a, l, x, p_result, &detail);
-                if (status != 0)
-                {
-                    throw FrameException.From(status, detail);
-                }
-                return result;
-            }
+            int status = Native.rm_frame_section_deflection_point_f32(p_d, e, i, p, a, l, x, p_result, &detail);
+            Check(status, detail);
+            return result;
         }
     }
 
@@ -875,16 +691,11 @@ public static unsafe class FrameApi
         var result = new double[2];
         ErrorDetail detail;
         fixed (double* p_d = d)
+        fixed (double* p_result = result)
         {
-            fixed (double* p_result = result)
-            {
-                int status = Native.rm_frame_section_deflection_couple(p_d, e, i, m, a, l, x, p_result, &detail);
-                if (status != 0)
-                {
-                    throw FrameException.From(status, detail);
-                }
-                return result;
-            }
+            int status = Native.rm_frame_section_deflection_couple(p_d, e, i, m, a, l, x, p_result, &detail);
+            Check(status, detail);
+            return result;
         }
     }
 
@@ -895,16 +706,11 @@ public static unsafe class FrameApi
         var result = new float[2];
         ErrorDetail detail;
         fixed (float* p_d = d)
+        fixed (float* p_result = result)
         {
-            fixed (float* p_result = result)
-            {
-                int status = Native.rm_frame_section_deflection_couple_f32(p_d, e, i, m, a, l, x, p_result, &detail);
-                if (status != 0)
-                {
-                    throw FrameException.From(status, detail);
-                }
-                return result;
-            }
+            int status = Native.rm_frame_section_deflection_couple_f32(p_d, e, i, m, a, l, x, p_result, &detail);
+            Check(status, detail);
+            return result;
         }
     }
 
@@ -916,19 +722,12 @@ public static unsafe class FrameApi
         var result = new double[2];
         ErrorDetail detail;
         fixed (double* p_d = d)
+        fixed (double* p_load = load)
+        fixed (double* p_result = result)
         {
-            fixed (double* p_load = load)
-            {
-                fixed (double* p_result = result)
-                {
-                    int status = Native.rm_frame_section_deflection_linear(p_d, e, i, p_load, l, x, p_result, &detail);
-                    if (status != 0)
-                    {
-                        throw FrameException.From(status, detail);
-                    }
-                    return result;
-                }
-            }
+            int status = Native.rm_frame_section_deflection_linear(p_d, e, i, p_load, l, x, p_result, &detail);
+            Check(status, detail);
+            return result;
         }
     }
 
@@ -940,19 +739,12 @@ public static unsafe class FrameApi
         var result = new float[2];
         ErrorDetail detail;
         fixed (float* p_d = d)
+        fixed (float* p_load = load)
+        fixed (float* p_result = result)
         {
-            fixed (float* p_load = load)
-            {
-                fixed (float* p_result = result)
-                {
-                    int status = Native.rm_frame_section_deflection_linear_f32(p_d, e, i, p_load, l, x, p_result, &detail);
-                    if (status != 0)
-                    {
-                        throw FrameException.From(status, detail);
-                    }
-                    return result;
-                }
-            }
+            int status = Native.rm_frame_section_deflection_linear_f32(p_d, e, i, p_load, l, x, p_result, &detail);
+            Check(status, detail);
+            return result;
         }
     }
 
@@ -961,15 +753,10 @@ public static unsafe class FrameApi
     {
         ErrorDetail detail;
         fixed (double* p_a = a)
+        fixed (double* p_b = b)
         {
-            fixed (double* p_b = b)
-            {
-                int status = Native.rm_frame_ldlt_solve(p_a, checked((nuint)a.Length), p_b, checked((nuint)b.Length), &detail);
-                if (status != 0)
-                {
-                    throw FrameException.From(status, detail);
-                }
-            }
+            int status = Native.rm_frame_ldlt_solve(p_a, checked((nuint)a.Length), p_b, checked((nuint)b.Length), &detail);
+            Check(status, detail);
         }
     }
 
@@ -978,15 +765,10 @@ public static unsafe class FrameApi
     {
         ErrorDetail detail;
         fixed (float* p_a = a)
+        fixed (float* p_b = b)
         {
-            fixed (float* p_b = b)
-            {
-                int status = Native.rm_frame_ldlt_solve_f32(p_a, checked((nuint)a.Length), p_b, checked((nuint)b.Length), &detail);
-                if (status != 0)
-                {
-                    throw FrameException.From(status, detail);
-                }
-            }
+            int status = Native.rm_frame_ldlt_solve_f32(p_a, checked((nuint)a.Length), p_b, checked((nuint)b.Length), &detail);
+            Check(status, detail);
         }
     }
 
@@ -999,22 +781,13 @@ public static unsafe class FrameApi
         var result = new double[9];
         ErrorDetail detail;
         fixed (double* p_start = start)
+        fixed (double* p_end = end)
+        fixed (double* p_up = up)
+        fixed (double* p_result = result)
         {
-            fixed (double* p_end = end)
-            {
-                fixed (double* p_up = up)
-                {
-                    fixed (double* p_result = result)
-                    {
-                        int status = Native.rm_frame_frame3d_rotation(p_start, p_end, p_up, p_result, &detail);
-                        if (status != 0)
-                        {
-                            throw FrameException.From(status, detail);
-                        }
-                        return result;
-                    }
-                }
-            }
+            int status = Native.rm_frame_frame3d_rotation(p_start, p_end, p_up, p_result, &detail);
+            Check(status, detail);
+            return result;
         }
     }
 
@@ -1026,10 +799,7 @@ public static unsafe class FrameApi
         fixed (double* p_result = result)
         {
             int status = Native.rm_frame_frame3d_local_stiffness(e, g, area, iy, iz, j, l, p_result, &detail);
-            if (status != 0)
-            {
-                throw FrameException.From(status, detail);
-            }
+            Check(status, detail);
             return result;
         }
     }
@@ -1043,22 +813,13 @@ public static unsafe class FrameApi
         var result = new double[144];
         ErrorDetail detail;
         fixed (double* p_start = start)
+        fixed (double* p_end = end)
+        fixed (double* p_up = up)
+        fixed (double* p_result = result)
         {
-            fixed (double* p_end = end)
-            {
-                fixed (double* p_up = up)
-                {
-                    fixed (double* p_result = result)
-                    {
-                        int status = Native.rm_frame_frame3d_global_stiffness(e, g, area, iy, iz, j, p_start, p_end, p_up, p_result, &detail);
-                        if (status != 0)
-                        {
-                            throw FrameException.From(status, detail);
-                        }
-                        return result;
-                    }
-                }
-            }
+            int status = Native.rm_frame_frame3d_global_stiffness(e, g, area, iy, iz, j, p_start, p_end, p_up, p_result, &detail);
+            Check(status, detail);
+            return result;
         }
     }
 
@@ -1068,10 +829,7 @@ public static unsafe class FrameApi
         double result = 0;
         ErrorDetail detail;
         int status = Native.rm_frame_frame3d_amplify_p_delta_af(firstOrder, p, pCr, &result, &detail);
-        if (status != 0)
-        {
-            throw FrameException.From(status, detail);
-        }
+        Check(status, detail);
         return result;
     }
 
@@ -1084,22 +842,13 @@ public static unsafe class FrameApi
         var result = new float[9];
         ErrorDetail detail;
         fixed (float* p_start = start)
+        fixed (float* p_end = end)
+        fixed (float* p_up = up)
+        fixed (float* p_result = result)
         {
-            fixed (float* p_end = end)
-            {
-                fixed (float* p_up = up)
-                {
-                    fixed (float* p_result = result)
-                    {
-                        int status = Native.rm_frame_frame3d_rotation_f32(p_start, p_end, p_up, p_result, &detail);
-                        if (status != 0)
-                        {
-                            throw FrameException.From(status, detail);
-                        }
-                        return result;
-                    }
-                }
-            }
+            int status = Native.rm_frame_frame3d_rotation_f32(p_start, p_end, p_up, p_result, &detail);
+            Check(status, detail);
+            return result;
         }
     }
 
@@ -1111,10 +860,7 @@ public static unsafe class FrameApi
         fixed (float* p_result = result)
         {
             int status = Native.rm_frame_frame3d_local_stiffness_f32(e, g, area, iy, iz, j, l, p_result, &detail);
-            if (status != 0)
-            {
-                throw FrameException.From(status, detail);
-            }
+            Check(status, detail);
             return result;
         }
     }
@@ -1128,22 +874,13 @@ public static unsafe class FrameApi
         var result = new float[144];
         ErrorDetail detail;
         fixed (float* p_start = start)
+        fixed (float* p_end = end)
+        fixed (float* p_up = up)
+        fixed (float* p_result = result)
         {
-            fixed (float* p_end = end)
-            {
-                fixed (float* p_up = up)
-                {
-                    fixed (float* p_result = result)
-                    {
-                        int status = Native.rm_frame_frame3d_global_stiffness_f32(e, g, area, iy, iz, j, p_start, p_end, p_up, p_result, &detail);
-                        if (status != 0)
-                        {
-                            throw FrameException.From(status, detail);
-                        }
-                        return result;
-                    }
-                }
-            }
+            int status = Native.rm_frame_frame3d_global_stiffness_f32(e, g, area, iy, iz, j, p_start, p_end, p_up, p_result, &detail);
+            Check(status, detail);
+            return result;
         }
     }
 
@@ -1153,10 +890,7 @@ public static unsafe class FrameApi
         float result = 0;
         ErrorDetail detail;
         int status = Native.rm_frame_frame3d_amplify_p_delta_af_f32(firstOrder, p, pCr, &result, &detail);
-        if (status != 0)
-        {
-            throw FrameException.From(status, detail);
-        }
+        Check(status, detail);
         return result;
     }
 
@@ -1168,10 +902,7 @@ public static unsafe class FrameApi
         fixed (double* p_result = result)
         {
             int status = Native.rm_frame_inclined_rotation(cos, sin, p_result, &detail);
-            if (status != 0)
-            {
-                throw FrameException.From(status, detail);
-            }
+            Check(status, detail);
             return result;
         }
     }
@@ -1181,15 +912,10 @@ public static unsafe class FrameApi
     {
         ErrorDetail detail;
         fixed (double* p_k = k)
+        fixed (double* p_f = f)
         {
-            fixed (double* p_f = f)
-            {
-                int status = Native.rm_frame_inclined_restrain(p_k, checked((nuint)k.Length), p_f, checked((nuint)f.Length), ToSize(node, "node"), cos, sin, &detail);
-                if (status != 0)
-                {
-                    throw FrameException.From(status, detail);
-                }
-            }
+            int status = Native.rm_frame_inclined_restrain(p_k, checked((nuint)k.Length), p_f, checked((nuint)f.Length), ToSize(node, "node"), cos, sin, &detail);
+            Check(status, detail);
         }
     }
 
@@ -1200,10 +926,7 @@ public static unsafe class FrameApi
         fixed (double* p_v = v)
         {
             int status = Native.rm_frame_inclined_restore(p_v, checked((nuint)v.Length), ToSize(node, "node"), cos, sin, &detail);
-            if (status != 0)
-            {
-                throw FrameException.From(status, detail);
-            }
+            Check(status, detail);
         }
     }
 
@@ -1215,10 +938,7 @@ public static unsafe class FrameApi
         fixed (double* p_a = a)
         {
             int status = Native.rm_frame_half_bandwidth(p_a, checked((nuint)a.Length), ToSize(n, "n"), &result, &detail);
-            if (status != 0)
-            {
-                throw FrameException.From(status, detail);
-            }
+            Check(status, detail);
             return checked((int)result);
         }
     }
@@ -1228,15 +948,10 @@ public static unsafe class FrameApi
     {
         ErrorDetail detail;
         fixed (double* p_a = a)
+        fixed (double* p_band = band)
         {
-            fixed (double* p_band = band)
-            {
-                int status = Native.rm_frame_band_from_dense(p_a, checked((nuint)a.Length), ToSize(n, "n"), ToSize(bw, "bw"), p_band, checked((nuint)band.Length), &detail);
-                if (status != 0)
-                {
-                    throw FrameException.From(status, detail);
-                }
-            }
+            int status = Native.rm_frame_band_from_dense(p_a, checked((nuint)a.Length), ToSize(n, "n"), ToSize(bw, "bw"), p_band, checked((nuint)band.Length), &detail);
+            Check(status, detail);
         }
     }
 
@@ -1245,15 +960,10 @@ public static unsafe class FrameApi
     {
         ErrorDetail detail;
         fixed (double* p_band = band)
+        fixed (double* p_b = b)
         {
-            fixed (double* p_b = b)
-            {
-                int status = Native.rm_frame_band_ldlt_solve(p_band, checked((nuint)band.Length), ToSize(bw, "bw"), p_b, checked((nuint)b.Length), &detail);
-                if (status != 0)
-                {
-                    throw FrameException.From(status, detail);
-                }
-            }
+            int status = Native.rm_frame_band_ldlt_solve(p_band, checked((nuint)band.Length), ToSize(bw, "bw"), p_b, checked((nuint)b.Length), &detail);
+            Check(status, detail);
         }
     }
 
@@ -1265,10 +975,7 @@ public static unsafe class FrameApi
         fixed (float* p_result = result)
         {
             int status = Native.rm_frame_inclined_rotation_f32(cos, sin, p_result, &detail);
-            if (status != 0)
-            {
-                throw FrameException.From(status, detail);
-            }
+            Check(status, detail);
             return result;
         }
     }
@@ -1278,15 +985,10 @@ public static unsafe class FrameApi
     {
         ErrorDetail detail;
         fixed (float* p_k = k)
+        fixed (float* p_f = f)
         {
-            fixed (float* p_f = f)
-            {
-                int status = Native.rm_frame_inclined_restrain_f32(p_k, checked((nuint)k.Length), p_f, checked((nuint)f.Length), ToSize(node, "node"), cos, sin, &detail);
-                if (status != 0)
-                {
-                    throw FrameException.From(status, detail);
-                }
-            }
+            int status = Native.rm_frame_inclined_restrain_f32(p_k, checked((nuint)k.Length), p_f, checked((nuint)f.Length), ToSize(node, "node"), cos, sin, &detail);
+            Check(status, detail);
         }
     }
 
@@ -1297,10 +999,7 @@ public static unsafe class FrameApi
         fixed (float* p_v = v)
         {
             int status = Native.rm_frame_inclined_restore_f32(p_v, checked((nuint)v.Length), ToSize(node, "node"), cos, sin, &detail);
-            if (status != 0)
-            {
-                throw FrameException.From(status, detail);
-            }
+            Check(status, detail);
         }
     }
 
@@ -1312,10 +1011,7 @@ public static unsafe class FrameApi
         fixed (float* p_a = a)
         {
             int status = Native.rm_frame_half_bandwidth_f32(p_a, checked((nuint)a.Length), ToSize(n, "n"), &result, &detail);
-            if (status != 0)
-            {
-                throw FrameException.From(status, detail);
-            }
+            Check(status, detail);
             return checked((int)result);
         }
     }
@@ -1325,15 +1021,10 @@ public static unsafe class FrameApi
     {
         ErrorDetail detail;
         fixed (float* p_a = a)
+        fixed (float* p_band = band)
         {
-            fixed (float* p_band = band)
-            {
-                int status = Native.rm_frame_band_from_dense_f32(p_a, checked((nuint)a.Length), ToSize(n, "n"), ToSize(bw, "bw"), p_band, checked((nuint)band.Length), &detail);
-                if (status != 0)
-                {
-                    throw FrameException.From(status, detail);
-                }
-            }
+            int status = Native.rm_frame_band_from_dense_f32(p_a, checked((nuint)a.Length), ToSize(n, "n"), ToSize(bw, "bw"), p_band, checked((nuint)band.Length), &detail);
+            Check(status, detail);
         }
     }
 
@@ -1342,15 +1033,10 @@ public static unsafe class FrameApi
     {
         ErrorDetail detail;
         fixed (float* p_band = band)
+        fixed (float* p_b = b)
         {
-            fixed (float* p_b = b)
-            {
-                int status = Native.rm_frame_band_ldlt_solve_f32(p_band, checked((nuint)band.Length), ToSize(bw, "bw"), p_b, checked((nuint)b.Length), &detail);
-                if (status != 0)
-                {
-                    throw FrameException.From(status, detail);
-                }
-            }
+            int status = Native.rm_frame_band_ldlt_solve_f32(p_band, checked((nuint)band.Length), ToSize(bw, "bw"), p_b, checked((nuint)b.Length), &detail);
+            Check(status, detail);
         }
     }
 
@@ -1360,10 +1046,7 @@ public static unsafe class FrameApi
         nuint result = 0;
         ErrorDetail detail;
         int status = Native.rm_frame_work_len(ToSize(n, "n"), &result, &detail);
-        if (status != 0)
-        {
-            throw FrameException.From(status, detail);
-        }
+        Check(status, detail);
         return checked((int)result);
     }
 
@@ -1375,10 +1058,7 @@ public static unsafe class FrameApi
         fixed (double* p_result = result)
         {
             int status = Native.rm_frame_frame_local_geometric_stiffness(n, l, p_result, &detail);
-            if (status != 0)
-            {
-                throw FrameException.From(status, detail);
-            }
+            Check(status, detail);
             return result;
         }
     }
@@ -1391,10 +1071,7 @@ public static unsafe class FrameApi
         fixed (float* p_result = result)
         {
             int status = Native.rm_frame_frame_local_geometric_stiffness_f32(n, l, p_result, &detail);
-            if (status != 0)
-            {
-                throw FrameException.From(status, detail);
-            }
+            Check(status, detail);
             return result;
         }
     }
@@ -1407,19 +1084,12 @@ public static unsafe class FrameApi
         var result = new double[36];
         ErrorDetail detail;
         fixed (double* p_start = start)
+        fixed (double* p_end = end)
+        fixed (double* p_result = result)
         {
-            fixed (double* p_end = end)
-            {
-                fixed (double* p_result = result)
-                {
-                    int status = Native.rm_frame_frame_global_geometric_stiffness(n, p_start, p_end, p_result, &detail);
-                    if (status != 0)
-                    {
-                        throw FrameException.From(status, detail);
-                    }
-                    return result;
-                }
-            }
+            int status = Native.rm_frame_frame_global_geometric_stiffness(n, p_start, p_end, p_result, &detail);
+            Check(status, detail);
+            return result;
         }
     }
 
@@ -1431,19 +1101,12 @@ public static unsafe class FrameApi
         var result = new float[36];
         ErrorDetail detail;
         fixed (float* p_start = start)
+        fixed (float* p_end = end)
+        fixed (float* p_result = result)
         {
-            fixed (float* p_end = end)
-            {
-                fixed (float* p_result = result)
-                {
-                    int status = Native.rm_frame_frame_global_geometric_stiffness_f32(n, p_start, p_end, p_result, &detail);
-                    if (status != 0)
-                    {
-                        throw FrameException.From(status, detail);
-                    }
-                    return result;
-                }
-            }
+            int status = Native.rm_frame_frame_global_geometric_stiffness_f32(n, p_start, p_end, p_result, &detail);
+            Check(status, detail);
+            return result;
         }
     }
 
@@ -1455,10 +1118,7 @@ public static unsafe class FrameApi
         fixed (double* p_result = result)
         {
             int status = Native.rm_frame_timoshenko_local_stiffness(e, g, a, aShear, i, l, p_result, &detail);
-            if (status != 0)
-            {
-                throw FrameException.From(status, detail);
-            }
+            Check(status, detail);
             return result;
         }
     }
@@ -1471,10 +1131,7 @@ public static unsafe class FrameApi
         fixed (float* p_result = result)
         {
             int status = Native.rm_frame_timoshenko_local_stiffness_f32(e, g, a, aShear, i, l, p_result, &detail);
-            if (status != 0)
-            {
-                throw FrameException.From(status, detail);
-            }
+            Check(status, detail);
             return result;
         }
     }
@@ -1487,19 +1144,12 @@ public static unsafe class FrameApi
         var result = new double[36];
         ErrorDetail detail;
         fixed (double* p_start = start)
+        fixed (double* p_end = end)
+        fixed (double* p_result = result)
         {
-            fixed (double* p_end = end)
-            {
-                fixed (double* p_result = result)
-                {
-                    int status = Native.rm_frame_timoshenko_global_stiffness(e, g, a, aShear, i, p_start, p_end, p_result, &detail);
-                    if (status != 0)
-                    {
-                        throw FrameException.From(status, detail);
-                    }
-                    return result;
-                }
-            }
+            int status = Native.rm_frame_timoshenko_global_stiffness(e, g, a, aShear, i, p_start, p_end, p_result, &detail);
+            Check(status, detail);
+            return result;
         }
     }
 
@@ -1511,19 +1161,12 @@ public static unsafe class FrameApi
         var result = new float[36];
         ErrorDetail detail;
         fixed (float* p_start = start)
+        fixed (float* p_end = end)
+        fixed (float* p_result = result)
         {
-            fixed (float* p_end = end)
-            {
-                fixed (float* p_result = result)
-                {
-                    int status = Native.rm_frame_timoshenko_global_stiffness_f32(e, g, a, aShear, i, p_start, p_end, p_result, &detail);
-                    if (status != 0)
-                    {
-                        throw FrameException.From(status, detail);
-                    }
-                    return result;
-                }
-            }
+            int status = Native.rm_frame_timoshenko_global_stiffness_f32(e, g, a, aShear, i, p_start, p_end, p_result, &detail);
+            Check(status, detail);
+            return result;
         }
     }
 
@@ -1535,10 +1178,7 @@ public static unsafe class FrameApi
         fixed (double* p_result = result)
         {
             int status = Native.rm_frame_spring_local_stiffness(e, a, i, l, k1, k2, p_result, &detail);
-            if (status != 0)
-            {
-                throw FrameException.From(status, detail);
-            }
+            Check(status, detail);
             return result;
         }
     }
@@ -1551,10 +1191,7 @@ public static unsafe class FrameApi
         fixed (float* p_result = result)
         {
             int status = Native.rm_frame_spring_local_stiffness_f32(e, a, i, l, k1, k2, p_result, &detail);
-            if (status != 0)
-            {
-                throw FrameException.From(status, detail);
-            }
+            Check(status, detail);
             return result;
         }
     }
@@ -1566,16 +1203,11 @@ public static unsafe class FrameApi
         var result = new double[6];
         ErrorDetail detail;
         fixed (double* p_fef = fef)
+        fixed (double* p_result = result)
         {
-            fixed (double* p_result = result)
-            {
-                int status = Native.rm_frame_spring_fixed_end(e, i, l, k1, k2, p_fef, p_result, &detail);
-                if (status != 0)
-                {
-                    throw FrameException.From(status, detail);
-                }
-                return result;
-            }
+            int status = Native.rm_frame_spring_fixed_end(e, i, l, k1, k2, p_fef, p_result, &detail);
+            Check(status, detail);
+            return result;
         }
     }
 
@@ -1586,16 +1218,11 @@ public static unsafe class FrameApi
         var result = new float[6];
         ErrorDetail detail;
         fixed (float* p_fef = fef)
+        fixed (float* p_result = result)
         {
-            fixed (float* p_result = result)
-            {
-                int status = Native.rm_frame_spring_fixed_end_f32(e, i, l, k1, k2, p_fef, p_result, &detail);
-                if (status != 0)
-                {
-                    throw FrameException.From(status, detail);
-                }
-                return result;
-            }
+            int status = Native.rm_frame_spring_fixed_end_f32(e, i, l, k1, k2, p_fef, p_result, &detail);
+            Check(status, detail);
+            return result;
         }
     }
 
@@ -1605,10 +1232,7 @@ public static unsafe class FrameApi
         nuint result = 0;
         ErrorDetail detail;
         int status = Native.rm_frame_check_slices(ToSize(n, "n"), ToSize(work, "work"), ToSize(disp, "disp"), ToSize(react, "react"), &result, &detail);
-        if (status != 0)
-        {
-            throw FrameException.From(status, detail);
-        }
+        Check(status, detail);
         return checked((int)result);
     }
 
@@ -1618,10 +1242,7 @@ public static unsafe class FrameApi
         nuint result = 0;
         ErrorDetail detail;
         int status = Native.rm_frame_check_slices_f32(ToSize(n, "n"), ToSize(work, "work"), ToSize(disp, "disp"), ToSize(react, "react"), &result, &detail);
-        if (status != 0)
-        {
-            throw FrameException.From(status, detail);
-        }
+        Check(status, detail);
         return checked((int)result);
     }
 
@@ -1631,10 +1252,7 @@ public static unsafe class FrameApi
         using var native_model = model.Pin();
         ErrorDetail detail;
         int status = Native.rm_frame_truss_check((NativeTruss*)native_model.Pointer, &detail);
-        if (status != 0)
-        {
-            throw FrameException.From(status, detail);
-        }
+        Check(status, detail);
     }
 
     /// <summary>Calls the C function <c>rm_frame_frame_check</c>.</summary>
@@ -1643,10 +1261,7 @@ public static unsafe class FrameApi
         using var native_model = model.Pin();
         ErrorDetail detail;
         int status = Native.rm_frame_frame_check((NativeFrame*)native_model.Pointer, &detail);
-        if (status != 0)
-        {
-            throw FrameException.From(status, detail);
-        }
+        Check(status, detail);
     }
 
     /// <summary>Calls the C function <c>rm_frame_truss_solve</c>.</summary>
@@ -1655,18 +1270,11 @@ public static unsafe class FrameApi
         using var native_model = model.Pin();
         ErrorDetail detail;
         fixed (double* p_work = work)
+        fixed (double* p_disp = disp)
+        fixed (double* p_react = react)
         {
-            fixed (double* p_disp = disp)
-            {
-                fixed (double* p_react = react)
-                {
-                    int status = Native.rm_frame_truss_solve((NativeTruss*)native_model.Pointer, p_work, checked((nuint)work.Length), p_disp, checked((nuint)disp.Length), p_react, checked((nuint)react.Length), &detail);
-                    if (status != 0)
-                    {
-                        throw FrameException.From(status, detail);
-                    }
-                }
-            }
+            int status = Native.rm_frame_truss_solve((NativeTruss*)native_model.Pointer, p_work, checked((nuint)work.Length), p_disp, checked((nuint)disp.Length), p_react, checked((nuint)react.Length), &detail);
+            Check(status, detail);
         }
     }
 
@@ -1676,15 +1284,10 @@ public static unsafe class FrameApi
         using var native_model = model.Pin();
         ErrorDetail detail;
         fixed (double* p_disp = disp)
+        fixed (double* p_result = result)
         {
-            fixed (double* p_result = result)
-            {
-                int status = Native.rm_frame_bar_forces((NativeTruss*)native_model.Pointer, p_disp, checked((nuint)disp.Length), p_result, checked((nuint)result.Length), &detail);
-                if (status != 0)
-                {
-                    throw FrameException.From(status, detail);
-                }
-            }
+            int status = Native.rm_frame_bar_forces((NativeTruss*)native_model.Pointer, p_disp, checked((nuint)disp.Length), p_result, checked((nuint)result.Length), &detail);
+            Check(status, detail);
         }
     }
 
@@ -1694,18 +1297,11 @@ public static unsafe class FrameApi
         using var native_model = model.Pin();
         ErrorDetail detail;
         fixed (double* p_work = work)
+        fixed (double* p_disp = disp)
+        fixed (double* p_react = react)
         {
-            fixed (double* p_disp = disp)
-            {
-                fixed (double* p_react = react)
-                {
-                    int status = Native.rm_frame_frame_solve((NativeFrame*)native_model.Pointer, p_work, checked((nuint)work.Length), p_disp, checked((nuint)disp.Length), p_react, checked((nuint)react.Length), &detail);
-                    if (status != 0)
-                    {
-                        throw FrameException.From(status, detail);
-                    }
-                }
-            }
+            int status = Native.rm_frame_frame_solve((NativeFrame*)native_model.Pointer, p_work, checked((nuint)work.Length), p_disp, checked((nuint)disp.Length), p_react, checked((nuint)react.Length), &detail);
+            Check(status, detail);
         }
     }
 
@@ -1716,15 +1312,10 @@ public static unsafe class FrameApi
         CheckMultiple(result.Length, 6, "out");
         ErrorDetail detail;
         fixed (double* p_disp = disp)
+        fixed (double* p_result = result)
         {
-            fixed (double* p_result = result)
-            {
-                int status = Native.rm_frame_member_end_forces((NativeFrame*)native_model.Pointer, p_disp, checked((nuint)disp.Length), p_result, checked((nuint)(result.Length / 6)), &detail);
-                if (status != 0)
-                {
-                    throw FrameException.From(status, detail);
-                }
-            }
+            int status = Native.rm_frame_member_end_forces((NativeFrame*)native_model.Pointer, p_disp, checked((nuint)disp.Length), p_result, checked((nuint)(result.Length / 6)), &detail);
+            Check(status, detail);
         }
     }
 
@@ -1734,21 +1325,12 @@ public static unsafe class FrameApi
         using var native_model = model.Pin();
         ErrorDetail detail;
         fixed (double* p_axial = axial)
+        fixed (double* p_work = work)
+        fixed (double* p_disp = disp)
+        fixed (double* p_react = react)
         {
-            fixed (double* p_work = work)
-            {
-                fixed (double* p_disp = disp)
-                {
-                    fixed (double* p_react = react)
-                    {
-                        int status = Native.rm_frame_frame_solve_with_axial((NativeFrame*)native_model.Pointer, p_axial, checked((nuint)axial.Length), p_work, checked((nuint)work.Length), p_disp, checked((nuint)disp.Length), p_react, checked((nuint)react.Length), &detail);
-                        if (status != 0)
-                        {
-                            throw FrameException.From(status, detail);
-                        }
-                    }
-                }
-            }
+            int status = Native.rm_frame_frame_solve_with_axial((NativeFrame*)native_model.Pointer, p_axial, checked((nuint)axial.Length), p_work, checked((nuint)work.Length), p_disp, checked((nuint)disp.Length), p_react, checked((nuint)react.Length), &detail);
+            Check(status, detail);
         }
     }
 
@@ -1758,21 +1340,12 @@ public static unsafe class FrameApi
         using var native_model = model.Pin();
         ErrorDetail detail;
         fixed (double* p_prescribed = prescribed)
+        fixed (double* p_work = work)
+        fixed (double* p_disp = disp)
+        fixed (double* p_react = react)
         {
-            fixed (double* p_work = work)
-            {
-                fixed (double* p_disp = disp)
-                {
-                    fixed (double* p_react = react)
-                    {
-                        int status = Native.rm_frame_frame_solve_prescribed((NativeFrame*)native_model.Pointer, p_prescribed, checked((nuint)prescribed.Length), p_work, checked((nuint)work.Length), p_disp, checked((nuint)disp.Length), p_react, checked((nuint)react.Length), &detail);
-                        if (status != 0)
-                        {
-                            throw FrameException.From(status, detail);
-                        }
-                    }
-                }
-            }
+            int status = Native.rm_frame_frame_solve_prescribed((NativeFrame*)native_model.Pointer, p_prescribed, checked((nuint)prescribed.Length), p_work, checked((nuint)work.Length), p_disp, checked((nuint)disp.Length), p_react, checked((nuint)react.Length), &detail);
+            Check(status, detail);
         }
     }
 
@@ -1782,24 +1355,13 @@ public static unsafe class FrameApi
         using var native_model = model.Pin();
         ErrorDetail detail;
         fixed (double* p_strain = strain)
+        fixed (double* p_prescribed = prescribed)
+        fixed (double* p_work = work)
+        fixed (double* p_disp = disp)
+        fixed (double* p_react = react)
         {
-            fixed (double* p_prescribed = prescribed)
-            {
-                fixed (double* p_work = work)
-                {
-                    fixed (double* p_disp = disp)
-                    {
-                        fixed (double* p_react = react)
-                        {
-                            int status = Native.rm_frame_truss_solve_imposed((NativeTruss*)native_model.Pointer, p_strain, checked((nuint)strain.Length), p_prescribed, checked((nuint)prescribed.Length), p_work, checked((nuint)work.Length), p_disp, checked((nuint)disp.Length), p_react, checked((nuint)react.Length), &detail);
-                            if (status != 0)
-                            {
-                                throw FrameException.From(status, detail);
-                            }
-                        }
-                    }
-                }
-            }
+            int status = Native.rm_frame_truss_solve_imposed((NativeTruss*)native_model.Pointer, p_strain, checked((nuint)strain.Length), p_prescribed, checked((nuint)prescribed.Length), p_work, checked((nuint)work.Length), p_disp, checked((nuint)disp.Length), p_react, checked((nuint)react.Length), &detail);
+            Check(status, detail);
         }
     }
 
@@ -1809,18 +1371,11 @@ public static unsafe class FrameApi
         using var native_model = model.Pin();
         ErrorDetail detail;
         fixed (double* p_strain = strain)
+        fixed (double* p_disp = disp)
+        fixed (double* p_result = result)
         {
-            fixed (double* p_disp = disp)
-            {
-                fixed (double* p_result = result)
-                {
-                    int status = Native.rm_frame_bar_forces_imposed((NativeTruss*)native_model.Pointer, p_strain, checked((nuint)strain.Length), p_disp, checked((nuint)disp.Length), p_result, checked((nuint)result.Length), &detail);
-                    if (status != 0)
-                    {
-                        throw FrameException.From(status, detail);
-                    }
-                }
-            }
+            int status = Native.rm_frame_bar_forces_imposed((NativeTruss*)native_model.Pointer, p_strain, checked((nuint)strain.Length), p_disp, checked((nuint)disp.Length), p_result, checked((nuint)result.Length), &detail);
+            Check(status, detail);
         }
     }
 
@@ -1830,10 +1385,7 @@ public static unsafe class FrameApi
         using var native_model = model.Pin();
         ErrorDetail detail;
         int status = Native.rm_frame_truss_check_f32((NativeTrussF32*)native_model.Pointer, &detail);
-        if (status != 0)
-        {
-            throw FrameException.From(status, detail);
-        }
+        Check(status, detail);
     }
 
     /// <summary>Calls the C function <c>rm_frame_frame_check_f32</c>.</summary>
@@ -1842,10 +1394,7 @@ public static unsafe class FrameApi
         using var native_model = model.Pin();
         ErrorDetail detail;
         int status = Native.rm_frame_frame_check_f32((NativeFrameF32*)native_model.Pointer, &detail);
-        if (status != 0)
-        {
-            throw FrameException.From(status, detail);
-        }
+        Check(status, detail);
     }
 
     /// <summary>Calls the C function <c>rm_frame_truss_solve_f32</c>.</summary>
@@ -1854,18 +1403,11 @@ public static unsafe class FrameApi
         using var native_model = model.Pin();
         ErrorDetail detail;
         fixed (float* p_work = work)
+        fixed (float* p_disp = disp)
+        fixed (float* p_react = react)
         {
-            fixed (float* p_disp = disp)
-            {
-                fixed (float* p_react = react)
-                {
-                    int status = Native.rm_frame_truss_solve_f32((NativeTrussF32*)native_model.Pointer, p_work, checked((nuint)work.Length), p_disp, checked((nuint)disp.Length), p_react, checked((nuint)react.Length), &detail);
-                    if (status != 0)
-                    {
-                        throw FrameException.From(status, detail);
-                    }
-                }
-            }
+            int status = Native.rm_frame_truss_solve_f32((NativeTrussF32*)native_model.Pointer, p_work, checked((nuint)work.Length), p_disp, checked((nuint)disp.Length), p_react, checked((nuint)react.Length), &detail);
+            Check(status, detail);
         }
     }
 
@@ -1875,15 +1417,10 @@ public static unsafe class FrameApi
         using var native_model = model.Pin();
         ErrorDetail detail;
         fixed (float* p_disp = disp)
+        fixed (float* p_result = result)
         {
-            fixed (float* p_result = result)
-            {
-                int status = Native.rm_frame_bar_forces_f32((NativeTrussF32*)native_model.Pointer, p_disp, checked((nuint)disp.Length), p_result, checked((nuint)result.Length), &detail);
-                if (status != 0)
-                {
-                    throw FrameException.From(status, detail);
-                }
-            }
+            int status = Native.rm_frame_bar_forces_f32((NativeTrussF32*)native_model.Pointer, p_disp, checked((nuint)disp.Length), p_result, checked((nuint)result.Length), &detail);
+            Check(status, detail);
         }
     }
 
@@ -1893,18 +1430,11 @@ public static unsafe class FrameApi
         using var native_model = model.Pin();
         ErrorDetail detail;
         fixed (float* p_work = work)
+        fixed (float* p_disp = disp)
+        fixed (float* p_react = react)
         {
-            fixed (float* p_disp = disp)
-            {
-                fixed (float* p_react = react)
-                {
-                    int status = Native.rm_frame_frame_solve_f32((NativeFrameF32*)native_model.Pointer, p_work, checked((nuint)work.Length), p_disp, checked((nuint)disp.Length), p_react, checked((nuint)react.Length), &detail);
-                    if (status != 0)
-                    {
-                        throw FrameException.From(status, detail);
-                    }
-                }
-            }
+            int status = Native.rm_frame_frame_solve_f32((NativeFrameF32*)native_model.Pointer, p_work, checked((nuint)work.Length), p_disp, checked((nuint)disp.Length), p_react, checked((nuint)react.Length), &detail);
+            Check(status, detail);
         }
     }
 
@@ -1915,15 +1445,10 @@ public static unsafe class FrameApi
         CheckMultiple(result.Length, 6, "out");
         ErrorDetail detail;
         fixed (float* p_disp = disp)
+        fixed (float* p_result = result)
         {
-            fixed (float* p_result = result)
-            {
-                int status = Native.rm_frame_member_end_forces_f32((NativeFrameF32*)native_model.Pointer, p_disp, checked((nuint)disp.Length), p_result, checked((nuint)(result.Length / 6)), &detail);
-                if (status != 0)
-                {
-                    throw FrameException.From(status, detail);
-                }
-            }
+            int status = Native.rm_frame_member_end_forces_f32((NativeFrameF32*)native_model.Pointer, p_disp, checked((nuint)disp.Length), p_result, checked((nuint)(result.Length / 6)), &detail);
+            Check(status, detail);
         }
     }
 
@@ -1933,21 +1458,12 @@ public static unsafe class FrameApi
         using var native_model = model.Pin();
         ErrorDetail detail;
         fixed (float* p_axial = axial)
+        fixed (float* p_work = work)
+        fixed (float* p_disp = disp)
+        fixed (float* p_react = react)
         {
-            fixed (float* p_work = work)
-            {
-                fixed (float* p_disp = disp)
-                {
-                    fixed (float* p_react = react)
-                    {
-                        int status = Native.rm_frame_frame_solve_with_axial_f32((NativeFrameF32*)native_model.Pointer, p_axial, checked((nuint)axial.Length), p_work, checked((nuint)work.Length), p_disp, checked((nuint)disp.Length), p_react, checked((nuint)react.Length), &detail);
-                        if (status != 0)
-                        {
-                            throw FrameException.From(status, detail);
-                        }
-                    }
-                }
-            }
+            int status = Native.rm_frame_frame_solve_with_axial_f32((NativeFrameF32*)native_model.Pointer, p_axial, checked((nuint)axial.Length), p_work, checked((nuint)work.Length), p_disp, checked((nuint)disp.Length), p_react, checked((nuint)react.Length), &detail);
+            Check(status, detail);
         }
     }
 
@@ -1957,21 +1473,12 @@ public static unsafe class FrameApi
         using var native_model = model.Pin();
         ErrorDetail detail;
         fixed (float* p_prescribed = prescribed)
+        fixed (float* p_work = work)
+        fixed (float* p_disp = disp)
+        fixed (float* p_react = react)
         {
-            fixed (float* p_work = work)
-            {
-                fixed (float* p_disp = disp)
-                {
-                    fixed (float* p_react = react)
-                    {
-                        int status = Native.rm_frame_frame_solve_prescribed_f32((NativeFrameF32*)native_model.Pointer, p_prescribed, checked((nuint)prescribed.Length), p_work, checked((nuint)work.Length), p_disp, checked((nuint)disp.Length), p_react, checked((nuint)react.Length), &detail);
-                        if (status != 0)
-                        {
-                            throw FrameException.From(status, detail);
-                        }
-                    }
-                }
-            }
+            int status = Native.rm_frame_frame_solve_prescribed_f32((NativeFrameF32*)native_model.Pointer, p_prescribed, checked((nuint)prescribed.Length), p_work, checked((nuint)work.Length), p_disp, checked((nuint)disp.Length), p_react, checked((nuint)react.Length), &detail);
+            Check(status, detail);
         }
     }
 
@@ -1981,24 +1488,13 @@ public static unsafe class FrameApi
         using var native_model = model.Pin();
         ErrorDetail detail;
         fixed (float* p_strain = strain)
+        fixed (float* p_prescribed = prescribed)
+        fixed (float* p_work = work)
+        fixed (float* p_disp = disp)
+        fixed (float* p_react = react)
         {
-            fixed (float* p_prescribed = prescribed)
-            {
-                fixed (float* p_work = work)
-                {
-                    fixed (float* p_disp = disp)
-                    {
-                        fixed (float* p_react = react)
-                        {
-                            int status = Native.rm_frame_truss_solve_imposed_f32((NativeTrussF32*)native_model.Pointer, p_strain, checked((nuint)strain.Length), p_prescribed, checked((nuint)prescribed.Length), p_work, checked((nuint)work.Length), p_disp, checked((nuint)disp.Length), p_react, checked((nuint)react.Length), &detail);
-                            if (status != 0)
-                            {
-                                throw FrameException.From(status, detail);
-                            }
-                        }
-                    }
-                }
-            }
+            int status = Native.rm_frame_truss_solve_imposed_f32((NativeTrussF32*)native_model.Pointer, p_strain, checked((nuint)strain.Length), p_prescribed, checked((nuint)prescribed.Length), p_work, checked((nuint)work.Length), p_disp, checked((nuint)disp.Length), p_react, checked((nuint)react.Length), &detail);
+            Check(status, detail);
         }
     }
 
@@ -2008,18 +1504,11 @@ public static unsafe class FrameApi
         using var native_model = model.Pin();
         ErrorDetail detail;
         fixed (float* p_strain = strain)
+        fixed (float* p_disp = disp)
+        fixed (float* p_result = result)
         {
-            fixed (float* p_disp = disp)
-            {
-                fixed (float* p_result = result)
-                {
-                    int status = Native.rm_frame_bar_forces_imposed_f32((NativeTrussF32*)native_model.Pointer, p_strain, checked((nuint)strain.Length), p_disp, checked((nuint)disp.Length), p_result, checked((nuint)result.Length), &detail);
-                    if (status != 0)
-                    {
-                        throw FrameException.From(status, detail);
-                    }
-                }
-            }
+            int status = Native.rm_frame_bar_forces_imposed_f32((NativeTrussF32*)native_model.Pointer, p_strain, checked((nuint)strain.Length), p_disp, checked((nuint)disp.Length), p_result, checked((nuint)result.Length), &detail);
+            Check(status, detail);
         }
     }
 
@@ -2030,22 +1519,13 @@ public static unsafe class FrameApi
         nuint iterationsNative = 0;
         ErrorDetail detail;
         fixed (double* p_axial = axial)
+        fixed (double* p_work = work)
+        fixed (double* p_disp = disp)
+        fixed (double* p_react = react)
         {
-            fixed (double* p_work = work)
-            {
-                fixed (double* p_disp = disp)
-                {
-                    fixed (double* p_react = react)
-                    {
-                        int status = Native.rm_frame_frame_solve_p_delta((NativeFrame*)native_model.Pointer, ToSize(maxIter, "max_iter"), tol, p_axial, checked((nuint)axial.Length), p_work, checked((nuint)work.Length), p_disp, checked((nuint)disp.Length), p_react, checked((nuint)react.Length), &iterationsNative, &detail);
-                        if (status != 0)
-                        {
-                            throw FrameException.From(status, detail);
-                        }
-                        iterations = checked((int)iterationsNative);
-                    }
-                }
-            }
+            int status = Native.rm_frame_frame_solve_p_delta((NativeFrame*)native_model.Pointer, ToSize(maxIter, "max_iter"), tol, p_axial, checked((nuint)axial.Length), p_work, checked((nuint)work.Length), p_disp, checked((nuint)disp.Length), p_react, checked((nuint)react.Length), &iterationsNative, &detail);
+            Check(status, detail);
+            iterations = checked((int)iterationsNative);
         }
     }
 
@@ -2056,21 +1536,12 @@ public static unsafe class FrameApi
         nuint iterationsNative = 0;
         ErrorDetail detail;
         fixed (float* p_axial = axial)
+        fixed (float* p_work = work)
+        fixed (float* p_disp = disp)
+        fixed (float* p_react = react)
         {
-            fixed (float* p_work = work)
-            {
-                fixed (float* p_disp = disp)
-                {
-                    fixed (float* p_react = react)
-                    {
-                        int status = Native.rm_frame_frame_solve_p_delta_f32((NativeFrameF32*)native_model.Pointer, ToSize(maxIter, "max_iter"), tol, p_axial, checked((nuint)axial.Length), p_work, checked((nuint)work.Length), p_disp, checked((nuint)disp.Length), p_react, checked((nuint)react.Length), &iterationsNative, &detail);
-                        if (status != 0)
-                        {
-                            throw FrameException.From(status, detail);
-                        }
-                        iterations = checked((int)iterationsNative);
-                    }
-                }
-            }
+            int status = Native.rm_frame_frame_solve_p_delta_f32((NativeFrameF32*)native_model.Pointer, ToSize(maxIter, "max_iter"), tol, p_axial, checked((nuint)axial.Length), p_work, checked((nuint)work.Length), p_disp, checked((nuint)disp.Length), p_react, checked((nuint)react.Length), &iterationsNative, &detail);
+            Check(status, detail);
+            iterations = checked((int)iterationsNative);
         }
     }}
