@@ -1671,19 +1671,20 @@ public static unsafe class FrameApi
     }
 
     /// <summary>Calls the C function <c>rm_frame_bar_forces</c>.</summary>
-    public static unsafe double BarForces(TrussModel model, ReadOnlySpan<double> disp)
+    public static unsafe void BarForces(TrussModel model, ReadOnlySpan<double> disp, Span<double> result)
     {
         using var native_model = model.Pin();
-        double result = 0;
         ErrorDetail detail;
         fixed (double* p_disp = disp)
         {
-            int status = Native.rm_frame_bar_forces((NativeTruss*)native_model.Pointer, p_disp, checked((nuint)disp.Length), &result, checked((nuint)result.Length), &detail);
-            if (status != 0)
+            fixed (double* p_result = result)
             {
-                throw FrameException.From(status, detail);
+                int status = Native.rm_frame_bar_forces((NativeTruss*)native_model.Pointer, p_disp, checked((nuint)disp.Length), p_result, checked((nuint)result.Length), &detail);
+                if (status != 0)
+                {
+                    throw FrameException.From(status, detail);
+                }
             }
-            return result;
         }
     }
 
@@ -1803,21 +1804,22 @@ public static unsafe class FrameApi
     }
 
     /// <summary>Calls the C function <c>rm_frame_bar_forces_imposed</c>.</summary>
-    public static unsafe double BarForcesImposed(TrussModel model, ReadOnlySpan<double> strain, ReadOnlySpan<double> disp)
+    public static unsafe void BarForcesImposed(TrussModel model, ReadOnlySpan<double> strain, ReadOnlySpan<double> disp, Span<double> result)
     {
         using var native_model = model.Pin();
-        double result = 0;
         ErrorDetail detail;
         fixed (double* p_strain = strain)
         {
             fixed (double* p_disp = disp)
             {
-                int status = Native.rm_frame_bar_forces_imposed((NativeTruss*)native_model.Pointer, p_strain, checked((nuint)strain.Length), p_disp, checked((nuint)disp.Length), &result, checked((nuint)result.Length), &detail);
-                if (status != 0)
+                fixed (double* p_result = result)
                 {
-                    throw FrameException.From(status, detail);
+                    int status = Native.rm_frame_bar_forces_imposed((NativeTruss*)native_model.Pointer, p_strain, checked((nuint)strain.Length), p_disp, checked((nuint)disp.Length), p_result, checked((nuint)result.Length), &detail);
+                    if (status != 0)
+                    {
+                        throw FrameException.From(status, detail);
+                    }
                 }
-                return result;
             }
         }
     }
@@ -1868,19 +1870,20 @@ public static unsafe class FrameApi
     }
 
     /// <summary>Calls the C function <c>rm_frame_bar_forces_f32</c>.</summary>
-    public static unsafe float BarForces(TrussModelF32 model, ReadOnlySpan<float> disp)
+    public static unsafe void BarForces(TrussModelF32 model, ReadOnlySpan<float> disp, Span<float> result)
     {
         using var native_model = model.Pin();
-        float result = 0;
         ErrorDetail detail;
         fixed (float* p_disp = disp)
         {
-            int status = Native.rm_frame_bar_forces_f32((NativeTrussF32*)native_model.Pointer, p_disp, checked((nuint)disp.Length), &result, checked((nuint)result.Length), &detail);
-            if (status != 0)
+            fixed (float* p_result = result)
             {
-                throw FrameException.From(status, detail);
+                int status = Native.rm_frame_bar_forces_f32((NativeTrussF32*)native_model.Pointer, p_disp, checked((nuint)disp.Length), p_result, checked((nuint)result.Length), &detail);
+                if (status != 0)
+                {
+                    throw FrameException.From(status, detail);
+                }
             }
-            return result;
         }
     }
 
@@ -2000,21 +2003,22 @@ public static unsafe class FrameApi
     }
 
     /// <summary>Calls the C function <c>rm_frame_bar_forces_imposed_f32</c>.</summary>
-    public static unsafe float BarForcesImposed(TrussModelF32 model, ReadOnlySpan<float> strain, ReadOnlySpan<float> disp)
+    public static unsafe void BarForcesImposed(TrussModelF32 model, ReadOnlySpan<float> strain, ReadOnlySpan<float> disp, Span<float> result)
     {
         using var native_model = model.Pin();
-        float result = 0;
         ErrorDetail detail;
         fixed (float* p_strain = strain)
         {
             fixed (float* p_disp = disp)
             {
-                int status = Native.rm_frame_bar_forces_imposed_f32((NativeTrussF32*)native_model.Pointer, p_strain, checked((nuint)strain.Length), p_disp, checked((nuint)disp.Length), &result, checked((nuint)result.Length), &detail);
-                if (status != 0)
+                fixed (float* p_result = result)
                 {
-                    throw FrameException.From(status, detail);
+                    int status = Native.rm_frame_bar_forces_imposed_f32((NativeTrussF32*)native_model.Pointer, p_strain, checked((nuint)strain.Length), p_disp, checked((nuint)disp.Length), p_result, checked((nuint)result.Length), &detail);
+                    if (status != 0)
+                    {
+                        throw FrameException.From(status, detail);
+                    }
                 }
-                return result;
             }
         }
     }
