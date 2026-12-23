@@ -11,9 +11,23 @@ EXPORTS = pathlib.Path("capi/src/uncertain_exports.rs")
 # name, rust module, rust name, inputs, number of outputs, release flag
 FUNCTIONS = [
     ("frame_local_stiffness", "element", "frame_local_stiffness", "e a i l", 36, False),
-    ("frame_local_geometric_stiffness", "element", "frame_local_geometric_stiffness", "n l", 36, False),
+    (
+        "frame_local_geometric_stiffness",
+        "element",
+        "frame_local_geometric_stiffness",
+        "n l",
+        36,
+        False,
+    ),
     ("released_local_stiffness", "release", "released_local_stiffness", "e a i l", 36, True),
-    ("timoshenko_local_stiffness", "release", "timoshenko_local_stiffness", "e g a a_shear i l", 36, False),
+    (
+        "timoshenko_local_stiffness",
+        "release",
+        "timoshenko_local_stiffness",
+        "e g a a_shear i l",
+        36,
+        False,
+    ),
     ("spring_local_stiffness", "release", "spring_local_stiffness", "e a i l k1 k2", 36, False),
     ("inclined_rotation", "inclined", "inclined_rotation", "cos sin", 9, False),
     ("fef_uniform", "fixed_end", "fef_uniform", "w l", 6, False),
