@@ -61,3 +61,5 @@ my @warn;
 like( $warn[0], qr/near_limit/msx, 'carp is called' );
 
 done_testing;
+
+1;
