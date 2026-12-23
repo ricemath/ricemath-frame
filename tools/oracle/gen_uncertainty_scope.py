@@ -5,6 +5,7 @@ Needs mpmath. The seam numbers are calculated at 50 digits with formulas written
 doc comments of src/diagram.rs (no call into the crate). The limits are the input rules read
 from the doc comments of src/.
 """
+
 import re
 from pathlib import Path
 
@@ -32,7 +33,9 @@ def public_functions():
             sig = " ".join(sig.split("{")[0].split())
             doc = []
             j = n - 1
-            while j >= 0 and (lines[j].strip().startswith("///") or lines[j].strip().startswith("#[")):
+            while j >= 0 and (
+                lines[j].strip().startswith("///") or lines[j].strip().startswith("#[")
+            ):
                 if lines[j].strip().startswith("///"):
                     doc.insert(0, lines[j].strip()[3:].strip())
                 j -= 1
@@ -72,13 +75,24 @@ def limits(doc):
 # ---------------- seams, mpmath at 50 digits ----------------
 def shape(l, x):
     xi = x / l
-    return [1 - 3 * xi**2 + 2 * xi**3, l * (xi - 2 * xi**2 + xi**3), 3 * xi**2 - 2 * xi**3, l * (-(xi**2) + xi**3)]
+    return [
+        1 - 3 * xi**2 + 2 * xi**3,
+        l * (xi - 2 * xi**2 + xi**3),
+        3 * xi**2 - 2 * xi**3,
+        l * (-(xi**2) + xi**3),
+    ]
 
 
 def fef_from(load, l, a, b):
     """Fixed-end forces as minus the work-equivalent end loads (Hermite shapes)."""
-    return [0, -quad(lambda x: load(x) * shape(l, x)[0], [a, b]), -quad(lambda x: load(x) * shape(l, x)[1], [a, b]), 0,
-            -quad(lambda x: load(x) * shape(l, x)[2], [a, b]), -quad(lambda x: load(x) * shape(l, x)[3], [a, b])]
+    return [
+        0,
+        -quad(lambda x: load(x) * shape(l, x)[0], [a, b]),
+        -quad(lambda x: load(x) * shape(l, x)[1], [a, b]),
+        0,
+        -quad(lambda x: load(x) * shape(l, x)[2], [a, b]),
+        -quad(lambda x: load(x) * shape(l, x)[3], [a, b]),
+    ]
 
 
 def moment_integral(q, x):
@@ -103,11 +117,29 @@ def seam_rows():
     ml = lambda x: x * q[1] - q[2]
     mr = lambda x: x * q[1] - q[2] + p * (x - a)
     for nm, fl, fr in (("V", vl, vr), ("M", ml, mr)):
-        rows.append(("section_forces_point", f"x = a, {nm}", fr(a) - fl(a), diff(fl, a), diff(fr, a), max(abs(fl(a)), abs(fr(a)))))
+        rows.append(
+            (
+                "section_forces_point",
+                f"x = a, {nm}",
+                fr(a) - fl(a),
+                diff(fl, a),
+                diff(fr, a),
+                max(abs(fl(a)), abs(fr(a))),
+            )
+        )
     # section_forces_couple at x = a: M drops by m.
     cl = lambda x: x * q[1] - q[2]
     cr = lambda x: x * q[1] - q[2] - m
-    rows.append(("section_forces_couple", "x = a, M", cr(a) - cl(a), diff(cl, a), diff(cr, a), max(abs(cl(a)), abs(cr(a)))))
+    rows.append(
+        (
+            "section_forces_couple",
+            "x = a, M",
+            cr(a) - cl(a),
+            diff(cl, a),
+            diff(cr, a),
+            max(abs(cl(a)), abs(cr(a))),
+        )
+    )
     # section_forces_linear at x = a and x = b, w1 = 2, w2 = 6, a = 1, b = 3.
     w1, w2, la, lb = mpf(2), mpf(6), mpf(1), mpf(3)
 
@@ -124,7 +156,16 @@ def seam_rows():
             f0 = lambda x, i0=i0, k=k: lin(pieces[i0], x)[k]
             f1 = lambda x, i1=i1, k=k: lin(pieces[i1], x)[k]
             where = "x = a" if at == la else "x = b"
-            rows.append(("section_forces_linear", f"{where}, {nm}", f1(at) - f0(at), diff(f0, at), diff(f1, at), max(abs(f0(at)), abs(f1(at)), mpf(1))))
+            rows.append(
+                (
+                    "section_forces_linear",
+                    f"{where}, {nm}",
+                    f1(at) - f0(at),
+                    diff(f0, at),
+                    diff(f1, at),
+                    max(abs(f0(at)), abs(f1(at)), mpf(1)),
+                )
+            )
     # section_deflection_*: the load term is added for 0 < x < l only; the end value x = l has no term.
     ei = mpf(100)
     la_, lb_ = mpf(1), mpf(3)
@@ -149,14 +190,36 @@ def seam_rows():
         ld = za**4 * (w1 / 24 + sl * za / 120) - zb**4 * (w2 / 24 + sl * zb / 120)
         return (moment_integral(ql, x) + ld) / ei
 
-    for nm, f in (("section_deflection_point", cp), ("section_deflection_couple", ccr), ("section_deflection_linear", clr)):
+    for nm, f in (
+        ("section_deflection_point", cp),
+        ("section_deflection_couple", ccr),
+        ("section_deflection_linear", clr),
+    ):
         scale = abs(f(l / 2))
         rows.append((nm, "x = l, v (load term dropped at the end)", -f(l), None, diff(f, l), scale))
-        rows.append((nm, "x = 0, v (load term dropped at the start)", -f(mpf(0)), None, diff(f, mpf(0)), scale))
+        rows.append(
+            (
+                nm,
+                "x = 0, v (load term dropped at the start)",
+                -f(mpf(0)),
+                None,
+                diff(f, mpf(0)),
+                scale,
+            )
+        )
     # past(x, a) in the point deflection: value, slope and second derivative continuous.
     f0 = lambda x: moment_integral(qp, x) / ei
     f1 = lambda x: (moment_integral(qp, x) + p * (x - a) ** 3 / 6) / ei
-    rows.append(("section_deflection_point", "x = a, v (cubic term starts)", f1(a) - f0(a), diff(f0, a), diff(f1, a), abs(f1(l / 2))))
+    rows.append(
+        (
+            "section_deflection_point",
+            "x = a, v (cubic term starts)",
+            f1(a) - f0(a),
+            diff(f0, a),
+            diff(f1, a),
+            abs(f1(l / 2)),
+        )
+    )
     return rows
 
 
@@ -208,14 +271,25 @@ def main():
             out.append(f"| `{rel}` | `{name}` | in scope | {limits(doc)} | {seam} |")
         else:
             out.append(f"| `{rel}` | `{name}` | not in scope | {reason} | none |")
-    out += ["", "## Seam table", "",
-            "| Function | Seam | Step of the value | Slope left | Slope right | Result |", "|---|---|---:|---:|---:|---|"]
+    out += [
+        "",
+        "## Seam table",
+        "",
+        "| Function | Seam | Step of the value | Slope left | Slope right | Result |",
+        "|---|---|---:|---:|---:|---|",
+    ]
     for name, where, step, sl_, sr_, scale in seams:
-        out.append(f"| `{name}` | {where} | {fmt(step)} | {'n/a' if sl_ is None else fmt(sl_)} | {fmt(sr_)} | {verdict(step, scale)} |")
-    out += ["", "A `corner` row with a step of 0 has a continuous value and a slope that changes (or a higher",
-            "derivative that changes). For the `section_deflection_*` rows the slope column is the slope of the load",
-            "term at the seam (the dropped term), and the left slope is n/a. A `jump` row needs a rule in the uncertain-number layer: the result has",
-            "no valid linear propagation across that point.", ""]
+        out.append(
+            f"| `{name}` | {where} | {fmt(step)} | {'n/a' if sl_ is None else fmt(sl_)} | {fmt(sr_)} | {verdict(step, scale)} |"
+        )
+    out += [
+        "",
+        "A `corner` row with a step of 0 has a continuous value and a slope that changes (or a higher",
+        "derivative that changes). For the `section_deflection_*` rows the slope column is the slope of the load",
+        "term at the seam (the dropped term), and the left slope is n/a. A `jump` row needs a rule in the uncertain-number layer: the result has",
+        "no valid linear propagation across that point.",
+        "",
+    ]
     (ROOT / "docs/uncertainty-scope.md").write_text("\n".join(out))
 
 
