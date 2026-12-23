@@ -2,9 +2,26 @@
 ! Numbers with an uncertainty. A program that does not use this module sees no change.
 module ricemath_frame_uncertain
   use, intrinsic :: iso_c_binding
-  use ricemath_frame
+  use ricemath_frame, &
+      rm_plain_frame_local_stiffness => rm_frame_frame_local_stiffness, &
+      rm_plain_frame_local_geometric_stiffness => rm_frame_frame_local_geometric_stiffness, &
+      rm_plain_released_local_stiffness => rm_frame_released_local_stiffness, &
+      rm_plain_timoshenko_local_stiffness => rm_frame_timoshenko_local_stiffness, &
+      rm_plain_spring_local_stiffness => rm_frame_spring_local_stiffness, &
+      rm_plain_inclined_rotation => rm_frame_inclined_rotation, &
+      rm_plain_fef_uniform => rm_frame_fef_uniform, &
+      rm_plain_fef_partial_uniform => rm_frame_fef_partial_uniform, &
+      rm_plain_fef_point => rm_frame_fef_point, &
+      rm_plain_fef_couple => rm_frame_fef_couple, &
+      rm_plain_fef_linear => rm_frame_fef_linear, &
+      rm_plain_fef_axial_uniform => rm_frame_fef_axial_uniform, &
+      rm_plain_fef_axial_point => rm_frame_fef_axial_point, &
+      rm_plain_fef_thermal => rm_frame_fef_thermal, &
+      rm_plain_frame3d_local_stiffness => rm_frame_frame3d_local_stiffness, &
+      rm_plain_frame3d_amplify_p_delta_af => rm_frame_frame3d_amplify_p_delta_af
   implicit none
-  private
+  public
+  private :: c_note_text
   public :: measured, measured_result, note_text, note_kind, note_input
   public :: RM_FRAME_BAD_STD_DEV, RM_FRAME_BAD_CORRELATION, RM_FRAME_UNAVAILABLE
   public :: RM_FRAME_NOTE_NONE, RM_FRAME_NOTE_NEAR_LIMIT, RM_FRAME_NOTE_UNAVAILABLE
@@ -266,69 +283,101 @@ module ricemath_frame_uncertain
   end interface
 
   interface rm_frame_frame_local_stiffness
+    procedure :: rm_plain_frame_local_stiffness
     module procedure rm_frame_frame_local_stiffness_u
   end interface rm_frame_frame_local_stiffness
   public :: rm_frame_frame_local_stiffness
+  private :: c_frame_local_stiffness
   interface rm_frame_frame_local_geometric_stiffness
+    procedure :: rm_plain_frame_local_geometric_stiffness
     module procedure rm_frame_frame_local_geometric_stiffness_u
   end interface rm_frame_frame_local_geometric_stiffness
   public :: rm_frame_frame_local_geometric_stiffness
+  private :: c_frame_local_geometric_stiffness
   interface rm_frame_released_local_stiffness
+    procedure :: rm_plain_released_local_stiffness
     module procedure rm_frame_released_local_stiffness_u
   end interface rm_frame_released_local_stiffness
   public :: rm_frame_released_local_stiffness
+  private :: c_released_local_stiffness
   interface rm_frame_timoshenko_local_stiffness
+    procedure :: rm_plain_timoshenko_local_stiffness
     module procedure rm_frame_timoshenko_local_stiffness_u
   end interface rm_frame_timoshenko_local_stiffness
   public :: rm_frame_timoshenko_local_stiffness
+  private :: c_timoshenko_local_stiffness
   interface rm_frame_spring_local_stiffness
+    procedure :: rm_plain_spring_local_stiffness
     module procedure rm_frame_spring_local_stiffness_u
   end interface rm_frame_spring_local_stiffness
   public :: rm_frame_spring_local_stiffness
+  private :: c_spring_local_stiffness
   interface rm_frame_inclined_rotation
+    procedure :: rm_plain_inclined_rotation
     module procedure rm_frame_inclined_rotation_u
   end interface rm_frame_inclined_rotation
   public :: rm_frame_inclined_rotation
+  private :: c_inclined_rotation
   interface rm_frame_fef_uniform
+    procedure :: rm_plain_fef_uniform
     module procedure rm_frame_fef_uniform_u
   end interface rm_frame_fef_uniform
   public :: rm_frame_fef_uniform
+  private :: c_fef_uniform
   interface rm_frame_fef_partial_uniform
+    procedure :: rm_plain_fef_partial_uniform
     module procedure rm_frame_fef_partial_uniform_u
   end interface rm_frame_fef_partial_uniform
   public :: rm_frame_fef_partial_uniform
+  private :: c_fef_partial_uniform
   interface rm_frame_fef_point
+    procedure :: rm_plain_fef_point
     module procedure rm_frame_fef_point_u
   end interface rm_frame_fef_point
   public :: rm_frame_fef_point
+  private :: c_fef_point
   interface rm_frame_fef_couple
+    procedure :: rm_plain_fef_couple
     module procedure rm_frame_fef_couple_u
   end interface rm_frame_fef_couple
   public :: rm_frame_fef_couple
+  private :: c_fef_couple
   interface rm_frame_fef_linear
+    procedure :: rm_plain_fef_linear
     module procedure rm_frame_fef_linear_u
   end interface rm_frame_fef_linear
   public :: rm_frame_fef_linear
+  private :: c_fef_linear
   interface rm_frame_fef_axial_uniform
+    procedure :: rm_plain_fef_axial_uniform
     module procedure rm_frame_fef_axial_uniform_u
   end interface rm_frame_fef_axial_uniform
   public :: rm_frame_fef_axial_uniform
+  private :: c_fef_axial_uniform
   interface rm_frame_fef_axial_point
+    procedure :: rm_plain_fef_axial_point
     module procedure rm_frame_fef_axial_point_u
   end interface rm_frame_fef_axial_point
   public :: rm_frame_fef_axial_point
+  private :: c_fef_axial_point
   interface rm_frame_fef_thermal
+    procedure :: rm_plain_fef_thermal
     module procedure rm_frame_fef_thermal_u
   end interface rm_frame_fef_thermal
   public :: rm_frame_fef_thermal
+  private :: c_fef_thermal
   interface rm_frame_frame3d_local_stiffness
+    procedure :: rm_plain_frame3d_local_stiffness
     module procedure rm_frame_frame3d_local_stiffness_u
   end interface rm_frame_frame3d_local_stiffness
   public :: rm_frame_frame3d_local_stiffness
+  private :: c_frame3d_local_stiffness
   interface rm_frame_frame3d_amplify_p_delta_af
+    procedure :: rm_plain_frame3d_amplify_p_delta_af
     module procedure rm_frame_frame3d_amplify_p_delta_af_u
   end interface rm_frame_frame3d_amplify_p_delta_af
   public :: rm_frame_frame3d_amplify_p_delta_af
+  private :: c_frame3d_amplify_p_delta_af
 
 contains
 

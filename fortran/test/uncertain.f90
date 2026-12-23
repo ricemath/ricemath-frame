@@ -2,7 +2,6 @@
 !> the bits of the plain result, an input near its limit gives a note, a bad std_dev is an error.
 program test_uncertain
   use, intrinsic :: iso_c_binding
-  use ricemath_frame
   use ricemath_frame_uncertain
   implicit none
   call reference("../tests/data/uncertain_reference.tsv")
