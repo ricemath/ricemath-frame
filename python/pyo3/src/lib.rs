@@ -15,8 +15,8 @@ mod functions;
 /// The full name of the module; it is the `__module__` of each class.
 const MODULE: &str = "pyrmathframe._native_pyo3";
 
-/// The kind names of `rm_frame_error_kind_name`, by kind number (0 to 6).
-const KIND_NAMES: [&str; 7] = [
+/// The kind names of `rm_frame_error_kind_name`, by kind number (0 to 9).
+const KIND_NAMES: [&str; 10] = [
     "ok",
     "invalid_input",
     "unstable",
@@ -24,6 +24,9 @@ const KIND_NAMES: [&str; 7] = [
     "null_pointer",
     "panic",
     "unknown_error",
+    "bad_std_dev",
+    "bad_correlation",
+    "unavailable",
 ];
 
 /// The subclasses of `FrameError`: name, kind number (0: no kind), Python base and doc.
