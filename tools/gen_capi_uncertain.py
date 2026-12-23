@@ -159,7 +159,7 @@ def wasm_table() -> str:
     lines += [
         "];",
         "",
-        "type PlainFn = unsafe extern \"C\" fn(",
+        'type PlainFn = unsafe extern "C" fn(',
         "    *const f64,",
         "    *const f64,",
         "    *const f64,",
@@ -169,7 +169,7 @@ def wasm_table() -> str:
         "    *mut f64,",
         "    *mut RmFrameErrorDetail,",
         ") -> i32;",
-        "type ReleaseFn = unsafe extern \"C\" fn(",
+        'type ReleaseFn = unsafe extern "C" fn(',
         "    *const f64,",
         "    *const f64,",
         "    *const f64,",
@@ -197,15 +197,18 @@ def wasm_table() -> str:
         "/// The pointers are valid for the sizes of the table row.",
         "pub(crate) unsafe fn propagate(name: &str, p: &UPointers) -> Option<i32> {",
         "    if let Some((_, f)) = PLAIN.iter().find(|row| row.0 == name) {",
-        "        // SAFETY: the caller gives pointers that are valid for the sizes of the table row.",
+        "        // SAFETY: the caller gives pointers valid for the sizes",
+        "        // of the table row.",
         "        return Some(unsafe {",
-        "            f(p.value, p.std_dev, p.corr, p.out_value, p.out_std_dev, p.out_note, p.out_grad, p.detail)",
+        "            f(p.value, p.std_dev, p.corr, p.out_value, p.out_std_dev, p.out_note,",
+        "            p.out_grad, p.detail)",
         "        });",
         "    }",
         "    let (_, f) = RELEASE.iter().find(|row| row.0 == name)?;",
-        "    // SAFETY: the caller gives pointers that are valid for the sizes of the table row.",
+        "    // SAFETY: the caller gives pointers valid for the sizes of the table row.",
         "    Some(unsafe {",
-        "        f(p.value, p.std_dev, p.corr, p.release, p.out_value, p.out_std_dev, p.out_note, p.out_grad, p.detail)",
+        "        f(p.value, p.std_dev, p.corr, p.release, p.out_value, p.out_std_dev,",
+        "        p.out_note, p.out_grad, p.detail)",
         "    })",
         "}",
     ]
@@ -228,7 +231,8 @@ def perl_table() -> str:
     for name, _mod, _rust, inputs, outs, rel in FUNCTIONS:
         lines.append(f"    {name} => [ [qw({inputs})], {outs}, {1 if rel else 0} ],")
     lines += [");", "", "1;", "", "__END__", "", "=encoding UTF-8", "", "=head1 NAME", "",
-              "Math::RiceMath::Frame::UncertainTable - Functions that accept numbers with an uncertainty",
+              "Math::RiceMath::Frame::UncertainTable - Functions that accept numbers with"
+              " an uncertainty",
               "", "=cut"]
     return "\n".join(lines) + "\n"
 
@@ -278,7 +282,13 @@ def main() -> int:
     parser.add_argument("--check", action="store_true")
     check = parser.parse_args().check
     bad = False
-    for path, text in ((HEADER, header()), (EXPORTS, exports()), (WASM_TABLE, wasm_table()), (PERL_TABLE, perl_table()), (MEX_TABLE, mex_table())):
+    for path, text in (
+        (HEADER, header()),
+        (EXPORTS, exports()),
+        (WASM_TABLE, wasm_table()),
+        (PERL_TABLE, perl_table()),
+        (MEX_TABLE, mex_table()),
+    ):
         full = ROOT / path
         if check:
             if not full.exists() or full.read_text() != text:
