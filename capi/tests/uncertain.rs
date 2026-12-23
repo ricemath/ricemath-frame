@@ -416,3 +416,30 @@ fn new_kinds_have_names() {
         assert_eq!(t.to_str().unwrap(), name);
     }
 }
+
+// Given the only output near its limit with a large std_dev, when the function runs, then the
+// result is never silent: a valid result with a note, or an error that writes nothing.
+#[test]
+fn single_output_near_the_limit_is_never_silent() {
+    let mut out = RmMeasuredOut {
+        value: 7.0,
+        std_dev: 7.0,
+        note: 7,
+    };
+    // SAFETY: valid output pointer.
+    let st = unsafe {
+        rm_frame_frame3d_amplify_p_delta_af_u(
+            measured(1.0, 0.0),
+            measured(0.99, 0.4),
+            measured(1.0, 0.0),
+            &mut out,
+            null_mut(),
+        )
+    };
+    if st == 0 {
+        assert!(out.note != 0, "a result near the limit carries a note");
+        assert!(out.value.is_finite());
+    } else {
+        assert_eq!((out.value, out.std_dev, out.note), (7.0, 7.0, 7));
+    }
+}
