@@ -15,20 +15,25 @@ import importlib.util
 import sys
 from itertools import chain
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING
 
 import mpmath
 from mpmath import mp, mpf
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+    from types import ModuleType
 
 DPS = 50
 HERE = Path(__file__).resolve().parent
 
 
-def load_formulas() -> Any:
+def load_formulas() -> ModuleType:
     """Load tools/oracle/formulas.py as a module."""
     spec = importlib.util.spec_from_file_location("formulas", HERE / "formulas.py")
     if spec is None or spec.loader is None:
-        raise ImportError("formulas.py")
+        message = "formulas.py"
+        raise ImportError(message)
     module = importlib.util.module_from_spec(spec)
     sys.modules["formulas"] = module
     spec.loader.exec_module(module)
@@ -43,7 +48,7 @@ def flat(m: list) -> list:
     return list(chain.from_iterable(m))
 
 
-def uniform(w: Any, el: Any) -> list:
+def uniform(w: mpf, el: mpf) -> list:
     """Fixed-end forces of a uniform load on the whole member."""
     return [
         mpf(0),
@@ -55,17 +60,17 @@ def uniform(w: Any, el: Any) -> list:
     ]
 
 
-def partial(w: Any, a: Any, b: Any, el: Any) -> list:
+def partial(w: mpf, a: mpf, b: mpf, el: mpf) -> list:
     """Fixed-end forces of a uniform load from a to b."""
     return F.fef_partial_uniform(w, a, b, el)[0]
 
 
-def linear(*x: Any) -> list:
+def linear(*x: mpf) -> list:
     """Fixed-end forces of a linear load."""
     return F.fef_linear(*x)[0]
 
 
-def stiffness(*x: Any) -> list:
+def stiffness(*x: mpf) -> list:
     """Return the local stiffness matrix as a flat list."""
     return flat(F.frame_local_stiffness_s(*x))
 
@@ -87,6 +92,7 @@ CASES = {
 
 
 def main() -> None:
+    """Compute at 50 digits and write the file."""
     with mpmath.workdps(DPS):
         write()
 
@@ -98,7 +104,7 @@ def write() -> None:
         for point in points:
             cache: dict = {}
 
-            def vec(*x: Any, fn: Any = fn, cache: dict = cache) -> list:
+            def vec(*x: mpf, fn: Callable[..., list] = fn, cache: dict = cache) -> list:
                 key = x
                 if key not in cache:
                     cache[key] = fn(*x)
@@ -109,13 +115,9 @@ def write() -> None:
             for o in range(n_out):
                 for i in range(len(point)):
                     orders = [1 if k == i else 0 for k in range(len(point))]
-                    d = mpmath.diff(
-                        lambda *x, o=o: vec(*x)[o], base, orders, h=mpf(10) ** -15
-                    )
+                    d = mpmath.diff(lambda *x, o=o: vec(*x)[o], base, orders, h=mpf(10) ** -15)
                     text = "0" if abs(d) < mpf(10) ** -30 else mp.nstr(d, 40)
-                    out.append(
-                        f"{name}\t{','.join(repr(v) for v in point)}\t{o}\t{i}\t{text}"
-                    )
+                    out.append(f"{name}\t{','.join(repr(v) for v in point)}\t{o}\t{i}\t{text}")
     target = sys.argv[1] if len(sys.argv) > 1 else "tests/data/uncertain_reference.tsv"
     Path(target).write_text("\n".join(out) + "\n")
 
