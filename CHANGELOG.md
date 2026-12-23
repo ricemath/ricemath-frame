@@ -1,6 +1,6 @@
 # Release notes
 
-- Go: `FefUniformU`, `FefPartialUniformU`, `FefPointU`, `FefCoupleU` and their `Propagate` forms take and return numbers with an uncertainty. Plain calls do not change.
+- Go: `FefUniformU`, `FefPartialUniformU`, `FefPointU`, `FefCoupleU`, `FefLinearU`, `FefAxialUniformU`, `FefAxialPointU`, `LocalStiffnessU` and their `Propagate` forms take and return numbers with an uncertainty. Plain calls do not change.
 
 The optional `simd` feature selects NEON batch arithmetic on ARM64.
 It selects AVX2 on supported x86-64 processors with `std`.

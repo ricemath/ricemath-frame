@@ -248,4 +248,6 @@ The `Propagate` form (for example `FefUniformPropagate`) takes slices of values 
 deviations and an optional correlation matrix. An input within 2 standard deviations of its limit
 gives the result with a `near_limit: <input>` warning. A bad standard deviation gives a
 `*BadStdDevError`; a bad matrix gives a `*BadCorrelationError`. Today `FefUniform`,
-`FefPartialUniform`, `FefPoint` and `FefCouple` have a `U` form.
+`FefPartialUniform`, `FefPoint`, `FefCouple`, `FefLinear`, `FefAxialUniform`, `FefAxialPoint`
+and `LocalStiffness` have a `U` form. `go/testdata/uncertain_reference.tsv` is a copy of
+`tests/data/uncertain_reference.tsv`; a test checks that they are equal.
