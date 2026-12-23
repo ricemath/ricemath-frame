@@ -67,3 +67,25 @@ Each result has the same bits as the scalar function for that element.
 The batch tests check this rule. The document checks in `benches/batch.rs`
 keep one table row per function, float type and size, with three finite,
 positive timings. The gate runs those checks without the timing test.
+
+## Plain scalar calls
+
+These measurements give the time per call of the three most used plain scalar functions at the head
+before uncertain numbers are added. They are the base to compare against. A caller who does not use
+uncertainty must see no slower call.
+
+Method: `benches/plain_calls.rs`, run with
+`cargo test --offline --release --bench plain_calls -- --nocapture --test-threads=1`.
+Each function is called 200000 times in a round, with `black_box` on the inputs and the result. The
+value is the median of 7 rounds, in nanoseconds per call. Lower values are better.
+Processor family: Intel Xeon E5 v4 (Broadwell), x86-64. Compiler: rustc 1.100.1 (20ddd0171 2026-11-25).
+Measured on 2026-12-23. No SIMD feature.
+
+| Function | Type | ns per call |
+|---|---|---:|
+| `fef_uniform` | f64 | 9.893 |
+| `fef_uniform` | f32 | 19.398 |
+| `fef_point` | f64 | 22.867 |
+| `fef_point` | f32 | 38.620 |
+| `frame_local_stiffness` | f64 | 53.561 |
+| `frame_local_stiffness` | f32 | 60.824 |

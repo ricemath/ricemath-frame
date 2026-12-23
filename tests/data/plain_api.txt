@@ -1,0 +1,278 @@
+# Pinned plain API: S public Rust signatures (file, signature), H C header functions, R result bits.
+# Written by: cargo test --offline --test plain_api_gen -- --ignored
+# Read by: tests/plain_api_unchanged.rs (never writes).
+S	src/band.rs	pub fn half_bandwidth<T: Float>(a: &[T], n: usize) -> Result<usize, Error>
+S	src/band.rs	pub fn band_from_dense<T: Float>( a: &[T], n: usize, bw: usize, band: &mut [T], ) -> Result<(), Error>
+S	src/band.rs	pub fn band_ldlt_solve<T: Float>(band: &mut [T], bw: usize, b: &mut [T]) -> Result<(), Error>
+S	src/batch/kernel.rs	pub fn batch_kernel() -> &'static str
+S	src/batch.rs	pub fn fef_uniform_batch<T: Float>( w: &[T], l: &[T], out: &mut [Lane<T>], ) -> Result<(), BatchError>
+S	src/batch.rs	pub fn fef_point_batch<T: Float>( p: &[T], a: &[T], l: &[T], out: &mut [Lane<T>], ) -> Result<(), BatchError>
+S	src/batch.rs	pub fn fef_couple_batch<T: Float>( m: &[T], a: &[T], l: &[T], out: &mut [Lane<T>], ) -> Result<(), BatchError>
+S	src/diagram.rs	pub fn section_forces<T: Float>(q: [T; 6], w: T, n: T, l: T, x: T) -> Result<[T; 3], Error>
+S	src/diagram.rs	pub fn section_deflection<T: Float>( d: [T; 6], e: T, i: T, w: T, l: T, x: T, ) -> Result<[T; 2], Error>
+S	src/diagram.rs	pub fn section_forces_point<T: Float>(q: [T; 6], p: T, a: T, l: T, x: T) -> Result<[T; 3], Error>
+S	src/diagram.rs	pub fn section_forces_linear<T: Float>( q: [T; 6], w1: T, w2: T, a: T, b: T, l: T, x: T, ) -> Result<[T; 3], Error>
+S	src/diagram.rs	pub fn section_forces_couple<T: Float>(q: [T; 6], m: T, a: T, l: T, x: T) -> Result<[T; 3], Error>
+S	src/diagram.rs	pub fn section_deflection_point<T: Float>( d: [T; 6], e: T, i: T, p: T, a: T, l: T, x: T, ) -> Result<[T; 2], Error>
+S	src/diagram.rs	pub fn section_deflection_couple<T: Float>( d: [T; 6], e: T, i: T, m: T, a: T, l: T, x: T, ) -> Result<[T; 2], Error>
+S	src/diagram.rs	pub fn section_deflection_linear<T: Float>( d: [T; 6], e: T, i: T, load: LinearLoad<T>, l: T, x: T, ) -> Result<[T; 2], Error>
+S	src/element.rs	pub fn frame_local_stiffness<T: Float>(e: T, a: T, i: T, l: T) -> Result<[[T; 6]; 6], Error>
+S	src/element.rs	pub fn frame_global_stiffness<T: Float>( e: T, a: T, i: T, start: [T; 2], end: [T; 2], ) -> Result<[[T; 6]; 6], Error>
+S	src/element.rs	pub fn truss_global_stiffness<T: Float>( e: T, a: T, start: [T; 2], end: [T; 2], ) -> Result<[[T; 4]; 4], Error>
+S	src/element.rs	pub fn frame_local_geometric_stiffness<T: Float>(n: T, l: T) -> Result<[[T; 6]; 6], Error>
+S	src/element.rs	pub fn frame_global_geometric_stiffness<T: Float>( n: T, start: [T; 2], end: [T; 2], ) -> Result<[[T; 6]; 6], Error>
+S	src/fixed_end.rs	pub fn fef_uniform<T: Float>(w: T, l: T) -> Result<[T; 6], Error>
+S	src/fixed_end.rs	pub fn fef_partial_uniform<T: Float>(w: T, a: T, b: T, l: T) -> Result<[T; 6], Error>
+S	src/fixed_end.rs	pub fn fef_point<T: Float>(p: T, a: T, l: T) -> Result<[T; 6], Error>
+S	src/fixed_end.rs	pub fn fef_couple<T: Float>(m: T, a: T, l: T) -> Result<[T; 6], Error>
+S	src/frame.rs	pub fn frame_solve<T: Float>( frame: &Frame<'_, T>, work: &mut [T], disp: &mut [T], react: &mut [T], ) -> Result<(), Error>
+S	src/frame.rs	pub fn member_end_forces<T: Float>( frame: &Frame<'_, T>, disp: &[T], out: &mut [[T; 6]], ) -> Result<(), Error>
+S	src/frame.rs	pub fn frame_solve_with_axial<T: Float>( frame: &Frame<'_, T>, axial: &[T], work: &mut [T], disp: &mut [T], react: &mut [T], ) -> Result<(), Error>
+S	src/frame.rs	pub fn frame_solve_p_delta<T: Float>( frame: &Frame<'_, T>, max_iter: usize, tol: T, axial: &mut [T], work: &mut [T], disp: &mut [T], react: &mut [T], ) -> Result<usize, Error>
+S	src/frame.rs	pub fn frame_solve_prescribed<T: Float>( frame: &Frame<'_, T>, prescribed: &[T], work: &mut [T], disp: &mut [T], react: &mut [T], ) -> Result<(), Error>
+S	src/frame3d.rs	pub fn rotation<T: Float>(start: [T; 3], end: [T; 3], up: [T; 3]) -> Result<[[T; 3]; 3], Error>
+S	src/frame3d.rs	pub fn local_stiffness<T: Float>( e: T, g: T, area: T, iy: T, iz: T, j: T, l: T, ) -> Result<[[T; 12]; 12], Error>
+S	src/frame3d.rs	pub fn global_stiffness<T: Float>( section: Section3<T>, start: [T; 3], end: [T; 3], up: [T; 3], ) -> Result<[[T; 12]; 12], Error>
+S	src/frame3d.rs	pub fn solve<T: Float>( frame: &Frame3<'_, T>, work: &mut [T], disp: &mut [T], react: &mut [T], ) -> Result<(), Error>
+S	src/frame3d.rs	pub fn solve_p_delta_gs<T: Float>( frame: &Frame3<'_, T>, max_iter: usize, tol: T, axial: &mut [T], work: &mut [T], disp: &mut [T], react: &mut [T], ) -> Result<usize, Error>
+S	src/frame3d.rs	pub fn amplify_p_delta_af<T: Float>(first_order: T, p: T, p_cr: T) -> Result<T, Error>
+S	src/frame3d.rs	pub fn member_end_forces<T: Float>( frame: &Frame3<'_, T>, disp: &[T], out: &mut [[T; 12]], ) -> Result<(), Error>
+S	src/frame3d.rs	pub fn combine<T: Float>(cases: &[&[T]], factors: &[T], out: &mut [T]) -> Result<(), Error>
+S	src/inclined.rs	pub fn inclined_rotation<T: Float>(cos: T, sin: T) -> Result<[[T; 3]; 3], Error>
+S	src/inclined.rs	pub fn inclined_restrain<T: Float>( k: &mut [T], f: &mut [T], node: usize, cos: T, sin: T, ) -> Result<(), Error>
+S	src/inclined.rs	pub fn inclined_restore<T: Float>(v: &mut [T], node: usize, cos: T, sin: T) -> Result<(), Error>
+S	src/linalg.rs	pub fn ldlt_solve<T: Float>(a: &mut [T], b: &mut [T]) -> Result<(), Error>
+S	src/model.rs	pub const fn work_len(n: usize) -> usize
+S	src/model.rs	pub fn dofs(&self) -> usize
+S	src/model.rs	pub fn check(&self) -> Result<(), Error>
+S	src/model.rs	pub fn dofs(&self) -> usize
+S	src/model.rs	pub fn check(&self) -> Result<(), Error>
+S	src/model.rs	pub fn check_slices<T>(n: usize, work: &[T], disp: &[T], react: &[T]) -> Result<(), Error>
+S	src/projection.rs	pub fn local_load<T: Float>(qx: T, qy: T, start: [T; 2], end: [T; 2]) -> Result<[T; 2], Error>
+S	src/projection.rs	pub fn projected_load<T: Float>(qy: T, start: [T; 2], end: [T; 2]) -> Result<[T; 2], Error>
+S	src/release.rs	pub fn released_local_stiffness<T: Float>( e: T, a: T, i: T, l: T, release: Release, ) -> Result<[[T; 6]; 6], Error>
+S	src/release.rs	pub fn timoshenko_local_stiffness<T: Float>( e: T, g: T, a: T, a_shear: T, i: T, l: T, ) -> Result<[[T; 6]; 6], Error>
+S	src/release.rs	pub fn timoshenko_global_stiffness<T: Float>( e: T, g: T, a: T, a_shear: T, i: T, start: [T; 2], end: [T; 2], ) -> Result<[[T; 6]; 6], Error>
+S	src/release.rs	pub fn released_fixed_end<T: Float>(l: T, fef: [T; 6], release: Release) -> Result<[T; 6], Error>
+S	src/release.rs	pub fn spring_local_stiffness<T: Float>( e: T, a: T, i: T, l: T, k1: T, k2: T, ) -> Result<[[T; 6]; 6], Error>
+S	src/release.rs	pub fn spring_fixed_end<T: Float>( e: T, i: T, l: T, k1: T, k2: T, fef: [T; 6], ) -> Result<[T; 6], Error>
+S	src/thermal.rs	pub fn fef_thermal<T: Float>( e: T, a: T, i: T, alpha: T, dt: T, dt_grad: T, depth: T, ) -> Result<[T; 6], Error>
+S	src/truss.rs	pub fn truss_solve<T: Float>( truss: &Truss<'_, T>, work: &mut [T], disp: &mut [T], react: &mut [T], ) -> Result<(), Error>
+S	src/truss.rs	pub fn bar_forces<T: Float>(truss: &Truss<'_, T>, disp: &[T], out: &mut [T]) -> Result<(), Error>
+S	src/truss.rs	pub fn truss_solve_imposed<T: Float>( truss: &Truss<'_, T>, strain: &[T], prescribed: &[T], work: &mut [T], disp: &mut [T], react: &mut [T], ) -> Result<(), Error>
+S	src/truss.rs	pub fn bar_forces_imposed<T: Float>( truss: &Truss<'_, T>, strain: &[T], disp: &[T], out: &mut [T], ) -> Result<(), Error>
+S	src/varying.rs	pub fn fef_linear<T: Float>(w1: T, w2: T, a: T, b: T, l: T) -> Result<[T; 6], Error>
+S	src/varying.rs	pub fn fef_axial_uniform<T: Float>(n: T, l: T) -> Result<[T; 6], Error>
+S	src/varying.rs	pub fn fef_axial_point<T: Float>(p: T, a: T, l: T) -> Result<[T; 6], Error>
+H	int32_t rm_frame_error_kind(int32_t code);
+H	const char *rm_frame_error_kind_name(int32_t code);
+H	const char *rm_frame_version(void);
+H	int32_t rm_frame_frame_local_stiffness(double e, double a, double i, double l, double out[36], rm_frame_error_detail *detail);
+H	int32_t rm_frame_frame_local_stiffness_f32(float e, float a, float i, float l, float out[36], rm_frame_error_detail *detail);
+H	int32_t rm_frame_frame_global_stiffness(double e, double a, double i, const double start[2], const double end[2], double out[36], rm_frame_error_detail *detail);
+H	int32_t rm_frame_frame_global_stiffness_f32(float e, float a, float i, const float start[2], const float end[2], float out[36], rm_frame_error_detail *detail);
+H	int32_t rm_frame_truss_global_stiffness(double e, double a, const double start[2], const double end[2], double out[16], rm_frame_error_detail *detail);
+H	int32_t rm_frame_truss_global_stiffness_f32(float e, float a, const float start[2], const float end[2], float out[16], rm_frame_error_detail *detail);
+H	int32_t rm_frame_released_local_stiffness(double e, double a, double i, double l, int32_t release, double out[36], rm_frame_error_detail *detail);
+H	int32_t rm_frame_released_local_stiffness_f32(float e, float a, float i, float l, int32_t release, float out[36], rm_frame_error_detail *detail);
+H	int32_t rm_frame_released_fixed_end(double l, const double fef[6], int32_t release, double out[6], rm_frame_error_detail *detail);
+H	int32_t rm_frame_released_fixed_end_f32(float l, const float fef[6], int32_t release, float out[6], rm_frame_error_detail *detail);
+H	int32_t rm_frame_local_load(double qx, double qy, const double start[2], const double end[2], double out[2], rm_frame_error_detail *detail);
+H	int32_t rm_frame_local_load_f32(float qx, float qy, const float start[2], const float end[2], float out[2], rm_frame_error_detail *detail);
+H	int32_t rm_frame_projected_load(double qy, const double start[2], const double end[2], double out[2], rm_frame_error_detail *detail);
+H	int32_t rm_frame_projected_load_f32(float qy, const float start[2], const float end[2], float out[2], rm_frame_error_detail *detail);
+H	int32_t rm_frame_fef_uniform(double w, double l, double out[6], rm_frame_error_detail *detail);
+H	int32_t rm_frame_fef_uniform_f32(float w, float l, float out[6], rm_frame_error_detail *detail);
+H	int32_t rm_frame_fef_partial_uniform(double w, double a, double b, double l, double out[6], rm_frame_error_detail *detail);
+H	int32_t rm_frame_fef_partial_uniform_f32(float w, float a, float b, float l, float out[6], rm_frame_error_detail *detail);
+H	int32_t rm_frame_fef_point(double p, double a, double l, double out[6], rm_frame_error_detail *detail);
+H	int32_t rm_frame_fef_point_f32(float p, float a, float l, float out[6], rm_frame_error_detail *detail);
+H	int32_t rm_frame_fef_couple(double m, double a, double l, double out[6], rm_frame_error_detail *detail);
+H	int32_t rm_frame_fef_couple_f32(float m, float a, float l, float out[6], rm_frame_error_detail *detail);
+H	int32_t rm_frame_fef_linear(double w1, double w2, double a, double b, double l, double out[6], rm_frame_error_detail *detail);
+H	int32_t rm_frame_fef_linear_f32(float w1, float w2, float a, float b, float l, float out[6], rm_frame_error_detail *detail);
+H	int32_t rm_frame_fef_axial_uniform(double n, double l, double out[6], rm_frame_error_detail *detail);
+H	int32_t rm_frame_fef_axial_uniform_f32(float n, float l, float out[6], rm_frame_error_detail *detail);
+H	int32_t rm_frame_fef_axial_point(double p, double a, double l, double out[6], rm_frame_error_detail *detail);
+H	int32_t rm_frame_fef_axial_point_f32(float p, float a, float l, float out[6], rm_frame_error_detail *detail);
+H	int32_t rm_frame_fef_thermal(double e, double a, double i, double alpha, double dt, double dt_grad, double depth, double out[6], rm_frame_error_detail *detail);
+H	int32_t rm_frame_fef_thermal_f32(float e, float a, float i, float alpha, float dt, float dt_grad, float depth, float out[6], rm_frame_error_detail *detail);
+H	int32_t rm_frame_section_forces(const double q[6], double w, double n, double l, double x, double out[3], rm_frame_error_detail *detail);
+H	int32_t rm_frame_section_forces_f32(const float q[6], float w, float n, float l, float x, float out[3], rm_frame_error_detail *detail);
+H	int32_t rm_frame_section_deflection(const double d[6], double e, double i, double w, double l, double x, double out[2], rm_frame_error_detail *detail);
+H	int32_t rm_frame_section_deflection_f32(const float d[6], float e, float i, float w, float l, float x, float out[2], rm_frame_error_detail *detail);
+H	int32_t rm_frame_section_forces_point(const double q[6], double p, double a, double l, double x, double out[3], rm_frame_error_detail *detail);
+H	int32_t rm_frame_section_forces_point_f32(const float q[6], float p, float a, float l, float x, float out[3], rm_frame_error_detail *detail);
+H	int32_t rm_frame_section_forces_linear(const double q[6], double w1, double w2, double a, double b, double l, double x, double out[3], rm_frame_error_detail *detail);
+H	int32_t rm_frame_section_forces_linear_f32(const float q[6], float w1, float w2, float a, float b, float l, float x, float out[3], rm_frame_error_detail *detail);
+H	int32_t rm_frame_section_forces_couple(const double q[6], double m, double a, double l, double x, double out[3], rm_frame_error_detail *detail);
+H	int32_t rm_frame_section_forces_couple_f32(const float q[6], float m, float a, float l, float x, float out[3], rm_frame_error_detail *detail);
+H	int32_t rm_frame_section_deflection_point(const double d[6], double e, double i, double p, double a, double l, double x, double out[2], rm_frame_error_detail *detail);
+H	int32_t rm_frame_section_deflection_point_f32(const float d[6], float e, float i, float p, float a, float l, float x, float out[2], rm_frame_error_detail *detail);
+H	int32_t rm_frame_section_deflection_couple(const double d[6], double e, double i, double m, double a, double l, double x, double out[2], rm_frame_error_detail *detail);
+H	int32_t rm_frame_section_deflection_couple_f32(const float d[6], float e, float i, float m, float a, float l, float x, float out[2], rm_frame_error_detail *detail);
+H	int32_t rm_frame_section_deflection_linear(const double d[6], double e, double i, const double load[4], double l, double x, double out[2], rm_frame_error_detail *detail);
+H	int32_t rm_frame_section_deflection_linear_f32(const float d[6], float e, float i, const float load[4], float l, float x, float out[2], rm_frame_error_detail *detail);
+H	int32_t rm_frame_ldlt_solve(double *a, size_t a_len, double *b, size_t n, rm_frame_error_detail *detail);
+H	int32_t rm_frame_ldlt_solve_f32(float *a, size_t a_len, float *b, size_t n, rm_frame_error_detail *detail);
+H	int32_t rm_frame_frame3d_rotation(const double start[3], const double end[3], const double up[3], double out[9], rm_frame_error_detail *detail);
+H	int32_t rm_frame_frame3d_local_stiffness(double e, double g, double area, double iy, double iz, double j, double l, double out[144], rm_frame_error_detail *detail);
+H	int32_t rm_frame_frame3d_global_stiffness(double e, double g, double area, double iy, double iz, double j, const double start[3], const double end[3], const double up[3], double out[144], rm_frame_error_detail *detail);
+H	int32_t rm_frame_frame3d_amplify_p_delta_af(double first_order, double p, double p_cr, double *out, rm_frame_error_detail *detail);
+H	int32_t rm_frame_frame3d_combine(const double *cases, const double *factors, size_t count, size_t len, double *out, rm_frame_error_detail *detail);
+H	int32_t rm_frame_frame3d_rotation_f32(const float start[3], const float end[3], const float up[3], float out[9], rm_frame_error_detail *detail);
+H	int32_t rm_frame_frame3d_local_stiffness_f32(float e, float g, float area, float iy, float iz, float j, float l, float out[144], rm_frame_error_detail *detail);
+H	int32_t rm_frame_frame3d_global_stiffness_f32(float e, float g, float area, float iy, float iz, float j, const float start[3], const float end[3], const float up[3], float out[144], rm_frame_error_detail *detail);
+H	int32_t rm_frame_frame3d_amplify_p_delta_af_f32(float first_order, float p, float p_cr, float *out, rm_frame_error_detail *detail);
+H	int32_t rm_frame_frame3d_combine_f32(const float *cases, const float *factors, size_t count, size_t len, float *out, rm_frame_error_detail *detail);
+H	int32_t rm_frame_inclined_rotation(double cos, double sin, double out[9], rm_frame_error_detail *detail);
+H	int32_t rm_frame_inclined_restrain(double *k, size_t k_len, double *f, size_t n, size_t node, double cos, double sin, rm_frame_error_detail *detail);
+H	int32_t rm_frame_inclined_restore(double *v, size_t n, size_t node, double cos, double sin, rm_frame_error_detail *detail);
+H	int32_t rm_frame_half_bandwidth(const double *a, size_t a_len, size_t n, size_t *out, rm_frame_error_detail *detail);
+H	int32_t rm_frame_band_from_dense(const double *a, size_t a_len, size_t n, size_t bw, double *band, size_t band_len, rm_frame_error_detail *detail);
+H	int32_t rm_frame_band_ldlt_solve(double *band, size_t band_len, size_t bw, double *b, size_t n, rm_frame_error_detail *detail);
+H	int32_t rm_frame_inclined_rotation_f32(float cos, float sin, float out[9], rm_frame_error_detail *detail);
+H	int32_t rm_frame_inclined_restrain_f32(float *k, size_t k_len, float *f, size_t n, size_t node, float cos, float sin, rm_frame_error_detail *detail);
+H	int32_t rm_frame_inclined_restore_f32(float *v, size_t n, size_t node, float cos, float sin, rm_frame_error_detail *detail);
+H	int32_t rm_frame_half_bandwidth_f32(const float *a, size_t a_len, size_t n, size_t *out, rm_frame_error_detail *detail);
+H	int32_t rm_frame_band_from_dense_f32(const float *a, size_t a_len, size_t n, size_t bw, float *band, size_t band_len, rm_frame_error_detail *detail);
+H	int32_t rm_frame_band_ldlt_solve_f32(float *band, size_t band_len, size_t bw, float *b, size_t n, rm_frame_error_detail *detail);
+H	int32_t rm_frame_work_len(size_t n, size_t *out, rm_frame_error_detail *detail);
+H	int32_t rm_frame_frame_local_geometric_stiffness(double n, double l, double out[36], rm_frame_error_detail *detail);
+H	int32_t rm_frame_frame_local_geometric_stiffness_f32(float n, float l, float out[36], rm_frame_error_detail *detail);
+H	int32_t rm_frame_frame_global_geometric_stiffness(double n, const double start[2], const double end[2], double out[36], rm_frame_error_detail *detail);
+H	int32_t rm_frame_frame_global_geometric_stiffness_f32(float n, const float start[2], const float end[2], float out[36], rm_frame_error_detail *detail);
+H	int32_t rm_frame_timoshenko_local_stiffness(double e, double g, double a, double a_shear, double i, double l, double out[36], rm_frame_error_detail *detail);
+H	int32_t rm_frame_timoshenko_local_stiffness_f32(float e, float g, float a, float a_shear, float i, float l, float out[36], rm_frame_error_detail *detail);
+H	int32_t rm_frame_timoshenko_global_stiffness(double e, double g, double a, double a_shear, double i, const double start[2], const double end[2], double out[36], rm_frame_error_detail *detail);
+H	int32_t rm_frame_timoshenko_global_stiffness_f32(float e, float g, float a, float a_shear, float i, const float start[2], const float end[2], float out[36], rm_frame_error_detail *detail);
+H	int32_t rm_frame_spring_local_stiffness(double e, double a, double i, double l, double k1, double k2, double out[36], rm_frame_error_detail *detail);
+H	int32_t rm_frame_spring_local_stiffness_f32(float e, float a, float i, float l, float k1, float k2, float out[36], rm_frame_error_detail *detail);
+H	int32_t rm_frame_spring_fixed_end(double e, double i, double l, double k1, double k2, const double fef[6], double out[6], rm_frame_error_detail *detail);
+H	int32_t rm_frame_spring_fixed_end_f32(float e, float i, float l, float k1, float k2, const float fef[6], float out[6], rm_frame_error_detail *detail);
+H	int32_t rm_frame_check_slices(size_t n, size_t work, size_t disp, size_t react, size_t *out, rm_frame_error_detail *detail);
+H	int32_t rm_frame_check_slices_f32(size_t n, size_t work, size_t disp, size_t react, size_t *out, rm_frame_error_detail *detail);
+H	int32_t rm_frame_truss_check(const rm_frame_truss *model, rm_frame_error_detail *detail);
+H	int32_t rm_frame_frame_check(const rm_frame_frame *model, rm_frame_error_detail *detail);
+H	int32_t rm_frame_truss_solve(const rm_frame_truss *model, double *work, size_t work_len, double *disp, size_t disp_len, double *react, size_t react_len, rm_frame_error_detail *detail);
+H	int32_t rm_frame_bar_forces(const rm_frame_truss *model, const double *disp, size_t disp_len, double *out, size_t out_len, rm_frame_error_detail *detail);
+H	int32_t rm_frame_frame_solve(const rm_frame_frame *model, double *work, size_t work_len, double *disp, size_t disp_len, double *react, size_t react_len, rm_frame_error_detail *detail);
+H	int32_t rm_frame_member_end_forces(const rm_frame_frame *model, const double *disp, size_t disp_len, double (*out)[6], size_t out_len, rm_frame_error_detail *detail);
+H	int32_t rm_frame_frame_solve_with_axial(const rm_frame_frame *model, const double *axial, size_t axial_len, double *work, size_t work_len, double *disp, size_t disp_len, double *react, size_t react_len, rm_frame_error_detail *detail);
+H	int32_t rm_frame_frame_solve_prescribed(const rm_frame_frame *model, const double *prescribed, size_t prescribed_len, double *work, size_t work_len, double *disp, size_t disp_len, double *react, size_t react_len, rm_frame_error_detail *detail);
+H	int32_t rm_frame_truss_solve_imposed(const rm_frame_truss *model, const double *strain, size_t strain_len, const double *prescribed, size_t prescribed_len, double *work, size_t work_len, double *disp, size_t disp_len, double *react, size_t react_len, rm_frame_error_detail *detail);
+H	int32_t rm_frame_bar_forces_imposed(const rm_frame_truss *model, const double *strain, size_t strain_len, const double *disp, size_t disp_len, double *out, size_t out_len, rm_frame_error_detail *detail);
+H	int32_t rm_frame_truss_check_f32(const rm_frame_truss_f32 *model, rm_frame_error_detail *detail);
+H	int32_t rm_frame_frame_check_f32(const rm_frame_frame_f32 *model, rm_frame_error_detail *detail);
+H	int32_t rm_frame_truss_solve_f32(const rm_frame_truss_f32 *model, float *work, size_t work_len, float *disp, size_t disp_len, float *react, size_t react_len, rm_frame_error_detail *detail);
+H	int32_t rm_frame_bar_forces_f32(const rm_frame_truss_f32 *model, const float *disp, size_t disp_len, float *out, size_t out_len, rm_frame_error_detail *detail);
+H	int32_t rm_frame_frame_solve_f32(const rm_frame_frame_f32 *model, float *work, size_t work_len, float *disp, size_t disp_len, float *react, size_t react_len, rm_frame_error_detail *detail);
+H	int32_t rm_frame_member_end_forces_f32(const rm_frame_frame_f32 *model, const float *disp, size_t disp_len, float (*out)[6], size_t out_len, rm_frame_error_detail *detail);
+H	int32_t rm_frame_frame_solve_with_axial_f32(const rm_frame_frame_f32 *model, const float *axial, size_t axial_len, float *work, size_t work_len, float *disp, size_t disp_len, float *react, size_t react_len, rm_frame_error_detail *detail);
+H	int32_t rm_frame_frame_solve_prescribed_f32(const rm_frame_frame_f32 *model, const float *prescribed, size_t prescribed_len, float *work, size_t work_len, float *disp, size_t disp_len, float *react, size_t react_len, rm_frame_error_detail *detail);
+H	int32_t rm_frame_truss_solve_imposed_f32(const rm_frame_truss_f32 *model, const float *strain, size_t strain_len, const float *prescribed, size_t prescribed_len, float *work, size_t work_len, float *disp, size_t disp_len, float *react, size_t react_len, rm_frame_error_detail *detail);
+H	int32_t rm_frame_bar_forces_imposed_f32(const rm_frame_truss_f32 *model, const float *strain, size_t strain_len, const float *disp, size_t disp_len, float *out, size_t out_len, rm_frame_error_detail *detail);
+H	int32_t rm_frame_frame_solve_p_delta(const rm_frame_frame *model, size_t max_iter, double tol, double *axial, size_t axial_len, double *work, size_t work_len, double *disp, size_t disp_len, double *react, size_t react_len, size_t *iterations, rm_frame_error_detail *detail);
+H	int32_t rm_frame_frame_solve_p_delta_f32(const rm_frame_frame_f32 *model, size_t max_iter, float tol, float *axial, size_t axial_len, float *work, size_t work_len, float *disp, size_t disp_len, float *react, size_t react_len, size_t *iterations, rm_frame_error_detail *detail);
+R	fef_uniform	f64	0	0000000000000000,c039000000000000,c034d55555555555,0000000000000000,c039000000000000,4034d55555555555
+R	fef_partial_uniform	f64	0	0000000000000000,c01e773333333333,c02117aaaaaaaaaa,0000000000000000,c01388cccccccccc,40199b5555555554
+R	fef_point	f64	0	0000000000000000,c01f5c28f5c28f5b,c01d666666666665,0000000000000000,c00147ae147ae148,4009333333333333
+R	fef_couple	f64	0	0000000000000000,400428f5c28f5c29,bfe6666666666666,0000000000000000,c00428f5c28f5c29,400a666666666667
+R	fef_linear	f64	0	0000000000000000,c018f9c28f5c28f6,c01ba86666666666,0000000000000000,c00e0c7ae147ae15,4013dceeeeeeeeee
+R	fef_axial_uniform	f64	0	c039000000000000,0000000000000000,0000000000000000,c039000000000000,0000000000000000,0000000000000000
+R	fef_axial_point	f64	0	c01c000000000000,0000000000000000,0000000000000000,c008000000000000,0000000000000000,0000000000000000
+R	fef_thermal	f64	0	4039000000000000,0000000000000000,c009000000000000,c039000000000000,0000000000000000,4009000000000000
+R	frame_local_stiffness	f64	0	4034000000000000,0000000000000000,0000000000000000,c034000000000000,0000000000000000,0000000000000000,0000000000000000,4003333333333334,4018000000000000,0000000000000000,c003333333333334,4018000000000000,0000000000000000,4018000000000000,4034000000000000,0000000000000000,c018000000000000,4024000000000000,c034000000000000,0000000000000000,0000000000000000,4034000000000000,0000000000000000,0000000000000000,0000000000000000,c003333333333334,c018000000000000,0000000000000000,4003333333333334,c018000000000000,0000000000000000,4018000000000000,4024000000000000,0000000000000000,c018000000000000,4034000000000000
+R	frame_local_geometric_stiffness	f64	0	0000000000000000,0000000000000000,0000000000000000,8000000000000000,0000000000000000,0000000000000000,0000000000000000,4003333333333333,3ff0000000000000,0000000000000000,c003333333333333,3ff0000000000000,0000000000000000,3ff0000000000000,401aaaaaaaaaaaaa,0000000000000000,bff0000000000000,bffaaaaaaaaaaaaa,8000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,c003333333333333,bff0000000000000,0000000000000000,4003333333333333,bff0000000000000,0000000000000000,3ff0000000000000,bffaaaaaaaaaaaaa,0000000000000000,bff0000000000000,401aaaaaaaaaaaaa
+R	frame_global_stiffness	f64	0	402b53f7ced91689,4020e5604189374c,c00ccccccccccccc,c02b53f7ced91689,c020e5604189374c,c00ccccccccccccc,4020e5604189374c,402178d4fdf3b646,4013333333333334,c020e5604189374c,c02178d4fdf3b646,4013333333333334,c00ccccccccccccc,4013333333333334,4034000000000000,400ccccccccccccc,c013333333333334,4024000000000000,c02b53f7ced91689,c020e5604189374c,400ccccccccccccc,402b53f7ced91689,4020e5604189374c,400ccccccccccccc,c020e5604189374c,c02178d4fdf3b646,c013333333333334,4020e5604189374c,402178d4fdf3b646,c013333333333334,c00ccccccccccccc,4013333333333334,4024000000000000,400ccccccccccccc,c013333333333334,4034000000000000
+R	truss_global_stiffness	f64	0	402999999999999b,4023333333333333,c02999999999999b,c023333333333333,4023333333333333,401ccccccccccccc,c023333333333333,c01ccccccccccccc,c02999999999999b,c023333333333333,402999999999999b,4023333333333333,c023333333333333,c01ccccccccccccc,4023333333333333,401ccccccccccccc
+R	local_load	f64	0	401799999999999a,c02199999999999a
+R	projected_load	f64	0	4013333333333333,401999999999999a
+R	inclined_rotation	f64	0	3fe3333333333333,3fe999999999999a,0000000000000000,bfe999999999999a,3fe3333333333333,0000000000000000,0000000000000000,0000000000000000,3ff0000000000000
+R	amplify_p_delta_af	f64	0	4024687d6343eb1a
+R	section_forces	f64	0	bffa000000000000,402d000000000000,402aa00000000000
+R	fef_uniform	f64	1	0000000000000000,4011800000000000,3ffd2aaaaaaaaaab,0000000000000000,4011800000000000,bffd2aaaaaaaaaab
+R	fef_partial_uniform	f64	1	0000000000000000,3ffe347ae147ae15,3ff236eeeeeeeeef,0000000000000000,4003e5c28f5c28f6,bff573bbbbbbbbbc
+R	fef_point	f64	1	0000000000000000,4005f3b645a1cac0,3ff4947ae147ae14,0000000000000000,3fe83126e978d4fe,bfe1a3d70a3d70a4
+R	fef_couple	f64	1	0000000000000000,bffc395810624dd3,3fcf5c28f5c28f5b,0000000000000000,3ffc395810624dd3,bff27ae147ae147b
+R	fef_linear	f64	1	0000000000000000,3ff591eb851eb853,3fe90a2222222223,0000000000000000,3ff4ee147ae147ae,bfe845dddddddddf
+R	fef_axial_uniform	f64	1	4011800000000000,0000000000000000,0000000000000000,4011800000000000,0000000000000000,0000000000000000
+R	fef_axial_point	f64	1	4003999999999999,0000000000000000,0000000000000000,3ff0cccccccccccd,0000000000000000,0000000000000000
+R	fef_thermal	f64	1	4044ac0000000000,0000000000000000,c013b00000000000,c044ac0000000000,0000000000000000,4013b00000000000
+R	frame_local_stiffness	f64	1	404f800000000000,0000000000000000,0000000000000000,c04f800000000000,0000000000000000,0000000000000000,0000000000000000,403e3d70a3d70a3e,4042e66666666666,0000000000000000,c03e3d70a3d70a3e,4042e66666666666,0000000000000000,4042e66666666666,404f800000000000,0000000000000000,c042e66666666666,403f800000000000,c04f800000000000,0000000000000000,0000000000000000,404f800000000000,0000000000000000,0000000000000000,0000000000000000,c03e3d70a3d70a3e,c042e66666666666,0000000000000000,403e3d70a3d70a3e,c042e66666666666,0000000000000000,4042e66666666666,403f800000000000,0000000000000000,c042e66666666666,404f800000000000
+R	frame_local_geometric_stiffness	f64	1	0000000000000000,0000000000000000,0000000000000000,8000000000000000,0000000000000000,0000000000000000,0000000000000000,bffae147ae147ae2,bfd6666666666666,0000000000000000,3ffae147ae147ae2,bfd6666666666666,0000000000000000,bfd6666666666666,bff2aaaaaaaaaaab,0000000000000000,3fd6666666666666,3fd2aaaaaaaaaaab,8000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,3ffae147ae147ae2,3fd6666666666666,0000000000000000,bffae147ae147ae2,3fd6666666666666,0000000000000000,bfd6666666666666,3fd2aaaaaaaaaaab,0000000000000000,3fd6666666666666,bff2aaaaaaaaaaab
+R	frame_global_stiffness	f64	1	402b8dff921a4374,4021c0934c7411e5,c001368141077675,c02b8dff921a4374,c021c0934c7411e5,c001368141077675,4021c0934c7411e5,401c67b659ad4f8c,4008dcf396d1e3ff,c021c0934c7411e5,c01c67b659ad4f8c,4008dcf396d1e3ff,c001368141077675,4008dcf396d1e3ff,4033ec1f14bf27eb,4001368141077675,c008dcf396d1e3ff,4023ec1f14bf27eb,c02b8dff921a4374,c021c0934c7411e5,4001368141077675,402b8dff921a4374,4021c0934c7411e5,4001368141077675,c021c0934c7411e5,c01c67b659ad4f8c,c008dcf396d1e3ff,4021c0934c7411e5,401c67b659ad4f8c,c008dcf396d1e3ff,c001368141077675,4008dcf396d1e3ff,4023ec1f14bf27eb,4001368141077675,c008dcf396d1e3ff,4033ec1f14bf27eb
+R	truss_global_stiffness	f64	1	402aef5d38b8b6ff,4022a5b6b11d6b00,c02aef5d38b8b6ff,c022a5b6b11d6b00,4022a5b6b11d6b00,4019d1c1e18b31b1,c022a5b6b11d6b00,c019d1c1e18b31b1,c02aef5d38b8b6ff,c022a5b6b11d6b00,402aef5d38b8b6ff,4022a5b6b11d6b00,c022a5b6b11d6b00,c019d1c1e18b31b1,4022a5b6b11d6b00,4019d1c1e18b31b1
+R	local_load	f64	1	3ff3fc4ff10dc826,401fd000de7cd2d8
+R	projected_load	f64	1	bffa353f7ced916a,c002ed916872b021
+R	inclined_rotation	f64	1	3fd1eb851eb851ec,3feeb851eb851eb8,0000000000000000,bfeeb851eb851eb8,3fd1eb851eb851ec,0000000000000000,0000000000000000,0000000000000000,3ff0000000000000
+R	amplify_p_delta_af	f64	1	c00c90cede62433c
+R	section_forces	f64	1	bffa000000000000,bff6000000000000,4010100000000000
+R	fef_uniform	f64	2	0000000000000000,c045c00000000000,c055c00000000000,0000000000000000,c045c00000000000,4055c00000000000
+R	fef_partial_uniform	f64	2	0000000000000000,c018394f2f684bda,c02f7f3bc71c71c6,0000000000000000,c0080d61a12f684c,4023d360aaaaaaab
+R	fef_point	f64	2	0000000000000000,c0157b425ed097b3,c029c71c71c71c71,0000000000000000,bffe12f684bda12f,4019c71c71c71c71
+R	fef_couple	f64	2	0000000000000000,3fe9c71c71c71c71,8000000000000000,0000000000000000,bfe9c71c71c71c71,4003555555555555
+R	fef_linear	f64	2	0000000000000000,c014000412f684be,c029dc07c71c71c7,0000000000000000,c0035ff7da12f684,402003ef55555555
+R	fef_axial_uniform	f64	2	c045c00000000000,0000000000000000,0000000000000000,c045c00000000000,0000000000000000,0000000000000000
+R	fef_axial_point	f64	2	c013555555555555,0000000000000000,0000000000000000,c003555555555555,0000000000000000,0000000000000000
+R	fef_thermal	f64	2	404e400000000001,0000000000000000,c01b800000000000,c04e400000000001,0000000000000000,401b800000000000
+R	frame_local_stiffness	f64	2	4032555555555555,0000000000000000,0000000000000000,c032555555555555,0000000000000000,0000000000000000,0000000000000000,3fd871c71c71c71c,4002555555555555,0000000000000000,bfd871c71c71c71c,4002555555555555,0000000000000000,4002555555555555,4032555555555555,0000000000000000,c002555555555555,4022555555555555,c032555555555555,0000000000000000,0000000000000000,4032555555555555,0000000000000000,0000000000000000,0000000000000000,bfd871c71c71c71c,c002555555555555,0000000000000000,3fd871c71c71c71c,c002555555555555,0000000000000000,4002555555555555,4022555555555555,0000000000000000,c002555555555555,4032555555555555
+R	frame_local_geometric_stiffness	f64	2	0000000000000000,0000000000000000,0000000000000000,8000000000000000,0000000000000000,0000000000000000,0000000000000000,3fe7333333333334,3fe7333333333333,0000000000000000,bfe7333333333334,3fe7333333333333,0000000000000000,3fe7333333333333,4027333333333333,0000000000000000,bfe7333333333333,c007333333333333,8000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,0000000000000000,bfe7333333333334,bfe7333333333333,0000000000000000,3fe7333333333334,bfe7333333333333,0000000000000000,3fe7333333333333,c007333333333333,0000000000000000,bfe7333333333333,4027333333333333
+R	frame_global_stiffness	f64	2	401c7696c5ddab81,4024415376754937,c00927738e587fd6,c01c7696c5ddab81,c024415376754937,c00927738e587fd6,4024415376754937,4030fd7e619d64f8,3fff715071ee9fcc,c024415376754937,c030fd7e619d64f8,3fff715071ee9fcc,c00927738e587fd6,3fff715071ee9fcc,403751e876a20bd8,400927738e587fd6,bfff715071ee9fcc,402751e876a20bd8,c01c7696c5ddab81,c024415376754937,400927738e587fd6,401c7696c5ddab81,4024415376754937,400927738e587fd6,c024415376754937,c030fd7e619d64f8,bfff715071ee9fcc,4024415376754937,4030fd7e619d64f8,bfff715071ee9fcc,c00927738e587fd6,3fff715071ee9fcc,402751e876a20bd8,400927738e587fd6,bfff715071ee9fcc,403751e876a20bd8
+R	truss_global_stiffness	f64	2	401a33c3099c2fd5,4024f635a149bfdd,c01a33c3099c2fd5,c024f635a149bfdd,4024f635a149bfdd,4030c4f7b43affe4,c024f635a149bfdd,c030c4f7b43affe4,c01a33c3099c2fd5,c024f635a149bfdd,401a33c3099c2fd5,4024f635a149bfdd,c024f635a149bfdd,c030c4f7b43affe4,4024f635a149bfdd,4030c4f7b43affe4
+R	local_load	f64	2	4028a51b7d5f9df9,bfeb22cd56d87d78
+R	projected_load	f64	2	400a1142284508a2,40004ac9592b2565
+R	inclined_rotation	f64	2	bfe999999999999a,3fe3333333333333,0000000000000000,bfe3333333333333,bfe999999999999a,0000000000000000,0000000000000000,0000000000000000,3ff0000000000000
+R	amplify_p_delta_af	f64	2	401d947ae147ae15
+R	section_forces	f64	2	bffa000000000000,402a200000000000,402b540000000000
+R	fef_uniform	f32	0	00000000,c1c80000,c1a6aaab,00000000,c1c80000,41a6aaab
+R	fef_partial_uniform	f32	0	00000000,c0f3b99a,c108bd54,00000000,c09c4667,40ccdaaa
+R	fef_point	f32	0	00000000,c0fae147,c0eb3334,00000000,c00a3d72,4049999a
+R	fef_couple	f32	0	00000000,402147ae,bf333333,00000000,c02147ae,40533334
+R	fef_linear	f32	0	00000000,c0c7ce15,c0dd4333,00000000,c07063d8,409ee778
+R	fef_axial_uniform	f32	0	c1c80000,00000000,00000000,c1c80000,00000000,00000000
+R	fef_axial_point	f32	0	c0e00000,00000000,00000000,c0400000,00000000,00000000
+R	fef_thermal	f32	0	41c80000,00000000,c0480000,c1c80000,00000000,40480000
+R	frame_local_stiffness	f32	0	41a00000,00000000,00000000,c1a00000,00000000,00000000,00000000,4019999a,40c00000,00000000,c019999a,40c00000,00000000,40c00000,41a00000,00000000,c0c00000,41200000,c1a00000,00000000,00000000,41a00000,00000000,00000000,00000000,c019999a,c0c00000,00000000,4019999a,c0c00000,00000000,40c00000,41200000,00000000,c0c00000,41a00000
+R	frame_local_geometric_stiffness	f32	0	00000000,00000000,00000000,80000000,00000000,00000000,00000000,4019999a,3f800000,00000000,c019999a,3f800000,00000000,3f800000,40d55556,00000000,bf800000,bfd55556,80000000,00000000,00000000,00000000,00000000,00000000,00000000,c019999a,bf800000,00000000,4019999a,bf800000,00000000,3f800000,bfd55556,00000000,bf800000,40d55556
+R	frame_global_stiffness	f32	0	415a9fc0,41072b03,c0666667,c15a9fc0,c1072b03,c0666667,41072b03,410bc6a8,4099999a,c1072b03,c10bc6a8,4099999a,c0666667,4099999a,41a00000,40666667,c099999a,41200000,c15a9fc0,c1072b03,40666667,415a9fc0,41072b03,40666667,c1072b03,c10bc6a8,c099999a,41072b03,410bc6a8,c099999a,c0666667,4099999a,41200000,40666667,c099999a,41a00000
+R	truss_global_stiffness	f32	0	414cccce,4119999a,c14cccce,c119999a,4119999a,40e66667,c119999a,c0e66667,c14cccce,c119999a,414cccce,4119999a,c119999a,c0e66667,4119999a,40e66667
+R	local_load	f32	0	40bccccc,c10ccccd
+R	projected_load	f32	0	4099999a,40cccccd
+R	inclined_rotation	f32	0	3f19999a,3f4ccccd,00000000,bf4ccccd,3f19999a,00000000,00000000,00000000,3f800000
+R	amplify_p_delta_af	f32	0	412343eb
+R	section_forces	f32	0	bfd00000,41680000,41550000
+R	fef_uniform	f32	1	00000000,408c0000,3fe95555,00000000,408c0000,bfe95555
+R	fef_partial_uniform	f32	1	00000000,3ff1a3d7,3f91b778,00000000,401f2e15,bfab9dde
+R	fef_point	f32	1	00000000,402f9db2,3fa4a3d7,00000000,3f418938,bf0d1eb8
+R	fef_couple	f32	1	00000000,bfe1cac1,3e7ae148,00000000,3fe1cac1,bf93d70b
+R	fef_linear	f32	1	00000000,3fac8f5e,3f485113,00000000,3fa770a4,bf422eef
+R	fef_axial_uniform	f32	1	408c0000,00000000,00000000,408c0000,00000000,00000000
+R	fef_axial_point	f32	1	401ccccd,00000000,00000000,3f866667,00000000,00000000
+R	fef_thermal	f32	1	42256001,00000000,c09d8000,c2256001,00000000,409d8000
+R	frame_local_stiffness	f32	1	427c0001,00000000,00000000,c27c0001,00000000,00000000,00000000,41f1eb85,42173334,00000000,c1f1eb85,42173334,00000000,42173334,427c0001,00000000,c2173334,41fc0001,c27c0001,00000000,00000000,427c0001,00000000,00000000,00000000,c1f1eb85,c2173334,00000000,41f1eb85,c2173334,00000000,42173334,41fc0001,00000000,c2173334,427c0001
+R	frame_local_geometric_stiffness	f32	1	00000000,00000000,00000000,80000000,00000000,00000000,00000000,bfd70a3e,beb33333,00000000,3fd70a3e,beb33333,00000000,beb33333,bf955555,00000000,3eb33333,3e955555,80000000,00000000,00000000,00000000,00000000,00000000,00000000,3fd70a3e,3eb33333,00000000,bfd70a3e,3eb33333,00000000,beb33333,3e955555,00000000,3eb33333,bf955555
+R	frame_global_stiffness	f32	1	415c6ffd,410e049c,c009b40b,c15c6ffd,c10e049c,c009b40b,410e049c,40e33db5,4046e79d,c10e049c,c0e33db5,4046e79d,c009b40b,4046e79d,419f60f9,4009b40b,c046e79d,411f60f9,c15c6ffd,c10e049c,4009b40b,415c6ffd,410e049c,4009b40b,c10e049c,c0e33db5,c046e79d,410e049c,40e33db5,c046e79d,c009b40b,4046e79d,411f60f9,4009b40b,c046e79d,419f60f9
+R	truss_global_stiffness	f32	1	41577aea,41152db6,c1577aea,c1152db6,41152db6,40ce8e11,c1152db6,c0ce8e11,c1577aea,c1152db6,41577aea,41152db6,c1152db6,c0ce8e11,41152db6,40ce8e11
+R	local_load	f32	1	3f9fe280,40fe8008
+R	projected_load	f32	1	bfd1a9fc,c0176c8b
+R	inclined_rotation	f32	1	3e8f5c29,3f75c28f,00000000,bf75c28f,3e8f5c29,00000000,00000000,00000000,3f800000
+R	amplify_p_delta_af	f32	1	c0648677
+R	section_forces	f32	1	bfd00000,bfb00000,40808000
+R	fef_uniform	f32	2	00000000,c22e0000,c2ae0000,00000000,c22e0000,42ae0000
+R	fef_partial_uniform	f32	2	00000000,c0c1ca79,c17bf9de,00000000,c0406b0e,411e9b06
+R	fef_point	f32	2	00000000,c0abda14,c14e38e5,00000000,bff097b6,40ce38e5
+R	fef_couple	f32	2	00000000,3f4e38e5,80000000,00000000,bf4e38e5,401aaaab
+R	fef_linear	f32	2	00000000,c0a00020,c14ee03e,00000000,c01affbf,41001f7b
+R	fef_axial_uniform	f32	2	c22e0000,00000000,00000000,c22e0000,00000000,00000000
+R	fef_axial_point	f32	2	c09aaaab,00000000,00000000,c01aaaab,00000000,00000000
+R	fef_thermal	f32	2	42720000,00000000,c0dc0000,c2720000,00000000,40dc0000
+R	frame_local_stiffness	f32	2	4192aaab,00000000,00000000,c192aaab,00000000,00000000,00000000,3ec38e3a,4012aaab,00000000,bec38e3a,4012aaab,00000000,4012aaab,4192aaab,00000000,c012aaab,4112aaab,c192aaab,00000000,00000000,4192aaab,00000000,00000000,00000000,bec38e3a,c012aaab,00000000,3ec38e3a,c012aaab,00000000,4012aaab,4112aaab,00000000,c012aaab,4192aaab
+R	frame_local_geometric_stiffness	f32	2	00000000,00000000,00000000,80000000,00000000,00000000,00000000,3f399999,3f399999,00000000,bf399999,3f399999,00000000,3f399999,41399999,00000000,bf399999,c0399999,80000000,00000000,00000000,00000000,00000000,00000000,00000000,bf399999,bf399999,00000000,3f399999,bf399999,00000000,3f399999,c0399999,00000000,bf399999,41399999
+R	frame_global_stiffness	f32	2	40e3b4b8,41220a9c,c0493b9d,c0e3b4b8,c1220a9c,c0493b9d,41220a9c,4187ebf3,3ffb8a84,c1220a9c,c187ebf3,3ffb8a84,c0493b9d,3ffb8a84,41ba8f44,40493b9d,bffb8a84,413a8f44,c0e3b4b8,c1220a9c,40493b9d,40e3b4b8,41220a9c,40493b9d,c1220a9c,c187ebf3,bffb8a84,41220a9c,4187ebf3,bffb8a84,c0493b9d,3ffb8a84,413a8f44,40493b9d,bffb8a84,41ba8f44
+R	truss_global_stiffness	f32	2	40d19e1a,4127b1ae,c0d19e1a,c127b1ae,4127b1ae,418627be,c127b1ae,c18627be,c0d19e1a,c127b1ae,40d19e1a,4127b1ae,c127b1ae,c18627be,4127b1ae,418627be
+R	local_load	f32	2	414528dc,bf591668
+R	projected_load	f32	2	40508a12,4002564b
+R	inclined_rotation	f32	2	bf4ccccd,3f19999a,00000000,bf19999a,bf4ccccd,00000000,00000000,00000000,3f800000
+R	amplify_p_delta_af	f32	2	40eca3d7
+R	section_forces	f32	2	bfd00000,41510000,415aa000
