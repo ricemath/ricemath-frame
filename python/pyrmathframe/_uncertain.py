@@ -11,6 +11,7 @@ import functools
 import inspect
 import sys
 import warnings
+from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
 from . import _errors
@@ -48,24 +49,31 @@ class NearLimitWarning(UserWarning):
     """An input is within 2 standard deviations of the end of its range; the result is valid."""
 
 
-class UncertainResult(tuple):
+class UncertainResult(Sequence):
     """A result with an uncertain value in each field; `unavailable` maps a field to its reason."""
 
-    unavailable: dict[str, str]
+    __slots__ = ("_rows", "unavailable")
 
-    def __new__(cls, rows: tuple, unavailable: dict[str, str]) -> UncertainResult:
+    def __init__(self, rows: tuple, unavailable: dict[str, str]) -> None:
         """Keep the rows and the reasons."""
-        self = super().__new__(cls, rows)
+        self._rows = rows
         self.unavailable = unavailable
-        return self
+
+    def __getitem__(self, index: int) -> object:
+        """Return one row (or one field of a flat result)."""
+        return self._rows[index]
+
+    def __len__(self) -> int:
+        """Return the number of rows."""
+        return len(self._rows)
 
     def __repr__(self) -> str:
         """Show the fields and the unavailable fields with their reasons."""
-        return f"UncertainResult({tuple.__repr__(self)}, unavailable={self.unavailable!r})"
+        return f"UncertainResult({self._rows!r}, unavailable={self.unavailable!r})"
 
 
 def is_measured(value: object) -> bool:
-    """True when the value is not an int or a float and has `nominal` and `std_dev`."""
+    """Tell whether the value is not an int or a float and has `nominal` and `std_dev`."""
     return (
         not isinstance(value, (int, float))
         and hasattr(value, "nominal")
@@ -92,7 +100,7 @@ def _function(name: str, suffix: str, ctype: type, *, release: bool) -> Callable
 
 
 def _correlation(values: list[object]) -> list[float] | None:
-    """The matrix of linked inputs: the same object, or `covariance` of the caller's type."""
+    """Give the matrix of linked inputs: the same object, or `covariance` of the caller's type."""
     count = len(values)
     matrix = [1.0 if i == j else 0.0 for i in range(count) for j in range(count)]
     linked = False
@@ -126,7 +134,7 @@ def _raise(status: int, detail: ErrorDetail) -> None:
 
 
 def _terms(grad: list[float], inputs: list[object], row: int) -> object:
-    """The sum of g[i] * (x[i] - x[i].nominal), made with the operators of the caller's objects."""
+    """Give the sum of g[i] * (x[i] - x[i].nominal), made with the caller's operators."""
     total = None
     count = len(inputs)
     first = None
@@ -192,16 +200,18 @@ def call(name: str, suffix: str, arguments: dict[str, object]) -> object:
     for input_name in near:
         message = f"near_limit: input {input_name!r} is within 2 std_dev of the end of its range"
         warnings.warn(message, NearLimitWarning, stacklevel=3)
-    return _shape(name, size, fields, unavailable)
+    return _shape(size, fields, unavailable)
 
 
-def _shape(name: str, size: int, fields: list[object], unavailable: dict[str, str]) -> object:
+def _shape(size: int, fields: list[object], unavailable: dict[str, str]) -> object:
     side = _SIDE.get(size)
     if size == 1:
         if unavailable:
             return UncertainResult((None,), unavailable)
         return fields[0]
-    rows = tuple(tuple(fields[r : r + side]) for r in range(0, size, side)) if side else tuple(fields)
+    rows = (
+        tuple(tuple(fields[r : r + side]) for r in range(0, size, side)) if side else tuple(fields)
+    )
     return UncertainResult(rows, unavailable)
 
 

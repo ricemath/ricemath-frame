@@ -16,8 +16,8 @@ from ._errors import (
     NoValueError,
     NullPointerError,
     PanicError,
-    UnknownError,
     UnavailableError,
+    UnknownError,
     UnstableError,
 )
 from ._functions import Release, public
@@ -67,8 +67,8 @@ __all__ = [
     "NullPointerError",
     "PanicError",
     "Release",
-    "UncertainResult",
     "UnavailableError",
+    "UncertainResult",
     "UnknownError",
     "UnstableError",
 ]
