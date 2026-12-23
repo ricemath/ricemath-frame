@@ -15,7 +15,7 @@ import importlib.util
 import sys
 from itertools import chain
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import mpmath
 from mpmath import mp, mpf
@@ -24,6 +24,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable
     from types import ModuleType
 
+Num = Any
 DPS = 50
 HERE = Path(__file__).resolve().parent
 
@@ -48,7 +49,7 @@ def flat(m: list) -> list:
     return list(chain.from_iterable(m))
 
 
-def uniform(w: mpf, el: mpf) -> list:
+def uniform(w: Num, el: Num) -> list:
     """Fixed-end forces of a uniform load on the whole member."""
     return [
         mpf(0),
@@ -60,17 +61,17 @@ def uniform(w: mpf, el: mpf) -> list:
     ]
 
 
-def partial(w: mpf, a: mpf, b: mpf, el: mpf) -> list:
+def partial(w: Num, a: Num, b: Num, el: Num) -> list:
     """Fixed-end forces of a uniform load from a to b."""
     return F.fef_partial_uniform(w, a, b, el)[0]
 
 
-def linear(*x: mpf) -> list:
+def linear(*x: Num) -> list:
     """Fixed-end forces of a linear load."""
     return F.fef_linear(*x)[0]
 
 
-def stiffness(*x: mpf) -> list:
+def stiffness(*x: Num) -> list:
     """Return the local stiffness matrix as a flat list."""
     return flat(F.frame_local_stiffness_s(*x))
 
@@ -104,7 +105,7 @@ def write() -> None:
         for point in points:
             cache: dict = {}
 
-            def vec(*x: mpf, fn: Callable[..., list] = fn, cache: dict = cache) -> list:
+            def vec(*x: Num, fn: Callable[..., list] = fn, cache: dict = cache) -> list:
                 key = x
                 if key not in cache:
                     cache[key] = fn(*x)
