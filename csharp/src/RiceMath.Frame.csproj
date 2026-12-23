@@ -3,11 +3,21 @@
     <AssemblyName>RiceMath.Frame</AssemblyName>
     <RootNamespace>RiceMath.Frame</RootNamespace>
     <PackageId>RiceMath.Frame</PackageId>
+    <Version>0.2.0</Version>
     <Description>Plane frame and truss analysis: stiffness, fixed-end forces, section forces and solvers.</Description>
     <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
+    <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/ricemath/ricemath-frame</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
     <PackageReadmeFile>README.md</PackageReadmeFile>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- The folder that holds <rid>/native/<library file> for each platform; set by the gate and by nuget.yml. -->
+    <NativeStage></NativeStage>
   </PropertyGroup>
   <ItemGroup>
     <None Include="../README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(NativeStage)' != ''">
+    <None Include="$(NativeStage)/**/*" Pack="true" PackagePath="runtimes/%(RecursiveDir)%(Filename)%(Extension)" Visible="false" />
   </ItemGroup>
 </Project>
