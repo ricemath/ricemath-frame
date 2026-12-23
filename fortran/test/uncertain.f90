@@ -4,7 +4,10 @@ program test_uncertain
   use, intrinsic :: iso_c_binding
   use ricemath_frame_uncertain
   implicit none
-  call reference("../tests/data/uncertain_reference.tsv")
+  character(len=256) :: path
+  path = "../tests/data/uncertain_reference.tsv"
+  if (command_argument_count() > 0) call get_command_argument(1, path)
+  call reference(trim(path))
   call plain_bits()
   call near_limit_and_errors()
   call correlation()
