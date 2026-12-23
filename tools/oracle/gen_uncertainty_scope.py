@@ -65,8 +65,8 @@ def public_functions() -> list[Func]:
 
 def classify(rel: str, sig: str) -> tuple[bool, str]:
     """Return (in scope, reason when not in scope)."""
-    head = sig.split("(")[0]
-    ret = sig.split("->")[-1]
+    head = sig.partition("(")[0]
+    ret = sig.rpartition("->")[2]
     checks = [
         ("/batch" in rel or rel.endswith("batch.rs"), "batch function (arrays of lanes)"),
         ("/simd" in rel, "SIMD kernel"),
@@ -221,7 +221,7 @@ def point_end_forces() -> list[mpf]:
 
 
 def deflection_curves() -> list[tuple[str, Fn]]:
-    """The deflection curves of the point, couple and linear loads, with the load term."""
+    """Build the deflection curves of the point, couple and linear loads, with the load term."""
     qp = point_end_forces()
 
     def cp(x: mpf) -> mpf:
@@ -257,10 +257,10 @@ def rows_deflection() -> list[Row]:
     zero = mpf(0)
     for nm, f in deflection_curves():
         scale = abs(f(LEN / 2))
-        rows.append((nm, "x = l, v (load term dropped at the end)", -f(LEN), None, diff(f, LEN), scale))
-        rows.append(
-            (nm, "x = 0, v (load term dropped at the start)", -f(zero), None, diff(f, zero), scale)
-        )
+        end = "x = l, v (load term dropped at the end)"
+        start = "x = 0, v (load term dropped at the start)"
+        rows.append((nm, end, -f(LEN), None, diff(f, LEN), scale))
+        rows.append((nm, start, -f(zero), None, diff(f, zero), scale))
     qp = point_end_forces()
 
     def f0(x: mpf) -> mpf:
@@ -287,7 +287,10 @@ def seam_rows() -> list[Row]:
     return rows_point() + rows_couple() + rows_linear() + rows_deflection()
 
 
-NOTE_NONE = "none found in src/: one formula inside the input limits (the limits are errors, not seams)."
+NOTE_NONE = (
+    "none found in src/: one formula inside the input limits "
+    "(the limits are errors, not seams)."
+)
 NOTE_DISCRETE = {
     "released_local_stiffness": (
         "regime chosen by the `Release` value (4 cases), not by a real input: "
@@ -313,16 +316,24 @@ INTRO = [
     "",
     "This page is made by `tools/oracle/gen_uncertainty_scope.py`. Do not edit it by hand.",
     "",
-    "In scope: a function that takes real numbers (f64 or f32) and returns a number or a small record of",
-    "numbers. Not in scope: exact and integer functions, functions that take arrays or callbacks, batch and",
+    ("In scope: a function that takes real numbers (f64 or f32) and returns a number or a small "
+    "record of"),
+    ("numbers. Not in scope: exact and integer functions, functions that take arrays or "
+    "callbacks, batch and"),
     "SIMD functions, and helpers.",
     "",
-    "A seam is a place where the formula, a table row, a clamp or a regime changes. Rule: at a seam the",
-    "result is a **corner** when the step of the value is at most 1 % of the std_dev that the caller can",
-    "expect, and a **jump** otherwise. A typical std_dev here is 1 % of the result (a relative standard",
-    "uncertainty of 1 %), so the step limit is 1e-4 of the result. The step and the slopes (derivative with",
-    "respect to `x`, left and right of the seam) are calculated with mpmath at 50 digits, from formulas",
-    "that do not call the crate. Test numbers: `q = [1, 2, -3, -1, 4, 5]`, `l = 5`, `a = 1.5`, `p = 10`,",
+    ("A seam is a place where the formula, a table row, a clamp or a regime changes. Rule: at a "
+    "seam the"),
+    ("result is a **corner** when the step of the value is at most 1 % of the std_dev that the "
+    "caller can"),
+    ("expect, and a **jump** otherwise. A typical std_dev here is 1 % of the result (a relative "
+    "standard"),
+    ("uncertainty of 1 %), so the step limit is 1e-4 of the result. The step and the slopes "
+    "(derivative with"),
+    ("respect to `x`, left and right of the seam) are calculated with mpmath at 50 digits, from "
+    "formulas"),
+    ("that do not call the crate. Test numbers: `q = [1, 2, -3, -1, 4, 5]`, `l = 5`, `a = 1.5`, "
+    "`p = 10`,"),
     "`m = 7`, linear load `w1 = 2`, `w2 = 6` from 1 to 3, `e*i = 100`.",
     "",
     "## Public functions",
@@ -334,8 +345,10 @@ INTRO = [
 OUTRO = [
     "",
     "A `corner` row with a step of 0 has a continuous value and a slope that changes (or a higher",
-    "derivative that changes). For the `section_deflection_*` rows the slope column is the slope of the load",
-    "term at the seam (the dropped term), and the left slope is n/a. A `jump` row needs a rule in the uncertain-number layer: the result has",
+    ("derivative that changes). For the `section_deflection_*` rows the slope column is the "
+    "slope of the load"),
+    ("term at the seam (the dropped term), and the left slope is n/a. A `jump` row needs a rule "
+    "in the uncertain-number layer: the result has"),
     "no valid linear propagation across that point.",
     "",
 ]
