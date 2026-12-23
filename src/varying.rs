@@ -48,6 +48,7 @@
 
 use crate::error::{Error, check_finite, check_positive, invalid, values};
 use crate::float::Float;
+use crate::uncertain::Limit;
 
 /// `v` is finite.
 fn finite<T: Float>(name: &'static str, v: T) -> Result<(), Error> {
@@ -271,6 +272,30 @@ pub fn fef_axial_point<T: Float>(p: T, a: T, l: T) -> Result<[T; 6], Error> {
     on_member(a, l)?;
     let z = T::ZERO;
     values([-(p * ((l - a) / l)), z, z, -(p * (a / l)), z, z])
+}
+
+crate::shape::uncertain_fn! {
+    module = "ricemath_frame::varying", plain = fef_linear, u = fef_linear_u, propagate = fef_linear_propagate,
+    inputs = [w1, w2, a, b, l], n = 5, m = 6,
+    limits = |&[_w1, _w2, a, b, l]: &[f64; 5]| [Limit::NONE, Limit::NONE, Limit::between(0.0, false, b, true), Limit::between(a, true, l, false), Limit { lo: Some((b, false)), hi: None }], ret = [crate::uncertain::Field<T>; 6], flat = crate::shape::flat_vec, shape = |p| Ok(crate::shape::shape_vec(p)),
+    margs = "Measured::new(2.0_f64, 0.01).unwrap(), Measured::new(6.0_f64, 0.01).unwrap(), Measured::new(1.0_f64, 0.01).unwrap(), Measured::new(3.0_f64, 0.01).unwrap(), Measured::new(5.0_f64, 0.01).unwrap()", args = "2.0_f64, 6.0_f64, 1.0_f64, 3.0_f64, 5.0_f64", eargs = "",
+    peek = "u[1].unwrap().value.to_bits() == plain[1].to_bits()", extra = [], uses = "",
+}
+
+crate::shape::uncertain_fn! {
+    module = "ricemath_frame::varying", plain = fef_axial_uniform, u = fef_axial_uniform_u, propagate = fef_axial_uniform_propagate,
+    inputs = [n, l], n = 2, m = 6,
+    limits = |_: &[f64; 2]| [Limit::NONE, Limit::POSITIVE], ret = [crate::uncertain::Field<T>; 6], flat = crate::shape::flat_vec, shape = |p| Ok(crate::shape::shape_vec(p)),
+    margs = "Measured::new(-4.0_f64, 0.01).unwrap(), Measured::new(5.0_f64, 0.01).unwrap()", args = "-4.0_f64, 5.0_f64", eargs = "",
+    peek = "u[0].unwrap().value.to_bits() == plain[0].to_bits()", extra = [], uses = "",
+}
+
+crate::shape::uncertain_fn! {
+    module = "ricemath_frame::varying", plain = fef_axial_point, u = fef_axial_point_u, propagate = fef_axial_point_propagate,
+    inputs = [p, a, l], n = 3, m = 6,
+    limits = |&[_x, a, l]: &[f64; 3]| [Limit::NONE, Limit::between(0.0, false, l, false), Limit { lo: Some((a, a <= 0.0)), hi: None }], ret = [crate::uncertain::Field<T>; 6], flat = crate::shape::flat_vec, shape = |p| Ok(crate::shape::shape_vec(p)),
+    margs = "Measured::new(10.0_f64, 0.01).unwrap(), Measured::new(1.5_f64, 0.01).unwrap(), Measured::new(5.0_f64, 0.01).unwrap()", args = "10.0_f64, 1.5_f64, 5.0_f64", eargs = "",
+    peek = "u[0].unwrap().value.to_bits() == plain[0].to_bits()", extra = [], uses = "",
 }
 
 #[cfg(test)]
