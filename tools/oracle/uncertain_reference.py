@@ -14,16 +14,19 @@ from __future__ import annotations
 import importlib.util
 import sys
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING
 
 import mpmath
 from mpmath import mp, mpf
+
+if TYPE_CHECKING:
+    from types import ModuleType
 
 DPS = 50
 HERE = Path(__file__).resolve().parent
 
 
-def load_formulas() -> Any:
+def load_formulas() -> ModuleType:
     """Load tools/oracle/formulas.py as a module."""
     spec = importlib.util.spec_from_file_location("formulas", HERE / "formulas.py")
     module = importlib.util.module_from_spec(spec)
@@ -40,23 +43,23 @@ def flat(m: list) -> list:
     return [v for row in m for v in row]
 
 
-def uniform(w: Any, el: Any) -> list:
+def uniform(w: mpf, el: mpf) -> list:
     """Fixed-end forces of a uniform load on the whole member."""
     return [mpf(0), -w * el / 2, -w * el * el / 12, mpf(0), -w * el / 2, w * el * el / 12]
 
 
-def partial(w: Any, a: Any, b: Any, el: Any) -> list:
+def partial(w: mpf, a: mpf, b: mpf, el: mpf) -> list:
     """Fixed-end forces of a uniform load from a to b."""
     return F.fef_partial_uniform(w, a, b, el)[0]
 
 
-def linear(*x: Any) -> list:
+def linear(*x: mpf) -> list:
     """Fixed-end forces of a linear load."""
     return F.fef_linear(*x)[0]
 
 
-def stiffness(*x: Any) -> list:
-    """The local stiffness matrix as a flat list."""
+def stiffness(*x: mpf) -> list:
+    """Return the local stiffness matrix as a flat list."""
     return flat(F.frame_local_stiffness_s(*x))
 
 
@@ -81,7 +84,7 @@ def main() -> None:
         for point in points:
             cache: dict = {}
 
-            def vec(*x: Any, fn: Any = fn, cache: dict = cache) -> list:
+            def vec(*x: mpf, fn: object = fn, cache: dict = cache) -> list:
                 key = tuple(x)
                 if key not in cache:
                     cache[key] = fn(*x)
