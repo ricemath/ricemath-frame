@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>RiceMath.Frame</AssemblyName>
+    <RootNamespace>RiceMath.Frame</RootNamespace>
+    <PackageId>RiceMath.Frame</PackageId>
+    <Description>Plane frame and truss analysis: stiffness, fixed-end forces, section forces and solvers.</Description>
+    <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="../README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+</Project>
