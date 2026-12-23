@@ -39,6 +39,17 @@ for my $key (@order) {
             my $ok  = $want == 0 ? abs($got) <= 1e-12 : abs( ( $got - $want ) / $want ) <= 1e-9;
             ok( $ok, "$name out $o in $i" ) or diag("$got vs $want");
         }
+        my %var;
+        for my $row ( @{ $rows{$key} } ) {
+            my ( $o, $i, $want ) = @{$row};
+            $var{$o} += ( $want * abs( $x[$i] ) * $std )**2;
+        }
+        for my $o ( keys %var ) {
+            my $want = sqrt $var{$o};
+            my $got  = $r->{std_dev}[$o];
+            my $ok   = $want == 0 ? $got == 0 : abs( ( $got - $want ) / $want ) <= 1e-9;
+            ok( $ok, "$name out $o std_dev (factor $std)" ) or diag("$got vs $want");
+        }
     }
 }
 

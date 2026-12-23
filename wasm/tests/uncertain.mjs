@@ -47,6 +47,14 @@ test('gradient agrees with the reference file, with std_dev 0 and with std_dev a
         assert.ok(ok, `${name} ${inputs} out ${o} in ${i}: ${got} vs ${want}`);
       }
     }
+    const variance = new Map();
+    for (const [o, i, want] of list) variance.set(o, (variance.get(o) ?? 0) + (want * Math.abs(x[i]) * 1e-6) ** 2);
+    for (const [o, v] of variance) {
+      const want = Math.sqrt(v);
+      const got = sized.stdDev[o];
+      const ok = want === 0 ? got === 0 : Math.abs((got - want) / want) <= 1e-9;
+      assert.ok(ok, `${name} ${inputs} out ${o} std_dev: ${got} vs ${want}`);
+    }
     checked += 1;
   }
   assert.ok(checked >= 8);
