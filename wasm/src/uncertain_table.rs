@@ -118,7 +118,8 @@ const RELEASE: [(&str, ReleaseFn); 1] = [(
 /// The pointers are valid for the sizes of the table row.
 pub(crate) unsafe fn propagate(name: &str, p: &UPointers) -> Option<i32> {
     if let Some((_, f)) = PLAIN.iter().find(|row| row.0 == name) {
-        // SAFETY: the caller gives pointers that are valid for the sizes of the table row.
+        // SAFETY: the caller gives pointers valid for the sizes
+        // of the table row.
         return Some(unsafe {
             f(
                 p.value,
@@ -133,7 +134,7 @@ pub(crate) unsafe fn propagate(name: &str, p: &UPointers) -> Option<i32> {
         });
     }
     let (_, f) = RELEASE.iter().find(|row| row.0 == name)?;
-    // SAFETY: the caller gives pointers that are valid for the sizes of the table row.
+    // SAFETY: the caller gives pointers valid for the sizes of the table row.
     Some(unsafe {
         f(
             p.value,

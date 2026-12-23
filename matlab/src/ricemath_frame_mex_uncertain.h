@@ -5,7 +5,8 @@
 #define RM_MEX_U_COUNT 16U
 #define RM_MEX_U_MAX_IN 7U
 #define RM_MEX_U_MAX_OUT 144U
-typedef int32_t (*rm_mex_u_fn)(const double *, const double *, int32_t, double *, double *,
+typedef int32_t (*rm_mex_u_fn)(const double *, const double *, int32_t,
+  double *, double *,
                                int32_t *, double *, rm_frame_error_detail *);
 typedef struct {
   const char *name;
@@ -15,97 +16,113 @@ typedef struct {
   size_t n_out;
   size_t release;
 } rm_mex_u_entry;
-static int32_t u_frame_local_stiffness(const double *v, const double *s, int32_t release, double *ov,
+static int32_t u_frame_local_stiffness(const double *v, const double *s, int32_t release,
+  double *ov,
   double *os, int32_t *on, double *og, rm_frame_error_detail *d)
 {
   (void)release;
   return rm_frame_frame_local_stiffness_propagate(v, s, NULL, ov, os, on, og, d);
 }
-static int32_t u_frame_local_geometric_stiffness(const double *v, const double *s, int32_t release, double *ov,
+static int32_t u_frame_local_geometric_stiffness(const double *v, const double *s, int32_t release,
+  double *ov,
   double *os, int32_t *on, double *og, rm_frame_error_detail *d)
 {
   (void)release;
   return rm_frame_frame_local_geometric_stiffness_propagate(v, s, NULL, ov, os, on, og, d);
 }
-static int32_t u_released_local_stiffness(const double *v, const double *s, int32_t release, double *ov,
+static int32_t u_released_local_stiffness(const double *v, const double *s, int32_t release,
+  double *ov,
   double *os, int32_t *on, double *og, rm_frame_error_detail *d)
 {
   (void)release;
   return rm_frame_released_local_stiffness_propagate(v, s, NULL, release, ov, os, on, og, d);
 }
-static int32_t u_timoshenko_local_stiffness(const double *v, const double *s, int32_t release, double *ov,
+static int32_t u_timoshenko_local_stiffness(const double *v, const double *s, int32_t release,
+  double *ov,
   double *os, int32_t *on, double *og, rm_frame_error_detail *d)
 {
   (void)release;
   return rm_frame_timoshenko_local_stiffness_propagate(v, s, NULL, ov, os, on, og, d);
 }
-static int32_t u_spring_local_stiffness(const double *v, const double *s, int32_t release, double *ov,
+static int32_t u_spring_local_stiffness(const double *v, const double *s, int32_t release,
+  double *ov,
   double *os, int32_t *on, double *og, rm_frame_error_detail *d)
 {
   (void)release;
   return rm_frame_spring_local_stiffness_propagate(v, s, NULL, ov, os, on, og, d);
 }
-static int32_t u_inclined_rotation(const double *v, const double *s, int32_t release, double *ov,
+static int32_t u_inclined_rotation(const double *v, const double *s, int32_t release,
+  double *ov,
   double *os, int32_t *on, double *og, rm_frame_error_detail *d)
 {
   (void)release;
   return rm_frame_inclined_rotation_propagate(v, s, NULL, ov, os, on, og, d);
 }
-static int32_t u_fef_uniform(const double *v, const double *s, int32_t release, double *ov,
+static int32_t u_fef_uniform(const double *v, const double *s, int32_t release,
+  double *ov,
   double *os, int32_t *on, double *og, rm_frame_error_detail *d)
 {
   (void)release;
   return rm_frame_fef_uniform_propagate(v, s, NULL, ov, os, on, og, d);
 }
-static int32_t u_fef_partial_uniform(const double *v, const double *s, int32_t release, double *ov,
+static int32_t u_fef_partial_uniform(const double *v, const double *s, int32_t release,
+  double *ov,
   double *os, int32_t *on, double *og, rm_frame_error_detail *d)
 {
   (void)release;
   return rm_frame_fef_partial_uniform_propagate(v, s, NULL, ov, os, on, og, d);
 }
-static int32_t u_fef_point(const double *v, const double *s, int32_t release, double *ov,
+static int32_t u_fef_point(const double *v, const double *s, int32_t release,
+  double *ov,
   double *os, int32_t *on, double *og, rm_frame_error_detail *d)
 {
   (void)release;
   return rm_frame_fef_point_propagate(v, s, NULL, ov, os, on, og, d);
 }
-static int32_t u_fef_couple(const double *v, const double *s, int32_t release, double *ov,
+static int32_t u_fef_couple(const double *v, const double *s, int32_t release,
+  double *ov,
   double *os, int32_t *on, double *og, rm_frame_error_detail *d)
 {
   (void)release;
   return rm_frame_fef_couple_propagate(v, s, NULL, ov, os, on, og, d);
 }
-static int32_t u_fef_linear(const double *v, const double *s, int32_t release, double *ov,
+static int32_t u_fef_linear(const double *v, const double *s, int32_t release,
+  double *ov,
   double *os, int32_t *on, double *og, rm_frame_error_detail *d)
 {
   (void)release;
   return rm_frame_fef_linear_propagate(v, s, NULL, ov, os, on, og, d);
 }
-static int32_t u_fef_axial_uniform(const double *v, const double *s, int32_t release, double *ov,
+static int32_t u_fef_axial_uniform(const double *v, const double *s, int32_t release,
+  double *ov,
   double *os, int32_t *on, double *og, rm_frame_error_detail *d)
 {
   (void)release;
   return rm_frame_fef_axial_uniform_propagate(v, s, NULL, ov, os, on, og, d);
 }
-static int32_t u_fef_axial_point(const double *v, const double *s, int32_t release, double *ov,
+static int32_t u_fef_axial_point(const double *v, const double *s, int32_t release,
+  double *ov,
   double *os, int32_t *on, double *og, rm_frame_error_detail *d)
 {
   (void)release;
   return rm_frame_fef_axial_point_propagate(v, s, NULL, ov, os, on, og, d);
 }
-static int32_t u_fef_thermal(const double *v, const double *s, int32_t release, double *ov,
+static int32_t u_fef_thermal(const double *v, const double *s, int32_t release,
+  double *ov,
   double *os, int32_t *on, double *og, rm_frame_error_detail *d)
 {
   (void)release;
   return rm_frame_fef_thermal_propagate(v, s, NULL, ov, os, on, og, d);
 }
-static int32_t u_frame3d_local_stiffness(const double *v, const double *s, int32_t release, double *ov,
+static int32_t u_frame3d_local_stiffness(const double *v, const double *s, int32_t release,
+  double *ov,
   double *os, int32_t *on, double *og, rm_frame_error_detail *d)
 {
   (void)release;
   return rm_frame_frame3d_local_stiffness_propagate(v, s, NULL, ov, os, on, og, d);
 }
-static int32_t u_frame3d_amplify_p_delta_af(const double *v, const double *s, int32_t release, double *ov,
+static int32_t u_frame3d_amplify_p_delta_af(const double *v, const double *s, int32_t release,
+  double *ov,
   double *os, int32_t *on, double *og, rm_frame_error_detail *d)
 {
   (void)release;

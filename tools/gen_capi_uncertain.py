@@ -185,7 +185,7 @@ def wasm_table() -> str:
     ]
     for name, *_ in plain:
         lines.append(f'    ("{name}", ricemath_frame_capi::uncertain::rm_frame_{name}_propagate),')
-    lines += ["];", "", f"const RELEASE: [(&str, ReleaseFn); {len(rel)}] = [" ]
+    lines += ["];", "", f"const RELEASE: [(&str, ReleaseFn); {len(rel)}] = ["]
     for name, *_ in rel:
         lines.append(f'    ("{name}", ricemath_frame_capi::uncertain::rm_frame_{name}_propagate),')
     lines += [
@@ -230,10 +230,24 @@ def perl_table() -> str:
     ]
     for name, _mod, _rust, inputs, outs, rel in FUNCTIONS:
         lines.append(f"    {name} => [ [qw({inputs})], {outs}, {1 if rel else 0} ],")
-    lines += [");", "", "1;", "", "__END__", "", "=encoding UTF-8", "", "=head1 NAME", "",
-              "Math::RiceMath::Frame::UncertainTable - Functions that accept numbers with"
-              " an uncertainty",
-              "", "=cut"]
+    lines += [
+        ");",
+        "",
+        "1;",
+        "",
+        "__END__",
+        "",
+        "=encoding UTF-8",
+        "",
+        "=head1 NAME",
+        "",
+        (
+            "Math::RiceMath::Frame::UncertainTable - Functions that accept numbers with"
+            " an uncertainty"
+        ),
+        "",
+        "=cut",
+    ]
     return "\n".join(lines) + "\n"
 
 
@@ -247,7 +261,8 @@ def mex_table() -> str:
         f"#define RM_MEX_U_COUNT {len(FUNCTIONS)}U",
         f"#define RM_MEX_U_MAX_IN {max(len(f[3].split()) for f in FUNCTIONS)}U",
         f"#define RM_MEX_U_MAX_OUT {max(f[4] for f in FUNCTIONS)}U",
-        "typedef int32_t (*rm_mex_u_fn)(const double *, const double *, int32_t, double *, double *,",
+        "typedef int32_t (*rm_mex_u_fn)(const double *, const double *, int32_t,",
+        "  double *, double *,",
         "                               int32_t *, double *, rm_frame_error_detail *);",
         "typedef struct {",
         "  const char *name;",
@@ -261,7 +276,8 @@ def mex_table() -> str:
     for name, _mod, _rust, _inputs, _outs, rel in FUNCTIONS:
         r = "release, " if rel else ""
         lines += [
-            f"static int32_t u_{name}(const double *v, const double *s, int32_t release, double *ov,",
+            f"static int32_t u_{name}(const double *v, const double *s, int32_t release,",
+            "  double *ov,",
             "  double *os, int32_t *on, double *og, rm_frame_error_detail *d)",
             "{",
             "  (void)release;",
