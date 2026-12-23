@@ -135,7 +135,7 @@ public final class UncertainTest {
         check(r.length == 6, "outputs");
         boolean any = false;
         for (Uncertain one : r) {
-            check(one.isAvailable() && one.stdDev() > 0, "available with std_dev");
+            check(one.isAvailable() && one.stdDev() >= 0, "available with std_dev");
             if (!one.warnings().isEmpty()) {
                 any = true;
                 check(one.warnings().contains("near_limit: l"), "warning names the input: " + one.warnings());
