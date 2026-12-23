@@ -15,7 +15,7 @@ const root = fileURLToPath(new URL('../../', import.meta.url));
 const readmePath = join(root, 'wasm/js/README.md');
 const WASM = 'ricemath_frame_wasm.wasm';
 const SECTIONS = ['# @ricemath/frame, for JavaScript and TypeScript', '## Install', '## Quick start', '## Functions',
-  '## Errors', '## Number types', '## Accuracy', '## Release notes', '## Help', '## Technical notes'];
+  '## Numbers with an uncertainty', '## Errors', '## Number types', '## Accuracy', '## Release notes', '## Help', '## Technical notes'];
 const PARTS = ['**In plain words:**', '- **Call:**', '- **Inputs:**', '- **Result:**', '- **Errors:**', '- **Example:**', '- **Method:**'];
 
 /** Heading lines of one level outside code fences. */
