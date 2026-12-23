@@ -60,8 +60,10 @@ func FefPartialUniformPropagate(values, stdDev []float64, corr [][]float64) ([6]
 	if len(values) != 4 {
 		return toArray6(propagate(names, nil, values, stdDev, corr, nil, nil))
 	}
-	lim := []limit{noLimit, between(0, false, values[2], true), between(values[1], true, values[3], false),
-		{lo: values[2], hasLo: true}}
+	lim := []limit{
+		noLimit, between(0, false, values[2], true), between(values[1], true, values[3], false),
+		{lo: values[2], hasLo: true},
+	}
 	return toArray6(propagate(names, lim, values, stdDev, corr,
 		func() ([]float64, error) {
 			o, err := FefPartialUniform(values[0], values[1], values[2], values[3])

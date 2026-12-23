@@ -203,7 +203,8 @@ func checkCorrelation(r [][]float64, n int) error {
 // propagate runs the dual formula f and builds one Uncertain for each output. plain gives the
 // value of each output (the bits of the plain call) or the plain error.
 func propagate(names []string, limits []limit, values, stdDev []float64, corr [][]float64,
-	plain func() ([]float64, error), f func(x []dual) []dual) ([]Uncertain, error) {
+	plain func() ([]float64, error), f func(x []dual) []dual,
+) ([]Uncertain, error) {
 	n := len(names)
 	if len(values) != n || len(stdDev) != n {
 		return nil, &BadCorrelationError{Reason: "needs one value and one std_dev for each input"}
@@ -251,8 +252,10 @@ func propagate(names []string, limits []limit, values, stdDev []float64, corr []
 			}
 		}
 		if noSlope {
-			res[k] = Uncertain{Value: math.NaN(), StdDev: math.NaN(), Gradient: o.d,
-				Err: &UnavailableError{Reason: "a slope is not finite"}}
+			res[k] = Uncertain{
+				Value: math.NaN(), StdDev: math.NaN(), Gradient: o.d,
+				Err: &UnavailableError{Reason: "a slope is not finite"},
+			}
 			continue
 		}
 		res[k] = Uncertain{Value: vals[k], StdDev: math.Sqrt(math.Max(variance, 0)), Gradient: o.d, Warning: warning}
