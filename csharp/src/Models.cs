@@ -3,7 +3,6 @@
 using System.Runtime.InteropServices;
 
 namespace RiceMath.Frame;
-
 /// <summary>How the ends of a member are released.</summary>
 public enum Release
 {
@@ -22,19 +21,14 @@ public enum Release
 
 /// <summary>A bar of a truss.</summary>
 public readonly record struct Bar(int Start, int End, double E, double Area);
-
 /// <summary>A member of a frame.</summary>
 public readonly record struct Member(int Start, int End, double E, double Area, double Inertia, Release Release);
-
 /// <summary>A support: which movements are fixed, and the spring stiffness of each movement.</summary>
 public readonly record struct Support(int Node, bool FixX, bool FixY, bool FixRotation, double SpringX, double SpringY, double SpringRotation);
-
 /// <summary>A load at a node: force along x, force along y, and moment.</summary>
 public readonly record struct NodalLoad(int Node, double Fx, double Fy, double Moment);
-
 /// <summary>A fixed-end force vector [N1, V1, M1, N2, V2, M2] of a member.</summary>
 public readonly record struct MemberLoad(int Member, double[] FixedEnd);
-
 /// <summary>A plane truss. <c>Nodes</c> has one row [x, y] per node.</summary>
 public sealed record TrussModel(double[,] Nodes, Bar[] Bars, Support[] Supports, NodalLoad[] Loads)
 {
@@ -126,19 +120,14 @@ public sealed record FrameModel(double[,] Nodes, Member[] Members, Support[] Sup
 
 /// <summary>A bar of a truss.</summary>
 public readonly record struct BarF32(int Start, int End, float E, float Area);
-
 /// <summary>A member of a frame.</summary>
 public readonly record struct MemberF32(int Start, int End, float E, float Area, float Inertia, Release Release);
-
 /// <summary>A support: which movements are fixed, and the spring stiffness of each movement.</summary>
 public readonly record struct SupportF32(int Node, bool FixX, bool FixY, bool FixRotation, float SpringX, float SpringY, float SpringRotation);
-
 /// <summary>A load at a node: force along x, force along y, and moment.</summary>
 public readonly record struct NodalLoadF32(int Node, float Fx, float Fy, float Moment);
-
 /// <summary>A fixed-end force vector [N1, V1, M1, N2, V2, M2] of a member.</summary>
 public readonly record struct MemberLoadF32(int Member, float[] FixedEnd);
-
 /// <summary>A plane truss. <c>Nodes</c> has one row [x, y] per node.</summary>
 public sealed record TrussModelF32(float[,] Nodes, BarF32[] Bars, SupportF32[] Supports, NodalLoadF32[] Loads)
 {
