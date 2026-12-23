@@ -16,5 +16,9 @@ fn write_plain_api_data() {
         text.push_str(&l);
         text.push('\n');
     }
-    std::fs::write(plain_api_common::root().join("tests/data/plain_api.txt"), text).unwrap();
+    std::fs::write(
+        plain_api_common::root().join("tests/data/plain_api.txt"),
+        text,
+    )
+    .unwrap();
 }

@@ -15,7 +15,8 @@ include = [
     "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
     "/CITATION.cff", "/Cargo.toml",
-    "!/tests/doc_examples.rs", "!/tests/fn_docs.rs", "!/tests/lint_standard.rs", "!/tests/sverif.rs",
+    "!/tests/doc_examples.rs", "!/tests/plain_api_unchanged.rs", "!/tests/plain_api_gen.rs",
+    "!/tests/uncertainty_scope_table.rs", "!/tests/fn_docs.rs", "!/tests/lint_standard.rs", "!/tests/sverif.rs",
 ]
 
 [lib]

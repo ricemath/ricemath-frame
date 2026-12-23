@@ -35,10 +35,18 @@ mod tests {
             let _ = black_box(fef_uniform(black_box(10.0_f32), black_box(5.0)));
         });
         let point64 = timing(|| {
-            let _ = black_box(fef_point(black_box(10.0_f64), black_box(1.5), black_box(5.0)));
+            let _ = black_box(fef_point(
+                black_box(10.0_f64),
+                black_box(1.5),
+                black_box(5.0),
+            ));
         });
         let point32 = timing(|| {
-            let _ = black_box(fef_point(black_box(10.0_f32), black_box(1.5), black_box(5.0)));
+            let _ = black_box(fef_point(
+                black_box(10.0_f32),
+                black_box(1.5),
+                black_box(5.0),
+            ));
         });
         let stiff64 = timing(|| {
             let _ = black_box(frame_local_stiffness(

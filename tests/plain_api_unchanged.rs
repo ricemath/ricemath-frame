@@ -6,8 +6,12 @@ mod plain_api_common;
 use std::collections::HashSet;
 
 fn pinned() -> Vec<String> {
-    let text = std::fs::read_to_string(plain_api_common::root().join("tests/data/plain_api.txt")).unwrap();
-    text.lines().filter(|l| !l.starts_with('#') && !l.is_empty()).map(str::to_string).collect()
+    let text =
+        std::fs::read_to_string(plain_api_common::root().join("tests/data/plain_api.txt")).unwrap();
+    text.lines()
+        .filter(|l| !l.starts_with('#') && !l.is_empty())
+        .map(str::to_string)
+        .collect()
 }
 
 /// Names of the pinned lines that are missing now.
@@ -33,17 +37,27 @@ fn plain_calls_are_as_pinned() {
 fn pin_covers_all_kinds_and_both_float_types() {
     let p = pinned();
     for tag in ["S\t", "H\t", "R\t"] {
-        assert!(p.iter().any(|l| l.starts_with(tag)), "no {tag:?} line pinned");
+        assert!(
+            p.iter().any(|l| l.starts_with(tag)),
+            "no {tag:?} line pinned"
+        );
     }
     for ty in ["\tf64\t", "\tf32\t"] {
         assert!(p.iter().any(|l| l.starts_with("R\t") && l.contains(ty)));
     }
     // At least 3 normal points for each pinned scalar function.
-    let mut names: Vec<String> = p.iter().filter(|l| l.starts_with("R\t")).map(|l| plain_api_common::function_name(l)).collect();
+    let mut names: Vec<String> = p
+        .iter()
+        .filter(|l| l.starts_with("R\t"))
+        .map(|l| plain_api_common::function_name(l))
+        .collect();
     names.sort();
     names.dedup();
     for n in names {
-        let c = p.iter().filter(|l| l.starts_with(&format!("R\t{n}\tf64\t"))).count();
+        let c = p
+            .iter()
+            .filter(|l| l.starts_with(&format!("R\t{n}\tf64\t")))
+            .count();
         assert!(c >= 3, "{n} has {c} points");
     }
 }
@@ -53,11 +67,20 @@ fn changed_signature_result_or_missing_function_is_named() {
     let mut now = plain_api_common::current_lines();
     let p = pinned();
     // A changed result bit and a changed signature and a missing header function.
-    let r = now.iter().position(|l| l.starts_with("R\tfef_point\tf64\t0")).unwrap();
+    let r = now
+        .iter()
+        .position(|l| l.starts_with("R\tfef_point\tf64\t0"))
+        .unwrap();
     now[r].push('0');
-    let s = now.iter().position(|l| l.contains("pub fn fef_couple<")).unwrap();
+    let s = now
+        .iter()
+        .position(|l| l.contains("pub fn fef_couple<"))
+        .unwrap();
     now[s] = now[s].replace("l: T", "l: f64");
-    let h = now.iter().position(|l| l.contains("rm_frame_fef_uniform(")).unwrap();
+    let h = now
+        .iter()
+        .position(|l| l.contains("rm_frame_fef_uniform("))
+        .unwrap();
     now.remove(h);
     let bad = broken(&p, &now);
     assert!(bad.iter().any(|n| n == "fef_point"), "{bad:?}");

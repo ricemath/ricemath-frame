@@ -8,6 +8,7 @@ This file lists what is new for a user of `ricemath-frame`, release by release. 
 ## Unreleased
 These parts are in the repository. They are in no package registry yet. Build them from a checkout.
 
+- Tests and docs pin the plain calls (`tests/plain_api_unchanged.rs`) and list the scope of uncertain numbers (`docs/uncertainty-scope.md`). No library change.
 - C library: static, shared and `no_std` static library, with a generated header. Every function works in `f64` and `f32`, and the models are C structs.
 - Go package: build it from a checkout, as `docs/go.md` shows. `go get` does not work yet.
 - Perl, MATLAB and Octave, and Excel: each has a page in `docs/` that shows how to build it from a checkout.
