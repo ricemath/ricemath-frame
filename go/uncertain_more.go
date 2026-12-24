@@ -115,12 +115,12 @@ func LocalStiffnessPropagate(values, stdDev []float64, corr [][]float64) ([6][6]
 	} else {
 		flat, err = propagate(names, lim, values, stdDev, corr,
 			func() ([]float64, error) {
-				k, err := LocalStiffness(values[0], values[1], values[2], values[3])
+				k, kerr := LocalStiffness(values[0], values[1], values[2], values[3])
 				var f []float64
-				for _, row := range k {
-					f = append(f, row[:]...)
+				for r := range k {
+					f = append(f, k[r][:]...)
 				}
-				return f, err
+				return f, kerr
 			},
 			func(x []dual) []dual {
 				n := 4
@@ -143,8 +143,8 @@ func LocalStiffnessPropagate(values, stdDev []float64, corr [][]float64) ([6][6]
 					{z, g, h2, z, g.neg(), h},
 				}
 				var f []dual
-				for _, row := range m {
-					f = append(f, row[:]...)
+				for r := range m {
+					f = append(f, m[r][:]...)
 				}
 				return f
 			})

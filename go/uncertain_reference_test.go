@@ -47,8 +47,8 @@ func referenceGradient(t *testing.T, name string, x []float64) [][]float64 {
 	case "frame_local_stiffness":
 		k, err := LocalStiffnessPropagate(x, zero, nil)
 		var flat []Uncertain
-		for _, row := range k {
-			flat = append(flat, row[:]...)
+		for r := range k {
+			flat = append(flat, k[r][:]...)
 		}
 		return grads(flat, err)
 	}
@@ -77,8 +77,14 @@ func TestUncertainReferenceReplay(t *testing.T) {
 			}
 			x = append(x, v)
 		}
-		o, _ := strconv.Atoi(f[2])
-		i, _ := strconv.Atoi(f[3])
+		o, err := strconv.Atoi(f[2])
+		if err != nil {
+			t.Fatal(err)
+		}
+		i, err := strconv.Atoi(f[3])
+		if err != nil {
+			t.Fatal(err)
+		}
 		want, err := strconv.ParseFloat(f[4], 64)
 		if err != nil {
 			t.Fatal(err)
