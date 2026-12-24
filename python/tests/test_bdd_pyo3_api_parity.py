@@ -159,7 +159,8 @@ def test_import_switch_with_fallback(monkeypatch: pytest.MonkeyPatch) -> None:
         for key in saved:
             del sys.modules[key]
         fresh = importlib.import_module("pyrmathframe")
-        assert fresh.frame_local_stiffness is sys.modules[NAME].frame_local_stiffness
+        # The uncertain-value wrapper (functools.wraps) keeps the pyo3 function as __wrapped__.
+        assert fresh.frame_local_stiffness.__wrapped__ is sys.modules[NAME].frame_local_stiffness
         assert fresh.InvalidInputError is sys.modules[NAME].InvalidInputError
         for key in [key for key in sys.modules if key.startswith("pyrmathframe")]:
             del sys.modules[key]
