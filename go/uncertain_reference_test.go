@@ -125,7 +125,7 @@ func TestUncertainMoreValueBits(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	p, _ := LocalStiffness(200.0, 0.01, 0.0002, 4.0)
+	p := must(LocalStiffness(200.0, 0.01, 0.0002, 4.0))
 	for r := range p {
 		for c := range p[r] {
 			if math.Float64bits(k[r][c].Value) != math.Float64bits(p[r][c]) || k[r][c].StdDev != 0 {
@@ -134,11 +134,11 @@ func TestUncertainMoreValueBits(t *testing.T) {
 		}
 	}
 	lin, err := FefLinearU(Exact(2), Exact(6), Exact(1), Exact(3), Exact(5))
-	pl, _ := FefLinear(2.0, 6.0, 1.0, 3.0, 5.0)
-	au, _ := FefAxialUniformU(Exact(-4), Exact(5))
-	pa, _ := FefAxialUniform(-4.0, 5.0)
-	ap, _ := FefAxialPointU(Exact(10), Exact(1.5), Exact(5))
-	pp, _ := FefAxialPoint(10.0, 1.5, 5.0)
+	pl := must(FefLinear(2.0, 6.0, 1.0, 3.0, 5.0))
+	au := must(FefAxialUniformU(Exact(-4), Exact(5)))
+	pa := must(FefAxialUniform(-4.0, 5.0))
+	ap := must(FefAxialPointU(Exact(10), Exact(1.5), Exact(5)))
+	pp := must(FefAxialPoint(10.0, 1.5, 5.0))
 	if err != nil {
 		t.Fatal(err)
 	}
