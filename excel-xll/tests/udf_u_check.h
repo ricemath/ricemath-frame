@@ -62,8 +62,8 @@ static int u_reference(HMODULE dll, const char *path) {
     double x[UMAX_IN]; static double grad[UMAX_OUT * UMAX_IN]; int index = -1; unsigned groups = 0;
     if (file == NULL) { return 0; }
     while (fgets(line, sizeof(line), file) != NULL) {
-        size_t out = 0; size_t in = 0; double derivative = 0;
-        if (line[0] == '#' || sscanf(line, "%63[^\t]\t%255[^\t]\t%zu\t%zu\t%lf", name, inputs, &out, &in, &derivative) != 5) { continue; }
+        unsigned out = 0; unsigned in = 0; double derivative = 0;
+        if (line[0] == '#' || sscanf(line, "%63[^\t]\t%255[^\t]\t%u\t%u\t%lf", name, inputs, &out, &in, &derivative) != 5) { continue; }
         char key[320]; (void)snprintf(key, sizeof(key), "%s %s", name, inputs);
         if (strcmp(key, previous) != 0) {
             if (index >= 0) { u_group(dll, (size_t)index, x, grad); ++groups; }
