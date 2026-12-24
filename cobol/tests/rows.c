@@ -94,6 +94,10 @@ static int wanted_code(const char *names) {
         if (n == strlen(bad) && strncmp(p, bad, n) == 0) return 1 + 256 * position;
         p += p[n] ? n + 1 : n;
     }
+    /* The members of a linear load are named w1, w2, a and b; C names no argument for them. */
+    if (strcmp(bad, "w1") == 0 || strcmp(bad, "w2") == 0 || strcmp(bad, "a") == 0 ||
+        strcmp(bad, "b") == 0)
+        return 1;
     return -1;
 }
 
