@@ -2,10 +2,13 @@
 --  sees no change. Each function has the name of the plain function and one
 --  Measured (value, std_dev) for each real input, in the same order. The
 --  functions call the C functions that end in _propagate (link the C library).
-package Ricemath_Frame.Uncertain with SPARK_Mode => Off is
+
+package Ricemath_Frame.Uncertain
+  with SPARK_Mode => Off
+is
    Uncertain_Error : exception;
    --  An error of the call. The message names the reason.
-   Unavailable : exception;
+   Unavailable     : exception;
    --  The value of an unavailable output was read.
 
    type Measured is record
@@ -28,7 +31,10 @@ package Ricemath_Frame.Uncertain with SPARK_Mode => Off is
    type Output_Array is array (Positive range <>) of Output;
    type Matrix is array (Positive range <>, Positive range <>) of Long_Float;
 
-   type Result (Outputs : Natural; Inputs : Natural) is record
+   type Result
+     (Outputs : Natural;
+      Inputs  : Natural)
+   is record
       Items    : Output_Array (1 .. Outputs);
       Gradient : Matrix (1 .. Outputs, 1 .. Inputs);
    end record;
@@ -58,17 +64,14 @@ package Ricemath_Frame.Uncertain with SPARK_Mode => Off is
      (W, A, B, L : Measured; Corr : Correlation := No_Correlation)
       return Result;
    function Fef_Point
-     (P, A, L : Measured; Corr : Correlation := No_Correlation)
-      return Result;
+     (P, A, L : Measured; Corr : Correlation := No_Correlation) return Result;
    function Fef_Couple
-     (M, A, L : Measured; Corr : Correlation := No_Correlation)
-      return Result;
+     (M, A, L : Measured; Corr : Correlation := No_Correlation) return Result;
    function Fef_Linear
      (W1, W2, A, B, L : Measured; Corr : Correlation := No_Correlation)
       return Result;
    function Fef_Axial_Uniform
      (N, L : Measured; Corr : Correlation := No_Correlation) return Result;
    function Fef_Axial_Point
-     (P, A, L : Measured; Corr : Correlation := No_Correlation)
-      return Result;
+     (P, A, L : Measured; Corr : Correlation := No_Correlation) return Result;
 end Ricemath_Frame.Uncertain;
