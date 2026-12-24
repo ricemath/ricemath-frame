@@ -33,7 +33,12 @@ fn uncertain_run(out: &mut String) {
     let l = Measured::exact(4.0_f64);
     let f = fef_uniform_u(w, l).unwrap();
     let v = f[1].unwrap();
-    writeln!(out, "shear at the start: {:.3} +/- {:.3}", v.value, v.std_dev).unwrap();
+    writeln!(
+        out,
+        "shear at the start: {:.3} +/- {:.3}",
+        v.value, v.std_dev
+    )
+    .unwrap();
 }
 
 fn check(marker: &str, run: fn(&mut String), needles: &[&str]) {
@@ -41,7 +46,10 @@ fn check(marker: &str, run: fn(&mut String), needles: &[&str]) {
     let (code, printed) = block(page, marker);
     assert!(!printed.is_empty(), "{marker}: no printed text on the page");
     for n in needles {
-        assert!(compact(&code).contains(&compact(n)), "{marker}: code lacks {n}");
+        assert!(
+            compact(&code).contains(&compact(n)),
+            "{marker}: code lacks {n}"
+        );
     }
     let mut out = String::new();
     run(&mut out);
@@ -51,7 +59,11 @@ fn check(marker: &str, run: fn(&mut String), needles: &[&str]) {
 // Given the plain Rust example of the guide, when it runs, then it prints the text on the page.
 #[test]
 fn guide_plain_example() {
-    check("<!-- example: rust plain -->", plain_run, &["fef_uniform(-10.0_f64, 4.0)"]);
+    check(
+        "<!-- example: rust plain -->",
+        plain_run,
+        &["fef_uniform(-10.0_f64, 4.0)"],
+    );
 }
 
 // Given the uncertain Rust example of the guide, when it runs, then it prints the text on the page.
@@ -60,7 +72,11 @@ fn guide_uncertain_example() {
     check(
         "<!-- example: rust uncertain -->",
         uncertain_run,
-        &["Measured::new(-10.0_f64, 0.5)", "Measured::exact(4.0_f64)", "fef_uniform_u(w, l)"],
+        &[
+            "Measured::new(-10.0_f64, 0.5)",
+            "Measured::exact(4.0_f64)",
+            "fef_uniform_u(w, l)",
+        ],
     );
 }
 
@@ -100,7 +116,10 @@ fn guide_second_section_nothing_changes() {
 #[test]
 fn functions_page_lines() {
     let page = include_str!("../docs/pages/functions.md");
-    let part = page.split("\n## Numbers with an uncertainty\n").nth(1).unwrap();
+    let part = page
+        .split("\n## Numbers with an uncertainty\n")
+        .nth(1)
+        .unwrap();
     let scope = include_str!("../docs/uncertainty-scope.md");
     let mut count = 0;
     for line in scope.lines().filter(|l| l.contains("| in scope |")) {
