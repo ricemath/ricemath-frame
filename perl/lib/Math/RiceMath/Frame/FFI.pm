@@ -260,7 +260,8 @@ sub uncertain_binding {
             my $kind = $out_note[$k] & 255;
             if ( $kind == 1 ) {
                 my $input = $names->[ ( $out_note[$k] >> 8 ) - 1 ];
-                push @warnings, "near_limit: input $input: the nominal value plus or minus 2 std_dev leaves its range"
+                push @warnings,
+                    "near_limit: input $input: the nominal value plus or minus 2 std_dev leaves its range"
                     if !$seen{$input}++;
             }
             elsif ( $kind == 2 ) {
