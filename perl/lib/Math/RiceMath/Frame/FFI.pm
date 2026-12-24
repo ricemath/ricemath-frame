@@ -218,7 +218,8 @@ sub skew_band_binding {
 sub measured {
     my ( $arg, $name ) = @_;
     return ( $arg, 0 ) if !ref $arg;
-    croak "$name: an Uncertain object would lose its correlations; pass { value => ..., std_dev => ... } and use the gradient\n"
+    croak
+        "$name: an Uncertain object would lose its correlations; pass { value => ..., std_dev => ... } and use the gradient\n"
         if Scalar::Util::blessed($arg);
     croak "$name: a record needs the fields value and std_dev\n"
         if ref $arg ne 'HASH' || !defined $arg->{value} || !defined $arg->{std_dev};
@@ -230,9 +231,10 @@ sub uncertain_binding {
     require Scalar::Util;
     require Math::RiceMath::Frame::UncertainTable;
     my ( $names, $m, $rel ) = @{ $Math::RiceMath::Frame::UncertainTable::TABLE{$base} };
-    my $n = @{$names};
+    my $n     = @{$names};
     my @types = ( "double[$n]", "double[$n]", 'opaque', ( $rel ? 'sint32' : () ) );
-    push @types, "double[$m]", "double[$m]", "sint32[$m]", 'double[' . ( $m * $n ) . ']', 'uint8[208]';
+    push @types, "double[$m]", "double[$m]", "sint32[$m]", 'double[' . ( $m * $n ) . ']',
+        'uint8[208]';
     my $fun = ffi()->function( "rm_frame_${base}_propagate", \@types, 'sint32' );
     return sub {
         my @args = @_;
@@ -247,15 +249,17 @@ sub uncertain_binding {
         my @out_std_dev = (0) x $m;
         my @out_note    = (0) x $m;
         my @out_grad    = (0) x ( $m * $n );
-        my $bytes = [ (0) x Math::RiceMath::Frame::FFI::Detail->size ];
-        my $status = $fun->call(
-            \@value, \@std_dev, undef, ( $rel ? $args[$n] : () ),
-            \@out_value, \@out_std_dev, \@out_note, \@out_grad, $bytes
+        my $bytes       = [ (0) x Math::RiceMath::Frame::FFI::Detail->size ];
+        my $status      = $fun->call(
+            \@value,     \@std_dev,     undef, ( $rel ? $args[$n] : () ),
+            \@out_value, \@out_std_dev, \@out_note, \@out_grad,
+            $bytes
         );
         Math::RiceMath::Frame::Error->throw( Math::RiceMath::Frame::FFI::Detail->decode($bytes) )
             if $status;
         my ( @warnings, %unavailable, %seen );
         my @grad = map { [ @out_grad[ $_ * $n .. $_ * $n + $n - 1 ] ] } 0 .. $m - 1;
+
         for my $k ( 0 .. $m - 1 ) {
             my $kind = $out_note[$k] & 255;
             if ( $kind == 1 ) {

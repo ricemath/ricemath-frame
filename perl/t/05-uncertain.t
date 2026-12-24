@@ -19,7 +19,7 @@ while ( my $line = <$fh> ) {
     chomp $line;
     next if $line =~ /\A\#/msx || $line eq q{};
     my ( $name, $inputs, $o, $i, $want ) = split /\t/msx, $line;
-    push @order, "$name\t$inputs" if !$rows{"$name\t$inputs"};
+    push @order,                       "$name\t$inputs" if !$rows{"$name\t$inputs"};
     push @{ $rows{"$name\t$inputs"} }, [ $o, $i, $want ];
 }
 close $fh;
@@ -61,7 +61,11 @@ like( "$e", qr/std_dev/msx, 'a negative std_dev gives an error that names std_de
 
 my $unc = bless { value => 1, std_dev => 0.1 }, 'Uncertain';
 $e = dies { Math::RiceMath::Frame::fef_uniform( $unc, 4 ) };
-like( $e, qr/Uncertain object would lose its correlations/ms, 'an Uncertain object gives a clear error' );
+like(
+    $e,
+    qr/Uncertain object would lose its correlations/ms,
+    'an Uncertain object gives a clear error'
+);
 
 my @warn;
 {
