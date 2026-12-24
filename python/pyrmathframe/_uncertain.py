@@ -11,14 +11,13 @@ import functools
 import inspect
 import sys
 import warnings
-from collections.abc import Iterator
 from typing import TYPE_CHECKING
 
 from . import _errors
 from ._native import LIB, ErrorDetail
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Iterator
 
 # Inputs in C order, the release code position (or None) and the number of outputs per function.
 SPECS: dict[str, tuple[tuple[str, ...], bool, int]] = {
