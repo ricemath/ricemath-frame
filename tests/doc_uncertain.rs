@@ -75,6 +75,18 @@ fn readme_plain_before_uncertain() {
     assert!(readme[section..].contains("numbers-with-an-uncertainty.md"));
 }
 
+// Given the README example of the uncertain call, when it runs, then it prints the value and the
+// standard deviation of the shear.
+#[test]
+fn readme_uncertain_example() {
+    use ricemath_frame::fixed_end::fef_uniform_u;
+    use ricemath_frame::uncertain::Measured;
+    let w = Measured::new(-10.0_f64, 0.5).unwrap();
+    let f = fef_uniform_u(w, Measured::exact(4.0_f64)).unwrap();
+    assert!(include_str!("../README.md").contains("fef_uniform_u(w, Measured::exact(4.0_f64))"));
+    assert_eq!(format!("{}", f[1].unwrap()), "20 +/- 1");
+}
+
 // Given the guide, when its sections are read, then the second one says that nothing changes.
 #[test]
 fn guide_second_section_nothing_changes() {
