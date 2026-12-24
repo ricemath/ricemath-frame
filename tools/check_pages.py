@@ -49,6 +49,7 @@ BANNED = [
 PLAIN = "**In plain words:**"
 TECH = "## Technical notes"
 FN = "docs/pages/functions.md"
+GUIDE = "numbers-with-an-uncertainty.md"
 
 
 def norm(name: str) -> str:
@@ -95,7 +96,7 @@ def check_page(rel: str, text: str, funcs: list[str], plain: dict[str, str]) -> 
     if LANGUAGES not in lines:
         faults.append(f"{rel}: Languages line missing or changed")
     faults += [f"{rel}: footer text missing: {x[:40]}" for x in FOOTER if x not in lines]
-    special = Path(rel).name in ("functions.md", "under-construction.md")
+    special = Path(rel).name in ("functions.md", "under-construction.md", GUIDE)
     if not special and "## Release notes" not in lines:
         faults.append(f"{rel}: ## Release notes missing")
     head = text.split(TECH, maxsplit=1)[0]
@@ -134,6 +135,7 @@ def check(root: Path) -> list[str]:
     pages = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md"]
     pages += ["r/README.md", "cobol/README.md"]
     pages += ["fortran/README.md", "java/README.md", "csharp/README.md"]
+    pages += ["docs/guide/" + GUIDE]
     pages += sorted(str(p.relative_to(root)) for p in found)
     for rel in dict.fromkeys(pages):
         if (root / rel).exists():

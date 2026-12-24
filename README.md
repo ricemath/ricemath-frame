@@ -1518,6 +1518,20 @@ println!(
 
 - **Method:** Hermite interpolation of the end displacements plus the extra deflection of the even transverse load.
 
+## Numbers with an uncertainty
+
+Read this section only if your inputs are measured numbers. A plain call, as above, does not change. To add an uncertainty, give one `Measured` number (a value and a standard deviation) for each input, in the same order, and call the function with the suffix `_u`.
+
+```rust
+use ricemath_frame::fixed_end::fef_uniform_u;
+use ricemath_frame::uncertain::Measured;
+let w = Measured::new(-10.0_f64, 0.5).unwrap();
+let f = fef_uniform_u(w, Measured::exact(4.0_f64)).unwrap();
+println!("{}", f[1].unwrap()); // plain: fef_uniform(-10.0, 4.0)
+```
+
+Each result has the same value as the plain call, with a standard deviation. The guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath-frame/blob/main/docs/guide/numbers-with-an-uncertainty.md) has more.
+
 ## Errors
 
 The functions return `Result<_, Error>`. `work_len` returns a count directly.
