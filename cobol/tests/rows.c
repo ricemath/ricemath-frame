@@ -18,6 +18,7 @@ int rm_summary(void);
 int rm_dump(void *label, int rc, void *data, size_t n);
 int rm_judge_list(int rc, void *out, int count, int single, void *names);
 int rm_arg_count(void);
+int rm_case(void);
 int rm_dump_text(void *label, void *text);
 
 static FILE *rows_file;
@@ -28,6 +29,8 @@ static double expect_o, expect_scale, expect_k;
 static double list_o[MAXARG], list_scale[MAXARG];
 static int list_count, arg_count;
 static int total, failures;
+/* The arguments of the first row: the error rows of the imposed truss files write a dash. */
+static char first_args[LINE];
 
 /* A COBOL table of 32 bytes: the text, then spaces. */
 static void pad(char out[32], const char *text) {
@@ -78,6 +81,12 @@ int rm_next(void *name, void *a, void *f) {
         at += strcspn(at, "\t\n");
         if (*at) *at++ = 0;
     }
+    /* A row with a case column (tests/data/truss_imposed.tsv) has 8 columns: drop the case. */
+    if (*part[7]) {
+        for (int i = 1; i < 8; i++) part[i] = part[i + 1];
+        if (strcmp(part[1], "-") == 0) part[1] = first_args;
+        else if (!first_args[0]) snprintf(first_args, sizeof first_args, "%s", part[1]);
+    }
     pad(name_bytes, part[0]);
     snprintf(want, sizeof want, "%s", part[2]);
     expect_o = strtod(part[3], NULL);
@@ -98,6 +107,14 @@ int rm_next(void *name, void *a, void *f) {
     return 1;
 }
 
+/* The kind of error row of the imposed truss files: 0 none, 1 strain, 2 prescribed, 3 nonfixed, 4 Unstable. */
+int rm_case(void) {
+    static const char *names[] = {"-", "strain", "prescribed", "nonfixed", "Unstable"};
+    for (int i = 1; i < 5; i++)
+        if (strcmp(want, names[i]) == 0) return i;
+    return 0;
+}
+
 /* How many numbers the last row has in its argument column. */
 int rm_arg_count(void) {
     return arg_count;
@@ -114,6 +131,7 @@ static int wanted_code(const char *names) {
     /* An error is "InvalidInput:name" or only the name of the argument. */
     bad = strchr(want, ':');
     bad = bad ? bad + 1 : want;
+    if (strcmp(bad, "nonfixed") == 0) bad = "prescribed"; /* a prescribed value on a free dof */
     for (int i = 0; i < 6; i++)
         if (strcmp(bad, model[i]) == 0) bad = "model";
     for (const char *p = names; *p; position++) {
