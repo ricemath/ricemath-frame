@@ -66,7 +66,7 @@ TS_HEAD = [
 
 def ts() -> str:
     """Return the TypeScript source of the add-in."""
-    out = list(TS_HEAD)
+    out = TS_HEAD.copy()
     for name, args, rel, _m in rows():
         up = name.upper()
         sd = [f"sd_{a}" for a in args]
@@ -76,9 +76,13 @@ def ts() -> str:
         call_args = [f"pair({a}, {s})" for a, s in zip(args, sd, strict=True)] + (
             ["releaseCode(release)"] if rel else []
         )
-        out.append("// prettier-ignore")
-        out.append(f"/** The uncertain form of {up}: value, std_dev and note for each output.")
-        out.append(f" * @customfunction {up}_U")
+        out.extend(
+            (
+                "// prettier-ignore",
+                f"/** The uncertain form of {up}: value, std_dev and note for each output.",
+                f" * @customfunction {up}_U",
+            )
+        )
         out += [f" * @param {a} Value of {a}, as in {up}." for a in args]
         if rel:
             out.append(
@@ -89,15 +93,15 @@ def ts() -> str:
             f" * @param {s} Standard deviation of {a}, same unit; an empty cell counts as 0."
             for a, s in zip(args, sd, strict=True)
         ]
-        out.append(
-            " * @returns One row per output: value, std_dev, note"
-            " (empty, near_limit warning, or reason). */"
+        out.extend(
+            (
+                " * @returns One row per output: value, std_dev, note"
+                " (empty, near_limit warning, or reason). */",
+                f"export function {name}_u({sig}): R {{",
+                f"  return call(() => table(engine().f64.{camel(name)}({', '.join(call_args)})));",
+                "}",
+            )
         )
-        out.append(f"export function {name}_u({sig}): R {{")
-        out.append(
-            f"  return call(() => table(engine().f64.{camel(name)}({', '.join(call_args)})));"
-        )
-        out.append("}")
     return "\n".join(out) + "\n"
 
 
@@ -117,30 +121,24 @@ def xll_impl() -> str:
         n = len(args)
         params = params_of(args, rel=rel)
         relarg = "rel, " if rel else ""
-        out.append(
-            f"static int32_t uadapt_{name}(const double *v, const double *s, int32_t rel, "
-            "double *ov, double *os, int32_t *on, double *g, rm_frame_error_detail *d) {"
+        out.extend(
+            (
+                f"static int32_t uadapt_{name}(const double *v, const double *s, int32_t rel, "
+                "double *ov, double *os, int32_t *on, double *g, rm_frame_error_detail *d) {",
+                f"    {'' if rel else '(void)rel; '}return rm_frame_{name}_propagate("
+                f"v, s, NULL, {relarg}ov, os, on, g, d);",
+                "}",
+                f"static const char *const uname_{name}[] = "
+                f"{{{', '.join(chr(34) + a + chr(34) for a in args)}}};",
+                f"__declspec(dllexport) XLOPER12 *WINAPI xll_{name}_u({params});",
+                f"__declspec(dllexport) XLOPER12 *WINAPI xll_{name}_u({params}) {{",
+                f"    const double v[{n}] = {{{', '.join(args)}}}; "
+                f"const double s[{n}] = {{{', '.join('sd_' + a for a in args)}}};",
+                f"    return u_run(uadapt_{name}, uname_{name}, v, s, "
+                f"{'release' if rel else '0'}, {int(rel)}, {m}, {n});",
+                "}",
+            )
         )
-        out.append(
-            f"    {'' if rel else '(void)rel; '}return rm_frame_{name}_propagate("
-            f"v, s, NULL, {relarg}ov, os, on, g, d);"
-        )
-        out.append("}")
-        out.append(
-            f"static const char *const uname_{name}[] = "
-            f"{{{', '.join(chr(34) + a + chr(34) for a in args)}}};"
-        )
-        out.append(f"__declspec(dllexport) XLOPER12 *WINAPI xll_{name}_u({params});")
-        out.append(f"__declspec(dllexport) XLOPER12 *WINAPI xll_{name}_u({params}) {{")
-        out.append(
-            f"    const double v[{n}] = {{{', '.join(args)}}}; "
-            f"const double s[{n}] = {{{', '.join('sd_' + a for a in args)}}};"
-        )
-        out.append(
-            f"    return u_run(uadapt_{name}, uname_{name}, v, s, "
-            f"{'release' if rel else '0'}, {int(rel)}, {m}, {n});"
-        )
-        out.append("}")
     return "\n".join(out) + "\n"
 
 
@@ -165,15 +163,16 @@ def xll_calls() -> str:
         total = n + int(rel)
         types = ", ".join(["double"] * (total + n))
         vals = ", ".join([f"x[{k}]" for k in range(total)] + [f"s[{k}]" for k in range(n)])
-        out.append(
-            f"static XLOPER12 *ucall_{name}(FARPROC address, const double *x, const double *s) {{"
+        out.extend(
+            (
+                f"static XLOPER12 *ucall_{name}(FARPROC address, const double *x, "
+                "const double *s) {",
+                f"    XLOPER12 *(WINAPI *fn)({types}) = NULL; "
+                "memcpy((void *)&fn, (const void *)&address, sizeof(fn)); "
+                f"return fn({vals});",
+                "}",
+            )
         )
-        out.append(
-            f"    XLOPER12 *(WINAPI *fn)({types}) = NULL; "
-            "memcpy((void *)&fn, (const void *)&address, sizeof(fn)); "
-            f"return fn({vals});"
-        )
-        out.append("}")
         plain = ", ".join([f"x[{k}]" for k in range(n)] + ([f"(int32_t)x[{n}]"] if rel else []))
         out.append(
             f"static int32_t uplain_{name}(const double *x, double *out) "
