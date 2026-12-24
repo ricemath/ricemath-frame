@@ -28,14 +28,16 @@ class U:
     ) -> None:
         """Keep the value, the std_dev and the sources with their coefficients."""
         self.nominal, self.std_dev = nominal, std_dev
-        self.terms = terms if terms is not None else {id(self): (self, 1.0)}
+        own: dict[int, tuple[U, float]] = {id(self): (self, 1.0)}
+        self.terms: dict[int, tuple[U, float]] = terms if terms is not None else own
 
     def _lin(self, other: object, sign: float, value: float) -> U:
         """Combine the sources of self and of other with the sign of other."""
         o = other if isinstance(other, U) else U(float(other), 0.0, {})  # type: ignore[arg-type]
-        merged = self.terms.copy()
+        merged: dict[int, tuple[U, float]] = dict(self.terms)
         for key, (source, coefficient) in o.terms.items():
-            merged[key] = (source, merged.get(key, (source, 0.0))[1] + sign * coefficient)
+            previous = merged[key][1] if key in merged else 0.0
+            merged[key] = (source, previous + sign * coefficient)
         result = U(value, 0.0, merged)
         result.std_dev = math.sqrt(sum((c * s.std_dev) ** 2 for s, c in merged.values()))
         return result
