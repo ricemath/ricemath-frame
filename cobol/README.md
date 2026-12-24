@@ -411,6 +411,16 @@ in the stiffness functions, and `i`, `iy`, `iz`, `j` are section values.
 | `bar_forces_imposed` | a truss, strain of each bar, movements | the force in each bar |
 | `frame_solve_p_delta` | a frame, most passes, tolerance, work lists | movements, reactions, axial forces and the count of passes |
 
+## Numbers with an uncertainty
+
+Plain calls do not change. This section is for a program that has a standard deviation for an input.
+
+Plain call, as above: `CALL "rm_frame_fef_uniform" USING BY VALUE LOAD-W SPAN-L BY REFERENCE END-FORCES DETAIL-AREA RETURNING RC`.
+
+Uncertain call: copy `RMUNCERT` and call the C function that ends in `_propagate`, because COBOL passes arrays by reference. Give one value and one standard deviation for each input, in the order of the plain function. `BY VALUE NULL` means independent inputs. The example is `cobol/examples/beam_u.cob`.
+
+How to read the note: after the call, `FEF-NOTE-U(K)` is 0 for output K, or kind + 256 * (input position + 1). Kind 1 is near_limit: the result is valid and the call gives status 0. Kind 2 is unavailable: value and standard deviation are NaN. `CALL "rm_frame_note_text" USING BY VALUE NOTE RETURNING PTR` gives the text. A negative, infinite or NaN standard deviation is an error with status 7.
+
 ## Release notes
 - First release of the COBOL page: copybooks, tests and one example.
 
