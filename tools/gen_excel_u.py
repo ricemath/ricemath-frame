@@ -95,8 +95,10 @@ def ts() -> str:
         ]
         out.extend(
             (
-                " * @returns One row per output: value, std_dev, note"
-                " (empty, near_limit warning, or reason). */",
+                (
+                    " * @returns One row per output: value, std_dev, note"
+                    " (empty, near_limit warning, or reason). */"
+                ),
                 f"export function {name}_u({sig}): R {{",
                 f"  return call(() => table(engine().f64.{camel(name)}({', '.join(call_args)})));",
                 "}",
@@ -123,19 +125,29 @@ def xll_impl() -> str:
         relarg = "rel, " if rel else ""
         out.extend(
             (
-                f"static int32_t uadapt_{name}(const double *v, const double *s, int32_t rel, "
-                "double *ov, double *os, int32_t *on, double *g, rm_frame_error_detail *d) {",
-                f"    {'' if rel else '(void)rel; '}return rm_frame_{name}_propagate("
-                f"v, s, NULL, {relarg}ov, os, on, g, d);",
+                (
+                    f"static int32_t uadapt_{name}(const double *v, const double *s, int32_t rel, "
+                    "double *ov, double *os, int32_t *on, double *g, rm_frame_error_detail *d) {"
+                ),
+                (
+                    f"    {'' if rel else '(void)rel; '}return rm_frame_{name}_propagate("
+                    f"v, s, NULL, {relarg}ov, os, on, g, d);"
+                ),
                 "}",
-                f"static const char *const uname_{name}[] = "
-                f"{{{', '.join(chr(34) + a + chr(34) for a in args)}}};",
+                (
+                    f"static const char *const uname_{name}[] = "
+                    f"{{{', '.join(chr(34) + a + chr(34) for a in args)}}};"
+                ),
                 f"__declspec(dllexport) XLOPER12 *WINAPI xll_{name}_u({params});",
                 f"__declspec(dllexport) XLOPER12 *WINAPI xll_{name}_u({params}) {{",
-                f"    const double v[{n}] = {{{', '.join(args)}}}; "
-                f"const double s[{n}] = {{{', '.join('sd_' + a for a in args)}}};",
-                f"    return u_run(uadapt_{name}, uname_{name}, v, s, "
-                f"{'release' if rel else '0'}, {int(rel)}, {m}, {n});",
+                (
+                    f"    const double v[{n}] = {{{', '.join(args)}}}; "
+                    f"const double s[{n}] = {{{', '.join('sd_' + a for a in args)}}};"
+                ),
+                (
+                    f"    return u_run(uadapt_{name}, uname_{name}, v, s, "
+                    f"{'release' if rel else '0'}, {int(rel)}, {m}, {n});"
+                ),
                 "}",
             )
         )
@@ -165,11 +177,15 @@ def xll_calls() -> str:
         vals = ", ".join([f"x[{k}]" for k in range(total)] + [f"s[{k}]" for k in range(n)])
         out.extend(
             (
-                f"static XLOPER12 *ucall_{name}(FARPROC address, const double *x, "
-                "const double *s) {",
-                f"    XLOPER12 *(WINAPI *fn)({types}) = NULL; "
-                "memcpy((void *)&fn, (const void *)&address, sizeof(fn)); "
-                f"return fn({vals});",
+                (
+                    f"static XLOPER12 *ucall_{name}(FARPROC address, const double *x, "
+                    "const double *s) {"
+                ),
+                (
+                    f"    XLOPER12 *(WINAPI *fn)({types}) = NULL; "
+                    "memcpy((void *)&fn, (const void *)&address, sizeof(fn)); "
+                    f"return fn({vals});"
+                ),
                 "}",
             )
         )
