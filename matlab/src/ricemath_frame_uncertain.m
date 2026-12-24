@@ -23,7 +23,8 @@ function [out, err] = ricemath_frame_uncertain(name, varargin)
         elseif isnumeric(x) && isreal(x) && isscalar(x)
             values(k) = double(x);
         else
-            error('ricemath:frame:invalid_input', 'argument %d must be a real number or a struct', k);
+            error('ricemath:frame:invalid_input', ...
+                  'argument %d must be a real number or a struct', k);
         end
     end
     [r, err] = ricemath_frame_mex('ucall', name, values, sdev);
@@ -38,7 +39,8 @@ function [out, err] = ricemath_frame_uncertain(name, varargin)
     for j = 1:numel(r.note)
         kind = mod(r.note(j), 256);
         if kind == 1
-            text = sprintf('near_limit: input %s: the nominal value plus or minus 2 std_dev leaves its range', ...
+            text = sprintf(['near_limit: input %s: the nominal value plus or minus 2 std_dev ' ...
+                            'leaves its range'], ...
                            names{floor(r.note(j) / 256)});
             if ~any(strcmp(out.warnings, text))
                 out.warnings{end + 1} = text;

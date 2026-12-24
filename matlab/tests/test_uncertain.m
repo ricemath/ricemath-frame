@@ -4,7 +4,8 @@ function test_uncertain()
 end
 
 %!test
-%! % Given exact inputs, when fef_uniform runs with structs, then the value has the plain bits and std_dev is 0.
+%! % Given exact inputs, when fef_uniform runs with structs, then the value has the plain bits
+%! % and std_dev is 0.
 %! plain = ricemath_frame_call('fef_uniform', -10, 4);
 %! r = ricemath_frame_uncertain('fef_uniform', struct('value', -10, 'std_dev', 0), 4);
 %! assert(isequal(r.value(:), plain(:)));
@@ -29,7 +30,8 @@ end
 %! % Given tests/data/uncertain_reference.tsv, when the uncertain calls run with std_dev 0 and
 %! % std_dev above 0, then value bits, gradient and std_dev agree with the reference.
 %! folder = fileparts(which('test_uncertain'));
-%! lines = strsplit(fileread(fullfile(folder, '..', '..', 'tests', 'data', 'uncertain_reference.tsv')), "\n");
+%! table = fullfile(folder, '..', '..', 'tests', 'data', 'uncertain_reference.tsv');
+%! lines = strsplit(fileread(table), "\n");
 %! keys = {};
 %! rows = {};
 %! for n = 1:numel(lines)
@@ -83,7 +85,8 @@ end
 %! end
 
 %!test
-%! % Given fef_point with a = 4.9, std_dev 0.1 and L 5, when it runs, then the full result and a near_limit warning come back.
+%! % Given fef_point with a = 4.9, std_dev 0.1 and L 5, when it runs, then the full result and
+%! % a near_limit warning come back.
 %! lastwarn('');
 %! r = ricemath_frame_uncertain('fef_point', 10, struct('value', 4.9, 'std_dev', 0.1), 5);
 %! [~, id] = lastwarn();

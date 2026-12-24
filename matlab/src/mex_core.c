@@ -278,6 +278,19 @@ static mxArray *rm_ucall(int nrhs, const mxArray *const *prhs, mxArray **err)
   mxSetField(result, 0, "inputs", mxCreateString(entry->inputs));
   return result;
 }
+/* Gives an empty result for an error, and the error (or an empty matrix) as the second output. */
+static void rm_outputs(int nlhs, mxArray *plhs[], mxArray *err)
+{
+  if (err != NULL) {
+    mxDestroyArray(plhs[0]);
+    plhs[0] = mxCreateDoubleMatrix(0, 0, mxREAL);
+  }
+  if (nlhs > 1) {
+    plhs[1] = (err != NULL) ? err : mxCreateDoubleMatrix(0, 0, mxREAL);
+  } else if (err != NULL) {
+    mxDestroyArray(err);
+  }
+}
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
   char command[16];
@@ -297,21 +310,11 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
   } else if (strcmp(command, "ucall") == 0) {
     mxArray *err = NULL;
     plhs[0] = rm_ucall(nrhs, prhs, &err);
-    if (err != NULL) {
-      mxDestroyArray(plhs[0]);
-      plhs[0] = mxCreateDoubleMatrix(0, 0, mxREAL);
-    }
-    if (nlhs > 1) { plhs[1] = err != NULL ? err : mxCreateDoubleMatrix(0, 0, mxREAL); }
-    else if (err != NULL) { mxDestroyArray(err); }
+    rm_outputs(nlhs, plhs, err);
   } else if (strcmp(command, "call") == 0) {
     mxArray *err = NULL;
     plhs[0] = rm_call(nrhs, prhs, &err);
-    if (err != NULL) {
-      mxDestroyArray(plhs[0]);
-      plhs[0] = mxCreateDoubleMatrix(0, 0, mxREAL);
-    }
-    if (nlhs > 1) { plhs[1] = err != NULL ? err : mxCreateDoubleMatrix(0, 0, mxREAL); }
-    else if (err != NULL) { mxDestroyArray(err); }
+    rm_outputs(nlhs, plhs, err);
   } else {
     mexErrMsgIdAndTxt(RM_BAD, "unknown command '%s'", command);
   }
