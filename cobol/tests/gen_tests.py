@@ -267,6 +267,7 @@ def replay_program(out: Path, *, single: bool) -> None:
         "@RES@": "VFO" if single else "VDO",
         "@TYPE@": "COMP-1" if single else "COMP-2",
         "@SINGLE@": "1" if single else "0",
+        "@TOL@": "0.00001" if single else "0.000000000001",
     }
     text = (HERE / "replay_frame.cob").read_text()
     for mark, value in marks.items():
@@ -281,6 +282,8 @@ HELPERS = (
     "int rm_judge(int rc, void *out, int count, int index, int single, void *names);",
     "int rm_num(void *text, void *out);",
     "int rm_numf(void *text, void *out);",
+    "int rm_judge_list(int rc, void *out, int count, int single, void *names);",
+    "int rm_arg_count(void);",
     "int rm_summary(void);",
     "int rm_dump(void *label, int rc, void *data, size_t n);",
     "int rm_dump_text(void *label, void *text);",

@@ -17,6 +17,7 @@ int rm_numf(void *text, void *out);
 int rm_summary(void);
 int rm_dump(void *label, int rc, void *data, size_t n);
 int rm_judge_list(int rc, void *out, int count, int single, void *names);
+int rm_arg_count(void);
 int rm_dump_text(void *label, void *text);
 
 static FILE *rows_file;
@@ -25,7 +26,7 @@ static char want[64];
 static double expect_o, expect_scale, expect_k;
 /* The lists of the o and scale columns, for rows that check many values. */
 static double list_o[MAXARG], list_scale[MAXARG];
-static int list_count;
+static int list_count, arg_count;
 static int total, failures;
 
 /* A COBOL table of 32 bytes: the text, then spaces. */
@@ -48,6 +49,17 @@ int rm_open(void *path) {
         start = ftell(rows_file);
     }
     return 1;
+}
+
+/* Read a comma-separated list of numbers. Returns how many. */
+static int read_list(char *text, double *out) {
+    int n = 0;
+    for (char *v = text; *v && n < MAXARG; n++) {
+        char *end;
+        out[n] = strtod(v, &end);
+        v = *end == ',' ? end + 1 : end;
+    }
+    return n;
 }
 
 /* Read one row. Returns 1 for a row and 0 at the end of the file. */
@@ -74,25 +86,21 @@ int rm_next(void *name, void *a, void *f) {
     /* The groups of a row (model; extra values) are one list for the COBOL program. */
     for (char *c = part[1]; *c; c++)
         if (*c == ';') *c = ',';
-    list_count = 0;
-    for (char *v = part[3]; *v && list_count < MAXARG; list_count++) {
-        char *end;
-        list_o[list_count] = strtod(v, &end);
-        v = *end == ',' ? end + 1 : end;
-    }
-    for (char *v = part[4], *end = v; *v && end; v = *end == ',' ? end + 1 : end) {
-        static int at;
-        at = (v == part[4]) ? 0 : at + 1;
-        list_scale[at < MAXARG ? at : MAXARG - 1] = strtod(v, &end);
-        if (end == v) break;
-    }
+    list_count = read_list(part[3], list_o);
+    read_list(part[4], list_scale);
     for (char *v = part[1]; *v && count < MAXARG; count++) {
         char *end;
         values[count] = strtod(v, &end);
         narrow[count] = (float)values[count];
         v = *end == ',' ? end + 1 : end;
     }
+    arg_count = count;
     return 1;
+}
+
+/* How many numbers the last row has in its argument column. */
+int rm_arg_count(void) {
+    return arg_count;
 }
 
 /* The status that the row asks for. names: the C arguments, comma-separated. */
