@@ -86,6 +86,22 @@ fix flags are **0 free, 1 fixed**. Counts, indices and enum arguments must be in
 | `FRAME.HALF_BANDWIDTH` | `a`: n² values; `n`: order. | `rm_frame_half_bandwidth` |
 | `FRAME.BAND_FROM_DENSE` | `a`: n² values; `n`: order; `bw`: half-bandwidth. | `rm_frame_band_from_dense` |
 | `FRAME.BAND_LDLT_SOLVE` | `band`: n (bw + 1) values; `bw`: half-bandwidth; `b`: n values. | `rm_frame_band_ldlt_solve` |
+| `FRAME.FRAME_LOCAL_STIFFNESS_U` | `e, a, i, l, sd_e, sd_a, sd_i, sd_l`: values and standard deviations (empty standard deviation counts as 0); result rows are value, std_dev, note. | `rm_frame_frame_local_stiffness` |
+| `FRAME.FRAME_LOCAL_GEOMETRIC_STIFFNESS_U` | `n, l, sd_n, sd_l`: values and standard deviations (empty standard deviation counts as 0); result rows are value, std_dev, note. | `rm_frame_frame_local_geometric_stiffness` |
+| `FRAME.RELEASED_LOCAL_STIFFNESS_U` | `e, a, i, l, release, sd_e, sd_a, sd_i, sd_l`: values and standard deviations (empty standard deviation counts as 0); result rows are value, std_dev, note. | `rm_frame_released_local_stiffness` |
+| `FRAME.TIMOSHENKO_LOCAL_STIFFNESS_U` | `e, g, a, a_shear, i, l, sd_e, sd_g, sd_a, sd_a_shear, sd_i, sd_l`: values and standard deviations (empty standard deviation counts as 0); result rows are value, std_dev, note. | `rm_frame_timoshenko_local_stiffness` |
+| `FRAME.SPRING_LOCAL_STIFFNESS_U` | `e, a, i, l, k1, k2, sd_e, sd_a, sd_i, sd_l, sd_k1, sd_k2`: values and standard deviations (empty standard deviation counts as 0); result rows are value, std_dev, note. | `rm_frame_spring_local_stiffness` |
+| `FRAME.INCLINED_ROTATION_U` | `cos, sin, sd_cos, sd_sin`: values and standard deviations (empty standard deviation counts as 0); result rows are value, std_dev, note. | `rm_frame_inclined_rotation` |
+| `FRAME.FEF_UNIFORM_U` | `w, l, sd_w, sd_l`: values and standard deviations (empty standard deviation counts as 0); result rows are value, std_dev, note. | `rm_frame_fef_uniform` |
+| `FRAME.FEF_PARTIAL_UNIFORM_U` | `w, a, b, l, sd_w, sd_a, sd_b, sd_l`: values and standard deviations (empty standard deviation counts as 0); result rows are value, std_dev, note. | `rm_frame_fef_partial_uniform` |
+| `FRAME.FEF_POINT_U` | `p, a, l, sd_p, sd_a, sd_l`: values and standard deviations (empty standard deviation counts as 0); result rows are value, std_dev, note. | `rm_frame_fef_point` |
+| `FRAME.FEF_COUPLE_U` | `m, a, l, sd_m, sd_a, sd_l`: values and standard deviations (empty standard deviation counts as 0); result rows are value, std_dev, note. | `rm_frame_fef_couple` |
+| `FRAME.FEF_LINEAR_U` | `w1, w2, a, b, l, sd_w1, sd_w2, sd_a, sd_b, sd_l`: values and standard deviations (empty standard deviation counts as 0); result rows are value, std_dev, note. | `rm_frame_fef_linear` |
+| `FRAME.FEF_AXIAL_UNIFORM_U` | `n, l, sd_n, sd_l`: values and standard deviations (empty standard deviation counts as 0); result rows are value, std_dev, note. | `rm_frame_fef_axial_uniform` |
+| `FRAME.FEF_AXIAL_POINT_U` | `p, a, l, sd_p, sd_a, sd_l`: values and standard deviations (empty standard deviation counts as 0); result rows are value, std_dev, note. | `rm_frame_fef_axial_point` |
+| `FRAME.FEF_THERMAL_U` | `e, a, i, alpha, dt, dt_grad, depth, sd_e, sd_a, sd_i, sd_alpha, sd_dt, sd_dt_grad, sd_depth`: values and standard deviations (empty standard deviation counts as 0); result rows are value, std_dev, note. | `rm_frame_fef_thermal` |
+| `FRAME.FRAME3D_LOCAL_STIFFNESS_U` | `e, g, area, iy, iz, j, l, sd_e, sd_g, sd_area, sd_iy, sd_iz, sd_j, sd_l`: values and standard deviations (empty standard deviation counts as 0); result rows are value, std_dev, note. | `rm_frame_frame3d_local_stiffness` |
+| `FRAME.FRAME3D_AMPLIFY_P_DELTA_AF_U` | `first_order, p, p_cr, sd_first_order, sd_p, sd_p_cr`: values and standard deviations (empty standard deviation counts as 0); result rows are value, std_dev, note. | `rm_frame_frame3d_amplify_p_delta_af` |
 
 The `load` range of SECTION_DEFLECTION_LINEAR is `[w1,w2,a,b]`.
 Model ranges contain the exact count-led records shown above, with no padding.
