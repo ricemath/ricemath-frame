@@ -49,9 +49,7 @@ def wheel() -> Path:
 
 def replay() -> ModuleType:
     """Load python/tests/test_replay.py of the checkout as a module."""
-    spec = importlib.util.spec_from_file_location(
-        "pyrmathframe_replay", TESTS / "test_replay.py"
-    )
+    spec = importlib.util.spec_from_file_location("pyrmathframe_replay", TESTS / "test_replay.py")
     assert spec is not None
     assert spec.loader is not None
     module = importlib.util.module_from_spec(spec)
@@ -63,9 +61,7 @@ def replay() -> ModuleType:
 def test_installed_wheel_uses_the_compiled_module() -> None:
     """Given the installed wheel, when pyrmathframe is imported, then _native_pyo3 is in use."""
     package = Path(pyrmathframe.__file__).resolve().parent
-    assert package != PYTHON / "pyrmathframe", (
-        f"pyrmathframe comes from the checkout: {package}"
-    )
+    assert package != PYTHON / "pyrmathframe", f"pyrmathframe comes from the checkout: {package}"
     assert sys.prefix != sys.base_prefix, "the interpreter is not a virtual environment"
     assert Path(sys.prefix).resolve() in package.parents, (
         f"pyrmathframe is not installed: {package}"
@@ -90,9 +86,9 @@ def test_replay_through_pyo3_has_equal_bits() -> None:
     for name, (function, _, _) in module.FUNCTIONS.items():
         assert plain(function) is getattr(native, name), name
         if name != "work_len":
-            assert plain(getattr(pyrmathframe, name + "_f32")) is getattr(
-                native, name + "_f32"
-            ), name
+            assert plain(getattr(pyrmathframe, name + "_f32")) is getattr(native, name + "_f32"), (
+                name
+            )
     module.test_every_function_covered()
     module.test_fixture_rows_replay()
 
@@ -100,10 +96,7 @@ def test_replay_through_pyo3_has_equal_bits() -> None:
 def test_wheel_holds_both_layers() -> None:
     """Given the built wheel, when its file list is read, then both layers are in it."""
     names = set(zipfile.ZipFile(wheel()).namelist())
-    assert any(
-        re.fullmatch(r"pyrmathframe/_native_pyo3\.(abi3\.so|pyd)", name)
-        for name in names
-    )
+    assert any(re.fullmatch(r"pyrmathframe/_native_pyo3\.(abi3\.so|pyd)", name) for name in names)
     for layer in (
         "__init__.py",
         "_native.py",
