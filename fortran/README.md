@@ -585,6 +585,16 @@ Call: `rm_frame_version()`
 
 Not in this language: batch_kernel, fef_couple_batch, fef_point_batch, fef_uniform_batch
 
+## Numbers with an uncertainty
+
+Plain calls do not change. This section is for a program that has a standard deviation for an input.
+
+Plain call: `code = rm_frame_fef_uniform(-5.0d0, 4.0d0, out)`.
+
+Uncertain call: use `ricemath_frame_uncertain` instead of `ricemath_frame` (it gives all the names of the plain module) and give a `measured(value, std_dev)` for each input, in the same order, with a `measured_result` as the output: `code = rm_frame_fef_uniform(measured(-5.0d0, 0.25d0), measured(4.0d0, 0.1d0), res)`. The optional argument `corr` is the correlation matrix. `res%value`, `res%std_dev` and `res%gradient` (outputs by inputs) hold the result.
+
+How to read the note: `res%note(k)` is 0 for output k, or kind + 256 * (input position + 1); `note_kind`, `note_input` and `note_text` read it. Kind 1 is near_limit: the result is valid and the status is 0. Kind 2 is unavailable: value and std_dev are NaN. A negative, infinite or NaN std_dev is an error with status 7.
+
 ## Release notes
 
 - 0.1.1: first Fortran binding, with every function of the C library, in `real(c_double)` and `real(c_float)`.
