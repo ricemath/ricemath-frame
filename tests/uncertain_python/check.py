@@ -10,8 +10,11 @@ import importlib
 import math
 import sys
 import warnings
-from collections.abc import Callable
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "python"))
 pf = importlib.import_module("pyrmathframe")
@@ -20,7 +23,9 @@ pf = importlib.import_module("pyrmathframe")
 class U:
     """A number with a std_dev; the sources are tracked to first order, so x - x is exact."""
 
-    def __init__(self, nominal: float, std_dev: float, terms: dict[int, tuple[U, float]] | None = None) -> None:
+    def __init__(
+        self, nominal: float, std_dev: float, terms: dict[int, tuple[U, float]] | None = None
+    ) -> None:
         """Keep the value, the std_dev and the sources with their coefficients."""
         self.nominal, self.std_dev = nominal, std_dev
         self.terms = terms if terms is not None else {id(self): (self, 1.0)}

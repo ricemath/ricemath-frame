@@ -7,6 +7,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 HEADER = HERE.parents[1] / "capi/include/ricemath_frame.h"
+UNCERTAIN_HEADER = HERE.parents[1] / "capi/include/ricemath_frame_uncertain.h"
 # These return something else than a status. The frames of the two programs call them.
 SKIP = {"rm_frame_error_kind", "rm_frame_error_kind_name", "rm_frame_version"}
 ELEMENT_FIXTURES = [
@@ -315,6 +316,11 @@ def write_prototypes() -> None:
     for line in HEADER.read_text().splitlines():
         found = FUNC_LINE.match(line)
         if found:
+            lines.append(cobol_signature(*found.groups()))
+    # The uncertain header: only the _propagate calls (arrays by reference) and the note text.
+    for line in UNCERTAIN_HEADER.read_text().splitlines():
+        found = FUNC_LINE.match(line)
+        if found and (found.group(2).endswith("_propagate") or found.group(2) == "rm_frame_note_text"):
             lines.append(cobol_signature(*found.groups()))
     lines.extend(HELPERS)
     path = HERE.parent / "include" / "callproto.h"
