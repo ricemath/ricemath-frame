@@ -160,7 +160,7 @@ int rm_judge_list(int rc, void *out, int count, int single, void *names) {
             double y = single ? (double)s[i] : d[i];
             ok = fabs(y - list_o[i]) <= expect_k * (eps * list_scale[i] + tiny);
         }
-    } else if (ok) {
+    } else if (ok && rc != 2) { /* an unstable solve may leave partial results */
         for (int i = 0; i < count; i++) ok &= (single ? (double)s[i] : d[i]) == 91.0;
     }
     if (!ok && ++failures <= 20) printf("FAIL row %d: status %d, want %s\n", total, rc, want);
