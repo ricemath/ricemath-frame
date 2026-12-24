@@ -234,7 +234,7 @@ def wrap(name: str, plain: Callable[..., object]) -> Callable[..., object]:
                 and hasattr(value, "std_dev")
             ):
                 bound = signature.bind(*args, **kwargs)
-                return call(base, suffix, dict(bound.arguments))
+                return call(base, suffix, bound.arguments.copy())
         return plain(*args, **kwargs)
 
     vars(wrapper)["__signature__"] = signature

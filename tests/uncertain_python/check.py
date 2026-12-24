@@ -28,7 +28,7 @@ class U:
     def _lin(self, other: object, sign: float, value: float) -> U:
         """Combine the sources of self and of other with the sign of other."""
         o = other if isinstance(other, U) else U(float(other), 0.0, {})  # type: ignore[arg-type]
-        merged = dict(self.terms)
+        merged = self.terms.copy()
         for key, (source, coefficient) in o.terms.items():
             merged[key] = (source, merged.get(key, (source, 0.0))[1] + sign * coefficient)
         result = U(value, 0.0, merged)
