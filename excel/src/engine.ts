@@ -25,7 +25,8 @@ export function call<T>(fn: () => T): T {
   } catch (error: unknown) {
     if (!(error instanceof FrameError)) throw error;
     const kind = error.status % 256;
-    const code = kind === STATUS.INVALID_INPUT || kind === STATUS.NO_VALUE ? "#NUM!" : "#VALUE!";
+    const bad = [STATUS.INVALID_INPUT, STATUS.NO_VALUE, STATUS.BAD_STD_DEV, STATUS.BAD_CORRELATION];
+    const code = bad.includes(kind) ? "#NUM!" : kind === STATUS.UNAVAILABLE ? "#N/A" : "#VALUE!";
     throw errorFactory(code, `${error.input}: ${error.reason}`);
   }
 }
