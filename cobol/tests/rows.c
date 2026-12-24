@@ -16,12 +16,16 @@ int rm_num(void *text, void *out);
 int rm_numf(void *text, void *out);
 int rm_summary(void);
 int rm_dump(void *label, int rc, void *data, size_t n);
+int rm_judge_list(int rc, void *out, int count, int single, void *names);
 int rm_dump_text(void *label, void *text);
 
 static FILE *rows_file;
 static char line[LINE];
 static char want[64];
 static double expect_o, expect_scale, expect_k;
+/* The lists of the o and scale columns, for rows that check many values. */
+static double list_o[MAXARG], list_scale[MAXARG];
+static int list_count;
 static int total, failures;
 
 /* A COBOL table of 32 bytes: the text, then spaces. */
@@ -67,6 +71,21 @@ int rm_next(void *name, void *a, void *f) {
     expect_o = strtod(part[3], NULL);
     expect_scale = strtod(part[4], NULL);
     expect_k = strtod(part[5], NULL);
+    /* The groups of a row (model; extra values) are one list for the COBOL program. */
+    for (char *c = part[1]; *c; c++)
+        if (*c == ';') *c = ',';
+    list_count = 0;
+    for (char *v = part[3]; *v && list_count < MAXARG; list_count++) {
+        char *end;
+        list_o[list_count] = strtod(v, &end);
+        v = *end == ',' ? end + 1 : end;
+    }
+    for (char *v = part[4], *end = v; *v && end; v = *end == ',' ? end + 1 : end) {
+        static int at;
+        at = (v == part[4]) ? 0 : at + 1;
+        list_scale[at < MAXARG ? at : MAXARG - 1] = strtod(v, &end);
+        if (end == v) break;
+    }
     for (char *v = part[1]; *v && count < MAXARG; count++) {
         char *end;
         values[count] = strtod(v, &end);
@@ -112,6 +131,27 @@ int rm_judge(int rc, void *out, int count, int index, int single, void *names) {
         double tiny = ldexp(1.0, single ? -126 : -1022);
         double y = single ? (double)s[index] : d[index];
         ok = fabs(y - expect_o) <= expect_k * (eps * expect_scale + tiny);
+    } else if (ok) {
+        for (int i = 0; i < count; i++) ok &= (single ? (double)s[i] : d[i]) == 91.0;
+    }
+    if (!ok && ++failures <= 20) printf("FAIL row %d: status %d, want %s\n", total, rc, want);
+    return 0;
+}
+
+/* Like rm_judge, but every value of out must agree with the lists o and scale of the row. */
+int rm_judge_list(int rc, void *out, int count, int single, void *names) {
+    const double *d = out;
+    const float *s = out;
+    int ok = rc == wanted_code((const char *)names);
+    total++;
+    if (ok && rc == 0) {
+        double eps = ldexp(1.0, single ? -23 : -52);
+        double tiny = ldexp(1.0, single ? -126 : -1022);
+        ok = count == list_count;
+        for (int i = 0; ok && i < count; i++) {
+            double y = single ? (double)s[i] : d[i];
+            ok = fabs(y - list_o[i]) <= expect_k * (eps * list_scale[i] + tiny);
+        }
     } else if (ok) {
         for (int i = 0; i < count; i++) ok &= (single ? (double)s[i] : d[i]) == 91.0;
     }
