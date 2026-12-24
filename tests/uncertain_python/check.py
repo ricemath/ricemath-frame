@@ -34,9 +34,9 @@ class U:
     def _lin(self, other: object, sign: float, value: float) -> U:
         """Combine the sources of self and of other with the sign of other."""
         o = other if isinstance(other, U) else U(float(other), 0.0, {})  # type: ignore[arg-type]
-        merged: dict[int, tuple[U, float]] = dict(self.terms)
+        merged: dict[int, tuple[U, float]] = self.terms.copy()
         for key, (source, coefficient) in o.terms.items():
-            previous = merged[key][1] if key in merged else 0.0
+            previous = merged.get(key, (source, 0.0))[1]
             merged[key] = (source, previous + sign * coefficient)
         result = U(value, 0.0, merged)
         result.std_dev = math.sqrt(sum((c * s.std_dev) ** 2 for s, c in merged.values()))
