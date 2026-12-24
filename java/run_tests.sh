@@ -12,6 +12,8 @@ case "$(uname -s)" in
     *) native_file="$PWD/target/release/libricemath_frame_capi.so" ;;
 esac
 java --enable-native-access=ALL-UNNAMED -Dricemath.frame.lib="$native_file" -cp target/java com.ricemath.frame.FrameTest
+java --enable-native-access=ALL-UNNAMED -Dricemath.frame.lib="$native_file" -cp target/java com.ricemath.frame.UncertainTest
+python3 -I tools/gen_java_uncertain.py --check
 cc -std=c99 -Wall -Wextra -Werror -pedantic -Icapi/include java/src/test/c/reference.c target/release/libricemath_frame_capi.a -ldl -lpthread -lm -o target/java-reference
 target/java-reference > target/java-reference.tsv
 java --enable-native-access=ALL-UNNAMED -Dricemath.frame.lib="$native_file" -cp target/java com.ricemath.frame.ReferenceTest target/java-reference.tsv
