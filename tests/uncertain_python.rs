@@ -1,4 +1,4 @@
-//! Runs the Python checks of the uncertain path (tests/uncertain_python/check.py).
+//! Runs the Python checks of the uncertain path (`tests/uncertain_python/check.py`).
 
 mod outside_program;
 use std::process::Command;
