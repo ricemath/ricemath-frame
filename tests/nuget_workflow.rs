@@ -19,8 +19,10 @@ fn only_a_v_tag_publishes() {
         .split("\n  publish:\n")
         .nth(1)
         .expect("publish job");
-    assert!(publish
-        .contains("if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')"));
+    assert!(
+        publish
+            .contains("if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')")
+    );
     assert!(publish.contains("environment: nuget"));
     assert!(publish.contains("NUGET_API_KEY is not set"));
     assert!(publish.contains("already on NuGet"));
