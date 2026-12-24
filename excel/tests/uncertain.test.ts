@@ -63,7 +63,7 @@ await test("Given the reference table, when the _U functions run, then value and
 });
 
 await test("Given empty standard deviation cells, when run, then the std_dev is 0", (): void => {
-  const cells = udf["fef_uniform_u"]?.(
+  const cells = udf.fef_uniform_u?.(
     -10,
     4,
     undefined as unknown as number,
@@ -74,18 +74,18 @@ await test("Given empty standard deviation cells, when run, then the std_dev is 
 });
 
 await test("Given a bad std_dev, when run, then the error names std_dev", (): void => {
-  assert.throws(() => udf["fef_uniform_u"]?.(-10, 4, -1, 0), /#NUM!.*std_dev/);
-  assert.throws(() => udf["fef_uniform_u"]?.(-10, 4, Number.NaN, 0), /std_dev/);
+  assert.throws(() => udf.fef_uniform_u?.(-10, 4, -1, 0), /#NUM!.*std_dev/);
+  assert.throws(() => udf.fef_uniform_u?.(-10, 4, Number.NaN, 0), /std_dev/);
 });
 
 await test("Given a range edge within 2 std_dev, when run, then the note has near_limit", (): void => {
-  const cells = udf["fef_uniform_u"]?.(-10, 4, 0, 3);
+  const cells = udf.fef_uniform_u?.(-10, 4, 0, 3);
   assert.ok(cells?.every((row) => String(row[2]).startsWith("near_limit")));
 });
 
 await test("Given the release code, when it is bad, then the call is refused", (): void => {
-  assert.throws(() => udf["released_local_stiffness_u"]?.(200, 1, 2, 4, 9, 0, 0, 0, 0));
-  assert.equal(udf["released_local_stiffness_u"]?.(200, 1, 2, 4, 1, 0, 0, 0, 0).length, 36);
+  assert.throws(() => udf.released_local_stiffness_u?.(200, 1, 2, 4, 9, 0, 0, 0, 0));
+  assert.equal(udf.released_local_stiffness_u?.(200, 1, 2, 4, 1, 0, 0, 0, 0).length, 36);
 });
 
 await test("Given the plain functions, when listed, then each _U function has its plain name", (): void => {
