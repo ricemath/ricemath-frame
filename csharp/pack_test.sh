@@ -33,7 +33,7 @@ printf '%s\n' "$listing" | grep -q 'README.md'
 meta=$(python3 -c "import sys,zipfile
 z=zipfile.ZipFile(sys.argv[1])
 print(z.read([n for n in z.namelist() if n.endswith('.nuspec')][0]).decode())" "$nupkg")
-for field in "<id>RiceMath.Frame</id>" "<version>$version</version>" "<license type=\"expression\">MIT OR Apache-2.0</license>" "<readme>README.md</readme>" "<repository type=\"git\" url=\"https://github.com/ricemath/ricemath-frame\"" "<projectUrl>https://ricemath.com</projectUrl>"; do
+for field in "<id>RiceMath.Frame</id>" "<version>$version</version>" "<license type=\"expression\">MIT OR Apache-2.0</license>" "<readme>README.md</readme>" "<repository type=\"git\" url=\"https://github.com/ricemath/ricemath-frame\"" "<projectUrl>https://ricemath.com/</projectUrl>"; do
     printf '%s\n' "$meta" | grep -qF "$field" || { printf 'C#: the package metadata lacks %s\n' "$field" >&2; exit 1; }
 done
 if printf '%s\n' "$meta" | grep -q '<dependency '; then
