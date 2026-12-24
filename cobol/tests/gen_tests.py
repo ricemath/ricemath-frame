@@ -15,6 +15,11 @@ ELEMENT_FIXTURES = [
     *("released_local_stiffness", "released_fixed_end", "fef_uniform", "fef_partial_uniform"),
     *("fef_point", "fef_couple", "fef_linear", "fef_axial_uniform", "fef_axial_point"),
     *("fef_thermal", "local_load", "projected_load", "section_forces", "section_deflection"),
+    *("frame_local_geometric_stiffness", "frame_global_geometric_stiffness"),
+    *("timoshenko_local_stiffness", "timoshenko_global_stiffness"),
+    *("spring_local_stiffness", "spring_fixed_end"),
+    *("section_forces_point", "section_forces_linear", "section_forces_couple"),
+    *("section_deflection_point", "section_deflection_linear", "section_deflection_couple"),
 ]
 # Inputs of the comparison with C. Any value serves: both programs use the same one.
 SCALARS = {"e": "200000000", "g": "80000000", "area": "0.01", "a": "1", "b": "3", "l": "4"}

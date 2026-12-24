@@ -34,8 +34,15 @@ static void pad(char out[32], const char *text) {
 int rm_open(void *path) {
     rows_file = fopen((const char *)path, "r");
     if (!rows_file) return 1;
-    while (fgets(line, LINE, rows_file))
-        if (strncmp(line, "function\t", 9) == 0) return 0;
+    /* Skip the comment lines and an optional header; the first row stays unread. */
+    long start = ftell(rows_file);
+    while (fgets(line, LINE, rows_file)) {
+        if (line[0] != '#') {
+            if (strncmp(line, "function\t", 9) != 0) fseek(rows_file, start, SEEK_SET);
+            return 0;
+        }
+        start = ftell(rows_file);
+    }
     return 1;
 }
 
@@ -47,7 +54,9 @@ int rm_next(void *name, void *a, void *f) {
     char *part[9];
     char *at = line;
     int count = 0;
-    if (!fgets(line, LINE, rows_file)) return 0;
+    do {
+        if (!fgets(line, LINE, rows_file)) return 0;
+    } while (line[0] == '#' || line[0] == '\n');
     for (int i = 0; i < 9; i++) {
         part[i] = at;
         at += strcspn(at, "\t\n");
@@ -75,9 +84,9 @@ static int wanted_code(const char *names) {
     if (strcmp(want, "-") == 0) return 0;
     if (strcmp(want, "Unstable") == 0) return 2;
     if (strcmp(want, "NoValue") == 0) return 3;
+    /* An error is "InvalidInput:name" or only the name of the argument. */
     bad = strchr(want, ':');
-    if (!bad) return -1;
-    bad++;
+    bad = bad ? bad + 1 : want;
     for (int i = 0; i < 6; i++)
         if (strcmp(bad, model[i]) == 0) bad = "model";
     for (const char *p = names; *p; position++) {

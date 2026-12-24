@@ -26,6 +26,12 @@ build replay "$out/replay.cob" cobol/tests/rows.c
 build replay_f32 "$out/replay_f32.cob" cobol/tests/rows.c
 "$out/replay_f32" tests/fixtures/values_f32.tsv
 
+# Reference files of tests/data: the element, spring, section and Timoshenko rows.
+for data in geometric timoshenko semi_rigid diagram_loads diagram_deflection; do
+  "$out/replay" "tests/data/$data.tsv"
+  "$out/replay_f32" "tests/data/${data}_f32.tsv"
+done
+
 build calls "$out/calls.cob" cobol/tests/rows.c
 cc -std=c99 -Wall -Wextra -Werror -I capi/include "$out/calls.c" cobol/tests/rows.c \
   "$lib/libricemath_frame_capi.a" -ldl -lpthread -lm -o "$out/calls-c"
