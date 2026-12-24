@@ -150,6 +150,9 @@ class:
 | `NullPointerError` | `ValueError` | 4 |
 | `PanicError` | `RuntimeError` | 5 |
 | `UnknownError` | `RuntimeError` | any other kind |
+| `BadStdDevError` | `ValueError` | 7 (a `std_dev` is negative, infinite or NaN) |
+| `BadCorrelationError` | `ValueError` | 8 (the correlation of the inputs is not valid) |
+| `UnavailableError` | `ArithmeticError` | 9 (every output has no correct `std_dev`) |
 | `LibraryNotFoundError` | `OSError` | no C call (the import failed) |
 
 The enum `Release` (`IntEnum`) is the other public class; it holds the release codes of the C
@@ -158,6 +161,13 @@ library:
 | Class | Also derives from | C constants |
 |---|---|---|
 | `Release` | `enum.IntEnum` | `RM_FRAME_RELEASE_NEITHER` to `RM_FRAME_RELEASE_BOTH` (0 to 3) |
+
+The classes for numbers with an uncertainty (see the section below) are:
+
+| Class | Base | Use |
+|---|---|---|
+| `NearLimitWarning` | `UserWarning` | An input is within 2 standard deviations of the end of its range. |
+| `UncertainResult` | `object` | The result of a call with an uncertain input; `unavailable` maps a field to its reason. |
 
 The fields of a `FrameError` copy the status code and the detail struct of the C call: `status`,
 `kind`, `kind_name`, `name` (the field name), `reason`, `position` (the argument position, or
