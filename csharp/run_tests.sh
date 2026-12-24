@@ -20,3 +20,5 @@ env -u RICEMATH_FRAME_LIB LD_LIBRARY_PATH="$PWD/target/release" DYLD_LIBRARY_PAT
 if out=$(env RICEMATH_FRAME_LIB=/nonexistent/none.so dotnet target/csharp/bin/RiceMath.Frame.Tests/Debug/net10.0/RiceMath.Frame.Tests.dll "$PWD" 2>&1); then
     :
 fi
+# Pack for this platform and replay from the local package folder.
+bash csharp/pack_test.sh
