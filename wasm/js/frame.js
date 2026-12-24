@@ -40,7 +40,7 @@ export class FrameError extends Error {
 /** @typedef {'list' | 'solve' | 'pdelta'} ResultShape */
 /** @typedef {Float64Array | import('./frame.js').SolveResult | import('./frame.js').PDeltaResult} Result */
 /** @typedef {(name: string, args: Input[]) => Float64Array} Call */
-/** @typedef {((...args: Input[]) => Result) & {argNames: readonly string[]}} Wrapper */
+/** @typedef {((...args: Input[]) => Result | UncertainResult) & {argNames: readonly string[]}} Wrapper */
 /** @type {Array<[string, string, string[], ResultShape]>} */
 const MEMBERS = [
   ['frameLocalStiffness', 'frame_local_stiffness', ['e', 'a', 'i', 'l'], 'list'],
