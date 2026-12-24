@@ -1731,6 +1731,17 @@ unstable: the stiffness matrix is singular at dof {dof}
 no value: {reason}
 ```
 
+## Numbers with an uncertainty
+
+Read this section only if your inputs are measured numbers. A plain call, as above, does not change. A function with the suffix `U` takes one `Measured` number (a value and a standard deviation) for each input, in the order of the plain function, and gives each output as an `Uncertain` with the same value as the plain call.
+
+```go
+plain, _ := FefUniform(-10.0, 4.0)
+measured, _ := FefUniformU(Measured{Value: -10, StdDev: 0.5}, Exact(4))
+```
+
+`Exact(x)` is an input with no uncertainty. The `StdDev` field of each output is its standard deviation. The `Warning` field is not empty when an input plus or minus 2 standard deviations leaves its range. The inputs count as independent; `FefUniformPropagate` takes arrays and a correlation matrix. See the guide [Numbers with an uncertainty](../docs/guide/numbers-with-an-uncertainty.md).
+
 ## Number types
 
 The type set `Float` holds `float32`, `float64` and every type with one of them as its underlying type. Go infers the type from the arguments. To choose, write the type in brackets, for example `frame.FefUniform[float32](-10, 4)`. A call with `float32` does its steps in `float32`. The record types `Bar`, `Member`, `Support`, `NodalLoad`, `MemberLoad`, `LinearLoad`, `Truss` and `Frame` take the same type parameter. `Release` is the hinge type, with the values `ReleaseNeither`, `ReleaseStart`, `ReleaseEnd` and `ReleaseBoth`.

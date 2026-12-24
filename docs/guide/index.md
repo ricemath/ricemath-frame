@@ -8,6 +8,7 @@ Find the page for your plane frame or truss analysis task: displacements, reacti
 - [Compute element stiffness and end releases](element-stiffness-and-end-releases.md): Build local and global stiffness matrices and add end hinges by static condensation.
 - [Compute fixed-end forces from member loads](fixed-end-forces-from-member-loads.md): Turn uniform, partial, point, couple, varying, axial and thermal loads into fixed-end forces, and rotate or project distributed loads.
 - [Compute beam section forces and deflection](beam-section-forces-and-deflection.md): Get axial force, shear force, bending moment and local displacement at a station on a member.
+- [Numbers with an uncertainty](numbers-with-an-uncertainty.md): Use measured inputs (a value and a standard deviation) and get results with a standard deviation. Plain calls do not change.
 
 ## Which function do I need?
 
