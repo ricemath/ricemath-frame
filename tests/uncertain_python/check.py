@@ -103,9 +103,11 @@ def error_of(call: Callable[[], object]) -> Exception | None:
 def run_error_checks() -> None:
     """Check that errors name the input and that near_limit warns."""
     bad = error_of(lambda: pf.fef_uniform(U(2.0, -1.0), 5.0))
-    check("bad_std_dev_name", ok=isinstance(bad, pf.BadStdDevError) and getattr(bad, "name", None) == "w")
+    named_w = getattr(bad, "name", None) == "w"
+    check("bad_std_dev_name", ok=isinstance(bad, pf.BadStdDevError) and named_w)
     low = error_of(lambda: pf.fef_uniform(U(2.0, 0.1), U(-5.0, 0.1)))
-    check("plain_error_class", ok=isinstance(low, pf.InvalidInputError) and getattr(low, "name", None) == "l")
+    named_l = getattr(low, "name", None) == "l"
+    check("plain_error_class", ok=isinstance(low, pf.InvalidInputError) and named_l)
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
         near = pf.fef_uniform(2.0, U(0.1, 0.06))
