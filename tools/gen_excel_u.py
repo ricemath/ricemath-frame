@@ -1,4 +1,7 @@
-"""Write the _U functions of the Excel add-in and of the XLL. Run: python3 -I tools/gen_excel_u.py [--check]."""
+"""Write the _U functions of the Excel add-in and of the XLL.
+
+Run: python3 -I tools/gen_excel_u.py [--check].
+"""
 
 import re
 import sys
@@ -13,10 +16,12 @@ OUTPUTS = re.compile(r'\("(\w+)", \d+, (\d+), (?:true|false)\)')
 
 
 def camel(name: str) -> str:
+    """Turn a snake_case name into camelCase."""
     return re.sub(r"_([a-z0-9])", lambda m: m.group(1).upper(), name)
 
 
 def rows() -> list[tuple[str, list[str], bool, int]]:
+    """Read the exported functions: name, inputs, release flag, output count."""
     exports = (ROOT / "capi/src/uncertain_exports.rs").read_text()
     table = (ROOT / "wasm/src/uncertain_table.rs").read_text()
     outputs = {m[0]: int(m[1]) for m in OUTPUTS.findall(table)}
@@ -57,6 +62,7 @@ TS_HEAD = [
 
 
 def ts() -> str:
+    """Return the TypeScript source of the add-in."""
     out = list(TS_HEAD)
     for name, args, rel, _m in rows():
         up = name.upper()
@@ -73,14 +79,16 @@ def ts() -> str:
         out += [f" * @param {a} Value of {a}, as in {up}." for a in args]
         if rel:
             out.append(
-                " * @param release Release code as in the plain function; it has no standard deviation."
+                " * @param release Release code as in the plain function;"
+                " it has no standard deviation."
             )
         out += [
             f" * @param {s} Standard deviation of {a}, same unit; an empty cell counts as 0."
             for a, s in zip(args, sd, strict=True)
         ]
         out.append(
-            " * @returns One row per output: value, std_dev, note (empty, near_limit warning, or reason). */"
+            " * @returns One row per output: value, std_dev, note"
+            " (empty, near_limit warning, or reason). */"
         )
         out.append(f"export function {name}_u({sig}): R {{")
         out.append(
@@ -90,7 +98,8 @@ def ts() -> str:
     return "\n".join(out) + "\n"
 
 
-def params_of(args: list[str], rel: bool) -> str:
+def params_of(args: list[str], *, rel: bool) -> str:
+    """Return the C parameter list of one XLL function."""
     return ", ".join(
         ["double " + a for a in args]
         + (["double release"] if rel else [])
@@ -99,34 +108,41 @@ def params_of(args: list[str], rel: bool) -> str:
 
 
 def xll_impl() -> str:
+    """Return the XLL adapter source."""
     out = [f"/* {HEAD} */"]
     for name, args, rel, m in rows():
         n = len(args)
-        params = params_of(args, rel)
+        params = params_of(args, rel=rel)
         relarg = "rel, " if rel else ""
         out.append(
-            f"static int32_t uadapt_{name}(const double *v, const double *s, int32_t rel, double *ov, double *os, int32_t *on, double *g, rm_frame_error_detail *d) {{"
+            f"static int32_t uadapt_{name}(const double *v, const double *s, int32_t rel, "
+            "double *ov, double *os, int32_t *on, double *g, rm_frame_error_detail *d) {"
         )
         out.append(
-            f"    {'' if rel else '(void)rel; '}return rm_frame_{name}_propagate(v, s, NULL, {relarg}ov, os, on, g, d);"
+            f"    {'' if rel else '(void)rel; '}return rm_frame_{name}_propagate("
+            f"v, s, NULL, {relarg}ov, os, on, g, d);"
         )
         out.append("}")
         out.append(
-            f"static const char *const uname_{name}[] = {{{', '.join(chr(34) + a + chr(34) for a in args)}}};"
+            f"static const char *const uname_{name}[] = "
+            f"{{{', '.join(chr(34) + a + chr(34) for a in args)}}};"
         )
         out.append(f"__declspec(dllexport) XLOPER12 *WINAPI xll_{name}_u({params});")
         out.append(f"__declspec(dllexport) XLOPER12 *WINAPI xll_{name}_u({params}) {{")
         out.append(
-            f"    const double v[{n}] = {{{', '.join(args)}}}; const double s[{n}] = {{{', '.join('sd_' + a for a in args)}}};"
+            f"    const double v[{n}] = {{{', '.join(args)}}}; "
+            f"const double s[{n}] = {{{', '.join('sd_' + a for a in args)}}};"
         )
         out.append(
-            f"    return u_run(uadapt_{name}, uname_{name}, v, s, {'release' if rel else '0'}, {int(rel)}, {m}, {n});"
+            f"    return u_run(uadapt_{name}, uname_{name}, v, s, "
+            f"{'release' if rel else '0'}, {int(rel)}, {m}, {n});"
         )
         out.append("}")
     return "\n".join(out) + "\n"
 
 
 def xll_list() -> str:
+    """Return the XLL registration list."""
     out = [f"/* {HEAD} */"]
     for name, args, rel, m in rows():
         typ = "QB" + "B" * (2 * len(args) + int(rel)) + "$"
@@ -139,8 +155,9 @@ def xll_list() -> str:
 
 
 def xll_calls() -> str:
+    """Return the XLL test call table."""
     out = [f"/* {HEAD} */"]
-    for name, args, rel, m in rows():
+    for name, args, rel, _m in rows():
         n = len(args)
         total = n + int(rel)
         types = ", ".join(["double"] * (total + n))
@@ -149,15 +166,19 @@ def xll_calls() -> str:
             f"static XLOPER12 *ucall_{name}(FARPROC address, const double *x, const double *s) {{"
         )
         out.append(
-            f"    XLOPER12 *(WINAPI *fn)({types}) = NULL; memcpy((void *)&fn, (const void *)&address, sizeof(fn)); return fn({vals});"
+            f"    XLOPER12 *(WINAPI *fn)({types}) = NULL; "
+            "memcpy((void *)&fn, (const void *)&address, sizeof(fn)); "
+            f"return fn({vals});"
         )
         out.append("}")
         plain = ", ".join([f"x[{k}]" for k in range(n)] + ([f"(int32_t)x[{n}]"] if rel else []))
         out.append(
-            f"static int32_t uplain_{name}(const double *x, double *out) {{ return rm_frame_{name}({plain}, out, NULL); }}"
+            f"static int32_t uplain_{name}(const double *x, double *out) "
+            f"{{ return rm_frame_{name}({plain}, out, NULL); }}"
         )
     out.append(
-        "static const struct { const char *name; size_t n; size_t m; int rel; UCall call; UPlain plain; } utable[] = {"
+        "static const struct { const char *name; size_t n; size_t m; int rel; "
+        "UCall call; UPlain plain; } utable[] = {"
     )
     out += [
         f'    {{"{name}", {len(args)}, {m}, {int(rel)}, ucall_{name}, uplain_{name}}},'
@@ -176,6 +197,7 @@ FILES = {
 
 
 def main() -> int:
+    """Write or check the generated files."""
     check = "--check" in sys.argv
     bad = 0
     for path, make in FILES.items():
