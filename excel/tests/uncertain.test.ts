@@ -8,8 +8,8 @@ import * as plain from "../src/functions.ts";
 import * as uncertain from "../src/functions_u.ts";
 
 const root = resolve(import.meta.dirname, "../..");
-const path = process.env.RICEMATH_FRAME_WASM;
-assert.ok(path, "RICEMATH_FRAME_WASM must name the wasm target");
+const path =
+  process.env.RICEMATH_FRAME_WASM ?? resolve(root, "target/wasm/ricemath_frame_wasm.wasm");
 setEngine(await load(await readFile(path)));
 setErrorFactory((code, message): Error => new Error(`${code}: ${message}`));
 type Cells = (number | string)[][];
