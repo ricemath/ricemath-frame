@@ -9,8 +9,9 @@ type Pair = { value: number; stdDev: number };
 function pair(value: N, sd: unknown): Pair {
   return { value, stdDev: sd === undefined || sd === null || sd === "" ? 0 : Number(sd) };
 }
-function release(value: N): number {
-  if (!Number.isInteger(value) || value < 0 || value > 3) throw new RangeError('release: out of range');
+function releaseCode(value: N): number {
+  if (!Number.isInteger(value) || value < 0 || value > 3)
+    throw new RangeError("release: out of range");
   return value;
 }
 /** One row for each output: value, std_dev, note. */
@@ -22,6 +23,7 @@ function table(r: UncertainResult): R {
     return [v, r.stdDev[k] ?? Number.NaN, warning];
   });
 }
+// prettier-ignore
 /** The uncertain form of FRAME_LOCAL_STIFFNESS: value, std_dev and note for each output.
  * @customfunction FRAME_LOCAL_STIFFNESS_U
  * @param e Value of e, as in FRAME_LOCAL_STIFFNESS.
@@ -36,6 +38,7 @@ function table(r: UncertainResult): R {
 export function frame_local_stiffness_u(e: N, a: N, i: N, l: N, sd_e: N, sd_a: N, sd_i: N, sd_l: N): R {
   return call(() => table(engine().f64.frameLocalStiffness(pair(e, sd_e), pair(a, sd_a), pair(i, sd_i), pair(l, sd_l))));
 }
+// prettier-ignore
 /** The uncertain form of FRAME_LOCAL_GEOMETRIC_STIFFNESS: value, std_dev and note for each output.
  * @customfunction FRAME_LOCAL_GEOMETRIC_STIFFNESS_U
  * @param n Value of n, as in FRAME_LOCAL_GEOMETRIC_STIFFNESS.
@@ -46,6 +49,7 @@ export function frame_local_stiffness_u(e: N, a: N, i: N, l: N, sd_e: N, sd_a: N
 export function frame_local_geometric_stiffness_u(n: N, l: N, sd_n: N, sd_l: N): R {
   return call(() => table(engine().f64.frameLocalGeometricStiffness(pair(n, sd_n), pair(l, sd_l))));
 }
+// prettier-ignore
 /** The uncertain form of RELEASED_LOCAL_STIFFNESS: value, std_dev and note for each output.
  * @customfunction RELEASED_LOCAL_STIFFNESS_U
  * @param e Value of e, as in RELEASED_LOCAL_STIFFNESS.
@@ -59,8 +63,9 @@ export function frame_local_geometric_stiffness_u(n: N, l: N, sd_n: N, sd_l: N):
  * @param sd_l Standard deviation of l, same unit; an empty cell counts as 0.
  * @returns One row per output: value, std_dev, note (empty, near_limit warning, or reason). */
 export function released_local_stiffness_u(e: N, a: N, i: N, l: N, release: N, sd_e: N, sd_a: N, sd_i: N, sd_l: N): R {
-  return call(() => table(engine().f64.releasedLocalStiffness(pair(e, sd_e), pair(a, sd_a), pair(i, sd_i), pair(l, sd_l), release(release))));
+  return call(() => table(engine().f64.releasedLocalStiffness(pair(e, sd_e), pair(a, sd_a), pair(i, sd_i), pair(l, sd_l), releaseCode(release))));
 }
+// prettier-ignore
 /** The uncertain form of TIMOSHENKO_LOCAL_STIFFNESS: value, std_dev and note for each output.
  * @customfunction TIMOSHENKO_LOCAL_STIFFNESS_U
  * @param e Value of e, as in TIMOSHENKO_LOCAL_STIFFNESS.
@@ -79,6 +84,7 @@ export function released_local_stiffness_u(e: N, a: N, i: N, l: N, release: N, s
 export function timoshenko_local_stiffness_u(e: N, g: N, a: N, a_shear: N, i: N, l: N, sd_e: N, sd_g: N, sd_a: N, sd_a_shear: N, sd_i: N, sd_l: N): R {
   return call(() => table(engine().f64.timoshenkoLocalStiffness(pair(e, sd_e), pair(g, sd_g), pair(a, sd_a), pair(a_shear, sd_a_shear), pair(i, sd_i), pair(l, sd_l))));
 }
+// prettier-ignore
 /** The uncertain form of SPRING_LOCAL_STIFFNESS: value, std_dev and note for each output.
  * @customfunction SPRING_LOCAL_STIFFNESS_U
  * @param e Value of e, as in SPRING_LOCAL_STIFFNESS.
@@ -97,6 +103,7 @@ export function timoshenko_local_stiffness_u(e: N, g: N, a: N, a_shear: N, i: N,
 export function spring_local_stiffness_u(e: N, a: N, i: N, l: N, k1: N, k2: N, sd_e: N, sd_a: N, sd_i: N, sd_l: N, sd_k1: N, sd_k2: N): R {
   return call(() => table(engine().f64.springLocalStiffness(pair(e, sd_e), pair(a, sd_a), pair(i, sd_i), pair(l, sd_l), pair(k1, sd_k1), pair(k2, sd_k2))));
 }
+// prettier-ignore
 /** The uncertain form of INCLINED_ROTATION: value, std_dev and note for each output.
  * @customfunction INCLINED_ROTATION_U
  * @param cos Value of cos, as in INCLINED_ROTATION.
@@ -107,6 +114,7 @@ export function spring_local_stiffness_u(e: N, a: N, i: N, l: N, k1: N, k2: N, s
 export function inclined_rotation_u(cos: N, sin: N, sd_cos: N, sd_sin: N): R {
   return call(() => table(engine().f64.inclinedRotation(pair(cos, sd_cos), pair(sin, sd_sin))));
 }
+// prettier-ignore
 /** The uncertain form of FEF_UNIFORM: value, std_dev and note for each output.
  * @customfunction FEF_UNIFORM_U
  * @param w Value of w, as in FEF_UNIFORM.
@@ -117,6 +125,7 @@ export function inclined_rotation_u(cos: N, sin: N, sd_cos: N, sd_sin: N): R {
 export function fef_uniform_u(w: N, l: N, sd_w: N, sd_l: N): R {
   return call(() => table(engine().f64.fefUniform(pair(w, sd_w), pair(l, sd_l))));
 }
+// prettier-ignore
 /** The uncertain form of FEF_PARTIAL_UNIFORM: value, std_dev and note for each output.
  * @customfunction FEF_PARTIAL_UNIFORM_U
  * @param w Value of w, as in FEF_PARTIAL_UNIFORM.
@@ -131,6 +140,7 @@ export function fef_uniform_u(w: N, l: N, sd_w: N, sd_l: N): R {
 export function fef_partial_uniform_u(w: N, a: N, b: N, l: N, sd_w: N, sd_a: N, sd_b: N, sd_l: N): R {
   return call(() => table(engine().f64.fefPartialUniform(pair(w, sd_w), pair(a, sd_a), pair(b, sd_b), pair(l, sd_l))));
 }
+// prettier-ignore
 /** The uncertain form of FEF_POINT: value, std_dev and note for each output.
  * @customfunction FEF_POINT_U
  * @param p Value of p, as in FEF_POINT.
@@ -143,6 +153,7 @@ export function fef_partial_uniform_u(w: N, a: N, b: N, l: N, sd_w: N, sd_a: N, 
 export function fef_point_u(p: N, a: N, l: N, sd_p: N, sd_a: N, sd_l: N): R {
   return call(() => table(engine().f64.fefPoint(pair(p, sd_p), pair(a, sd_a), pair(l, sd_l))));
 }
+// prettier-ignore
 /** The uncertain form of FEF_COUPLE: value, std_dev and note for each output.
  * @customfunction FEF_COUPLE_U
  * @param m Value of m, as in FEF_COUPLE.
@@ -155,6 +166,7 @@ export function fef_point_u(p: N, a: N, l: N, sd_p: N, sd_a: N, sd_l: N): R {
 export function fef_couple_u(m: N, a: N, l: N, sd_m: N, sd_a: N, sd_l: N): R {
   return call(() => table(engine().f64.fefCouple(pair(m, sd_m), pair(a, sd_a), pair(l, sd_l))));
 }
+// prettier-ignore
 /** The uncertain form of FEF_LINEAR: value, std_dev and note for each output.
  * @customfunction FEF_LINEAR_U
  * @param w1 Value of w1, as in FEF_LINEAR.
@@ -171,6 +183,7 @@ export function fef_couple_u(m: N, a: N, l: N, sd_m: N, sd_a: N, sd_l: N): R {
 export function fef_linear_u(w1: N, w2: N, a: N, b: N, l: N, sd_w1: N, sd_w2: N, sd_a: N, sd_b: N, sd_l: N): R {
   return call(() => table(engine().f64.fefLinear(pair(w1, sd_w1), pair(w2, sd_w2), pair(a, sd_a), pair(b, sd_b), pair(l, sd_l))));
 }
+// prettier-ignore
 /** The uncertain form of FEF_AXIAL_UNIFORM: value, std_dev and note for each output.
  * @customfunction FEF_AXIAL_UNIFORM_U
  * @param n Value of n, as in FEF_AXIAL_UNIFORM.
@@ -181,6 +194,7 @@ export function fef_linear_u(w1: N, w2: N, a: N, b: N, l: N, sd_w1: N, sd_w2: N,
 export function fef_axial_uniform_u(n: N, l: N, sd_n: N, sd_l: N): R {
   return call(() => table(engine().f64.fefAxialUniform(pair(n, sd_n), pair(l, sd_l))));
 }
+// prettier-ignore
 /** The uncertain form of FEF_AXIAL_POINT: value, std_dev and note for each output.
  * @customfunction FEF_AXIAL_POINT_U
  * @param p Value of p, as in FEF_AXIAL_POINT.
@@ -193,6 +207,7 @@ export function fef_axial_uniform_u(n: N, l: N, sd_n: N, sd_l: N): R {
 export function fef_axial_point_u(p: N, a: N, l: N, sd_p: N, sd_a: N, sd_l: N): R {
   return call(() => table(engine().f64.fefAxialPoint(pair(p, sd_p), pair(a, sd_a), pair(l, sd_l))));
 }
+// prettier-ignore
 /** The uncertain form of FEF_THERMAL: value, std_dev and note for each output.
  * @customfunction FEF_THERMAL_U
  * @param e Value of e, as in FEF_THERMAL.
@@ -213,6 +228,7 @@ export function fef_axial_point_u(p: N, a: N, l: N, sd_p: N, sd_a: N, sd_l: N): 
 export function fef_thermal_u(e: N, a: N, i: N, alpha: N, dt: N, dt_grad: N, depth: N, sd_e: N, sd_a: N, sd_i: N, sd_alpha: N, sd_dt: N, sd_dt_grad: N, sd_depth: N): R {
   return call(() => table(engine().f64.fefThermal(pair(e, sd_e), pair(a, sd_a), pair(i, sd_i), pair(alpha, sd_alpha), pair(dt, sd_dt), pair(dt_grad, sd_dt_grad), pair(depth, sd_depth))));
 }
+// prettier-ignore
 /** The uncertain form of FRAME3D_LOCAL_STIFFNESS: value, std_dev and note for each output.
  * @customfunction FRAME3D_LOCAL_STIFFNESS_U
  * @param e Value of e, as in FRAME3D_LOCAL_STIFFNESS.
@@ -233,6 +249,7 @@ export function fef_thermal_u(e: N, a: N, i: N, alpha: N, dt: N, dt_grad: N, dep
 export function frame3d_local_stiffness_u(e: N, g: N, area: N, iy: N, iz: N, j: N, l: N, sd_e: N, sd_g: N, sd_area: N, sd_iy: N, sd_iz: N, sd_j: N, sd_l: N): R {
   return call(() => table(engine().f64.frame3dLocalStiffness(pair(e, sd_e), pair(g, sd_g), pair(area, sd_area), pair(iy, sd_iy), pair(iz, sd_iz), pair(j, sd_j), pair(l, sd_l))));
 }
+// prettier-ignore
 /** The uncertain form of FRAME3D_AMPLIFY_P_DELTA_AF: value, std_dev and note for each output.
  * @customfunction FRAME3D_AMPLIFY_P_DELTA_AF_U
  * @param first_order Value of first_order, as in FRAME3D_AMPLIFY_P_DELTA_AF.
