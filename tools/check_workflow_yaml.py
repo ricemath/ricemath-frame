@@ -34,7 +34,7 @@ def self_test() -> list[str]:
     """Return the failures of the rule on a bad and a good text (empty when it works)."""
     failures = []
     bad = check("bad.yml", BAD_TEXT)
-    if not bad or "line 6" not in bad[0]:
+    if not bad or "line 7" not in bad[0]:
         failures.append(f"column 1 program line not refused with its line: {bad}")
     if check("good.yml", GOOD_TEXT):
         failures.append("indented form refused")

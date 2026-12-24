@@ -1,0 +1,3 @@
+- Indented the embedded Python in maven.yml and cpan.yml by the `run: |` indentation.
+- Added tools/check_workflow_yaml.py (PyYAML; --self-test) and a gate step in tools/gate.sh.
+- Self-test and the check on .github/workflows pass; ruff is clean. Full gate not run here.
