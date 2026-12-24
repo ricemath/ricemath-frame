@@ -6,6 +6,8 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 
 use core::ffi::c_char;
+
+pub mod uncertain;
 use ricemath_frame::{Error, Release};
 
 // The core functions return errors and do not panic. A static library is the last Rust artifact of a firmware image, so it must hold the handler. Firmware links one Rust static library only.
@@ -226,7 +228,7 @@ pub extern "C" fn rm_frame_error_kind_name(code: i32) -> *const c_char {
         RM_FRAME_NULL_POINTER => c"null_pointer",
         RM_FRAME_PANIC => c"panic",
         RM_FRAME_UNKNOWN_ERROR => c"unknown_error",
-        _ => c"unknown",
+        kind => uncertain::kind_name(kind).unwrap_or(c"unknown"),
     }
     .as_ptr()
 }

@@ -347,6 +347,7 @@ cargo build --offline --locked $J --no-default-features --target thumbv7em-none-
 
 step "C library: header is generated"
 python3 -I tools/gen_capi.py --check
+python3 -I tools/gen_capi_uncertain.py --check
 
 step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-frame-capi
@@ -355,6 +356,12 @@ mkdir -p target/capi
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_frame_capi.a -ldl -lpthread -lm -o target/capi/smoke
 target/capi/smoke
+
+step "C library: uncertain header, C99 and C++ programs with a second header of the same types"
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include -I capi/tests capi/tests/uncertain_smoke.c target/release/libricemath_frame_capi.a -ldl -lpthread -lm -o target/capi/uncertain_smoke
+target/capi/uncertain_smoke
+g++ -std=c++11 -Wall -Wextra -Werror -I capi/include -I capi/tests -x c++ capi/tests/uncertain_smoke.c -x none target/release/libricemath_frame_capi.a -ldl -lpthread -lm -o target/capi/uncertain_smoke_cpp
+target/capi/uncertain_smoke_cpp
 
 step "C library: no_std static library for thumbv7em-none-eabihf"
 cargo rustc --offline --locked $J --release -p ricemath-frame-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf -- -D warnings
