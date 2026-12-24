@@ -41,4 +41,5 @@ static XLOPER12 *u_run(UAdapter fn, const char *const *names, const double *v, c
     result.xltype = xltypeMulti; result.val.array.lparray = entries; result.val.array.rows = (int32_t)m; result.val.array.columns = 3;
     return &result;
 }
+#include "ricemath_frame_uncertain.h"
 #include "udf_u_impl.h"
