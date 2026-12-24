@@ -82,7 +82,7 @@ int rm_next(void *name, void *a, void *f) {
         if (*at) *at++ = 0;
     }
     /* A row with a case column (tests/data/truss_imposed.tsv) has 8 columns: drop the case. */
-    if (*part[7]) {
+    if (*part[7] && !*part[8] && strstr(part[0], "_imposed")) {
         for (int i = 1; i < 8; i++) part[i] = part[i + 1];
         if (strcmp(part[1], "-") == 0) part[1] = first_args;
         else if (!first_args[0]) snprintf(first_args, sizeof first_args, "%s", part[1]);
