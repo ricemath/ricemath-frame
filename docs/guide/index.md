@@ -31,5 +31,6 @@ Find the page for your plane frame or truss analysis task: displacements, reacti
 | Load in global axes on an inclined member, load per horizontal projected length | `local_load`, `projected_load` | [Member loads](fixed-end-forces-from-member-loads.md) |
 | Shear force and bending moment diagram values, axial force along a beam (full-span uniform loads only) | `section_forces` | [Section results](beam-section-forces-and-deflection.md) |
 | Beam deflection at a point, deflected shape (full-span uniform transverse load only) | `section_deflection` | [Section results](beam-section-forces-and-deflection.md) |
+| Measured input with a standard deviation, result with a std_dev, warning near a limit | `fef_uniform_u` | [Uncertainty](numbers-with-an-uncertainty.md) |
 
 These are pure mechanics results for a linear elastic, small-displacement, 2-D model, with no design check. See the [README](../../README.md#functions) for all inputs and units.

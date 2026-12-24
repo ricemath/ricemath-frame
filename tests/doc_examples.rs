@@ -538,6 +538,7 @@ fn readme_indexes_root_functions() {
             "## Install",
             "## Quick start",
             "## Functions",
+            "## Numbers with an uncertainty",
             "## Errors",
             "## Number types",
             "## Accuracy",
