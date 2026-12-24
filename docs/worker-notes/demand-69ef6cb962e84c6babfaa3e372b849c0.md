@@ -8,3 +8,4 @@ Start: gate failed on prettier of excel/src/functions_u.ts; check whether file d
 - 2026-12-24T23:44:39Z launcher: no commit for 60 s; 454 s elapsed. Files changed so far: docs/worker-notes/demand-69ef6cb962e84c6babfaa3e372b849c0.md.
 - 2026-12-24T23:45:40Z launcher: no commit for 60 s; 515 s elapsed. Files changed so far: docs/worker-notes/demand-69ef6cb962e84c6babfaa3e372b849c0.md.
 - 2026-12-24T23:46:41Z launcher: no commit for 60 s; 575 s elapsed. Files changed so far: docs/worker-notes/demand-69ef6cb962e84c6babfaa3e372b849c0.md.
+Prettier check passes now; running full gate in background (log /tmp/gate2.log).
