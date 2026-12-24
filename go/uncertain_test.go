@@ -14,16 +14,16 @@ func TestUncertainValueBitsAndExact(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	plain, _ := FefPartialUniform(-10.0, 0.5, 2.0, 4.0)
+	plain := must(FefPartialUniform(-10.0, 0.5, 2.0, 4.0))
 	for k := range plain {
 		if math.Float64bits(u[k].Value) != math.Float64bits(plain[k]) || u[k].StdDev != 0 {
 			t.Fatalf("output %d: %v vs %v", k, u[k], plain[k])
 		}
 	}
-	p, _ := FefPoint(10.0, 1.5, 5.0)
-	up, _ := FefPointU(Exact(10), Exact(1.5), Exact(5))
-	c, _ := FefCouple(7.0, 1.5, 5.0)
-	uc, _ := FefCoupleU(Exact(7), Exact(1.5), Exact(5))
+	p := must(FefPoint(10.0, 1.5, 5.0))
+	up := must(FefPointU(Exact(10), Exact(1.5), Exact(5)))
+	c := must(FefCouple(7.0, 1.5, 5.0))
+	uc := must(FefCoupleU(Exact(7), Exact(1.5), Exact(5)))
 	for k := range p {
 		if math.Float64bits(up[k].Value) != math.Float64bits(p[k]) || math.Float64bits(uc[k].Value) != math.Float64bits(c[k]) {
 			t.Fatalf("bits differ at %d", k)
@@ -62,8 +62,8 @@ func TestUncertainGradientMatchesDifference(t *testing.T) {
 		hi, lo := append([]float64{}, x...), append([]float64{}, x...)
 		hi[i] += h
 		lo[i] -= h
-		a, _ := FefPartialUniform(hi[0], hi[1], hi[2], hi[3])
-		b, _ := FefPartialUniform(lo[0], lo[1], lo[2], lo[3])
+		a := must(FefPartialUniform(hi[0], hi[1], hi[2], hi[3]))
+		b := must(FefPartialUniform(lo[0], lo[1], lo[2], lo[3]))
 		for k := 1; k < 6; k++ {
 			want := (a[k] - b[k]) / (2 * h)
 			if math.Abs(g[k].Gradient[i]-want) > 1e-6*(1+math.Abs(want)) {
@@ -96,11 +96,11 @@ func TestUncertainNearLimit(t *testing.T) {
 	if !strings.HasSuffix(u[1].String(), "(warning: near_limit: a)") {
 		t.Fatalf("string %q", u[1].String())
 	}
-	far, _ := FefPartialUniformU(Measured{-10, 0}, Measured{1, 0.1}, Measured{2, 0}, Measured{4, 0})
+	far := must(FefPartialUniformU(Measured{-10, 0}, Measured{1, 0.1}, Measured{2, 0}, Measured{4, 0}))
 	if far[1].Warning != "" {
 		t.Fatal("unexpected warning")
 	}
-	k, _ := FefUniformU(Measured{1, 0}, Measured{1, 0.6})
+	k := must(FefUniformU(Measured{1, 0}, Measured{1, 0.6}))
 	if k[1].Warning != "near_limit: l" {
 		t.Fatalf("warning %q", k[1].Warning)
 	}
@@ -138,7 +138,7 @@ func TestUncertainBadInputs(t *testing.T) {
 		t.Fatal("text")
 	}
 	for _, r := range [][][]float64{{{1, 0.5}, {0.4, 1}}, {{2, 0}, {0, 1}}} {
-		_, err := FefUniformPropagate([]float64{1, 1}, []float64{0.1, 0.1}, r)
+		_, err = FefUniformPropagate([]float64{1, 1}, []float64{0.1, 0.1}, r)
 		var bc *BadCorrelationError
 		if !errors.As(err, &bc) {
 			t.Fatalf("%v", err)
