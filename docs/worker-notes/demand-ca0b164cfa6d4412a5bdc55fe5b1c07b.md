@@ -22,3 +22,4 @@ edits done; running tests
 - 2026-12-24T22:59:59Z launcher: no commit for 60 s; 1489 s elapsed. Files changed so far: .github/workflows/c-release.yml, CHANGELOG.md, capi/tests/c_release_workflow.rs, docs/c-api.md, docs/worker-notes/demand-ca0b164cfa6d4412a5bdc55fe5b1c07b.md, tests/c-archives/cpu.rs.
 - 2026-12-24T23:01:17Z launcher: no commit for 72 s; 1567 s elapsed. Files changed so far: .github/workflows/c-release.yml, CHANGELOG.md, capi/tests/c_release_workflow.rs, docs/c-api.md, docs/worker-notes/demand-ca0b164cfa6d4412a5bdc55fe5b1c07b.md, tests/c-archives/cpu.rs.
 - 2026-12-24T23:02:20Z launcher: no commit for 61 s; 1630 s elapsed. Files changed so far: .github/workflows/c-release.yml, CHANGELOG.md, capi/tests/c_release_workflow.rs, docs/c-api.md, docs/worker-notes/demand-ca0b164cfa6d4412a5bdc55fe5b1c07b.md, tests/c-archives/cpu.rs.
+gate.sh exceeded 10 min background limit (killed); focused test passed
