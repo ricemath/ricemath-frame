@@ -31,6 +31,9 @@ Ops.uncertain <- function(e1, e2) {
   )
 }
 
+# A real class registers its operators; the package calls them from its own namespace.
+registerS3method("Ops", "uncertain", Ops.uncertain)
+
 # Given plain numbers, when a function runs, then the result is the plain matrix.
 test_that("the plain call does not change", {
   expect_true(is.matrix(frame_local_stiffness(1, 1, 1, 1)))
