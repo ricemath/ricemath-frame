@@ -1530,7 +1530,7 @@ let f = fef_uniform_u(w, Measured::exact(4.0_f64)).unwrap();
 println!("{}", f[1].unwrap()); // plain: fef_uniform(-10.0, 4.0)
 ```
 
-Each result has the same value as the plain call, with a standard deviation. The guide [Numbers with an uncertainty](docs/guide/numbers-with-an-uncertainty.md) has more.
+Each result has the same value as the plain call, with a standard deviation. The guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath-frame/blob/main/docs/guide/numbers-with-an-uncertainty.md) has more.
 
 ## Errors
 

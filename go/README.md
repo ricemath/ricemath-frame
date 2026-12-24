@@ -1740,7 +1740,7 @@ plain, _ := FefUniform(-10.0, 4.0)
 measured, _ := FefUniformU(Measured{Value: -10, StdDev: 0.5}, Exact(4))
 ```
 
-`Exact(x)` is an input with no uncertainty. The `StdDev` field of each output is its standard deviation. The `Warning` field is not empty when an input plus or minus 2 standard deviations leaves its range. The inputs count as independent; `FefUniformPropagate` takes arrays and a correlation matrix. See the guide [Numbers with an uncertainty](../docs/guide/numbers-with-an-uncertainty.md).
+`Exact(x)` is an input with no uncertainty. The `StdDev` field of each output is its standard deviation. The `Warning` field is not empty when an input plus or minus 2 standard deviations leaves its range. The inputs count as independent; `FefUniformPropagate` takes arrays and a correlation matrix. See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath-frame/blob/main/docs/guide/numbers-with-an-uncertainty.md).
 
 ## Number types
 
