@@ -1,2 +1,3 @@
 Fixed nuget.yml block scalar indentation (inline python).
 - 2026-12-24T04:50:25Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: .github/workflows/nuget.yml, csharp/README.md, csharp/pack_test.sh, csharp/package-tests/RiceMath.Frame.PackageTests.csproj, csharp/run_tests.sh, csharp/src/RiceMath.Frame.csproj, docs/worker-notes/demand-46f7d9dccec647dabe8b4d0c71363952.md, tests/nuget_workflow.rs.
+- 2026-12-24T04:51:25Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: .github/workflows/nuget.yml, csharp/README.md, csharp/pack_test.sh, csharp/package-tests/RiceMath.Frame.PackageTests.csproj, csharp/run_tests.sh, csharp/src/RiceMath.Frame.csproj, docs/worker-notes/demand-46f7d9dccec647dabe8b4d0c71363952.md, tests/nuget_workflow.rs.
