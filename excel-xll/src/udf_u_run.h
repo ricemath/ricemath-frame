@@ -1,4 +1,5 @@
 /* Included by xll.c: the uncertain forms. One row for each output: value, std_dev, note. */
+#include "ricemath_frame_uncertain.h"
 #define U_OUTPUTS 144
 #define U_ERROR_KIND_NA 9
 static _Thread_local double u_value[U_OUTPUTS], u_std[U_OUTPUTS], u_grad[1024];
@@ -41,5 +42,4 @@ static XLOPER12 *u_run(UAdapter fn, const char *const *names, const double *v, c
     result.xltype = xltypeMulti; result.val.array.lparray = entries; result.val.array.rows = (int32_t)m; result.val.array.columns = 3;
     return &result;
 }
-#include "ricemath_frame_uncertain.h"
 #include "udf_u_impl.h"
