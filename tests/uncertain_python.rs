@@ -4,7 +4,7 @@ mod outside_program;
 use std::process::Command;
 
 /// Each check line that the script must print.
-const CHECKS: [&str; 12] = [
+const CHECKS: [&str; 13] = [
     "plain_tuple",
     "no_import",
     "value_bits",
@@ -17,6 +17,7 @@ const CHECKS: [&str; 12] = [
     "near_limit",
     "near_limit_result",
     "warning_class",
+    "reference_tsv",
 ];
 
 // Given a test class with `nominal` and `std_dev`, when the Python functions run with it, then

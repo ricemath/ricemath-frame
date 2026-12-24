@@ -42,9 +42,7 @@ class U:
             previous = merged.get(key, (source, 0.0))[1]
             merged[key] = (source, previous + sign * coefficient)
         result = U(value, 0.0, merged)
-        result.std_dev = math.sqrt(
-            sum((c * s.std_dev) ** 2 for s, c in merged.values())
-        )
+        result.std_dev = math.sqrt(sum((c * s.std_dev) ** 2 for s, c in merged.values()))
         return result
 
     def __add__(self, other: object) -> U:
@@ -64,9 +62,7 @@ class U:
             0.0,
             {k: (s, c * factor) for k, (s, c) in self.terms.items()},
         )
-        scaled.std_dev = math.sqrt(
-            sum((c * s.std_dev) ** 2 for s, c in scaled.terms.values())
-        )
+        scaled.std_dev = math.sqrt(sum((c * s.std_dev) ** 2 for s, c in scaled.terms.values()))
         return scaled
 
     __rmul__ = __mul__
@@ -82,9 +78,7 @@ def check(name: str, *, ok: bool) -> None:
 def run_plain_checks() -> tuple[float, ...]:
     """Check the plain call; return its result."""
     plain = pf.fef_uniform(2.0, 5.0)
-    check(
-        "plain_tuple", ok=isinstance(plain, tuple) and not hasattr(plain, "unavailable")
-    )
+    check("plain_tuple", ok=isinstance(plain, tuple) and not hasattr(plain, "unavailable"))
     check("no_import", ok="pyrmathuncertain" not in sys.modules)
     return plain
 
@@ -99,13 +93,9 @@ def run_value_checks(plain: tuple[float, ...]) -> None:
     check("std_dev_linear", ok=close)
     check("exact_inputs", ok=pf.fef_uniform(U(2.0, 0.0), 5.0)[0].std_dev == 0.0)
     a, b = pf.fef_uniform(w, 5.0), pf.fef_uniform(w, 5.0)
-    check(
-        "x_minus_x", ok=all((p - q).std_dev == 0.0 for p, q in zip(a, b, strict=True))
-    )
+    check("x_minus_x", ok=all((p - q).std_dev == 0.0 for p, q in zip(a, b, strict=True)))
     half = pf.fef_uniform(w, 5.0)[1] - pf.fef_uniform(w, 5.0)[1] * 0.5
-    check(
-        "x_minus_half", ok=abs(half.std_dev - 0.5 * abs(plain[1] / 2.0) * 0.1) < 1e-12
-    )
+    check("x_minus_half", ok=abs(half.std_dev - 0.5 * abs(plain[1] / 2.0) * 0.1) < 1e-12)
 
 
 def error_of(call: Callable[[], object]) -> Exception | None:
@@ -129,13 +119,43 @@ def run_error_checks() -> None:
         warnings.simplefilter("always")
         near = pf.fef_uniform(2.0, U(0.1, 0.06))
     named = any(
-        issubclass(c.category, pf.NearLimitWarning) and "'l'" in str(c.message)
-        for c in caught
+        issubclass(c.category, pf.NearLimitWarning) and "'l'" in str(c.message) for c in caught
     )
     check("near_limit", ok=named)
     check("near_limit_result", ok=len(near) == 6)
     check("warning_class", ok=issubclass(pf.NearLimitWarning, UserWarning))
 
 
+def flatten(result: object) -> list[object]:
+    """Flatten a tuple or a matrix of fields into one list in row order."""
+    if result is None or hasattr(result, "std_dev"):
+        return [result]
+    return [leaf for item in result for leaf in flatten(item)]  # type: ignore[attr-defined]
+
+
+def run_reference_check() -> None:
+    """Compare the std_dev with the derivatives of tests/data/uncertain_reference.tsv."""
+    path = Path(__file__).resolve().parents[1] / "data" / "uncertain_reference.tsv"
+    compared = 0
+    for line in path.read_text().splitlines():
+        if line.startswith("#"):
+            continue
+        name, inputs, out, which, derivative = line.split("\t")
+        values = [float(v) for v in inputs.split(",")]
+        spread = 1.0e-3 * max(abs(values[int(which)]), 1.0)
+        args = [U(v, spread) if i == int(which) else v for i, v in enumerate(values)]
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            field = flatten(getattr(pf, name)(*args))[int(out)]
+        if caught or field is None:
+            continue
+        expected = abs(float(derivative)) * spread
+        if abs(field.std_dev - expected) > 1e-9 * max(expected, 1.0):
+            sys.exit(f"FAILED reference {line}: {field.std_dev} != {expected}")
+        compared += 1
+    check("reference_tsv", ok=compared > 100)
+
+
 run_value_checks(run_plain_checks())
 run_error_checks()
+run_reference_check()
