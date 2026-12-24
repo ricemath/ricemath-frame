@@ -284,6 +284,7 @@ HELPERS = (
     "int rm_numf(void *text, void *out);",
     "int rm_judge_list(int rc, void *out, int count, int single, void *names);",
     "int rm_arg_count(void);",
+    "int rm_case(void);",
     "int rm_summary(void);",
     "int rm_dump(void *label, int rc, void *data, size_t n);",
     "int rm_dump_text(void *label, void *text);",

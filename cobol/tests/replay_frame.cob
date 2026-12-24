@@ -56,6 +56,9 @@ COPY RMCONST.
    05 REACT-ITEM @TYPE@ OCCURS 192.
 01 FORCE-TABLE.
    05 FORCE-ITEM @TYPE@ OCCURS 192.
+01 PRESC-TABLE.
+   05 PRESC-ITEM @TYPE@ OCCURS 192.
+01 CASE-CODE BINARY-LONG SIGNED.
 01 EXTRA-TABLE.
    05 EXTRA-ITEM @TYPE@ OCCURS 192.
 01 ALL-TABLE.
@@ -95,6 +98,8 @@ ONE-ROW.
 @ELEMENTS@
     WHEN "truss_solve"
     WHEN "bar_forces"
+    WHEN "truss_solve_imposed"
+    WHEN "bar_forces_imposed"
         PERFORM TRUSS-ROW
     WHEN "frame_solve"
     WHEN "member_end_forces"
@@ -146,6 +151,10 @@ TRUSS-ROW.
     SET T-LOADS TO ADDRESS OF LOAD-TABLE
     COMPUTE DOFS = T-N-NODES * 2
     PERFORM PREPARE-BUFFERS
+    IF ROW-NAME = "truss_solve_imposed" OR "bar_forces_imposed"
+        PERFORM IMPOSED-ROW
+        EXIT PARAGRAPH
+    END-IF
     CALL "rm_frame_truss_solve@_F32@" USING TRUSS-MODEL WORK-TABLE BY VALUE WORK-SIZE
         BY REFERENCE DISP-TABLE BY VALUE DOFS BY REFERENCE REACT-TABLE BY VALUE DOFS
         BY REFERENCE DETAIL-AREA RETURNING RC
@@ -158,6 +167,63 @@ TRUSS-ROW.
     ELSE
         PERFORM JUDGE-SOLVE
     END-IF.
+
+*> Strain of each bar, then one prescribed movement per degree of freedom, after the model.
+*> The checked list is the movements, the reactions and the bar forces. The error rows of the
+*> file change the first row: no strain, a value that is not finite, a free degree of freedom
+*> with a value, or no support.
+IMPOSED-ROW.
+    CALL "rm_case" RETURNING CASE-CODE
+    MOVE T-N-BARS TO AXIAL-LEN
+    MOVE DOFS TO PRESC-LEN
+    PERFORM VARYING K FROM 1 BY 1 UNTIL K > T-N-BARS
+        MOVE @NUM@(POS + K - 1) TO EXTRA-ITEM(K)
+    END-PERFORM
+    PERFORM VARYING K FROM 1 BY 1 UNTIL K > DOFS
+        MOVE @NUM@(POS + T-N-BARS + K - 1) TO PRESC-ITEM(K)
+    END-PERFORM
+    EVALUATE CASE-CODE
+    WHEN 1
+        MOVE 0 TO AXIAL-LEN
+    WHEN 2
+        IF SINGLE-FLAG = 1
+            CALL "rm_numf" USING z"inf" PRESC-ITEM(1)
+        ELSE
+            CALL "rm_num" USING z"inf" PRESC-ITEM(1)
+        END-IF
+    WHEN 3
+        MOVE 0 TO S-FIX(1, 1)
+    WHEN 4
+        MOVE 0 TO T-N-SUPPORTS
+        PERFORM VARYING K FROM 1 BY 1 UNTIL K > DOFS
+            MOVE 0 TO PRESC-ITEM(K)
+        END-PERFORM
+    END-EVALUATE
+    CALL "rm_frame_truss_solve_imposed@_F32@" USING TRUSS-MODEL EXTRA-TABLE
+        BY VALUE AXIAL-LEN BY REFERENCE PRESC-TABLE BY VALUE PRESC-LEN
+        BY REFERENCE WORK-TABLE BY VALUE WORK-SIZE
+        BY REFERENCE DISP-TABLE BY VALUE DOFS BY REFERENCE REACT-TABLE BY VALUE DOFS
+        BY REFERENCE DETAIL-AREA RETURNING RC
+    IF RC = 0
+        MOVE T-N-BARS TO OUT-LEN
+        CALL "rm_frame_bar_forces_imposed@_F32@" USING TRUSS-MODEL EXTRA-TABLE
+            BY VALUE AXIAL-LEN BY REFERENCE DISP-TABLE BY VALUE DOFS
+            BY REFERENCE FORCE-TABLE BY VALUE OUT-LEN BY REFERENCE DETAIL-AREA RETURNING RC
+    END-IF
+    PERFORM VARYING K FROM 1 BY 1 UNTIL K > 600
+        MOVE 91 TO ALL-ITEM(K)
+    END-PERFORM
+    PERFORM VARYING K FROM 1 BY 1 UNTIL K > DOFS
+        MOVE DISP-ITEM(K) TO ALL-ITEM(K)
+        MOVE REACT-ITEM(K) TO ALL-ITEM(DOFS + K)
+    END-PERFORM
+    PERFORM VARYING K FROM 1 BY 1 UNTIL K > T-N-BARS
+        MOVE FORCE-ITEM(K) TO ALL-ITEM(2 * DOFS + K)
+    END-PERFORM
+    COMPUTE ALL-LEN = 2 * DOFS + T-N-BARS
+    CALL "rm_judge_list" USING BY VALUE RC BY REFERENCE ALL-TABLE BY VALUE ALL-LEN
+        SINGLE-FLAG BY REFERENCE
+        z"model,strain,strain_len,prescribed,prescribed_len,work,work_len,disp,disp_len,react,react_len".
 
 FRAME-ROW.
     MOVE ARG(2) TO ENTRY-INDEX
