@@ -170,10 +170,10 @@ jobs:
         run: |
           version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
           code=$(python3 -c "import sys,urllib.request,urllib.error
-try:
-    print(urllib.request.urlopen(sys.argv[1], timeout=30).status)
-except urllib.error.HTTPError as e:
-    print(e.code)" "https://repo1.maven.org/maven2/com/ricemath/ricemath-frame/${version}/ricemath-frame-${version}.pom")
+          try:
+              print(urllib.request.urlopen(sys.argv[1], timeout=30).status)
+          except urllib.error.HTTPError as e:
+              print(e.code)""https://repo1.maven.org/maven2/com/ricemath/ricemath-frame/${version}/ricemath-frame-${version}.pom")
           if [ "$code" = 200 ]; then echo "present=true" >> "$GITHUB_OUTPUT"; echo "Version $version is already on Maven Central. Nothing to do."; else echo "present=false" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         if: steps.exists.outputs.present == 'false'
