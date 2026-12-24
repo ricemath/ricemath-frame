@@ -187,6 +187,53 @@
       }
     },
     {
+      "id": "FEF_AXIAL_POINT_U",
+      "name": "FEF_AXIAL_POINT_U",
+      "description": "The uncertain form of FEF_AXIAL_POINT: value, std_dev and note for each output.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Value of p, as in FEF_AXIAL_POINT.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Value of a, as in FEF_AXIAL_POINT.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Value of l, as in FEF_AXIAL_POINT.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_p",
+          "description": "Standard deviation of p, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_a",
+          "description": "Standard deviation of a, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_l",
+          "description": "Standard deviation of l, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "FEF_AXIAL_UNIFORM",
       "name": "FEF_AXIAL_UNIFORM",
       "description": "Uniform axial fixed-end forces.",
@@ -200,6 +247,41 @@
         {
           "name": "l",
           "description": "Member length (length), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FEF_AXIAL_UNIFORM_U",
+      "name": "FEF_AXIAL_UNIFORM_U",
+      "description": "The uncertain form of FEF_AXIAL_UNIFORM: value, std_dev and note for each output.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Value of n, as in FEF_AXIAL_UNIFORM.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Value of l, as in FEF_AXIAL_UNIFORM.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_n",
+          "description": "Standard deviation of n, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_l",
+          "description": "Standard deviation of l, same unit; an empty cell counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -229,6 +311,53 @@
         {
           "name": "l",
           "description": "Length (length units), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FEF_COUPLE_U",
+      "name": "FEF_COUPLE_U",
+      "description": "The uncertain form of FEF_COUPLE: value, std_dev and note for each output.",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Value of m, as in FEF_COUPLE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Value of a, as in FEF_COUPLE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Value of l, as in FEF_COUPLE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_m",
+          "description": "Standard deviation of m, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_a",
+          "description": "Standard deviation of a, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_l",
+          "description": "Standard deviation of l, same unit; an empty cell counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -280,6 +409,77 @@
       }
     },
     {
+      "id": "FEF_LINEAR_U",
+      "name": "FEF_LINEAR_U",
+      "description": "The uncertain form of FEF_LINEAR: value, std_dev and note for each output.",
+      "parameters": [
+        {
+          "name": "w1",
+          "description": "Value of w1, as in FEF_LINEAR.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "w2",
+          "description": "Value of w2, as in FEF_LINEAR.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Value of a, as in FEF_LINEAR.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Value of b, as in FEF_LINEAR.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Value of l, as in FEF_LINEAR.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_w1",
+          "description": "Standard deviation of w1, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_w2",
+          "description": "Standard deviation of w2, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_a",
+          "description": "Standard deviation of a, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_b",
+          "description": "Standard deviation of b, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_l",
+          "description": "Standard deviation of l, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "FEF_PARTIAL_UNIFORM",
       "name": "FEF_PARTIAL_UNIFORM",
       "description": "Partial uniform transverse fixed-end forces.",
@@ -315,6 +515,65 @@
       }
     },
     {
+      "id": "FEF_PARTIAL_UNIFORM_U",
+      "name": "FEF_PARTIAL_UNIFORM_U",
+      "description": "The uncertain form of FEF_PARTIAL_UNIFORM: value, std_dev and note for each output.",
+      "parameters": [
+        {
+          "name": "w",
+          "description": "Value of w, as in FEF_PARTIAL_UNIFORM.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Value of a, as in FEF_PARTIAL_UNIFORM.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Value of b, as in FEF_PARTIAL_UNIFORM.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Value of l, as in FEF_PARTIAL_UNIFORM.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_w",
+          "description": "Standard deviation of w, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_a",
+          "description": "Standard deviation of a, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_b",
+          "description": "Standard deviation of b, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_l",
+          "description": "Standard deviation of l, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "FEF_POINT",
       "name": "FEF_POINT",
       "description": "Transverse point fixed-end forces.",
@@ -334,6 +593,53 @@
         {
           "name": "l",
           "description": "Length (length units), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FEF_POINT_U",
+      "name": "FEF_POINT_U",
+      "description": "The uncertain form of FEF_POINT: value, std_dev and note for each output.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Value of p, as in FEF_POINT.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Value of a, as in FEF_POINT.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Value of l, as in FEF_POINT.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_p",
+          "description": "Standard deviation of p, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_a",
+          "description": "Standard deviation of a, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_l",
+          "description": "Standard deviation of l, same unit; an empty cell counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -397,6 +703,101 @@
       }
     },
     {
+      "id": "FEF_THERMAL_U",
+      "name": "FEF_THERMAL_U",
+      "description": "The uncertain form of FEF_THERMAL: value, std_dev and note for each output.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Value of e, as in FEF_THERMAL.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Value of a, as in FEF_THERMAL.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "i",
+          "description": "Value of i, as in FEF_THERMAL.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha",
+          "description": "Value of alpha, as in FEF_THERMAL.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dt",
+          "description": "Value of dt, as in FEF_THERMAL.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dt_grad",
+          "description": "Value of dt_grad, as in FEF_THERMAL.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "depth",
+          "description": "Value of depth, as in FEF_THERMAL.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_e",
+          "description": "Standard deviation of e, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_a",
+          "description": "Standard deviation of a, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_i",
+          "description": "Standard deviation of i, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_alpha",
+          "description": "Standard deviation of alpha, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_dt",
+          "description": "Standard deviation of dt, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_dt_grad",
+          "description": "Standard deviation of dt_grad, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_depth",
+          "description": "Standard deviation of depth, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "FEF_UNIFORM",
       "name": "FEF_UNIFORM",
       "description": "Uniform transverse fixed-end forces.",
@@ -410,6 +811,41 @@
         {
           "name": "l",
           "description": "Length (length units), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FEF_UNIFORM_U",
+      "name": "FEF_UNIFORM_U",
+      "description": "The uncertain form of FEF_UNIFORM: value, std_dev and note for each output.",
+      "parameters": [
+        {
+          "name": "w",
+          "description": "Value of w, as in FEF_UNIFORM.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Value of l, as in FEF_UNIFORM.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_w",
+          "description": "Standard deviation of w, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_l",
+          "description": "Standard deviation of l, same unit; an empty cell counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -513,6 +949,41 @@
       }
     },
     {
+      "id": "FRAME_LOCAL_GEOMETRIC_STIFFNESS_U",
+      "name": "FRAME_LOCAL_GEOMETRIC_STIFFNESS_U",
+      "description": "The uncertain form of FRAME_LOCAL_GEOMETRIC_STIFFNESS: value, std_dev and note for each output.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Value of n, as in FRAME_LOCAL_GEOMETRIC_STIFFNESS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Value of l, as in FRAME_LOCAL_GEOMETRIC_STIFFNESS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_n",
+          "description": "Standard deviation of n, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_l",
+          "description": "Standard deviation of l, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "FRAME_LOCAL_STIFFNESS",
       "name": "FRAME_LOCAL_STIFFNESS",
       "description": "The local stiffness of a plane frame element.",
@@ -538,6 +1009,65 @@
         {
           "name": "l",
           "description": "Length (m), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FRAME_LOCAL_STIFFNESS_U",
+      "name": "FRAME_LOCAL_STIFFNESS_U",
+      "description": "An empty or missing standard deviation cell counts as 0. */ function pair(value: N, sd: unknown): Pair { return { value, stdDev: sd === undefined || sd === null || sd === \"\" ? 0 : Number(sd) }; } function releaseCode(value: N): number { if (!Number.isInteger(value) || value < 0 || value > 3) throw new RangeError(\"release: out of range\"); return value; } /** One row for each output: value, std_dev, note. */ function table(r: UncertainResult): R { const warning = r.warnings.join(\"; \"); return Array.from(r.value, (v, k): (number | string)[] => { const reason = r.unavailable[String(k)]; if (reason !== undefined) return [\"#N/A\", \"#N/A\", reason]; return [v, r.stdDev[k] ?? Number.NaN, warning]; }); } // prettier-ignore /** The uncertain form of FRAME_LOCAL_STIFFNESS: value, std_dev and note for each output.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Value of e, as in FRAME_LOCAL_STIFFNESS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Value of a, as in FRAME_LOCAL_STIFFNESS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "i",
+          "description": "Value of i, as in FRAME_LOCAL_STIFFNESS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Value of l, as in FRAME_LOCAL_STIFFNESS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_e",
+          "description": "Standard deviation of e, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_a",
+          "description": "Standard deviation of a, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_i",
+          "description": "Standard deviation of i, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_l",
+          "description": "Standard deviation of l, same unit; an empty cell counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -747,6 +1277,53 @@
       }
     },
     {
+      "id": "FRAME3D_AMPLIFY_P_DELTA_AF_U",
+      "name": "FRAME3D_AMPLIFY_P_DELTA_AF_U",
+      "description": "The uncertain form of FRAME3D_AMPLIFY_P_DELTA_AF: value, std_dev and note for each output.",
+      "parameters": [
+        {
+          "name": "first_order",
+          "description": "Value of first_order, as in FRAME3D_AMPLIFY_P_DELTA_AF.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Value of p, as in FRAME3D_AMPLIFY_P_DELTA_AF.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_cr",
+          "description": "Value of p_cr, as in FRAME3D_AMPLIFY_P_DELTA_AF.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_first_order",
+          "description": "Standard deviation of first_order, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_p",
+          "description": "Standard deviation of p, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_p_cr",
+          "description": "Standard deviation of p_cr, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "FRAME3D_COMBINE",
       "name": "FRAME3D_COMBINE",
       "description": "Add load case results, each times its factor.",
@@ -878,6 +1455,101 @@
         {
           "name": "l",
           "description": "Member length (length), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FRAME3D_LOCAL_STIFFNESS_U",
+      "name": "FRAME3D_LOCAL_STIFFNESS_U",
+      "description": "The uncertain form of FRAME3D_LOCAL_STIFFNESS: value, std_dev and note for each output.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Value of e, as in FRAME3D_LOCAL_STIFFNESS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Value of g, as in FRAME3D_LOCAL_STIFFNESS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "area",
+          "description": "Value of area, as in FRAME3D_LOCAL_STIFFNESS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "iy",
+          "description": "Value of iy, as in FRAME3D_LOCAL_STIFFNESS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "iz",
+          "description": "Value of iz, as in FRAME3D_LOCAL_STIFFNESS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "j",
+          "description": "Value of j, as in FRAME3D_LOCAL_STIFFNESS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Value of l, as in FRAME3D_LOCAL_STIFFNESS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_e",
+          "description": "Standard deviation of e, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_g",
+          "description": "Standard deviation of g, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_area",
+          "description": "Standard deviation of area, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_iy",
+          "description": "Standard deviation of iy, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_iz",
+          "description": "Standard deviation of iz, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_j",
+          "description": "Standard deviation of j, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_l",
+          "description": "Standard deviation of l, same unit; an empty cell counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -1029,6 +1701,41 @@
         {
           "name": "sin",
           "description": "Sine of the support angle, finite, cos² + sin² = 1 (unitless).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "INCLINED_ROTATION_U",
+      "name": "INCLINED_ROTATION_U",
+      "description": "The uncertain form of INCLINED_ROTATION: value, std_dev and note for each output.",
+      "parameters": [
+        {
+          "name": "cos",
+          "description": "Value of cos, as in INCLINED_ROTATION.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sin",
+          "description": "Value of sin, as in INCLINED_ROTATION.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_cos",
+          "description": "Standard deviation of cos, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_sin",
+          "description": "Standard deviation of sin, same unit; an empty cell counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -1215,6 +1922,71 @@
         {
           "name": "release",
           "description": "Unitless enum: 0 Neither, 1 Start, 2 End, 3 Both.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RELEASED_LOCAL_STIFFNESS_U",
+      "name": "RELEASED_LOCAL_STIFFNESS_U",
+      "description": "The uncertain form of RELEASED_LOCAL_STIFFNESS: value, std_dev and note for each output.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Value of e, as in RELEASED_LOCAL_STIFFNESS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Value of a, as in RELEASED_LOCAL_STIFFNESS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "i",
+          "description": "Value of i, as in RELEASED_LOCAL_STIFFNESS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Value of l, as in RELEASED_LOCAL_STIFFNESS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "release",
+          "description": "Release code as in the plain function; it has no standard deviation.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_e",
+          "description": "Standard deviation of e, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_a",
+          "description": "Standard deviation of a, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_i",
+          "description": "Standard deviation of i, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_l",
+          "description": "Standard deviation of l, same unit; an empty cell counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -1695,6 +2467,89 @@
       }
     },
     {
+      "id": "SPRING_LOCAL_STIFFNESS_U",
+      "name": "SPRING_LOCAL_STIFFNESS_U",
+      "description": "The uncertain form of SPRING_LOCAL_STIFFNESS: value, std_dev and note for each output.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Value of e, as in SPRING_LOCAL_STIFFNESS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Value of a, as in SPRING_LOCAL_STIFFNESS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "i",
+          "description": "Value of i, as in SPRING_LOCAL_STIFFNESS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Value of l, as in SPRING_LOCAL_STIFFNESS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k1",
+          "description": "Value of k1, as in SPRING_LOCAL_STIFFNESS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k2",
+          "description": "Value of k2, as in SPRING_LOCAL_STIFFNESS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_e",
+          "description": "Standard deviation of e, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_a",
+          "description": "Standard deviation of a, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_i",
+          "description": "Standard deviation of i, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_l",
+          "description": "Standard deviation of l, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_k1",
+          "description": "Standard deviation of k1, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_k2",
+          "description": "Standard deviation of k2, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "TIMOSHENKO_GLOBAL_STIFFNESS",
       "name": "TIMOSHENKO_GLOBAL_STIFFNESS",
       "description": "Global stiffness including shear deformation.",
@@ -1785,6 +2640,89 @@
         {
           "name": "l",
           "description": "Length (length units), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TIMOSHENKO_LOCAL_STIFFNESS_U",
+      "name": "TIMOSHENKO_LOCAL_STIFFNESS_U",
+      "description": "The uncertain form of TIMOSHENKO_LOCAL_STIFFNESS: value, std_dev and note for each output.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Value of e, as in TIMOSHENKO_LOCAL_STIFFNESS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Value of g, as in TIMOSHENKO_LOCAL_STIFFNESS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Value of a, as in TIMOSHENKO_LOCAL_STIFFNESS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a_shear",
+          "description": "Value of a_shear, as in TIMOSHENKO_LOCAL_STIFFNESS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "i",
+          "description": "Value of i, as in TIMOSHENKO_LOCAL_STIFFNESS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Value of l, as in TIMOSHENKO_LOCAL_STIFFNESS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_e",
+          "description": "Standard deviation of e, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_g",
+          "description": "Standard deviation of g, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_a",
+          "description": "Standard deviation of a, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_a_shear",
+          "description": "Standard deviation of a_shear, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_i",
+          "description": "Standard deviation of i, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_l",
+          "description": "Standard deviation of l, same unit; an empty cell counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         }

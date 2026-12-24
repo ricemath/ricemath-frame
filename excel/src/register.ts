@@ -1,6 +1,7 @@
 import { load } from "../../wasm/js/frame.js";
 import { setEngine, setErrorFactory } from "./engine.ts";
 import * as functions from "./functions.ts";
+import * as uncertain from "./functions_u.ts";
 
 declare const Office: { onReady(callback: () => Promise<void>): void };
 declare const CustomFunctions: {
@@ -10,7 +11,7 @@ declare const CustomFunctions: {
 };
 
 export const associations = Object.fromEntries(
-  Object.entries(functions).map(([name, fn]) => [name.toUpperCase(), fn]),
+  Object.entries({ ...functions, ...uncertain }).map(([name, fn]) => [name.toUpperCase(), fn]),
 );
 Office.onReady(async (): Promise<void> => {
   const response = await fetch(new URL("./ricemath_frame_wasm.wasm", import.meta.url));

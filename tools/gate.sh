@@ -673,7 +673,7 @@ cppcheck --platform=win64 --enable=warning,style,performance,portability --error
 step "XLL: UDF harness under wine"
 cargo run --offline --locked $J --quiet -p ricemath-frame-wasm --example fixture_results > target/xll/fixture_results.tsv
 XLL_SECONDS=$SECONDS
-WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_frame.xll target/xll/fixture_results.tsv tests/fixtures
+WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_frame.xll target/xll/fixture_results.tsv tests/fixtures tests/data/uncertain_reference.tsv
 echo "XLL harness seconds: $((SECONDS - XLL_SECONDS))"
 
 step "R: build the package of r/ and run its testthat tests"

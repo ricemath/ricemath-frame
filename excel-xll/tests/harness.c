@@ -11,21 +11,30 @@
 #include <winnls.h>
 #include <stringapiset.h>
 #include <errhandlingapi.h>
-static unsigned registered[52], failures, frees, coercions;
+static unsigned registered[68], failures, frees, coercions;
 static const char *const names[] = {
 #define UDF(name, id, shape, help) "FRAME." #id,
 #include "udf_list.h"
 #undef UDF
+#define UDFU(name, id, n, m, rel, type, args, help) "FRAME." #id,
+#include "udf_u.h"
+#undef UDFU
 };
 static const char *const procedures[] = {
 #define UDF(name, id, shape, help) "xll_" #name,
 #include "udf_list.h"
 #undef UDF
+#define UDFU(name, id, n, m, rel, type, args, help) "xll_" #name "_u",
+#include "udf_u.h"
+#undef UDFU
 };
 static const char *const helps[] = {
 #define UDF(name, id, shape, help) help,
 #include "udf_list.h"
 #undef UDF
+#define UDFU(name, id, n, m, rel, type, args, help) help,
+#include "udf_u.h"
+#undef UDFU
 };
 #define SHAPE(name, shape, params, forward, type, arguments) static const char shape##_type[] = type;
 #include "udf_list.h"
@@ -34,6 +43,9 @@ static const char *const types[] = {
 #define UDF(name, id, shape, help) shape##_type,
 #include "udf_list.h"
 #undef UDF
+#define UDFU(name, id, n, m, rel, type, args, help) type,
+#include "udf_u.h"
+#undef UDFU
 };
 static void check(int ok) { if (ok == 0) { ++failures; } }
 static int equal(const XLOPER12 *value, const char *text) {
@@ -84,6 +96,7 @@ static int load_symbol(HMODULE dll, const char *name, void *destination, size_t 
 #include "docs.h"
 #include "x44.h"
 #include "frame3d.h"
+#include "udf_u_check.h"
 int main(int argc, char **argv) {
     if (argc < 2) { return 1; }
     WCHAR path[32768];
@@ -107,6 +120,8 @@ int main(int argc, char **argv) {
     for (size_t i = 0; i < sizeof(names) / sizeof(names[0]); ++i) { check(registered[i] == 1); }
     check(docs_check(dll));
     check(frame3d_check(dll));
+    check(argc >= 5 && u_reference(dll, argv[4]));
+    check(u_warning(dll));
     double out[36]; double start[2] = {0, 0}; double end[2] = {3, 4};
     XLOPER12 cells[4] = {{.val.num = 0, .xltype = xltypeNum}, {.val.num = 0, .xltype = xltypeNum}, {.val.num = 3, .xltype = xltypeNum}, {.val.num = 4, .xltype = xltypeNum}};
     XLOPER12 a = {.val.array = {cells, 1, 2}, .xltype = xltypeMulti};
@@ -121,6 +136,6 @@ int main(int argc, char **argv) {
     XLOPER12 bad = {.val.array = {bad_cells, 1, 2}, .xltype = xltypeMulti}; numeric_error(truss(20, 2, &bad, &b));
     check(coercions > 0 && frees == coercions + 1); check(close() == 1);
     check(FreeLibrary(dll) != 0);
-    (void)printf("XLL: 52 registrations and UDF checks, %u failures\n", failures);
+    (void)printf("XLL: 68 registrations and UDF checks, %u failures\n", failures);
     return failures == 0 ? 0 : 1;
 }
