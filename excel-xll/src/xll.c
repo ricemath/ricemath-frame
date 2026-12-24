@@ -1,6 +1,5 @@
 #include "xll_abi.h"
 #include "ricemath_frame.h"
-#include "ricemath_frame_uncertain.h"
 #include <stdio.h>
 #include <string.h>
 #include <stddef.h>

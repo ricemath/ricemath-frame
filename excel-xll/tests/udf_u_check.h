@@ -56,6 +56,17 @@ static size_t u_inputs(const char *text, double *x) {
     while (*text != '\0' && count < UMAX_IN) { x[count++] = strtod(text, &end); text = *end == ',' ? end + 1 : end; }
     return count;
 }
+/* One reference line has five tab fields: name, inputs, output, input, derivative. */
+static int u_split(const char *line, char *name, char *inputs, unsigned *out, unsigned *in, double *derivative) {
+    const char *tab1 = strchr(line, '\t'); const char *tab2 = tab1 == NULL ? NULL : strchr(tab1 + 1, '\t'); char *end = NULL;
+    if (tab2 == NULL || (size_t)(tab1 - line) >= 64 || (size_t)(tab2 - tab1 - 1) >= 256) { return 0; }
+    (void)memcpy(name, line, (size_t)(tab1 - line)); name[tab1 - line] = '\0';
+    (void)memcpy(inputs, tab1 + 1, (size_t)(tab2 - tab1 - 1)); inputs[tab2 - tab1 - 1] = '\0';
+    *out = (unsigned)strtoul(tab2 + 1, &end, 10); if (*end != '\t') { return 0; }
+    *in = (unsigned)strtoul(end + 1, &end, 10); if (*end != '\t') { return 0; }
+    *derivative = strtod(end + 1, &end);
+    return end != NULL;
+}
 /* The reference lines of one function and one input list are together. */
 static int u_reference(HMODULE dll, const char *path) {
     FILE *file = fopen(path, "r"); char line[512]; char name[64]; char inputs[256]; char previous[320] = "";
@@ -63,7 +74,7 @@ static int u_reference(HMODULE dll, const char *path) {
     if (file == NULL) { return 0; }
     while (fgets(line, sizeof(line), file) != NULL) {
         unsigned out = 0; unsigned in = 0; double derivative = 0;
-        if (line[0] == '#' || sscanf(line, "%63[^\t]\t%255[^\t]\t%u\t%u\t%lf", name, inputs, &out, &in, &derivative) != 5) { continue; }
+        if (line[0] == '#' || u_split(line, name, inputs, &out, &in, &derivative) == 0) { continue; }
         char key[320]; (void)snprintf(key, sizeof(key), "%s %s", name, inputs);
         if (strcmp(key, previous) != 0) {
             if (index >= 0) { u_group(dll, (size_t)index, x, grad); ++groups; }
