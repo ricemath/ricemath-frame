@@ -35,6 +35,11 @@ RUNNERS = {
 }
 
 
+def plain(function: object) -> object:
+    """Return the function that an uncertain-path wrapper calls, or the function itself."""
+    return getattr(function, "__wrapped__", function)
+
+
 def wheel() -> Path:
     """Return the wheel file that RICEMATH_FRAME_WHEEL names."""
     path = os.environ.get("RICEMATH_FRAME_WHEEL")
@@ -70,7 +75,7 @@ def test_installed_wheel_uses_the_compiled_module() -> None:
     assert Path(native_file).resolve().parent == package
     assert Path(native_file).name.startswith("_native_pyo3.")
     for name in vars(pyrmathframe)["_FUNCTIONS"]:
-        assert getattr(pyrmathframe, name) is getattr(native, name), name
+        assert plain(getattr(pyrmathframe, name)) is getattr(native, name), name
     assert pyrmathframe.FrameError is native.FrameError
 
 
@@ -79,9 +84,11 @@ def test_replay_through_pyo3_has_equal_bits() -> None:
     module = replay()
     native = sys.modules[NATIVE]
     for name, (function, _, _) in module.FUNCTIONS.items():
-        assert function is getattr(native, name), name
+        assert plain(function) is getattr(native, name), name
         if name != "work_len":
-            assert getattr(pyrmathframe, name + "_f32") is getattr(native, name + "_f32"), name
+            assert plain(getattr(pyrmathframe, name + "_f32")) is getattr(native, name + "_f32"), (
+                name
+            )
     module.test_every_function_covered()
     module.test_fixture_rows_replay()
 
@@ -90,7 +97,13 @@ def test_wheel_holds_both_layers() -> None:
     """Given the built wheel, when its file list is read, then both layers are in it."""
     names = set(zipfile.ZipFile(wheel()).namelist())
     assert any(re.fullmatch(r"pyrmathframe/_native_pyo3\.(abi3\.so|pyd)", name) for name in names)
-    for layer in ("__init__.py", "_native.py", "_functions.py", "_errors.py", "__init__.pyi"):
+    for layer in (
+        "__init__.py",
+        "_native.py",
+        "_functions.py",
+        "_errors.py",
+        "__init__.pyi",
+    ):
         assert f"pyrmathframe/{layer}" in names, layer
     assert any(name.startswith("pyrmathframe/_lib/") for name in names), "no C library"
 

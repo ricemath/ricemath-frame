@@ -17,7 +17,7 @@ The library only calculates forces and movements. It does not say if a design is
 
 ## Install
 
-- Go does not fetch this module yet: `go get` does not work today. Build it from a checkout.
+- Install it with `go get ricemath.com/frame@v0.1.2`. You can also build it from a checkout.
 - You need Go 1.24 or later and no C compiler. The package is pure Go and needs no other module.
 - It runs on every platform that Go supports.
 
@@ -1743,7 +1743,7 @@ The Rust library was compared with a reference that uses 60 digits. The validati
 
 ## Release notes
 
-- **Unreleased (newest).** The Go package is in the repository. It is in no package registry yet. Build it from a checkout, as the Install section shows.
+- **v0.1.2 (newest).** The Go module is on the Go module proxy: `go get ricemath.com/frame@v0.1.2`. You can also build it from a checkout, as the Install section shows.
 - The numbers come from the Rust library `ricemath-frame`. That library has the releases 0.1.1 and 0.1.0 (both 2026-12-08) on crates.io.
 
 The full list of changes is in the [CHANGELOG.md](https://github.com/ricemath/ricemath-frame/blob/main/CHANGELOG.md).
