@@ -28,19 +28,30 @@ Get the versioned C archives from <https://github.com/ricemath/ricemath-frame/re
 Select the archive for your operating system and processor.
 The archive name is `ricemath-frame-capi-<version>-<target>.tar.gz`. Windows uses `ricemath-frame-capi-<version>-<target>.zip`.
 
-| Target | System | Processor |
-| --- | --- | --- |
-| `x86_64-unknown-linux-gnu` | Linux with glibc | x86-64 |
-| `aarch64-unknown-linux-gnu` | Linux with glibc | ARM64 |
-| `x86_64-apple-darwin` | macOS | Intel |
-| `aarch64-apple-darwin` | macOS | Apple silicon |
-| `x86_64-pc-windows-msvc` | Windows with MSVC | x86-64 |
+| Archive | System | Processor | Use |
+| --- | --- | --- | --- |
+| `x86_64-unknown-linux-gnu` | Linux with glibc | x86-64 | Normal. Recommended. |
+| `aarch64-unknown-linux-gnu` | Linux with glibc | ARM64 | Normal. Recommended. |
+| `x86_64-apple-darwin` | macOS | Intel | Normal. Recommended. |
+| `aarch64-apple-darwin` | macOS | Apple silicon | Normal. Recommended. |
+| `x86_64-pc-windows-msvc` | Windows with MSVC | x86-64 | Normal. Recommended. |
+| `aarch64-pc-windows-msvc` | Windows with MSVC | ARM64 | Normal. Recommended. |
+| `x86_64-unknown-linux-gnu-x86-64-v3` | Linux with glibc | x86-64-v3 | Fixed processor level. |
+| `x86_64-unknown-linux-gnu-x86-64-v4` | Linux with glibc | x86-64-v4 | Fixed processor level. |
+| `x86_64-pc-windows-msvc-x86-64-v3` | Windows with MSVC | x86-64-v3 | Fixed processor level. |
+| `x86_64-pc-windows-msvc-x86-64-v4` | Windows with MSVC | x86-64-v4 | Fixed processor level. |
+
+The normal archive works on every processor of its kind. Use it unless you need a fixed level.
+A level archive is named `ricemath-frame-capi-<version>-<target>-<level>`. It gives the same results as the normal archive, bit for bit.
+A program stops on a processor below the level of its archive.
+To see the level of a Linux processor, run `/lib64/ld-linux-x86-64.so.2 --help` and read the lines `x86-64-v3 (supported, searched)` and `x86-64-v4`.
+The release text says when a level archive was built and not run because the build machine lacked the level.
 
 Each archive contains `include/ricemath_frame.h` and the shared and static libraries in `lib/`.
 On Windows, it also contains the DLL import library.
 The archive includes `LICENSE-MIT`, `LICENSE-APACHE`, and `NOTICE`.
 
-Download `SHA256SUMS.txt` and all five archives from the same release.
+Download `SHA256SUMS.txt` and all ten archives from the same release.
 Put these files in one folder.
 Run this command in that folder:
 

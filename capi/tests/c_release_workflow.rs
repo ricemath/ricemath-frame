@@ -1,13 +1,15 @@
 //! Offline contracts for C release archives and the publication boundary.
 
 const RELEASE_GUARD: &str = "    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/c-v'))";
-const TARGETS: [&str; 5] = [
+const TARGETS: [&str; 6] = [
     "x86_64-unknown-linux-gnu",
     "aarch64-unknown-linux-gnu",
     "x86_64-apple-darwin",
     "aarch64-apple-darwin",
     "x86_64-pc-windows-msvc",
+    "aarch64-pc-windows-msvc",
 ];
+const LEVEL_TARGETS: [&str; 2] = ["x86_64-unknown-linux-gnu", "x86_64-pc-windows-msvc"];
 const WORKFLOW: &str = include_str!("../../.github/workflows/c-release.yml");
 
 fn pinned_actions(text: &str) -> bool {
@@ -68,6 +70,52 @@ fn given_workflow_when_checked_then_targets_pins_and_tag_only_release_are_presen
     ] {
         assert!(text.contains(required), "missing {required}");
     }
+}
+
+#[test]
+fn given_workflow_when_matrix_read_then_ten_entries_with_levels_and_no_fma_flags() {
+    let matrix = WORKFLOW
+        .split_once("        include:\n")
+        .unwrap()
+        .1
+        .split_once("    runs-on:")
+        .unwrap()
+        .0;
+    let entries: Vec<_> = matrix.split("          - target: ").skip(1).collect();
+    assert_eq!(entries.len(), 10);
+    let count = |level: &str| {
+        entries
+            .iter()
+            .filter(|entry| entry.contains(&format!("level: {level}\n")))
+            .count()
+    };
+    assert_eq!(count("baseline"), 6);
+    for level in ["x86-64-v3", "x86-64-v4"] {
+        assert_eq!(count(level), 2);
+        for target in LEVEL_TARGETS {
+            assert!(entries
+                .iter()
+                .any(|e| e.starts_with(target) && e.contains(&format!("level: {level}\n"))));
+        }
+    }
+    assert!(WORKFLOW.contains("os: windows-11-arm\n"));
+    assert!(WORKFLOW.contains(
+        "RUSTFLAGS=\"-C target-cpu=$LEVEL -C target-feature=-fma\""
+    ));
+    assert!(!WORKFLOW.contains("target-cpu=native"));
+    assert!(WORKFLOW.contains("-arch=$arch -host_arch=$arch"));
+    assert!(WORKFLOW.contains("Microsoft.VisualStudio.Component.VC.Tools.ARM64"));
+    assert!(WORKFLOW.contains("test \"${#archives[@]}\" -eq 10"));
+    assert!(WORKFLOW.contains("shopt -s nullglob"));
+    assert!(WORKFLOW.contains("built and not run"));
+    assert!(WORKFLOW.contains("python/tests/test_replay.py"));
+    assert!(WORKFLOW.contains("RICEMATH_FRAME_LIB="));
+    assert!(WORKFLOW.contains("RICEMATH_FRAME_RESULTS="));
+    let docs = include_str!("../../docs/c-api.md");
+    let table = docs.split_once("| Archive |").unwrap().1;
+    let normal = table.find("`x86_64-unknown-linux-gnu`").unwrap();
+    assert!(normal < table.find("x86-64-v3").unwrap());
+    assert!(docs.contains("/lib64/ld-linux-x86-64.so.2 --help"));
 }
 
 #[test]
@@ -140,6 +188,17 @@ fn given_archives_when_release_validation_runs_then_versions_and_checksums_are_c
         ));
         fs::write(&archive, target).unwrap();
     }
+    for target in LEVEL_TARGETS {
+        let extension = if target.ends_with("msvc") { "zip" } else { "tar.gz" };
+        for level in ["x86-64-v3", "x86-64-v4"] {
+            let name = format!(
+                "ricemath-frame-capi-{}-{target}-{level}.{extension}",
+                env!("CARGO_PKG_VERSION")
+            );
+            fs::write(root.join("dist").join(name), level).unwrap();
+        }
+    }
+    fs::write(root.join("dist/not-run-x.txt"), "note").unwrap();
     // Run validation only. Never execute a release command.
     let validate = |tag: &str| {
         Command::new("bash")
@@ -158,7 +217,7 @@ fn given_archives_when_release_validation_runs_then_versions_and_checksums_are_c
             String::from_utf8_lossy(&result.stderr)
         );
         let sums = root.join("dist/SHA256SUMS.txt");
-        assert_eq!(fs::read_to_string(&sums).unwrap().lines().count(), 5);
+        assert_eq!(fs::read_to_string(&sums).unwrap().lines().count(), 10);
         fs::remove_file(sums).unwrap();
     }
     assert!(!validate("v-invalid").status.success());
