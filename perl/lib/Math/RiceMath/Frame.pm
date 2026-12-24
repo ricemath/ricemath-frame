@@ -10,6 +10,7 @@ use File::Basename qw(dirname);
 use File::Spec;
 use Exporter 'import';
 use Math::RiceMath::Frame::FFI;
+use Math::RiceMath::Frame::UncertainTable;
 our @EXPORT_OK;
 my $repository_root = dirname( abs_path(__FILE__) );
 $repository_root = dirname($repository_root) for 1 .. 4;
@@ -149,7 +150,16 @@ for my $row (@functions) {
         Math::RiceMath::Frame::FFI::arguments( $name, $args );
         my $call;
         no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install table entries by public name.
+        my $measured = !$single && exists $Math::RiceMath::Frame::UncertainTable::TABLE{$base};
+        my $uncertain;
         *{$name} = sub {
+            if ($measured) {
+                for my $arg (@_) {
+                    next if !ref $arg;
+                    $uncertain //= Math::RiceMath::Frame::FFI::uncertain_binding($base);
+                    return $uncertain->(@_);
+                }
+            }
             $call //= Math::RiceMath::Frame::FFI::binding( $name, $cname, $args, $length, $single );
             return $call->(@_);
         };

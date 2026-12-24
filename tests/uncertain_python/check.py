@@ -24,7 +24,10 @@ class U:
     """A number with a std_dev; the sources are tracked to first order, so x - x is exact."""
 
     def __init__(
-        self, nominal: float, std_dev: float, terms: dict[int, tuple[U, float]] | None = None
+        self,
+        nominal: float,
+        std_dev: float,
+        terms: dict[int, tuple[U, float]] | None = None,
     ) -> None:
         """Keep the value, the std_dev and the sources with their coefficients."""
         self.nominal, self.std_dev = nominal, std_dev
@@ -39,7 +42,9 @@ class U:
             previous = merged.get(key, (source, 0.0))[1]
             merged[key] = (source, previous + sign * coefficient)
         result = U(value, 0.0, merged)
-        result.std_dev = math.sqrt(sum((c * s.std_dev) ** 2 for s, c in merged.values()))
+        result.std_dev = math.sqrt(
+            sum((c * s.std_dev) ** 2 for s, c in merged.values())
+        )
         return result
 
     def __add__(self, other: object) -> U:
@@ -55,9 +60,13 @@ class U:
     def __mul__(self, factor: float) -> U:
         """Multiply by a plain factor."""
         scaled = U(
-            self.nominal * factor, 0.0, {k: (s, c * factor) for k, (s, c) in self.terms.items()}
+            self.nominal * factor,
+            0.0,
+            {k: (s, c * factor) for k, (s, c) in self.terms.items()},
         )
-        scaled.std_dev = math.sqrt(sum((c * s.std_dev) ** 2 for s, c in scaled.terms.values()))
+        scaled.std_dev = math.sqrt(
+            sum((c * s.std_dev) ** 2 for s, c in scaled.terms.values())
+        )
         return scaled
 
     __rmul__ = __mul__
@@ -73,7 +82,9 @@ def check(name: str, *, ok: bool) -> None:
 def run_plain_checks() -> tuple[float, ...]:
     """Check the plain call; return its result."""
     plain = pf.fef_uniform(2.0, 5.0)
-    check("plain_tuple", ok=isinstance(plain, tuple) and not hasattr(plain, "unavailable"))
+    check(
+        "plain_tuple", ok=isinstance(plain, tuple) and not hasattr(plain, "unavailable")
+    )
     check("no_import", ok="pyrmathuncertain" not in sys.modules)
     return plain
 
@@ -88,9 +99,13 @@ def run_value_checks(plain: tuple[float, ...]) -> None:
     check("std_dev_linear", ok=close)
     check("exact_inputs", ok=pf.fef_uniform(U(2.0, 0.0), 5.0)[0].std_dev == 0.0)
     a, b = pf.fef_uniform(w, 5.0), pf.fef_uniform(w, 5.0)
-    check("x_minus_x", ok=all((p - q).std_dev == 0.0 for p, q in zip(a, b, strict=True)))
+    check(
+        "x_minus_x", ok=all((p - q).std_dev == 0.0 for p, q in zip(a, b, strict=True))
+    )
     half = pf.fef_uniform(w, 5.0)[1] - pf.fef_uniform(w, 5.0)[1] * 0.5
-    check("x_minus_half", ok=abs(half.std_dev - 0.5 * abs(plain[1] / 2.0) * 0.1) < 1e-12)
+    check(
+        "x_minus_half", ok=abs(half.std_dev - 0.5 * abs(plain[1] / 2.0) * 0.1) < 1e-12
+    )
 
 
 def error_of(call: Callable[[], object]) -> Exception | None:
@@ -114,7 +129,8 @@ def run_error_checks() -> None:
         warnings.simplefilter("always")
         near = pf.fef_uniform(2.0, U(0.1, 0.06))
     named = any(
-        issubclass(c.category, pf.NearLimitWarning) and "'l'" in str(c.message) for c in caught
+        issubclass(c.category, pf.NearLimitWarning) and "'l'" in str(c.message)
+        for c in caught
     )
     check("near_limit", ok=named)
     check("near_limit_result", ok=len(near) == 6)

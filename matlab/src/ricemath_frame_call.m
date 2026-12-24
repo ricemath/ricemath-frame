@@ -9,6 +9,13 @@ function [out, err] = ricemath_frame_call(name, varargin)
     cls = 'double';
     for k = 1:numel(varargin)
         x = varargin{k};
+        if isstruct(x)
+            [out, err] = ricemath_frame_uncertain(name, varargin{:});
+            if nargout < 2 && ~isempty(err)
+                error(['ricemath:frame:' err.kind_name], '%s', err.message);
+            end
+            return
+        end
         if ~(isnumeric(x) || islogical(x)) || ~isreal(x)
             error('ricemath:frame:invalid_input', 'argument %d must be a real numeric array', k);
         end
