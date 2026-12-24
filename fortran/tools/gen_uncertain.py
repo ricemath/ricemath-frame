@@ -69,8 +69,8 @@ module ricemath_frame_uncertain
     end function c_note_text
 """
 
-C_IFACE = """    function c_{name}(value, std_dev, corr, {rel}out_value, out_std_dev, out_note, out_grad, &
-        detail) bind(c, name="rm_frame_{name}_propagate") result(res)
+C_IFACE = ("    function c_{name}(value, std_dev, corr, {rel}out_value, out_std_dev, out_note, "
+           "out_grad, &\n        detail)"+""" bind(c, name="rm_frame_{name}_propagate") result(res)
       import
       implicit none
       real(c_double), intent(in) :: value(*)
@@ -83,7 +83,7 @@ C_IFACE = """    function c_{name}(value, std_dev, corr, {rel}out_value, out_std
       type(rm_frame_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: res
     end function c_{name}
-"""
+""")
 
 GENERIC = """  interface rm_frame_{name}
     procedure :: rm_plain_{name}
@@ -149,15 +149,16 @@ end module ricemath_frame_uncertain
 """
 
 
-def build():
+def build() -> str:
+    """Return the full text of the generated Fortran module."""
     renames = ", &\n".join(f"      rm_plain_{f[0]} => rm_frame_{f[0]}" for f in FUNCTIONS)
     out = [HEAD.replace("{renames}", renames)]
-    for name, ins, m, rel in FUNCTIONS:
+    for name, _ins, _m, rel in FUNCTIONS:
         out.append(C_IFACE.format(
             name=name, rel="release, " if rel else "",
             reldecl="      integer(c_int32_t), value :: release\n" if rel else ""))
     out.append("  end interface\n\n")
-    for name, ins, m, rel in FUNCTIONS:
+    for name, _ins, _m, _rel in FUNCTIONS:
         out.append(GENERIC.format(name=name))
     out.append("\ncontains\n\n")
     for name, ins, m, rel in FUNCTIONS:
@@ -175,7 +176,8 @@ def build():
     return "".join(out)
 
 
-def main():
+def main() -> None:
+    """Write the generated module, or with --check verify it is current."""
     path = Path(__file__).resolve().parent.parent / "src" / "ricemath_frame_uncertain.f90"
     text = build()
     if "--check" in sys.argv:

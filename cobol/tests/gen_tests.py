@@ -320,7 +320,8 @@ def write_prototypes() -> None:
     # The uncertain header: only the _propagate calls (arrays by reference) and the note text.
     for line in UNCERTAIN_HEADER.read_text().splitlines():
         found = FUNC_LINE.match(line)
-        if found and (found.group(2).endswith("_propagate") or found.group(2) == "rm_frame_note_text"):
+        name = found.group(2) if found else ""
+        if found and (name.endswith("_propagate") or name == "rm_frame_note_text"):
             lines.append(cobol_signature(*found.groups()))
     lines.extend(HELPERS)
     path = HERE.parent / "include" / "callproto.h"
