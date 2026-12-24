@@ -93,15 +93,15 @@ fn given_workflow_when_matrix_read_then_ten_entries_with_levels_and_no_fma_flags
     for level in ["x86-64-v3", "x86-64-v4"] {
         assert_eq!(count(level), 2);
         for target in LEVEL_TARGETS {
-            assert!(entries
-                .iter()
-                .any(|e| e.starts_with(target) && e.contains(&format!("level: {level}\n"))));
+            assert!(
+                entries
+                    .iter()
+                    .any(|e| e.starts_with(target) && e.contains(&format!("level: {level}\n")))
+            );
         }
     }
     assert!(WORKFLOW.contains("os: windows-11-arm\n"));
-    assert!(WORKFLOW.contains(
-        "RUSTFLAGS=\"-C target-cpu=$LEVEL -C target-feature=-fma\""
-    ));
+    assert!(WORKFLOW.contains("RUSTFLAGS=\"-C target-cpu=$LEVEL -C target-feature=-fma\""));
     assert!(!WORKFLOW.contains("target-cpu=native"));
     assert!(WORKFLOW.contains("-arch=$arch -host_arch=$arch"));
     assert!(WORKFLOW.contains("Microsoft.VisualStudio.Component.VC.Tools.ARM64"));
@@ -189,7 +189,11 @@ fn given_archives_when_release_validation_runs_then_versions_and_checksums_are_c
         fs::write(&archive, target).unwrap();
     }
     for target in LEVEL_TARGETS {
-        let extension = if target.ends_with("msvc") { "zip" } else { "tar.gz" };
+        let extension = if target.ends_with("msvc") {
+            "zip"
+        } else {
+            "tar.gz"
+        };
         for level in ["x86-64-v3", "x86-64-v4"] {
             let name = format!(
                 "ricemath-frame-capi-{}-{target}-{level}.{extension}",
