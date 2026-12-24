@@ -166,12 +166,12 @@ def build() -> str:
         decl = "    type(measured), intent(in) :: " + ", ".join(ins) + "\n"
         if rel:
             decl += "    integer(c_int32_t), intent(in) :: release\n"
-        out.append(BODY.format(
+        body = BODY.format(
             name=name, args=args, decl=decl, n=len(ins), m=m,
             vals=", ".join(f"{x}%value" for x in ins),
             sds=", ".join(f"{x}%std_dev" for x in ins),
-            relarg="release, " if rel else ""))
-        out.append("\n")
+            relarg="release, " if rel else "")
+        out.extend((body, "\n"))
     out.append(TAIL)
     return "".join(out)
 
