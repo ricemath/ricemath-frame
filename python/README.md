@@ -2544,7 +2544,9 @@ class Uncertain:
     __radd__ = __add__
 
 
-result = pf.frame3d_local_stiffness(Uncertain(2.0e8, 1.0e6), 8.0e7, 0.01, 1.0e-4, 1.0e-4, 2.0e-4, 5.0)
+result = pf.frame3d_local_stiffness(
+    Uncertain(2.0e8, 1.0e6), 8.0e7, 0.01, 1.0e-4, 1.0e-4, 2.0e-4, 5.0
+)
 value = result[0][0]
 print(round(value.nominal, 3), round(value.std_dev, 3))
 ```
