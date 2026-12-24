@@ -264,6 +264,10 @@ step "workflow files name no retired macOS runner (standard-library check)"
 python3 -I tools/check_runners.py
 python3 -I tools/check_runners.py --self-test
 
+step "workflow files are valid YAML with a jobs mapping (PyYAML check)"
+python3 -I tools/check_workflow_yaml.py --self-test
+python3 -I tools/check_workflow_yaml.py .github/workflows
+
 step "before-script-linux keeps the shell in its folder (standard-library check)"
 python3 -I tools/check_before_script_cd.py --self-test
 python3 -I tools/check_before_script_cd.py

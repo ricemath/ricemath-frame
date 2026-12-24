@@ -63,12 +63,12 @@ jobs:
             exit 1
           fi
           status=$(python3 -c 'import urllib.error, urllib.request, sys
-url = "https://fastapi.metacpan.org/v1/release/Math-RiceMath-Frame-" + sys.argv[1]
-try:
-    response = urllib.request.urlopen(url, timeout=20)
-    print(response.status)
-except urllib.error.HTTPError as error:
-    print(error.code)' "$version")
+          url = "https://fastapi.metacpan.org/v1/release/Math-RiceMath-Frame-" + sys.argv[1]
+          try:
+              response = urllib.request.urlopen(url, timeout=20)
+              print(response.status)
+          except urllib.error.HTTPError as error:
+              print(error.code)'"$version")
           if [ "$status" = 200 ]; then
             echo "Release $version already exists on MetaCPAN; skipping upload."
             echo "skip=true" >> "$GITHUB_OUTPUT"
