@@ -37,7 +37,7 @@ TS_HEAD = [
     "function pair(value: N, sd: unknown): Pair {",
     '  return { value, stdDev: sd === undefined || sd === null || sd === "" ? 0 : Number(sd) };',
     "}",
-    "function release(value: N): number {",
+    "function releaseCode(value: N): number {",
     "  if (!Number.isInteger(value) || value < 0 || value > 3) throw new RangeError('release: out of range');",
     "  return value;",
     "}",
@@ -59,7 +59,8 @@ def ts() -> str:
         up = name.upper()
         sd = [f"sd_{a}" for a in args]
         sig = ", ".join([f"{a}: N" for a in args] + (["release: N"] if rel else []) + [f"{s}: N" for s in sd])
-        call_args = [f"pair({a}, {s})" for a, s in zip(args, sd, strict=True)] + (["release(release)"] if rel else [])
+        call_args = [f"pair({a}, {s})" for a, s in zip(args, sd, strict=True)] + (["releaseCode(release)"] if rel else [])
+        out.append("// prettier-ignore")
         out.append(f"/** The uncertain form of {up}: value, std_dev and note for each output.")
         out.append(f" * @customfunction {up}_U")
         out += [f" * @param {a} Value of {a}, as in {up}." for a in args]
