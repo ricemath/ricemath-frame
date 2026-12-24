@@ -10,6 +10,7 @@ import importlib
 import math
 import sys
 import warnings
+from collections.abc import Callable
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "python"))
@@ -19,7 +20,7 @@ pf = importlib.import_module("pyrmathframe")
 class U:
     """A number with a std_dev; the sources are tracked to first order, so x - x is exact."""
 
-    def __init__(self, nominal: float, std_dev: float, terms: dict | None = None) -> None:
+    def __init__(self, nominal: float, std_dev: float, terms: dict[int, tuple[U, float]] | None = None) -> None:
         """Keep the value, the std_dev and the sources with their coefficients."""
         self.nominal, self.std_dev = nominal, std_dev
         self.terms = terms if terms is not None else {id(self): (self, 1.0)}
@@ -85,10 +86,10 @@ def run_value_checks(plain: tuple[float, ...]) -> None:
     check("x_minus_half", ok=abs(half.std_dev - 0.5 * abs(plain[1] / 2.0) * 0.1) < 1e-12)
 
 
-def error_of(call: object) -> Exception | None:
+def error_of(call: Callable[[], object]) -> Exception | None:
     """Return the exception that the call raises, or None."""
     try:
-        call()  # type: ignore[operator]
+        call()
     except (ValueError, ArithmeticError) as error:
         return error
     return None
@@ -97,9 +98,9 @@ def error_of(call: object) -> Exception | None:
 def run_error_checks() -> None:
     """Check that errors name the input and that near_limit warns."""
     bad = error_of(lambda: pf.fef_uniform(U(2.0, -1.0), 5.0))
-    check("bad_std_dev_name", ok=isinstance(bad, pf.BadStdDevError) and bad.name == "w")
+    check("bad_std_dev_name", ok=isinstance(bad, pf.BadStdDevError) and getattr(bad, "name", None) == "w")
     low = error_of(lambda: pf.fef_uniform(U(2.0, 0.1), U(-5.0, 0.1)))
-    check("plain_error_class", ok=isinstance(low, pf.InvalidInputError) and low.name == "l")
+    check("plain_error_class", ok=isinstance(low, pf.InvalidInputError) and getattr(low, "name", None) == "l")
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
         near = pf.fef_uniform(2.0, U(0.1, 0.06))

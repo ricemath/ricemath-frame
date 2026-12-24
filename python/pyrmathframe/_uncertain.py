@@ -11,7 +11,7 @@ import functools
 import inspect
 import sys
 import warnings
-from collections.abc import Sequence
+from collections.abc import Iterator
 from typing import TYPE_CHECKING
 
 from . import _errors
@@ -49,7 +49,7 @@ class NearLimitWarning(UserWarning):
     """An input is within 2 standard deviations of the end of its range; the result is valid."""
 
 
-class UncertainResult(Sequence):
+class UncertainResult:
     """A result with an uncertain value in each field; `unavailable` maps a field to its reason."""
 
     __slots__ = ("_rows", "unavailable")
@@ -62,6 +62,10 @@ class UncertainResult(Sequence):
     def __getitem__(self, index: int) -> object:
         """Return one row (or one field of a flat result)."""
         return self._rows[index]
+
+    def __iter__(self) -> Iterator[object]:
+        """Iterate over the rows."""
+        return iter(self._rows)
 
     def __len__(self) -> int:
         """Return the number of rows."""
@@ -233,5 +237,5 @@ def wrap(name: str, plain: Callable[..., object]) -> Callable[..., object]:
                 return call(base, suffix, dict(bound.arguments))
         return plain(*args, **kwargs)
 
-    wrapper.__signature__ = signature  # type: ignore[attr-defined]
+    vars(wrapper)["__signature__"] = signature
     return wrapper

@@ -55,13 +55,13 @@ class UncertainResult(Sequence[object]):
     unavailable: dict[str, str]
 
 @overload
-def frame_local_stiffness(e: float, a: float, i: float, l: float) -> Matrix: ...
+def frame_local_stiffness(e: float, a: float, i: float, l: float) -> Matrix: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def frame_local_stiffness(
     e: float | Measured, a: float | Measured, i: float | Measured, l: float | Measured
 ) -> UncertainResult | Measured: ...
 @overload
-def frame_local_stiffness_f32(e: float, a: float, i: float, l: float) -> Matrix: ...
+def frame_local_stiffness_f32(e: float, a: float, i: float, l: float) -> Matrix: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def frame_local_stiffness_f32(
     e: float | Measured, a: float | Measured, i: float | Measured, l: float | Measured
@@ -73,13 +73,13 @@ def frame_global_stiffness_f32(
 def truss_global_stiffness(e: float, a: float, start: Point, end: Point) -> Matrix: ...
 def truss_global_stiffness_f32(e: float, a: float, start: Point, end: Point) -> Matrix: ...
 @overload
-def frame_local_geometric_stiffness(n: float, l: float) -> Matrix: ...
+def frame_local_geometric_stiffness(n: float, l: float) -> Matrix: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def frame_local_geometric_stiffness(
     n: float | Measured, l: float | Measured
 ) -> UncertainResult | Measured: ...
 @overload
-def frame_local_geometric_stiffness_f32(n: float, l: float) -> Matrix: ...
+def frame_local_geometric_stiffness_f32(n: float, l: float) -> Matrix: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def frame_local_geometric_stiffness_f32(
     n: float | Measured, l: float | Measured
@@ -87,45 +87,45 @@ def frame_local_geometric_stiffness_f32(
 def frame_global_geometric_stiffness(n: float, start: Point, end: Point) -> Matrix: ...
 def frame_global_geometric_stiffness_f32(n: float, start: Point, end: Point) -> Matrix: ...
 @overload
-def fef_uniform(w: float, l: float) -> Vector: ...
+def fef_uniform(w: float, l: float) -> Vector: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def fef_uniform(w: float | Measured, l: float | Measured) -> UncertainResult | Measured: ...
 @overload
-def fef_uniform_f32(w: float, l: float) -> Vector: ...
+def fef_uniform_f32(w: float, l: float) -> Vector: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def fef_uniform_f32(w: float | Measured, l: float | Measured) -> UncertainResult | Measured: ...
 @overload
-def fef_partial_uniform(w: float, a: float, b: float, l: float) -> Vector: ...
+def fef_partial_uniform(w: float, a: float, b: float, l: float) -> Vector: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def fef_partial_uniform(
     w: float | Measured, a: float | Measured, b: float | Measured, l: float | Measured
 ) -> UncertainResult | Measured: ...
 @overload
-def fef_partial_uniform_f32(w: float, a: float, b: float, l: float) -> Vector: ...
+def fef_partial_uniform_f32(w: float, a: float, b: float, l: float) -> Vector: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def fef_partial_uniform_f32(
     w: float | Measured, a: float | Measured, b: float | Measured, l: float | Measured
 ) -> UncertainResult | Measured: ...
 @overload
-def fef_point(p: float, a: float, l: float) -> Vector: ...
+def fef_point(p: float, a: float, l: float) -> Vector: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def fef_point(
     p: float | Measured, a: float | Measured, l: float | Measured
 ) -> UncertainResult | Measured: ...
 @overload
-def fef_point_f32(p: float, a: float, l: float) -> Vector: ...
+def fef_point_f32(p: float, a: float, l: float) -> Vector: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def fef_point_f32(
     p: float | Measured, a: float | Measured, l: float | Measured
 ) -> UncertainResult | Measured: ...
 @overload
-def fef_couple(m: float, a: float, l: float) -> Vector: ...
+def fef_couple(m: float, a: float, l: float) -> Vector: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def fef_couple(
     m: float | Measured, a: float | Measured, l: float | Measured
 ) -> UncertainResult | Measured: ...
 @overload
-def fef_couple_f32(m: float, a: float, l: float) -> Vector: ...
+def fef_couple_f32(m: float, a: float, l: float) -> Vector: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def fef_couple_f32(
     m: float | Measured, a: float | Measured, l: float | Measured
@@ -133,7 +133,7 @@ def fef_couple_f32(
 def ldlt_solve(a: Sequence[float], b: Sequence[float]) -> Vector: ...
 def ldlt_solve_f32(a: Sequence[float], b: Sequence[float]) -> Vector: ...
 @overload
-def inclined_rotation(cos: float, sin: float) -> Matrix: ...
+def inclined_rotation(cos: float, sin: float) -> Matrix: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def inclined_rotation(
     cos: float | Measured, sin: float | Measured
@@ -146,7 +146,7 @@ def half_bandwidth(a: Sequence[float], n: int) -> int: ...
 def band_from_dense(a: Sequence[float], n: int, bw: int) -> Vector: ...
 def band_ldlt_solve(band: Sequence[float], bw: int, b: Sequence[float]) -> Vector: ...
 @overload
-def inclined_rotation_f32(cos: float, sin: float) -> Matrix: ...
+def inclined_rotation_f32(cos: float, sin: float) -> Matrix: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def inclined_rotation_f32(
     cos: float | Measured, sin: float | Measured
@@ -166,7 +166,7 @@ def local_load_f32(qx: float, qy: float, start: Point, end: Point) -> Vector: ..
 def projected_load(qy: float, start: Point, end: Point) -> Vector: ...
 def projected_load_f32(qy: float, start: Point, end: Point) -> Vector: ...
 @overload
-def released_local_stiffness(e: float, a: float, i: float, l: float, release: int) -> Matrix: ...
+def released_local_stiffness(e: float, a: float, i: float, l: float, release: int) -> Matrix: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def released_local_stiffness(
     e: float | Measured, a: float | Measured, i: float | Measured, l: float | Measured, release: int
@@ -203,7 +203,7 @@ def spring_fixed_end_f32(
 def frame3d_rotation(start: S, end: S, up: S) -> Matrix: ...
 def frame3d_rotation_f32(start: S, end: S, up: S) -> Matrix: ...
 @overload
-def frame3d_local_stiffness(e: F, g: F, area: F, iy: F, iz: F, j: F, l: F) -> Matrix: ...
+def frame3d_local_stiffness(e: F, g: F, area: F, iy: F, iz: F, j: F, l: F) -> Matrix: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def frame3d_local_stiffness(
     e: float | Measured,
@@ -215,7 +215,7 @@ def frame3d_local_stiffness(
     l: float | Measured,
 ) -> UncertainResult | Measured: ...
 @overload
-def frame3d_local_stiffness_f32(e: F, g: F, area: F, iy: F, iz: F, j: F, l: F) -> Matrix: ...
+def frame3d_local_stiffness_f32(e: F, g: F, area: F, iy: F, iz: F, j: F, l: F) -> Matrix: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def frame3d_local_stiffness_f32(
     e: float | Measured,
@@ -233,13 +233,13 @@ def frame3d_global_stiffness_f32(
     e: F, g: F, area: F, iy: F, iz: F, j: F, start: S, end: S, up: S
 ) -> Matrix: ...
 @overload
-def frame3d_amplify_p_delta_af(first_order: F, p: F, p_cr: F) -> F: ...
+def frame3d_amplify_p_delta_af(first_order: F, p: F, p_cr: F) -> F: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def frame3d_amplify_p_delta_af(
     first_order: float | Measured, p: float | Measured, p_cr: float | Measured
 ) -> UncertainResult | Measured: ...
 @overload
-def frame3d_amplify_p_delta_af_f32(first_order: F, p: F, p_cr: F) -> F: ...
+def frame3d_amplify_p_delta_af_f32(first_order: F, p: F, p_cr: F) -> F: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def frame3d_amplify_p_delta_af_f32(
     first_order: float | Measured, p: float | Measured, p_cr: float | Measured
@@ -261,7 +261,7 @@ def frame_solve_p_delta_f32(
 def frame_solve_prescribed(frame: dict, prescribed: S, work: B, disp: B, react: B) -> None: ...
 def frame_solve_prescribed_f32(frame: dict, prescribed: S, work: B, disp: B, react: B) -> None: ...
 @overload
-def fef_thermal(e: F, a: F, i: F, alpha: F, dt: F, dt_grad: F, depth: F) -> V: ...
+def fef_thermal(e: F, a: F, i: F, alpha: F, dt: F, dt_grad: F, depth: F) -> V: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def fef_thermal(
     e: float | Measured,
@@ -273,7 +273,7 @@ def fef_thermal(
     depth: float | Measured,
 ) -> UncertainResult | Measured: ...
 @overload
-def fef_thermal_f32(e: F, a: F, i: F, alpha: F, dt: F, dt_grad: F, depth: F) -> V: ...
+def fef_thermal_f32(e: F, a: F, i: F, alpha: F, dt: F, dt_grad: F, depth: F) -> V: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def fef_thermal_f32(
     e: float | Measured,
@@ -297,7 +297,7 @@ def truss_solve_imposed_f32(
 def bar_forces_imposed(truss: dict, strain: S, disp: S, out: B) -> None: ...
 def bar_forces_imposed_f32(truss: dict, strain: S, disp: S, out: B) -> None: ...
 @overload
-def fef_linear(w1: F, w2: F, a: F, b: F, l: F) -> V: ...
+def fef_linear(w1: F, w2: F, a: F, b: F, l: F) -> V: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def fef_linear(
     w1: float | Measured,
@@ -307,7 +307,7 @@ def fef_linear(
     l: float | Measured,
 ) -> UncertainResult | Measured: ...
 @overload
-def fef_linear_f32(w1: F, w2: F, a: F, b: F, l: F) -> V: ...
+def fef_linear_f32(w1: F, w2: F, a: F, b: F, l: F) -> V: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def fef_linear_f32(
     w1: float | Measured,
@@ -317,23 +317,23 @@ def fef_linear_f32(
     l: float | Measured,
 ) -> UncertainResult | Measured: ...
 @overload
-def fef_axial_uniform(n: F, l: F) -> V: ...
+def fef_axial_uniform(n: F, l: F) -> V: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def fef_axial_uniform(n: float | Measured, l: float | Measured) -> UncertainResult | Measured: ...
 @overload
-def fef_axial_uniform_f32(n: F, l: F) -> V: ...
+def fef_axial_uniform_f32(n: F, l: F) -> V: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def fef_axial_uniform_f32(
     n: float | Measured, l: float | Measured
 ) -> UncertainResult | Measured: ...
 @overload
-def fef_axial_point(p: F, a: F, l: F) -> V: ...
+def fef_axial_point(p: F, a: F, l: F) -> V: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def fef_axial_point(
     p: float | Measured, a: float | Measured, l: float | Measured
 ) -> UncertainResult | Measured: ...
 @overload
-def fef_axial_point_f32(p: F, a: F, l: F) -> V: ...
+def fef_axial_point_f32(p: F, a: F, l: F) -> V: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def fef_axial_point_f32(
     p: float | Measured, a: float | Measured, l: float | Measured
