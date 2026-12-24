@@ -187,6 +187,17 @@ source declarations and the declaration file, and both precision objects with `F
 It checks that the package is private and has no dependencies. These checks prove ABI and
 wrapper agreement with native Rust; the Rust tests provide the independent oracle checks.
 
+## Numbers with an uncertainty
+
+Plain calls do not change. A function that takes real numbers also accepts `{ value, stdDev }` for each input in `wasm/js/frame.js`; `wasm/js/frame.d.ts` has the overloads, plain signature first. The calculation is exported from `wasm/src/uncertain_table.rs` and agrees with `tests/data/uncertain_reference.tsv` (`wasm/tests/uncertain.mjs`).
+
+```js
+const plain = m.f64.fefUniform(-10, 4);
+const measured = m.f64.fefUniform({ value: -10, stdDev: 0.5 }, 4);
+```
+
+The inputs count as independent. The result has `value`, `stdDev`, `gradient`, `warnings` and `unavailable`. The warning `near_limit` also goes to `console.warn`. A `stdDev` that is negative, infinite or NaN gives an error that names `std_dev`.
+
 ## Example
 
 `wasm/js/example.mjs` prints the output below. The gate runs it and compares.

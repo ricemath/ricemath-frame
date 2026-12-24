@@ -747,6 +747,23 @@ console.log(Array.from(r).join(' '));
 0 -0.0008333333333333334
 ```
 
+## Numbers with an uncertainty
+
+Plain calls do not change: same signature, same result type, same result bits.
+
+A function that takes real numbers also accepts one measured number `{ value, stdDev }` for each input, in the order of the plain function. A plain number is an exact input. The inputs count as independent. If they are not, use the `gradient` of the result and your own correlation matrix.
+
+```js
+const plain = m.f64.fefUniform(-10, 4);
+const measured = m.f64.fefUniform({ value: -10, stdDev: 0.5 }, { value: 4, stdDev: 0.01 });
+// measured.value has the same bits as plain; measured.stdDev, measured.gradient, measured.warnings, measured.unavailable
+```
+
+- `warnings` lists `near_limit` when an input plus or minus 2 standard deviations leaves its range. The call also uses `console.warn`.
+- `unavailable` maps an output number to the reason when no correct standard deviation exists. That output has `NaN` as its standard deviation.
+- A `stdDev` that is negative, infinite or NaN gives an error that names `std_dev`.
+- An `Uncertain` object of the RiceMath uncertain library gives an error, because its correlations would be lost.
+
 ## Errors
 
 A non-zero status throws `FrameError`. It has these members:

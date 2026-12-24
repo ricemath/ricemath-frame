@@ -1874,6 +1874,19 @@ if ( !$ok && ref $@ && $@->isa('Math::RiceMath::Frame::Error') ) {
 }
 ```
 
+## Numbers with an uncertainty
+
+Plain calls do not change: same arguments, same result, same bits.
+
+Give a record `{ value => ..., std_dev => ... }` for any argument, mixed with plain numbers, in the order of the plain function. The result is a hash with `value`, `std_dev`, `gradient`, `warnings` and `unavailable`.
+
+```perl
+my $plain    = Math::RiceMath::Frame::fef_uniform( -10, 4 );
+my $measured = Math::RiceMath::Frame::fef_uniform( { value => -10, std_dev => 0.5 }, 4 );
+```
+
+The inputs count as independent. If they are not, use `$measured->{gradient}` with your own correlation matrix. When an input plus or minus 2 standard deviations leaves its range, the result has the warning `near_limit` (it names the input) and the call uses `carp`. An output without a correct standard deviation is `undef`, and `unavailable` gives the reason. A `std_dev` that is negative, infinite or NaN gives an error that names `std_dev`. An `Uncertain` object of the RiceMath uncertain library gives an error, because its correlations would be lost.
+
 ## Number types
 
 A plain call works in `f64`. The twin with the ending `_f32` works in `f32`, for example `fef_uniform_f32`. Both take Perl numbers and return Perl numbers. A Perl number is an `f64`, so an `f32` result is rounded to `f32` first.

@@ -1633,6 +1633,19 @@ catch err
 end
 ```
 
+## Numbers with an uncertainty
+
+Plain calls do not change: same arguments, same result, same bits.
+
+`ricemath_frame_uncertain(name, ...)` takes a scalar struct with the fields `value` and `std_dev` for any argument, mixed with plain numbers, in the order of the plain function.
+
+```matlab
+plain = ricemath_frame_call('fef_uniform', -10, 4);
+measured = ricemath_frame_uncertain('fef_uniform', struct('value', -10, 'std_dev', 0.5), 4);
+```
+
+The result has `value`, `std_dev`, `gradient`, `warnings` and `unavailable`. The inputs count as independent. If they are not, use `gradient` with your own correlation matrix. When an input plus or minus 2 standard deviations leaves its range, the call uses `warning` with the identifier `ricemath:frame:near_limit`. An output without a correct standard deviation is `NaN`, and `unavailable` gives the reason. A `std_dev` that is negative, infinite or NaN gives an error that names `std_dev`. An array of structs gives an error. An `Uncertain` object of the RiceMath uncertain library is a handle in a plain double and cannot be recognized: do not pass it.
+
 ## Number types
 
 - `double` arguments run in double precision (`f64`).

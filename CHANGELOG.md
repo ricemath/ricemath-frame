@@ -1,5 +1,6 @@
 # Release notes
 
+- JavaScript, Perl and MATLAB: functions accept measured inputs (`{ value, stdDev }`, `{ value => , std_dev => }`, struct with `value` and `std_dev`); plain calls do not change. Pages: `wasm/js/README.md`, `docs/wasm.md`, `docs/perl.md`, `docs/matlab.md`.
 - Ada, Fortran and COBOL: `Ricemath_Frame.Uncertain`, `ricemath_frame_uncertain` and the copybook `RMUNCERT` take numbers with an uncertainty for the fixed-end, stiffness and rotation functions. Plain calls do not change.
 - Go: `FefUniformU`, `FefPartialUniformU`, `FefPointU`, `FefCoupleU`, `FefLinearU`, `FefAxialUniformU`, `FefAxialPointU`, `LocalStiffnessU` and their `Propagate` forms take and return numbers with an uncertainty. Plain calls do not change.
 - Java: overloads with `Measured` arguments (for example `Frame.fefUniform(Measured, Measured)`) and the `Propagate` forms take and return numbers with an uncertainty. Plain calls do not change.

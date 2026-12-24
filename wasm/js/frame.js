@@ -10,6 +10,9 @@ export const STATUS = Object.freeze({
   NULL_POINTER: 4,
   PANIC: 5,
   UNKNOWN_ERROR: 6,
+  BAD_STD_DEV: 7,
+  BAD_CORRELATION: 8,
+  UNAVAILABLE: 9,
   BAD_CALL: 100,
 });
 
@@ -94,6 +97,53 @@ const MEMBERS = [
   ['bandLdltSolve', 'band_ldlt_solve', ['bw', 'n', 'band', 'b'], 'list'],
 ];
 
+/**
+ * True for a simple record: an object that is not iterable (a plain argument is a number or a list).
+ * Called only for an argument that is not a number.
+ * @param {unknown} v
+ */
+function isRecord(v) {
+  return typeof v === 'object' && v !== null && !(Symbol.iterator in v);
+}
+
+/** @param {Input[]} args */
+function hasRecord(args) {
+  for (const v of args) {
+    if (typeof v !== 'number' && isRecord(v)) return true;
+  }
+  return false;
+}
+
+/**
+ * One measured input: a number (exact) or a record { value, stdDev }.
+ * @param {unknown} v
+ * @param {string} name
+ * @returns {[number, number]}
+ */
+function measured(v, name) {
+  if (typeof v === 'number') return [v, 0];
+  const rec = /** @type {{value?: unknown, stdDev?: unknown, constructor?: {name?: string}}} */ (v);
+  if (rec?.constructor?.name === 'Uncertain') {
+    throw new FrameError(
+      STATUS.BAD_CALL,
+      'bad_call',
+      name,
+      'an Uncertain object would lose its correlations: pass { value, stdDev } and use the gradient',
+    );
+  }
+  if (typeof rec?.value !== 'number' || typeof rec?.stdDev !== 'number') {
+    throw new FrameError(STATUS.BAD_CALL, 'bad_call', name, 'a record needs the number fields value and stdDev');
+  }
+  return [rec.value, rec.stdDev];
+}
+
+/**
+ * @typedef {{
+ *   value: Float64Array, stdDev: Float64Array, gradient: Float64Array, inputs: number,
+ *   warnings: string[], unavailable: Record<string, string>
+ * }} UncertainResult
+ */
+
 /** The record of a count-led model starts with the node count; a node has 2 (truss) or 3 (frame) dofs. */
 /** @type {Record<string, number>} */
 const DOFS = { truss_solve: 2, truss_solve_imposed: 2 };
@@ -135,6 +185,8 @@ function shape(kind, name, list, args) {
  *   rm_frame_wasm_args: (length: number) => number,
  *   rm_frame_wasm_call: (index: number) => number,
  *   rm_frame_wasm_call_f32: (index: number) => number,
+ *   rm_frame_wasm_call_u: (index: number) => number,
+ *   rm_frame_wasm_u_info: (index: number) => number,
  *   rm_frame_wasm_result_len: () => number,
  *   rm_frame_wasm_result_ptr: () => number,
  *   rm_frame_wasm_version: () => number
@@ -210,11 +262,62 @@ export async function load(source) {
       const len = exports.rm_frame_wasm_result_len();
       return new Float64Array(exports.memory.buffer, exports.rm_frame_wasm_result_ptr(), len).slice();
     };
+    /**
+     * The uncertain call: the same arguments, a record { value, stdDev } for a measured input.
+     * @param {string} name
+     * @param {string[]} argNames
+     * @param {Input[]} args
+     * @returns {UncertainResult}
+     */
+    const callU = (name, argNames, args) => {
+      const number = functionNames.indexOf(name);
+      const info = entry === 'rm_frame_wasm_call' ? exports.rm_frame_wasm_u_info(number) : 0;
+      if (info === 0) {
+        throw new FrameError(STATUS.BAD_CALL, 'bad_call', name, 'no uncertain form for this function or precision');
+      }
+      const n = info & 255;
+      const m = (info >> 8) & 0xffff;
+      const rel = (info >>> 24) & 1;
+      if (args.length !== n + rel) {
+        throw new FrameError(STATUS.BAD_CALL, 'bad_call', 'args', `expected ${n + rel} arguments`);
+      }
+      const pairs = args.slice(0, n).map((v, k) => measured(v, argNames[k]));
+      const list = [...pairs.map((q) => q[0]), ...args.slice(n), ...pairs.map((q) => q[1])];
+      const ptr = exports.rm_frame_wasm_args(list.length);
+      new Float64Array(exports.memory.buffer, ptr, list.length).set(/** @type {number[]} */ (list));
+      const status = exports.rm_frame_wasm_call_u(number);
+      if (status !== 0) throw detail(status);
+      const out = new Float64Array(exports.memory.buffer, exports.rm_frame_wasm_result_ptr(), exports.rm_frame_wasm_result_len()).slice();
+      /** @type {string[]} */
+      const warnings = [];
+      /** @type {Record<string, string>} */
+      const unavailable = {};
+      for (let k = 0; k < m; k += 1) {
+        const note = out[2 * m + k];
+        const kind = note & 255;
+        const at = argNames[(note >> 8) - 1];
+        if (kind === 1) {
+          const text = `near_limit: input ${at}: the nominal value plus or minus 2 std_dev leaves its range`;
+          if (!warnings.includes(text)) warnings.push(text);
+        } else if (kind === 2) {
+          unavailable[String(k)] = 'no correct std_dev exists for this output';
+        }
+      }
+      for (const w of warnings) console.warn(w);
+      return Object.freeze({
+        value: out.slice(0, m),
+        stdDev: out.slice(m, 2 * m),
+        gradient: out.slice(3 * m),
+        inputs: n,
+        warnings,
+        unavailable,
+      });
+    };
     /** @type {{call: Call} & Record<string, Wrapper | Call>} */
     const api = { call };
     for (const [member, name, argNames, kind] of MEMBERS) {
       /** @param {...Input} args */
-      const fn = (...args) => shape(kind, name, call(name, args), args);
+      const fn = (...args) => (hasRecord(args) ? callU(name, argNames, args) : shape(kind, name, call(name, args), args));
       fn.argNames = Object.freeze([...argNames]);
       api[member] = fn;
     }
