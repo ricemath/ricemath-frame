@@ -31,14 +31,20 @@ const KIND_NAMES: [&str; 10] = [
 
 /// The subclasses of `FrameError`: name, kind number (0: no kind), Python base and doc.
 #[rustfmt::skip]
-const SUBCLASSES: [(&str, i32, &str, &str); 6] = [
+const SUBCLASSES: [(&str, i32, &str, &str); 9] = [
     ("InvalidInputError", 1, "ValueError", "An input is invalid."),
     ("UnstableError", 2, "ArithmeticError", "The model is unstable."),
     ("NoValueError", 3, "ArithmeticError", "No finite result exists."),
     ("NullPointerError", 4, "ValueError", "A required pointer is null."),
     ("PanicError", 5, "RuntimeError", "The core call panicked."),
     ("UnknownError", 0, "RuntimeError", "An unrecognized core error."),
+    ("BadStdDevError", 7, "ValueError", "A std_dev is negative, infinite or NaN; `name` is the input."),
+    ("BadCorrelationError", 8, "ValueError", "The correlation matrix is not valid."),
+    ("UnavailableError", 9, "ArithmeticError", "Every output is unavailable: no correct std_dev exists."),
 ];
+
+/// The first kind number of the uncertain-value errors; they are in `UNCERTAIN_KINDS`, not in `KINDS`.
+const FIRST_UNCERTAIN_KIND: i32 = 7;
 
 /// The detail fields that are `None` for each error that this module raises.
 const UNSET: [&str; 4] = ["expected", "found", "expected_value", "found_value"];
@@ -50,6 +56,8 @@ struct Classes {
     all: Vec<(&'static str, Py<PyType>)>,
     /// The `KINDS` dictionary: kind number to class.
     kinds: Py<PyDict>,
+    /// The `UNCERTAIN_KINDS` dictionary: kind number (7 to 9) to class.
+    uncertain: Py<PyDict>,
     /// The class of a status with no kind in `KINDS`.
     unknown: Py<PyType>,
 }
@@ -84,6 +92,7 @@ fn make_classes(py: Python<'_>) -> PyResult<Classes> {
         doc,
     )?;
     let kinds = PyDict::new(py);
+    let uncertain = PyDict::new(py);
     let mut all = vec![("FrameError", frame.clone().unbind())];
     let mut unknown = frame.clone();
     for (name, kind, base, doc) in SUBCLASSES {
@@ -95,6 +104,8 @@ fn make_classes(py: Python<'_>) -> PyResult<Classes> {
         )?;
         if kind == 0 {
             unknown = class.clone();
+        } else if kind >= FIRST_UNCERTAIN_KIND {
+            uncertain.set_item(kind, &class)?;
         } else {
             kinds.set_item(kind, &class)?;
         }
@@ -103,6 +114,7 @@ fn make_classes(py: Python<'_>) -> PyResult<Classes> {
     Ok(Classes {
         all,
         kinds: kinds.unbind(),
+        uncertain: uncertain.unbind(),
         unknown: unknown.unbind(),
     })
 }
@@ -191,6 +203,7 @@ fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
         module.add(*name, class.bind(py))?;
     }
     module.add("KINDS", classes.kinds.bind(py))?;
+    module.add("UNCERTAIN_KINDS", classes.uncertain.bind(py))?;
     module.add_function(wrap_pyfunction!(raise_status, module)?)?;
     module.add_function(wrap_pyfunction!(raise_core_error, module)?)?;
     functions::add(module)?;

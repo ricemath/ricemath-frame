@@ -86,6 +86,26 @@ Output:
 error: unstable at degree of freedom 3
 ```
 
+## Numbers with an uncertainty
+
+This section is for people who have a measured number, a value and its standard deviation. Plain calls do not change: a call with plain numbers has the same signature, the same result and the same errors as before.
+
+To add an uncertainty, pass an object that has the attributes `nominal` and `std_dev` (for example `pyrmathuncertain.Uncertain`) in place of the number. The package does not import that library and does not depend on it.
+
+```python
+import pyrmathframe as pf
+
+plain = pf.fef_uniform(2.0, 5.0)  # plain call
+measured = pf.fef_uniform(Uncertain(2.0, 0.1), 5.0)  # the same call with one uncertain input
+```
+
+- The value of each result field has the same bits as the plain result.
+- The result is made with the operators of your objects, so the correlation of one input that you use in two calls is kept.
+- An input within 2 standard deviations of the end of its range gives the full result and a `NearLimitWarning` (a `UserWarning`) that names the input.
+- A field that has no correct standard deviation is `None`, and the result has `unavailable`, a dict from the field to the reason. Printing the result shows it.
+- A negative, infinite or NaN `std_dev` raises `BadStdDevError`, which names the input.
+- Arrays of the batch functions do not take uncertain numbers.
+
 ## Functions
 
 Each function has its own section below. Select a name to go to its section. Each function also has a single precision form with the suffix `_f32`, except `work_len`.
@@ -271,6 +291,45 @@ Output:
 
 ```text
 ((0.6, 0.8, 0.0), (-0.8, 0.6, 0.0), (0.0, 0.0, 1.0))
+```
+
+- **Example with an uncertain input:** `Uncertain` is a small class made for this page; use your own.
+
+```python
+import math
+
+import pyrmathframe as pf
+
+
+class Uncertain:
+    """A number with a standard deviation; it supports the operators that the package uses."""
+
+    def __init__(self, nominal, std_dev):
+        self.nominal, self.std_dev = nominal, std_dev
+
+    def __sub__(self, other):
+        return Uncertain(self.nominal - other, self.std_dev)
+
+    def __rmul__(self, factor):
+        return Uncertain(factor * self.nominal, abs(factor) * self.std_dev)
+
+    def __add__(self, other):
+        spread = getattr(other, "std_dev", 0.0)
+        value = getattr(other, "nominal", other)
+        return Uncertain(self.nominal + value, math.hypot(self.std_dev, spread))
+
+    __radd__ = __add__
+
+
+result = pf.inclined_rotation(Uncertain(0.6, 0.01), 0.8)
+value = result[0][0]
+print(round(value.nominal, 3), round(value.std_dev, 3))
+```
+
+Output:
+
+```text
+0.6 0.01
 ```
 
 - **Method:** It builds the rotation of the plane and keeps the third value.
@@ -481,6 +540,45 @@ Output:
 [0.0, 3000.0, 6000.0, 0.0, -3000.0, 6000.0]
 ```
 
+- **Example with an uncertain input:** `Uncertain` is a small class made for this page; use your own.
+
+```python
+import math
+
+import pyrmathframe as pf
+
+
+class Uncertain:
+    """A number with a standard deviation; it supports the operators that the package uses."""
+
+    def __init__(self, nominal, std_dev):
+        self.nominal, self.std_dev = nominal, std_dev
+
+    def __sub__(self, other):
+        return Uncertain(self.nominal - other, self.std_dev)
+
+    def __rmul__(self, factor):
+        return Uncertain(factor * self.nominal, abs(factor) * self.std_dev)
+
+    def __add__(self, other):
+        spread = getattr(other, "std_dev", 0.0)
+        value = getattr(other, "nominal", other)
+        return Uncertain(self.nominal + value, math.hypot(self.std_dev, spread))
+
+    __radd__ = __add__
+
+
+result = pf.frame_local_stiffness(Uncertain(2.0e8, 1.0e6), 0.01, 8.0e-5, 4.0)
+value = result[1][1]
+print(round(value.nominal, 3), round(value.std_dev, 3))
+```
+
+Output:
+
+```text
+3000.0 15.0
+```
+
 - **Method:** It builds the table of the Euler-Bernoulli beam from `EA/l` and the bending terms `12EI/l³`, `6EI/l²`, `4EI/l` and `2EI/l`.
 
 ### `frame_global_stiffness`
@@ -592,6 +690,45 @@ Output:
 
 ```text
 [0.0, -0.0, 0.0, 0.0, 0.0, 0.0]
+```
+
+- **Example with an uncertain input:** `Uncertain` is a small class made for this page; use your own.
+
+```python
+import math
+
+import pyrmathframe as pf
+
+
+class Uncertain:
+    """A number with a standard deviation; it supports the operators that the package uses."""
+
+    def __init__(self, nominal, std_dev):
+        self.nominal, self.std_dev = nominal, std_dev
+
+    def __sub__(self, other):
+        return Uncertain(self.nominal - other, self.std_dev)
+
+    def __rmul__(self, factor):
+        return Uncertain(factor * self.nominal, abs(factor) * self.std_dev)
+
+    def __add__(self, other):
+        spread = getattr(other, "std_dev", 0.0)
+        value = getattr(other, "nominal", other)
+        return Uncertain(self.nominal + value, math.hypot(self.std_dev, spread))
+
+    __radd__ = __add__
+
+
+result = pf.released_local_stiffness(Uncertain(2.0e8, 1.0e6), 0.01, 8.0e-5, 4.0, pf.Release.BOTH)
+value = result[0][0]
+print(round(value.nominal, 3), round(value.std_dev, 3))
+```
+
+Output:
+
+```text
+500000.0 2500.0
 ```
 
 - **Method:** It removes the turn of the hinged end from the full table by static condensation.
@@ -749,6 +886,45 @@ Output:
 [0.0, 18.0, 3.0, 0.0, -18.0, 3.0]
 ```
 
+- **Example with an uncertain input:** `Uncertain` is a small class made for this page; use your own.
+
+```python
+import math
+
+import pyrmathframe as pf
+
+
+class Uncertain:
+    """A number with a standard deviation; it supports the operators that the package uses."""
+
+    def __init__(self, nominal, std_dev):
+        self.nominal, self.std_dev = nominal, std_dev
+
+    def __sub__(self, other):
+        return Uncertain(self.nominal - other, self.std_dev)
+
+    def __rmul__(self, factor):
+        return Uncertain(factor * self.nominal, abs(factor) * self.std_dev)
+
+    def __add__(self, other):
+        spread = getattr(other, "std_dev", 0.0)
+        value = getattr(other, "nominal", other)
+        return Uncertain(self.nominal + value, math.hypot(self.std_dev, spread))
+
+    __radd__ = __add__
+
+
+result = pf.frame_local_geometric_stiffness(Uncertain(30.0, 1.0), 2.0)
+value = result[1][1]
+print(round(value.nominal, 3), round(value.std_dev, 3))
+```
+
+Output:
+
+```text
+18.0 0.6
+```
+
 - **Method:** It builds the consistent geometric stiffness matrix with the factor `n/(30 l)`.
 
 ### `frame_global_geometric_stiffness`
@@ -817,6 +993,45 @@ Output:
 [0.0, 20.0, 13.333, 0.0, 20.0, -13.333]
 ```
 
+- **Example with an uncertain input:** `Uncertain` is a small class made for this page; use your own.
+
+```python
+import math
+
+import pyrmathframe as pf
+
+
+class Uncertain:
+    """A number with a standard deviation; it supports the operators that the package uses."""
+
+    def __init__(self, nominal, std_dev):
+        self.nominal, self.std_dev = nominal, std_dev
+
+    def __sub__(self, other):
+        return Uncertain(self.nominal - other, self.std_dev)
+
+    def __rmul__(self, factor):
+        return Uncertain(factor * self.nominal, abs(factor) * self.std_dev)
+
+    def __add__(self, other):
+        spread = getattr(other, "std_dev", 0.0)
+        value = getattr(other, "nominal", other)
+        return Uncertain(self.nominal + value, math.hypot(self.std_dev, spread))
+
+    __radd__ = __add__
+
+
+result = pf.fef_uniform(Uncertain(-10.0, 0.5), 4.0)
+value = result[1]
+print(round(value.nominal, 3), round(value.std_dev, 3))
+```
+
+Output:
+
+```text
+20.0 1.0
+```
+
 - **Method:** It uses the closed formula for a beam with both ends held.
 
 ### `fef_partial_uniform`
@@ -850,6 +1065,45 @@ Output:
 
 ```text
 [0.0, 10.0, 9.167, 0.0, 10.0, -9.167]
+```
+
+- **Example with an uncertain input:** `Uncertain` is a small class made for this page; use your own.
+
+```python
+import math
+
+import pyrmathframe as pf
+
+
+class Uncertain:
+    """A number with a standard deviation; it supports the operators that the package uses."""
+
+    def __init__(self, nominal, std_dev):
+        self.nominal, self.std_dev = nominal, std_dev
+
+    def __sub__(self, other):
+        return Uncertain(self.nominal - other, self.std_dev)
+
+    def __rmul__(self, factor):
+        return Uncertain(factor * self.nominal, abs(factor) * self.std_dev)
+
+    def __add__(self, other):
+        spread = getattr(other, "std_dev", 0.0)
+        value = getattr(other, "nominal", other)
+        return Uncertain(self.nominal + value, math.hypot(self.std_dev, spread))
+
+    __radd__ = __add__
+
+
+result = pf.fef_partial_uniform(Uncertain(-10.0, 0.5), 1.0, 3.0, 4.0)
+value = result[1]
+print(round(value.nominal, 3), round(value.std_dev, 3))
+```
+
+Output:
+
+```text
+10.0 0.5
 ```
 
 - **Method:** It integrates the load against the beam shape functions with an exact three-point Gauss-Legendre rule.
@@ -886,6 +1140,45 @@ Output:
 [0.0, 16.875, 11.25, 0.0, 3.125, -3.75]
 ```
 
+- **Example with an uncertain input:** `Uncertain` is a small class made for this page; use your own.
+
+```python
+import math
+
+import pyrmathframe as pf
+
+
+class Uncertain:
+    """A number with a standard deviation; it supports the operators that the package uses."""
+
+    def __init__(self, nominal, std_dev):
+        self.nominal, self.std_dev = nominal, std_dev
+
+    def __sub__(self, other):
+        return Uncertain(self.nominal - other, self.std_dev)
+
+    def __rmul__(self, factor):
+        return Uncertain(factor * self.nominal, abs(factor) * self.std_dev)
+
+    def __add__(self, other):
+        spread = getattr(other, "std_dev", 0.0)
+        value = getattr(other, "nominal", other)
+        return Uncertain(self.nominal + value, math.hypot(self.std_dev, spread))
+
+    __radd__ = __add__
+
+
+result = pf.fef_point(Uncertain(-20.0, 1.0), 1.0, 4.0)
+value = result[1]
+print(round(value.nominal, 3), round(value.std_dev, 3))
+```
+
+Output:
+
+```text
+16.875 0.844
+```
+
 - **Method:** It uses the beam shape functions at the place of the force.
 
 ### `fef_couple`
@@ -918,6 +1211,45 @@ Output:
 
 ```text
 [0.0, 4.219, -2.812, 0.0, -4.219, 4.688]
+```
+
+- **Example with an uncertain input:** `Uncertain` is a small class made for this page; use your own.
+
+```python
+import math
+
+import pyrmathframe as pf
+
+
+class Uncertain:
+    """A number with a standard deviation; it supports the operators that the package uses."""
+
+    def __init__(self, nominal, std_dev):
+        self.nominal, self.std_dev = nominal, std_dev
+
+    def __sub__(self, other):
+        return Uncertain(self.nominal - other, self.std_dev)
+
+    def __rmul__(self, factor):
+        return Uncertain(factor * self.nominal, abs(factor) * self.std_dev)
+
+    def __add__(self, other):
+        spread = getattr(other, "std_dev", 0.0)
+        value = getattr(other, "nominal", other)
+        return Uncertain(self.nominal + value, math.hypot(self.std_dev, spread))
+
+    __radd__ = __add__
+
+
+result = pf.fef_couple(Uncertain(15.0, 1.0), 1.0, 4.0)
+value = result[1]
+print(round(value.nominal, 3), round(value.std_dev, 3))
+```
+
+Output:
+
+```text
+4.219 0.281
 ```
 
 - **Method:** It uses the slopes of the beam shape functions at the place of the moment.
@@ -956,6 +1288,45 @@ Output:
 [0.0, 7.2, 6.4, 0.0, 16.8, -9.6]
 ```
 
+- **Example with an uncertain input:** `Uncertain` is a small class made for this page; use your own.
+
+```python
+import math
+
+import pyrmathframe as pf
+
+
+class Uncertain:
+    """A number with a standard deviation; it supports the operators that the package uses."""
+
+    def __init__(self, nominal, std_dev):
+        self.nominal, self.std_dev = nominal, std_dev
+
+    def __sub__(self, other):
+        return Uncertain(self.nominal - other, self.std_dev)
+
+    def __rmul__(self, factor):
+        return Uncertain(factor * self.nominal, abs(factor) * self.std_dev)
+
+    def __add__(self, other):
+        spread = getattr(other, "std_dev", 0.0)
+        value = getattr(other, "nominal", other)
+        return Uncertain(self.nominal + value, math.hypot(self.std_dev, spread))
+
+    __radd__ = __add__
+
+
+result = pf.fef_linear(0.0, Uncertain(-12.0, 0.5), 0.0, 4.0, 4.0)
+value = result[1]
+print(round(value.nominal, 3), round(value.std_dev, 3))
+```
+
+Output:
+
+```text
+7.2 0.3
+```
+
 - **Method:** It integrates the straight-line load against the beam shape functions.
 
 ### `fef_axial_uniform`
@@ -987,6 +1358,45 @@ Output:
 
 ```text
 [-10.0, 0.0, 0.0, -10.0, 0.0, 0.0]
+```
+
+- **Example with an uncertain input:** `Uncertain` is a small class made for this page; use your own.
+
+```python
+import math
+
+import pyrmathframe as pf
+
+
+class Uncertain:
+    """A number with a standard deviation; it supports the operators that the package uses."""
+
+    def __init__(self, nominal, std_dev):
+        self.nominal, self.std_dev = nominal, std_dev
+
+    def __sub__(self, other):
+        return Uncertain(self.nominal - other, self.std_dev)
+
+    def __rmul__(self, factor):
+        return Uncertain(factor * self.nominal, abs(factor) * self.std_dev)
+
+    def __add__(self, other):
+        spread = getattr(other, "std_dev", 0.0)
+        value = getattr(other, "nominal", other)
+        return Uncertain(self.nominal + value, math.hypot(self.std_dev, spread))
+
+    __radd__ = __add__
+
+
+result = pf.fef_axial_uniform(Uncertain(5.0, 0.2), 4.0)
+value = result[0]
+print(round(value.nominal, 3), round(value.std_dev, 3))
+```
+
+Output:
+
+```text
+-10.0 0.4
 ```
 
 - **Method:** It shares the total load `n·l` equally between the two ends.
@@ -1021,6 +1431,45 @@ Output:
 
 ```text
 [-6.0, 0.0, 0.0, -2.0, 0.0, 0.0]
+```
+
+- **Example with an uncertain input:** `Uncertain` is a small class made for this page; use your own.
+
+```python
+import math
+
+import pyrmathframe as pf
+
+
+class Uncertain:
+    """A number with a standard deviation; it supports the operators that the package uses."""
+
+    def __init__(self, nominal, std_dev):
+        self.nominal, self.std_dev = nominal, std_dev
+
+    def __sub__(self, other):
+        return Uncertain(self.nominal - other, self.std_dev)
+
+    def __rmul__(self, factor):
+        return Uncertain(factor * self.nominal, abs(factor) * self.std_dev)
+
+    def __add__(self, other):
+        spread = getattr(other, "std_dev", 0.0)
+        value = getattr(other, "nominal", other)
+        return Uncertain(self.nominal + value, math.hypot(self.std_dev, spread))
+
+    __radd__ = __add__
+
+
+result = pf.fef_axial_point(Uncertain(8.0, 0.4), 1.0, 4.0)
+value = result[0]
+print(round(value.nominal, 3), round(value.std_dev, 3))
+```
+
+Output:
+
+```text
+-6.0 0.3
 ```
 
 - **Method:** It shares the force between the two ends in the ratio of the distances.
@@ -1059,6 +1508,45 @@ Output:
 
 ```text
 [480.0, 0.0, -6.4, -480.0, 0.0, 6.4]
+```
+
+- **Example with an uncertain input:** `Uncertain` is a small class made for this page; use your own.
+
+```python
+import math
+
+import pyrmathframe as pf
+
+
+class Uncertain:
+    """A number with a standard deviation; it supports the operators that the package uses."""
+
+    def __init__(self, nominal, std_dev):
+        self.nominal, self.std_dev = nominal, std_dev
+
+    def __sub__(self, other):
+        return Uncertain(self.nominal - other, self.std_dev)
+
+    def __rmul__(self, factor):
+        return Uncertain(factor * self.nominal, abs(factor) * self.std_dev)
+
+    def __add__(self, other):
+        spread = getattr(other, "std_dev", 0.0)
+        value = getattr(other, "nominal", other)
+        return Uncertain(self.nominal + value, math.hypot(self.std_dev, spread))
+
+    __radd__ = __add__
+
+
+result = pf.fef_thermal(2.0e8, 0.01, 8.0e-5, 1.2e-5, Uncertain(20.0, 1.0), 10.0, 0.3)
+value = result[0]
+print(round(value.nominal, 3), round(value.std_dev, 3))
+```
+
+Output:
+
+```text
+480.0 24.0
 ```
 
 - **Method:** It multiplies the strain from the heat by the axial and bending stiffness.
@@ -2028,6 +2516,45 @@ Output:
 400000.0 -400000.0
 ```
 
+- **Example with an uncertain input:** `Uncertain` is a small class made for this page; use your own.
+
+```python
+import math
+
+import pyrmathframe as pf
+
+
+class Uncertain:
+    """A number with a standard deviation; it supports the operators that the package uses."""
+
+    def __init__(self, nominal, std_dev):
+        self.nominal, self.std_dev = nominal, std_dev
+
+    def __sub__(self, other):
+        return Uncertain(self.nominal - other, self.std_dev)
+
+    def __rmul__(self, factor):
+        return Uncertain(factor * self.nominal, abs(factor) * self.std_dev)
+
+    def __add__(self, other):
+        spread = getattr(other, "std_dev", 0.0)
+        value = getattr(other, "nominal", other)
+        return Uncertain(self.nominal + value, math.hypot(self.std_dev, spread))
+
+    __radd__ = __add__
+
+
+result = pf.frame3d_local_stiffness(Uncertain(2.0e8, 1.0e6), 8.0e7, 0.01, 1.0e-4, 1.0e-4, 2.0e-4, 5.0)
+value = result[0][0]
+print(round(value.nominal, 3), round(value.std_dev, 3))
+```
+
+Output:
+
+```text
+400000.0 2000.0
+```
+
 - **Method:** It uses the classical Euler-Bernoulli beam with a St Venant shaft, as in the Rust function `frame3d::local_stiffness`.
 
 ### `frame3d_global_stiffness`
@@ -2104,6 +2631,45 @@ Output:
 
 ```text
 12.5
+```
+
+- **Example with an uncertain input:** `Uncertain` is a small class made for this page; use your own.
+
+```python
+import math
+
+import pyrmathframe as pf
+
+
+class Uncertain:
+    """A number with a standard deviation; it supports the operators that the package uses."""
+
+    def __init__(self, nominal, std_dev):
+        self.nominal, self.std_dev = nominal, std_dev
+
+    def __sub__(self, other):
+        return Uncertain(self.nominal - other, self.std_dev)
+
+    def __rmul__(self, factor):
+        return Uncertain(factor * self.nominal, abs(factor) * self.std_dev)
+
+    def __add__(self, other):
+        spread = getattr(other, "std_dev", 0.0)
+        value = getattr(other, "nominal", other)
+        return Uncertain(self.nominal + value, math.hypot(self.std_dev, spread))
+
+    __radd__ = __add__
+
+
+result = pf.frame3d_amplify_p_delta_af(Uncertain(10.0, 0.5), 200.0, 1000.0)
+value = result
+print(round(value.nominal, 3), round(value.std_dev, 3))
+```
+
+Output:
+
+```text
+12.5 0.625
 ```
 
 - **Method:** It divides the first-order result by `1 - p / p_cr`. Use it for sway results only.

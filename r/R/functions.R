@@ -106,6 +106,9 @@ rmf_call_raw <- function(id, values, single = FALSE) {
   function(...) {
     args <- list(...)
     if (length(args) != nargs) stop(sprintf("%s needs %d arguments", fname, nargs), call. = FALSE)
+    if (!is.null(.u_inputs[[name]]) && .has_uncertain(args)) {
+      return(.uncertain_call(name, fname, args, single))
+    }
     vals <- unlist(args)
     if (name == "ldlt_solve") vals <- c(length(args[[1]]), vals)
     if (name == "check_slices") vals <- c(args[[1]], length(args[[2]]), length(args[[3]]), unlist(args[2:4]))
