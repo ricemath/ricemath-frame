@@ -4,10 +4,10 @@
 #[cfg(test)]
 mod tests {
     use core::ptr::{null, null_mut};
+    use ricemath_frame::release as rl;
     use ricemath_frame::uncertain::{PropagatedMany, UncertainError};
     use ricemath_frame::{Float, Release};
     use ricemath_frame::{diagram as dg, element as el, frame3d as f3, projection as pr};
-    use ricemath_frame::release as rl;
     use ricemath_frame_capi::uncertain::*;
     use ricemath_frame_capi::*;
 
@@ -47,9 +47,18 @@ mod tests {
     fn inputs() -> Vec<(&'static str, Vec<f64>)> {
         let cat = |a: &[f64], b: &[f64]| [a, b].concat();
         vec![
-            ("frame_global_stiffness", vec![200.0, 0.01, 0.0002, 0.0, 0.0, 3.0, 4.0]),
-            ("truss_global_stiffness", vec![200.0, 0.01, 0.0, 0.0, 3.0, 4.0]),
-            ("frame_global_geometric_stiffness", vec![10.0, 0.0, 0.0, 3.0, 4.0]),
+            (
+                "frame_global_stiffness",
+                vec![200.0, 0.01, 0.0002, 0.0, 0.0, 3.0, 4.0],
+            ),
+            (
+                "truss_global_stiffness",
+                vec![200.0, 0.01, 0.0, 0.0, 3.0, 4.0],
+            ),
+            (
+                "frame_global_geometric_stiffness",
+                vec![10.0, 0.0, 0.0, 3.0, 4.0],
+            ),
             (
                 "frame3d_global_stiffness",
                 vec![
@@ -64,14 +73,29 @@ mod tests {
                 vec![200.0, 80.0, 0.01, 0.008, 0.0002, 0.0, 0.0, 3.0, 4.0],
             ),
             ("released_fixed_end", cat(&[4.0], &F6)),
-            ("spring_fixed_end", cat(&[200.0, 0.0002, 4.0, 1000.0, 2000.0], &F6)),
+            (
+                "spring_fixed_end",
+                cat(&[200.0, 0.0002, 4.0, 1000.0, 2000.0], &F6),
+            ),
             ("section_forces", cat(&Q, &[2.0, 1.0, 5.0, 1.5])),
-            ("section_deflection", cat(&D, &[200.0, 0.0002, 2.0, 5.0, 1.5])),
+            (
+                "section_deflection",
+                cat(&D, &[200.0, 0.0002, 2.0, 5.0, 1.5]),
+            ),
             ("section_forces_point", cat(&Q, &[10.0, 1.5, 5.0, 3.0])),
             ("section_forces_couple", cat(&Q, &[7.0, 1.5, 5.0, 3.0])),
-            ("section_forces_linear", cat(&Q, &[2.0, 6.0, 1.0, 3.0, 5.0, 4.0])),
-            ("section_deflection_point", cat(&D, &[200.0, 0.0002, 10.0, 1.5, 5.0, 3.0])),
-            ("section_deflection_couple", cat(&D, &[200.0, 0.0002, 7.0, 1.5, 5.0, 3.0])),
+            (
+                "section_forces_linear",
+                cat(&Q, &[2.0, 6.0, 1.0, 3.0, 5.0, 4.0]),
+            ),
+            (
+                "section_deflection_point",
+                cat(&D, &[200.0, 0.0002, 10.0, 1.5, 5.0, 3.0]),
+            ),
+            (
+                "section_deflection_couple",
+                cat(&D, &[200.0, 0.0002, 7.0, 1.5, 5.0, 3.0]),
+            ),
             (
                 "section_deflection_linear",
                 cat(&D, &[200.0, 0.0002, 2.0, 6.0, 1.0, 3.0, 5.0, 4.0]),
@@ -123,13 +147,7 @@ mod tests {
     }
 
     /// Runs one C function with `m` outputs.
-    fn run<T: Float>(
-        m: usize,
-        x: &[T],
-        s: &[T],
-        corr: Option<&[T]>,
-        call: &Call<T>,
-    ) -> Run<T> {
+    fn run<T: Float>(m: usize, x: &[T], s: &[T], corr: Option<&[T]>, call: &Call<T>) -> Run<T> {
         let (mut ov, mut os) = (vec![T::ZERO; m], vec![T::ZERO; m]);
         let (mut on, mut og) = (vec![0_i32; m], vec![T::ZERO; m * x.len()]);
         let st = call(
@@ -177,7 +195,11 @@ mod tests {
                     }
                 }
                 for i in 0..N {
-                    assert_eq!(bits(og[o * N + i]), bits(want.gradient[o][i]), "{name} grad");
+                    assert_eq!(
+                        bits(og[o * N + i]),
+                        bits(want.gradient[o][i]),
+                        "{name} grad"
+                    );
                 }
             }
         }
@@ -191,22 +213,134 @@ mod tests {
                     agree::<$t, $n, $m>($name, &cfn!($pick!($a, $b)), $core)
                 };
             }
-            go!("frame_global_stiffness", 7, 36, rm_frame_frame_global_stiffness_propagate, rm_frame_frame_global_stiffness_f32_propagate, el::frame_global_stiffness_propagate);
-            go!("truss_global_stiffness", 6, 16, rm_frame_truss_global_stiffness_propagate, rm_frame_truss_global_stiffness_f32_propagate, el::truss_global_stiffness_propagate);
-            go!("frame_global_geometric_stiffness", 5, 36, rm_frame_frame_global_geometric_stiffness_propagate, rm_frame_frame_global_geometric_stiffness_f32_propagate, el::frame_global_geometric_stiffness_propagate);
-            go!("frame3d_global_stiffness", 15, 144, rm_frame_frame3d_global_stiffness_propagate, rm_frame_frame3d_global_stiffness_f32_propagate, f3::global_stiffness_propagate);
-            go!("local_load", 6, 2, rm_frame_local_load_propagate, rm_frame_local_load_f32_propagate, pr::local_load_propagate);
-            go!("projected_load", 5, 2, rm_frame_projected_load_propagate, rm_frame_projected_load_f32_propagate, pr::projected_load_propagate);
-            go!("timoshenko_global_stiffness", 9, 36, rm_frame_timoshenko_global_stiffness_propagate, rm_frame_timoshenko_global_stiffness_f32_propagate, rl::timoshenko_global_stiffness_propagate);
-            go!("spring_fixed_end", 11, 6, rm_frame_spring_fixed_end_propagate, rm_frame_spring_fixed_end_f32_propagate, rl::spring_fixed_end_propagate);
-            go!("section_forces", 10, 3, rm_frame_section_forces_propagate, rm_frame_section_forces_f32_propagate, dg::section_forces_propagate);
-            go!("section_deflection", 11, 2, rm_frame_section_deflection_propagate, rm_frame_section_deflection_f32_propagate, dg::section_deflection_propagate);
-            go!("section_forces_point", 10, 3, rm_frame_section_forces_point_propagate, rm_frame_section_forces_point_f32_propagate, dg::section_forces_point_propagate);
-            go!("section_forces_couple", 10, 3, rm_frame_section_forces_couple_propagate, rm_frame_section_forces_couple_f32_propagate, dg::section_forces_couple_propagate);
-            go!("section_forces_linear", 12, 3, rm_frame_section_forces_linear_propagate, rm_frame_section_forces_linear_f32_propagate, dg::section_forces_linear_propagate);
-            go!("section_deflection_point", 12, 2, rm_frame_section_deflection_point_propagate, rm_frame_section_deflection_point_f32_propagate, dg::section_deflection_point_propagate);
-            go!("section_deflection_couple", 12, 2, rm_frame_section_deflection_couple_propagate, rm_frame_section_deflection_couple_f32_propagate, dg::section_deflection_couple_propagate);
-            go!("section_deflection_linear", 14, 2, rm_frame_section_deflection_linear_propagate, rm_frame_section_deflection_linear_f32_propagate, dg::section_deflection_linear_propagate);
+            go!(
+                "frame_global_stiffness",
+                7,
+                36,
+                rm_frame_frame_global_stiffness_propagate,
+                rm_frame_frame_global_stiffness_f32_propagate,
+                el::frame_global_stiffness_propagate
+            );
+            go!(
+                "truss_global_stiffness",
+                6,
+                16,
+                rm_frame_truss_global_stiffness_propagate,
+                rm_frame_truss_global_stiffness_f32_propagate,
+                el::truss_global_stiffness_propagate
+            );
+            go!(
+                "frame_global_geometric_stiffness",
+                5,
+                36,
+                rm_frame_frame_global_geometric_stiffness_propagate,
+                rm_frame_frame_global_geometric_stiffness_f32_propagate,
+                el::frame_global_geometric_stiffness_propagate
+            );
+            go!(
+                "frame3d_global_stiffness",
+                15,
+                144,
+                rm_frame_frame3d_global_stiffness_propagate,
+                rm_frame_frame3d_global_stiffness_f32_propagate,
+                f3::global_stiffness_propagate
+            );
+            go!(
+                "local_load",
+                6,
+                2,
+                rm_frame_local_load_propagate,
+                rm_frame_local_load_f32_propagate,
+                pr::local_load_propagate
+            );
+            go!(
+                "projected_load",
+                5,
+                2,
+                rm_frame_projected_load_propagate,
+                rm_frame_projected_load_f32_propagate,
+                pr::projected_load_propagate
+            );
+            go!(
+                "timoshenko_global_stiffness",
+                9,
+                36,
+                rm_frame_timoshenko_global_stiffness_propagate,
+                rm_frame_timoshenko_global_stiffness_f32_propagate,
+                rl::timoshenko_global_stiffness_propagate
+            );
+            go!(
+                "spring_fixed_end",
+                11,
+                6,
+                rm_frame_spring_fixed_end_propagate,
+                rm_frame_spring_fixed_end_f32_propagate,
+                rl::spring_fixed_end_propagate
+            );
+            go!(
+                "section_forces",
+                10,
+                3,
+                rm_frame_section_forces_propagate,
+                rm_frame_section_forces_f32_propagate,
+                dg::section_forces_propagate
+            );
+            go!(
+                "section_deflection",
+                11,
+                2,
+                rm_frame_section_deflection_propagate,
+                rm_frame_section_deflection_f32_propagate,
+                dg::section_deflection_propagate
+            );
+            go!(
+                "section_forces_point",
+                10,
+                3,
+                rm_frame_section_forces_point_propagate,
+                rm_frame_section_forces_point_f32_propagate,
+                dg::section_forces_point_propagate
+            );
+            go!(
+                "section_forces_couple",
+                10,
+                3,
+                rm_frame_section_forces_couple_propagate,
+                rm_frame_section_forces_couple_f32_propagate,
+                dg::section_forces_couple_propagate
+            );
+            go!(
+                "section_forces_linear",
+                12,
+                3,
+                rm_frame_section_forces_linear_propagate,
+                rm_frame_section_forces_linear_f32_propagate,
+                dg::section_forces_linear_propagate
+            );
+            go!(
+                "section_deflection_point",
+                12,
+                2,
+                rm_frame_section_deflection_point_propagate,
+                rm_frame_section_deflection_point_f32_propagate,
+                dg::section_deflection_point_propagate
+            );
+            go!(
+                "section_deflection_couple",
+                12,
+                2,
+                rm_frame_section_deflection_couple_propagate,
+                rm_frame_section_deflection_couple_f32_propagate,
+                dg::section_deflection_couple_propagate
+            );
+            go!(
+                "section_deflection_linear",
+                14,
+                2,
+                rm_frame_section_deflection_linear_propagate,
+                rm_frame_section_deflection_linear_f32_propagate,
+                dg::section_deflection_linear_propagate
+            );
             // The release code 1 is the start of the member.
             agree::<$t, 7, 6>(
                 "released_fixed_end",
@@ -245,12 +379,36 @@ mod tests {
                     };
                 }
                 match name {
-                    "frame_global_stiffness" => r!(36, rm_frame_frame_global_stiffness_propagate, rm_frame_frame_global_stiffness_f32_propagate),
-                    "truss_global_stiffness" => r!(16, rm_frame_truss_global_stiffness_propagate, rm_frame_truss_global_stiffness_f32_propagate),
-                    "local_load" => r!(2, rm_frame_local_load_propagate, rm_frame_local_load_f32_propagate),
-                    "projected_load" => r!(2, rm_frame_projected_load_propagate, rm_frame_projected_load_f32_propagate),
-                    "section_forces" => r!(3, rm_frame_section_forces_propagate, rm_frame_section_forces_f32_propagate),
-                    "section_deflection" => r!(2, rm_frame_section_deflection_propagate, rm_frame_section_deflection_f32_propagate),
+                    "frame_global_stiffness" => r!(
+                        36,
+                        rm_frame_frame_global_stiffness_propagate,
+                        rm_frame_frame_global_stiffness_f32_propagate
+                    ),
+                    "truss_global_stiffness" => r!(
+                        16,
+                        rm_frame_truss_global_stiffness_propagate,
+                        rm_frame_truss_global_stiffness_f32_propagate
+                    ),
+                    "local_load" => r!(
+                        2,
+                        rm_frame_local_load_propagate,
+                        rm_frame_local_load_f32_propagate
+                    ),
+                    "projected_load" => r!(
+                        2,
+                        rm_frame_projected_load_propagate,
+                        rm_frame_projected_load_f32_propagate
+                    ),
+                    "section_forces" => r!(
+                        3,
+                        rm_frame_section_forces_propagate,
+                        rm_frame_section_forces_f32_propagate
+                    ),
+                    "section_deflection" => r!(
+                        2,
+                        rm_frame_section_deflection_propagate,
+                        rm_frame_section_deflection_f32_propagate
+                    ),
                     "released_fixed_end" => run(
                         6,
                         x,
@@ -299,7 +457,10 @@ mod tests {
         }
         let mut count = 0;
         for (name, xs, rows) in &groups {
-            let x: Vec<T> = xs.split(',').map(|v| T::from_f64(v.parse().unwrap())).collect();
+            let x: Vec<T> = xs
+                .split(',')
+                .map(|v| T::from_f64(v.parse().unwrap()))
+                .collect();
             let n = x.len();
             let zero = vec![T::ZERO; n];
             let (_, _, _, og) = exec(name, &x, &zero, None);
@@ -318,7 +479,10 @@ mod tests {
                 grad[*o][*i] = *want;
                 count += 1;
             }
-            let s: Vec<T> = x.iter().map(|a| T::from_f64(0.01 * (a.to_f64().abs() + 0.1))).collect();
+            let s: Vec<T> = x
+                .iter()
+                .map(|a| T::from_f64(0.01 * (a.to_f64().abs() + 0.1)))
+                .collect();
             let (_, os, _, _) = exec(name, &x, &s, Some(&flat_corr::<T>(n)));
             for (o, g) in grad.iter().enumerate() {
                 let mut var = 0.0_f64;
@@ -528,7 +692,10 @@ mod tests {
             )
         };
         assert_eq!(st, 0);
-        assert!(out.iter().all(|o| o.note == RM_FRAME_NOTE_NEAR_LIMIT + 256 * 10));
+        assert!(
+            out.iter()
+                .all(|o| o.note == RM_FRAME_NOTE_NEAR_LIMIT + 256 * 10)
+        );
         // The f32 form of the seam.
         let mf = measured::<f32>;
         let mut outf = [RmMeasuredOut::<f32> {
