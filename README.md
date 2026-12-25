@@ -22,7 +22,7 @@ The library only calculates forces and movements. It does not say if a design is
 ## Install
 
 - Perl: install `Math::RiceMath::Frame` with `cpanm Math::RiceMath::Frame`. See the [Perl install guide](https://github.com/ricemath/ricemath-frame/blob/main/docs/perl.md).
-- Ada: add the library with Alire, `alr with ricemath_frame`. See the [Ada page](https://github.com/ricemath/ricemath-frame/blob/main/docs/ada.md).
+- Ada: the package `ricemath_frame` is not on the Alire index yet, so `alr with ricemath_frame` does not work today. Use the source in `ada/` (project file `ada/ricemath_frame.gpr`). See the [Ada page](https://github.com/ricemath/ricemath-frame/blob/main/docs/ada.md).
 
 Run this command in your project:
 
