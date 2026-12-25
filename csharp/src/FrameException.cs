@@ -23,6 +23,15 @@ public enum ErrorKind
 
     /// <summary>An unrecognized core error.</summary>
     UnknownError = 6,
+
+    /// <summary>A standard deviation is negative, infinite or NaN.</summary>
+    BadStdDev = 7,
+
+    /// <summary>The correlation matrix is not valid.</summary>
+    BadCorrelation = 8,
+
+    /// <summary>The only output has no correct standard deviation.</summary>
+    Unavailable = 9,
 }
 
 /// <summary>The error detail that the C library writes with an error.</summary>
@@ -83,7 +92,7 @@ public sealed class FrameException : Exception
     internal static unsafe FrameException From(int status, in ErrorDetail detail)
     {
         int raw = Native.rm_frame_error_kind(status);
-        var kind = raw >= 1 && raw <= 6 ? (ErrorKind)raw : ErrorKind.UnknownError;
+        var kind = raw >= 1 && raw <= 9 ? (ErrorKind)raw : ErrorKind.UnknownError;
         uint set = detail.Set;
         fixed (ErrorDetail* d = &detail)
         {
