@@ -388,6 +388,20 @@ D : constant Dg.Deflection_Results.Result :=
 
 ## Truss solve
 
+### Truss_Solve
+**In plain words:** Tells you how a whole truss moves under its loads, and what force each support gives. Use it when all members are pinned bars.
+
+Package: `Ricemath_Frame.Trusses`.
+
+```ada
+function Truss_Solve (Item : N.Truss; W, U, Rct : in out N.Real_Array) return Error;
+```
+
+- **Inputs:** `Item` is the truss model. `W` needs `n * (n + 1)` values, with `n` the number of degrees of freedom. `U` and `Rct` hold exactly `n` values each. The order is `[x, y]` for each node.
+- **Result:** `U` holds the movement of each node. `Rct` holds the support force at each degree of freedom.
+- **It fails when:** the model, `W`, `U` or `Rct` is not valid (`Invalid_Input`), the truss is a mechanism (`Unstable`), or a result is not finite (`No_Value`).
+- **Method:** It is `Truss_Solve_Imposed` with zero strain and zero prescribed displacement.
+
 The package `Ricemath_Frame.Trusses` has `Truss_Solve` and `Truss_Solve_Imposed`. `Truss_Solve_Imposed (Item, Strain, Presc, W, U, Rct)` takes one initial strain for each bar (elongation positive) and one prescribed displacement for each degree of freedom. Only a fixed degree of freedom can have a prescribed value that is not zero. `W` needs `n * (n + 1)` values, with `n` the number of degrees of freedom. The function returns an `Error`: `Invalid_Input` for a bad model, `strain`, `prescribed`, `work`, `disp` or `react`; `Unstable` for a mechanism; `No_Value` for a result that is not finite. `Bar_Forces_Imposed` gives the bar forces of the solved truss.
 
 Some C functions have no Ada function with the same name. `error_kind` and `error_kind_name` are the `Status_Kind` type. `version` is the constant `Ricemath_Frame.Version`. `truss_check` and `frame_check` are the function `Check` in `Ricemath_Frame.Model`.
