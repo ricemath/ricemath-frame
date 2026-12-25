@@ -246,6 +246,9 @@ python3 -I tools/check_fixtures.py
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "source register: every public function has an entry or a gap line (standard-library check)"
+python3 -I tools/bibliography.py --check
+
 step "plain-language pages: self-test and check (standard-library check)"
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
