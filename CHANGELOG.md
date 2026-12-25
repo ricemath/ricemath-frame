@@ -1,5 +1,6 @@
 # Release notes
 
+- Python: a source package (no built C library inside) and wheels for free-threaded Python 3.14t are built by `wheels.yml`; both are not on PyPI yet. See `python/README.md`.
 - COBOL: the 25 functions that were missing in `cobol/` (geometric and Timoshenko stiffness, spring, section forces and deflection, prescribed, P-delta and axial solves, imposed truss solves, inclined supports, band and LDL solves, `check_slices`) are in `cobol/README.md` with the calls `rm_frame_<name>` and `_f32`. `cobol/run_tests.sh` replays the reference rows of `tests/data` for them, including `tests/data/truss_imposed.tsv`.
 - C: the release has archives for Windows on ARM64 and for x86-64-v3 and x86-64-v4 (Linux and Windows); the normal archives stay baseline. See `docs/c-api.md`.
 - Python and R: the functions of `docs/uncertainty-scope.md` accept numbers with an uncertainty under the same names (`nominal` and `std_dev` in Python, the class `uncertain` in R). Plain calls do not change.
