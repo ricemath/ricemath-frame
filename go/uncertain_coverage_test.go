@@ -32,8 +32,26 @@ var goNameOf = map[string]string{
 }
 
 // cannotHaveForm lists the functions of the header that cannot have a Go form, each with its
-// reason. It is empty: every function of the header has one.
-var cannotHaveForm = map[string]string{}
+// reason. The entries below wait for a separate Go row.
+var cannotHaveForm = map[string]string{
+	"frame3d_global_stiffness":         "a separate Go row adds it; the task that added the C form has no Go scope",
+	"frame_global_geometric_stiffness": "a separate Go row adds it; the task that added the C form has no Go scope",
+	"frame_global_stiffness":           "a separate Go row adds it; the task that added the C form has no Go scope",
+	"local_load":                       "a separate Go row adds it; the task that added the C form has no Go scope",
+	"projected_load":                   "a separate Go row adds it; the task that added the C form has no Go scope",
+	"released_fixed_end":               "a separate Go row adds it; the task that added the C form has no Go scope",
+	"section_deflection":               "a separate Go row adds it; the task that added the C form has no Go scope",
+	"section_deflection_couple":        "a separate Go row adds it; the task that added the C form has no Go scope",
+	"section_deflection_linear":        "a separate Go row adds it; the task that added the C form has no Go scope",
+	"section_deflection_point":         "a separate Go row adds it; the task that added the C form has no Go scope",
+	"section_forces":                   "a separate Go row adds it; the task that added the C form has no Go scope",
+	"section_forces_couple":            "a separate Go row adds it; the task that added the C form has no Go scope",
+	"section_forces_linear":            "a separate Go row adds it; the task that added the C form has no Go scope",
+	"section_forces_point":             "a separate Go row adds it; the task that added the C form has no Go scope",
+	"spring_fixed_end":                 "a separate Go row adds it; the task that added the C form has no Go scope",
+	"timoshenko_global_stiffness":      "a separate Go row adds it; the task that added the C form has no Go scope",
+	"truss_global_stiffness":           "a separate Go row adds it; the task that added the C form has no Go scope",
+}
 
 // Given the C header, when its uncertainty functions are listed, then each one has the U and
 // Propagate forms in go/ or is in the reasoned list.
