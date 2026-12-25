@@ -16,20 +16,20 @@ ROW = re.compile(r"^\| `src/([a-z0-9_]+)\.rs` \| `(\w+)` \| (in scope|not in sco
 
 def in_scope(text: str) -> list[str]:
     """C name stems of the in-scope functions of the scope page."""
-    out = []
-    for module, name, scope in ROW.findall(text):
-        if scope == "in scope":
-            out.append(f"frame3d_{name}" if module == "frame3d" else name)
-    return out
+    return [
+        f"frame3d_{name}" if module == "frame3d" else name
+        for module, name, scope in ROW.findall(text)
+        if scope == "in scope"
+    ]
 
 
 def missing(scope_text: str, header: str) -> list[str]:
     """In-scope names that have no _u or _propagate form in the header."""
-    out = []
-    for name in in_scope(scope_text):
-        if not re.search(rf"\brm_frame_{re.escape(name)}(?:_f32)?_(?:u|propagate)\(", header):
-            out.append(name)
-    return out
+    return [
+        name
+        for name in in_scope(scope_text)
+        if not re.search(rf"\brm_frame_{re.escape(name)}(?:_f32)?_(?:u|propagate)\(", header)
+    ]
 
 
 def main(argv: list[str]) -> int:
