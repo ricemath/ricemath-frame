@@ -247,7 +247,10 @@ out, _ := frame.FefUniformU(frame.Measured{Value: -10, StdDev: 0.5}, frame.Measu
 The `Propagate` form (for example `FefUniformPropagate`) takes slices of values and standard
 deviations and an optional correlation matrix. An input within 2 standard deviations of its limit
 gives the result with a `near_limit: <input>` warning. A bad standard deviation gives a
-`*BadStdDevError`; a bad matrix gives a `*BadCorrelationError`. Today `FefUniform`,
-`FefPartialUniform`, `FefPoint`, `FefCouple`, `FefLinear`, `FefAxialUniform`, `FefAxialPoint`
-and `LocalStiffness` have a `U` form. `go/testdata/uncertain_reference.tsv` is a copy of
+`*BadStdDevError`; a bad matrix gives a `*BadCorrelationError`. Every function with an uncertainty form in the C header has a `U` and a `Propagate` form: the
+`Fef*` functions (`FefUniform`, `FefPartialUniform`, `FefPoint`, `FefCouple`, `FefLinear`,
+`FefAxialUniform`, `FefAxialPoint`, `FefThermal`), `LocalStiffness`, `LocalGeometricStiffness`,
+`LocalStiffness3`, `AmplifyPDeltaAF3`, `InclinedRotation`, `ReleasedLocalStiffness`,
+`SpringLocalStiffness` and `TimoshenkoLocalStiffness`. A test reads the C header and fails when one is missing.
+`go/testdata/uncertain_reference.tsv` is a copy of
 `tests/data/uncertain_reference.tsv`; a test checks that they are equal.
