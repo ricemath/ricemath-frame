@@ -204,37 +204,39 @@ func TestUncertainExtraCorrelation(t *testing.T) {
 	for _, c := range extraCases() {
 		n := len(c.x)
 		s := scaled(c.x, 0.01)
-		corr := make([][]float64, n)
-		for i := range corr {
-			corr[i] = make([]float64, n)
-			corr[i][i] = 1
-		}
-		corr[0][1], corr[1][0] = 0.5, 0.5
-		got, err := c.run(c.x, s, corr)
-		if err != nil {
-			t.Fatal(c.name, err)
-		}
 		free, err := c.run(c.x, s, nil)
 		if err != nil {
 			t.Fatal(c.name, err)
 		}
 		differs := false
-		for k, o := range got {
-			v := 0.0
-			for i := 0; i < n; i++ {
-				for j := 0; j < n; j++ {
-					v += o.Gradient[i] * o.Gradient[j] * s[i] * s[j] * corr[i][j]
+		for j := 1; j < n; j++ {
+			corr := make([][]float64, n)
+			for i := range corr {
+				corr[i] = make([]float64, n)
+				corr[i][i] = 1
+			}
+			corr[0][j], corr[j][0] = 0.5, 0.5
+			got, err := c.run(c.x, s, corr)
+			if err != nil {
+				t.Fatal(c.name, err)
+			}
+			for k, o := range got {
+				v := 0.0
+				for i := 0; i < n; i++ {
+					for l := 0; l < n; l++ {
+						v += o.Gradient[i] * o.Gradient[l] * s[i] * s[l] * corr[i][l]
+					}
+				}
+				want := math.Sqrt(math.Max(v, 0))
+				if math.Abs(o.StdDev-want) > 1e-12*(1+want) {
+					t.Fatalf("%s output %d: %v vs %v", c.name, k, o.StdDev, want)
+				}
+				if math.Abs(o.StdDev-free[k].StdDev) > 1e-9*(1+want) {
+					differs = true
 				}
 			}
-			want := math.Sqrt(math.Max(v, 0))
-			if math.Abs(o.StdDev-want) > 1e-12*(1+want) {
-				t.Fatalf("%s output %d: %v vs %v", c.name, k, o.StdDev, want)
-			}
-			if math.Abs(o.StdDev-free[k].StdDev) > 1e-9*(1+want) {
-				differs = true
-			}
 		}
-		if !differs && c.name != "inclined_rotation" {
+		if !differs && c.name != "inclined_rotation" { // each entry depends on one input only
 			t.Fatalf("%s: correlation had no effect", c.name)
 		}
 	}
