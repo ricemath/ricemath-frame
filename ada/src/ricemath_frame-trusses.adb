@@ -132,13 +132,11 @@ package body Ricemath_Frame.Trusses is
       return Count;
    end Free;
    function Assemble
-     (Item         : Truss;
-      Strain, Presc : Real_Array;
-      Mat, Rhs     : in out Real_Array) return Error;
+     (Item : Truss; Strain, Presc : Real_Array; Mat, Rhs : in out Real_Array)
+      return Error;
    function Assemble
-     (Item         : Truss;
-      Strain, Presc : Real_Array;
-      Mat, Rhs     : in out Real_Array) return Error
+     (Item : Truss; Strain, Presc : Real_Array; Mat, Rhs : in out Real_Array)
+      return Error
    is
       Nf      : constant Natural := Rhs'Length;
       Empty_U : constant Real_Array (1 .. 0) := [];
@@ -147,14 +145,15 @@ package body Ricemath_Frame.Trusses is
       Rhs := [others => Zero];
       for J in 0 .. Integer (Item.Bars'Length) - 1 loop
          declare
-            B    : constant Bar := Item.Bars (Item.Bars'First + J);
-            Sn   : constant Real := Get (Strain, J);
-            Kg   : constant El.Matrix_4_Results.Result :=
+            B           : constant Bar := Item.Bars (Item.Bars'First + J);
+            Sn          : constant Real := Get (Strain, J);
+            Kg          : constant El.Matrix_4_Results.Result :=
               El.Truss_Global_Stiffness
-                (B.E, B.Area,
+                (B.E,
+                 B.Area,
                  Item.Nodes (Item.Nodes'First + B.Start),
                  Item.Nodes (Item.Nodes'First + B.Finish));
-            Ds   : constant array (0 .. 3) of Natural :=
+            Ds          : constant array (0 .. 3) of Natural :=
               [2 * B.Start, 2 * B.Start + 1, 2 * B.Finish, 2 * B.Finish + 1];
             C, S, Force : Real := Zero;
          begin
@@ -178,9 +177,9 @@ package body Ricemath_Frame.Trusses is
                declare
                   Load : constant Real :=
                     (case R is
-                       when 0 => -C * Force,
-                       when 1 => -S * Force,
-                       when 2 => C * Force,
+                       when 0      => -C * Force,
+                       when 1      => -S * Force,
+                       when 2      => C * Force,
                        when others => S * Force);
                   I    : constant Integer := Free (Item, Ds (R));
                begin
@@ -194,8 +193,7 @@ package body Ricemath_Frame.Trusses is
                         begin
                            if K >= 0 then
                               Mat (Mat'First + I * Nf + K) :=
-                                Mat (Mat'First + I * Nf + K)
-                                + Kg.Value (R, Q);
+                                Mat (Mat'First + I * Nf + K) + Kg.Value (R, Q);
                            elsif Get (Presc, Ds (Q)) /= Zero then
                               Rhs (Rhs'First + I) :=
                                 Rhs (Rhs'First + I)
@@ -236,8 +234,7 @@ package body Ricemath_Frame.Trusses is
       return Error;
    function Recover
      (Item : Truss; Strain, U : Real_Array; Rct : in out Real_Array)
-      return Error
-   is
+      return Error is
    begin
       Rct := [others => Zero];
       for J in 0 .. Integer (Item.Bars'Length) - 1 loop
@@ -250,11 +247,13 @@ package body Ricemath_Frame.Trusses is
                return V.Fault;
             end if;
             declare
-               C : constant Real := V.Value (0);
-               S : constant Real := V.Value (1);
-               F : constant Real := V.Value (2);
+               C  : constant Real := V.Value (0);
+               S  : constant Real := V.Value (1);
+               F  : constant Real := V.Value (2);
                Ds : constant array (0 .. 3) of Natural :=
-                 [2 * B.Start, 2 * B.Start + 1, 2 * B.Finish,
+                 [2 * B.Start,
+                  2 * B.Start + 1,
+                  2 * B.Finish,
                   2 * B.Finish + 1];
                Vs : constant array (0 .. 3) of Real :=
                  [-(C * F), -(S * F), C * F, S * F];
