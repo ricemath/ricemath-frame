@@ -451,7 +451,8 @@ func SpringFixedEndPropagate(values, stdDev []float64, corr [][]float64) ([6]Unc
 			inv := [3]dual{one.div(da).div(t), h.div(da).div(dd).neg().div(t), one.div(dd).div(t)}
 			u := inv[0].mul(f[2]).add(inv[1].mul(f[5]))
 			v := inv[1].mul(f[2]).add(inv[2].mul(f[5]))
-			k := localMatrixD(ptr5(partsD(e, one, i, l)))
+			pt5 := partsD(e, one, i, l)
+			k := localMatrixD(&pt5)
 			out := make([]dual, 6)
 			for n := range out {
 				out[n] = f[n].sub(k[n][2].mul(u).add(k[n][5].mul(v)))
