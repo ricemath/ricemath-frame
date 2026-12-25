@@ -270,14 +270,16 @@ def wasm_table() -> str:
             f"        ricemath_frame_capi::uncertain::rm_frame_{name}_propagate,",
             "    ),",
         ]
-    lines += ["];", "", f"const RELEASE: [(&str, ReleaseFn); {len(rel)}] = [("]
+    lines += ["];", "", f"const RELEASE: [(&str, ReleaseFn); {len(rel)}] = ["]
     for name, *_ in rel:
         lines += [
-            f'    "{name}",',
-            f"    ricemath_frame_capi::uncertain::rm_frame_{name}_propagate,",
+            "    (",
+            f'        "{name}",',
+            f"        ricemath_frame_capi::uncertain::rm_frame_{name}_propagate,",
+            "    ),",
         ]
     lines += [
-        ")];",
+        "];",
         "",
         "/// Calls the propagate function of a name; None for an unknown name.",
         "///",

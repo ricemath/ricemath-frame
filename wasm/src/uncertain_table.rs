@@ -188,12 +188,16 @@ const PLAIN: [(&str, PlainFn); 31] = [
     ),
 ];
 
-const RELEASE: [(&str, ReleaseFn); 2] = [(
-    "released_local_stiffness",
-    ricemath_frame_capi::uncertain::rm_frame_released_local_stiffness_propagate,
-    "released_fixed_end",
-    ricemath_frame_capi::uncertain::rm_frame_released_fixed_end_propagate,
-)];
+const RELEASE: [(&str, ReleaseFn); 2] = [
+    (
+        "released_local_stiffness",
+        ricemath_frame_capi::uncertain::rm_frame_released_local_stiffness_propagate,
+    ),
+    (
+        "released_fixed_end",
+        ricemath_frame_capi::uncertain::rm_frame_released_fixed_end_propagate,
+    ),
+];
 
 /// Calls the propagate function of a name; None for an unknown name.
 ///
