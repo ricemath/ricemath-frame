@@ -1,5 +1,9 @@
 //! Offline contracts for C release archives and the publication boundary.
 
+mod outside_program;
+
+use std::{fs, process::Command};
+
 const RELEASE_GUARD: &str = "    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/c-v'))";
 const TARGETS: [&str; 6] = [
     "x86_64-unknown-linux-gnu",
@@ -155,10 +159,43 @@ fn given_c_docs_when_read_then_prebuilt_names_targets_and_verification_are_docum
 }
 
 #[cfg(unix)]
+/// Write the ten archive files that the release check expects.
+fn write_archives(root: &std::path::Path) -> std::io::Result<()> {
+    for target in TARGETS {
+        let extension = if target.ends_with("msvc") {
+            "zip"
+        } else {
+            "tar.gz"
+        };
+        let archive = root.join("dist").join(format!(
+            "ricemath-frame-capi-{}-{target}.{extension}",
+            env!("CARGO_PKG_VERSION")
+        ));
+        fs::write(&archive, target)?;
+    }
+    for target in LEVEL_TARGETS {
+        let extension = if target.ends_with("msvc") {
+            "zip"
+        } else {
+            "tar.gz"
+        };
+        for level in ["x86-64-v3", "x86-64-v4"] {
+            let name = format!(
+                "ricemath-frame-capi-{}-{target}-{level}.{extension}",
+                env!("CARGO_PKG_VERSION")
+            );
+            fs::write(root.join("dist").join(name), level)?;
+        }
+    }
+    Ok(())
+}
+
+#[cfg(unix)]
 #[test]
 fn given_archives_when_release_validation_runs_then_versions_and_checksums_are_checked() {
-    use std::{fs, process::Command};
-
+    if !outside_program::program_starts("bash") {
+        return;
+    }
     let script = WORKFLOW
         .split_once("      - name: Check the tag, archive set and checksums\n")
         .unwrap()
@@ -176,32 +213,7 @@ fn given_archives_when_release_validation_runs_then_versions_and_checksums_are_c
     let repo = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     fs::copy(repo.join("../Cargo.toml"), root.join("Cargo.toml")).unwrap();
     fs::copy(repo.join("Cargo.toml"), root.join("capi/Cargo.toml")).unwrap();
-    for target in TARGETS {
-        let extension = if target.ends_with("msvc") {
-            "zip"
-        } else {
-            "tar.gz"
-        };
-        let archive = root.join("dist").join(format!(
-            "ricemath-frame-capi-{}-{target}.{extension}",
-            env!("CARGO_PKG_VERSION")
-        ));
-        fs::write(&archive, target).unwrap();
-    }
-    for target in LEVEL_TARGETS {
-        let extension = if target.ends_with("msvc") {
-            "zip"
-        } else {
-            "tar.gz"
-        };
-        for level in ["x86-64-v3", "x86-64-v4"] {
-            let name = format!(
-                "ricemath-frame-capi-{}-{target}-{level}.{extension}",
-                env!("CARGO_PKG_VERSION")
-            );
-            fs::write(root.join("dist").join(name), level).unwrap();
-        }
-    }
+    write_archives(&root).unwrap();
     fs::write(root.join("dist/not-run-x.txt"), "note").unwrap();
     // Run validation only. Never execute a release command.
     let validate = |tag: &str| {
