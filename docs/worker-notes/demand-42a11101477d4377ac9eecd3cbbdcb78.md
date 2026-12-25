@@ -1,1 +1,2 @@
 Start: read AGENTS.md, list C uncertain fns vs go/, check state from earlier revision.
+- 2026-12-25T06:15:04Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: .github/workflows/wheels.yml, CHANGELOG.md, docs/python-notes.md, docs/worker-notes/demand-42a11101477d4377ac9eecd3cbbdcb78.md, python/README.md, python/pyo3/Cargo.lock, python/pyo3/Cargo.toml, python/pyo3/src/keep.rs, python/pyo3/src/lib.rs, python/pyproject.toml, python/pyrmathframe/_native.py, python/tests/test_bdd_pyo3_errors.py.
