@@ -33,6 +33,19 @@ is
         Detail : System.Address) return Interfaces.C.int
    with Convention => C;
 
+   type Propagate_Released is
+     access function
+       (Value,
+        Std_Dev,
+        Corr    : System.Address;
+        Release : Interfaces.C.int;
+        Out_Value,
+        Out_Std_Dev,
+        Out_Note,
+        Out_Grad,
+        Detail  : System.Address) return Interfaces.C.int
+   with Convention => C;
+
    function Frame_Local_Stiffness_C
      (Value,
       Std_Dev,
@@ -138,6 +151,112 @@ is
      Convention    => C,
      External_Name => "rm_frame_fef_axial_point_propagate";
 
+   function Fef_Thermal_C
+     (Value,
+      Std_Dev,
+      Corr,
+      Out_Value,
+      Out_Std_Dev,
+      Out_Note,
+      Out_Grad,
+      Detail : System.Address) return Interfaces.C.int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_frame_fef_thermal_propagate";
+   function Frame3d_Local_Stiffness_C
+     (Value,
+      Std_Dev,
+      Corr,
+      Out_Value,
+      Out_Std_Dev,
+      Out_Note,
+      Out_Grad,
+      Detail : System.Address) return Interfaces.C.int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_frame_frame3d_local_stiffness_propagate";
+   function Frame3d_Amplify_P_Delta_Af_C
+     (Value,
+      Std_Dev,
+      Corr,
+      Out_Value,
+      Out_Std_Dev,
+      Out_Note,
+      Out_Grad,
+      Detail : System.Address) return Interfaces.C.int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_frame_frame3d_amplify_p_delta_af_propagate";
+   function Frame_Local_Geometric_Stiffness_C
+     (Value,
+      Std_Dev,
+      Corr,
+      Out_Value,
+      Out_Std_Dev,
+      Out_Note,
+      Out_Grad,
+      Detail : System.Address) return Interfaces.C.int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_frame_frame_local_geometric_stiffness_propagate";
+   function Inclined_Rotation_C
+     (Value,
+      Std_Dev,
+      Corr,
+      Out_Value,
+      Out_Std_Dev,
+      Out_Note,
+      Out_Grad,
+      Detail : System.Address) return Interfaces.C.int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_frame_inclined_rotation_propagate";
+   function Spring_Local_Stiffness_C
+     (Value,
+      Std_Dev,
+      Corr,
+      Out_Value,
+      Out_Std_Dev,
+      Out_Note,
+      Out_Grad,
+      Detail : System.Address) return Interfaces.C.int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_frame_spring_local_stiffness_propagate";
+   function Timoshenko_Local_Stiffness_C
+     (Value,
+      Std_Dev,
+      Corr,
+      Out_Value,
+      Out_Std_Dev,
+      Out_Note,
+      Out_Grad,
+      Detail : System.Address) return Interfaces.C.int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_frame_timoshenko_local_stiffness_propagate";
+   function Released_Local_Stiffness_C
+     (Value,
+      Std_Dev,
+      Corr    : System.Address;
+      Release : Interfaces.C.int;
+      Out_Value,
+      Out_Std_Dev,
+      Out_Note,
+      Out_Grad,
+      Detail  : System.Address) return Interfaces.C.int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_frame_released_local_stiffness_propagate";
+
    function Kind (Item : Output) return Note_Kind is
    begin
       case Item.Note mod 256 is
@@ -183,13 +302,17 @@ is
      (Call    : Propagate;
       Inputs  : Measured_Array;
       Outputs : Positive;
-      Corr    : Correlation) return Result;
+      Corr    : Correlation;
+      Call_R  : Propagate_Released := null;
+      Release : Interfaces.C.int := 0) return Result;
 
    function Run
      (Call    : Propagate;
       Inputs  : Measured_Array;
       Outputs : Positive;
-      Corr    : Correlation) return Result
+      Corr    : Correlation;
+      Call_R  : Propagate_Released := null;
+      Release : Interfaces.C.int := 0) return Result
    is
       N      : constant Natural := Inputs'Length;
       Value  : array (1 .. N) of aliased Long_Float;
@@ -209,16 +332,30 @@ is
       if Corr.Size /= 0 then
          Link := Corr.Data'Address;
       end if;
-      Code :=
-        Call
-          (Value'Address,
-           Sd'Address,
-           Link,
-           Out_V'Address,
-           Out_S'Address,
-           Out_N'Address,
-           Grad'Address,
-           Detail'Address);
+      if Call_R /= null then
+         Code :=
+           Call_R
+             (Value'Address,
+              Sd'Address,
+              Link,
+              Release,
+              Out_V'Address,
+              Out_S'Address,
+              Out_N'Address,
+              Grad'Address,
+              Detail'Address);
+      else
+         Code :=
+           Call
+             (Value'Address,
+              Sd'Address,
+              Link,
+              Out_V'Address,
+              Out_S'Address,
+              Out_N'Address,
+              Grad'Address,
+              Detail'Address);
+      end if;
       if Code /= 0 then
          raise Uncertain_Error
            with
@@ -293,4 +430,67 @@ is
    begin
       return Run (Fef_Axial_Point_C'Access, [P, A, L], 6, Corr);
    end Fef_Axial_Point;
+   function Fef_Thermal
+     (E, A, I, Alpha, Dt, Dt_Grad, Depth : Measured; Corr : Correlation := No_Correlation)
+      return Result is
+   begin
+      return Run (Fef_Thermal_C'Access, [E, A, I, Alpha, Dt, Dt_Grad, Depth], 6, Corr);
+   end Fef_Thermal;
+
+   function Frame3d_Local_Stiffness
+     (E, G, Area, Iy, Iz, J, L : Measured; Corr : Correlation := No_Correlation)
+      return Result is
+   begin
+      return Run (Frame3d_Local_Stiffness_C'Access, [E, G, Area, Iy, Iz, J, L], 144, Corr);
+   end Frame3d_Local_Stiffness;
+
+   function Frame3d_Amplify_P_Delta_Af
+     (First_Order, P, P_Cr : Measured; Corr : Correlation := No_Correlation)
+      return Result is
+   begin
+      return Run (Frame3d_Amplify_P_Delta_Af_C'Access, [First_Order, P, P_Cr], 1, Corr);
+   end Frame3d_Amplify_P_Delta_Af;
+
+   function Frame_Local_Geometric_Stiffness
+     (N, L : Measured; Corr : Correlation := No_Correlation)
+      return Result is
+   begin
+      return Run (Frame_Local_Geometric_Stiffness_C'Access, [N, L], 36, Corr);
+   end Frame_Local_Geometric_Stiffness;
+
+   function Inclined_Rotation
+     (Cos, Sin : Measured; Corr : Correlation := No_Correlation)
+      return Result is
+   begin
+      return Run (Inclined_Rotation_C'Access, [Cos, Sin], 9, Corr);
+   end Inclined_Rotation;
+
+   function Spring_Local_Stiffness
+     (E, A, I, L, K1, K2 : Measured; Corr : Correlation := No_Correlation)
+      return Result is
+   begin
+      return Run (Spring_Local_Stiffness_C'Access, [E, A, I, L, K1, K2], 36, Corr);
+   end Spring_Local_Stiffness;
+
+   function Timoshenko_Local_Stiffness
+     (E, G, A, A_Shear, I, L : Measured; Corr : Correlation := No_Correlation)
+      return Result is
+   begin
+      return Run (Timoshenko_Local_Stiffness_C'Access, [E, G, A, A_Shear, I, L], 36, Corr);
+   end Timoshenko_Local_Stiffness;
+
+   function Released_Local_Stiffness
+     (E, A, I, L : Measured;
+      Ends       : Release_Kind;
+      Corr       : Correlation := No_Correlation) return Result is
+   begin
+      return
+        Run
+          (null,
+           [E, A, I, L],
+           36,
+           Corr,
+           Released_Local_Stiffness_C'Access,
+           Release_Kind'Pos (Ends));
+   end Released_Local_Stiffness;
 end Ricemath_Frame.Uncertain;
