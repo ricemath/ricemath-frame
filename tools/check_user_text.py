@@ -12,8 +12,10 @@ docs/planning/, docs/expansion/, docs/sources/ (COBOL names such as RM-...-OK ar
 
 Usage: python3 -I tools/check_user_text.py [--self-test]
 """
+
 import re
 import sys
+from collections.abc import Callable, Iterator
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -29,7 +31,7 @@ CITATION = re.compile(r"^\s*(?:-\s+)?(source|via|read|locator|note)\s*:\s*(.*)$"
 RUST_DOC = re.compile(r"^\s*//[!/]\s?(.*)$")
 
 
-def problems(line):
+def problems(line: str) -> list[str]:
     """Return the list of problem messages for one line of text."""
     found = []
     if PLAN_ROW.search(line):
@@ -41,7 +43,7 @@ def problems(line):
     return found
 
 
-def scan_lines(rel, lines):
+def scan_lines(rel: str, lines: list[str]) -> Iterator[tuple[str, int, str, str]]:
     """Yield (rel, line number, message, text) for each problem in lines."""
     in_fence = False
     for number, raw in enumerate(lines, 1):
@@ -54,28 +56,33 @@ def scan_lines(rel, lines):
             yield rel, number, message, raw.strip()
 
 
-def doc_files():
+def doc_files() -> list[Path]:
     """Return the files of the user pages, repo relative paths as Path objects."""
     files = [ROOT / "README.md", ROOT / "CHANGELOG.md"]
     files += sorted(ROOT.glob("*/README.md"))
     files += sorted(ROOT.glob("docs/*.md"))
     for folder in ("docs/pages", "docs/guide", "docs/validation"):
-        files += sorted(p for p in (ROOT / folder).rglob("*")
-                        if p.is_file() and p.suffix in (".md", ".txt", ".html"))
+        files += sorted(
+            p
+            for p in (ROOT / folder).rglob("*")
+            if p.is_file() and p.suffix in (".md", ".txt", ".html")
+        )
     return [f for f in files if f.is_file() and f.relative_to(ROOT).as_posix() not in WORK_NOTES]
 
 
-def scan_doc_pages():
+def scan_doc_pages() -> list[tuple[str, int, str, str]]:
     """Return problems in the user pages (markdown and text files)."""
     result = []
     for path in doc_files():
         rel = path.relative_to(ROOT).as_posix()
         lines = path.read_text(encoding="utf-8").splitlines()
-        result += list(scan_lines(rel, lines))
+        result.extend(scan_lines(rel, lines))
     return result
 
 
-def scan_matches(paths, pattern, value_of):
+def scan_matches(
+    paths: list[Path], pattern: re.Pattern[str], value_of: Callable[[re.Match[str]], str]
+) -> list[tuple[str, int, str, str]]:
     """Return problems in the text that pattern extracts from each line of paths."""
     result = []
     for path in paths:
@@ -84,21 +91,20 @@ def scan_matches(paths, pattern, value_of):
             match = pattern.match(raw)
             if match:
                 text = value_of(match)
-                for message in problems(text):
-                    result.append((rel, number, message, text.strip()))
+                result.extend((rel, number, message, text.strip()) for message in problems(text))
     return result
 
 
-def scan_repo():
+def scan_repo() -> list[tuple[str, int, str, str]]:
     """Return all problems found in the user-facing text of the repository."""
-    return (scan_doc_pages()
-            + scan_matches(sorted((ROOT / "spec").rglob("*.yaml")), CITATION,
-                           lambda m: m.group(2))
-            + scan_matches(sorted((ROOT / "src").rglob("*.rs")), RUST_DOC,
-                           lambda m: m.group(1)))
+    return (
+        scan_doc_pages()
+        + scan_matches(sorted((ROOT / "spec").rglob("*.yaml")), CITATION, lambda m: m.group(2))
+        + scan_matches(sorted((ROOT / "src").rglob("*.rs")), RUST_DOC, lambda m: m.group(1))
+    )
 
 
-def self_test():
+def self_test() -> int:
     """Check that the rules fail on the bad examples and pass on the good ones."""
     bad = [
         "The task waits for a plan row to finish.",
@@ -124,7 +130,7 @@ def self_test():
     return 0
 
 
-def main():
+def main() -> int:
     """Run the self-test or the repository check; exit 1 on any problem."""
     if "--self-test" in sys.argv[1:]:
         return self_test()
