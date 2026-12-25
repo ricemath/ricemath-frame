@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Source register of the public functions: check, write, list.
 
 Usage: python3 -I tools/bibliography.py (--check | --write | --list) [--root DIR]
@@ -12,6 +11,10 @@ import re
 import sys
 import tomllib
 from pathlib import Path
+from typing import Any
+
+Ctx = dict[str, Any]
+Entry = dict[str, Any]
 
 READ_RANK = {"none": 0, "via": 1, "direct": 2}
 READ_WORDS = {
@@ -35,20 +38,23 @@ BIB_FIELDS = (
 BIB_NAMES = {"container": "journal"}
 PUB_RE = re.compile(r"^(\s*)pub (?:const )?(?:unsafe )?fn (\w+)")
 IMPL_RE = re.compile(r"^impl(?:<[^>]*>)?\s+(\w+)")
-GAP_NEXT = "next part"
-GAP_PAID = "only a paid standard; closed by the owner's decision of 2026-12-25"
+GAP_HELP = "add `{key}<TAB>reason` to docs/missing-citations.txt"
+NO_ENTRY_HELP = "no entry; add it to docs/bibliography/functions.toml or to the gap list"
 
 
-def read_text(path):
+def read_text(path: Path) -> str:
+    """Text of a file, or an empty text when the file does not exist."""
     return Path(path).read_text(encoding="utf-8") if Path(path).is_file() else ""
 
 
-def load_toml(path):
+def load_toml(path: Path) -> dict[str, Any]:
+    """A TOML file as a dict; an empty dict when the file does not exist."""
     text = read_text(path)
     return tomllib.loads(text) if text else {}
 
 
-def read_pairs(path):
+def read_pairs(path: Path) -> dict[str, str]:
+    """A file of `name<TAB>reason` lines as a dict."""
     out = {}
     for line in read_text(path).splitlines():
         if line.strip() and not line.startswith("#"):
@@ -57,7 +63,7 @@ def read_pairs(path):
     return out
 
 
-def scan_file(path):
+def scan_file(path: Path) -> list[tuple[str | None, str, int]]:
     """Public functions of one source file: (type or None, name, line index)."""
     found = []
     current = None
@@ -76,16 +82,16 @@ def scan_file(path):
     return found
 
 
-def scan_src(root):
-    """List of dicts: key, file, line, name, typ, stem."""
+def scan_src(root: Path) -> list[dict[str, Any]]:
+    """Public functions of src/: dicts with key, file, line, name, typ and stem."""
     pubs = []
     for path in sorted((Path(root) / "src").rglob("*.rs")):
         for typ, name, number in scan_file(path):
             full = f"{typ}::{name}" if typ else name
             pubs.append(
-                {"key": full, "file": path, "line": number, "name": full, "typ": typ, "stem": path.stem}
+                {"key": full, "file": path, "line": number, "name": full, "typ": typ, "stem": path.stem},
             )
-    counts = {}
+    counts: dict[str, int] = {}
     for pub in pubs:
         counts[pub["name"]] = counts.get(pub["name"], 0) + 1
     for pub in pubs:
@@ -94,20 +100,22 @@ def scan_src(root):
     return pubs
 
 
-def lookup(funcs, key):
+def lookup(funcs: dict[str, Entry], key: str) -> Entry | None:
+    """The entry of a function; a `Type::*` entry covers the plain accessors."""
     if key in funcs:
         return funcs[key]
     typ, sep, _ = key.partition("::")
     return funcs.get(f"{typ}::*") if sep else None
 
 
-def slug(heading):
+def slug(heading: str) -> str:
+    """The anchor of a heading (GitHub form)."""
     text = heading.strip().lower()
     text = re.sub(r"[^a-z0-9 _-]", "", text)
     return text.replace(" ", "-")
 
 
-def method_sections(root, method):
+def method_sections(root: Path, method: str) -> str | None:
     """Body text of the section named by a method link, or None."""
     file_part, _, anchor = method.partition("#")
     lines = read_text(Path(root) / file_part).splitlines()
@@ -122,7 +130,8 @@ def method_sections(root, method):
     return None
 
 
-def is_complete(ctx, key, seen=()):
+def is_complete(ctx: Ctx, key: str, seen: tuple[str, ...] = ()) -> bool:
+    """True when the function is definition or derived with its text, or has a read ref."""
     entry = lookup(ctx["funcs"], key)
     if entry is None or key in seen:
         return False
@@ -132,14 +141,15 @@ def is_complete(ctx, key, seen=()):
     if kind in ("definition", "derived"):
         body = method_sections(ctx["root"], entry.get("method", "")) or ""
         marker = "Definition" if kind == "definition" else "Derivation"
-        return re.search(rf"^{marker}:", body, re.M) is not None
+        return re.search(rf"^{marker}:", body, re.MULTILINE) is not None
     return any(
         ref.get("read") in ("direct", "via") and ref.get("locator", "missing") not in ("", "missing")
         for ref in entry.get("refs", [])
     )
 
 
-def load_ctx(root):
+def load_ctx(root: str | Path) -> Ctx:
+    """Read the register, the gap lists and the public functions of src/."""
     base = Path(root)
     bib = base / "docs" / "bibliography"
     return {
@@ -152,19 +162,26 @@ def load_ctx(root):
     }
 
 
-def check_listing(ctx):
+def check_one_function(ctx: Ctx, key: str) -> list[str]:
+    """Faults of one public function against the gap list."""
+    entry = lookup(ctx["funcs"], key)
+    done = entry is not None and is_complete(ctx, key)
+    gap = GAP_HELP.format(key=key)
+    if entry is None and key not in ctx["gaps"]:
+        return [f"{key}: {NO_ENTRY_HELP}"]
+    if done and key in ctx["gaps"]:
+        return [f"{key}: complete; remove it from docs/missing-citations.txt"]
+    if entry is not None and not done and key not in ctx["gaps"]:
+        return [f"{key}: not complete; {gap}"]
+    return []
+
+
+def check_listing(ctx: Ctx) -> list[str]:
+    """Faults of the function list, the gap list and first-gaps.txt."""
     faults = []
     keys = {pub["key"] for pub in ctx["pubs"]}
     for pub in ctx["pubs"]:
-        key = pub["key"]
-        entry = lookup(ctx["funcs"], key)
-        done = entry is not None and is_complete(ctx, key)
-        if entry is None and key not in ctx["gaps"]:
-            faults.append(f"{key}: no entry; add it to docs/bibliography/functions.toml or to docs/missing-citations.txt")
-        elif done and key in ctx["gaps"]:
-            faults.append(f"{key}: complete; remove it from docs/missing-citations.txt")
-        elif entry is not None and not done and key not in ctx["gaps"]:
-            faults.append(f"{key}: not complete; add `{key}<TAB>reason` to docs/missing-citations.txt")
+        faults.extend(check_one_function(ctx, pub["key"]))
     for name in ctx["gaps"]:
         if name not in ctx["first"]:
             faults.append(f"{name}: in the gap list but not in docs/bibliography/first-gaps.txt")
@@ -178,7 +195,8 @@ def check_listing(ctx):
     return faults
 
 
-def check_ref(ctx, name, ref):
+def check_ref(ctx: Ctx, name: str, ref: Entry) -> list[str]:
+    """Faults of one ref of a function."""
     faults = []
     work = ref.get("work", "")
     if work not in ctx["works"]:
@@ -187,17 +205,18 @@ def check_ref(ctx, name, ref):
     if read not in READ_RANK:
         faults.append(f"{name}: ref of `{work}` needs read = direct, via or none")
     if read == "via" and ref.get("via", "") not in ctx["works"]:
-        faults.append(f"{name}: ref of `{work}` has read = via; write `via` = the key of the work that was read")
+        faults.append(f"{name}: ref of `{work}` has read = via; write `via` = the key of the work read")
     if read in ("direct", "via") and ref.get("locator", "missing") in ("", "missing"):
         faults.append(f"{name}: ref of `{work}` is {read} and needs a locator")
     return faults
 
 
-def check_entry(ctx, name, entry):
+def check_entry(ctx: Ctx, name: str, entry: Entry) -> list[str]:
+    """Faults of one entry of functions.toml."""
     faults = []
-    kind = entry.get("kind", "")
-    if kind == "same-as":
-        if entry.get("of", "") not in ctx["funcs"] and entry.get("of", "") not in {p["key"] for p in ctx["pubs"]}:
+    if entry.get("kind", "") == "same-as":
+        known = {pub["key"] for pub in ctx["pubs"]}
+        if entry.get("of", "") not in known:
             faults.append(f"{name}: same-as needs `of` = a public function")
         if entry.get("refs"):
             faults.append(f"{name}: a same-as entry has no refs")
@@ -210,14 +229,16 @@ def check_entry(ctx, name, entry):
     return faults
 
 
-def check_entries(ctx):
+def check_entries(ctx: Ctx) -> list[str]:
+    """Faults of all entries."""
     faults = []
     for name, entry in ctx["funcs"].items():
         faults.extend(check_entry(ctx, name, entry))
     return faults
 
 
-def best_read(ctx, work):
+def best_read(ctx: Ctx, work: str) -> str:
+    """The highest read state that the register gives for a work."""
     best = "none"
     for entry in ctx["funcs"].values():
         for ref in entry.get("refs", []):
@@ -226,7 +247,17 @@ def best_read(ctx, work):
     return best
 
 
-def check_specs(ctx):
+def check_spec_cite(ctx: Ctx, file: str, work: str, read: str | None) -> list[str]:
+    """Faults of one spec citation that names a work."""
+    if work not in ctx["works"]:
+        return [f"spec/{file}: citation names the work `{work}`; add it to works.toml"]
+    if READ_RANK.get(read or "none", 0) > READ_RANK[best_read(ctx, work)]:
+        return [f"spec/{file}: read = {read} for `{work}` says more than the register; lower it"]
+    return []
+
+
+def check_specs(ctx: Ctx) -> list[str]:
+    """Faults of the `work:` keys of the spec citations."""
     faults = []
     for path in sorted((ctx["root"] / "spec").glob("*.yaml")):
         work = read = None
@@ -242,43 +273,42 @@ def check_specs(ctx):
     return faults
 
 
-def check_spec_cite(ctx, file, work, read):
-    if work not in ctx["works"]:
-        return [f"spec/{file}: citation names the work `{work}`; add it to works.toml"]
-    if READ_RANK.get(read or "none", 0) > READ_RANK[best_read(ctx, work)]:
-        return [f"spec/{file}: read = {read} for `{work}` says more than the register; lower it"]
-    return []
-
-
-def author_line(work):
+def author_line(work: Entry) -> str:
+    """The authors of a work as one text."""
     names = work.get("authors", [])
     return ", ".join(names) if names else "no author"
 
 
-def describe_work(key, work):
+def describe_work(key: str, work: Entry) -> str:
+    """One line that describes a work."""
     parts = [author_line(work), f"{work.get('title', '')}", str(work.get("year", ""))]
-    for field in ("container", "volume", "issue", "pages", "publisher", "edition"):
-        if work.get(field):
-            parts.append(f"{field} {work[field]}")
+    parts.extend(
+        f"{field} {work[field]}"
+        for field in ("container", "volume", "issue", "pages", "publisher", "edition")
+        if work.get(field)
+    )
     if work.get("doi"):
         parts.append(f"doi {work['doi']}")
     return f"{key} ({work.get('kind', '')}): " + "; ".join(parts)
 
 
-def make_bib(ctx):
+def make_bib(ctx: Ctx) -> str:
+    """The BibTeX file of the works."""
     out = []
     for key, work in ctx["works"].items():
         out.append(f"@{BIB_TYPES.get(work.get('kind', ''), 'misc')}{{{key},")
         out.append("  author = {" + " and ".join(work.get("authors", [])) + "},")
-        for field in BIB_FIELDS:
-            if work.get(field) not in (None, ""):
-                out.append(f"  {BIB_NAMES.get(field, field)} = {{{work[field]}}},")
-        out.append("}")
-        out.append("")
+        out.extend(
+            f"  {BIB_NAMES.get(field, field)} = {{{work[field]}}},"
+            for field in BIB_FIELDS
+            if work.get(field) not in (None, "")
+        )
+        out.extend(["}", ""])
     return "\n".join(out)
 
 
-def users_of(ctx, work_key):
+def users_of(ctx: Ctx, work_key: str) -> list[str]:
+    """The functions whose refs name a work."""
     return [
         name
         for name, entry in ctx["funcs"].items()
@@ -286,40 +316,45 @@ def users_of(ctx, work_key):
     ]
 
 
-def make_page(ctx):
+def make_page(ctx: Ctx) -> str:
+    """The page docs/pages/bibliography.md."""
     out = ["# Bibliography", "", "Each work of the register and the functions that name it.", ""]
     for key, work in ctx["works"].items():
-        out.append(f"## {key}")
-        out.append("")
-        out.append(describe_work(key, work))
-        out.append("")
-        out.append(f"Checked: {work.get('checked', 'no')}")
-        out.append("")
-        out.append(f"Read state: {READ_WORDS[best_read(ctx, key)]}.")
-        out.append("")
         users = users_of(ctx, key)
-        out.append("Used by: " + (", ".join(f"`{u}`" for u in users) if users else "no function yet") + ".")
-        out.append("")
+        used = ", ".join(f"`{u}`" for u in users) if users else "no function yet"
+        out.extend(
+            [
+                f"## {key}",
+                "",
+                describe_work(key, work),
+                "",
+                f"Checked: {work.get('checked', 'no')}",
+                "",
+                f"Read state: {READ_WORDS[best_read(ctx, key)]}.",
+                "",
+                f"Used by: {used}.",
+                "",
+            ],
+        )
     return "\n".join(out)
 
 
-def ref_lines(ctx, key, entry):
-    method = entry.get("method", "")
-    kind = entry.get("kind", "")
-    if kind == "same-as":
+def ref_lines(ctx: Ctx, entry: Entry) -> list[str]:
+    """The lines of the `# References` section of one function."""
+    if entry.get("kind") == "same-as":
         return [f"- Same method as `{entry.get('of', '')}`."]
-    lines = [f"- Method: {method.replace('#', ', section ')}."]
-    lines.append(f"- Kind: {kind}.")
+    lines = [f"- Method: {entry.get('method', '').replace('#', ', section ')}."]
+    lines.append(f"- Kind: {entry.get('kind', '')}.")
     for ref in entry.get("refs", []):
         work = ctx["works"].get(ref.get("work", ""), {})
         lines.append(
             f"- {ref.get('role', '')}: {author_line(work)}, {work.get('title', '')}, "
-            f"locator {ref.get('locator', 'missing')}; read: {ref.get('read', 'none')}."
+            f"locator {ref.get('locator', 'missing')}; read: {ref.get('read', 'none')}.",
         )
     return lines
 
 
-def edit_doc(lines, index, new):
+def edit_doc(lines: list[str], index: int, new: list[str]) -> None:
     """Put the References section at the end of the doc block above lines[index]."""
     end = index - 1
     while end >= 0 and lines[end].lstrip().startswith("#["):
@@ -330,17 +365,18 @@ def edit_doc(lines, index, new):
     while start > 0 and lines[start - 1].lstrip().startswith("///"):
         start -= 1
     indent = lines[end][: len(lines[end]) - len(lines[end].lstrip())]
-    block = [f"{indent}///" if not text else f"{indent}/// {text}" for text in ["", "# References", *new]]
+    texts = ["", "# References", *new]
+    block = [f"{indent}/// {text}" if text else f"{indent}///" for text in texts]
     cut = next((n for n in range(start, end + 1) if lines[n].strip() == "/// # References"), end + 1)
     if cut > start and lines[cut - 1].strip() == "///":
         cut -= 1
     lines[cut : end + 1] = block
 
 
-def make_rustdoc(ctx):
-    """Map of source path to the new text."""
+def make_rustdoc(ctx: Ctx) -> dict[Path, str]:
+    """Map of source path to the new text, with the References sections."""
     result = {}
-    by_file = {}
+    by_file: dict[Path, list[dict[str, Any]]] = {}
     for pub in ctx["pubs"]:
         by_file.setdefault(pub["file"], []).append(pub)
     for path, pubs in by_file.items():
@@ -348,12 +384,13 @@ def make_rustdoc(ctx):
         for pub in sorted(pubs, key=lambda p: -p["line"]):
             entry = lookup(ctx["funcs"], pub["key"])
             if entry is not None:
-                edit_doc(lines, pub["line"], ref_lines(ctx, pub["key"], entry))
+                edit_doc(lines, pub["line"], ref_lines(ctx, entry))
         result[path] = "\n".join(lines)
     return result
 
 
-def sources_line(ctx, key, entry):
+def sources_line(ctx: Ctx, key: str, entry: Entry) -> str:
+    """The Sources line of one function for docs/pages/functions.md."""
     if entry.get("kind") == "same-as":
         return f"- **Sources:** same method as `{entry.get('of', '')}`."
     works = [ref.get("work", "") for ref in entry.get("refs", [])]
@@ -362,11 +399,13 @@ def sources_line(ctx, key, entry):
     return f"- **Sources:** {cited}; method in {entry.get('method', '')}; record {done}."
 
 
-def make_functions_page(ctx):
+def make_functions_page(ctx: Ctx) -> str | None:
+    """The page docs/pages/functions.md with a Sources line for each function."""
     path = ctx["root"] / "docs" / "pages" / "functions.md"
     if not path.is_file():
         return None
-    lines = [ln for ln in path.read_text(encoding="utf-8").split("\n") if not ln.startswith("- **Sources:**")]
+    text = path.read_text(encoding="utf-8").split("\n")
+    lines = [ln for ln in text if not ln.startswith("- **Sources:**")]
     heads = {ln[4:].strip(): n for n, ln in enumerate(lines) if ln.startswith("### ")}
     for pub in sorted(ctx["pubs"], key=lambda p: -heads.get(p["key"], -1)):
         entry = lookup(ctx["funcs"], pub["key"])
@@ -381,13 +420,15 @@ def make_functions_page(ctx):
     return "\n".join(lines)
 
 
-def counts(ctx):
+def counts(ctx: Ctx) -> tuple[int, int]:
+    """The number of public functions and the number of complete ones."""
     total = len(ctx["pubs"])
     done = sum(1 for pub in ctx["pubs"] if is_complete(ctx, pub["key"]))
     return total, done
 
 
-def readme_line(ctx):
+def readme_line(ctx: Ctx) -> str:
+    """The one README line with the true counts and a link."""
     total, done = counts(ctx)
     return (
         f"Sources: {done} of {total} public functions have a complete source and method record; "
@@ -395,11 +436,12 @@ def readme_line(ctx):
     )
 
 
-def make_readme(ctx):
+def make_readme(ctx: Ctx) -> str | None:
+    """README.md with the Sources line after the language line."""
     path = ctx["root"] / "README.md"
     if not path.is_file():
         return None
-    lines = []
+    lines: list[str] = []
     for ln in path.read_text(encoding="utf-8").split("\n"):
         if lines and lines[-1].startswith("Sources: ") and not ln.strip():
             lines.pop()
@@ -411,7 +453,7 @@ def make_readme(ctx):
     return "\n".join(lines)
 
 
-def outputs(ctx):
+def outputs(ctx: Ctx) -> dict[Path, str]:
     """Map of path to the text that --write gives."""
     root = ctx["root"]
     out = {
@@ -419,21 +461,26 @@ def outputs(ctx):
         root / "docs" / "pages" / "bibliography.md": make_page(ctx),
     }
     out.update(make_rustdoc(ctx))
-    for path, text in ((root / "docs" / "pages" / "functions.md", make_functions_page(ctx)), (root / "README.md", make_readme(ctx))):
-        if text is not None:
-            out[path] = text
+    page = make_functions_page(ctx)
+    if page is not None:
+        out[root / "docs" / "pages" / "functions.md"] = page
+    readme = make_readme(ctx)
+    if readme is not None:
+        out[root / "README.md"] = readme
     return out
 
 
-def check_written(ctx):
-    faults = []
-    for path, text in outputs(ctx).items():
-        if read_text(path) != text:
-            faults.append(f"{path.relative_to(ctx['root'])}: differs from the output of --write; run tools/bibliography.py --write")
-    return faults
+def check_written(ctx: Ctx) -> list[str]:
+    """Faults for each written file that differs from the output of --write."""
+    return [
+        f"{path.relative_to(ctx['root'])}: differs from the output of --write; run --write"
+        for path, text in outputs(ctx).items()
+        if read_text(path) != text
+    ]
 
 
-def run_check(ctx):
+def run_check(ctx: Ctx) -> int:
+    """Run every check; print each fault; give the exit code."""
     faults = check_listing(ctx) + check_entries(ctx) + check_specs(ctx) + check_written(ctx)
     for fault in faults:
         print(f"bibliography: {fault}", file=sys.stderr)
@@ -443,20 +490,23 @@ def run_check(ctx):
     return 1 if faults else 0
 
 
-def run_write(ctx):
+def run_write(ctx: Ctx) -> int:
+    """Write the generated files."""
     for path, text in outputs(ctx).items():
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
     return 0
 
 
-def run_list(ctx):
+def run_list(ctx: Ctx) -> int:
+    """Print the key of each public function."""
     for pub in ctx["pubs"]:
         print(pub["key"])
     return 0
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Entry point."""
     parser = argparse.ArgumentParser(description=__doc__)
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--check", action="store_true")
