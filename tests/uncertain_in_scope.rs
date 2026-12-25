@@ -26,7 +26,7 @@ use ricemath_frame::release::{
     released_fixed_end, released_fixed_end_propagate, spring_fixed_end, spring_fixed_end_propagate,
     timoshenko_global_stiffness, timoshenko_global_stiffness_propagate,
 };
-use ricemath_frame::uncertain::{Measured, WarningKind};
+use ricemath_frame::uncertain::{Field, Measured, UncertainError, WarningKind};
 
 const F6: [f64; 6] = [0.0, -10.0, -13.3, 0.0, -10.0, 13.3];
 const Q: [f64; 6] = [1.0, 2.0, -3.0, -1.0, 4.0, 5.0];
@@ -321,9 +321,27 @@ fn section_functions_with_a_seam() {
     );
 }
 
-fn forces_at(x: f64, s: f64) -> Result<[ricemath_frame::uncertain::Field<f64>; 3], ricemath_frame::uncertain::UncertainError> {
+type Forces = Result<[Field<f64>; 3], UncertainError>;
+
+fn forces_at(x: f64, s: f64) -> Forces {
     let mut v = [0.0; 10];
     v[..6].copy_from_slice(&Q);
     v[6..].copy_from_slice(&[2.0, 1.0, 5.0, x]);
-    section_forces_u(v.map(|a| Measured::new(a, 0.0).unwrap()).map(|m| m), s)
+    let mut m = v.map(|a| Measured::new(a, 0.0).unwrap());
+    m[9] = Measured::new(x, s).unwrap();
+    section_forces_u(m)
+}
+
+// Given a station within 2 std_dev of the end of the member, when run, then near_limit names x.
+#[test]
+fn near_limit_at_the_end_of_the_member() {
+    let w = forces_at(4.9, 0.1).unwrap()[1].unwrap().warning.unwrap();
+    assert_eq!((w.kind, w.input), (WarningKind::NearLimit, "x"));
+    assert!(forces_at(2.0, 0.1).unwrap()[1].unwrap().warning.is_none());
+}
+
+// Given a station outside the member, when run, then the plain error comes back.
+#[test]
+fn station_outside_is_an_error() {
+    assert!(forces_at(6.0, 0.1).is_err());
 }

@@ -621,7 +621,14 @@ crate::shape::uncertain_flat! {
 /// The plain function with one real argument for each input (the wrapper of the `_u` form).
 fn section_deflection_linear_flat<D: Float>(v: [D; 14]) -> Result<[D; 2], Error> {
     let [d0, d1, d2, d3, d4, d5, e, i, w1, w2, a, b, l, x] = v;
-    section_deflection_linear([d0, d1, d2, d3, d4, d5], e, i, LinearLoad { w1, w2, a, b }, l, x)
+    section_deflection_linear(
+        [d0, d1, d2, d3, d4, d5],
+        e,
+        i,
+        LinearLoad { w1, w2, a, b },
+        l,
+        x,
+    )
 }
 
 crate::shape::uncertain_flat! {
