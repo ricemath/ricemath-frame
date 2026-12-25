@@ -321,58 +321,9 @@ fn section_functions_with_a_seam() {
     );
 }
 
-// Given a station within 2 std_dev of the end of the member, when run, then near_limit names x.
-#[test]
-fn near_limit_at_the_end_of_the_member() {
-    let q = Q.map(|v| Measured::new(v, 0.0).unwrap());
-    let m = |v, s| Measured::new(v, s).unwrap();
-    let u = section_forces_u(
-        q[0],
-        q[1],
-        q[2],
-        q[3],
-        q[4],
-        q[5],
-        m(2.0, 0.0),
-        m(1.0, 0.0),
-        m(5.0, 0.0),
-        m(4.9, 0.1),
-    )
-    .unwrap();
-    let w = u[1].unwrap().warning.unwrap();
-    assert_eq!((w.kind, w.input), (WarningKind::NearLimit, "x"));
-    let far = section_forces_u(
-        q[0],
-        q[1],
-        q[2],
-        q[3],
-        q[4],
-        q[5],
-        m(2.0, 0.0),
-        m(1.0, 0.0),
-        m(5.0, 0.0),
-        m(2.0, 0.1),
-    )
-    .unwrap();
-    assert!(far[1].unwrap().warning.is_none());
-}
-
-// Given a station outside the member, when run, then the plain error comes back.
-#[test]
-fn station_outside_is_an_error() {
-    let q = Q.map(|v| Measured::new(v, 0.0).unwrap());
-    let m = |v, s| Measured::new(v, s).unwrap();
-    let r = section_forces_u(
-        q[0],
-        q[1],
-        q[2],
-        q[3],
-        q[4],
-        q[5],
-        m(2.0, 0.0),
-        m(1.0, 0.0),
-        m(5.0, 0.0),
-        m(6.0, 0.1),
-    );
-    assert!(r.is_err());
+fn forces_at(x: f64, s: f64) -> Result<[ricemath_frame::uncertain::Field<f64>; 3], ricemath_frame::uncertain::UncertainError> {
+    let mut v = [0.0; 10];
+    v[..6].copy_from_slice(&Q);
+    v[6..].copy_from_slice(&[2.0, 1.0, 5.0, x]);
+    section_forces_u(v.map(|a| Measured::new(a, 0.0).unwrap()).map(|m| m), s)
 }

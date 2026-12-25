@@ -390,15 +390,8 @@ crate::shape::uncertain_fn! {
 }
 
 /// The plain function with one real argument for each input (the wrapper of the `_u` form).
-fn frame_global_stiffness_flat<D: Float>(
-    e: D,
-    a: D,
-    i: D,
-    s0: D,
-    s1: D,
-    t0: D,
-    t1: D,
-) -> Result<[[D; 6]; 6], Error> {
+fn frame_global_stiffness_flat<D: Float>(v: [D; 7]) -> Result<[[D; 6]; 6], Error> {
+    let [e, a, i, s0, s1, t0, t1] = v;
     frame_global_stiffness(e, a, i, [s0, s1], [t0, t1])
 }
 
@@ -411,14 +404,8 @@ crate::shape::uncertain_flat! {
 }
 
 /// The plain function with one real argument for each input (the wrapper of the `_u` form).
-fn truss_global_stiffness_flat<D: Float>(
-    e: D,
-    a: D,
-    s0: D,
-    s1: D,
-    t0: D,
-    t1: D,
-) -> Result<[[D; 4]; 4], Error> {
+fn truss_global_stiffness_flat<D: Float>(v: [D; 6]) -> Result<[[D; 4]; 4], Error> {
+    let [e, a, s0, s1, t0, t1] = v;
     truss_global_stiffness(e, a, [s0, s1], [t0, t1])
 }
 
@@ -431,13 +418,8 @@ crate::shape::uncertain_flat! {
 }
 
 /// The plain function with one real argument for each input (the wrapper of the `_u` form).
-fn frame_global_geometric_stiffness_flat<D: Float>(
-    n: D,
-    s0: D,
-    s1: D,
-    t0: D,
-    t1: D,
-) -> Result<[[D; 6]; 6], Error> {
+fn frame_global_geometric_stiffness_flat<D: Float>(v: [D; 5]) -> Result<[[D; 6]; 6], Error> {
+    let [n, s0, s1, t0, t1] = v;
     frame_global_geometric_stiffness(n, [s0, s1], [t0, t1])
 }
 

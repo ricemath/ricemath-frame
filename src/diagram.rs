@@ -521,18 +521,8 @@ mod mutants_2_tests {
 }
 
 /// The plain function with one real argument for each input (the wrapper of the `_u` form).
-fn section_forces_flat<D: Float>(
-    q0: D,
-    q1: D,
-    q2: D,
-    q3: D,
-    q4: D,
-    q5: D,
-    w: D,
-    n: D,
-    l: D,
-    x: D,
-) -> Result<[D; 3], Error> {
+fn section_forces_flat<D: Float>(v: [D; 10]) -> Result<[D; 3], Error> {
+    let [q0, q1, q2, q3, q4, q5, w, n, l, x] = v;
     section_forces([q0, q1, q2, q3, q4, q5], w, n, l, x)
 }
 
@@ -545,19 +535,8 @@ crate::shape::uncertain_flat! {
 }
 
 /// The plain function with one real argument for each input (the wrapper of the `_u` form).
-fn section_deflection_flat<D: Float>(
-    d0: D,
-    d1: D,
-    d2: D,
-    d3: D,
-    d4: D,
-    d5: D,
-    e: D,
-    i: D,
-    w: D,
-    l: D,
-    x: D,
-) -> Result<[D; 2], Error> {
+fn section_deflection_flat<D: Float>(v: [D; 11]) -> Result<[D; 2], Error> {
+    let [d0, d1, d2, d3, d4, d5, e, i, w, l, x] = v;
     section_deflection([d0, d1, d2, d3, d4, d5], e, i, w, l, x)
 }
 
@@ -570,18 +549,8 @@ crate::shape::uncertain_flat! {
 }
 
 /// The plain function with one real argument for each input (the wrapper of the `_u` form).
-fn section_forces_point_flat<D: Float>(
-    q0: D,
-    q1: D,
-    q2: D,
-    q3: D,
-    q4: D,
-    q5: D,
-    p: D,
-    a: D,
-    l: D,
-    x: D,
-) -> Result<[D; 3], Error> {
+fn section_forces_point_flat<D: Float>(v: [D; 10]) -> Result<[D; 3], Error> {
+    let [q0, q1, q2, q3, q4, q5, p, a, l, x] = v;
     section_forces_point([q0, q1, q2, q3, q4, q5], p, a, l, x)
 }
 
@@ -594,18 +563,8 @@ crate::shape::uncertain_flat! {
 }
 
 /// The plain function with one real argument for each input (the wrapper of the `_u` form).
-fn section_forces_couple_flat<D: Float>(
-    q0: D,
-    q1: D,
-    q2: D,
-    q3: D,
-    q4: D,
-    q5: D,
-    m: D,
-    a: D,
-    l: D,
-    x: D,
-) -> Result<[D; 3], Error> {
+fn section_forces_couple_flat<D: Float>(v: [D; 10]) -> Result<[D; 3], Error> {
+    let [q0, q1, q2, q3, q4, q5, m, a, l, x] = v;
     section_forces_couple([q0, q1, q2, q3, q4, q5], m, a, l, x)
 }
 
@@ -618,20 +577,8 @@ crate::shape::uncertain_flat! {
 }
 
 /// The plain function with one real argument for each input (the wrapper of the `_u` form).
-fn section_forces_linear_flat<D: Float>(
-    q0: D,
-    q1: D,
-    q2: D,
-    q3: D,
-    q4: D,
-    q5: D,
-    w1: D,
-    w2: D,
-    a: D,
-    b: D,
-    l: D,
-    x: D,
-) -> Result<[D; 3], Error> {
+fn section_forces_linear_flat<D: Float>(v: [D; 12]) -> Result<[D; 3], Error> {
+    let [q0, q1, q2, q3, q4, q5, w1, w2, a, b, l, x] = v;
     section_forces_linear([q0, q1, q2, q3, q4, q5], w1, w2, a, b, l, x)
 }
 
@@ -644,20 +591,8 @@ crate::shape::uncertain_flat! {
 }
 
 /// The plain function with one real argument for each input (the wrapper of the `_u` form).
-fn section_deflection_point_flat<D: Float>(
-    d0: D,
-    d1: D,
-    d2: D,
-    d3: D,
-    d4: D,
-    d5: D,
-    e: D,
-    i: D,
-    p: D,
-    a: D,
-    l: D,
-    x: D,
-) -> Result<[D; 2], Error> {
+fn section_deflection_point_flat<D: Float>(v: [D; 12]) -> Result<[D; 2], Error> {
+    let [d0, d1, d2, d3, d4, d5, e, i, p, a, l, x] = v;
     section_deflection_point([d0, d1, d2, d3, d4, d5], e, i, p, a, l, x)
 }
 
@@ -670,20 +605,8 @@ crate::shape::uncertain_flat! {
 }
 
 /// The plain function with one real argument for each input (the wrapper of the `_u` form).
-fn section_deflection_couple_flat<D: Float>(
-    d0: D,
-    d1: D,
-    d2: D,
-    d3: D,
-    d4: D,
-    d5: D,
-    e: D,
-    i: D,
-    m: D,
-    a: D,
-    l: D,
-    x: D,
-) -> Result<[D; 2], Error> {
+fn section_deflection_couple_flat<D: Float>(v: [D; 12]) -> Result<[D; 2], Error> {
+    let [d0, d1, d2, d3, d4, d5, e, i, m, a, l, x] = v;
     section_deflection_couple([d0, d1, d2, d3, d4, d5], e, i, m, a, l, x)
 }
 
@@ -696,30 +619,9 @@ crate::shape::uncertain_flat! {
 }
 
 /// The plain function with one real argument for each input (the wrapper of the `_u` form).
-fn section_deflection_linear_flat<D: Float>(
-    d0: D,
-    d1: D,
-    d2: D,
-    d3: D,
-    d4: D,
-    d5: D,
-    e: D,
-    i: D,
-    w1: D,
-    w2: D,
-    a: D,
-    b: D,
-    l: D,
-    x: D,
-) -> Result<[D; 2], Error> {
-    section_deflection_linear(
-        [d0, d1, d2, d3, d4, d5],
-        e,
-        i,
-        LinearLoad { w1, w2, a, b },
-        l,
-        x,
-    )
+fn section_deflection_linear_flat<D: Float>(v: [D; 14]) -> Result<[D; 2], Error> {
+    let [d0, d1, d2, d3, d4, d5, e, i, w1, w2, a, b, l, x] = v;
+    section_deflection_linear([d0, d1, d2, d3, d4, d5], e, i, LinearLoad { w1, w2, a, b }, l, x)
 }
 
 crate::shape::uncertain_flat! {

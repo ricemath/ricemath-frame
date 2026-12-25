@@ -132,7 +132,8 @@ pub fn projected_load<T: Float>(qy: T, start: [T; 2], end: [T; 2]) -> Result<[T;
 }
 
 /// The plain function with one real argument for each input (the wrapper of the `_u` form).
-fn local_load_flat<D: Float>(qx: D, qy: D, s0: D, s1: D, t0: D, t1: D) -> Result<[D; 2], Error> {
+fn local_load_flat<D: Float>(v: [D; 6]) -> Result<[D; 2], Error> {
+    let [qx, qy, s0, s1, t0, t1] = v;
     local_load(qx, qy, [s0, s1], [t0, t1])
 }
 
@@ -145,7 +146,8 @@ crate::shape::uncertain_flat! {
 }
 
 /// The plain function with one real argument for each input (the wrapper of the `_u` form).
-fn projected_load_flat<D: Float>(qy: D, s0: D, s1: D, t0: D, t1: D) -> Result<[D; 2], Error> {
+fn projected_load_flat<D: Float>(v: [D; 5]) -> Result<[D; 2], Error> {
+    let [qy, s0, s1, t0, t1] = v;
     projected_load(qy, [s0, s1], [t0, t1])
 }
 

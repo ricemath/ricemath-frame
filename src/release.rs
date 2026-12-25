@@ -442,17 +442,8 @@ crate::shape::uncertain_fn! {
 }
 
 /// The plain function with one real argument for each input (the wrapper of the `_u` form).
-fn timoshenko_global_stiffness_flat<D: Float>(
-    e: D,
-    g: D,
-    a: D,
-    a_shear: D,
-    i: D,
-    s0: D,
-    s1: D,
-    t0: D,
-    t1: D,
-) -> Result<[[D; 6]; 6], Error> {
+fn timoshenko_global_stiffness_flat<D: Float>(v: [D; 9]) -> Result<[[D; 6]; 6], Error> {
+    let [e, g, a, a_shear, i, s0, s1, t0, t1] = v;
     timoshenko_global_stiffness(e, g, a, a_shear, i, [s0, s1], [t0, t1])
 }
 
@@ -465,16 +456,8 @@ crate::shape::uncertain_flat! {
 }
 
 /// The plain function with one real argument for each input (the wrapper of the `_u` form).
-fn released_fixed_end_flat<D: Float>(
-    l: D,
-    f0: D,
-    f1: D,
-    f2: D,
-    f3: D,
-    f4: D,
-    f5: D,
-    release: Release,
-) -> Result<[D; 6], Error> {
+fn released_fixed_end_flat<D: Float>(v: [D; 7], release: Release) -> Result<[D; 6], Error> {
+    let [l, f0, f1, f2, f3, f4, f5] = v;
     released_fixed_end(l, [f0, f1, f2, f3, f4, f5], release)
 }
 
@@ -487,19 +470,8 @@ crate::shape::uncertain_flat! {
 }
 
 /// The plain function with one real argument for each input (the wrapper of the `_u` form).
-fn spring_fixed_end_flat<D: Float>(
-    e: D,
-    i: D,
-    l: D,
-    k1: D,
-    k2: D,
-    f0: D,
-    f1: D,
-    f2: D,
-    f3: D,
-    f4: D,
-    f5: D,
-) -> Result<[D; 6], Error> {
+fn spring_fixed_end_flat<D: Float>(v: [D; 11]) -> Result<[D; 6], Error> {
+    let [e, i, l, k1, k2, f0, f1, f2, f3, f4, f5] = v;
     spring_fixed_end(e, i, l, k1, k2, [f0, f1, f2, f3, f4, f5])
 }
 

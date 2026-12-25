@@ -162,7 +162,7 @@ macro_rules! uncertain_flat {
         /// # Usage
         ///
         /// One [`Measured`](crate::uncertain::Measured) for each real input, in the order of the
-        /// plain function; an array input gives one `Measured` for each entry. The value has the bits of the plain result. A `near_limit` warning
+        /// plain function; an array input gives one `Measured` for each entry; the `Measured` values are given as one array. The value has the bits of the plain result. A `near_limit` warning
         /// means that an input is within 2 standard deviations of the end of its range.
         ///
         /// # Errors
@@ -176,7 +176,7 @@ macro_rules! uncertain_flat {
         /// use ricemath_frame::uncertain::Measured;
         #[doc = concat!(" ", $uses)]
         #[doc = concat!(" use ", $module, "::{", stringify!($plain), ", ", stringify!($u), "};")]
-        #[doc = concat!(" let u = ", stringify!($u), "(", $margs, $eargs, ").unwrap();")]
+        #[doc = concat!(" let u = ", stringify!($u), "([", $margs, "]", $eargs, ").unwrap();")]
         #[doc = concat!(" let plain = ", stringify!($plain), "(", $pargs, $eargs, ").unwrap();")]
         #[doc = concat!(" assert!(", $peek, ");")]
         /// ```
@@ -186,9 +186,9 @@ macro_rules! uncertain_flat {
         #[doc = concat!("- [`", stringify!($plain), "`]: the plain call.")]
         #[doc = concat!("- [`", stringify!($p), "`]: arrays and a correlation matrix.")]
         pub fn $u<T: Float>(
-            $($x: $crate::uncertain::Measured<T>,)+ $($ex: $ext,)*
+            inputs: [$crate::uncertain::Measured<T>; $n], $($ex: $ext,)*
         ) -> Result<$ret, $crate::uncertain::UncertainError> {
-            let (values, std_dev) = $crate::uncertain::split([$($x),+]);
+            let (values, std_dev) = $crate::uncertain::split(inputs);
             let p = $p(values, std_dev, None, $($ex),*)?;
             ($shape)(p)
         }
@@ -226,8 +226,8 @@ macro_rules! uncertain_flat {
             correlation: Option<&[[T; $n]; $n]>,
             $($ex: $ext,)*
         ) -> Result<$crate::uncertain::PropagatedMany<T, $m, $n>, $crate::uncertain::UncertainError> {
-            fn body<D: Float>($($x: D,)+ $($ex: $ext,)*) -> Result<[D; $m], $crate::error::Error> {
-                Ok($flat($call($($x),+, $($ex),*)?))
+            fn body<D: Float>(xs: [D; $n], $($ex: $ext,)*) -> Result<[D; $m], $crate::error::Error> {
+                Ok($flat($call(xs, $($ex),*)?))
             }
             let names = [$(stringify!($x)),+];
             let lim = |v: &[f64; $n]| -> [$crate::uncertain::Limit; $n] { ($lim)(v) };
@@ -235,12 +235,12 @@ macro_rules! uncertain_flat {
             if T::MANTISSA_DIGITS == 24 {
                 $crate::uncertain::propagate::<T, $n, $m, true>(
                     &names, &limits, values, std_dev, correlation,
-                    |xs| { let [$($x),+] = xs; body($($x),+, $($ex),*) },
+                    |xs| body(xs, $($ex),*),
                 )
             } else {
                 $crate::uncertain::propagate::<T, $n, $m, false>(
                     &names, &limits, values, std_dev, correlation,
-                    |xs| { let [$($x),+] = xs; body($($x),+, $($ex),*) },
+                    |xs| body(xs, $($ex),*),
                 )
             }
         }

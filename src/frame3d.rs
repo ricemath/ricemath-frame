@@ -915,36 +915,9 @@ crate::shape::uncertain_fn! {
 }
 
 /// The plain function with one real argument for each input (the wrapper of the `_u` form).
-fn global_stiffness_flat<D: Float>(
-    e: D,
-    g: D,
-    area: D,
-    iy: D,
-    iz: D,
-    j: D,
-    s0: D,
-    s1: D,
-    s2: D,
-    t0: D,
-    t1: D,
-    t2: D,
-    u0: D,
-    u1: D,
-    u2: D,
-) -> Result<[[D; 12]; 12], Error> {
-    global_stiffness(
-        Section3 {
-            e,
-            g,
-            area,
-            iy,
-            iz,
-            j,
-        },
-        [s0, s1, s2],
-        [t0, t1, t2],
-        [u0, u1, u2],
-    )
+fn global_stiffness_flat<D: Float>(v: [D; 15]) -> Result<[[D; 12]; 12], Error> {
+    let [e, g, area, iy, iz, j, s0, s1, s2, t0, t1, t2, u0, u1, u2] = v;
+    global_stiffness(Section3 { e, g, area, iy, iz, j }, [s0, s1, s2], [t0, t1, t2], [u0, u1, u2])
 }
 
 crate::shape::uncertain_flat! {
