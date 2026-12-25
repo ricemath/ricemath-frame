@@ -1,0 +1,29 @@
+fef_uniform_batch	next part
+fef_point_batch	next part
+fef_couple_batch	next part
+section_forces_point	only a textbook named; not read; no full derivation yet
+section_forces_linear	only a textbook named; not read; no full derivation yet
+section_forces_couple	only a textbook named; not read; no full derivation yet
+section_deflection_point	only a textbook named; not read; no full derivation yet
+section_deflection_couple	only a textbook named; not read; no full derivation yet
+section_deflection_linear	only a textbook named; not read; no full derivation yet
+frame_solve_with_axial	only a textbook named; not read; no full derivation yet
+frame_solve_p_delta	only a textbook named; not read; no full derivation yet
+frame_solve_prescribed	only a textbook named; not read; no full derivation yet
+rotation	only a book named; not read; no full derivation yet
+local_stiffness	only a book named; not read; no full derivation yet
+global_stiffness	only a book named; not read; no full derivation yet
+solve	only a book named; not read; no full derivation yet
+solve_p_delta_gs	only a book named; not read; no full derivation yet
+amplify_p_delta_af	only a book named; not read; no full derivation yet
+frame3d::member_end_forces	only a book named; not read; no full derivation yet
+combine	only a book named; not read; no full derivation yet
+timoshenko_local_stiffness	only a textbook named; not read; no full derivation yet
+timoshenko_global_stiffness	only a textbook named; not read; no full derivation yet
+spring_local_stiffness	only a textbook named; not read; no full derivation yet
+spring_fixed_end	only a textbook named; not read; no full derivation yet
+truss_solve_imposed	only a textbook named; not read; no full derivation yet
+bar_forces_imposed	only a textbook named; not read; no full derivation yet
+fef_linear	next part
+fef_axial_uniform	next part
+fef_axial_point	next part

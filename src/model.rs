@@ -149,6 +149,10 @@ pub struct Frame<'a, T> {
 ///
 /// - [`Truss::dofs`]: the truss degree-of-freedom count.
 /// - [`Frame::dofs`]: the frame degree-of-freedom count.
+///
+/// # References
+/// - Method: `docs/methods/model.md`, section `work_len`.
+/// - Kind: definition.
 #[must_use]
 pub const fn work_len(n: usize) -> usize {
     n * (n + 1)
@@ -275,6 +279,10 @@ impl<T: Float> Truss<'_, T> {
     ///
     /// - [`work_len`]: length of `work` for this count.
     /// - [`Frame::dofs`](crate::Frame::dofs): three per node.
+    ///
+    /// # References
+    /// - Method: `docs/methods/model.md`, section `trussdofs`.
+    /// - Kind: definition.
     #[must_use]
     pub fn dofs(&self) -> usize {
         2 * self.nodes.len()
@@ -320,6 +328,10 @@ impl<T: Float> Truss<'_, T> {
     ///
     /// - [`Frame::check`](crate::Frame::check): the frame rules.
     /// - [`truss_solve`](crate::truss_solve): also finds mechanisms.
+    ///
+    /// # References
+    /// - Method: `docs/methods/model.md`, section `trusscheck`.
+    /// - Kind: definition.
     pub fn check(&self) -> Result<(), Error> {
         check_nodes(self.nodes)?;
         for b in self.bars {
@@ -364,6 +376,10 @@ impl<T: Float> Frame<'_, T> {
     ///
     /// - [`work_len`]: length of `work` for this count.
     /// - [`Truss::dofs`](crate::Truss::dofs): two per node.
+    ///
+    /// # References
+    /// - Method: `docs/methods/model.md`, section `framedofs`.
+    /// - Kind: definition.
     #[must_use]
     pub fn dofs(&self) -> usize {
         3 * self.nodes.len()
@@ -411,6 +427,10 @@ impl<T: Float> Frame<'_, T> {
     ///
     /// - [`Truss::check`](crate::Truss::check): the truss rules.
     /// - [`frame_solve`](crate::frame_solve): also finds mechanisms.
+    ///
+    /// # References
+    /// - Method: `docs/methods/model.md`, section `framecheck`.
+    /// - Kind: definition.
     pub fn check(&self) -> Result<(), Error> {
         check_nodes(self.nodes)?;
         for m in self.members {
@@ -459,6 +479,10 @@ impl<T: Float> Frame<'_, T> {
 /// - [`work_len`]: the needed length of `work`.
 /// - [`Frame::dofs`](crate::Frame::dofs): gives `n` for a frame.
 /// - [`Truss::dofs`](crate::Truss::dofs): gives `n` for a truss.
+///
+/// # References
+/// - Method: `docs/methods/model.md`, section `check_slices`.
+/// - Kind: definition.
 pub fn check_slices<T>(n: usize, work: &[T], disp: &[T], react: &[T]) -> Result<(), Error> {
     if work.len() < work_len(n) {
         return Err(invalid("work", "must hold at least n * (n + 1) values"));

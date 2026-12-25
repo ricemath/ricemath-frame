@@ -253,6 +253,11 @@ fn axes<T: Float>(start: [T; 3], end: [T; 3], up: [T; 3]) -> Result<(T, [[T; 3];
 /// # See also
 ///
 /// [`global_stiffness`].
+///
+/// # References
+/// - Method: `docs/methods/frame3d.md`, section `rotation`.
+/// - Kind: textbook.
+/// - formula: work `przemieniecki1968` (docs/pages/bibliography.md), locator missing; read: none.
 pub fn rotation<T: Float>(start: [T; 3], end: [T; 3], up: [T; 3]) -> Result<[[T; 3]; 3], Error> {
     axes(start, end, up).map(|(_, r)| r)
 }
@@ -340,6 +345,11 @@ fn check_section<T: Float>(e: T, g: T, area: T, iy: T, iz: T, j: T) -> Result<()
 /// # See also
 ///
 /// [`global_stiffness`].
+///
+/// # References
+/// - Method: `docs/methods/frame3d.md`, section `local_stiffness`.
+/// - Kind: textbook.
+/// - formula: work `przemieniecki1968` (docs/pages/bibliography.md), locator missing; read: none.
 pub fn local_stiffness<T: Float>(
     e: T,
     g: T,
@@ -411,6 +421,11 @@ fn rotate_matrix<T: Float>(r: &[[T; 3]; 3], k: &Matrix<T>) -> Matrix<T> {
 /// # See also
 ///
 /// [`local_stiffness`], [`rotation`].
+///
+/// # References
+/// - Method: `docs/methods/frame3d.md`, section `global_stiffness`.
+/// - Kind: textbook.
+/// - formula: work `przemieniecki1968` (docs/pages/bibliography.md), locator missing; read: none.
 pub fn global_stiffness<T: Float>(
     section: Section3<T>,
     start: [T; 3],
@@ -675,6 +690,11 @@ fn step<T: Float>(
 /// # See also
 ///
 /// [`solve_p_delta_gs`], [`member_end_forces`], [`combine`].
+///
+/// # References
+/// - Method: `docs/methods/frame3d.md`, section `solve`.
+/// - Kind: textbook.
+/// - formula: work `przemieniecki1968` (docs/pages/bibliography.md), locator missing; read: none.
 pub fn solve<T: Float>(
     frame: &Frame3<'_, T>,
     work: &mut [T],
@@ -719,6 +739,11 @@ pub fn solve<T: Float>(
 /// # See also
 ///
 /// [`amplify_p_delta_af`], [`solve`].
+///
+/// # References
+/// - Method: `docs/methods/frame3d.md`, section `solve_p_delta_gs`.
+/// - Kind: textbook.
+/// - formula: work `timoshenko1961` (docs/pages/bibliography.md), locator missing; read: none.
 pub fn solve_p_delta_gs<T: Float>(
     frame: &Frame3<'_, T>,
     max_iter: usize,
@@ -793,6 +818,11 @@ pub use self::solve_p_delta_gs as solve_p_delta;
 /// # See also
 ///
 /// [`solve_p_delta_gs`].
+///
+/// # References
+/// - Method: `docs/methods/frame3d.md`, section `amplify_p_delta_af`.
+/// - Kind: textbook.
+/// - formula: work `timoshenko1961` (docs/pages/bibliography.md), locator missing; read: none.
 pub fn amplify_p_delta_af<T: Float>(first_order: T, p: T, p_cr: T) -> Result<T, Error> {
     check_finite("first_order", &[first_order])?;
     check_positive("p_cr", p_cr)?;
@@ -830,6 +860,11 @@ pub fn amplify_p_delta_af<T: Float>(first_order: T, p: T, p_cr: T) -> Result<T, 
 /// # See also
 ///
 /// [`solve`].
+///
+/// # References
+/// - Method: `docs/methods/frame3d.md`, section `frame3dmember_end_forces`.
+/// - Kind: textbook.
+/// - formula: work `przemieniecki1968` (docs/pages/bibliography.md), locator missing; read: none.
 pub fn member_end_forces<T: Float>(
     frame: &Frame3<'_, T>,
     disp: &[T],
@@ -877,6 +912,11 @@ pub fn member_end_forces<T: Float>(
 /// # See also
 ///
 /// [`solve`].
+///
+/// # References
+/// - Method: `docs/methods/frame3d.md`, section `combine`.
+/// - Kind: textbook.
+/// - see-also: work `przemieniecki1968` (docs/pages/bibliography.md), locator missing; read: none.
 pub fn combine<T: Float>(cases: &[&[T]], factors: &[T], out: &mut [T]) -> Result<(), Error> {
     if cases.iter().any(|c| c.len() != out.len()) {
         return Err(invalid("cases", "each case must be as long as out"));

@@ -94,6 +94,10 @@ use crate::uncertain::Limit;
 ///
 /// - [`section_deflection`]: displacements at the station.
 /// - [`member_end_forces`](crate::member_end_forces): gives `q`.
+///
+/// # References
+/// - Method: `docs/methods/diagram.md`, section `section_forces`.
+/// - Kind: derived.
 pub fn section_forces<T: Float>(q: [T; 6], w: T, n: T, l: T, x: T) -> Result<[T; 3], Error> {
     check_finite("q", &q)?;
     check_finite("w", &[w])?;
@@ -154,6 +158,10 @@ pub fn section_forces<T: Float>(q: [T; 6], w: T, n: T, l: T, x: T) -> Result<[T;
 ///
 /// - [`section_forces`]: forces at the station.
 /// - [`frame_solve`](crate::frame_solve): global nodal displacements, to rotate into `d`.
+///
+/// # References
+/// - Method: `docs/methods/diagram.md`, section `section_deflection`.
+/// - Kind: derived.
 pub fn section_deflection<T: Float>(
     d: [T; 6],
     e: T,
@@ -215,6 +223,11 @@ pub fn section_deflection<T: Float>(
 /// # See also
 ///
 /// - [`section_forces_linear`]: related member calculations.
+///
+/// # References
+/// - Method: `docs/methods/diagram.md`, section `section_forces_point`.
+/// - Kind: textbook.
+/// - see-also: work `mcguire2000` (docs/pages/bibliography.md), locator missing; read: none.
 pub fn section_forces_point<T: Float>(q: [T; 6], p: T, a: T, l: T, x: T) -> Result<[T; 3], Error> {
     check_finite("q", &q)?;
     check_finite("p", &[p])?;
@@ -268,6 +281,11 @@ pub fn section_forces_point<T: Float>(q: [T; 6], p: T, a: T, l: T, x: T) -> Resu
 /// # See also
 ///
 /// - [`section_forces_point`]: related member calculations.
+///
+/// # References
+/// - Method: `docs/methods/diagram.md`, section `section_forces_linear`.
+/// - Kind: textbook.
+/// - see-also: work `mcguire2000` (docs/pages/bibliography.md), locator missing; read: none.
 pub fn section_forces_linear<T: Float>(
     q: [T; 6],
     w1: T,
@@ -346,6 +364,11 @@ fn past<T: Float>(x: T, a: T) -> T {
 /// # See also
 ///
 /// [`section_deflection`] and [`section_forces`] give the full-span uniform-load results.
+///
+/// # References
+/// - Method: `docs/methods/diagram.md`, section `section_forces_couple`.
+/// - Kind: textbook.
+/// - see-also: work `mcguire2000` (docs/pages/bibliography.md), locator missing; read: none.
 pub fn section_forces_couple<T: Float>(q: [T; 6], m: T, a: T, l: T, x: T) -> Result<[T; 3], Error> {
     check_finite("q", &q)?;
     check_finite("m", &[m])?;
@@ -384,6 +407,11 @@ pub fn section_forces_couple<T: Float>(q: [T; 6], m: T, a: T, l: T, x: T) -> Res
 /// # See also
 ///
 /// [`section_deflection`] and [`section_forces`] give the full-span uniform-load results.
+///
+/// # References
+/// - Method: `docs/methods/diagram.md`, section `section_deflection_point`.
+/// - Kind: textbook.
+/// - see-also: work `mcguire2000` (docs/pages/bibliography.md), locator missing; read: none.
 pub fn section_deflection_point<T: Float>(
     d: [T; 6],
     e: T,
@@ -427,6 +455,11 @@ pub fn section_deflection_point<T: Float>(
 /// # See also
 ///
 /// [`section_deflection`] and [`section_forces`] give the full-span uniform-load results.
+///
+/// # References
+/// - Method: `docs/methods/diagram.md`, section `section_deflection_couple`.
+/// - Kind: textbook.
+/// - see-also: work `mcguire2000` (docs/pages/bibliography.md), locator missing; read: none.
 pub fn section_deflection_couple<T: Float>(
     d: [T; 6],
     e: T,
@@ -487,6 +520,11 @@ pub struct LinearLoad<T> {
 /// # See also
 ///
 /// [`section_deflection`] and [`section_forces`] give the full-span uniform-load results.
+///
+/// # References
+/// - Method: `docs/methods/diagram.md`, section `section_deflection_linear`.
+/// - Kind: textbook.
+/// - see-also: work `mcguire2000` (docs/pages/bibliography.md), locator missing; read: none.
 pub fn section_deflection_linear<T: Float>(
     d: [T; 6],
     e: T,

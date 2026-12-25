@@ -135,6 +135,11 @@ fn check_section<T: Float>(e: T, a: T, i: T) -> Result<(), Error> {
 ///
 /// - [`frame_global_stiffness`]: same element, global axes.
 /// - [`released_local_stiffness`](crate::released_local_stiffness): with end hinges.
+///
+/// # References
+/// - Method: `docs/methods/element.md`, section `frame_local_stiffness`.
+/// - Kind: derived.
+/// - see-also: work `mcguire2000` (docs/pages/bibliography.md), locator missing; read: none.
 pub fn frame_local_stiffness<T: Float>(e: T, a: T, i: T, l: T) -> Result<[[T; 6]; 6], Error> {
     check_section(e, a, i)?;
     check_positive("l", l)?;
@@ -196,6 +201,11 @@ pub fn frame_local_stiffness<T: Float>(e: T, a: T, i: T, l: T) -> Result<[[T; 6]
 ///
 /// - [`frame_local_stiffness`]: local axes, from a length.
 /// - [`truss_global_stiffness`]: pinned bar, no bending.
+///
+/// # References
+/// - Method: `docs/methods/element.md`, section `frame_global_stiffness`.
+/// - Kind: derived.
+/// - see-also: work `mcguire2000` (docs/pages/bibliography.md), locator missing; read: none.
 pub fn frame_global_stiffness<T: Float>(
     e: T,
     a: T,
@@ -268,6 +278,11 @@ pub fn frame_global_stiffness<T: Float>(
 ///
 /// - [`frame_global_stiffness`]: adds bending.
 /// - [`truss_solve`](crate::truss_solve): solves a whole truss.
+///
+/// # References
+/// - Method: `docs/methods/element.md`, section `truss_global_stiffness`.
+/// - Kind: derived.
+/// - see-also: work `mcguire2000` (docs/pages/bibliography.md), locator missing; read: none.
 pub fn truss_global_stiffness<T: Float>(
     e: T,
     a: T,
@@ -312,6 +327,10 @@ pub fn truss_global_stiffness<T: Float>(
 /// # See also
 ///
 /// - [`frame_global_geometric_stiffness`]: related member calculations.
+///
+/// # References
+/// - Method: `docs/methods/element.md`, section `frame_local_geometric_stiffness`.
+/// - Kind: derived.
 pub fn frame_local_geometric_stiffness<T: Float>(n: T, l: T) -> Result<[[T; 6]; 6], Error> {
     crate::error::check_finite("n", &[n])?;
     check_positive("l", l)?;
@@ -345,6 +364,10 @@ pub fn frame_local_geometric_stiffness<T: Float>(n: T, l: T) -> Result<[[T; 6]; 
 /// # See also
 ///
 /// - [`frame_local_geometric_stiffness`]: related member calculations.
+///
+/// # References
+/// - Method: `docs/methods/element.md`, section `frame_global_geometric_stiffness`.
+/// - Kind: derived.
 pub fn frame_global_geometric_stiffness<T: Float>(
     n: T,
     start: [T; 2],

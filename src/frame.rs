@@ -213,6 +213,11 @@ fn forces<T: Float>(p: &Parts<T>, ds: [usize; 6], u: &[T]) -> Result<[T; 6], Err
 /// - [`member_end_forces`]: member forces from `disp`.
 /// - [`truss_solve`](crate::truss_solve): pinned bars, 2 dofs per node.
 /// - [`ldlt_solve`](crate::linalg::ldlt_solve): the solver for your own system.
+///
+/// # References
+/// - Method: `docs/methods/frame.md`, section `frame_solve`.
+/// - Kind: derived.
+/// - see-also: work `mcguire2000` (docs/pages/bibliography.md), locator missing; read: none.
 pub fn frame_solve<T: Float>(
     frame: &Frame<'_, T>,
     work: &mut [T],
@@ -412,6 +417,10 @@ fn reactions<T: Float>(
 /// - [`frame_solve`]: gives `disp`.
 /// - [`section_forces`](crate::section_forces): forces at a station.
 /// - [`bar_forces`](crate::bar_forces): the truss counterpart.
+///
+/// # References
+/// - Method: `docs/methods/frame.md`, section `member_end_forces`.
+/// - Kind: derived.
 pub fn member_end_forces<T: Float>(
     frame: &Frame<'_, T>,
     disp: &[T],
@@ -439,6 +448,11 @@ pub fn member_end_forces<T: Float>(
 /// For the [`frame_solve`] example: `frame_solve_with_axial(&frame, &[0.0], &mut work, &mut disp, &mut react)?`.
 /// # See also
 /// [`frame_solve_p_delta`] updates axial forces iteratively.
+///
+/// # References
+/// - Method: `docs/methods/frame.md`, section `frame_solve_with_axial`.
+/// - Kind: textbook.
+/// - see-also: work `mcguire2000` (docs/pages/bibliography.md), locator missing; read: none.
 pub fn frame_solve_with_axial<T: Float>(
     frame: &Frame<'_, T>,
     axial: &[T],
@@ -465,6 +479,11 @@ pub fn frame_solve_with_axial<T: Float>(
 /// For the [`frame_solve`] example: `frame_solve_p_delta(&frame, 50, 1e-5, &mut [0.0], &mut work, &mut disp, &mut react)?`.
 /// # See also
 /// [`frame_solve_with_axial`] solves for prescribed axial forces.
+///
+/// # References
+/// - Method: `docs/methods/frame.md`, section `frame_solve_p_delta`.
+/// - Kind: textbook.
+/// - see-also: work `mcguire2000` (docs/pages/bibliography.md), locator missing; read: none.
 pub fn frame_solve_p_delta<T: Float>(
     frame: &Frame<'_, T>,
     max_iter: usize,
@@ -520,6 +539,11 @@ pub fn frame_solve_p_delta<T: Float>(
 /// ```
 /// # See also
 /// [`frame_solve`], [`member_end_forces`] for settlement forces from the displacement.
+///
+/// # References
+/// - Method: `docs/methods/frame.md`, section `frame_solve_prescribed`.
+/// - Kind: textbook.
+/// - see-also: work `mcguire2000` (docs/pages/bibliography.md), locator missing; read: none.
 pub fn frame_solve_prescribed<T: Float>(
     frame: &Frame<'_, T>,
     prescribed: &[T],

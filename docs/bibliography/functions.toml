@@ -1,0 +1,319 @@
+# One table per public function: ["name"], ["Type::method"], ["Type::*"] for plain accessors.
+# A name that two modules share is written ["module::name"].
+# Part 1 of 2: the modules band, batch/kernel, diagram, element, fixed_end, frame, frame3d,
+# inclined, linalg, model, projection, release, thermal, truss, uncertain.
+
+# --- band ---
+[half_bandwidth]
+kind = "definition"
+method = "docs/methods/band.md#half_bandwidth"
+refs = []
+
+[band_from_dense]
+kind = "definition"
+method = "docs/methods/band.md#band_from_dense"
+refs = []
+
+[band_ldlt_solve]
+kind = "derived"
+method = "docs/methods/band.md#band_ldlt_solve"
+refs = []
+
+# --- batch/kernel ---
+[batch_kernel]
+kind = "definition"
+method = "docs/methods/kernel.md#batch_kernel"
+refs = []
+
+# --- diagram ---
+[section_forces]
+kind = "derived"
+method = "docs/methods/diagram.md#section_forces"
+refs = []
+
+[section_deflection]
+kind = "derived"
+method = "docs/methods/diagram.md#section_deflection"
+refs = []
+
+[section_forces_point]
+kind = "textbook"
+method = "docs/methods/diagram.md#section_forces_point"
+refs = [{ work = "mcguire2000", locator = "missing", read = "none", role = "see-also" }]
+
+[section_forces_linear]
+kind = "textbook"
+method = "docs/methods/diagram.md#section_forces_linear"
+refs = [{ work = "mcguire2000", locator = "missing", read = "none", role = "see-also" }]
+
+[section_forces_couple]
+kind = "textbook"
+method = "docs/methods/diagram.md#section_forces_couple"
+refs = [{ work = "mcguire2000", locator = "missing", read = "none", role = "see-also" }]
+
+[section_deflection_point]
+kind = "textbook"
+method = "docs/methods/diagram.md#section_deflection_point"
+refs = [{ work = "mcguire2000", locator = "missing", read = "none", role = "see-also" }]
+
+[section_deflection_couple]
+kind = "textbook"
+method = "docs/methods/diagram.md#section_deflection_couple"
+refs = [{ work = "mcguire2000", locator = "missing", read = "none", role = "see-also" }]
+
+[section_deflection_linear]
+kind = "textbook"
+method = "docs/methods/diagram.md#section_deflection_linear"
+refs = [{ work = "mcguire2000", locator = "missing", read = "none", role = "see-also" }]
+
+# --- element ---
+[frame_local_stiffness]
+kind = "derived"
+method = "docs/methods/element.md#frame_local_stiffness"
+refs = [{ work = "mcguire2000", locator = "missing", read = "none", role = "see-also" }]
+
+[frame_global_stiffness]
+kind = "derived"
+method = "docs/methods/element.md#frame_global_stiffness"
+refs = [{ work = "mcguire2000", locator = "missing", read = "none", role = "see-also" }]
+
+[truss_global_stiffness]
+kind = "derived"
+method = "docs/methods/element.md#truss_global_stiffness"
+refs = [{ work = "mcguire2000", locator = "missing", read = "none", role = "see-also" }]
+
+[frame_local_geometric_stiffness]
+kind = "derived"
+method = "docs/methods/element.md#frame_local_geometric_stiffness"
+refs = []
+
+[frame_global_geometric_stiffness]
+kind = "derived"
+method = "docs/methods/element.md#frame_global_geometric_stiffness"
+refs = []
+
+# --- fixed_end ---
+[fef_uniform]
+kind = "derived"
+method = "docs/methods/fixed_end.md#fef_uniform"
+refs = []
+
+[fef_partial_uniform]
+kind = "derived"
+method = "docs/methods/fixed_end.md#fef_partial_uniform"
+refs = []
+
+[fef_point]
+kind = "derived"
+method = "docs/methods/fixed_end.md#fef_point"
+refs = []
+
+[fef_couple]
+kind = "derived"
+method = "docs/methods/fixed_end.md#fef_couple"
+refs = []
+
+# --- frame ---
+[frame_solve]
+kind = "derived"
+method = "docs/methods/frame.md#frame_solve"
+refs = [{ work = "mcguire2000", locator = "missing", read = "none", role = "see-also" }]
+
+["frame::member_end_forces"]
+kind = "derived"
+method = "docs/methods/frame.md#member_end_forces"
+refs = []
+
+[frame_solve_with_axial]
+kind = "textbook"
+method = "docs/methods/frame.md#frame_solve_with_axial"
+refs = [{ work = "mcguire2000", locator = "missing", read = "none", role = "see-also" }]
+
+[frame_solve_p_delta]
+kind = "textbook"
+method = "docs/methods/frame.md#frame_solve_p_delta"
+refs = [{ work = "mcguire2000", locator = "missing", read = "none", role = "see-also" }]
+
+[frame_solve_prescribed]
+kind = "textbook"
+method = "docs/methods/frame.md#frame_solve_prescribed"
+refs = [{ work = "mcguire2000", locator = "missing", read = "none", role = "see-also" }]
+
+# --- frame3d (the module doc names two books; neither was read) ---
+[rotation]
+kind = "textbook"
+method = "docs/methods/frame3d.md#rotation"
+refs = [{ work = "przemieniecki1968", locator = "missing", read = "none", role = "formula" }]
+
+[local_stiffness]
+kind = "textbook"
+method = "docs/methods/frame3d.md#local_stiffness"
+refs = [{ work = "przemieniecki1968", locator = "missing", read = "none", role = "formula" }]
+
+[global_stiffness]
+kind = "textbook"
+method = "docs/methods/frame3d.md#global_stiffness"
+refs = [{ work = "przemieniecki1968", locator = "missing", read = "none", role = "formula" }]
+
+[solve]
+kind = "textbook"
+method = "docs/methods/frame3d.md#solve"
+refs = [{ work = "przemieniecki1968", locator = "missing", read = "none", role = "formula" }]
+
+[solve_p_delta_gs]
+kind = "textbook"
+method = "docs/methods/frame3d.md#solve_p_delta_gs"
+refs = [{ work = "timoshenko1961", locator = "missing", read = "none", role = "formula" }]
+
+[amplify_p_delta_af]
+kind = "textbook"
+method = "docs/methods/frame3d.md#amplify_p_delta_af"
+refs = [{ work = "timoshenko1961", locator = "missing", read = "none", role = "formula" }]
+
+["frame3d::member_end_forces"]
+kind = "textbook"
+method = "docs/methods/frame3d.md#frame3dmember_end_forces"
+refs = [{ work = "przemieniecki1968", locator = "missing", read = "none", role = "formula" }]
+
+[combine]
+kind = "textbook"
+method = "docs/methods/frame3d.md#combine"
+refs = [{ work = "przemieniecki1968", locator = "missing", read = "none", role = "see-also" }]
+
+# --- inclined ---
+[inclined_rotation]
+kind = "definition"
+method = "docs/methods/inclined.md#inclined_rotation"
+refs = []
+
+[inclined_restrain]
+kind = "derived"
+method = "docs/methods/inclined.md#inclined_restrain"
+refs = []
+
+[inclined_restore]
+kind = "derived"
+method = "docs/methods/inclined.md#inclined_restore"
+refs = []
+
+# --- linalg ---
+[ldlt_solve]
+kind = "derived"
+method = "docs/methods/linalg.md#ldlt_solve"
+refs = []
+
+# --- model ---
+[work_len]
+kind = "definition"
+method = "docs/methods/model.md#work_len"
+refs = []
+
+["Truss::dofs"]
+kind = "definition"
+method = "docs/methods/model.md#trussdofs"
+refs = []
+
+["Frame::dofs"]
+kind = "definition"
+method = "docs/methods/model.md#framedofs"
+refs = []
+
+["Truss::check"]
+kind = "definition"
+method = "docs/methods/model.md#trusscheck"
+refs = []
+
+["Frame::check"]
+kind = "definition"
+method = "docs/methods/model.md#framecheck"
+refs = []
+
+[check_slices]
+kind = "definition"
+method = "docs/methods/model.md#check_slices"
+refs = []
+
+# --- projection ---
+[local_load]
+kind = "derived"
+method = "docs/methods/projection.md#local_load"
+refs = []
+
+[projected_load]
+kind = "derived"
+method = "docs/methods/projection.md#projected_load"
+refs = []
+
+# --- release ---
+[released_local_stiffness]
+kind = "derived"
+method = "docs/methods/release.md#released_local_stiffness"
+refs = []
+
+[released_fixed_end]
+kind = "derived"
+method = "docs/methods/release.md#released_fixed_end"
+refs = []
+
+[timoshenko_local_stiffness]
+kind = "textbook"
+method = "docs/methods/release.md#timoshenko_local_stiffness"
+refs = [{ work = "mcguire2000", locator = "missing", read = "none", role = "see-also" }]
+
+[timoshenko_global_stiffness]
+kind = "textbook"
+method = "docs/methods/release.md#timoshenko_global_stiffness"
+refs = [{ work = "mcguire2000", locator = "missing", read = "none", role = "see-also" }]
+
+[spring_local_stiffness]
+kind = "textbook"
+method = "docs/methods/release.md#spring_local_stiffness"
+refs = [{ work = "mcguire2000", locator = "missing", read = "none", role = "see-also" }]
+
+[spring_fixed_end]
+kind = "textbook"
+method = "docs/methods/release.md#spring_fixed_end"
+refs = [{ work = "mcguire2000", locator = "missing", read = "none", role = "see-also" }]
+
+# --- thermal ---
+[fef_thermal]
+kind = "derived"
+method = "docs/methods/thermal.md#fef_thermal"
+refs = []
+
+# --- truss ---
+[truss_solve]
+kind = "derived"
+method = "docs/methods/truss.md#truss_solve"
+refs = []
+
+[bar_forces]
+kind = "derived"
+method = "docs/methods/truss.md#bar_forces"
+refs = []
+
+[truss_solve_imposed]
+kind = "textbook"
+method = "docs/methods/truss.md#truss_solve_imposed"
+refs = [{ work = "mcguire2000", locator = "missing", read = "none", role = "see-also" }]
+
+[bar_forces_imposed]
+kind = "textbook"
+method = "docs/methods/truss.md#bar_forces_imposed"
+refs = [{ work = "mcguire2000", locator = "missing", read = "none", role = "see-also" }]
+
+# --- uncertain ---
+["Measured::new"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measurednew"
+refs = []
+
+["Measured::exact"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measuredexact"
+refs = []
+
+["Measured::*"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measured"
+refs = []
