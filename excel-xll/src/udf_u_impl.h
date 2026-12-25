@@ -143,3 +143,156 @@ __declspec(dllexport) XLOPER12 *WINAPI xll_frame3d_amplify_p_delta_af_u(double f
     const double v[3] = {first_order, p, p_cr}; const double s[3] = {sd_first_order, sd_p, sd_p_cr};
     return u_run(uadapt_frame3d_amplify_p_delta_af, uname_frame3d_amplify_p_delta_af, v, s, 0, 0, 1, 3);
 }
+static int32_t uadapt_frame_global_stiffness(const double *v, const double *s, int32_t rel, double *ov, double *os, int32_t *on, double *g, rm_frame_error_detail *d) {
+    (void)rel; return rm_frame_frame_global_stiffness_propagate(v, s, NULL, ov, os, on, g, d);
+}
+static const char *const uname_frame_global_stiffness[] = {"e", "a", "i", "s0", "s1", "t0", "t1"};
+__declspec(dllexport) XLOPER12 *WINAPI xll_frame_global_stiffness_u(double e, double a, double i, double s0, double s1, double t0, double t1, double sd_e, double sd_a, double sd_i, double sd_s0, double sd_s1, double sd_t0, double sd_t1);
+__declspec(dllexport) XLOPER12 *WINAPI xll_frame_global_stiffness_u(double e, double a, double i, double s0, double s1, double t0, double t1, double sd_e, double sd_a, double sd_i, double sd_s0, double sd_s1, double sd_t0, double sd_t1) {
+    const double v[7] = {e, a, i, s0, s1, t0, t1}; const double s[7] = {sd_e, sd_a, sd_i, sd_s0, sd_s1, sd_t0, sd_t1};
+    return u_run(uadapt_frame_global_stiffness, uname_frame_global_stiffness, v, s, 0, 0, 36, 7);
+}
+static int32_t uadapt_truss_global_stiffness(const double *v, const double *s, int32_t rel, double *ov, double *os, int32_t *on, double *g, rm_frame_error_detail *d) {
+    (void)rel; return rm_frame_truss_global_stiffness_propagate(v, s, NULL, ov, os, on, g, d);
+}
+static const char *const uname_truss_global_stiffness[] = {"e", "a", "s0", "s1", "t0", "t1"};
+__declspec(dllexport) XLOPER12 *WINAPI xll_truss_global_stiffness_u(double e, double a, double s0, double s1, double t0, double t1, double sd_e, double sd_a, double sd_s0, double sd_s1, double sd_t0, double sd_t1);
+__declspec(dllexport) XLOPER12 *WINAPI xll_truss_global_stiffness_u(double e, double a, double s0, double s1, double t0, double t1, double sd_e, double sd_a, double sd_s0, double sd_s1, double sd_t0, double sd_t1) {
+    const double v[6] = {e, a, s0, s1, t0, t1}; const double s[6] = {sd_e, sd_a, sd_s0, sd_s1, sd_t0, sd_t1};
+    return u_run(uadapt_truss_global_stiffness, uname_truss_global_stiffness, v, s, 0, 0, 16, 6);
+}
+static int32_t uadapt_frame_global_geometric_stiffness(const double *v, const double *s, int32_t rel, double *ov, double *os, int32_t *on, double *g, rm_frame_error_detail *d) {
+    (void)rel; return rm_frame_frame_global_geometric_stiffness_propagate(v, s, NULL, ov, os, on, g, d);
+}
+static const char *const uname_frame_global_geometric_stiffness[] = {"n", "s0", "s1", "t0", "t1"};
+__declspec(dllexport) XLOPER12 *WINAPI xll_frame_global_geometric_stiffness_u(double n, double s0, double s1, double t0, double t1, double sd_n, double sd_s0, double sd_s1, double sd_t0, double sd_t1);
+__declspec(dllexport) XLOPER12 *WINAPI xll_frame_global_geometric_stiffness_u(double n, double s0, double s1, double t0, double t1, double sd_n, double sd_s0, double sd_s1, double sd_t0, double sd_t1) {
+    const double v[5] = {n, s0, s1, t0, t1}; const double s[5] = {sd_n, sd_s0, sd_s1, sd_t0, sd_t1};
+    return u_run(uadapt_frame_global_geometric_stiffness, uname_frame_global_geometric_stiffness, v, s, 0, 0, 36, 5);
+}
+static int32_t uadapt_frame3d_global_stiffness(const double *v, const double *s, int32_t rel, double *ov, double *os, int32_t *on, double *g, rm_frame_error_detail *d) {
+    (void)rel; return rm_frame_frame3d_global_stiffness_propagate(v, s, NULL, ov, os, on, g, d);
+}
+static const char *const uname_frame3d_global_stiffness[] = {"e", "g", "area", "iy", "iz", "j", "s0", "s1", "s2", "t0", "t1", "t2", "u0", "u1", "u2"};
+__declspec(dllexport) XLOPER12 *WINAPI xll_frame3d_global_stiffness_u(double e, double g, double area, double iy, double iz, double j, double s0, double s1, double s2, double t0, double t1, double t2, double u0, double u1, double u2, double sd_e, double sd_g, double sd_area, double sd_iy, double sd_iz, double sd_j, double sd_s0, double sd_s1, double sd_s2, double sd_t0, double sd_t1, double sd_t2, double sd_u0, double sd_u1, double sd_u2);
+__declspec(dllexport) XLOPER12 *WINAPI xll_frame3d_global_stiffness_u(double e, double g, double area, double iy, double iz, double j, double s0, double s1, double s2, double t0, double t1, double t2, double u0, double u1, double u2, double sd_e, double sd_g, double sd_area, double sd_iy, double sd_iz, double sd_j, double sd_s0, double sd_s1, double sd_s2, double sd_t0, double sd_t1, double sd_t2, double sd_u0, double sd_u1, double sd_u2) {
+    const double v[15] = {e, g, area, iy, iz, j, s0, s1, s2, t0, t1, t2, u0, u1, u2}; const double s[15] = {sd_e, sd_g, sd_area, sd_iy, sd_iz, sd_j, sd_s0, sd_s1, sd_s2, sd_t0, sd_t1, sd_t2, sd_u0, sd_u1, sd_u2};
+    return u_run(uadapt_frame3d_global_stiffness, uname_frame3d_global_stiffness, v, s, 0, 0, 144, 15);
+}
+static int32_t uadapt_local_load(const double *v, const double *s, int32_t rel, double *ov, double *os, int32_t *on, double *g, rm_frame_error_detail *d) {
+    (void)rel; return rm_frame_local_load_propagate(v, s, NULL, ov, os, on, g, d);
+}
+static const char *const uname_local_load[] = {"qx", "qy", "s0", "s1", "t0", "t1"};
+__declspec(dllexport) XLOPER12 *WINAPI xll_local_load_u(double qx, double qy, double s0, double s1, double t0, double t1, double sd_qx, double sd_qy, double sd_s0, double sd_s1, double sd_t0, double sd_t1);
+__declspec(dllexport) XLOPER12 *WINAPI xll_local_load_u(double qx, double qy, double s0, double s1, double t0, double t1, double sd_qx, double sd_qy, double sd_s0, double sd_s1, double sd_t0, double sd_t1) {
+    const double v[6] = {qx, qy, s0, s1, t0, t1}; const double s[6] = {sd_qx, sd_qy, sd_s0, sd_s1, sd_t0, sd_t1};
+    return u_run(uadapt_local_load, uname_local_load, v, s, 0, 0, 2, 6);
+}
+static int32_t uadapt_projected_load(const double *v, const double *s, int32_t rel, double *ov, double *os, int32_t *on, double *g, rm_frame_error_detail *d) {
+    (void)rel; return rm_frame_projected_load_propagate(v, s, NULL, ov, os, on, g, d);
+}
+static const char *const uname_projected_load[] = {"qy", "s0", "s1", "t0", "t1"};
+__declspec(dllexport) XLOPER12 *WINAPI xll_projected_load_u(double qy, double s0, double s1, double t0, double t1, double sd_qy, double sd_s0, double sd_s1, double sd_t0, double sd_t1);
+__declspec(dllexport) XLOPER12 *WINAPI xll_projected_load_u(double qy, double s0, double s1, double t0, double t1, double sd_qy, double sd_s0, double sd_s1, double sd_t0, double sd_t1) {
+    const double v[5] = {qy, s0, s1, t0, t1}; const double s[5] = {sd_qy, sd_s0, sd_s1, sd_t0, sd_t1};
+    return u_run(uadapt_projected_load, uname_projected_load, v, s, 0, 0, 2, 5);
+}
+static int32_t uadapt_timoshenko_global_stiffness(const double *v, const double *s, int32_t rel, double *ov, double *os, int32_t *on, double *g, rm_frame_error_detail *d) {
+    (void)rel; return rm_frame_timoshenko_global_stiffness_propagate(v, s, NULL, ov, os, on, g, d);
+}
+static const char *const uname_timoshenko_global_stiffness[] = {"e", "g", "a", "a_shear", "i", "s0", "s1", "t0", "t1"};
+__declspec(dllexport) XLOPER12 *WINAPI xll_timoshenko_global_stiffness_u(double e, double g, double a, double a_shear, double i, double s0, double s1, double t0, double t1, double sd_e, double sd_g, double sd_a, double sd_a_shear, double sd_i, double sd_s0, double sd_s1, double sd_t0, double sd_t1);
+__declspec(dllexport) XLOPER12 *WINAPI xll_timoshenko_global_stiffness_u(double e, double g, double a, double a_shear, double i, double s0, double s1, double t0, double t1, double sd_e, double sd_g, double sd_a, double sd_a_shear, double sd_i, double sd_s0, double sd_s1, double sd_t0, double sd_t1) {
+    const double v[9] = {e, g, a, a_shear, i, s0, s1, t0, t1}; const double s[9] = {sd_e, sd_g, sd_a, sd_a_shear, sd_i, sd_s0, sd_s1, sd_t0, sd_t1};
+    return u_run(uadapt_timoshenko_global_stiffness, uname_timoshenko_global_stiffness, v, s, 0, 0, 36, 9);
+}
+static int32_t uadapt_released_fixed_end(const double *v, const double *s, int32_t rel, double *ov, double *os, int32_t *on, double *g, rm_frame_error_detail *d) {
+    return rm_frame_released_fixed_end_propagate(v, s, NULL, rel, ov, os, on, g, d);
+}
+static const char *const uname_released_fixed_end[] = {"l", "f0", "f1", "f2", "f3", "f4", "f5"};
+__declspec(dllexport) XLOPER12 *WINAPI xll_released_fixed_end_u(double l, double f0, double f1, double f2, double f3, double f4, double f5, double release, double sd_l, double sd_f0, double sd_f1, double sd_f2, double sd_f3, double sd_f4, double sd_f5);
+__declspec(dllexport) XLOPER12 *WINAPI xll_released_fixed_end_u(double l, double f0, double f1, double f2, double f3, double f4, double f5, double release, double sd_l, double sd_f0, double sd_f1, double sd_f2, double sd_f3, double sd_f4, double sd_f5) {
+    const double v[7] = {l, f0, f1, f2, f3, f4, f5}; const double s[7] = {sd_l, sd_f0, sd_f1, sd_f2, sd_f3, sd_f4, sd_f5};
+    return u_run(uadapt_released_fixed_end, uname_released_fixed_end, v, s, release, 1, 6, 7);
+}
+static int32_t uadapt_spring_fixed_end(const double *v, const double *s, int32_t rel, double *ov, double *os, int32_t *on, double *g, rm_frame_error_detail *d) {
+    (void)rel; return rm_frame_spring_fixed_end_propagate(v, s, NULL, ov, os, on, g, d);
+}
+static const char *const uname_spring_fixed_end[] = {"e", "i", "l", "k1", "k2", "f0", "f1", "f2", "f3", "f4", "f5"};
+__declspec(dllexport) XLOPER12 *WINAPI xll_spring_fixed_end_u(double e, double i, double l, double k1, double k2, double f0, double f1, double f2, double f3, double f4, double f5, double sd_e, double sd_i, double sd_l, double sd_k1, double sd_k2, double sd_f0, double sd_f1, double sd_f2, double sd_f3, double sd_f4, double sd_f5);
+__declspec(dllexport) XLOPER12 *WINAPI xll_spring_fixed_end_u(double e, double i, double l, double k1, double k2, double f0, double f1, double f2, double f3, double f4, double f5, double sd_e, double sd_i, double sd_l, double sd_k1, double sd_k2, double sd_f0, double sd_f1, double sd_f2, double sd_f3, double sd_f4, double sd_f5) {
+    const double v[11] = {e, i, l, k1, k2, f0, f1, f2, f3, f4, f5}; const double s[11] = {sd_e, sd_i, sd_l, sd_k1, sd_k2, sd_f0, sd_f1, sd_f2, sd_f3, sd_f4, sd_f5};
+    return u_run(uadapt_spring_fixed_end, uname_spring_fixed_end, v, s, 0, 0, 6, 11);
+}
+static int32_t uadapt_section_forces(const double *v, const double *s, int32_t rel, double *ov, double *os, int32_t *on, double *g, rm_frame_error_detail *d) {
+    (void)rel; return rm_frame_section_forces_propagate(v, s, NULL, ov, os, on, g, d);
+}
+static const char *const uname_section_forces[] = {"q0", "q1", "q2", "q3", "q4", "q5", "w", "n", "l", "x"};
+__declspec(dllexport) XLOPER12 *WINAPI xll_section_forces_u(double q0, double q1, double q2, double q3, double q4, double q5, double w, double n, double l, double x, double sd_q0, double sd_q1, double sd_q2, double sd_q3, double sd_q4, double sd_q5, double sd_w, double sd_n, double sd_l, double sd_x);
+__declspec(dllexport) XLOPER12 *WINAPI xll_section_forces_u(double q0, double q1, double q2, double q3, double q4, double q5, double w, double n, double l, double x, double sd_q0, double sd_q1, double sd_q2, double sd_q3, double sd_q4, double sd_q5, double sd_w, double sd_n, double sd_l, double sd_x) {
+    const double v[10] = {q0, q1, q2, q3, q4, q5, w, n, l, x}; const double s[10] = {sd_q0, sd_q1, sd_q2, sd_q3, sd_q4, sd_q5, sd_w, sd_n, sd_l, sd_x};
+    return u_run(uadapt_section_forces, uname_section_forces, v, s, 0, 0, 3, 10);
+}
+static int32_t uadapt_section_deflection(const double *v, const double *s, int32_t rel, double *ov, double *os, int32_t *on, double *g, rm_frame_error_detail *d) {
+    (void)rel; return rm_frame_section_deflection_propagate(v, s, NULL, ov, os, on, g, d);
+}
+static const char *const uname_section_deflection[] = {"d0", "d1", "d2", "d3", "d4", "d5", "e", "i", "w", "l", "x"};
+__declspec(dllexport) XLOPER12 *WINAPI xll_section_deflection_u(double d0, double d1, double d2, double d3, double d4, double d5, double e, double i, double w, double l, double x, double sd_d0, double sd_d1, double sd_d2, double sd_d3, double sd_d4, double sd_d5, double sd_e, double sd_i, double sd_w, double sd_l, double sd_x);
+__declspec(dllexport) XLOPER12 *WINAPI xll_section_deflection_u(double d0, double d1, double d2, double d3, double d4, double d5, double e, double i, double w, double l, double x, double sd_d0, double sd_d1, double sd_d2, double sd_d3, double sd_d4, double sd_d5, double sd_e, double sd_i, double sd_w, double sd_l, double sd_x) {
+    const double v[11] = {d0, d1, d2, d3, d4, d5, e, i, w, l, x}; const double s[11] = {sd_d0, sd_d1, sd_d2, sd_d3, sd_d4, sd_d5, sd_e, sd_i, sd_w, sd_l, sd_x};
+    return u_run(uadapt_section_deflection, uname_section_deflection, v, s, 0, 0, 2, 11);
+}
+static int32_t uadapt_section_forces_point(const double *v, const double *s, int32_t rel, double *ov, double *os, int32_t *on, double *g, rm_frame_error_detail *d) {
+    (void)rel; return rm_frame_section_forces_point_propagate(v, s, NULL, ov, os, on, g, d);
+}
+static const char *const uname_section_forces_point[] = {"q0", "q1", "q2", "q3", "q4", "q5", "p", "a", "l", "x"};
+__declspec(dllexport) XLOPER12 *WINAPI xll_section_forces_point_u(double q0, double q1, double q2, double q3, double q4, double q5, double p, double a, double l, double x, double sd_q0, double sd_q1, double sd_q2, double sd_q3, double sd_q4, double sd_q5, double sd_p, double sd_a, double sd_l, double sd_x);
+__declspec(dllexport) XLOPER12 *WINAPI xll_section_forces_point_u(double q0, double q1, double q2, double q3, double q4, double q5, double p, double a, double l, double x, double sd_q0, double sd_q1, double sd_q2, double sd_q3, double sd_q4, double sd_q5, double sd_p, double sd_a, double sd_l, double sd_x) {
+    const double v[10] = {q0, q1, q2, q3, q4, q5, p, a, l, x}; const double s[10] = {sd_q0, sd_q1, sd_q2, sd_q3, sd_q4, sd_q5, sd_p, sd_a, sd_l, sd_x};
+    return u_run(uadapt_section_forces_point, uname_section_forces_point, v, s, 0, 0, 3, 10);
+}
+static int32_t uadapt_section_forces_couple(const double *v, const double *s, int32_t rel, double *ov, double *os, int32_t *on, double *g, rm_frame_error_detail *d) {
+    (void)rel; return rm_frame_section_forces_couple_propagate(v, s, NULL, ov, os, on, g, d);
+}
+static const char *const uname_section_forces_couple[] = {"q0", "q1", "q2", "q3", "q4", "q5", "m", "a", "l", "x"};
+__declspec(dllexport) XLOPER12 *WINAPI xll_section_forces_couple_u(double q0, double q1, double q2, double q3, double q4, double q5, double m, double a, double l, double x, double sd_q0, double sd_q1, double sd_q2, double sd_q3, double sd_q4, double sd_q5, double sd_m, double sd_a, double sd_l, double sd_x);
+__declspec(dllexport) XLOPER12 *WINAPI xll_section_forces_couple_u(double q0, double q1, double q2, double q3, double q4, double q5, double m, double a, double l, double x, double sd_q0, double sd_q1, double sd_q2, double sd_q3, double sd_q4, double sd_q5, double sd_m, double sd_a, double sd_l, double sd_x) {
+    const double v[10] = {q0, q1, q2, q3, q4, q5, m, a, l, x}; const double s[10] = {sd_q0, sd_q1, sd_q2, sd_q3, sd_q4, sd_q5, sd_m, sd_a, sd_l, sd_x};
+    return u_run(uadapt_section_forces_couple, uname_section_forces_couple, v, s, 0, 0, 3, 10);
+}
+static int32_t uadapt_section_forces_linear(const double *v, const double *s, int32_t rel, double *ov, double *os, int32_t *on, double *g, rm_frame_error_detail *d) {
+    (void)rel; return rm_frame_section_forces_linear_propagate(v, s, NULL, ov, os, on, g, d);
+}
+static const char *const uname_section_forces_linear[] = {"q0", "q1", "q2", "q3", "q4", "q5", "w1", "w2", "a", "b", "l", "x"};
+__declspec(dllexport) XLOPER12 *WINAPI xll_section_forces_linear_u(double q0, double q1, double q2, double q3, double q4, double q5, double w1, double w2, double a, double b, double l, double x, double sd_q0, double sd_q1, double sd_q2, double sd_q3, double sd_q4, double sd_q5, double sd_w1, double sd_w2, double sd_a, double sd_b, double sd_l, double sd_x);
+__declspec(dllexport) XLOPER12 *WINAPI xll_section_forces_linear_u(double q0, double q1, double q2, double q3, double q4, double q5, double w1, double w2, double a, double b, double l, double x, double sd_q0, double sd_q1, double sd_q2, double sd_q3, double sd_q4, double sd_q5, double sd_w1, double sd_w2, double sd_a, double sd_b, double sd_l, double sd_x) {
+    const double v[12] = {q0, q1, q2, q3, q4, q5, w1, w2, a, b, l, x}; const double s[12] = {sd_q0, sd_q1, sd_q2, sd_q3, sd_q4, sd_q5, sd_w1, sd_w2, sd_a, sd_b, sd_l, sd_x};
+    return u_run(uadapt_section_forces_linear, uname_section_forces_linear, v, s, 0, 0, 3, 12);
+}
+static int32_t uadapt_section_deflection_point(const double *v, const double *s, int32_t rel, double *ov, double *os, int32_t *on, double *g, rm_frame_error_detail *d) {
+    (void)rel; return rm_frame_section_deflection_point_propagate(v, s, NULL, ov, os, on, g, d);
+}
+static const char *const uname_section_deflection_point[] = {"d0", "d1", "d2", "d3", "d4", "d5", "e", "i", "p", "a", "l", "x"};
+__declspec(dllexport) XLOPER12 *WINAPI xll_section_deflection_point_u(double d0, double d1, double d2, double d3, double d4, double d5, double e, double i, double p, double a, double l, double x, double sd_d0, double sd_d1, double sd_d2, double sd_d3, double sd_d4, double sd_d5, double sd_e, double sd_i, double sd_p, double sd_a, double sd_l, double sd_x);
+__declspec(dllexport) XLOPER12 *WINAPI xll_section_deflection_point_u(double d0, double d1, double d2, double d3, double d4, double d5, double e, double i, double p, double a, double l, double x, double sd_d0, double sd_d1, double sd_d2, double sd_d3, double sd_d4, double sd_d5, double sd_e, double sd_i, double sd_p, double sd_a, double sd_l, double sd_x) {
+    const double v[12] = {d0, d1, d2, d3, d4, d5, e, i, p, a, l, x}; const double s[12] = {sd_d0, sd_d1, sd_d2, sd_d3, sd_d4, sd_d5, sd_e, sd_i, sd_p, sd_a, sd_l, sd_x};
+    return u_run(uadapt_section_deflection_point, uname_section_deflection_point, v, s, 0, 0, 2, 12);
+}
+static int32_t uadapt_section_deflection_couple(const double *v, const double *s, int32_t rel, double *ov, double *os, int32_t *on, double *g, rm_frame_error_detail *d) {
+    (void)rel; return rm_frame_section_deflection_couple_propagate(v, s, NULL, ov, os, on, g, d);
+}
+static const char *const uname_section_deflection_couple[] = {"d0", "d1", "d2", "d3", "d4", "d5", "e", "i", "m", "a", "l", "x"};
+__declspec(dllexport) XLOPER12 *WINAPI xll_section_deflection_couple_u(double d0, double d1, double d2, double d3, double d4, double d5, double e, double i, double m, double a, double l, double x, double sd_d0, double sd_d1, double sd_d2, double sd_d3, double sd_d4, double sd_d5, double sd_e, double sd_i, double sd_m, double sd_a, double sd_l, double sd_x);
+__declspec(dllexport) XLOPER12 *WINAPI xll_section_deflection_couple_u(double d0, double d1, double d2, double d3, double d4, double d5, double e, double i, double m, double a, double l, double x, double sd_d0, double sd_d1, double sd_d2, double sd_d3, double sd_d4, double sd_d5, double sd_e, double sd_i, double sd_m, double sd_a, double sd_l, double sd_x) {
+    const double v[12] = {d0, d1, d2, d3, d4, d5, e, i, m, a, l, x}; const double s[12] = {sd_d0, sd_d1, sd_d2, sd_d3, sd_d4, sd_d5, sd_e, sd_i, sd_m, sd_a, sd_l, sd_x};
+    return u_run(uadapt_section_deflection_couple, uname_section_deflection_couple, v, s, 0, 0, 2, 12);
+}
+static int32_t uadapt_section_deflection_linear(const double *v, const double *s, int32_t rel, double *ov, double *os, int32_t *on, double *g, rm_frame_error_detail *d) {
+    (void)rel; return rm_frame_section_deflection_linear_propagate(v, s, NULL, ov, os, on, g, d);
+}
+static const char *const uname_section_deflection_linear[] = {"d0", "d1", "d2", "d3", "d4", "d5", "e", "i", "w1", "w2", "a", "b", "l", "x"};
+__declspec(dllexport) XLOPER12 *WINAPI xll_section_deflection_linear_u(double d0, double d1, double d2, double d3, double d4, double d5, double e, double i, double w1, double w2, double a, double b, double l, double x, double sd_d0, double sd_d1, double sd_d2, double sd_d3, double sd_d4, double sd_d5, double sd_e, double sd_i, double sd_w1, double sd_w2, double sd_a, double sd_b, double sd_l, double sd_x);
+__declspec(dllexport) XLOPER12 *WINAPI xll_section_deflection_linear_u(double d0, double d1, double d2, double d3, double d4, double d5, double e, double i, double w1, double w2, double a, double b, double l, double x, double sd_d0, double sd_d1, double sd_d2, double sd_d3, double sd_d4, double sd_d5, double sd_e, double sd_i, double sd_w1, double sd_w2, double sd_a, double sd_b, double sd_l, double sd_x) {
+    const double v[14] = {d0, d1, d2, d3, d4, d5, e, i, w1, w2, a, b, l, x}; const double s[14] = {sd_d0, sd_d1, sd_d2, sd_d3, sd_d4, sd_d5, sd_e, sd_i, sd_w1, sd_w2, sd_a, sd_b, sd_l, sd_x};
+    return u_run(uadapt_section_deflection_linear, uname_section_deflection_linear, v, s, 0, 0, 2, 14);
+}

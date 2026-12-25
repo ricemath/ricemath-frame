@@ -265,3 +265,447 @@ export function frame3d_local_stiffness_u(e: N, g: N, area: N, iy: N, iz: N, j: 
 export function frame3d_amplify_p_delta_af_u(first_order: N, p: N, p_cr: N, sd_first_order: N, sd_p: N, sd_p_cr: N): R {
   return call(() => table(engine().f64.frame3dAmplifyPDeltaAf(pair(first_order, sd_first_order), pair(p, sd_p), pair(p_cr, sd_p_cr))));
 }
+// prettier-ignore
+/** The uncertain form of FRAME_GLOBAL_STIFFNESS: value, std_dev and note for each output.
+ * @customfunction FRAME_GLOBAL_STIFFNESS_U
+ * @param e Value of e, as in FRAME_GLOBAL_STIFFNESS.
+ * @param a Value of a, as in FRAME_GLOBAL_STIFFNESS.
+ * @param i Value of i, as in FRAME_GLOBAL_STIFFNESS.
+ * @param s0 Value of s0, as in FRAME_GLOBAL_STIFFNESS.
+ * @param s1 Value of s1, as in FRAME_GLOBAL_STIFFNESS.
+ * @param t0 Value of t0, as in FRAME_GLOBAL_STIFFNESS.
+ * @param t1 Value of t1, as in FRAME_GLOBAL_STIFFNESS.
+ * @param sd_e Standard deviation of e, same unit; an empty cell counts as 0.
+ * @param sd_a Standard deviation of a, same unit; an empty cell counts as 0.
+ * @param sd_i Standard deviation of i, same unit; an empty cell counts as 0.
+ * @param sd_s0 Standard deviation of s0, same unit; an empty cell counts as 0.
+ * @param sd_s1 Standard deviation of s1, same unit; an empty cell counts as 0.
+ * @param sd_t0 Standard deviation of t0, same unit; an empty cell counts as 0.
+ * @param sd_t1 Standard deviation of t1, same unit; an empty cell counts as 0.
+ * @returns One row per output: value, std_dev, note (empty, near_limit warning, or reason). */
+export function frame_global_stiffness_u(e: N, a: N, i: N, s0: N, s1: N, t0: N, t1: N, sd_e: N, sd_a: N, sd_i: N, sd_s0: N, sd_s1: N, sd_t0: N, sd_t1: N): R {
+  return call(() => table(engine().f64.frameGlobalStiffness(pair(e, sd_e), pair(a, sd_a), pair(i, sd_i), pair(s0, sd_s0), pair(s1, sd_s1), pair(t0, sd_t0), pair(t1, sd_t1))));
+}
+// prettier-ignore
+/** The uncertain form of TRUSS_GLOBAL_STIFFNESS: value, std_dev and note for each output.
+ * @customfunction TRUSS_GLOBAL_STIFFNESS_U
+ * @param e Value of e, as in TRUSS_GLOBAL_STIFFNESS.
+ * @param a Value of a, as in TRUSS_GLOBAL_STIFFNESS.
+ * @param s0 Value of s0, as in TRUSS_GLOBAL_STIFFNESS.
+ * @param s1 Value of s1, as in TRUSS_GLOBAL_STIFFNESS.
+ * @param t0 Value of t0, as in TRUSS_GLOBAL_STIFFNESS.
+ * @param t1 Value of t1, as in TRUSS_GLOBAL_STIFFNESS.
+ * @param sd_e Standard deviation of e, same unit; an empty cell counts as 0.
+ * @param sd_a Standard deviation of a, same unit; an empty cell counts as 0.
+ * @param sd_s0 Standard deviation of s0, same unit; an empty cell counts as 0.
+ * @param sd_s1 Standard deviation of s1, same unit; an empty cell counts as 0.
+ * @param sd_t0 Standard deviation of t0, same unit; an empty cell counts as 0.
+ * @param sd_t1 Standard deviation of t1, same unit; an empty cell counts as 0.
+ * @returns One row per output: value, std_dev, note (empty, near_limit warning, or reason). */
+export function truss_global_stiffness_u(e: N, a: N, s0: N, s1: N, t0: N, t1: N, sd_e: N, sd_a: N, sd_s0: N, sd_s1: N, sd_t0: N, sd_t1: N): R {
+  return call(() => table(engine().f64.trussGlobalStiffness(pair(e, sd_e), pair(a, sd_a), pair(s0, sd_s0), pair(s1, sd_s1), pair(t0, sd_t0), pair(t1, sd_t1))));
+}
+// prettier-ignore
+/** The uncertain form of FRAME_GLOBAL_GEOMETRIC_STIFFNESS: value, std_dev and note for each output.
+ * @customfunction FRAME_GLOBAL_GEOMETRIC_STIFFNESS_U
+ * @param n Value of n, as in FRAME_GLOBAL_GEOMETRIC_STIFFNESS.
+ * @param s0 Value of s0, as in FRAME_GLOBAL_GEOMETRIC_STIFFNESS.
+ * @param s1 Value of s1, as in FRAME_GLOBAL_GEOMETRIC_STIFFNESS.
+ * @param t0 Value of t0, as in FRAME_GLOBAL_GEOMETRIC_STIFFNESS.
+ * @param t1 Value of t1, as in FRAME_GLOBAL_GEOMETRIC_STIFFNESS.
+ * @param sd_n Standard deviation of n, same unit; an empty cell counts as 0.
+ * @param sd_s0 Standard deviation of s0, same unit; an empty cell counts as 0.
+ * @param sd_s1 Standard deviation of s1, same unit; an empty cell counts as 0.
+ * @param sd_t0 Standard deviation of t0, same unit; an empty cell counts as 0.
+ * @param sd_t1 Standard deviation of t1, same unit; an empty cell counts as 0.
+ * @returns One row per output: value, std_dev, note (empty, near_limit warning, or reason). */
+export function frame_global_geometric_stiffness_u(n: N, s0: N, s1: N, t0: N, t1: N, sd_n: N, sd_s0: N, sd_s1: N, sd_t0: N, sd_t1: N): R {
+  return call(() => table(engine().f64.frameGlobalGeometricStiffness(pair(n, sd_n), pair(s0, sd_s0), pair(s1, sd_s1), pair(t0, sd_t0), pair(t1, sd_t1))));
+}
+// prettier-ignore
+/** The uncertain form of FRAME3D_GLOBAL_STIFFNESS: value, std_dev and note for each output.
+ * @customfunction FRAME3D_GLOBAL_STIFFNESS_U
+ * @param e Value of e, as in FRAME3D_GLOBAL_STIFFNESS.
+ * @param g Value of g, as in FRAME3D_GLOBAL_STIFFNESS.
+ * @param area Value of area, as in FRAME3D_GLOBAL_STIFFNESS.
+ * @param iy Value of iy, as in FRAME3D_GLOBAL_STIFFNESS.
+ * @param iz Value of iz, as in FRAME3D_GLOBAL_STIFFNESS.
+ * @param j Value of j, as in FRAME3D_GLOBAL_STIFFNESS.
+ * @param s0 Value of s0, as in FRAME3D_GLOBAL_STIFFNESS.
+ * @param s1 Value of s1, as in FRAME3D_GLOBAL_STIFFNESS.
+ * @param s2 Value of s2, as in FRAME3D_GLOBAL_STIFFNESS.
+ * @param t0 Value of t0, as in FRAME3D_GLOBAL_STIFFNESS.
+ * @param t1 Value of t1, as in FRAME3D_GLOBAL_STIFFNESS.
+ * @param t2 Value of t2, as in FRAME3D_GLOBAL_STIFFNESS.
+ * @param u0 Value of u0, as in FRAME3D_GLOBAL_STIFFNESS.
+ * @param u1 Value of u1, as in FRAME3D_GLOBAL_STIFFNESS.
+ * @param u2 Value of u2, as in FRAME3D_GLOBAL_STIFFNESS.
+ * @param sd_e Standard deviation of e, same unit; an empty cell counts as 0.
+ * @param sd_g Standard deviation of g, same unit; an empty cell counts as 0.
+ * @param sd_area Standard deviation of area, same unit; an empty cell counts as 0.
+ * @param sd_iy Standard deviation of iy, same unit; an empty cell counts as 0.
+ * @param sd_iz Standard deviation of iz, same unit; an empty cell counts as 0.
+ * @param sd_j Standard deviation of j, same unit; an empty cell counts as 0.
+ * @param sd_s0 Standard deviation of s0, same unit; an empty cell counts as 0.
+ * @param sd_s1 Standard deviation of s1, same unit; an empty cell counts as 0.
+ * @param sd_s2 Standard deviation of s2, same unit; an empty cell counts as 0.
+ * @param sd_t0 Standard deviation of t0, same unit; an empty cell counts as 0.
+ * @param sd_t1 Standard deviation of t1, same unit; an empty cell counts as 0.
+ * @param sd_t2 Standard deviation of t2, same unit; an empty cell counts as 0.
+ * @param sd_u0 Standard deviation of u0, same unit; an empty cell counts as 0.
+ * @param sd_u1 Standard deviation of u1, same unit; an empty cell counts as 0.
+ * @param sd_u2 Standard deviation of u2, same unit; an empty cell counts as 0.
+ * @returns One row per output: value, std_dev, note (empty, near_limit warning, or reason). */
+export function frame3d_global_stiffness_u(e: N, g: N, area: N, iy: N, iz: N, j: N, s0: N, s1: N, s2: N, t0: N, t1: N, t2: N, u0: N, u1: N, u2: N, sd_e: N, sd_g: N, sd_area: N, sd_iy: N, sd_iz: N, sd_j: N, sd_s0: N, sd_s1: N, sd_s2: N, sd_t0: N, sd_t1: N, sd_t2: N, sd_u0: N, sd_u1: N, sd_u2: N): R {
+  return call(() => table(engine().f64.frame3dGlobalStiffness(pair(e, sd_e), pair(g, sd_g), pair(area, sd_area), pair(iy, sd_iy), pair(iz, sd_iz), pair(j, sd_j), pair(s0, sd_s0), pair(s1, sd_s1), pair(s2, sd_s2), pair(t0, sd_t0), pair(t1, sd_t1), pair(t2, sd_t2), pair(u0, sd_u0), pair(u1, sd_u1), pair(u2, sd_u2))));
+}
+// prettier-ignore
+/** The uncertain form of LOCAL_LOAD: value, std_dev and note for each output.
+ * @customfunction LOCAL_LOAD_U
+ * @param qx Value of qx, as in LOCAL_LOAD.
+ * @param qy Value of qy, as in LOCAL_LOAD.
+ * @param s0 Value of s0, as in LOCAL_LOAD.
+ * @param s1 Value of s1, as in LOCAL_LOAD.
+ * @param t0 Value of t0, as in LOCAL_LOAD.
+ * @param t1 Value of t1, as in LOCAL_LOAD.
+ * @param sd_qx Standard deviation of qx, same unit; an empty cell counts as 0.
+ * @param sd_qy Standard deviation of qy, same unit; an empty cell counts as 0.
+ * @param sd_s0 Standard deviation of s0, same unit; an empty cell counts as 0.
+ * @param sd_s1 Standard deviation of s1, same unit; an empty cell counts as 0.
+ * @param sd_t0 Standard deviation of t0, same unit; an empty cell counts as 0.
+ * @param sd_t1 Standard deviation of t1, same unit; an empty cell counts as 0.
+ * @returns One row per output: value, std_dev, note (empty, near_limit warning, or reason). */
+export function local_load_u(qx: N, qy: N, s0: N, s1: N, t0: N, t1: N, sd_qx: N, sd_qy: N, sd_s0: N, sd_s1: N, sd_t0: N, sd_t1: N): R {
+  return call(() => table(engine().f64.localLoad(pair(qx, sd_qx), pair(qy, sd_qy), pair(s0, sd_s0), pair(s1, sd_s1), pair(t0, sd_t0), pair(t1, sd_t1))));
+}
+// prettier-ignore
+/** The uncertain form of PROJECTED_LOAD: value, std_dev and note for each output.
+ * @customfunction PROJECTED_LOAD_U
+ * @param qy Value of qy, as in PROJECTED_LOAD.
+ * @param s0 Value of s0, as in PROJECTED_LOAD.
+ * @param s1 Value of s1, as in PROJECTED_LOAD.
+ * @param t0 Value of t0, as in PROJECTED_LOAD.
+ * @param t1 Value of t1, as in PROJECTED_LOAD.
+ * @param sd_qy Standard deviation of qy, same unit; an empty cell counts as 0.
+ * @param sd_s0 Standard deviation of s0, same unit; an empty cell counts as 0.
+ * @param sd_s1 Standard deviation of s1, same unit; an empty cell counts as 0.
+ * @param sd_t0 Standard deviation of t0, same unit; an empty cell counts as 0.
+ * @param sd_t1 Standard deviation of t1, same unit; an empty cell counts as 0.
+ * @returns One row per output: value, std_dev, note (empty, near_limit warning, or reason). */
+export function projected_load_u(qy: N, s0: N, s1: N, t0: N, t1: N, sd_qy: N, sd_s0: N, sd_s1: N, sd_t0: N, sd_t1: N): R {
+  return call(() => table(engine().f64.projectedLoad(pair(qy, sd_qy), pair(s0, sd_s0), pair(s1, sd_s1), pair(t0, sd_t0), pair(t1, sd_t1))));
+}
+// prettier-ignore
+/** The uncertain form of TIMOSHENKO_GLOBAL_STIFFNESS: value, std_dev and note for each output.
+ * @customfunction TIMOSHENKO_GLOBAL_STIFFNESS_U
+ * @param e Value of e, as in TIMOSHENKO_GLOBAL_STIFFNESS.
+ * @param g Value of g, as in TIMOSHENKO_GLOBAL_STIFFNESS.
+ * @param a Value of a, as in TIMOSHENKO_GLOBAL_STIFFNESS.
+ * @param a_shear Value of a_shear, as in TIMOSHENKO_GLOBAL_STIFFNESS.
+ * @param i Value of i, as in TIMOSHENKO_GLOBAL_STIFFNESS.
+ * @param s0 Value of s0, as in TIMOSHENKO_GLOBAL_STIFFNESS.
+ * @param s1 Value of s1, as in TIMOSHENKO_GLOBAL_STIFFNESS.
+ * @param t0 Value of t0, as in TIMOSHENKO_GLOBAL_STIFFNESS.
+ * @param t1 Value of t1, as in TIMOSHENKO_GLOBAL_STIFFNESS.
+ * @param sd_e Standard deviation of e, same unit; an empty cell counts as 0.
+ * @param sd_g Standard deviation of g, same unit; an empty cell counts as 0.
+ * @param sd_a Standard deviation of a, same unit; an empty cell counts as 0.
+ * @param sd_a_shear Standard deviation of a_shear, same unit; an empty cell counts as 0.
+ * @param sd_i Standard deviation of i, same unit; an empty cell counts as 0.
+ * @param sd_s0 Standard deviation of s0, same unit; an empty cell counts as 0.
+ * @param sd_s1 Standard deviation of s1, same unit; an empty cell counts as 0.
+ * @param sd_t0 Standard deviation of t0, same unit; an empty cell counts as 0.
+ * @param sd_t1 Standard deviation of t1, same unit; an empty cell counts as 0.
+ * @returns One row per output: value, std_dev, note (empty, near_limit warning, or reason). */
+export function timoshenko_global_stiffness_u(e: N, g: N, a: N, a_shear: N, i: N, s0: N, s1: N, t0: N, t1: N, sd_e: N, sd_g: N, sd_a: N, sd_a_shear: N, sd_i: N, sd_s0: N, sd_s1: N, sd_t0: N, sd_t1: N): R {
+  return call(() => table(engine().f64.timoshenkoGlobalStiffness(pair(e, sd_e), pair(g, sd_g), pair(a, sd_a), pair(a_shear, sd_a_shear), pair(i, sd_i), pair(s0, sd_s0), pair(s1, sd_s1), pair(t0, sd_t0), pair(t1, sd_t1))));
+}
+// prettier-ignore
+/** The uncertain form of RELEASED_FIXED_END: value, std_dev and note for each output.
+ * @customfunction RELEASED_FIXED_END_U
+ * @param l Value of l, as in RELEASED_FIXED_END.
+ * @param f0 Value of f0, as in RELEASED_FIXED_END.
+ * @param f1 Value of f1, as in RELEASED_FIXED_END.
+ * @param f2 Value of f2, as in RELEASED_FIXED_END.
+ * @param f3 Value of f3, as in RELEASED_FIXED_END.
+ * @param f4 Value of f4, as in RELEASED_FIXED_END.
+ * @param f5 Value of f5, as in RELEASED_FIXED_END.
+ * @param release Release code as in the plain function; it has no standard deviation.
+ * @param sd_l Standard deviation of l, same unit; an empty cell counts as 0.
+ * @param sd_f0 Standard deviation of f0, same unit; an empty cell counts as 0.
+ * @param sd_f1 Standard deviation of f1, same unit; an empty cell counts as 0.
+ * @param sd_f2 Standard deviation of f2, same unit; an empty cell counts as 0.
+ * @param sd_f3 Standard deviation of f3, same unit; an empty cell counts as 0.
+ * @param sd_f4 Standard deviation of f4, same unit; an empty cell counts as 0.
+ * @param sd_f5 Standard deviation of f5, same unit; an empty cell counts as 0.
+ * @returns One row per output: value, std_dev, note (empty, near_limit warning, or reason). */
+export function released_fixed_end_u(l: N, f0: N, f1: N, f2: N, f3: N, f4: N, f5: N, release: N, sd_l: N, sd_f0: N, sd_f1: N, sd_f2: N, sd_f3: N, sd_f4: N, sd_f5: N): R {
+  return call(() => table(engine().f64.releasedFixedEnd(pair(l, sd_l), pair(f0, sd_f0), pair(f1, sd_f1), pair(f2, sd_f2), pair(f3, sd_f3), pair(f4, sd_f4), pair(f5, sd_f5), releaseCode(release))));
+}
+// prettier-ignore
+/** The uncertain form of SPRING_FIXED_END: value, std_dev and note for each output.
+ * @customfunction SPRING_FIXED_END_U
+ * @param e Value of e, as in SPRING_FIXED_END.
+ * @param i Value of i, as in SPRING_FIXED_END.
+ * @param l Value of l, as in SPRING_FIXED_END.
+ * @param k1 Value of k1, as in SPRING_FIXED_END.
+ * @param k2 Value of k2, as in SPRING_FIXED_END.
+ * @param f0 Value of f0, as in SPRING_FIXED_END.
+ * @param f1 Value of f1, as in SPRING_FIXED_END.
+ * @param f2 Value of f2, as in SPRING_FIXED_END.
+ * @param f3 Value of f3, as in SPRING_FIXED_END.
+ * @param f4 Value of f4, as in SPRING_FIXED_END.
+ * @param f5 Value of f5, as in SPRING_FIXED_END.
+ * @param sd_e Standard deviation of e, same unit; an empty cell counts as 0.
+ * @param sd_i Standard deviation of i, same unit; an empty cell counts as 0.
+ * @param sd_l Standard deviation of l, same unit; an empty cell counts as 0.
+ * @param sd_k1 Standard deviation of k1, same unit; an empty cell counts as 0.
+ * @param sd_k2 Standard deviation of k2, same unit; an empty cell counts as 0.
+ * @param sd_f0 Standard deviation of f0, same unit; an empty cell counts as 0.
+ * @param sd_f1 Standard deviation of f1, same unit; an empty cell counts as 0.
+ * @param sd_f2 Standard deviation of f2, same unit; an empty cell counts as 0.
+ * @param sd_f3 Standard deviation of f3, same unit; an empty cell counts as 0.
+ * @param sd_f4 Standard deviation of f4, same unit; an empty cell counts as 0.
+ * @param sd_f5 Standard deviation of f5, same unit; an empty cell counts as 0.
+ * @returns One row per output: value, std_dev, note (empty, near_limit warning, or reason). */
+export function spring_fixed_end_u(e: N, i: N, l: N, k1: N, k2: N, f0: N, f1: N, f2: N, f3: N, f4: N, f5: N, sd_e: N, sd_i: N, sd_l: N, sd_k1: N, sd_k2: N, sd_f0: N, sd_f1: N, sd_f2: N, sd_f3: N, sd_f4: N, sd_f5: N): R {
+  return call(() => table(engine().f64.springFixedEnd(pair(e, sd_e), pair(i, sd_i), pair(l, sd_l), pair(k1, sd_k1), pair(k2, sd_k2), pair(f0, sd_f0), pair(f1, sd_f1), pair(f2, sd_f2), pair(f3, sd_f3), pair(f4, sd_f4), pair(f5, sd_f5))));
+}
+// prettier-ignore
+/** The uncertain form of SECTION_FORCES: value, std_dev and note for each output.
+ * @customfunction SECTION_FORCES_U
+ * @param q0 Value of q0, as in SECTION_FORCES.
+ * @param q1 Value of q1, as in SECTION_FORCES.
+ * @param q2 Value of q2, as in SECTION_FORCES.
+ * @param q3 Value of q3, as in SECTION_FORCES.
+ * @param q4 Value of q4, as in SECTION_FORCES.
+ * @param q5 Value of q5, as in SECTION_FORCES.
+ * @param w Value of w, as in SECTION_FORCES.
+ * @param n Value of n, as in SECTION_FORCES.
+ * @param l Value of l, as in SECTION_FORCES.
+ * @param x Value of x, as in SECTION_FORCES.
+ * @param sd_q0 Standard deviation of q0, same unit; an empty cell counts as 0.
+ * @param sd_q1 Standard deviation of q1, same unit; an empty cell counts as 0.
+ * @param sd_q2 Standard deviation of q2, same unit; an empty cell counts as 0.
+ * @param sd_q3 Standard deviation of q3, same unit; an empty cell counts as 0.
+ * @param sd_q4 Standard deviation of q4, same unit; an empty cell counts as 0.
+ * @param sd_q5 Standard deviation of q5, same unit; an empty cell counts as 0.
+ * @param sd_w Standard deviation of w, same unit; an empty cell counts as 0.
+ * @param sd_n Standard deviation of n, same unit; an empty cell counts as 0.
+ * @param sd_l Standard deviation of l, same unit; an empty cell counts as 0.
+ * @param sd_x Standard deviation of x, same unit; an empty cell counts as 0.
+ * @returns One row per output: value, std_dev, note (empty, near_limit warning, or reason). */
+export function section_forces_u(q0: N, q1: N, q2: N, q3: N, q4: N, q5: N, w: N, n: N, l: N, x: N, sd_q0: N, sd_q1: N, sd_q2: N, sd_q3: N, sd_q4: N, sd_q5: N, sd_w: N, sd_n: N, sd_l: N, sd_x: N): R {
+  return call(() => table(engine().f64.sectionForces(pair(q0, sd_q0), pair(q1, sd_q1), pair(q2, sd_q2), pair(q3, sd_q3), pair(q4, sd_q4), pair(q5, sd_q5), pair(w, sd_w), pair(n, sd_n), pair(l, sd_l), pair(x, sd_x))));
+}
+// prettier-ignore
+/** The uncertain form of SECTION_DEFLECTION: value, std_dev and note for each output.
+ * @customfunction SECTION_DEFLECTION_U
+ * @param d0 Value of d0, as in SECTION_DEFLECTION.
+ * @param d1 Value of d1, as in SECTION_DEFLECTION.
+ * @param d2 Value of d2, as in SECTION_DEFLECTION.
+ * @param d3 Value of d3, as in SECTION_DEFLECTION.
+ * @param d4 Value of d4, as in SECTION_DEFLECTION.
+ * @param d5 Value of d5, as in SECTION_DEFLECTION.
+ * @param e Value of e, as in SECTION_DEFLECTION.
+ * @param i Value of i, as in SECTION_DEFLECTION.
+ * @param w Value of w, as in SECTION_DEFLECTION.
+ * @param l Value of l, as in SECTION_DEFLECTION.
+ * @param x Value of x, as in SECTION_DEFLECTION.
+ * @param sd_d0 Standard deviation of d0, same unit; an empty cell counts as 0.
+ * @param sd_d1 Standard deviation of d1, same unit; an empty cell counts as 0.
+ * @param sd_d2 Standard deviation of d2, same unit; an empty cell counts as 0.
+ * @param sd_d3 Standard deviation of d3, same unit; an empty cell counts as 0.
+ * @param sd_d4 Standard deviation of d4, same unit; an empty cell counts as 0.
+ * @param sd_d5 Standard deviation of d5, same unit; an empty cell counts as 0.
+ * @param sd_e Standard deviation of e, same unit; an empty cell counts as 0.
+ * @param sd_i Standard deviation of i, same unit; an empty cell counts as 0.
+ * @param sd_w Standard deviation of w, same unit; an empty cell counts as 0.
+ * @param sd_l Standard deviation of l, same unit; an empty cell counts as 0.
+ * @param sd_x Standard deviation of x, same unit; an empty cell counts as 0.
+ * @returns One row per output: value, std_dev, note (empty, near_limit warning, or reason). */
+export function section_deflection_u(d0: N, d1: N, d2: N, d3: N, d4: N, d5: N, e: N, i: N, w: N, l: N, x: N, sd_d0: N, sd_d1: N, sd_d2: N, sd_d3: N, sd_d4: N, sd_d5: N, sd_e: N, sd_i: N, sd_w: N, sd_l: N, sd_x: N): R {
+  return call(() => table(engine().f64.sectionDeflection(pair(d0, sd_d0), pair(d1, sd_d1), pair(d2, sd_d2), pair(d3, sd_d3), pair(d4, sd_d4), pair(d5, sd_d5), pair(e, sd_e), pair(i, sd_i), pair(w, sd_w), pair(l, sd_l), pair(x, sd_x))));
+}
+// prettier-ignore
+/** The uncertain form of SECTION_FORCES_POINT: value, std_dev and note for each output.
+ * @customfunction SECTION_FORCES_POINT_U
+ * @param q0 Value of q0, as in SECTION_FORCES_POINT.
+ * @param q1 Value of q1, as in SECTION_FORCES_POINT.
+ * @param q2 Value of q2, as in SECTION_FORCES_POINT.
+ * @param q3 Value of q3, as in SECTION_FORCES_POINT.
+ * @param q4 Value of q4, as in SECTION_FORCES_POINT.
+ * @param q5 Value of q5, as in SECTION_FORCES_POINT.
+ * @param p Value of p, as in SECTION_FORCES_POINT.
+ * @param a Value of a, as in SECTION_FORCES_POINT.
+ * @param l Value of l, as in SECTION_FORCES_POINT.
+ * @param x Value of x, as in SECTION_FORCES_POINT.
+ * @param sd_q0 Standard deviation of q0, same unit; an empty cell counts as 0.
+ * @param sd_q1 Standard deviation of q1, same unit; an empty cell counts as 0.
+ * @param sd_q2 Standard deviation of q2, same unit; an empty cell counts as 0.
+ * @param sd_q3 Standard deviation of q3, same unit; an empty cell counts as 0.
+ * @param sd_q4 Standard deviation of q4, same unit; an empty cell counts as 0.
+ * @param sd_q5 Standard deviation of q5, same unit; an empty cell counts as 0.
+ * @param sd_p Standard deviation of p, same unit; an empty cell counts as 0.
+ * @param sd_a Standard deviation of a, same unit; an empty cell counts as 0.
+ * @param sd_l Standard deviation of l, same unit; an empty cell counts as 0.
+ * @param sd_x Standard deviation of x, same unit; an empty cell counts as 0.
+ * @returns One row per output: value, std_dev, note (empty, near_limit warning, or reason). */
+export function section_forces_point_u(q0: N, q1: N, q2: N, q3: N, q4: N, q5: N, p: N, a: N, l: N, x: N, sd_q0: N, sd_q1: N, sd_q2: N, sd_q3: N, sd_q4: N, sd_q5: N, sd_p: N, sd_a: N, sd_l: N, sd_x: N): R {
+  return call(() => table(engine().f64.sectionForcesPoint(pair(q0, sd_q0), pair(q1, sd_q1), pair(q2, sd_q2), pair(q3, sd_q3), pair(q4, sd_q4), pair(q5, sd_q5), pair(p, sd_p), pair(a, sd_a), pair(l, sd_l), pair(x, sd_x))));
+}
+// prettier-ignore
+/** The uncertain form of SECTION_FORCES_COUPLE: value, std_dev and note for each output.
+ * @customfunction SECTION_FORCES_COUPLE_U
+ * @param q0 Value of q0, as in SECTION_FORCES_COUPLE.
+ * @param q1 Value of q1, as in SECTION_FORCES_COUPLE.
+ * @param q2 Value of q2, as in SECTION_FORCES_COUPLE.
+ * @param q3 Value of q3, as in SECTION_FORCES_COUPLE.
+ * @param q4 Value of q4, as in SECTION_FORCES_COUPLE.
+ * @param q5 Value of q5, as in SECTION_FORCES_COUPLE.
+ * @param m Value of m, as in SECTION_FORCES_COUPLE.
+ * @param a Value of a, as in SECTION_FORCES_COUPLE.
+ * @param l Value of l, as in SECTION_FORCES_COUPLE.
+ * @param x Value of x, as in SECTION_FORCES_COUPLE.
+ * @param sd_q0 Standard deviation of q0, same unit; an empty cell counts as 0.
+ * @param sd_q1 Standard deviation of q1, same unit; an empty cell counts as 0.
+ * @param sd_q2 Standard deviation of q2, same unit; an empty cell counts as 0.
+ * @param sd_q3 Standard deviation of q3, same unit; an empty cell counts as 0.
+ * @param sd_q4 Standard deviation of q4, same unit; an empty cell counts as 0.
+ * @param sd_q5 Standard deviation of q5, same unit; an empty cell counts as 0.
+ * @param sd_m Standard deviation of m, same unit; an empty cell counts as 0.
+ * @param sd_a Standard deviation of a, same unit; an empty cell counts as 0.
+ * @param sd_l Standard deviation of l, same unit; an empty cell counts as 0.
+ * @param sd_x Standard deviation of x, same unit; an empty cell counts as 0.
+ * @returns One row per output: value, std_dev, note (empty, near_limit warning, or reason). */
+export function section_forces_couple_u(q0: N, q1: N, q2: N, q3: N, q4: N, q5: N, m: N, a: N, l: N, x: N, sd_q0: N, sd_q1: N, sd_q2: N, sd_q3: N, sd_q4: N, sd_q5: N, sd_m: N, sd_a: N, sd_l: N, sd_x: N): R {
+  return call(() => table(engine().f64.sectionForcesCouple(pair(q0, sd_q0), pair(q1, sd_q1), pair(q2, sd_q2), pair(q3, sd_q3), pair(q4, sd_q4), pair(q5, sd_q5), pair(m, sd_m), pair(a, sd_a), pair(l, sd_l), pair(x, sd_x))));
+}
+// prettier-ignore
+/** The uncertain form of SECTION_FORCES_LINEAR: value, std_dev and note for each output.
+ * @customfunction SECTION_FORCES_LINEAR_U
+ * @param q0 Value of q0, as in SECTION_FORCES_LINEAR.
+ * @param q1 Value of q1, as in SECTION_FORCES_LINEAR.
+ * @param q2 Value of q2, as in SECTION_FORCES_LINEAR.
+ * @param q3 Value of q3, as in SECTION_FORCES_LINEAR.
+ * @param q4 Value of q4, as in SECTION_FORCES_LINEAR.
+ * @param q5 Value of q5, as in SECTION_FORCES_LINEAR.
+ * @param w1 Value of w1, as in SECTION_FORCES_LINEAR.
+ * @param w2 Value of w2, as in SECTION_FORCES_LINEAR.
+ * @param a Value of a, as in SECTION_FORCES_LINEAR.
+ * @param b Value of b, as in SECTION_FORCES_LINEAR.
+ * @param l Value of l, as in SECTION_FORCES_LINEAR.
+ * @param x Value of x, as in SECTION_FORCES_LINEAR.
+ * @param sd_q0 Standard deviation of q0, same unit; an empty cell counts as 0.
+ * @param sd_q1 Standard deviation of q1, same unit; an empty cell counts as 0.
+ * @param sd_q2 Standard deviation of q2, same unit; an empty cell counts as 0.
+ * @param sd_q3 Standard deviation of q3, same unit; an empty cell counts as 0.
+ * @param sd_q4 Standard deviation of q4, same unit; an empty cell counts as 0.
+ * @param sd_q5 Standard deviation of q5, same unit; an empty cell counts as 0.
+ * @param sd_w1 Standard deviation of w1, same unit; an empty cell counts as 0.
+ * @param sd_w2 Standard deviation of w2, same unit; an empty cell counts as 0.
+ * @param sd_a Standard deviation of a, same unit; an empty cell counts as 0.
+ * @param sd_b Standard deviation of b, same unit; an empty cell counts as 0.
+ * @param sd_l Standard deviation of l, same unit; an empty cell counts as 0.
+ * @param sd_x Standard deviation of x, same unit; an empty cell counts as 0.
+ * @returns One row per output: value, std_dev, note (empty, near_limit warning, or reason). */
+export function section_forces_linear_u(q0: N, q1: N, q2: N, q3: N, q4: N, q5: N, w1: N, w2: N, a: N, b: N, l: N, x: N, sd_q0: N, sd_q1: N, sd_q2: N, sd_q3: N, sd_q4: N, sd_q5: N, sd_w1: N, sd_w2: N, sd_a: N, sd_b: N, sd_l: N, sd_x: N): R {
+  return call(() => table(engine().f64.sectionForcesLinear(pair(q0, sd_q0), pair(q1, sd_q1), pair(q2, sd_q2), pair(q3, sd_q3), pair(q4, sd_q4), pair(q5, sd_q5), pair(w1, sd_w1), pair(w2, sd_w2), pair(a, sd_a), pair(b, sd_b), pair(l, sd_l), pair(x, sd_x))));
+}
+// prettier-ignore
+/** The uncertain form of SECTION_DEFLECTION_POINT: value, std_dev and note for each output.
+ * @customfunction SECTION_DEFLECTION_POINT_U
+ * @param d0 Value of d0, as in SECTION_DEFLECTION_POINT.
+ * @param d1 Value of d1, as in SECTION_DEFLECTION_POINT.
+ * @param d2 Value of d2, as in SECTION_DEFLECTION_POINT.
+ * @param d3 Value of d3, as in SECTION_DEFLECTION_POINT.
+ * @param d4 Value of d4, as in SECTION_DEFLECTION_POINT.
+ * @param d5 Value of d5, as in SECTION_DEFLECTION_POINT.
+ * @param e Value of e, as in SECTION_DEFLECTION_POINT.
+ * @param i Value of i, as in SECTION_DEFLECTION_POINT.
+ * @param p Value of p, as in SECTION_DEFLECTION_POINT.
+ * @param a Value of a, as in SECTION_DEFLECTION_POINT.
+ * @param l Value of l, as in SECTION_DEFLECTION_POINT.
+ * @param x Value of x, as in SECTION_DEFLECTION_POINT.
+ * @param sd_d0 Standard deviation of d0, same unit; an empty cell counts as 0.
+ * @param sd_d1 Standard deviation of d1, same unit; an empty cell counts as 0.
+ * @param sd_d2 Standard deviation of d2, same unit; an empty cell counts as 0.
+ * @param sd_d3 Standard deviation of d3, same unit; an empty cell counts as 0.
+ * @param sd_d4 Standard deviation of d4, same unit; an empty cell counts as 0.
+ * @param sd_d5 Standard deviation of d5, same unit; an empty cell counts as 0.
+ * @param sd_e Standard deviation of e, same unit; an empty cell counts as 0.
+ * @param sd_i Standard deviation of i, same unit; an empty cell counts as 0.
+ * @param sd_p Standard deviation of p, same unit; an empty cell counts as 0.
+ * @param sd_a Standard deviation of a, same unit; an empty cell counts as 0.
+ * @param sd_l Standard deviation of l, same unit; an empty cell counts as 0.
+ * @param sd_x Standard deviation of x, same unit; an empty cell counts as 0.
+ * @returns One row per output: value, std_dev, note (empty, near_limit warning, or reason). */
+export function section_deflection_point_u(d0: N, d1: N, d2: N, d3: N, d4: N, d5: N, e: N, i: N, p: N, a: N, l: N, x: N, sd_d0: N, sd_d1: N, sd_d2: N, sd_d3: N, sd_d4: N, sd_d5: N, sd_e: N, sd_i: N, sd_p: N, sd_a: N, sd_l: N, sd_x: N): R {
+  return call(() => table(engine().f64.sectionDeflectionPoint(pair(d0, sd_d0), pair(d1, sd_d1), pair(d2, sd_d2), pair(d3, sd_d3), pair(d4, sd_d4), pair(d5, sd_d5), pair(e, sd_e), pair(i, sd_i), pair(p, sd_p), pair(a, sd_a), pair(l, sd_l), pair(x, sd_x))));
+}
+// prettier-ignore
+/** The uncertain form of SECTION_DEFLECTION_COUPLE: value, std_dev and note for each output.
+ * @customfunction SECTION_DEFLECTION_COUPLE_U
+ * @param d0 Value of d0, as in SECTION_DEFLECTION_COUPLE.
+ * @param d1 Value of d1, as in SECTION_DEFLECTION_COUPLE.
+ * @param d2 Value of d2, as in SECTION_DEFLECTION_COUPLE.
+ * @param d3 Value of d3, as in SECTION_DEFLECTION_COUPLE.
+ * @param d4 Value of d4, as in SECTION_DEFLECTION_COUPLE.
+ * @param d5 Value of d5, as in SECTION_DEFLECTION_COUPLE.
+ * @param e Value of e, as in SECTION_DEFLECTION_COUPLE.
+ * @param i Value of i, as in SECTION_DEFLECTION_COUPLE.
+ * @param m Value of m, as in SECTION_DEFLECTION_COUPLE.
+ * @param a Value of a, as in SECTION_DEFLECTION_COUPLE.
+ * @param l Value of l, as in SECTION_DEFLECTION_COUPLE.
+ * @param x Value of x, as in SECTION_DEFLECTION_COUPLE.
+ * @param sd_d0 Standard deviation of d0, same unit; an empty cell counts as 0.
+ * @param sd_d1 Standard deviation of d1, same unit; an empty cell counts as 0.
+ * @param sd_d2 Standard deviation of d2, same unit; an empty cell counts as 0.
+ * @param sd_d3 Standard deviation of d3, same unit; an empty cell counts as 0.
+ * @param sd_d4 Standard deviation of d4, same unit; an empty cell counts as 0.
+ * @param sd_d5 Standard deviation of d5, same unit; an empty cell counts as 0.
+ * @param sd_e Standard deviation of e, same unit; an empty cell counts as 0.
+ * @param sd_i Standard deviation of i, same unit; an empty cell counts as 0.
+ * @param sd_m Standard deviation of m, same unit; an empty cell counts as 0.
+ * @param sd_a Standard deviation of a, same unit; an empty cell counts as 0.
+ * @param sd_l Standard deviation of l, same unit; an empty cell counts as 0.
+ * @param sd_x Standard deviation of x, same unit; an empty cell counts as 0.
+ * @returns One row per output: value, std_dev, note (empty, near_limit warning, or reason). */
+export function section_deflection_couple_u(d0: N, d1: N, d2: N, d3: N, d4: N, d5: N, e: N, i: N, m: N, a: N, l: N, x: N, sd_d0: N, sd_d1: N, sd_d2: N, sd_d3: N, sd_d4: N, sd_d5: N, sd_e: N, sd_i: N, sd_m: N, sd_a: N, sd_l: N, sd_x: N): R {
+  return call(() => table(engine().f64.sectionDeflectionCouple(pair(d0, sd_d0), pair(d1, sd_d1), pair(d2, sd_d2), pair(d3, sd_d3), pair(d4, sd_d4), pair(d5, sd_d5), pair(e, sd_e), pair(i, sd_i), pair(m, sd_m), pair(a, sd_a), pair(l, sd_l), pair(x, sd_x))));
+}
+// prettier-ignore
+/** The uncertain form of SECTION_DEFLECTION_LINEAR: value, std_dev and note for each output.
+ * @customfunction SECTION_DEFLECTION_LINEAR_U
+ * @param d0 Value of d0, as in SECTION_DEFLECTION_LINEAR.
+ * @param d1 Value of d1, as in SECTION_DEFLECTION_LINEAR.
+ * @param d2 Value of d2, as in SECTION_DEFLECTION_LINEAR.
+ * @param d3 Value of d3, as in SECTION_DEFLECTION_LINEAR.
+ * @param d4 Value of d4, as in SECTION_DEFLECTION_LINEAR.
+ * @param d5 Value of d5, as in SECTION_DEFLECTION_LINEAR.
+ * @param e Value of e, as in SECTION_DEFLECTION_LINEAR.
+ * @param i Value of i, as in SECTION_DEFLECTION_LINEAR.
+ * @param w1 Value of w1, as in SECTION_DEFLECTION_LINEAR.
+ * @param w2 Value of w2, as in SECTION_DEFLECTION_LINEAR.
+ * @param a Value of a, as in SECTION_DEFLECTION_LINEAR.
+ * @param b Value of b, as in SECTION_DEFLECTION_LINEAR.
+ * @param l Value of l, as in SECTION_DEFLECTION_LINEAR.
+ * @param x Value of x, as in SECTION_DEFLECTION_LINEAR.
+ * @param sd_d0 Standard deviation of d0, same unit; an empty cell counts as 0.
+ * @param sd_d1 Standard deviation of d1, same unit; an empty cell counts as 0.
+ * @param sd_d2 Standard deviation of d2, same unit; an empty cell counts as 0.
+ * @param sd_d3 Standard deviation of d3, same unit; an empty cell counts as 0.
+ * @param sd_d4 Standard deviation of d4, same unit; an empty cell counts as 0.
+ * @param sd_d5 Standard deviation of d5, same unit; an empty cell counts as 0.
+ * @param sd_e Standard deviation of e, same unit; an empty cell counts as 0.
+ * @param sd_i Standard deviation of i, same unit; an empty cell counts as 0.
+ * @param sd_w1 Standard deviation of w1, same unit; an empty cell counts as 0.
+ * @param sd_w2 Standard deviation of w2, same unit; an empty cell counts as 0.
+ * @param sd_a Standard deviation of a, same unit; an empty cell counts as 0.
+ * @param sd_b Standard deviation of b, same unit; an empty cell counts as 0.
+ * @param sd_l Standard deviation of l, same unit; an empty cell counts as 0.
+ * @param sd_x Standard deviation of x, same unit; an empty cell counts as 0.
+ * @returns One row per output: value, std_dev, note (empty, near_limit warning, or reason). */
+export function section_deflection_linear_u(d0: N, d1: N, d2: N, d3: N, d4: N, d5: N, e: N, i: N, w1: N, w2: N, a: N, b: N, l: N, x: N, sd_d0: N, sd_d1: N, sd_d2: N, sd_d3: N, sd_d4: N, sd_d5: N, sd_e: N, sd_i: N, sd_w1: N, sd_w2: N, sd_a: N, sd_b: N, sd_l: N, sd_x: N): R {
+  return call(() => table(engine().f64.sectionDeflectionLinear(pair(d0, sd_d0), pair(d1, sd_d1), pair(d2, sd_d2), pair(d3, sd_d3), pair(d4, sd_d4), pair(d5, sd_d5), pair(e, sd_e), pair(i, sd_i), pair(w1, sd_w1), pair(w2, sd_w2), pair(a, sd_a), pair(b, sd_b), pair(l, sd_l), pair(x, sd_x))));
+}

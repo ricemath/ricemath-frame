@@ -125,6 +125,91 @@ int32_t rm_frame_frame3d_amplify_p_delta_af_u(rm_measured first_order, rm_measur
 int32_t rm_frame_frame3d_amplify_p_delta_af_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_frame_error_detail *detail);
 int32_t rm_frame_frame3d_amplify_p_delta_af_f32_u(rm_measured_f32 first_order, rm_measured_f32 p, rm_measured_f32 p_cr, rm_measured_out_f32 *out, rm_frame_error_detail *detail);
 int32_t rm_frame_frame3d_amplify_p_delta_af_f32_propagate(const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_frame_error_detail *detail);
+/* frame_global_stiffness */
+int32_t rm_frame_frame_global_stiffness_u(rm_measured e, rm_measured a, rm_measured i, rm_measured s0, rm_measured s1, rm_measured t0, rm_measured t1, rm_measured_out out[36], rm_frame_error_detail *detail);
+int32_t rm_frame_frame_global_stiffness_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_frame_error_detail *detail);
+int32_t rm_frame_frame_global_stiffness_f32_u(rm_measured_f32 e, rm_measured_f32 a, rm_measured_f32 i, rm_measured_f32 s0, rm_measured_f32 s1, rm_measured_f32 t0, rm_measured_f32 t1, rm_measured_out_f32 out[36], rm_frame_error_detail *detail);
+int32_t rm_frame_frame_global_stiffness_f32_propagate(const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_frame_error_detail *detail);
+/* truss_global_stiffness */
+int32_t rm_frame_truss_global_stiffness_u(rm_measured e, rm_measured a, rm_measured s0, rm_measured s1, rm_measured t0, rm_measured t1, rm_measured_out out[16], rm_frame_error_detail *detail);
+int32_t rm_frame_truss_global_stiffness_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_frame_error_detail *detail);
+int32_t rm_frame_truss_global_stiffness_f32_u(rm_measured_f32 e, rm_measured_f32 a, rm_measured_f32 s0, rm_measured_f32 s1, rm_measured_f32 t0, rm_measured_f32 t1, rm_measured_out_f32 out[16], rm_frame_error_detail *detail);
+int32_t rm_frame_truss_global_stiffness_f32_propagate(const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_frame_error_detail *detail);
+/* frame_global_geometric_stiffness */
+int32_t rm_frame_frame_global_geometric_stiffness_u(rm_measured n, rm_measured s0, rm_measured s1, rm_measured t0, rm_measured t1, rm_measured_out out[36], rm_frame_error_detail *detail);
+int32_t rm_frame_frame_global_geometric_stiffness_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_frame_error_detail *detail);
+int32_t rm_frame_frame_global_geometric_stiffness_f32_u(rm_measured_f32 n, rm_measured_f32 s0, rm_measured_f32 s1, rm_measured_f32 t0, rm_measured_f32 t1, rm_measured_out_f32 out[36], rm_frame_error_detail *detail);
+int32_t rm_frame_frame_global_geometric_stiffness_f32_propagate(const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_frame_error_detail *detail);
+/* frame3d_global_stiffness */
+int32_t rm_frame_frame3d_global_stiffness_u(rm_measured e, rm_measured g, rm_measured area, rm_measured iy, rm_measured iz, rm_measured j, rm_measured s0, rm_measured s1, rm_measured s2, rm_measured t0, rm_measured t1, rm_measured t2, rm_measured u0, rm_measured u1, rm_measured u2, rm_measured_out out[144], rm_frame_error_detail *detail);
+int32_t rm_frame_frame3d_global_stiffness_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_frame_error_detail *detail);
+int32_t rm_frame_frame3d_global_stiffness_f32_u(rm_measured_f32 e, rm_measured_f32 g, rm_measured_f32 area, rm_measured_f32 iy, rm_measured_f32 iz, rm_measured_f32 j, rm_measured_f32 s0, rm_measured_f32 s1, rm_measured_f32 s2, rm_measured_f32 t0, rm_measured_f32 t1, rm_measured_f32 t2, rm_measured_f32 u0, rm_measured_f32 u1, rm_measured_f32 u2, rm_measured_out_f32 out[144], rm_frame_error_detail *detail);
+int32_t rm_frame_frame3d_global_stiffness_f32_propagate(const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_frame_error_detail *detail);
+/* local_load */
+int32_t rm_frame_local_load_u(rm_measured qx, rm_measured qy, rm_measured s0, rm_measured s1, rm_measured t0, rm_measured t1, rm_measured_out out[2], rm_frame_error_detail *detail);
+int32_t rm_frame_local_load_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_frame_error_detail *detail);
+int32_t rm_frame_local_load_f32_u(rm_measured_f32 qx, rm_measured_f32 qy, rm_measured_f32 s0, rm_measured_f32 s1, rm_measured_f32 t0, rm_measured_f32 t1, rm_measured_out_f32 out[2], rm_frame_error_detail *detail);
+int32_t rm_frame_local_load_f32_propagate(const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_frame_error_detail *detail);
+/* projected_load */
+int32_t rm_frame_projected_load_u(rm_measured qy, rm_measured s0, rm_measured s1, rm_measured t0, rm_measured t1, rm_measured_out out[2], rm_frame_error_detail *detail);
+int32_t rm_frame_projected_load_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_frame_error_detail *detail);
+int32_t rm_frame_projected_load_f32_u(rm_measured_f32 qy, rm_measured_f32 s0, rm_measured_f32 s1, rm_measured_f32 t0, rm_measured_f32 t1, rm_measured_out_f32 out[2], rm_frame_error_detail *detail);
+int32_t rm_frame_projected_load_f32_propagate(const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_frame_error_detail *detail);
+/* timoshenko_global_stiffness */
+int32_t rm_frame_timoshenko_global_stiffness_u(rm_measured e, rm_measured g, rm_measured a, rm_measured a_shear, rm_measured i, rm_measured s0, rm_measured s1, rm_measured t0, rm_measured t1, rm_measured_out out[36], rm_frame_error_detail *detail);
+int32_t rm_frame_timoshenko_global_stiffness_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_frame_error_detail *detail);
+int32_t rm_frame_timoshenko_global_stiffness_f32_u(rm_measured_f32 e, rm_measured_f32 g, rm_measured_f32 a, rm_measured_f32 a_shear, rm_measured_f32 i, rm_measured_f32 s0, rm_measured_f32 s1, rm_measured_f32 t0, rm_measured_f32 t1, rm_measured_out_f32 out[36], rm_frame_error_detail *detail);
+int32_t rm_frame_timoshenko_global_stiffness_f32_propagate(const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_frame_error_detail *detail);
+/* released_fixed_end */
+int32_t rm_frame_released_fixed_end_u(rm_measured l, rm_measured f0, rm_measured f1, rm_measured f2, rm_measured f3, rm_measured f4, rm_measured f5, int32_t release, rm_measured_out out[6], rm_frame_error_detail *detail);
+int32_t rm_frame_released_fixed_end_propagate(const double *value, const double *std_dev, const double *corr, int32_t release, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_frame_error_detail *detail);
+int32_t rm_frame_released_fixed_end_f32_u(rm_measured_f32 l, rm_measured_f32 f0, rm_measured_f32 f1, rm_measured_f32 f2, rm_measured_f32 f3, rm_measured_f32 f4, rm_measured_f32 f5, int32_t release, rm_measured_out_f32 out[6], rm_frame_error_detail *detail);
+int32_t rm_frame_released_fixed_end_f32_propagate(const float *value, const float *std_dev, const float *corr, int32_t release, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_frame_error_detail *detail);
+/* spring_fixed_end */
+int32_t rm_frame_spring_fixed_end_u(rm_measured e, rm_measured i, rm_measured l, rm_measured k1, rm_measured k2, rm_measured f0, rm_measured f1, rm_measured f2, rm_measured f3, rm_measured f4, rm_measured f5, rm_measured_out out[6], rm_frame_error_detail *detail);
+int32_t rm_frame_spring_fixed_end_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_frame_error_detail *detail);
+int32_t rm_frame_spring_fixed_end_f32_u(rm_measured_f32 e, rm_measured_f32 i, rm_measured_f32 l, rm_measured_f32 k1, rm_measured_f32 k2, rm_measured_f32 f0, rm_measured_f32 f1, rm_measured_f32 f2, rm_measured_f32 f3, rm_measured_f32 f4, rm_measured_f32 f5, rm_measured_out_f32 out[6], rm_frame_error_detail *detail);
+int32_t rm_frame_spring_fixed_end_f32_propagate(const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_frame_error_detail *detail);
+/* section_forces */
+int32_t rm_frame_section_forces_u(rm_measured q0, rm_measured q1, rm_measured q2, rm_measured q3, rm_measured q4, rm_measured q5, rm_measured w, rm_measured n, rm_measured l, rm_measured x, rm_measured_out out[3], rm_frame_error_detail *detail);
+int32_t rm_frame_section_forces_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_frame_error_detail *detail);
+int32_t rm_frame_section_forces_f32_u(rm_measured_f32 q0, rm_measured_f32 q1, rm_measured_f32 q2, rm_measured_f32 q3, rm_measured_f32 q4, rm_measured_f32 q5, rm_measured_f32 w, rm_measured_f32 n, rm_measured_f32 l, rm_measured_f32 x, rm_measured_out_f32 out[3], rm_frame_error_detail *detail);
+int32_t rm_frame_section_forces_f32_propagate(const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_frame_error_detail *detail);
+/* section_deflection */
+int32_t rm_frame_section_deflection_u(rm_measured d0, rm_measured d1, rm_measured d2, rm_measured d3, rm_measured d4, rm_measured d5, rm_measured e, rm_measured i, rm_measured w, rm_measured l, rm_measured x, rm_measured_out out[2], rm_frame_error_detail *detail);
+int32_t rm_frame_section_deflection_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_frame_error_detail *detail);
+int32_t rm_frame_section_deflection_f32_u(rm_measured_f32 d0, rm_measured_f32 d1, rm_measured_f32 d2, rm_measured_f32 d3, rm_measured_f32 d4, rm_measured_f32 d5, rm_measured_f32 e, rm_measured_f32 i, rm_measured_f32 w, rm_measured_f32 l, rm_measured_f32 x, rm_measured_out_f32 out[2], rm_frame_error_detail *detail);
+int32_t rm_frame_section_deflection_f32_propagate(const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_frame_error_detail *detail);
+/* section_forces_point */
+int32_t rm_frame_section_forces_point_u(rm_measured q0, rm_measured q1, rm_measured q2, rm_measured q3, rm_measured q4, rm_measured q5, rm_measured p, rm_measured a, rm_measured l, rm_measured x, rm_measured_out out[3], rm_frame_error_detail *detail);
+int32_t rm_frame_section_forces_point_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_frame_error_detail *detail);
+int32_t rm_frame_section_forces_point_f32_u(rm_measured_f32 q0, rm_measured_f32 q1, rm_measured_f32 q2, rm_measured_f32 q3, rm_measured_f32 q4, rm_measured_f32 q5, rm_measured_f32 p, rm_measured_f32 a, rm_measured_f32 l, rm_measured_f32 x, rm_measured_out_f32 out[3], rm_frame_error_detail *detail);
+int32_t rm_frame_section_forces_point_f32_propagate(const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_frame_error_detail *detail);
+/* section_forces_couple */
+int32_t rm_frame_section_forces_couple_u(rm_measured q0, rm_measured q1, rm_measured q2, rm_measured q3, rm_measured q4, rm_measured q5, rm_measured m, rm_measured a, rm_measured l, rm_measured x, rm_measured_out out[3], rm_frame_error_detail *detail);
+int32_t rm_frame_section_forces_couple_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_frame_error_detail *detail);
+int32_t rm_frame_section_forces_couple_f32_u(rm_measured_f32 q0, rm_measured_f32 q1, rm_measured_f32 q2, rm_measured_f32 q3, rm_measured_f32 q4, rm_measured_f32 q5, rm_measured_f32 m, rm_measured_f32 a, rm_measured_f32 l, rm_measured_f32 x, rm_measured_out_f32 out[3], rm_frame_error_detail *detail);
+int32_t rm_frame_section_forces_couple_f32_propagate(const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_frame_error_detail *detail);
+/* section_forces_linear */
+int32_t rm_frame_section_forces_linear_u(rm_measured q0, rm_measured q1, rm_measured q2, rm_measured q3, rm_measured q4, rm_measured q5, rm_measured w1, rm_measured w2, rm_measured a, rm_measured b, rm_measured l, rm_measured x, rm_measured_out out[3], rm_frame_error_detail *detail);
+int32_t rm_frame_section_forces_linear_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_frame_error_detail *detail);
+int32_t rm_frame_section_forces_linear_f32_u(rm_measured_f32 q0, rm_measured_f32 q1, rm_measured_f32 q2, rm_measured_f32 q3, rm_measured_f32 q4, rm_measured_f32 q5, rm_measured_f32 w1, rm_measured_f32 w2, rm_measured_f32 a, rm_measured_f32 b, rm_measured_f32 l, rm_measured_f32 x, rm_measured_out_f32 out[3], rm_frame_error_detail *detail);
+int32_t rm_frame_section_forces_linear_f32_propagate(const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_frame_error_detail *detail);
+/* section_deflection_point */
+int32_t rm_frame_section_deflection_point_u(rm_measured d0, rm_measured d1, rm_measured d2, rm_measured d3, rm_measured d4, rm_measured d5, rm_measured e, rm_measured i, rm_measured p, rm_measured a, rm_measured l, rm_measured x, rm_measured_out out[2], rm_frame_error_detail *detail);
+int32_t rm_frame_section_deflection_point_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_frame_error_detail *detail);
+int32_t rm_frame_section_deflection_point_f32_u(rm_measured_f32 d0, rm_measured_f32 d1, rm_measured_f32 d2, rm_measured_f32 d3, rm_measured_f32 d4, rm_measured_f32 d5, rm_measured_f32 e, rm_measured_f32 i, rm_measured_f32 p, rm_measured_f32 a, rm_measured_f32 l, rm_measured_f32 x, rm_measured_out_f32 out[2], rm_frame_error_detail *detail);
+int32_t rm_frame_section_deflection_point_f32_propagate(const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_frame_error_detail *detail);
+/* section_deflection_couple */
+int32_t rm_frame_section_deflection_couple_u(rm_measured d0, rm_measured d1, rm_measured d2, rm_measured d3, rm_measured d4, rm_measured d5, rm_measured e, rm_measured i, rm_measured m, rm_measured a, rm_measured l, rm_measured x, rm_measured_out out[2], rm_frame_error_detail *detail);
+int32_t rm_frame_section_deflection_couple_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_frame_error_detail *detail);
+int32_t rm_frame_section_deflection_couple_f32_u(rm_measured_f32 d0, rm_measured_f32 d1, rm_measured_f32 d2, rm_measured_f32 d3, rm_measured_f32 d4, rm_measured_f32 d5, rm_measured_f32 e, rm_measured_f32 i, rm_measured_f32 m, rm_measured_f32 a, rm_measured_f32 l, rm_measured_f32 x, rm_measured_out_f32 out[2], rm_frame_error_detail *detail);
+int32_t rm_frame_section_deflection_couple_f32_propagate(const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_frame_error_detail *detail);
+/* section_deflection_linear */
+int32_t rm_frame_section_deflection_linear_u(rm_measured d0, rm_measured d1, rm_measured d2, rm_measured d3, rm_measured d4, rm_measured d5, rm_measured e, rm_measured i, rm_measured w1, rm_measured w2, rm_measured a, rm_measured b, rm_measured l, rm_measured x, rm_measured_out out[2], rm_frame_error_detail *detail);
+int32_t rm_frame_section_deflection_linear_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_frame_error_detail *detail);
+int32_t rm_frame_section_deflection_linear_f32_u(rm_measured_f32 d0, rm_measured_f32 d1, rm_measured_f32 d2, rm_measured_f32 d3, rm_measured_f32 d4, rm_measured_f32 d5, rm_measured_f32 e, rm_measured_f32 i, rm_measured_f32 w1, rm_measured_f32 w2, rm_measured_f32 a, rm_measured_f32 b, rm_measured_f32 l, rm_measured_f32 x, rm_measured_out_f32 out[2], rm_frame_error_detail *detail);
+int32_t rm_frame_section_deflection_linear_f32_propagate(const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_frame_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif

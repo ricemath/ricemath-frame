@@ -885,6 +885,77 @@
       }
     },
     {
+      "id": "FRAME_GLOBAL_GEOMETRIC_STIFFNESS_U",
+      "name": "FRAME_GLOBAL_GEOMETRIC_STIFFNESS_U",
+      "description": "The uncertain form of FRAME_GLOBAL_GEOMETRIC_STIFFNESS: value, std_dev and note for each output.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Value of n, as in FRAME_GLOBAL_GEOMETRIC_STIFFNESS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s0",
+          "description": "Value of s0, as in FRAME_GLOBAL_GEOMETRIC_STIFFNESS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s1",
+          "description": "Value of s1, as in FRAME_GLOBAL_GEOMETRIC_STIFFNESS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t0",
+          "description": "Value of t0, as in FRAME_GLOBAL_GEOMETRIC_STIFFNESS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t1",
+          "description": "Value of t1, as in FRAME_GLOBAL_GEOMETRIC_STIFFNESS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_n",
+          "description": "Standard deviation of n, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_s0",
+          "description": "Standard deviation of s0, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_s1",
+          "description": "Standard deviation of s1, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_t0",
+          "description": "Standard deviation of t0, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_t1",
+          "description": "Standard deviation of t1, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "FRAME_GLOBAL_STIFFNESS",
       "name": "FRAME_GLOBAL_STIFFNESS",
       "description": "The global stiffness of a plane frame element.",
@@ -918,6 +989,101 @@
           "description": "End coordinates [x, y] (m), finite and distinct from start, read row by row.",
           "type": "number",
           "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FRAME_GLOBAL_STIFFNESS_U",
+      "name": "FRAME_GLOBAL_STIFFNESS_U",
+      "description": "The uncertain form of FRAME_GLOBAL_STIFFNESS: value, std_dev and note for each output.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Value of e, as in FRAME_GLOBAL_STIFFNESS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Value of a, as in FRAME_GLOBAL_STIFFNESS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "i",
+          "description": "Value of i, as in FRAME_GLOBAL_STIFFNESS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s0",
+          "description": "Value of s0, as in FRAME_GLOBAL_STIFFNESS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s1",
+          "description": "Value of s1, as in FRAME_GLOBAL_STIFFNESS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t0",
+          "description": "Value of t0, as in FRAME_GLOBAL_STIFFNESS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t1",
+          "description": "Value of t1, as in FRAME_GLOBAL_STIFFNESS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_e",
+          "description": "Standard deviation of e, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_a",
+          "description": "Standard deviation of a, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_i",
+          "description": "Standard deviation of i, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_s0",
+          "description": "Standard deviation of s0, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_s1",
+          "description": "Standard deviation of s1, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_t0",
+          "description": "Standard deviation of t0, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_t1",
+          "description": "Standard deviation of t1, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
         }
       ],
       "result": {
@@ -1412,6 +1578,197 @@
       }
     },
     {
+      "id": "FRAME3D_GLOBAL_STIFFNESS_U",
+      "name": "FRAME3D_GLOBAL_STIFFNESS_U",
+      "description": "The uncertain form of FRAME3D_GLOBAL_STIFFNESS: value, std_dev and note for each output.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Value of e, as in FRAME3D_GLOBAL_STIFFNESS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Value of g, as in FRAME3D_GLOBAL_STIFFNESS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "area",
+          "description": "Value of area, as in FRAME3D_GLOBAL_STIFFNESS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "iy",
+          "description": "Value of iy, as in FRAME3D_GLOBAL_STIFFNESS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "iz",
+          "description": "Value of iz, as in FRAME3D_GLOBAL_STIFFNESS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "j",
+          "description": "Value of j, as in FRAME3D_GLOBAL_STIFFNESS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s0",
+          "description": "Value of s0, as in FRAME3D_GLOBAL_STIFFNESS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s1",
+          "description": "Value of s1, as in FRAME3D_GLOBAL_STIFFNESS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s2",
+          "description": "Value of s2, as in FRAME3D_GLOBAL_STIFFNESS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t0",
+          "description": "Value of t0, as in FRAME3D_GLOBAL_STIFFNESS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t1",
+          "description": "Value of t1, as in FRAME3D_GLOBAL_STIFFNESS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t2",
+          "description": "Value of t2, as in FRAME3D_GLOBAL_STIFFNESS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u0",
+          "description": "Value of u0, as in FRAME3D_GLOBAL_STIFFNESS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u1",
+          "description": "Value of u1, as in FRAME3D_GLOBAL_STIFFNESS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u2",
+          "description": "Value of u2, as in FRAME3D_GLOBAL_STIFFNESS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_e",
+          "description": "Standard deviation of e, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_g",
+          "description": "Standard deviation of g, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_area",
+          "description": "Standard deviation of area, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_iy",
+          "description": "Standard deviation of iy, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_iz",
+          "description": "Standard deviation of iz, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_j",
+          "description": "Standard deviation of j, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_s0",
+          "description": "Standard deviation of s0, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_s1",
+          "description": "Standard deviation of s1, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_s2",
+          "description": "Standard deviation of s2, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_t0",
+          "description": "Standard deviation of t0, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_t1",
+          "description": "Standard deviation of t1, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_t2",
+          "description": "Standard deviation of t2, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_u0",
+          "description": "Standard deviation of u0, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_u1",
+          "description": "Standard deviation of u1, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_u2",
+          "description": "Standard deviation of u2, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "FRAME3D_LOCAL_STIFFNESS",
       "name": "FRAME3D_LOCAL_STIFFNESS",
       "description": "Local stiffness of a space frame member.",
@@ -1804,6 +2161,89 @@
       }
     },
     {
+      "id": "LOCAL_LOAD_U",
+      "name": "LOCAL_LOAD_U",
+      "description": "The uncertain form of LOCAL_LOAD: value, std_dev and note for each output.",
+      "parameters": [
+        {
+          "name": "qx",
+          "description": "Value of qx, as in LOCAL_LOAD.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "qy",
+          "description": "Value of qy, as in LOCAL_LOAD.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s0",
+          "description": "Value of s0, as in LOCAL_LOAD.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s1",
+          "description": "Value of s1, as in LOCAL_LOAD.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t0",
+          "description": "Value of t0, as in LOCAL_LOAD.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t1",
+          "description": "Value of t1, as in LOCAL_LOAD.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_qx",
+          "description": "Standard deviation of qx, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_qy",
+          "description": "Standard deviation of qy, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_s0",
+          "description": "Standard deviation of s0, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_s1",
+          "description": "Standard deviation of s1, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_t0",
+          "description": "Standard deviation of t0, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_t1",
+          "description": "Standard deviation of t1, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "MEMBER_END_FORCES",
       "name": "MEMBER_END_FORCES",
       "description": "Recover local member end forces.",
@@ -1862,6 +2302,77 @@
       }
     },
     {
+      "id": "PROJECTED_LOAD_U",
+      "name": "PROJECTED_LOAD_U",
+      "description": "The uncertain form of PROJECTED_LOAD: value, std_dev and note for each output.",
+      "parameters": [
+        {
+          "name": "qy",
+          "description": "Value of qy, as in PROJECTED_LOAD.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s0",
+          "description": "Value of s0, as in PROJECTED_LOAD.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s1",
+          "description": "Value of s1, as in PROJECTED_LOAD.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t0",
+          "description": "Value of t0, as in PROJECTED_LOAD.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t1",
+          "description": "Value of t1, as in PROJECTED_LOAD.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_qy",
+          "description": "Standard deviation of qy, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_s0",
+          "description": "Standard deviation of s0, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_s1",
+          "description": "Standard deviation of s1, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_t0",
+          "description": "Standard deviation of t0, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_t1",
+          "description": "Standard deviation of t1, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "RELEASED_FIXED_END",
       "name": "RELEASED_FIXED_END",
       "description": "Condense fixed-end forces for hinges.",
@@ -1881,6 +2392,107 @@
         {
           "name": "release",
           "description": "Unitless enum: 0 Neither, 1 Start, 2 End, 3 Both.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RELEASED_FIXED_END_U",
+      "name": "RELEASED_FIXED_END_U",
+      "description": "The uncertain form of RELEASED_FIXED_END: value, std_dev and note for each output.",
+      "parameters": [
+        {
+          "name": "l",
+          "description": "Value of l, as in RELEASED_FIXED_END.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "f0",
+          "description": "Value of f0, as in RELEASED_FIXED_END.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "f1",
+          "description": "Value of f1, as in RELEASED_FIXED_END.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "f2",
+          "description": "Value of f2, as in RELEASED_FIXED_END.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "f3",
+          "description": "Value of f3, as in RELEASED_FIXED_END.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "f4",
+          "description": "Value of f4, as in RELEASED_FIXED_END.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "f5",
+          "description": "Value of f5, as in RELEASED_FIXED_END.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "release",
+          "description": "Release code as in the plain function; it has no standard deviation.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_l",
+          "description": "Standard deviation of l, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_f0",
+          "description": "Standard deviation of f0, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_f1",
+          "description": "Standard deviation of f1, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_f2",
+          "description": "Standard deviation of f2, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_f3",
+          "description": "Standard deviation of f3, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_f4",
+          "description": "Standard deviation of f4, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_f5",
+          "description": "Standard deviation of f5, same unit; an empty cell counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -2097,6 +2709,161 @@
       }
     },
     {
+      "id": "SECTION_DEFLECTION_COUPLE_U",
+      "name": "SECTION_DEFLECTION_COUPLE_U",
+      "description": "The uncertain form of SECTION_DEFLECTION_COUPLE: value, std_dev and note for each output.",
+      "parameters": [
+        {
+          "name": "d0",
+          "description": "Value of d0, as in SECTION_DEFLECTION_COUPLE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d1",
+          "description": "Value of d1, as in SECTION_DEFLECTION_COUPLE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d2",
+          "description": "Value of d2, as in SECTION_DEFLECTION_COUPLE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d3",
+          "description": "Value of d3, as in SECTION_DEFLECTION_COUPLE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d4",
+          "description": "Value of d4, as in SECTION_DEFLECTION_COUPLE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d5",
+          "description": "Value of d5, as in SECTION_DEFLECTION_COUPLE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e",
+          "description": "Value of e, as in SECTION_DEFLECTION_COUPLE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "i",
+          "description": "Value of i, as in SECTION_DEFLECTION_COUPLE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Value of m, as in SECTION_DEFLECTION_COUPLE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Value of a, as in SECTION_DEFLECTION_COUPLE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Value of l, as in SECTION_DEFLECTION_COUPLE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Value of x, as in SECTION_DEFLECTION_COUPLE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_d0",
+          "description": "Standard deviation of d0, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_d1",
+          "description": "Standard deviation of d1, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_d2",
+          "description": "Standard deviation of d2, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_d3",
+          "description": "Standard deviation of d3, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_d4",
+          "description": "Standard deviation of d4, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_d5",
+          "description": "Standard deviation of d5, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_e",
+          "description": "Standard deviation of e, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_i",
+          "description": "Standard deviation of i, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_m",
+          "description": "Standard deviation of m, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_a",
+          "description": "Standard deviation of a, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_l",
+          "description": "Standard deviation of l, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_x",
+          "description": "Standard deviation of x, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "SECTION_DEFLECTION_LINEAR",
       "name": "SECTION_DEFLECTION_LINEAR",
       "description": "Local section displacements under a partial linear load.",
@@ -2134,6 +2901,185 @@
         {
           "name": "x",
           "description": "Station from start (length), finite in [0,l].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SECTION_DEFLECTION_LINEAR_U",
+      "name": "SECTION_DEFLECTION_LINEAR_U",
+      "description": "The uncertain form of SECTION_DEFLECTION_LINEAR: value, std_dev and note for each output.",
+      "parameters": [
+        {
+          "name": "d0",
+          "description": "Value of d0, as in SECTION_DEFLECTION_LINEAR.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d1",
+          "description": "Value of d1, as in SECTION_DEFLECTION_LINEAR.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d2",
+          "description": "Value of d2, as in SECTION_DEFLECTION_LINEAR.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d3",
+          "description": "Value of d3, as in SECTION_DEFLECTION_LINEAR.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d4",
+          "description": "Value of d4, as in SECTION_DEFLECTION_LINEAR.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d5",
+          "description": "Value of d5, as in SECTION_DEFLECTION_LINEAR.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e",
+          "description": "Value of e, as in SECTION_DEFLECTION_LINEAR.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "i",
+          "description": "Value of i, as in SECTION_DEFLECTION_LINEAR.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "w1",
+          "description": "Value of w1, as in SECTION_DEFLECTION_LINEAR.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "w2",
+          "description": "Value of w2, as in SECTION_DEFLECTION_LINEAR.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Value of a, as in SECTION_DEFLECTION_LINEAR.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Value of b, as in SECTION_DEFLECTION_LINEAR.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Value of l, as in SECTION_DEFLECTION_LINEAR.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Value of x, as in SECTION_DEFLECTION_LINEAR.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_d0",
+          "description": "Standard deviation of d0, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_d1",
+          "description": "Standard deviation of d1, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_d2",
+          "description": "Standard deviation of d2, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_d3",
+          "description": "Standard deviation of d3, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_d4",
+          "description": "Standard deviation of d4, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_d5",
+          "description": "Standard deviation of d5, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_e",
+          "description": "Standard deviation of e, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_i",
+          "description": "Standard deviation of i, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_w1",
+          "description": "Standard deviation of w1, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_w2",
+          "description": "Standard deviation of w2, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_a",
+          "description": "Standard deviation of a, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_b",
+          "description": "Standard deviation of b, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_l",
+          "description": "Standard deviation of l, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_x",
+          "description": "Standard deviation of x, same unit; an empty cell counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -2187,6 +3133,304 @@
         {
           "name": "x",
           "description": "Station from start (length), finite in [0,l].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SECTION_DEFLECTION_POINT_U",
+      "name": "SECTION_DEFLECTION_POINT_U",
+      "description": "The uncertain form of SECTION_DEFLECTION_POINT: value, std_dev and note for each output.",
+      "parameters": [
+        {
+          "name": "d0",
+          "description": "Value of d0, as in SECTION_DEFLECTION_POINT.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d1",
+          "description": "Value of d1, as in SECTION_DEFLECTION_POINT.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d2",
+          "description": "Value of d2, as in SECTION_DEFLECTION_POINT.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d3",
+          "description": "Value of d3, as in SECTION_DEFLECTION_POINT.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d4",
+          "description": "Value of d4, as in SECTION_DEFLECTION_POINT.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d5",
+          "description": "Value of d5, as in SECTION_DEFLECTION_POINT.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e",
+          "description": "Value of e, as in SECTION_DEFLECTION_POINT.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "i",
+          "description": "Value of i, as in SECTION_DEFLECTION_POINT.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Value of p, as in SECTION_DEFLECTION_POINT.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Value of a, as in SECTION_DEFLECTION_POINT.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Value of l, as in SECTION_DEFLECTION_POINT.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Value of x, as in SECTION_DEFLECTION_POINT.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_d0",
+          "description": "Standard deviation of d0, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_d1",
+          "description": "Standard deviation of d1, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_d2",
+          "description": "Standard deviation of d2, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_d3",
+          "description": "Standard deviation of d3, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_d4",
+          "description": "Standard deviation of d4, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_d5",
+          "description": "Standard deviation of d5, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_e",
+          "description": "Standard deviation of e, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_i",
+          "description": "Standard deviation of i, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_p",
+          "description": "Standard deviation of p, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_a",
+          "description": "Standard deviation of a, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_l",
+          "description": "Standard deviation of l, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_x",
+          "description": "Standard deviation of x, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SECTION_DEFLECTION_U",
+      "name": "SECTION_DEFLECTION_U",
+      "description": "The uncertain form of SECTION_DEFLECTION: value, std_dev and note for each output.",
+      "parameters": [
+        {
+          "name": "d0",
+          "description": "Value of d0, as in SECTION_DEFLECTION.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d1",
+          "description": "Value of d1, as in SECTION_DEFLECTION.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d2",
+          "description": "Value of d2, as in SECTION_DEFLECTION.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d3",
+          "description": "Value of d3, as in SECTION_DEFLECTION.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d4",
+          "description": "Value of d4, as in SECTION_DEFLECTION.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d5",
+          "description": "Value of d5, as in SECTION_DEFLECTION.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e",
+          "description": "Value of e, as in SECTION_DEFLECTION.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "i",
+          "description": "Value of i, as in SECTION_DEFLECTION.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "w",
+          "description": "Value of w, as in SECTION_DEFLECTION.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Value of l, as in SECTION_DEFLECTION.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Value of x, as in SECTION_DEFLECTION.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_d0",
+          "description": "Standard deviation of d0, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_d1",
+          "description": "Standard deviation of d1, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_d2",
+          "description": "Standard deviation of d2, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_d3",
+          "description": "Standard deviation of d3, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_d4",
+          "description": "Standard deviation of d4, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_d5",
+          "description": "Standard deviation of d5, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_e",
+          "description": "Standard deviation of e, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_i",
+          "description": "Standard deviation of i, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_w",
+          "description": "Standard deviation of w, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_l",
+          "description": "Standard deviation of l, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_x",
+          "description": "Standard deviation of x, same unit; an empty cell counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -2279,6 +3523,137 @@
       }
     },
     {
+      "id": "SECTION_FORCES_COUPLE_U",
+      "name": "SECTION_FORCES_COUPLE_U",
+      "description": "The uncertain form of SECTION_FORCES_COUPLE: value, std_dev and note for each output.",
+      "parameters": [
+        {
+          "name": "q0",
+          "description": "Value of q0, as in SECTION_FORCES_COUPLE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "q1",
+          "description": "Value of q1, as in SECTION_FORCES_COUPLE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "q2",
+          "description": "Value of q2, as in SECTION_FORCES_COUPLE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "q3",
+          "description": "Value of q3, as in SECTION_FORCES_COUPLE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "q4",
+          "description": "Value of q4, as in SECTION_FORCES_COUPLE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "q5",
+          "description": "Value of q5, as in SECTION_FORCES_COUPLE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Value of m, as in SECTION_FORCES_COUPLE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Value of a, as in SECTION_FORCES_COUPLE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Value of l, as in SECTION_FORCES_COUPLE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Value of x, as in SECTION_FORCES_COUPLE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_q0",
+          "description": "Standard deviation of q0, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_q1",
+          "description": "Standard deviation of q1, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_q2",
+          "description": "Standard deviation of q2, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_q3",
+          "description": "Standard deviation of q3, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_q4",
+          "description": "Standard deviation of q4, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_q5",
+          "description": "Standard deviation of q5, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_m",
+          "description": "Standard deviation of m, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_a",
+          "description": "Standard deviation of a, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_l",
+          "description": "Standard deviation of l, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_x",
+          "description": "Standard deviation of x, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "SECTION_FORCES_LINEAR",
       "name": "SECTION_FORCES_LINEAR",
       "description": "Local section forces under a partial linear load.",
@@ -2332,6 +3707,161 @@
       }
     },
     {
+      "id": "SECTION_FORCES_LINEAR_U",
+      "name": "SECTION_FORCES_LINEAR_U",
+      "description": "The uncertain form of SECTION_FORCES_LINEAR: value, std_dev and note for each output.",
+      "parameters": [
+        {
+          "name": "q0",
+          "description": "Value of q0, as in SECTION_FORCES_LINEAR.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "q1",
+          "description": "Value of q1, as in SECTION_FORCES_LINEAR.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "q2",
+          "description": "Value of q2, as in SECTION_FORCES_LINEAR.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "q3",
+          "description": "Value of q3, as in SECTION_FORCES_LINEAR.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "q4",
+          "description": "Value of q4, as in SECTION_FORCES_LINEAR.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "q5",
+          "description": "Value of q5, as in SECTION_FORCES_LINEAR.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "w1",
+          "description": "Value of w1, as in SECTION_FORCES_LINEAR.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "w2",
+          "description": "Value of w2, as in SECTION_FORCES_LINEAR.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Value of a, as in SECTION_FORCES_LINEAR.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Value of b, as in SECTION_FORCES_LINEAR.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Value of l, as in SECTION_FORCES_LINEAR.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Value of x, as in SECTION_FORCES_LINEAR.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_q0",
+          "description": "Standard deviation of q0, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_q1",
+          "description": "Standard deviation of q1, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_q2",
+          "description": "Standard deviation of q2, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_q3",
+          "description": "Standard deviation of q3, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_q4",
+          "description": "Standard deviation of q4, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_q5",
+          "description": "Standard deviation of q5, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_w1",
+          "description": "Standard deviation of w1, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_w2",
+          "description": "Standard deviation of w2, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_a",
+          "description": "Standard deviation of a, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_b",
+          "description": "Standard deviation of b, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_l",
+          "description": "Standard deviation of l, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_x",
+          "description": "Standard deviation of x, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "SECTION_FORCES_POINT",
       "name": "SECTION_FORCES_POINT",
       "description": "Local section forces under a transverse point load; left value at a.",
@@ -2363,6 +3893,268 @@
         {
           "name": "x",
           "description": "Station from start (length), finite in [0,l].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SECTION_FORCES_POINT_U",
+      "name": "SECTION_FORCES_POINT_U",
+      "description": "The uncertain form of SECTION_FORCES_POINT: value, std_dev and note for each output.",
+      "parameters": [
+        {
+          "name": "q0",
+          "description": "Value of q0, as in SECTION_FORCES_POINT.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "q1",
+          "description": "Value of q1, as in SECTION_FORCES_POINT.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "q2",
+          "description": "Value of q2, as in SECTION_FORCES_POINT.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "q3",
+          "description": "Value of q3, as in SECTION_FORCES_POINT.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "q4",
+          "description": "Value of q4, as in SECTION_FORCES_POINT.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "q5",
+          "description": "Value of q5, as in SECTION_FORCES_POINT.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Value of p, as in SECTION_FORCES_POINT.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Value of a, as in SECTION_FORCES_POINT.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Value of l, as in SECTION_FORCES_POINT.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Value of x, as in SECTION_FORCES_POINT.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_q0",
+          "description": "Standard deviation of q0, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_q1",
+          "description": "Standard deviation of q1, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_q2",
+          "description": "Standard deviation of q2, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_q3",
+          "description": "Standard deviation of q3, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_q4",
+          "description": "Standard deviation of q4, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_q5",
+          "description": "Standard deviation of q5, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_p",
+          "description": "Standard deviation of p, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_a",
+          "description": "Standard deviation of a, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_l",
+          "description": "Standard deviation of l, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_x",
+          "description": "Standard deviation of x, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SECTION_FORCES_U",
+      "name": "SECTION_FORCES_U",
+      "description": "The uncertain form of SECTION_FORCES: value, std_dev and note for each output.",
+      "parameters": [
+        {
+          "name": "q0",
+          "description": "Value of q0, as in SECTION_FORCES.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "q1",
+          "description": "Value of q1, as in SECTION_FORCES.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "q2",
+          "description": "Value of q2, as in SECTION_FORCES.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "q3",
+          "description": "Value of q3, as in SECTION_FORCES.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "q4",
+          "description": "Value of q4, as in SECTION_FORCES.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "q5",
+          "description": "Value of q5, as in SECTION_FORCES.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "w",
+          "description": "Value of w, as in SECTION_FORCES.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Value of n, as in SECTION_FORCES.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Value of l, as in SECTION_FORCES.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Value of x, as in SECTION_FORCES.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_q0",
+          "description": "Standard deviation of q0, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_q1",
+          "description": "Standard deviation of q1, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_q2",
+          "description": "Standard deviation of q2, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_q3",
+          "description": "Standard deviation of q3, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_q4",
+          "description": "Standard deviation of q4, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_q5",
+          "description": "Standard deviation of q5, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_w",
+          "description": "Standard deviation of w, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_n",
+          "description": "Standard deviation of n, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_l",
+          "description": "Standard deviation of l, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_x",
+          "description": "Standard deviation of x, same unit; an empty cell counts as 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -2412,6 +4204,149 @@
           "description": "Six finite local entries [N1,V1,M1,N2,V2,M2] (force, force times length).",
           "type": "number",
           "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SPRING_FIXED_END_U",
+      "name": "SPRING_FIXED_END_U",
+      "description": "The uncertain form of SPRING_FIXED_END: value, std_dev and note for each output.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Value of e, as in SPRING_FIXED_END.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "i",
+          "description": "Value of i, as in SPRING_FIXED_END.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Value of l, as in SPRING_FIXED_END.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k1",
+          "description": "Value of k1, as in SPRING_FIXED_END.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k2",
+          "description": "Value of k2, as in SPRING_FIXED_END.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "f0",
+          "description": "Value of f0, as in SPRING_FIXED_END.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "f1",
+          "description": "Value of f1, as in SPRING_FIXED_END.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "f2",
+          "description": "Value of f2, as in SPRING_FIXED_END.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "f3",
+          "description": "Value of f3, as in SPRING_FIXED_END.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "f4",
+          "description": "Value of f4, as in SPRING_FIXED_END.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "f5",
+          "description": "Value of f5, as in SPRING_FIXED_END.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_e",
+          "description": "Standard deviation of e, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_i",
+          "description": "Standard deviation of i, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_l",
+          "description": "Standard deviation of l, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_k1",
+          "description": "Standard deviation of k1, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_k2",
+          "description": "Standard deviation of k2, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_f0",
+          "description": "Standard deviation of f0, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_f1",
+          "description": "Standard deviation of f1, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_f2",
+          "description": "Standard deviation of f2, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_f3",
+          "description": "Standard deviation of f3, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_f4",
+          "description": "Standard deviation of f4, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_f5",
+          "description": "Standard deviation of f5, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
         }
       ],
       "result": {
@@ -2603,6 +4538,125 @@
       }
     },
     {
+      "id": "TIMOSHENKO_GLOBAL_STIFFNESS_U",
+      "name": "TIMOSHENKO_GLOBAL_STIFFNESS_U",
+      "description": "The uncertain form of TIMOSHENKO_GLOBAL_STIFFNESS: value, std_dev and note for each output.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Value of e, as in TIMOSHENKO_GLOBAL_STIFFNESS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Value of g, as in TIMOSHENKO_GLOBAL_STIFFNESS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Value of a, as in TIMOSHENKO_GLOBAL_STIFFNESS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a_shear",
+          "description": "Value of a_shear, as in TIMOSHENKO_GLOBAL_STIFFNESS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "i",
+          "description": "Value of i, as in TIMOSHENKO_GLOBAL_STIFFNESS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s0",
+          "description": "Value of s0, as in TIMOSHENKO_GLOBAL_STIFFNESS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s1",
+          "description": "Value of s1, as in TIMOSHENKO_GLOBAL_STIFFNESS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t0",
+          "description": "Value of t0, as in TIMOSHENKO_GLOBAL_STIFFNESS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t1",
+          "description": "Value of t1, as in TIMOSHENKO_GLOBAL_STIFFNESS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_e",
+          "description": "Standard deviation of e, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_g",
+          "description": "Standard deviation of g, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_a",
+          "description": "Standard deviation of a, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_a_shear",
+          "description": "Standard deviation of a_shear, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_i",
+          "description": "Standard deviation of i, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_s0",
+          "description": "Standard deviation of s0, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_s1",
+          "description": "Standard deviation of s1, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_t0",
+          "description": "Standard deviation of t0, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_t1",
+          "description": "Standard deviation of t1, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "TIMOSHENKO_LOCAL_STIFFNESS",
       "name": "TIMOSHENKO_LOCAL_STIFFNESS",
       "description": "Local stiffness including shear deformation.",
@@ -2760,6 +4814,89 @@
           "description": "End coordinates [x, y] (m), finite and distinct from start, read row by row.",
           "type": "number",
           "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TRUSS_GLOBAL_STIFFNESS_U",
+      "name": "TRUSS_GLOBAL_STIFFNESS_U",
+      "description": "The uncertain form of TRUSS_GLOBAL_STIFFNESS: value, std_dev and note for each output.",
+      "parameters": [
+        {
+          "name": "e",
+          "description": "Value of e, as in TRUSS_GLOBAL_STIFFNESS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Value of a, as in TRUSS_GLOBAL_STIFFNESS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s0",
+          "description": "Value of s0, as in TRUSS_GLOBAL_STIFFNESS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "s1",
+          "description": "Value of s1, as in TRUSS_GLOBAL_STIFFNESS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t0",
+          "description": "Value of t0, as in TRUSS_GLOBAL_STIFFNESS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t1",
+          "description": "Value of t1, as in TRUSS_GLOBAL_STIFFNESS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_e",
+          "description": "Standard deviation of e, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_a",
+          "description": "Standard deviation of a, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_s0",
+          "description": "Standard deviation of s0, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_s1",
+          "description": "Standard deviation of s1, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_t0",
+          "description": "Standard deviation of t0, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd_t1",
+          "description": "Standard deviation of t1, same unit; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
         }
       ],
       "result": {

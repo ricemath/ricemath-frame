@@ -11,7 +11,7 @@
 #include <winnls.h>
 #include <stringapiset.h>
 #include <errhandlingapi.h>
-static unsigned registered[68], failures, frees, coercions;
+static unsigned failures, frees, coercions;
 static const char *const names[] = {
 #define UDF(name, id, shape, help) "FRAME." #id,
 #include "udf_list.h"
@@ -20,6 +20,7 @@ static const char *const names[] = {
 #include "udf_u.h"
 #undef UDFU
 };
+static unsigned registered[sizeof(names) / sizeof(names[0])];
 static const char *const procedures[] = {
 #define UDF(name, id, shape, help) "xll_" #name,
 #include "udf_list.h"
