@@ -548,6 +548,17 @@ crate::shape::uncertain_flat! {
     peek = "u[0].unwrap().value.to_bits() == plain[0].to_bits()", extra = [], uses = "",
 }
 
+/// Seam rule of [`section_forces_point`]: the `V` output jumps by `p` at `x = a`.
+fn section_forces_point_seam<T: Float>(
+    values: &[T; 10],
+    std_dev: &[T; 10],
+    correlation: Option<&[[T; 10]; 10]>,
+    p: crate::uncertain::PropagatedMany<T, 3, 10>,
+) -> crate::uncertain::PropagatedMany<T, 3, 10> {
+    let step = values.get(6).copied().unwrap_or(T::ZERO);
+    crate::shape::jump_at((7, 9), step, 1, values, std_dev, correlation, p)
+}
+
 /// The plain function with one real argument for each input (the wrapper of the `_u` form).
 fn section_forces_point_flat<D: Float>(v: [D; 10]) -> Result<[D; 3], Error> {
     let [q0, q1, q2, q3, q4, q5, p, a, l, x] = v;
@@ -560,6 +571,18 @@ crate::shape::uncertain_flat! {
     limits = |&[_q0, _q1, _q2, _q3, _q4, _q5, _p, _a, l, _x]: &[f64; 10]| [Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::between(0.0, false, l, false), Limit::POSITIVE, Limit::between(0.0, false, l, false)], ret = [crate::uncertain::Field<T>; 3], flat = crate::shape::flat_vec, shape = |p| Ok(crate::shape::shape_vec(p)),
     margs = "Measured::new(1.0_f64, 0.01).unwrap(), Measured::new(2.0_f64, 0.01).unwrap(), Measured::new(-3.0_f64, 0.01).unwrap(), Measured::new(-1.0_f64, 0.01).unwrap(), Measured::new(4.0_f64, 0.01).unwrap(), Measured::new(5.0_f64, 0.01).unwrap(), Measured::new(10.0_f64, 0.01).unwrap(), Measured::new(1.5_f64, 0.01).unwrap(), Measured::new(5.0_f64, 0.01).unwrap(), Measured::new(3.0_f64, 0.01).unwrap()", pargs = "[1.0_f64, 2.0_f64, -3.0_f64, -1.0_f64, 4.0_f64, 5.0_f64], 10.0_f64, 1.5_f64, 5.0_f64, 3.0_f64", args = "1.0_f64, 2.0_f64, -3.0_f64, -1.0_f64, 4.0_f64, 5.0_f64, 10.0_f64, 1.5_f64, 5.0_f64, 3.0_f64", eargs = "",
     peek = "u[0].unwrap().value.to_bits() == plain[0].to_bits()", extra = [], uses = "",
+    seam = section_forces_point_seam,
+}
+
+/// Seam rule of [`section_forces_couple`]: the `M` output jumps by `m` at `x = a`.
+fn section_forces_couple_seam<T: Float>(
+    values: &[T; 10],
+    std_dev: &[T; 10],
+    correlation: Option<&[[T; 10]; 10]>,
+    p: crate::uncertain::PropagatedMany<T, 3, 10>,
+) -> crate::uncertain::PropagatedMany<T, 3, 10> {
+    let step = values.get(6).copied().unwrap_or(T::ZERO);
+    crate::shape::jump_at((7, 9), step, 2, values, std_dev, correlation, p)
 }
 
 /// The plain function with one real argument for each input (the wrapper of the `_u` form).
@@ -574,6 +597,7 @@ crate::shape::uncertain_flat! {
     limits = |&[_q0, _q1, _q2, _q3, _q4, _q5, _m, _a, l, _x]: &[f64; 10]| [Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::between(0.0, false, l, false), Limit::POSITIVE, Limit::between(0.0, false, l, false)], ret = [crate::uncertain::Field<T>; 3], flat = crate::shape::flat_vec, shape = |p| Ok(crate::shape::shape_vec(p)),
     margs = "Measured::new(1.0_f64, 0.01).unwrap(), Measured::new(2.0_f64, 0.01).unwrap(), Measured::new(-3.0_f64, 0.01).unwrap(), Measured::new(-1.0_f64, 0.01).unwrap(), Measured::new(4.0_f64, 0.01).unwrap(), Measured::new(5.0_f64, 0.01).unwrap(), Measured::new(7.0_f64, 0.01).unwrap(), Measured::new(1.5_f64, 0.01).unwrap(), Measured::new(5.0_f64, 0.01).unwrap(), Measured::new(3.0_f64, 0.01).unwrap()", pargs = "[1.0_f64, 2.0_f64, -3.0_f64, -1.0_f64, 4.0_f64, 5.0_f64], 7.0_f64, 1.5_f64, 5.0_f64, 3.0_f64", args = "1.0_f64, 2.0_f64, -3.0_f64, -1.0_f64, 4.0_f64, 5.0_f64, 7.0_f64, 1.5_f64, 5.0_f64, 3.0_f64", eargs = "",
     peek = "u[0].unwrap().value.to_bits() == plain[0].to_bits()", extra = [], uses = "",
+    seam = section_forces_couple_seam,
 }
 
 /// The plain function with one real argument for each input (the wrapper of the `_u` form).
