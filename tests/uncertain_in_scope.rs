@@ -64,7 +64,7 @@ fn check<const N: usize, const M: usize>(
     for o in 0..M {
         let scale = p0.gradient[o].iter().fold(0.0_f64, |a, g| a.max(g.abs()));
         for i in 0..N {
-            let h = 1e-6 * (x[i].abs() + 1.0);
+            let h = if x[i] == 0.0 { 1e-6 } else { 1e-6 * x[i].abs() };
             let (mut up, mut dn) = (x, x);
             up[i] += h;
             dn[i] -= h;
