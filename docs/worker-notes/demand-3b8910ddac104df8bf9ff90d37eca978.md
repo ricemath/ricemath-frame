@@ -1,0 +1,1 @@
+- Plan: make docs/ada.md a checked user page (marker, languages, footer, release notes), add 10 function sections + Not-in-this-language line, example program verified with gnatmake. check_pages.py already checks docs/*.md with marker; add self-test case for Ada-like page.
