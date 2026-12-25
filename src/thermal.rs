@@ -82,7 +82,7 @@ use crate::uncertain::Limit;
 /// [`crate::released_fixed_end`] applies hinges; [`crate::frame_solve`] uses these member loads.
 ///
 /// # References
-/// - Method: docs/methods/thermal.md, section `fef_thermal`.
+/// - Method: `docs/methods/thermal.md`, section `fef_thermal`.
 /// - Kind: derived.
 pub fn fef_thermal<T: Float>(
     e: T,

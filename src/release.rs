@@ -92,7 +92,7 @@ use crate::uncertain::Limit;
 /// [`released_fixed_end`] condenses loads; [`crate::frame_solve`] assembles released members.
 ///
 /// # References
-/// - Method: docs/methods/release.md, section `released_local_stiffness`.
+/// - Method: `docs/methods/release.md`, section `released_local_stiffness`.
 /// - Kind: derived.
 pub fn released_local_stiffness<T: Float>(
     e: T,
@@ -149,7 +149,7 @@ pub fn released_local_stiffness<T: Float>(
 /// [`timoshenko_global_stiffness`] rotates this matrix to global axes.
 ///
 /// # References
-/// - Method: docs/methods/release.md, section `timoshenko_local_stiffness`.
+/// - Method: `docs/methods/release.md`, section `timoshenko_local_stiffness`.
 /// - Kind: textbook.
 /// - see-also: work `mcguire2000` (docs/pages/bibliography.md), locator missing; read: none.
 pub fn timoshenko_local_stiffness<T: Float>(
@@ -212,7 +212,7 @@ pub fn timoshenko_local_stiffness<T: Float>(
 /// [`timoshenko_local_stiffness`] gives the local matrix.
 ///
 /// # References
-/// - Method: docs/methods/release.md, section `timoshenko_global_stiffness`.
+/// - Method: `docs/methods/release.md`, section `timoshenko_global_stiffness`.
 /// - Kind: textbook.
 /// - see-also: work `mcguire2000` (docs/pages/bibliography.md), locator missing; read: none.
 pub fn timoshenko_global_stiffness<T: Float>(
@@ -307,7 +307,7 @@ fn condense<T: Float>(k: &mut [[T; 6]; 6], pivot: [T; 6], column: [T; 6], diagon
 /// unreleased transverse load forces; [`crate::frame_solve`] applies releases automatically.
 ///
 /// # References
-/// - Method: docs/methods/release.md, section `released_fixed_end`.
+/// - Method: `docs/methods/release.md`, section `released_fixed_end`.
 /// - Kind: derived.
 pub fn released_fixed_end<T: Float>(l: T, fef: [T; 6], release: Release) -> Result<[T; 6], Error> {
     check_positive("l", l)?;
@@ -359,7 +359,7 @@ pub fn released_fixed_end<T: Float>(l: T, fef: [T; 6], release: Release) -> Resu
 /// - [`spring_fixed_end`]: related member calculations.
 ///
 /// # References
-/// - Method: docs/methods/release.md, section `spring_local_stiffness`.
+/// - Method: `docs/methods/release.md`, section `spring_local_stiffness`.
 /// - Kind: textbook.
 /// - see-also: work `mcguire2000` (docs/pages/bibliography.md), locator missing; read: none.
 pub fn spring_local_stiffness<T: Float>(
@@ -405,7 +405,7 @@ pub fn spring_local_stiffness<T: Float>(
 /// - [`spring_local_stiffness`]: related member calculations.
 ///
 /// # References
-/// - Method: docs/methods/release.md, section `spring_fixed_end`.
+/// - Method: `docs/methods/release.md`, section `spring_fixed_end`.
 /// - Kind: textbook.
 /// - see-also: work `mcguire2000` (docs/pages/bibliography.md), locator missing; read: none.
 pub fn spring_fixed_end<T: Float>(

@@ -352,7 +352,7 @@ def ref_lines(entry: Entry) -> list[str]:
     if entry.get("kind") == "same-as":
         return [f"- Same method as `{entry.get('of', '')}`."]
     file_part, _, anchor = entry.get("method", "").partition("#")
-    lines = [f"- Method: {file_part}, section `{anchor}`.", f"- Kind: {entry.get('kind', '')}."]
+    lines = [f"- Method: `{file_part}`, section `{anchor}`.", f"- Kind: {entry.get('kind', '')}."]
     lines.extend(
         f"- {ref.get('role', '')}: work `{ref.get('work', '')}` (docs/pages/bibliography.md), "
         f"locator {ref.get('locator', 'missing')}; read: {ref.get('read', 'none')}."

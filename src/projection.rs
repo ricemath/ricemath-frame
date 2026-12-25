@@ -80,7 +80,7 @@ use crate::uncertain::Limit;
 /// and [`crate::fef_axial_uniform`] turn the local components into fixed-end forces.
 ///
 /// # References
-/// - Method: docs/methods/projection.md, section `local_load`.
+/// - Method: `docs/methods/projection.md`, section `local_load`.
 /// - Kind: derived.
 pub fn local_load<T: Float>(qx: T, qy: T, start: [T; 2], end: [T; 2]) -> Result<[T; 2], Error> {
     check_finite("qx", &[qx])?;
@@ -128,7 +128,7 @@ pub fn local_load<T: Float>(qx: T, qy: T, start: [T; 2], end: [T; 2]) -> Result<
 /// [`crate::fef_axial_uniform`] use the resulting transverse and axial components.
 ///
 /// # References
-/// - Method: docs/methods/projection.md, section `projected_load`.
+/// - Method: `docs/methods/projection.md`, section `projected_load`.
 /// - Kind: derived.
 pub fn projected_load<T: Float>(qy: T, start: [T; 2], end: [T; 2]) -> Result<[T; 2], Error> {
     check_finite("qy", &[qy])?;

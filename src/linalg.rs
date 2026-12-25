@@ -60,7 +60,7 @@ fn set<T: Float>(a: &mut [T], i: usize, v: T) {
 /// - [`PIVOT_ULPS`]: the pivot limit.
 ///
 /// # References
-/// - Method: docs/methods/linalg.md, section `ldlt_solve`.
+/// - Method: `docs/methods/linalg.md`, section `ldlt_solve`.
 /// - Kind: derived.
 pub fn ldlt_solve<T: Float>(a: &mut [T], b: &mut [T]) -> Result<(), Error> {
     let n = b.len();
