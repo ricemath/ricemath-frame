@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check that the text a user reads has no internal work words.
 
 Fails, with file and line, on:
@@ -66,34 +65,37 @@ def doc_files():
     return [f for f in files if f.is_file() and f.relative_to(ROOT).as_posix() not in WORK_NOTES]
 
 
-def scan_repo():
-    """Return all problems found in the user-facing text of the repository."""
+def scan_doc_pages():
+    """Return problems in the user pages (markdown and text files)."""
     result = []
     for path in doc_files():
         rel = path.relative_to(ROOT).as_posix()
         lines = path.read_text(encoding="utf-8").splitlines()
         result += list(scan_lines(rel, lines))
-    for path in sorted((ROOT / "spec").rglob("*.yaml")):
-        rel = path.relative_to(ROOT).as_posix()
-        values = []
-        for number, raw in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-            match = CITATION.match(raw)
-            if match:
-                values.append((number, match.group(2)))
-        for number, value in values:
-            for message in problems(value):
-                result.append((rel, number, message, value.strip()))
-    for path in sorted((ROOT / "src").rglob("*.rs")):
-        rel = path.relative_to(ROOT).as_posix()
-        comments = []
-        for number, raw in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-            match = RUST_DOC.match(raw)
-            if match:
-                comments.append((number, match.group(1)))
-        for number, text in comments:
-            for message in problems(text):
-                result.append((rel, number, message, text.strip()))
     return result
+
+
+def scan_matches(paths, pattern, value_of):
+    """Return problems in the text that pattern extracts from each line of paths."""
+    result = []
+    for path in paths:
+        rel = path.relative_to(ROOT).as_posix()
+        for number, raw in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            match = pattern.match(raw)
+            if match:
+                text = value_of(match)
+                for message in problems(text):
+                    result.append((rel, number, message, text.strip()))
+    return result
+
+
+def scan_repo():
+    """Return all problems found in the user-facing text of the repository."""
+    return (scan_doc_pages()
+            + scan_matches(sorted((ROOT / "spec").rglob("*.yaml")), CITATION,
+                           lambda m: m.group(2))
+            + scan_matches(sorted((ROOT / "src").rglob("*.rs")), RUST_DOC,
+                           lambda m: m.group(1)))
 
 
 def self_test():
