@@ -133,6 +133,18 @@ def flatten(result: object) -> list[object]:
     return [leaf for item in result for leaf in flatten(item)]  # type: ignore[attr-defined]
 
 
+# Rust-only reference rows: the C forms of these functions come in the next task.
+RUST_ONLY = {
+    "frame_global_stiffness",
+    "truss_global_stiffness",
+    "local_load",
+    "projected_load",
+    "released_fixed_end",
+    "section_forces",
+    "section_deflection",
+}
+
+
 def run_reference_check() -> None:
     """Compare the std_dev with the derivatives of tests/data/uncertain_reference.tsv."""
     path = Path(__file__).resolve().parents[1] / "data" / "uncertain_reference.tsv"
@@ -141,6 +153,8 @@ def run_reference_check() -> None:
         if line.startswith("#"):
             continue
         name, inputs, out, which, derivative = line.split("\t")
+        if name in RUST_ONLY:
+            continue
         values = [float(v) for v in inputs.split(",")]
         spread = 1.0e-3 * max(abs(values[int(which)]), 1.0)
         args = [U(v, spread) if i == int(which) else v for i, v in enumerate(values)]
