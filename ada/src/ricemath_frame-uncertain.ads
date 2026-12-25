@@ -17,6 +17,9 @@ is
    end record;
    --  Std_Dev 0.0 is an exact input.
 
+   type Release_Kind is (Neither, Start, End_Release, Both);
+   --  The released ends; the position is the C value 0 to 3.
+
    type Measured_Array is array (Positive range <>) of Measured;
 
    type Note_Kind is (None, Near_Limit, Not_Available);
@@ -74,4 +77,28 @@ is
      (N, L : Measured; Corr : Correlation := No_Correlation) return Result;
    function Fef_Axial_Point
      (P, A, L : Measured; Corr : Correlation := No_Correlation) return Result;
+   function Fef_Thermal
+     (E, A, I, Alpha, Dt, Dt_Grad, Depth : Measured;
+      Corr                               : Correlation := No_Correlation)
+      return Result;
+   function Frame3d_Local_Stiffness
+     (E, G, Area, Iy, Iz, J, L : Measured;
+      Corr                     : Correlation := No_Correlation) return Result;
+   function Frame3d_Amplify_P_Delta_Af
+     (First_Order, P, P_Cr : Measured; Corr : Correlation := No_Correlation)
+      return Result;
+   function Frame_Local_Geometric_Stiffness
+     (N, L : Measured; Corr : Correlation := No_Correlation) return Result;
+   function Inclined_Rotation
+     (Cos, Sin : Measured; Corr : Correlation := No_Correlation) return Result;
+   function Spring_Local_Stiffness
+     (E, A, I, L, K1, K2 : Measured; Corr : Correlation := No_Correlation)
+      return Result;
+   function Timoshenko_Local_Stiffness
+     (E, G, A, A_Shear, I, L : Measured; Corr : Correlation := No_Correlation)
+      return Result;
+   function Released_Local_Stiffness
+     (E, A, I, L : Measured;
+      Ends       : Release_Kind;
+      Corr       : Correlation := No_Correlation) return Result;
 end Ricemath_Frame.Uncertain;
