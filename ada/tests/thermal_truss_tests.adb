@@ -1,6 +1,7 @@
 with AUnit.Assertions; use AUnit.Assertions;
 with Fixture_Reader;
 with Ada.Characters.Handling;
+with Ada.Text_IO;
 with Ricemath_Frame.Thermal;
 with Ricemath_Frame.Trusses;
 with Ricemath_Frame.Element;
@@ -10,6 +11,7 @@ package body Thermal_Truss_Tests is
    generic
       type Real is digits <>;
       with package N is new Numerics (Real);
+      File : String;
    package Cases is
       procedure Run;
    end Cases;
@@ -155,17 +157,221 @@ package body Thermal_Truss_Tests is
          Named
            (Tr.Bar_Forces_Imposed (Item, Empty_U, Empty_U, Empty), "nodes");
       end Recovery;
+      function Nums (S : String) return Real_Array;
+      function Nums (S : String) return Real_Array is
+         Count : Natural := (if S'Length = 0 then 0 else 1);
+      begin
+         for C of S loop
+            if C = ',' then
+               Count := Count + 1;
+            end if;
+         end loop;
+         declare
+            R     : Real_Array (0 .. Count - 1);
+            Start : Positive := S'First;
+            Index : Natural := 0;
+         begin
+            for J in S'First .. S'Last + 1 loop
+               if Count > 0 and then (J > S'Last or else S (J) = ',') then
+                  R (Index) :=
+                    El.Helpers.From_F64
+                      (Fixture_Reader.To_Float (S (Start .. J - 1)));
+                  Index := Index + 1;
+                  Start := J + 1;
+               end if;
+            end loop;
+            return R;
+         end;
+      end Nums;
+      function Part (S : String; Sep : Character; K : Positive) return String;
+      function Part (S : String; Sep : Character; K : Positive) return String
+      is
+         Start : Positive := S'First;
+         Seen  : Positive := 1;
+      begin
+         for J in S'First .. S'Last + 1 loop
+            if J > S'Last or else S (J) = Sep then
+               if Seen = K then
+                  return S (Start .. J - 1);
+               end if;
+               Seen := Seen + 1;
+               Start := J + 1;
+            end if;
+         end loop;
+         return "";
+      end Part;
+      --  One generated row: solve, recover bar forces, compare to the oracle.
+      procedure Imposed_Row
+        (Kind, Spec, Out_Text, Scale_Text, K_Text : String);
+      procedure Imposed_Row
+        (Kind, Spec, Out_Text, Scale_Text, K_Text : String)
+      is
+         A       : constant Real_Array := Nums (Part (Spec, ';', 1));
+         Strain  : Real_Array := Nums (Part (Spec, ';', 2));
+         Presc   : Real_Array := Nums (Part (Spec, ';', 3));
+         Nn      : constant Natural := Natural (A (2));
+         Nb      : constant Natural := Natural (A (3));
+         Ns_Cnt  : constant Natural := Natural (A (4));
+         Nl      : constant Natural := Natural (A (5));
+         Ns      : aliased Node_Array (0 .. Nn - 1);
+         Bs      : aliased Bar_Array (0 .. Nb - 1);
+         Ss      : aliased Support_Array (0 .. Ns_Cnt - 1);
+         Ls      : aliased Nodal_Load_Array (0 .. Nl - 1);
+         No_Ss   : aliased Support_Array (1 .. 0);
+         Item    : Truss :=
+           (Ns'Unchecked_Access,
+            Bs'Unchecked_Access,
+            Ss'Unchecked_Access,
+            Ls'Unchecked_Access);
+         Pos     : Natural := 6;
+         Nan     : constant Real :=
+           El.Helpers.From_F64 (Fixture_Reader.To_Float ("nan"));
+         Inf     : constant Real :=
+           El.Helpers.From_F64 (Fixture_Reader.To_Float ("inf"));
+         Fault   : Error := (Success, 0, 0);
+      begin
+         pragma Unreferenced (Nan);
+         for J in Ns'Range loop
+            Ns (J) := [A (Pos), A (Pos + 1)];
+            Pos := Pos + 2;
+         end loop;
+         for J in Bs'Range loop
+            Bs (J) := (Natural (A (Pos)), Natural (A (Pos + 1)),
+                       A (Pos + 2), A (Pos + 3));
+            Pos := Pos + 4;
+         end loop;
+         for J in Ss'Range loop
+            Ss (J) :=
+              (Natural (A (Pos)),
+               [A (Pos + 1) /= 0.0, A (Pos + 2) /= 0.0, False],
+               [A (Pos + 3), A (Pos + 4), 0.0]);
+            Pos := Pos + 5;
+         end loop;
+         for J in Ls'Range loop
+            Ls (J) :=
+              (Natural (A (Pos)), [A (Pos + 1), A (Pos + 2), 0.0]);
+            Pos := Pos + 3;
+         end loop;
+         declare
+            Dofs : constant Natural := 2 * Nn;
+            W    : Real_Array (0 .. Dofs * (Dofs + 1) - 1);
+            U    : Real_Array (0 .. Dofs - 1) := [others => 0.0];
+            R    : Real_Array (0 .. Dofs - 1) := [others => 0.0];
+            F    : Real_Array (0 .. Nb - 1) := [others => 0.0];
+            Want : constant Real_Array := Nums (Out_Text);
+            Sc   : constant Real_Array := Nums (Scale_Text);
+            Tol  : constant Real :=
+              El.Helpers.From_F64 (Fixture_Reader.To_Float (K_Text))
+              * Epsilon;
+         begin
+            if Kind = "strain" then
+               Fault :=
+                 Tr.Truss_Solve_Imposed
+                   (Item, Real_Array'(1 .. 0 => 0.0), Presc, W, U, R);
+               Named (Fault, "strain");
+            elsif Kind = "prescribed" then
+               Presc (0) := Inf;
+               Named (Tr.Truss_Solve_Imposed (Item, Strain, Presc, W, U, R),
+                      "prescribed");
+            elsif Kind = "nonfixed" then
+               Ss (0).Fix (0) := False;
+               Named (Tr.Truss_Solve_Imposed (Item, Strain, Presc, W, U, R),
+                      "prescribed");
+            elsif Kind = "Unstable" then
+               Item.Supports := No_Ss'Unchecked_Access;
+               Presc := [others => 0.0];
+               Assert
+                 (Tr.Truss_Solve_Imposed (Item, Strain, Presc, W, U, R).Kind
+                  = Unstable,
+                  "mechanism is unstable");
+            else
+               Assert
+                 (Tr.Truss_Solve_Imposed (Item, Strain, Presc, W, U, R).Kind
+                  = Success,
+                  "imposed solve");
+               Assert
+                 (Tr.Bar_Forces_Imposed (Item, Strain, U, F).Kind = Success,
+                  "imposed bar forces");
+               for J in Want'Range loop
+                  declare
+                     Y : constant Real :=
+                       (if J < Dofs
+                        then U (J)
+                        elsif J < 2 * Dofs
+                        then R (J - Dofs)
+                        else F (J - 2 * Dofs));
+                  begin
+                     Assert
+                       (abs (Y - Want (J)) <= Tol * Sc (J),
+                        "oracle bound, row " & Kind);
+                  end;
+               end loop;
+               Assert (Strain'Length = Nb, "strain per bar");
+            end if;
+         end;
+      end Imposed_Row;
+      procedure Imposed_Replay;
+      procedure Imposed_Replay is
+         use Ada.Text_IO;
+         Data  : File_Type;
+         First : String (1 .. 4096) := [others => ' '];
+         Last  : Natural := 0;
+         Rows  : Natural := 0;
+         Fails : Natural := 0;
+      begin
+         Open (Data, In_File, File);
+         while not End_Of_File (Data) loop
+            declare
+               Line : constant String := Get_Line (Data);
+               Ht   : constant String := [1 => ASCII.HT];
+               pragma Unreferenced (Ht);
+            begin
+               if Line'Length > 0 and then Line (Line'First) /= '#' then
+                  declare
+                     Spec : constant String := Part (Line, ASCII.HT, 3);
+                     Kind : constant String := Part (Line, ASCII.HT, 4);
+                  begin
+                     if Last = 0 then
+                        Last := Spec'Length;
+                        First (1 .. Last) := Spec;
+                     end if;
+                     if Part (Line, ASCII.HT, 1) = "truss_solve_imposed"
+                       or else Kind = "-"
+                     then
+                        if Kind = "-" then
+                           Imposed_Row
+                             (Kind, Spec, Part (Line, ASCII.HT, 5),
+                              Part (Line, ASCII.HT, 6),
+                              Part (Line, ASCII.HT, 7));
+                        else
+                           Imposed_Row
+                             (Kind, First (1 .. Last),
+                              Part (Line, ASCII.HT, 5),
+                              Part (Line, ASCII.HT, 6),
+                              Part (Line, ASCII.HT, 7));
+                           Fails := Fails + 1;
+                        end if;
+                        Rows := Rows + 1;
+                     end if;
+                  end;
+               end if;
+            end;
+         end loop;
+         Close (Data);
+         Assert (Rows = 12 and then Fails = 4, "rows replayed");
+      end Imposed_Replay;
       procedure Run is
       begin
          Thermal_Properties;
          Errors;
          Recovery;
+         Imposed_Replay;
       end Run;
    end Cases;
    procedure Properties (Object : in out Fixture_Tests.Test) is
       pragma Unreferenced (Object);
-      package Single is new Cases (Float, Float32);
-      package Double is new Cases (Long_Float, Float64);
+      package Single is new Cases (Float, Float32, "tests/data/truss_imposed_f32.tsv");
+      package Double is new Cases (Long_Float, Float64, "tests/data/truss_imposed.tsv");
    begin
       Single.Run;
       Double.Run;
