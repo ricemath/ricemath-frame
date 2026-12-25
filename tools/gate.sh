@@ -352,6 +352,7 @@ cargo build --offline --locked $J --no-default-features --target thumbv7em-none-
 step "C library: header is generated"
 python3 -I tools/gen_capi.py --check
 python3 -I tools/gen_capi_uncertain.py --check
+python3 -I tools/gen_keep.py --check
 
 step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-frame-capi
@@ -540,6 +541,32 @@ target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "${WHEELS[0]
     RICEMATH_FRAME_WHEEL="$REPO/${WHEELS[0]}" RICEMATH_FRAME_RESULTS="$REPO/target/python/fixture_results.tsv" \
     "$REPO/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider "$REPO/python/tests/test_replay.py" "$REPO/python/tests/test_bdd_pyo3_wheel.py"
 )
+
+step "Python: source package holds the Rust sources and no built library, installs with no C library, replays"
+cargo check --offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3-build --no-default-features --features free-threaded
+rm -rf target/sdist-gate 2>/dev/null || true
+(cd python && maturin sdist --out "$REPO/target/sdist-gate")
+python3 -I - target/sdist-gate <<'SDIST_CONTENT'
+import sys, tarfile
+from pathlib import Path
+
+archives = sorted(Path(sys.argv[1]).glob("*.tar.gz"))
+if len(archives) != 1:
+    sys.exit(f"gate: ERROR: expected one source package, found {len(archives)}")
+with tarfile.open(archives[0]) as tar:
+    names = [name.split("/", 1)[1] for name in tar.getnames() if "/" in name]
+required = ["Cargo.toml", "Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs", "capi/Cargo.toml",
+            "capi/src/lib.rs", "python/pyo3/Cargo.toml", "python/pyo3/Cargo.lock", "python/pyo3/src/lib.rs",
+            "python/pyo3/src/keep.rs"]
+missing = [name for name in required if name not in names]
+if missing:
+    sys.exit(f"gate: ERROR: the source package lacks {missing}")
+built = [name for name in names if name.endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd"))]
+if built:
+    sys.exit(f"gate: ERROR: the source package holds built files {built}")
+print("source package:", archives[0], len(names), "files")
+SDIST_CONTENT
+bash tools/python/sdist_install_check.sh target/sdist-gate target/python/fixture_results.tsv
 
 PERL_FILES=$(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
 

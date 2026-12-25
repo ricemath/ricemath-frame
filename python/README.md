@@ -28,6 +28,12 @@ import pyrmathframe
 - The package needs Python 3.11 or later.
 - Wheels (ready-made packages) exist for Linux (x86_64 and aarch64), macOS (x86_64 and arm64) and Windows (AMD64).
 - A wheel needs no other Python package.
+
+| Platform | Package | State |
+| --- | --- | --- |
+| Linux, macOS and Windows (the platforms above) | wheel | on PyPI |
+| Other platforms that have Rust (for example FreeBSD, riscv64 or ppc64le) | source package | not on PyPI yet |
+| Free-threaded Python 3.14t | wheel without abi3 | built on release tags, not on PyPI yet |
 - Read the [install guide](https://github.com/ricemath/ricemath-frame/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-frame/blob/main/docs/python-wheels.md) and the [Python notes](https://github.com/ricemath/ricemath-frame/blob/main/docs/python-notes.md).
 - Build details and thread use are in the [Python document](https://github.com/ricemath/ricemath-frame/blob/main/docs/python.md).
 
