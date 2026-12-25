@@ -50,6 +50,7 @@ PLAIN = "**In plain words:**"
 TECH = "## Technical notes"
 FN = "docs/pages/functions.md"
 GUIDE = "numbers-with-an-uncertainty.md"
+CHECKED = ["docs/ada.md"]
 
 
 def norm(name: str) -> str:
@@ -140,6 +141,9 @@ def check(root: Path) -> list[str]:
     for rel in dict.fromkeys(pages):
         if (root / rel).exists():
             faults += check_page(rel, (root / rel).read_text(), funcs, plain)
+    for rel in CHECKED:
+        if (root / rel).exists() and MARKER not in (root / rel).read_text().splitlines():
+            faults.append(f"{rel}: the user-page line is missing, so the page is not checked")
     return faults
 
 
@@ -160,6 +164,8 @@ def self_test() -> int:
         "banned text": (fn, page.replace("# P", "# P mutants"), False),
         "missing languages line": (fn, page.replace(LANGUAGES, ""), False),
         "missing release notes": (fn, page.replace("## Release notes", ""), False),
+        "ada page with the line": (fn, page, True),
+        "ada page without the line": (fn, page.replace(MARKER, ""), False),
         "function left out of the second page": (fn2, page, False),
     }
     bad = 0
@@ -172,6 +178,8 @@ def self_test() -> int:
             (root / "src/lib.rs").write_text("pub use a::{" + exports + "};\n")
             (root / FN).write_text(functions)
             (root / "README.md").write_text(readme)
+            if name.startswith("ada page"):
+                (root / "docs/ada.md").write_text(readme)
             faults = check(root)
             if (not faults) != ok:
                 print(f"self-test FAILED: {name}: {faults}")
