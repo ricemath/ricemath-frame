@@ -14,10 +14,18 @@ func flatMatrix6(k [6][6]float64) []float64 {
 	return f
 }
 
-func flatDual[M ~[6]dual | ~[12]dual](rows []M) []dual {
+func flat6D(m [6][6]dual) []dual {
 	var f []dual
-	for _, r := range rows {
-		f = append(f, r[:]...)
+	for r := range m {
+		f = append(f, m[r][:]...)
+	}
+	return f
+}
+
+func flat12D(m [12][12]dual) []dual {
+	var f []dual
+	for r := range m {
+		f = append(f, m[r][:]...)
 	}
 	return f
 }
@@ -39,8 +47,7 @@ func run6(names []string, lim []limit, values, stdDev []float64, corr [][]float6
 				return flatMatrix6(k), kerr
 			},
 			func(x []dual) []dual {
-				m := f(x)
-				return flatDual(m[:])
+				return flat6D(f(x))
 			})
 	}
 	if err != nil {
@@ -294,8 +301,7 @@ func LocalStiffness3Propagate(values, stdDev []float64, corr [][]float64) ([12][
 				return f, kerr
 			},
 			func(x []dual) []dual {
-				k := elastic3D(x[0], x[1], x[2], x[3], x[4], x[5], x[6])
-				return flatDual(k[:])
+				return flat12D(elastic3D(x[0], x[1], x[2], x[3], x[4], x[5], x[6]))
 			})
 	}
 	if err != nil {
