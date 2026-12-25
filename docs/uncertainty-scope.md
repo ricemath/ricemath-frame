@@ -47,7 +47,7 @@ that do not call the crate. Test numbers: `q = [1, 2, -3, -1, 4, 5]`, `l = 5`, `
 | `src/frame.rs` | `frame_solve_with_axial` | not in scope | takes arrays or a model by reference (and writes arrays) | none |
 | `src/frame.rs` | `frame_solve_p_delta` | not in scope | takes arrays or a model by reference (and writes arrays) | none |
 | `src/frame.rs` | `frame_solve_prescribed` | not in scope | takes arrays or a model by reference (and writes arrays) | none |
-| `src/frame3d.rs` | `rotation` | in scope | see the doc comment of the function | domain limit: the up vector must not be parallel to the member axis (error, `height > 64 eps size`). Not a seam. |
+| `src/frame3d.rs` | `rotation` | not in scope | returns an orthonormal basis built from the up vector; the input uncertainty passes through `global_stiffness` and `local_stiffness`, which have the forms | none |
 | `src/frame3d.rs` | `local_stiffness` | in scope | see the doc comment of the function | none found in src/: one formula inside the input limits (the limits are errors, not seams). |
 | `src/frame3d.rs` | `global_stiffness` | in scope | Use to assemble your own system; [`solve`] does this for a model. | none found in src/: one formula inside the input limits (the limits are errors, not seams). |
 | `src/frame3d.rs` | `solve` | not in scope | takes arrays or a model by reference (and writes arrays) | none |
