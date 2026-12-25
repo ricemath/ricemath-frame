@@ -380,7 +380,7 @@ package body Thermal_Truss_Tests is
             Bs'Unchecked_Access,
             Ss'Unchecked_Access,
             Ls'Unchecked_Access);
-         W    : Real_Array (0 .. 11) := [others => 0.0];
+         W    : Real_Array (0 .. 19) := [others => 0.0];
          U    : Real_Array (0 .. 3) := [others => 0.0];
          R    : Real_Array (0 .. 3) := [others => 0.0];
       begin
