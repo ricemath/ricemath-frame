@@ -230,7 +230,6 @@ package body Thermal_Truss_Tests is
            El.Helpers.From_F64 (Fixture_Reader.To_Float ("nan"));
          Inf     : constant Real :=
            El.Helpers.From_F64 (Fixture_Reader.To_Float ("inf"));
-         Fault   : Error := (Success, 0, 0);
       begin
          pragma Unreferenced (Nan);
          for J in Ns'Range loop
@@ -272,10 +271,10 @@ package body Thermal_Truss_Tests is
                else 0.0);
          begin
             if Kind = "strain" then
-               Fault :=
-                 Tr.Truss_Solve_Imposed
-                   (Item, Real_Array'(1 .. 0 => 0.0), Presc, W, U, R);
-               Named (Fault, "strain");
+               Named
+                 (Tr.Truss_Solve_Imposed
+                    (Item, Real_Array'(1 .. 0 => 0.0), Presc, W, U, R),
+                  "strain");
             elsif Kind = "prescribed" then
                Presc (0) := Inf;
                Named (Tr.Truss_Solve_Imposed (Item, Strain, Presc, W, U, R),
