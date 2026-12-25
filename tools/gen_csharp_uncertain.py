@@ -25,11 +25,15 @@ def load_table() -> list[tuple]:
     return module.FUNCTIONS
 
 
-def camel(name: str, first_upper: bool = False) -> str:
-    """Make a C# name from a C name."""
+def camel(name: str) -> str:
+    """Make a C# parameter name from a C name."""
     words = name.split("_")
-    out = words[0] + "".join(w[0].upper() + w[1:] for w in words[1:])
-    return out[0].upper() + out[1:] if first_upper else out
+    return words[0] + "".join(w[0].upper() + w[1:] for w in words[1:])
+
+
+def pascal(name: str) -> str:
+    """Make a C# method name from a C name."""
+    return "".join(w[0].upper() + w[1:] for w in name.split("_"))
 
 
 def native(entry: tuple) -> str:
@@ -37,9 +41,9 @@ def native(entry: tuple) -> str:
     name, _module, _rust, _inputs, _outputs, release = entry
     rel = "int release, " if release else ""
     return (
-        f"    [LibraryImport(Lib)] internal static unsafe partial int rm_frame_{name}_propagate("
-        f"double* value, double* stdDev, double* corr, {rel}double* outValue, double* outStdDev, "
-        "int* outNote, double* outGrad, ErrorDetail* detail);"
+        "    [LibraryImport(Lib)] internal static unsafe partial int "
+        f"rm_frame_{name}_propagate(double* value, double* stdDev, double* corr, {rel}"
+        "double* outValue, double* outStdDev, int* outNote, double* outGrad, ErrorDetail* detail);"
     )
 
 
@@ -47,7 +51,7 @@ def method(entry: tuple) -> str:
     """Return the C# source of the two overloads of one function."""
     name, _module, _rust, inputs, outputs, release = entry
     names = inputs.split()
-    pascal = camel(name, True)
+    cs = pascal(name)
     words = " ".join(name.split("_"))
     params = [camel(n) for n in names]
     n = len(names)
@@ -58,63 +62,70 @@ def method(entry: tuple) -> str:
     devs = ", ".join(f"{p}.StdDev" for p in params)
     literal = ", ".join(f'"{x}"' for x in names)
     rel_native = "(int)release, " if release else ""
-    rel_doc = "    /// <param name=\"release\">The release code, exact, as in the plain call.</param>\n" if release else ""
-    in_docs = "".join(
-        f"    /// <param name=\"{p}\">The measured input {x}.</param>\n"
+    rel_doc = [
+        '    /// <param name="release">The release code, exact, as in the plain call.</param>'
+    ]
+    lines = [
+        f"    /// <summary>Calculates {words} with measured inputs (plain call above).</summary>"
+    ]
+    lines += [
+        f'    /// <param name="{p}">The measured input {x}.</param>'
         for p, x in zip(params, names, strict=True)
-    )
-    return f"""    /// <summary>Calculates {words} with measured inputs (the plain call is above).</summary>
-{in_docs}{rel_doc}    /// <returns>{outputs} output(s), in the order of the plain call.</returns>
-    public static Uncertain[] {pascal}({sig}{extra_sig})
-    {{
-        return {pascal}Propagate(new[] {{ {values} }}, new[] {{ {devs} }}, default{extra_arg});
-    }}
-
-    /// <summary>Calculates {words} from spans and a correlation matrix.</summary>
-    /// <param name="value">The nominal values, in the order of the plain call.</param>
-    /// <param name="stdDev">The standard deviations, same length. 0 is an exact input.</param>
-    /// <param name="corr">The correlation matrix (row-major), or an empty span for independent inputs.</param>
-{rel_doc}    /// <returns>{outputs} output(s), each with its gradient.</returns>
-    public static Uncertain[] {pascal}Propagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr{extra_sig})
-    {{
-        UncertainCore.CheckInputs(value.Length, stdDev.Length, corr.Length, {n});
-        var outValue = new double[{outputs}];
-        var outStdDev = new double[{outputs}];
-        var outNote = new int[{outputs}];
-        var outGrad = new double[{outputs * n}];
-        ErrorDetail detail;
-        fixed (double* pValue = value, pStdDev = stdDev, pCorr = corr, pOutValue = outValue, pOutStdDev = outStdDev, pOutGrad = outGrad)
-        fixed (int* pOutNote = outNote)
-        {{
-            int status = Native.rm_frame_{name}_propagate(pValue, pStdDev, pCorr, {rel_native}pOutValue, pOutStdDev, pOutNote, pOutGrad, &detail);
-            Check(status, detail);
-        }}
-
-        return UncertainCore.Build(new[] {{ {literal} }}, outValue, outStdDev, outNote, outGrad);
-    }}
-"""
+    ]
+    lines += rel_doc if release else []
+    lines += [
+        f"    /// <returns>{outputs} output(s), in the order of the plain call.</returns>",
+        f"    public static Uncertain[] {cs}({sig}{extra_sig})",
+        "    {",
+        f"        return {cs}Propagate(new[] {{ {values} }}, new[] {{ {devs} }}, default{extra_arg});",
+        "    }",
+        "",
+        f"    /// <summary>Calculates {words} from spans and a correlation matrix.</summary>",
+        '    /// <param name="value">The nominal values, in the order of the plain call.</param>',
+        '    /// <param name="stdDev">The standard deviations. 0 is an exact input.</param>',
+        '    /// <param name="corr">The correlation matrix (row-major), or empty.</param>',
+    ]
+    lines += rel_doc if release else []
+    lines += [
+        f"    /// <returns>{outputs} output(s), each with its gradient.</returns>",
+        f"    public static Uncertain[] {cs}Propagate(ReadOnlySpan<double> value,",
+        f"        ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr{extra_sig})",
+        "    {",
+        f"        UncertainCore.CheckInputs(value.Length, stdDev.Length, corr.Length, {n});",
+        f"        var outValue = new double[{outputs}];",
+        f"        var outStdDev = new double[{outputs}];",
+        f"        var outNote = new int[{outputs}];",
+        f"        var outGrad = new double[{outputs * n}];",
+        "        ErrorDetail detail;",
+        "        fixed (double* pValue = value, pStdDev = stdDev, pCorr = corr,",
+        "            pOutValue = outValue, pOutStdDev = outStdDev, pOutGrad = outGrad)",
+        "        fixed (int* pOutNote = outNote)",
+        "        {",
+        f"            int status = Native.rm_frame_{name}_propagate(pValue, pStdDev, pCorr,",
+        f"                {rel_native}pOutValue, pOutStdDev, pOutNote, pOutGrad, &detail);",
+        "            Check(status, detail);",
+        "        }",
+        "",
+        f"        return UncertainCore.Build(new[] {{ {literal} }}, outValue, outStdDev,",
+        "            outNote, outGrad);",
+        "    }",
+    ]
+    return "\n".join(lines) + "\n"
 
 
 def source() -> str:
     """Return the whole generated file."""
     table = load_table()
-    head = """// <auto-generated>From tools/gen_csharp_uncertain.py (python3 -I tools/gen_csharp_uncertain.py).</auto-generated>
-#nullable enable
-using System.Runtime.InteropServices;
-
-namespace RiceMath.Frame;
-
-internal static unsafe partial class Native
-{
-    [LibraryImport(Lib)] internal static partial byte* rm_frame_note_text(int note);
-"""
+    head = (
+        "// <auto-generated>From tools/gen_csharp_uncertain.py.</auto-generated>\n"
+        "#nullable enable\n"
+        "using System.Runtime.InteropServices;\n\n"
+        "namespace RiceMath.Frame;\n\n"
+        "internal static unsafe partial class Native\n{\n"
+        "    [LibraryImport(Lib)] internal static partial byte* rm_frame_note_text(int note);\n"
+    )
     head += "\n".join(native(e) for e in table)
-    head += """
-}
-
-public static unsafe partial class FrameApi
-{
-"""
+    head += "\n}\n\npublic static unsafe partial class FrameApi\n{\n"
     return head + "\n".join(method(e) for e in table) + "}\n"
 
 
