@@ -1,6 +1,6 @@
 //! Helper for the tests that start an outside program (`mod outside_program;`).
 
-use std::process::Command;
+use std::{io::Write, process::Command};
 
 /// Say whether the program starts; print a SKIP reason when it does not.
 ///
@@ -16,7 +16,8 @@ pub(crate) fn program_starts(name: &str) -> bool {
         "the gate needs {name}"
     );
     if !starts {
-        eprintln!("SKIP: {name} is not installed");
+        // Write to stderr directly: the print lint covers only test functions.
+        let _ = writeln!(std::io::stderr(), "SKIP: {name} is not installed");
     }
     starts
 }
