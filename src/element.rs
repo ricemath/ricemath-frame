@@ -389,6 +389,48 @@ crate::shape::uncertain_fn! {
     peek = "u[1][1].unwrap().value.to_bits() == plain[1][1].to_bits()", extra = [], uses = "",
 }
 
+/// The plain function with one real argument for each input (the wrapper of the `_u` form).
+fn frame_global_stiffness_flat<D: Float>(v: [D; 7]) -> Result<[[D; 6]; 6], Error> {
+    let [e, a, i, s0, s1, t0, t1] = v;
+    frame_global_stiffness(e, a, i, [s0, s1], [t0, t1])
+}
+
+crate::shape::uncertain_flat! {
+    module = "ricemath_frame::element", plain = frame_global_stiffness, call = frame_global_stiffness_flat, u = frame_global_stiffness_u, propagate = frame_global_stiffness_propagate,
+    inputs = [e, a, i, s0, s1, t0, t1], n = 7, m = 36,
+    limits = |&[_e, _a, _i, _s0, _s1, _t0, _t1]: &[f64; 7]| [Limit::POSITIVE, Limit::POSITIVE, Limit::POSITIVE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE], ret = [[crate::uncertain::Field<T>; 6]; 6], flat = crate::shape::flat_mat, shape = |p| Ok(crate::shape::shape_mat(p)),
+    margs = "Measured::new(200.0_f64, 0.01).unwrap(), Measured::new(0.01_f64, 0.01).unwrap(), Measured::new(0.0002_f64, 0.01).unwrap(), Measured::new(0.0_f64, 0.01).unwrap(), Measured::new(0.0_f64, 0.01).unwrap(), Measured::new(3.0_f64, 0.01).unwrap(), Measured::new(4.0_f64, 0.01).unwrap()", pargs = "200.0_f64, 0.01_f64, 0.0002_f64, [0.0_f64, 0.0_f64], [3.0_f64, 4.0_f64]", args = "200.0_f64, 0.01_f64, 0.0002_f64, 0.0_f64, 0.0_f64, 3.0_f64, 4.0_f64", eargs = "",
+    peek = "u[0][0].unwrap().value.to_bits() == plain[0][0].to_bits()", extra = [], uses = "",
+}
+
+/// The plain function with one real argument for each input (the wrapper of the `_u` form).
+fn truss_global_stiffness_flat<D: Float>(v: [D; 6]) -> Result<[[D; 4]; 4], Error> {
+    let [e, a, s0, s1, t0, t1] = v;
+    truss_global_stiffness(e, a, [s0, s1], [t0, t1])
+}
+
+crate::shape::uncertain_flat! {
+    module = "ricemath_frame::element", plain = truss_global_stiffness, call = truss_global_stiffness_flat, u = truss_global_stiffness_u, propagate = truss_global_stiffness_propagate,
+    inputs = [e, a, s0, s1, t0, t1], n = 6, m = 16,
+    limits = |&[_e, _a, _s0, _s1, _t0, _t1]: &[f64; 6]| [Limit::POSITIVE, Limit::POSITIVE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE], ret = [[crate::uncertain::Field<T>; 4]; 4], flat = crate::shape::flat_mat, shape = |p| Ok(crate::shape::shape_mat(p)),
+    margs = "Measured::new(200.0_f64, 0.01).unwrap(), Measured::new(0.01_f64, 0.01).unwrap(), Measured::new(0.0_f64, 0.01).unwrap(), Measured::new(0.0_f64, 0.01).unwrap(), Measured::new(3.0_f64, 0.01).unwrap(), Measured::new(4.0_f64, 0.01).unwrap()", pargs = "200.0_f64, 0.01_f64, [0.0_f64, 0.0_f64], [3.0_f64, 4.0_f64]", args = "200.0_f64, 0.01_f64, 0.0_f64, 0.0_f64, 3.0_f64, 4.0_f64", eargs = "",
+    peek = "u[0][0].unwrap().value.to_bits() == plain[0][0].to_bits()", extra = [], uses = "",
+}
+
+/// The plain function with one real argument for each input (the wrapper of the `_u` form).
+fn frame_global_geometric_stiffness_flat<D: Float>(v: [D; 5]) -> Result<[[D; 6]; 6], Error> {
+    let [n, s0, s1, t0, t1] = v;
+    frame_global_geometric_stiffness(n, [s0, s1], [t0, t1])
+}
+
+crate::shape::uncertain_flat! {
+    module = "ricemath_frame::element", plain = frame_global_geometric_stiffness, call = frame_global_geometric_stiffness_flat, u = frame_global_geometric_stiffness_u, propagate = frame_global_geometric_stiffness_propagate,
+    inputs = [n, s0, s1, t0, t1], n = 5, m = 36,
+    limits = |&[_n, _s0, _s1, _t0, _t1]: &[f64; 5]| [Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE], ret = [[crate::uncertain::Field<T>; 6]; 6], flat = crate::shape::flat_mat, shape = |p| Ok(crate::shape::shape_mat(p)),
+    margs = "Measured::new(-10.0_f64, 0.01).unwrap(), Measured::new(0.0_f64, 0.01).unwrap(), Measured::new(0.0_f64, 0.01).unwrap(), Measured::new(3.0_f64, 0.01).unwrap(), Measured::new(4.0_f64, 0.01).unwrap()", pargs = "-10.0_f64, [0.0_f64, 0.0_f64], [3.0_f64, 4.0_f64]", args = "-10.0_f64, 0.0_f64, 0.0_f64, 3.0_f64, 4.0_f64", eargs = "",
+    peek = "u[0][0].unwrap().value.to_bits() == plain[0][0].to_bits()", extra = [], uses = "",
+}
+
 #[cfg(test)]
 mod tests {
     use super::{direction, frame_global_stiffness, frame_local_stiffness, truss_global_stiffness};
