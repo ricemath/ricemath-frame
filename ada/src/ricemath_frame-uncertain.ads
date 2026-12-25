@@ -79,21 +79,18 @@ is
      (P, A, L : Measured; Corr : Correlation := No_Correlation) return Result;
    function Fef_Thermal
      (E, A, I, Alpha, Dt, Dt_Grad, Depth : Measured;
-      Corr : Correlation := No_Correlation)
+      Corr                               : Correlation := No_Correlation)
       return Result;
    function Frame3d_Local_Stiffness
      (E, G, Area, Iy, Iz, J, L : Measured;
-      Corr : Correlation := No_Correlation)
-      return Result;
+      Corr                     : Correlation := No_Correlation) return Result;
    function Frame3d_Amplify_P_Delta_Af
      (First_Order, P, P_Cr : Measured; Corr : Correlation := No_Correlation)
       return Result;
    function Frame_Local_Geometric_Stiffness
-     (N, L : Measured; Corr : Correlation := No_Correlation)
-      return Result;
+     (N, L : Measured; Corr : Correlation := No_Correlation) return Result;
    function Inclined_Rotation
-     (Cos, Sin : Measured; Corr : Correlation := No_Correlation)
-      return Result;
+     (Cos, Sin : Measured; Corr : Correlation := No_Correlation) return Result;
    function Spring_Local_Stiffness
      (E, A, I, L, K1, K2 : Measured; Corr : Correlation := No_Correlation)
       return Result;

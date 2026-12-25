@@ -35,15 +35,10 @@ is
 
    type Propagate_Released is
      access function
-       (Value,
-        Std_Dev,
-        Corr    : System.Address;
-        Release : Interfaces.C.int;
-        Out_Value,
-        Out_Std_Dev,
-        Out_Note,
-        Out_Grad,
-        Detail  : System.Address) return Interfaces.C.int
+       (Value, Std_Dev, Corr                               : System.Address;
+        Release                                            : Interfaces.C.int;
+        Out_Value, Out_Std_Dev, Out_Note, Out_Grad, Detail : System.Address)
+        return Interfaces.C.int
    with Convention => C;
 
    function Frame_Local_Stiffness_C
@@ -243,15 +238,10 @@ is
      Convention    => C,
      External_Name => "rm_frame_timoshenko_local_stiffness_propagate";
    function Released_Local_Stiffness_C
-     (Value,
-      Std_Dev,
-      Corr    : System.Address;
-      Release : Interfaces.C.int;
-      Out_Value,
-      Out_Std_Dev,
-      Out_Note,
-      Out_Grad,
-      Detail  : System.Address) return Interfaces.C.int
+     (Value, Std_Dev, Corr                               : System.Address;
+      Release                                            : Interfaces.C.int;
+      Out_Value, Out_Std_Dev, Out_Note, Out_Grad, Detail : System.Address)
+      return Interfaces.C.int
    with
      Import,
      Convention    => C,
@@ -432,7 +422,7 @@ is
    end Fef_Axial_Point;
    function Fef_Thermal
      (E, A, I, Alpha, Dt, Dt_Grad, Depth : Measured;
-      Corr : Correlation := No_Correlation)
+      Corr                               : Correlation := No_Correlation)
       return Result is
    begin
       return
@@ -445,8 +435,8 @@ is
 
    function Frame3d_Local_Stiffness
      (E, G, Area, Iy, Iz, J, L : Measured;
-      Corr : Correlation := No_Correlation)
-      return Result is
+      Corr                     : Correlation := No_Correlation) return Result
+   is
    begin
       return
         Run
@@ -469,15 +459,14 @@ is
    end Frame3d_Amplify_P_Delta_Af;
 
    function Frame_Local_Geometric_Stiffness
-     (N, L : Measured; Corr : Correlation := No_Correlation)
-      return Result is
+     (N, L : Measured; Corr : Correlation := No_Correlation) return Result is
    begin
       return Run (Frame_Local_Geometric_Stiffness_C'Access, [N, L], 36, Corr);
    end Frame_Local_Geometric_Stiffness;
 
    function Inclined_Rotation
-     (Cos, Sin : Measured; Corr : Correlation := No_Correlation)
-      return Result is
+     (Cos, Sin : Measured; Corr : Correlation := No_Correlation) return Result
+   is
    begin
       return Run (Inclined_Rotation_C'Access, [Cos, Sin], 9, Corr);
    end Inclined_Rotation;
@@ -487,11 +476,7 @@ is
       return Result is
    begin
       return
-        Run
-          (Spring_Local_Stiffness_C'Access,
-           [E, A, I, L, K1, K2],
-           36,
-           Corr);
+        Run (Spring_Local_Stiffness_C'Access, [E, A, I, L, K1, K2], 36, Corr);
    end Spring_Local_Stiffness;
 
    function Timoshenko_Local_Stiffness
