@@ -1,8 +1,6 @@
 //! Element stiffness matrices: the plane frame element and the truss bar.
 //!
-//! Status: implemented (seed). This module is the model for the function rows: the input
-//! checks, the method in a stated order of operations, the docs and the tests
-//! (`tests/element.rs`).
+//! This module is the model for the functions: the input checks, the method in a stated order of operations, the docs and the tests (`tests/element.rs`).
 //!
 //! The frame element is the Euler-Bernoulli beam-column with the end vector
 //! `[u1, v1, theta1, u2, v2, theta2]` in local axes and the end forces `[N1, V1, M1, N2, V2,

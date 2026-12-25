@@ -34,6 +34,13 @@ These parts are in the repository. They are in no package registry yet. Build th
 - Rust: batch functions `fef_uniform_batch`, `fef_point_batch` and `fef_couple_batch`. They take slices and give the same bits as the single call. They are in the Rust library only.
 ## Rust 0.2.0
 - Breaking: `frame3d::global_stiffness(section: Section3<T>, start: [T; 3], end: [T; 3], up: [T; 3])` groups `e`, `g`, `area`, `iy`, `iz`, and `j` in the new public `frame3d::Section3<T>` struct. Arithmetic and the C and TypeScript signatures are unchanged.
+## Rust 0.1.2 and Python 0.1.2 (2026-12-14)
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- No change to the functions or their results.
+- JavaScript and TypeScript (npm) 0.1.2: 2026-12-17
+- Go 0.1.2: 2026-12-17
+- Perl (CPAN) 0.1.2: 2026-12-17
+- C library archives 0.1.2: 2026-12-17
 ## Python 0.1.1 (2026-12-11)
 - First release of the Python package `pyrmathframe` on PyPI: `pip install pyrmathframe`.
 - It calls the C library with `ctypes`. Every function works in `f64` and `f32`, and gives the same bits as the native build.

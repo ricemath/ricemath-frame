@@ -1,8 +1,7 @@
 //! Linear elastic analysis of a plane frame: displacements, reactions, member end forces.
 //!
-//! Status: implemented. Row `FRAME-SOLVE` writes this module and its test file `tests/frame.rs`,
-//! and sets `status: implemented` in `spec/frame.yaml`.
-//! It uses the module `release` (row `RELEASES`).
+//! The specification is in `spec/frame.yaml` and the tests are in `tests/frame.rs`.
+//! It uses the module `release`.
 //!
 //! The model is `crate::model::Frame` (nodes, members with end releases, supports, nodal
 //! loads, member loads as local fixed-end forces). A node has the degrees of freedom

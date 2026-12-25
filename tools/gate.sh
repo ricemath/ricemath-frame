@@ -250,6 +250,10 @@ step "plain-language pages: self-test and check (standard-library check)"
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
 
+step "user-facing text has no internal work words"
+python3 -I tools/check_user_text.py --self-test
+python3 -I tools/check_user_text.py
+
 step "COBOL: fixtures and C results through GnuCOBOL 3 or later, static and shared library"
 require_tool cobc
 cobc_line=$(cobc --version) || fail "cannot run cobc --version"
@@ -409,6 +413,9 @@ target/ada-uncertain/uncertain_tests tests/data/uncertain_reference.tsv
 python3 -I tools/check_uncertain_scope_forms.py
 python3 -I tools/check_ada_uncertain_coverage.py
 python3 -I tools/check_ada_uncertain_coverage.py --self-test
+mkdir -p target/ada-page
+gnatmake -q -gnat2022 -gnatwa -gnata -D target/ada-page -Iada/src -Iada/tests ada/tests/page_example.adb -o target/ada-page/page_example
+target/ada-page/page_example | diff - ada/tests/page_example.expected
 F_LIB="$PWD/target/release"
 F_LINK="-L$F_LIB -Wl,-rpath,$F_LIB"
 (cd fortran && fpm test --c-flag "-I$PWD/../capi/include" --link-flag "$F_LINK")
