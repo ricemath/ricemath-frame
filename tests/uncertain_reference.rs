@@ -1,5 +1,5 @@
 //! Given/When/Then: the derivatives of the `_propagate` forms agree with the mpmath values of
-//! `tests/data/uncertain_reference.tsv` (made by `tools/oracle/uncertain_reference.py`).
+//! `tests/data/uncertain_reference.tsv` and `uncertain_reference_scope.tsv` (made by `tools/oracle/uncertain_reference.py`).
 
 use ricemath_frame::diagram::{section_deflection_propagate, section_forces_propagate};
 use ricemath_frame::element::{
@@ -52,11 +52,9 @@ fn gradient(name: &str, x: &[f64]) -> Vec<Vec<f64>> {
 // has relative error at most 1e-9 (an exact zero must be zero within 1e-12).
 #[test]
 fn derivatives_agree_with_mpmath() {
-    let path = concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/tests/data/uncertain_reference.tsv"
-    );
-    let text = std::fs::read_to_string(path).unwrap();
+    let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data/");
+    let mut text = std::fs::read_to_string(format!("{dir}uncertain_reference.tsv")).unwrap();
+    text.push_str(&std::fs::read_to_string(format!("{dir}uncertain_reference_scope.tsv")).unwrap());
     let mut rows = 0;
     for line in text.lines().filter(|l| !l.starts_with('#')) {
         let f: Vec<&str> = line.split('\t').collect();

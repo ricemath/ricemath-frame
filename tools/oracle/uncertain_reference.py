@@ -114,6 +114,10 @@ CASES = {
         stiffness,
         [(200.0, 0.01, 0.0002, 4.0), (70.0, 0.05, 0.001, 2.5)],
     ),
+}
+
+# Rust-only rows (the C forms of these functions come later), written to a second file.
+SCOPE_CASES = {
     "frame_global_stiffness": (
         frame_global,
         [(200.0, 0.01, 0.0002, 0.0, 0.0, 3.0, 4.0), (70.0, 0.05, 0.001, 1.0, 2.0, 4.5, 3.5)],
@@ -158,9 +162,17 @@ def main() -> None:
 
 
 def write() -> None:
-    """Write the reference file."""
+    """Write the reference file and the Rust-only file."""
+    target = sys.argv[1] if len(sys.argv) > 1 else "tests/data/uncertain_reference.tsv"
+    write_cases(CASES, target)
+    scope = target.replace("uncertain_reference", "uncertain_reference_scope")
+    write_cases(SCOPE_CASES, scope)
+
+
+def write_cases(cases: dict, target: str) -> None:
+    """Write the rows of the cases to the target file."""
     out = ["# function\tinputs\toutput\tinput\tderivative (50 digits, mpmath)"]
-    for name, (fn, points) in CASES.items():
+    for name, (fn, points) in cases.items():
         for point in points:
             cache: dict = {}
 
@@ -178,7 +190,6 @@ def write() -> None:
                     d = mpmath.diff(lambda *x, o=o: vec(*x)[o], base, orders, h=mpf(10) ** -15)
                     text = "0" if abs(d) < mpf(10) ** -30 else mp.nstr(d, 40)
                     out.append(f"{name}\t{','.join(repr(v) for v in point)}\t{o}\t{i}\t{text}")
-    target = sys.argv[1] if len(sys.argv) > 1 else "tests/data/uncertain_reference.tsv"
     Path(target).write_text("\n".join(out) + "\n")
 
 
