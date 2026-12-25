@@ -7,7 +7,9 @@ program test_uncertain
   character(len=256) :: path
   path = "../tests/data/uncertain_reference.tsv"
   if (command_argument_count() > 0) call get_command_argument(1, path)
-  call reference(trim(path))
+  call reference(trim(path), 500)
+  call reference("../tests/data/uncertain_reference_scope.tsv", 900)
+  call new_forms()
   call plain_bits()
   call near_limit_and_errors()
   call correlation()
@@ -26,7 +28,7 @@ contains
     real(c_double), intent(in) :: x(:)
     type(measured_result), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    type(measured) :: m(7)
+    type(measured) :: m(15)
     integer :: k
     do k = 1, size(x)
       m(k) = measured(x(k), 0.0d0)
@@ -48,6 +50,20 @@ contains
       status = rm_frame_fef_axial_point(m(1), m(2), m(3), out)
     case ("frame_local_stiffness")
       status = rm_frame_frame_local_stiffness(m(1), m(2), m(3), m(4), out)
+    case ("frame_global_stiffness")
+      status = rm_frame_frame_global_stiffness(m(1), m(2), m(3), m(4), m(5), m(6), m(7), out)
+    case ("truss_global_stiffness")
+      status = rm_frame_truss_global_stiffness(m(1), m(2), m(3), m(4), m(5), m(6), out)
+    case ("local_load")
+      status = rm_frame_local_load(m(1), m(2), m(3), m(4), m(5), m(6), out)
+    case ("projected_load")
+      status = rm_frame_projected_load(m(1), m(2), m(3), m(4), m(5), out)
+    case ("released_fixed_end")
+      status = rm_frame_released_fixed_end(m(1), m(2), m(3), m(4), m(5), m(6), m(7), 1_c_int32_t, out)
+    case ("section_forces")
+      status = rm_frame_section_forces(m(1), m(2), m(3), m(4), m(5), m(6), m(7), m(8), m(9), m(10), out)
+    case ("section_deflection")
+      status = rm_frame_section_deflection(m(1), m(2), m(3), m(4), m(5), m(6), m(7), m(8), m(9), m(10), m(11), out)
     case default
       call fail("unknown function " // name)
     end select
@@ -72,11 +88,12 @@ contains
     end do
   end subroutine split
 
-  subroutine reference(path)
+  subroutine reference(path, least)
     character(len=*), intent(in) :: path
+    integer, intent(in) :: least
     character(len=2000) :: line
     character(len=64) :: f(5)
-    real(c_double) :: x(7), want, got
+    real(c_double) :: x(15), want, got
     type(measured_result) :: out
     integer(c_int32_t) :: status
     integer :: unit, ios, n, o, i, nx, k, rows
@@ -111,7 +128,7 @@ contains
       rows = rows + 1
     end do
     close (unit)
-    if (rows < 500) call fail("too few rows")
+    if (rows < least) call fail("too few rows")
   end subroutine reference
 
   subroutine plain_bits()
@@ -156,4 +173,21 @@ contains
     if (status /= 0) call fail("correlated call")
     if (all(a%std_dev == b%std_dev)) call fail("the correlation changes std_dev")
   end subroutine correlation
+
+  !> The forms of the functions that need a start, an end or a load: the value has the bits of
+  !> the plain result and an invalid input is an error.
+  subroutine new_forms()
+    type(measured_result) :: out
+    real(c_double) :: plain(2)
+    integer(c_int32_t) :: status
+    status = rm_frame_local_load(1.0d0, -2.0d0, [0.0d0, 0.0d0], [3.0d0, 4.0d0], plain)
+    status = rm_frame_local_load(measured(1.0d0, 0.1d0), measured(-2.0d0, 0.1d0), measured(0.0d0, 0.0d0), &
+        measured(0.0d0, 0.0d0), measured(3.0d0, 0.0d0), measured(4.0d0, 0.0d0), out)
+    if (status /= 0) call fail("local_load uncertain call")
+    if (any(transfer(out%value, [0_c_int64_t]) /= transfer(plain, [0_c_int64_t]))) &
+        call fail("local_load value differs from the plain result")
+    status = rm_frame_frame_global_stiffness(measured(-1.0d0, 0.0d0), measured(1.0d0, 0.0d0), measured(1.0d0, 0.0d0), &
+        measured(0.0d0, 0.0d0), measured(0.0d0, 0.0d0), measured(3.0d0, 0.0d0), measured(4.0d0, 0.0d0), out)
+    if (status == 0) call fail("a negative e is an error")
+  end subroutine new_forms
 end program test_uncertain
