@@ -66,71 +66,71 @@ static int32_t uplain_frame3d_amplify_p_delta_af(const double *x, double *out) {
 static XLOPER12 *ucall_frame_global_stiffness(FARPROC address, const double *x, const double *s) {
     XLOPER12 *(WINAPI *fn)(double, double, double, double, double, double, double, double, double, double, double, double, double, double) = NULL; memcpy((void *)&fn, (const void *)&address, sizeof(fn)); return fn(x[0], x[1], x[2], x[3], x[4], x[5], x[6], s[0], s[1], s[2], s[3], s[4], s[5], s[6]);
 }
-static int32_t uplain_frame_global_stiffness(const double *x, double *out) { return rm_frame_frame_global_stiffness(x[0], x[1], x[2], x[3], x[4], x[5], x[6], out, NULL); }
+static int32_t uplain_frame_global_stiffness(const double *x, double *out) { double zero[UMAX_IN] = {0}; double sd[UMAX_OUT] = {0}; int32_t note[UMAX_OUT] = {0}; return rm_frame_frame_global_stiffness_propagate(x, zero, NULL, out, sd, note, NULL, NULL); }
 static XLOPER12 *ucall_truss_global_stiffness(FARPROC address, const double *x, const double *s) {
     XLOPER12 *(WINAPI *fn)(double, double, double, double, double, double, double, double, double, double, double, double) = NULL; memcpy((void *)&fn, (const void *)&address, sizeof(fn)); return fn(x[0], x[1], x[2], x[3], x[4], x[5], s[0], s[1], s[2], s[3], s[4], s[5]);
 }
-static int32_t uplain_truss_global_stiffness(const double *x, double *out) { return rm_frame_truss_global_stiffness(x[0], x[1], x[2], x[3], x[4], x[5], out, NULL); }
+static int32_t uplain_truss_global_stiffness(const double *x, double *out) { double zero[UMAX_IN] = {0}; double sd[UMAX_OUT] = {0}; int32_t note[UMAX_OUT] = {0}; return rm_frame_truss_global_stiffness_propagate(x, zero, NULL, out, sd, note, NULL, NULL); }
 static XLOPER12 *ucall_frame_global_geometric_stiffness(FARPROC address, const double *x, const double *s) {
     XLOPER12 *(WINAPI *fn)(double, double, double, double, double, double, double, double, double, double) = NULL; memcpy((void *)&fn, (const void *)&address, sizeof(fn)); return fn(x[0], x[1], x[2], x[3], x[4], s[0], s[1], s[2], s[3], s[4]);
 }
-static int32_t uplain_frame_global_geometric_stiffness(const double *x, double *out) { return rm_frame_frame_global_geometric_stiffness(x[0], x[1], x[2], x[3], x[4], out, NULL); }
+static int32_t uplain_frame_global_geometric_stiffness(const double *x, double *out) { double zero[UMAX_IN] = {0}; double sd[UMAX_OUT] = {0}; int32_t note[UMAX_OUT] = {0}; return rm_frame_frame_global_geometric_stiffness_propagate(x, zero, NULL, out, sd, note, NULL, NULL); }
 static XLOPER12 *ucall_frame3d_global_stiffness(FARPROC address, const double *x, const double *s) {
     XLOPER12 *(WINAPI *fn)(double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double) = NULL; memcpy((void *)&fn, (const void *)&address, sizeof(fn)); return fn(x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], x[9], x[10], x[11], x[12], x[13], x[14], s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7], s[8], s[9], s[10], s[11], s[12], s[13], s[14]);
 }
-static int32_t uplain_frame3d_global_stiffness(const double *x, double *out) { return rm_frame_frame3d_global_stiffness(x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], x[9], x[10], x[11], x[12], x[13], x[14], out, NULL); }
+static int32_t uplain_frame3d_global_stiffness(const double *x, double *out) { double zero[UMAX_IN] = {0}; double sd[UMAX_OUT] = {0}; int32_t note[UMAX_OUT] = {0}; return rm_frame_frame3d_global_stiffness_propagate(x, zero, NULL, out, sd, note, NULL, NULL); }
 static XLOPER12 *ucall_local_load(FARPROC address, const double *x, const double *s) {
     XLOPER12 *(WINAPI *fn)(double, double, double, double, double, double, double, double, double, double, double, double) = NULL; memcpy((void *)&fn, (const void *)&address, sizeof(fn)); return fn(x[0], x[1], x[2], x[3], x[4], x[5], s[0], s[1], s[2], s[3], s[4], s[5]);
 }
-static int32_t uplain_local_load(const double *x, double *out) { return rm_frame_local_load(x[0], x[1], x[2], x[3], x[4], x[5], out, NULL); }
+static int32_t uplain_local_load(const double *x, double *out) { double zero[UMAX_IN] = {0}; double sd[UMAX_OUT] = {0}; int32_t note[UMAX_OUT] = {0}; return rm_frame_local_load_propagate(x, zero, NULL, out, sd, note, NULL, NULL); }
 static XLOPER12 *ucall_projected_load(FARPROC address, const double *x, const double *s) {
     XLOPER12 *(WINAPI *fn)(double, double, double, double, double, double, double, double, double, double) = NULL; memcpy((void *)&fn, (const void *)&address, sizeof(fn)); return fn(x[0], x[1], x[2], x[3], x[4], s[0], s[1], s[2], s[3], s[4]);
 }
-static int32_t uplain_projected_load(const double *x, double *out) { return rm_frame_projected_load(x[0], x[1], x[2], x[3], x[4], out, NULL); }
+static int32_t uplain_projected_load(const double *x, double *out) { double zero[UMAX_IN] = {0}; double sd[UMAX_OUT] = {0}; int32_t note[UMAX_OUT] = {0}; return rm_frame_projected_load_propagate(x, zero, NULL, out, sd, note, NULL, NULL); }
 static XLOPER12 *ucall_timoshenko_global_stiffness(FARPROC address, const double *x, const double *s) {
     XLOPER12 *(WINAPI *fn)(double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double) = NULL; memcpy((void *)&fn, (const void *)&address, sizeof(fn)); return fn(x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7], s[8]);
 }
-static int32_t uplain_timoshenko_global_stiffness(const double *x, double *out) { return rm_frame_timoshenko_global_stiffness(x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], out, NULL); }
+static int32_t uplain_timoshenko_global_stiffness(const double *x, double *out) { double zero[UMAX_IN] = {0}; double sd[UMAX_OUT] = {0}; int32_t note[UMAX_OUT] = {0}; return rm_frame_timoshenko_global_stiffness_propagate(x, zero, NULL, out, sd, note, NULL, NULL); }
 static XLOPER12 *ucall_released_fixed_end(FARPROC address, const double *x, const double *s) {
     XLOPER12 *(WINAPI *fn)(double, double, double, double, double, double, double, double, double, double, double, double, double, double, double) = NULL; memcpy((void *)&fn, (const void *)&address, sizeof(fn)); return fn(x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], s[0], s[1], s[2], s[3], s[4], s[5], s[6]);
 }
-static int32_t uplain_released_fixed_end(const double *x, double *out) { return rm_frame_released_fixed_end(x[0], x[1], x[2], x[3], x[4], x[5], x[6], (int32_t)x[7], out, NULL); }
+static int32_t uplain_released_fixed_end(const double *x, double *out) { double zero[UMAX_IN] = {0}; double sd[UMAX_OUT] = {0}; int32_t note[UMAX_OUT] = {0}; return rm_frame_released_fixed_end_propagate(x, zero, NULL, (int32_t)x[7], out, sd, note, NULL, NULL); }
 static XLOPER12 *ucall_spring_fixed_end(FARPROC address, const double *x, const double *s) {
     XLOPER12 *(WINAPI *fn)(double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double) = NULL; memcpy((void *)&fn, (const void *)&address, sizeof(fn)); return fn(x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], x[9], x[10], s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7], s[8], s[9], s[10]);
 }
-static int32_t uplain_spring_fixed_end(const double *x, double *out) { return rm_frame_spring_fixed_end(x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], x[9], x[10], out, NULL); }
+static int32_t uplain_spring_fixed_end(const double *x, double *out) { double zero[UMAX_IN] = {0}; double sd[UMAX_OUT] = {0}; int32_t note[UMAX_OUT] = {0}; return rm_frame_spring_fixed_end_propagate(x, zero, NULL, out, sd, note, NULL, NULL); }
 static XLOPER12 *ucall_section_forces(FARPROC address, const double *x, const double *s) {
     XLOPER12 *(WINAPI *fn)(double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double) = NULL; memcpy((void *)&fn, (const void *)&address, sizeof(fn)); return fn(x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], x[9], s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7], s[8], s[9]);
 }
-static int32_t uplain_section_forces(const double *x, double *out) { return rm_frame_section_forces(x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], x[9], out, NULL); }
+static int32_t uplain_section_forces(const double *x, double *out) { double zero[UMAX_IN] = {0}; double sd[UMAX_OUT] = {0}; int32_t note[UMAX_OUT] = {0}; return rm_frame_section_forces_propagate(x, zero, NULL, out, sd, note, NULL, NULL); }
 static XLOPER12 *ucall_section_deflection(FARPROC address, const double *x, const double *s) {
     XLOPER12 *(WINAPI *fn)(double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double) = NULL; memcpy((void *)&fn, (const void *)&address, sizeof(fn)); return fn(x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], x[9], x[10], s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7], s[8], s[9], s[10]);
 }
-static int32_t uplain_section_deflection(const double *x, double *out) { return rm_frame_section_deflection(x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], x[9], x[10], out, NULL); }
+static int32_t uplain_section_deflection(const double *x, double *out) { double zero[UMAX_IN] = {0}; double sd[UMAX_OUT] = {0}; int32_t note[UMAX_OUT] = {0}; return rm_frame_section_deflection_propagate(x, zero, NULL, out, sd, note, NULL, NULL); }
 static XLOPER12 *ucall_section_forces_point(FARPROC address, const double *x, const double *s) {
     XLOPER12 *(WINAPI *fn)(double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double) = NULL; memcpy((void *)&fn, (const void *)&address, sizeof(fn)); return fn(x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], x[9], s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7], s[8], s[9]);
 }
-static int32_t uplain_section_forces_point(const double *x, double *out) { return rm_frame_section_forces_point(x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], x[9], out, NULL); }
+static int32_t uplain_section_forces_point(const double *x, double *out) { double zero[UMAX_IN] = {0}; double sd[UMAX_OUT] = {0}; int32_t note[UMAX_OUT] = {0}; return rm_frame_section_forces_point_propagate(x, zero, NULL, out, sd, note, NULL, NULL); }
 static XLOPER12 *ucall_section_forces_couple(FARPROC address, const double *x, const double *s) {
     XLOPER12 *(WINAPI *fn)(double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double) = NULL; memcpy((void *)&fn, (const void *)&address, sizeof(fn)); return fn(x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], x[9], s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7], s[8], s[9]);
 }
-static int32_t uplain_section_forces_couple(const double *x, double *out) { return rm_frame_section_forces_couple(x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], x[9], out, NULL); }
+static int32_t uplain_section_forces_couple(const double *x, double *out) { double zero[UMAX_IN] = {0}; double sd[UMAX_OUT] = {0}; int32_t note[UMAX_OUT] = {0}; return rm_frame_section_forces_couple_propagate(x, zero, NULL, out, sd, note, NULL, NULL); }
 static XLOPER12 *ucall_section_forces_linear(FARPROC address, const double *x, const double *s) {
     XLOPER12 *(WINAPI *fn)(double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double) = NULL; memcpy((void *)&fn, (const void *)&address, sizeof(fn)); return fn(x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], x[9], x[10], x[11], s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7], s[8], s[9], s[10], s[11]);
 }
-static int32_t uplain_section_forces_linear(const double *x, double *out) { return rm_frame_section_forces_linear(x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], x[9], x[10], x[11], out, NULL); }
+static int32_t uplain_section_forces_linear(const double *x, double *out) { double zero[UMAX_IN] = {0}; double sd[UMAX_OUT] = {0}; int32_t note[UMAX_OUT] = {0}; return rm_frame_section_forces_linear_propagate(x, zero, NULL, out, sd, note, NULL, NULL); }
 static XLOPER12 *ucall_section_deflection_point(FARPROC address, const double *x, const double *s) {
     XLOPER12 *(WINAPI *fn)(double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double) = NULL; memcpy((void *)&fn, (const void *)&address, sizeof(fn)); return fn(x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], x[9], x[10], x[11], s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7], s[8], s[9], s[10], s[11]);
 }
-static int32_t uplain_section_deflection_point(const double *x, double *out) { return rm_frame_section_deflection_point(x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], x[9], x[10], x[11], out, NULL); }
+static int32_t uplain_section_deflection_point(const double *x, double *out) { double zero[UMAX_IN] = {0}; double sd[UMAX_OUT] = {0}; int32_t note[UMAX_OUT] = {0}; return rm_frame_section_deflection_point_propagate(x, zero, NULL, out, sd, note, NULL, NULL); }
 static XLOPER12 *ucall_section_deflection_couple(FARPROC address, const double *x, const double *s) {
     XLOPER12 *(WINAPI *fn)(double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double) = NULL; memcpy((void *)&fn, (const void *)&address, sizeof(fn)); return fn(x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], x[9], x[10], x[11], s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7], s[8], s[9], s[10], s[11]);
 }
-static int32_t uplain_section_deflection_couple(const double *x, double *out) { return rm_frame_section_deflection_couple(x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], x[9], x[10], x[11], out, NULL); }
+static int32_t uplain_section_deflection_couple(const double *x, double *out) { double zero[UMAX_IN] = {0}; double sd[UMAX_OUT] = {0}; int32_t note[UMAX_OUT] = {0}; return rm_frame_section_deflection_couple_propagate(x, zero, NULL, out, sd, note, NULL, NULL); }
 static XLOPER12 *ucall_section_deflection_linear(FARPROC address, const double *x, const double *s) {
     XLOPER12 *(WINAPI *fn)(double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double, double) = NULL; memcpy((void *)&fn, (const void *)&address, sizeof(fn)); return fn(x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], x[9], x[10], x[11], x[12], x[13], s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7], s[8], s[9], s[10], s[11], s[12], s[13]);
 }
-static int32_t uplain_section_deflection_linear(const double *x, double *out) { return rm_frame_section_deflection_linear(x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], x[8], x[9], x[10], x[11], x[12], x[13], out, NULL); }
+static int32_t uplain_section_deflection_linear(const double *x, double *out) { double zero[UMAX_IN] = {0}; double sd[UMAX_OUT] = {0}; int32_t note[UMAX_OUT] = {0}; return rm_frame_section_deflection_linear_propagate(x, zero, NULL, out, sd, note, NULL, NULL); }
 static const struct { const char *name; size_t n; size_t m; int rel; UCall call; UPlain plain; } utable[] = {
     {"frame_local_stiffness", 4, 36, 0, ucall_frame_local_stiffness, uplain_frame_local_stiffness},
     {"frame_local_geometric_stiffness", 2, 36, 0, ucall_frame_local_geometric_stiffness, uplain_frame_local_geometric_stiffness},
