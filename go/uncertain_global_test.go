@@ -187,6 +187,13 @@ func diagramCases() []globalCase {
 				return o[:], err
 			},
 		},
+	}
+}
+
+func deflectionCases() []globalCase {
+	cat := flatten
+	d := []float64{0, 0.001, 0.002, 0, 0.003, -0.002}
+	return []globalCase{
 		{
 			"section_deflection", cat(d, []float64{200, 0.0002, 2, 5, 1.5}),
 			func(x []float64) ([]float64, error) {
