@@ -134,7 +134,7 @@ func array3(src []Uncertain, err error) ([3]Uncertain, error) {
 	return out, intoU(out[:], src, err)
 }
 
-// FrameGlobalStiffnessPropagate is the slice form of GlobalStiffnessU: [e, a, i, s0, s1, t0, t1].
+// GlobalStiffnessPropagate is the slice form of GlobalStiffnessU: [e, a, i, s0, s1, t0, t1].
 func GlobalStiffnessPropagate(values, stdDev []float64, corr [][]float64) ([6][6]Uncertain, error) {
 	names := []string{"e", "a", "i", "s0", "s1", "t0", "t1"}
 	return matrixOut6(runFlat(names, limitsOf(7, map[int]limit{0: positive(), 1: positive(), 2: positive()}),

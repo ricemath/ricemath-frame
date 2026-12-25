@@ -36,9 +36,11 @@ func m6(k [6][6]Uncertain, err error) ([]Uncertain, error) {
 }
 
 func globalCases() []globalCase {
-	q := []float64{1, 2, -3, -1, 4, 5}
-	d := []float64{0, 0.001, 0.002, 0, 0.003, -0.002}
-	cat := func(parts ...[]float64) []float64 { return flatten(parts...) }
+	return append(stiffnessCases(), diagramCases()...)
+}
+
+func stiffnessCases() []globalCase {
+	cat := flatten
 	return []globalCase{
 		{
 			"frame_global_stiffness",
@@ -133,8 +135,16 @@ func globalCases() []globalCase {
 				return o[:], err
 			},
 		},
+	}
+}
+
+func diagramCases() []globalCase {
+	cat := flatten
+	q := []float64{1, 2, -3, -1, 4, 5}
+	d := []float64{0, 0.001, 0.002, 0, 0.003, -0.002}
+	return []globalCase{
 		{
-			"section_forces", cat(q, []float64{2, 1, 5, 1.5}),
+			"section_forces", cat(q,[]float64{2, 1, 5, 1.5}),
 			func(x []float64) ([]float64, error) {
 				o, err := SectionForces(vec6F(x), x[6], x[7], x[8], x[9])
 				return o[:], err
