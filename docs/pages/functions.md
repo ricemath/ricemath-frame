@@ -478,7 +478,7 @@ Each function below has a second form with the suffix `_u`. It takes one `Measur
 - `fef_axial_uniform_u(n, l)`: the result of [fef_axial_uniform](#fef_axial_uniform) with a standard deviation. It warns `near_limit` when an input is within 2 standard deviations of the end of its range. It has no corner and no jump: one formula holds inside the limits. An output without a finite slope is unavailable, with a reason; a function with one output gives an error then.
 - `fef_axial_point_u(p, a, l)`: the result of [fef_axial_point](#fef_axial_point) with a standard deviation. It warns `near_limit` when an input is within 2 standard deviations of the end of its range. It has no corner and no jump: one formula holds inside the limits. An output without a finite slope is unavailable, with a reason; a function with one output gives an error then.
 
-A function that is not in this list takes plain numbers only. The guide [Numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md) shows the plain and the uncertain call side by side.
+In Go and in Fortran, the global stiffness, load, fixed-end, `section_forces*` and `section_deflection*` functions of this list have the uncertain form too. In Go, `frame3d_amplify_p_delta_af` is `AmplifyPDeltaAF3` and `frame3d_combine` is `Combine3`. A function that is not in this list takes plain numbers only. The guide [Numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md) shows the plain and the uncertain call side by side.
 
 ---
 
