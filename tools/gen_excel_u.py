@@ -204,7 +204,7 @@ def xll_calls() -> str:
             mid = f"x, zero, NULL, {'(int32_t)x[' + str(n) + '], ' if rel else ''}"
             out.append(
                 f"static int32_t uplain_{name}(const double *x, double *out) "
-                f"{{ double zero[UMAX_IN] = {{0}}; double sd[UMAX_OUT] = {{0}}; "
+                f"{{ const double zero[UMAX_IN] = {{0}}; double sd[UMAX_OUT] = {{0}}; "
                 f"int32_t note[UMAX_OUT] = {{0}}; "
                 f"return rm_frame_{name}_propagate({mid}out, sd, note, NULL, NULL); }}"
             )
