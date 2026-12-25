@@ -431,24 +431,41 @@ is
       return Run (Fef_Axial_Point_C'Access, [P, A, L], 6, Corr);
    end Fef_Axial_Point;
    function Fef_Thermal
-     (E, A, I, Alpha, Dt, Dt_Grad, Depth : Measured; Corr : Correlation := No_Correlation)
+     (E, A, I, Alpha, Dt, Dt_Grad, Depth : Measured;
+      Corr : Correlation := No_Correlation)
       return Result is
    begin
-      return Run (Fef_Thermal_C'Access, [E, A, I, Alpha, Dt, Dt_Grad, Depth], 6, Corr);
+      return
+        Run
+          (Fef_Thermal_C'Access,
+           [E, A, I, Alpha, Dt, Dt_Grad, Depth],
+           6,
+           Corr);
    end Fef_Thermal;
 
    function Frame3d_Local_Stiffness
-     (E, G, Area, Iy, Iz, J, L : Measured; Corr : Correlation := No_Correlation)
+     (E, G, Area, Iy, Iz, J, L : Measured;
+      Corr : Correlation := No_Correlation)
       return Result is
    begin
-      return Run (Frame3d_Local_Stiffness_C'Access, [E, G, Area, Iy, Iz, J, L], 144, Corr);
+      return
+        Run
+          (Frame3d_Local_Stiffness_C'Access,
+           [E, G, Area, Iy, Iz, J, L],
+           144,
+           Corr);
    end Frame3d_Local_Stiffness;
 
    function Frame3d_Amplify_P_Delta_Af
      (First_Order, P, P_Cr : Measured; Corr : Correlation := No_Correlation)
       return Result is
    begin
-      return Run (Frame3d_Amplify_P_Delta_Af_C'Access, [First_Order, P, P_Cr], 1, Corr);
+      return
+        Run
+          (Frame3d_Amplify_P_Delta_Af_C'Access,
+           [First_Order, P, P_Cr],
+           1,
+           Corr);
    end Frame3d_Amplify_P_Delta_Af;
 
    function Frame_Local_Geometric_Stiffness
@@ -469,14 +486,24 @@ is
      (E, A, I, L, K1, K2 : Measured; Corr : Correlation := No_Correlation)
       return Result is
    begin
-      return Run (Spring_Local_Stiffness_C'Access, [E, A, I, L, K1, K2], 36, Corr);
+      return
+        Run
+          (Spring_Local_Stiffness_C'Access,
+           [E, A, I, L, K1, K2],
+           36,
+           Corr);
    end Spring_Local_Stiffness;
 
    function Timoshenko_Local_Stiffness
      (E, G, A, A_Shear, I, L : Measured; Corr : Correlation := No_Correlation)
       return Result is
    begin
-      return Run (Timoshenko_Local_Stiffness_C'Access, [E, G, A, A_Shear, I, L], 36, Corr);
+      return
+        Run
+          (Timoshenko_Local_Stiffness_C'Access,
+           [E, G, A, A_Shear, I, L],
+           36,
+           Corr);
    end Timoshenko_Local_Stiffness;
 
    function Released_Local_Stiffness

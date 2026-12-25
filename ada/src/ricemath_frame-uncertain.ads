@@ -78,10 +78,12 @@ is
    function Fef_Axial_Point
      (P, A, L : Measured; Corr : Correlation := No_Correlation) return Result;
    function Fef_Thermal
-     (E, A, I, Alpha, Dt, Dt_Grad, Depth : Measured; Corr : Correlation := No_Correlation)
+     (E, A, I, Alpha, Dt, Dt_Grad, Depth : Measured;
+      Corr : Correlation := No_Correlation)
       return Result;
    function Frame3d_Local_Stiffness
-     (E, G, Area, Iy, Iz, J, L : Measured; Corr : Correlation := No_Correlation)
+     (E, G, Area, Iy, Iz, J, L : Measured;
+      Corr : Correlation := No_Correlation)
       return Result;
    function Frame3d_Amplify_P_Delta_Af
      (First_Order, P, P_Cr : Measured; Corr : Correlation := No_Correlation)
