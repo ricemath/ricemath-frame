@@ -1,4 +1,0 @@
-- Plan: make docs/ada.md a checked user page (marker, languages, footer, release notes), add 10 function sections + Not-in-this-language line, example program verified with gnatmake. check_pages.py already checks docs/*.md with marker; add self-test case for Ada-like page.
-- 2026-12-25T16:53:42Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-3b8910ddac104df8bf9ff90d37eca978.md.
-- wrote ada/tests/page_example.adb+expected (verified); next: assemble docs/ada.md, gate step, self-test
-- done: page, checker, gate step, committed
