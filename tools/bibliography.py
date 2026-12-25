@@ -117,9 +117,7 @@ def lookup(funcs: dict[str, Entry], key: str) -> Entry | None:
 
 def slug(heading: str) -> str:
     """Give the anchor of a heading (GitHub form)."""
-    text = heading.strip().lower()
-    text = re.sub(r"[^a-z0-9 _-]", "", text)
-    return text.replace(" ", "-")
+    return re.sub(r"[^a-z0-9 _-]", "", heading.strip().lower()).replace(" ", "-")
 
 
 def method_sections(root: Path, method: str) -> str | None:
@@ -269,7 +267,7 @@ def check_specs(ctx: Ctx) -> list[str]:
     faults = []
     for path in sorted((ctx["root"] / "spec").glob("*.yaml")):
         work = read = None
-        for line in [*read_text(path).splitlines(), "- end:"]:
+        for line in (*read_text(path).splitlines(), "- end:"):
             text = line.strip()
             if text.startswith("- ") and work is not None:
                 faults.extend(check_spec_cite(ctx, path.name, work, read))
@@ -289,7 +287,7 @@ def author_line(work: Entry) -> str:
 
 def describe_work(key: str, work: Entry) -> str:
     """One line that describes a work."""
-    parts = [author_line(work), f"{work.get('title', '')}", str(work.get("year", ""))]
+    parts = [author_line(work), str(work.get("title", "")), str(work.get("year", ""))]
     parts.extend(
         f"{field} {work[field]}"
         for field in ("container", "volume", "issue", "pages", "publisher", "edition")
@@ -304,8 +302,12 @@ def make_bib(ctx: Ctx) -> str:
     """Make the BibTeX file of the works."""
     out = []
     for key, work in ctx["works"].items():
-        out.append(f"@{BIB_TYPES.get(work.get('kind', ''), 'misc')}{{{key},")
-        out.append("  author = {" + " and ".join(work.get("authors", [])) + "},")
+        out.extend(
+            (
+                f"@{BIB_TYPES.get(work.get('kind', ''), 'misc')}{{{key},",
+                "  author = {" + " and ".join(work.get("authors", [])) + "},",
+            )
+        )
         out.extend(
             f"  {BIB_NAMES.get(field, field)} = {{{work[field]}}},"
             for field in BIB_FIELDS
