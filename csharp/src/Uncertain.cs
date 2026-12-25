@@ -123,7 +123,7 @@ internal static unsafe class UncertainCore
             }
             else if (kind == 2)
             {
-                reason = Marshal(outNote[o]) + (input is null ? string.Empty : " (input " + input + ")");
+                reason = NoteText(outNote[o]) + (input is null ? string.Empty : " (input " + input + ")");
             }
 
             result[o] = new Uncertain(outValue[o], outStdDev[o], outGrad[(o * n)..((o * n) + n)], warnings, reason);
@@ -132,5 +132,5 @@ internal static unsafe class UncertainCore
         return result;
     }
 
-    private static string Marshal(int note) => System.Runtime.InteropServices.Marshal.PtrToStringUTF8((nint)Native.rm_frame_note_text(note)) ?? "unavailable";
+    private static string NoteText(int note) => System.Runtime.InteropServices.Marshal.PtrToStringUTF8((nint)Native.rm_frame_note_text(note)) ?? "unavailable";
 }
