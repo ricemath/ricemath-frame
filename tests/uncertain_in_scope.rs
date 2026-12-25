@@ -1,5 +1,5 @@
 //! Given/When/Then tests of the `_u` and `_propagate` forms of the 17 in-scope functions that had
-//! none: values, derivatives (central differences of the plain function), correlation, near_limit.
+//! none: values, derivatives (central differences of the plain function), correlation, `near_limit`.
 
 use ricemath_frame::Release;
 use ricemath_frame::diagram::{
@@ -40,7 +40,7 @@ fn arr<const N: usize>(x: &[f64]) -> [f64; N] {
     x.try_into().unwrap()
 }
 
-/// Checks one function: the gradient against central differences, the std_dev against
+/// Checks one function: the gradient against central differences, the `std_dev` against
 /// sqrt(g C g^T) with the identity and with an equicorrelation matrix.
 fn check<const N: usize, const M: usize>(
     name: &str,
@@ -233,6 +233,11 @@ fn section_functions_with_a_seam() {
         },
         |v, s, c| section_forces_propagate(v, s, c).unwrap(),
     );
+}
+
+#[test]
+fn section_deflections() {
+    let with = |head: &[f64], tail: &[f64]| [head, tail].concat();
     check::<11, 2>(
         "section_deflection",
         with(&D, &[200.0, 0.0002, 2.0, 5.0, 1.5])
