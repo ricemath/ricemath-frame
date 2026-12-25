@@ -58,6 +58,7 @@ shear at the start: 20.000 +/- 1.000
 | Go | `FefUniform(-10.0, 4.0)` | `FefUniformU(Measured{Value: -10, StdDev: 0.5}, Exact(4))` |
 | Java | `Frame.fefUniform(-10.0, 4.0)` | `Frame.fefUniform(new Measured(-10.0, 0.5), Measured.exact(4.0))` |
 | JavaScript | `m.f64.fefUniform(-10, 4)` | `m.f64.fefUniform({ value: -10, stdDev: 0.5 }, 4)` |
+| C# | `FrameApi.FefUniform(-10.0, 4.0)` | `FrameApi.FefUniform(new Measured(-10.0, 0.5), Measured.Exact(4.0))` |
 | Perl | `fef_uniform( -10, 4 )` | `fef_uniform( { value => -10, std_dev => 0.5 }, 4 )` |
 | MATLAB and Octave | `ricemath_frame_call('fef_uniform', -10, 4)` | `ricemath_frame_uncertain('fef_uniform', struct('value', -10, 'std_dev', 0.5), 4)` |
 | Ada | `Fef_Uniform (-5.0, 4.0)` | `Ricemath_Frame.Uncertain.Fef_Uniform ((-5.0, 0.25), (4.0, 0.1))` |
@@ -78,7 +79,7 @@ A warning `near_limit` means that an input plus or minus 2 standard deviations l
 
 - Rust: the result field has a `warning` of kind `NearLimit`; printing shows `(warning: ...)`.
 - Python: a `NearLimitWarning`. R: a warning of class `ricemath_frame_near_limit`.
-- JavaScript: `warnings` of the result, and a `console.warn` message. Go: the `Warning` field.
+- JavaScript: `warnings` of the result, and a `console.warn` message. Go: the `Warning` field. C#: `Warnings` of the result, shown by `ToString()`.
 - C, COBOL, Fortran, Ada: a note on each output; the status stays 0.
 - Excel: the note cell of the row.
 
@@ -92,7 +93,7 @@ What to do: move the nominal point away from the jump, or give a smaller `std_de
 
 ## Linked inputs
 
-When two inputs depend on each other, give a correlation matrix. Each language has a form that takes arrays: the name ends in `_propagate` in Rust, C, COBOL and Java; Fortran has the optional argument `corr`; Python and R use the operators of your own uncertain type, which keep the link between inputs by themselves. Without a matrix, the inputs are independent.
+When two inputs depend on each other, give a correlation matrix. Each language has a form that takes arrays: the name ends in `_propagate` in Rust, C, COBOL and Java (`Propagate` in C#); Fortran has the optional argument `corr`; Python and R use the operators of your own uncertain type, which keep the link between inputs by themselves. Without a matrix, the inputs are independent.
 
 ## Release notes
 

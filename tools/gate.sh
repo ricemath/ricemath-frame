@@ -395,6 +395,7 @@ bash java/run_tests.sh
 
 step "C#: .NET binding, header coverage, fixture replay, errors, threads (csharp/)"
 require_tool dotnet
+python3 -I tools/gen_csharp_uncertain.py --check
 bash csharp/run_tests.sh
 
 step "Fortran: generated files are current, build, tests and README example (fortran/)"

@@ -73,7 +73,8 @@ Console.WriteLine(w[2]);
 
 <!-- uncertain-output -->
 ```text
-OUTPUT
+0 +/- 0, 3 +/- 0.15000000000000002, 1.5 +/- 0.07500000000000001
+-4 +/- 5 (warning: near_limit: l)
 ```
 
 The method with the ending `Propagate` takes spans and a correlation matrix (row-major, an empty span for independent inputs), for linked inputs:
