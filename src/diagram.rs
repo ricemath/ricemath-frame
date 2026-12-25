@@ -1,7 +1,6 @@
 //! Results along a member: the section forces and the displacements at a station `x`.
 //!
-//! Status: implemented. Row `SECTION-RESULTS`; tests in `tests/diagram.rs` and spec in
-//! `spec/diagram.yaml`.
+//! The tests are in `tests/diagram.rs` and the specification is in `spec/diagram.yaml`.
 //!
 //! The station `x` is the distance from the start node along the local axis `x`. The member
 //! carries a uniform transverse load `w` (along local `y`) and a uniform axial load `n`

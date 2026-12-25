@@ -1,7 +1,6 @@
 //! Member end releases (hinges): the condensed local stiffness and fixed-end forces.
 //!
-//! Status: implemented. Row `RELEASES` provides this module and its test file
-//! `tests/release.rs`, with `status: implemented` in `spec/release.yaml`.
+//! The specification is in `spec/release.yaml` and the tests are in `tests/release.rs`.
 //!
 //! A released end carries no moment. Static condensation removes the rotation of a released
 //! end from the element: the condensed matrix and fixed-end vector have 0 in the row and the

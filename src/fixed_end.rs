@@ -1,7 +1,6 @@
 //! Fixed-end forces of transverse member loads: uniform, partial uniform, point load, couple.
 //!
-//! Status: implemented. Row `FIXED-END-FORCES`; tests in `tests/fixed_end.rs`
-//! and spec in `spec/fixed_end.yaml`.
+//! The tests are in `tests/fixed_end.rs` and the specification is in `spec/fixed_end.yaml`.
 //!
 //! The result `[N1, V1, M1, N2, V2, M2]` is in local axes: the forces and moments that the
 //! two fixed ends apply to the member (the `fef` of `crate::model::MemberLoad`). A load is

@@ -1,8 +1,6 @@
 //! The local components of a distributed load that the caller gives in global axes.
 //!
-//! Status: implemented. Row `THERMAL-AND-LOAD-DIRECTION` writes this module, the module
-//! `thermal` and their test file `tests/thermal.rs`, and sets `status: implemented` in
-//! `spec/projection.yaml` and `spec/thermal.yaml`. Nothing else is in this file yet.
+//! The specification is in `spec/projection.yaml` and `spec/thermal.yaml`, and the tests are in `tests/thermal.rs`. Nothing else is in this file yet.
 //!
 //! The result `[wx, wy]` is a load per length of the member along the local axes `x` and `y`
 //! (the input of `fixed_end::fef_uniform` and `varying::fef_axial_uniform`). `local_load`
