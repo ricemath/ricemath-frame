@@ -5,7 +5,7 @@ using System.Runtime.InteropServices;
 namespace RiceMath.Frame;
 
 /// <summary>Plane frame and truss functions of the ricemath-frame C library.</summary>
-public static unsafe class FrameApi
+public static unsafe partial class FrameApi
 {
     /// <summary>Returns the version text of the library.</summary>
     public static string Version() => Marshal.PtrToStringUTF8((nint)Native.rm_frame_version()) ?? string.Empty;

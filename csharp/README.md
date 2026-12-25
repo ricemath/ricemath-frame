@@ -50,6 +50,41 @@ Output:
 InvalidInput: l
 ```
 
+## Numbers with an uncertainty
+
+Plain calls do not change. This section is for a reader who has measured inputs.
+
+Each method that the C header `ricemath_frame_uncertain.h` lists has an overload with the same name. All its real arguments are `Measured` (a value and a standard deviation), one for each real input, in the order of the plain method. `Measured.Exact(x)` is an input without uncertainty. The result is one `Uncertain` for each output: `Value` has the bits of the plain result, `StdDev` is the standard deviation and `Gradient` has the partial derivatives.
+
+| Plain call | Uncertain call |
+|---|---|
+| `double[] r = FrameApi.FefUniform(-2.0, 3.0);` | `Uncertain[] r = FrameApi.FefUniform(new Measured(-2.0, 0.1), Measured.Exact(3.0));` |
+
+```csharp
+using RiceMath.Frame;
+
+Uncertain[] r = FrameApi.FefUniform(new Measured(-2.0, 0.1), Measured.Exact(3.0));
+Console.WriteLine(string.Join(", ", r.Take(3)));
+
+// l = 4 with a standard deviation of 2.5 can leave its range (l > 0): the result is complete, with a warning.
+Uncertain[] w = FrameApi.FefUniform(Measured.Exact(3.0), new Measured(4.0, 2.5));
+Console.WriteLine(w[2]);
+```
+
+<!-- uncertain-output -->
+```text
+0 +/- 0, 3 +/- 0.15000000000000002, 1.5 +/- 0.07500000000000001
+-4 +/- 5 (warning: near_limit: l)
+```
+
+The method with the ending `Propagate` takes spans and a correlation matrix (row-major, an empty span for independent inputs), for linked inputs:
+
+```csharp
+Uncertain[] linked = FrameApi.FefUniformPropagate(new[] { -2.0, 3.0 }, new[] { 0.1, 0.0 }, new[] { 1.0, 0.0, 0.0, 1.0 });
+```
+
+When the nominal value plus or minus 2 standard deviations of an input leaves its range, the result is complete. `Warnings` names the input (for example `near_limit: l`) and `ToString()` shows it. An output that has no correct standard deviation is unavailable: `IsAvailable` tests it, and reading `Value`, `StdDev` or `Gradient` throws `FrameException` of kind `Unavailable` with the reason. A standard deviation that is negative, infinite or NaN throws `FrameException` of kind `BadStdDev`. The new kinds are `BadStdDev`, `BadCorrelation` and `Unavailable`.
+
 ## Errors
 
 A call that the C library rejects throws `FrameException`. Its `Kind` is an `ErrorKind`: `InvalidInput`, `Unstable`, `NoValue`, `NullPointer`, `Panic` or `UnknownError`. It also has `Field`, `Reason`, and the optional `Expected`, `Found`, `Index`, `ExpectedValue` and `FoundValue`. An optional field is `null` when the library did not set it. The message has the kind, the field and the reason. The process does not stop, and no status number is returned.
