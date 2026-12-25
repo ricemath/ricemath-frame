@@ -74,7 +74,14 @@ FUNCTIONS = [
     ("released_fixed_end", "release", "released_fixed_end", "l f0 f1 f2 f3 f4 f5", 6, True),
     ("spring_fixed_end", "release", "spring_fixed_end", "e i l k1 k2 f0 f1 f2 f3 f4 f5", 6, False),
     ("section_forces", "diagram", "section_forces", "q0 q1 q2 q3 q4 q5 w n l x", 3, False),
-    ("section_deflection", "diagram", "section_deflection", "d0 d1 d2 d3 d4 d5 e i w l x", 2, False),
+    (
+        "section_deflection",
+        "diagram",
+        "section_deflection",
+        "d0 d1 d2 d3 d4 d5 e i w l x",
+        2,
+        False,
+    ),
     (
         "section_forces_point",
         "diagram",
