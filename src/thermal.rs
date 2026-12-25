@@ -1,8 +1,6 @@
 //! Fixed-end forces of a temperature change: a uniform change and a gradient over the depth.
 //!
-//! Status: implemented. Row `THERMAL-AND-LOAD-DIRECTION` writes this module, the module
-//! `projection` and their test file `tests/thermal.rs`, and sets `status: implemented` in
-//! `spec/thermal.yaml` and `spec/projection.yaml`. Nothing else is in this file yet.
+//! The specification is in `spec/thermal.yaml` and `spec/projection.yaml`, and the tests are in `tests/thermal.rs`. Nothing else is in this file yet.
 //!
 //! The result `[N1, V1, M1, N2, V2, M2]` is in local axes: the forces and moments that the
 //! two fixed ends apply to a member with a uniform temperature change `dt` (warmer is
