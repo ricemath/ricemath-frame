@@ -207,17 +207,19 @@ package body Thermal_Truss_Tests is
         (Kind, Spec, Out_Text, Scale_Text, K_Text : String)
       is
          A       : constant Real_Array := Nums (Part (Spec, ';', 1));
-         Strain  : Real_Array := Nums (Part (Spec, ';', 2));
+         Strain  : constant Real_Array := Nums (Part (Spec, ';', 2));
          Presc   : Real_Array := Nums (Part (Spec, ';', 3));
          Nn      : constant Natural := Natural (A (2));
          Nb      : constant Natural := Natural (A (3));
          Ns_Cnt  : constant Natural := Natural (A (4));
          Nl      : constant Natural := Natural (A (5));
-         Ns      : aliased Node_Array (0 .. Nn - 1);
-         Bs      : aliased Bar_Array (0 .. Nb - 1);
-         Ss      : aliased Support_Array (0 .. Ns_Cnt - 1);
-         Ls      : aliased Nodal_Load_Array (0 .. Nl - 1);
-         No_Ss   : aliased Support_Array (1 .. 0);
+         Ns      : aliased Node_Array := [0 .. Nn - 1 => [0.0, 0.0]];
+         Bs      : aliased Bar_Array := [0 .. Nb - 1 => (0, 0, 1.0, 1.0)];
+         Ss      : aliased Support_Array :=
+           [0 .. Ns_Cnt - 1 => (0, [others => False], [others => 0.0])];
+         Ls      : aliased Nodal_Load_Array :=
+           [0 .. Nl - 1 => (0, [others => 0.0])];
+         No_Ss   : aliased Support_Array := [1 .. 0 => <>];
          Item    : Truss :=
            (Ns'Unchecked_Access,
             Bs'Unchecked_Access,
@@ -258,11 +260,16 @@ package body Thermal_Truss_Tests is
             U    : Real_Array (0 .. Dofs - 1) := [others => 0.0];
             R    : Real_Array (0 .. Dofs - 1) := [others => 0.0];
             F    : Real_Array (0 .. Nb - 1) := [others => 0.0];
-            Want : constant Real_Array := Nums (Out_Text);
-            Sc   : constant Real_Array := Nums (Scale_Text);
+            Want : constant Real_Array :=
+              (if Kind = "-" then Nums (Out_Text) else Nums (""));
+            Sc   : constant Real_Array :=
+              (if Kind = "-" then Nums (Scale_Text) else Nums (""));
             Tol  : constant Real :=
-              El.Helpers.From_F64 (Fixture_Reader.To_Float (K_Text))
-              * Epsilon;
+              (if Kind = "-"
+               then
+                 El.Helpers.From_F64 (Fixture_Reader.To_Float (K_Text))
+                 * Epsilon
+               else 0.0);
          begin
             if Kind = "strain" then
                Fault :=
@@ -370,8 +377,10 @@ package body Thermal_Truss_Tests is
    end Cases;
    procedure Properties (Object : in out Fixture_Tests.Test) is
       pragma Unreferenced (Object);
-      package Single is new Cases (Float, Float32, "tests/data/truss_imposed_f32.tsv");
-      package Double is new Cases (Long_Float, Float64, "tests/data/truss_imposed.tsv");
+      package Single is new Cases
+        (Float, Float32, "tests/data/truss_imposed_f32.tsv");
+      package Double is new Cases
+        (Long_Float, Float64, "tests/data/truss_imposed.tsv");
    begin
       Single.Run;
       Double.Run;
