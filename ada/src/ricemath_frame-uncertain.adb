@@ -247,6 +247,128 @@ is
      Convention    => C,
      External_Name => "rm_frame_released_local_stiffness_propagate";
 
+   function Frame_Global_Stiffness_C
+     (Value, Std_Dev, Corr, Out_Value, Out_Std_Dev, Out_Note, Out_Grad, Detail :
+        System.Address) return Interfaces.C.int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_frame_frame_global_stiffness_propagate";
+   function Truss_Global_Stiffness_C
+     (Value, Std_Dev, Corr, Out_Value, Out_Std_Dev, Out_Note, Out_Grad, Detail :
+        System.Address) return Interfaces.C.int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_frame_truss_global_stiffness_propagate";
+   function Frame_Global_Geometric_Stiffness_C
+     (Value, Std_Dev, Corr, Out_Value, Out_Std_Dev, Out_Note, Out_Grad, Detail :
+        System.Address) return Interfaces.C.int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_frame_frame_global_geometric_stiffness_propagate";
+   function Frame3d_Global_Stiffness_C
+     (Value, Std_Dev, Corr, Out_Value, Out_Std_Dev, Out_Note, Out_Grad, Detail :
+        System.Address) return Interfaces.C.int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_frame_frame3d_global_stiffness_propagate";
+   function Local_Load_C
+     (Value, Std_Dev, Corr, Out_Value, Out_Std_Dev, Out_Note, Out_Grad, Detail :
+        System.Address) return Interfaces.C.int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_frame_local_load_propagate";
+   function Projected_Load_C
+     (Value, Std_Dev, Corr, Out_Value, Out_Std_Dev, Out_Note, Out_Grad, Detail :
+        System.Address) return Interfaces.C.int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_frame_projected_load_propagate";
+   function Timoshenko_Global_Stiffness_C
+     (Value, Std_Dev, Corr, Out_Value, Out_Std_Dev, Out_Note, Out_Grad, Detail :
+        System.Address) return Interfaces.C.int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_frame_timoshenko_global_stiffness_propagate";
+   function Released_Fixed_End_C
+     (Value, Std_Dev, Corr                               : System.Address;
+      Release                                            : Interfaces.C.int;
+      Out_Value, Out_Std_Dev, Out_Note, Out_Grad, Detail : System.Address)
+      return Interfaces.C.int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_frame_released_fixed_end_propagate";
+   function Spring_Fixed_End_C
+     (Value, Std_Dev, Corr, Out_Value, Out_Std_Dev, Out_Note, Out_Grad, Detail :
+        System.Address) return Interfaces.C.int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_frame_spring_fixed_end_propagate";
+   function Section_Forces_C
+     (Value, Std_Dev, Corr, Out_Value, Out_Std_Dev, Out_Note, Out_Grad, Detail :
+        System.Address) return Interfaces.C.int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_frame_section_forces_propagate";
+   function Section_Deflection_C
+     (Value, Std_Dev, Corr, Out_Value, Out_Std_Dev, Out_Note, Out_Grad, Detail :
+        System.Address) return Interfaces.C.int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_frame_section_deflection_propagate";
+   function Section_Forces_Point_C
+     (Value, Std_Dev, Corr, Out_Value, Out_Std_Dev, Out_Note, Out_Grad, Detail :
+        System.Address) return Interfaces.C.int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_frame_section_forces_point_propagate";
+   function Section_Forces_Couple_C
+     (Value, Std_Dev, Corr, Out_Value, Out_Std_Dev, Out_Note, Out_Grad, Detail :
+        System.Address) return Interfaces.C.int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_frame_section_forces_couple_propagate";
+   function Section_Forces_Linear_C
+     (Value, Std_Dev, Corr, Out_Value, Out_Std_Dev, Out_Note, Out_Grad, Detail :
+        System.Address) return Interfaces.C.int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_frame_section_forces_linear_propagate";
+   function Section_Deflection_Point_C
+     (Value, Std_Dev, Corr, Out_Value, Out_Std_Dev, Out_Note, Out_Grad, Detail :
+        System.Address) return Interfaces.C.int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_frame_section_deflection_point_propagate";
+   function Section_Deflection_Couple_C
+     (Value, Std_Dev, Corr, Out_Value, Out_Std_Dev, Out_Note, Out_Grad, Detail :
+        System.Address) return Interfaces.C.int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_frame_section_deflection_couple_propagate";
+   function Section_Deflection_Linear_C
+     (Value, Std_Dev, Corr, Out_Value, Out_Std_Dev, Out_Note, Out_Grad, Detail :
+        System.Address) return Interfaces.C.int
+   with
+     Import,
+     Convention    => C,
+     External_Name => "rm_frame_section_deflection_linear_propagate";
+
    function Kind (Item : Output) return Note_Kind is
    begin
       case Item.Note mod 256 is
@@ -505,4 +627,205 @@ is
            Released_Local_Stiffness_C'Access,
            Release_Kind'Pos (Ends));
    end Released_Local_Stiffness;
+
+   function Frame_Global_Stiffness
+     (E, A, I, S0, S1, T0, T1 : Measured;
+      Corr                    : Correlation := No_Correlation) return Result is
+   begin
+      return
+        Run
+          (Frame_Global_Stiffness_C'Access, [E, A, I, S0, S1, T0, T1], 36, Corr);
+   end Frame_Global_Stiffness;
+
+   function Truss_Global_Stiffness
+     (E, A, S0, S1, T0, T1 : Measured; Corr : Correlation := No_Correlation)
+      return Result is
+   begin
+      return
+        Run
+          (Truss_Global_Stiffness_C'Access, [E, A, S0, S1, T0, T1], 16, Corr);
+   end Truss_Global_Stiffness;
+
+   function Frame_Global_Geometric_Stiffness
+     (N, S0, S1, T0, T1 : Measured; Corr : Correlation := No_Correlation)
+      return Result is
+   begin
+      return
+        Run
+          (Frame_Global_Geometric_Stiffness_C'Access,
+           [N, S0, S1, T0, T1],
+           36,
+           Corr);
+   end Frame_Global_Geometric_Stiffness;
+
+   function Frame3d_Global_Stiffness
+     (E, G, Area, Iy, Iz, J, S0, S1, S2, T0, T1, T2, U0, U1, U2 : Measured;
+      Corr : Correlation := No_Correlation) return Result is
+   begin
+      return
+        Run
+          (Frame3d_Global_Stiffness_C'Access,
+           [E, G, Area, Iy, Iz, J, S0, S1, S2, T0, T1, T2, U0, U1, U2],
+           144,
+           Corr);
+   end Frame3d_Global_Stiffness;
+
+   function Local_Load
+     (Qx, Qy, S0, S1, T0, T1 : Measured; Corr : Correlation := No_Correlation)
+      return Result is
+   begin
+      return Run (Local_Load_C'Access, [Qx, Qy, S0, S1, T0, T1], 2, Corr);
+   end Local_Load;
+
+   function Projected_Load
+     (Qy, S0, S1, T0, T1 : Measured; Corr : Correlation := No_Correlation)
+      return Result is
+   begin
+      return Run (Projected_Load_C'Access, [Qy, S0, S1, T0, T1], 2, Corr);
+   end Projected_Load;
+
+   function Timoshenko_Global_Stiffness
+     (E, G, A, A_Shear, I, S0, S1, T0, T1 : Measured;
+      Corr                                : Correlation := No_Correlation)
+      return Result is
+   begin
+      return
+        Run
+          (Timoshenko_Global_Stiffness_C'Access,
+           [E, G, A, A_Shear, I, S0, S1, T0, T1],
+           36,
+           Corr);
+   end Timoshenko_Global_Stiffness;
+
+   function Released_Fixed_End
+     (L, F0, F1, F2, F3, F4, F5 : Measured;
+      Ends                      : Release_Kind;
+      Corr                      : Correlation := No_Correlation)
+      return Result is
+   begin
+      return
+        Run
+          (null,
+           [L, F0, F1, F2, F3, F4, F5],
+           6,
+           Corr,
+           Released_Fixed_End_C'Access,
+           Release_Kind'Pos (Ends));
+   end Released_Fixed_End;
+
+   function Spring_Fixed_End
+     (E, I, L, K1, K2, F0, F1, F2, F3, F4, F5 : Measured;
+      Corr                                    : Correlation := No_Correlation)
+      return Result is
+   begin
+      return
+        Run
+          (Spring_Fixed_End_C'Access,
+           [E, I, L, K1, K2, F0, F1, F2, F3, F4, F5],
+           6,
+           Corr);
+   end Spring_Fixed_End;
+
+   function Section_Forces
+     (Q0, Q1, Q2, Q3, Q4, Q5, W, N, L, X : Measured;
+      Corr                                : Correlation := No_Correlation)
+      return Result is
+   begin
+      return
+        Run
+          (Section_Forces_C'Access,
+           [Q0, Q1, Q2, Q3, Q4, Q5, W, N, L, X],
+           3,
+           Corr);
+   end Section_Forces;
+
+   function Section_Deflection
+     (D0, D1, D2, D3, D4, D5, E, I, W, L, X : Measured;
+      Corr                                  : Correlation := No_Correlation)
+      return Result is
+   begin
+      return
+        Run
+          (Section_Deflection_C'Access,
+           [D0, D1, D2, D3, D4, D5, E, I, W, L, X],
+           2,
+           Corr);
+   end Section_Deflection;
+
+   function Section_Forces_Point
+     (Q0, Q1, Q2, Q3, Q4, Q5, P, A, L, X : Measured;
+      Corr                               : Correlation := No_Correlation)
+      return Result is
+   begin
+      return
+        Run
+          (Section_Forces_Point_C'Access,
+           [Q0, Q1, Q2, Q3, Q4, Q5, P, A, L, X],
+           3,
+           Corr);
+   end Section_Forces_Point;
+
+   function Section_Forces_Couple
+     (Q0, Q1, Q2, Q3, Q4, Q5, M, A, L, X : Measured;
+      Corr                               : Correlation := No_Correlation)
+      return Result is
+   begin
+      return
+        Run
+          (Section_Forces_Couple_C'Access,
+           [Q0, Q1, Q2, Q3, Q4, Q5, M, A, L, X],
+           3,
+           Corr);
+   end Section_Forces_Couple;
+
+   function Section_Forces_Linear
+     (Q0, Q1, Q2, Q3, Q4, Q5, W1, W2, A, B, L, X : Measured;
+      Corr                                       : Correlation := No_Correlation)
+      return Result is
+   begin
+      return
+        Run
+          (Section_Forces_Linear_C'Access,
+           [Q0, Q1, Q2, Q3, Q4, Q5, W1, W2, A, B, L, X],
+           3,
+           Corr);
+   end Section_Forces_Linear;
+
+   function Section_Deflection_Point
+     (D0, D1, D2, D3, D4, D5, E, I, P, A, L, X : Measured;
+      Corr                                     : Correlation := No_Correlation)
+      return Result is
+   begin
+      return
+        Run
+          (Section_Deflection_Point_C'Access,
+           [D0, D1, D2, D3, D4, D5, E, I, P, A, L, X],
+           2,
+           Corr);
+   end Section_Deflection_Point;
+
+   function Section_Deflection_Couple
+     (D0, D1, D2, D3, D4, D5, E, I, M, A, L, X : Measured;
+      Corr                                     : Correlation := No_Correlation)
+      return Result is
+   begin
+      return
+        Run
+          (Section_Deflection_Couple_C'Access,
+           [D0, D1, D2, D3, D4, D5, E, I, M, A, L, X],
+           2,
+           Corr);
+   end Section_Deflection_Couple;
+
+   function Section_Deflection_Linear
+     (D0, D1, D2, D3, D4, D5, E, I, W1, W2, A, B, L, X : Measured;
+      Corr : Correlation := No_Correlation) return Result is
+   begin
+      return
+        Run
+          (Section_Deflection_Linear_C'Access,
+           [D0, D1, D2, D3, D4, D5, E, I, W1, W2, A, B, L, X],
+           2,
+           Corr);
+   end Section_Deflection_Linear;
 end Ricemath_Frame.Uncertain;
