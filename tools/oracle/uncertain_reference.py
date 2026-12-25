@@ -76,14 +76,14 @@ def stiffness(*x: Num) -> list:
     return flat(F.frame_local_stiffness_s(*x))
 
 
-def frame_global(e: Num, a: Num, i: Num, sx: Num, sy: Num, tx: Num, ty: Num) -> list:
+def frame_global(*x: Num) -> list:
     """Global stiffness of a plane frame member as a flat list (route S)."""
-    return flat(F.frame_global_stiffness_s(e, a, i, (sx, sy), (tx, ty)))
+    return flat(F.frame_global_stiffness_s(x[0], x[1], x[2], (x[3], x[4]), (x[5], x[6])))
 
 
-def truss_global(e: Num, a: Num, sx: Num, sy: Num, tx: Num, ty: Num) -> list:
+def truss_global(*x: Num) -> list:
     """Global stiffness of a truss bar as a flat list (route S)."""
-    return flat(F.truss_global_stiffness_s(e, a, (sx, sy), (tx, ty)))
+    return flat(F.truss_global_stiffness_s(x[0], x[1], (x[2], x[3]), (x[4], x[5])))
 
 
 def released_start(*x: Num) -> list:
