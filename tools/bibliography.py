@@ -48,13 +48,13 @@ def read_text(path: Path) -> str:
 
 
 def load_toml(path: Path) -> dict[str, Any]:
-    """A TOML file as a dict; an empty dict when the file does not exist."""
+    """Read a TOML file as a dict; give an empty dict when the file does not exist."""
     text = read_text(path)
     return tomllib.loads(text) if text else {}
 
 
 def read_pairs(path: Path) -> dict[str, str]:
-    """A file of `name<TAB>reason` lines as a dict."""
+    """Read a file of `name<TAB>reason` lines as a dict."""
     out = {}
     for line in read_text(path).splitlines():
         if line.strip() and not line.startswith("#"):
@@ -89,7 +89,14 @@ def scan_src(root: Path) -> list[dict[str, Any]]:
         for typ, name, number in scan_file(path):
             full = f"{typ}::{name}" if typ else name
             pubs.append(
-                {"key": full, "file": path, "line": number, "name": full, "typ": typ, "stem": path.stem},
+                {
+                    "key": full,
+                    "file": path,
+                    "line": number,
+                    "name": full,
+                    "typ": typ,
+                    "stem": path.stem,
+                },
             )
     counts: dict[str, int] = {}
     for pub in pubs:
@@ -101,7 +108,7 @@ def scan_src(root: Path) -> list[dict[str, Any]]:
 
 
 def lookup(funcs: dict[str, Entry], key: str) -> Entry | None:
-    """The entry of a function; a `Type::*` entry covers the plain accessors."""
+    """Find the entry of a function; a `Type::*` entry covers the plain accessors."""
     if key in funcs:
         return funcs[key]
     typ, sep, _ = key.partition("::")
@@ -109,7 +116,7 @@ def lookup(funcs: dict[str, Entry], key: str) -> Entry | None:
 
 
 def slug(heading: str) -> str:
-    """The anchor of a heading (GitHub form)."""
+    """Give the anchor of a heading (GitHub form)."""
     text = heading.strip().lower()
     text = re.sub(r"[^a-z0-9 _-]", "", text)
     return text.replace(" ", "-")
@@ -131,7 +138,7 @@ def method_sections(root: Path, method: str) -> str | None:
 
 
 def is_complete(ctx: Ctx, key: str, seen: tuple[str, ...] = ()) -> bool:
-    """True when the function is definition or derived with its text, or has a read ref."""
+    """Tell if the function is definition or derived with its text, or has a read ref."""
     entry = lookup(ctx["funcs"], key)
     if entry is None or key in seen:
         return False
@@ -143,7 +150,8 @@ def is_complete(ctx: Ctx, key: str, seen: tuple[str, ...] = ()) -> bool:
         marker = "Definition" if kind == "definition" else "Derivation"
         return re.search(rf"^{marker}:", body, re.MULTILINE) is not None
     return any(
-        ref.get("read") in ("direct", "via") and ref.get("locator", "missing") not in ("", "missing")
+        ref.get("read") in ("direct", "via")
+        and ref.get("locator", "missing") not in ("", "missing")
         for ref in entry.get("refs", [])
     )
 
@@ -186,7 +194,7 @@ def check_listing(ctx: Ctx) -> list[str]:
         if name not in ctx["first"]:
             faults.append(f"{name}: in the gap list but not in docs/bibliography/first-gaps.txt")
         if name not in keys:
-            faults.append(f"{name}: in docs/missing-citations.txt but not a public function of src/")
+            faults.append(f"{name}: in the gap list but not a public function of src/")
     typs = {pub["typ"] for pub in ctx["pubs"] if pub["typ"]}
     for name in ctx["funcs"]:
         wild = name.endswith("::*") and name[:-3] in typs
@@ -205,7 +213,7 @@ def check_ref(ctx: Ctx, name: str, ref: Entry) -> list[str]:
     if read not in READ_RANK:
         faults.append(f"{name}: ref of `{work}` needs read = direct, via or none")
     if read == "via" and ref.get("via", "") not in ctx["works"]:
-        faults.append(f"{name}: ref of `{work}` has read = via; write `via` = the key of the work read")
+        faults.append(f"{name}: ref of `{work}` has read = via; write `via` = the work read")
     if read in ("direct", "via") and ref.get("locator", "missing") in ("", "missing"):
         faults.append(f"{name}: ref of `{work}` is {read} and needs a locator")
     return faults
@@ -223,7 +231,7 @@ def check_entry(ctx: Ctx, name: str, entry: Entry) -> list[str]:
         return faults
     method = entry.get("method", "")
     if not method or method_sections(ctx["root"], method) is None:
-        faults.append(f"{name}: method heading `{method}` is missing; write the section in docs/methods/")
+        faults.append(f"{name}: method heading `{method}` is missing; write it in docs/methods/")
     for ref in entry.get("refs", []):
         faults.extend(check_ref(ctx, name, ref))
     return faults
