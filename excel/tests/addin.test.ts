@@ -17,12 +17,12 @@ function run(dir: string, ...args: string[]): ReturnType<typeof spawnSync> {
     encoding: "utf8",
   });
 }
-await test("Given JSDoc, when checked, then 68 generated functions match", (): void => {
+await test("Given JSDoc, when checked, then 85 generated functions match", (): void => {
   assert.equal(run(root, "functions-json", "--check").status, 0);
   const data = JSON.parse(read(resolve(root, "excel/generated/functions.json"))) as {
     functions: { parameters: { dimensionality: string }[] }[];
   };
-  assert.equal(data.functions.length, 68);
+  assert.equal(data.functions.length, 85);
   assert.ok(data.functions.flatMap((f) => f.parameters).some((p) => p.dimensionality === "matrix"));
 });
 await test("Given changed param text, when checked, then the function and first line are named without writing", (): void => {
@@ -115,7 +115,7 @@ await test("Given a build, when Office starts, then engine and all associations 
     };
     await import(${JSON.stringify(pathToFileURL(resolve(out, "excel/src/register.js")).href)});
     assert.equal(registered.size, 0); await ready();
-    const metadata = ${read(resolve(out, "excel/generated/functions.json"))};
+    const metadata = JSON.parse((await import("node:fs")).readFileSync(${JSON.stringify(resolve(out, "excel/generated/functions.json"))}, "utf8"));
     assert.deepEqual([...registered.keys()].sort(), metadata.functions.map((f) => f.id).sort());
     assert.equal(registered.get('WORK_LEN')(1), 7);
     const { call } = await import(${JSON.stringify(pathToFileURL(resolve(out, "excel/src/engine.js")).href)});

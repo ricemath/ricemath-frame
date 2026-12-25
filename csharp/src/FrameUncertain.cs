@@ -23,6 +23,23 @@ internal static unsafe partial class Native
     [LibraryImport(Lib)] internal static unsafe partial int rm_frame_fef_thermal_propagate(double* value, double* stdDev, double* corr, double* outValue, double* outStdDev, int* outNote, double* outGrad, ErrorDetail* detail);
     [LibraryImport(Lib)] internal static unsafe partial int rm_frame_frame3d_local_stiffness_propagate(double* value, double* stdDev, double* corr, double* outValue, double* outStdDev, int* outNote, double* outGrad, ErrorDetail* detail);
     [LibraryImport(Lib)] internal static unsafe partial int rm_frame_frame3d_amplify_p_delta_af_propagate(double* value, double* stdDev, double* corr, double* outValue, double* outStdDev, int* outNote, double* outGrad, ErrorDetail* detail);
+    [LibraryImport(Lib)] internal static unsafe partial int rm_frame_frame_global_stiffness_propagate(double* value, double* stdDev, double* corr, double* outValue, double* outStdDev, int* outNote, double* outGrad, ErrorDetail* detail);
+    [LibraryImport(Lib)] internal static unsafe partial int rm_frame_truss_global_stiffness_propagate(double* value, double* stdDev, double* corr, double* outValue, double* outStdDev, int* outNote, double* outGrad, ErrorDetail* detail);
+    [LibraryImport(Lib)] internal static unsafe partial int rm_frame_frame_global_geometric_stiffness_propagate(double* value, double* stdDev, double* corr, double* outValue, double* outStdDev, int* outNote, double* outGrad, ErrorDetail* detail);
+    [LibraryImport(Lib)] internal static unsafe partial int rm_frame_frame3d_global_stiffness_propagate(double* value, double* stdDev, double* corr, double* outValue, double* outStdDev, int* outNote, double* outGrad, ErrorDetail* detail);
+    [LibraryImport(Lib)] internal static unsafe partial int rm_frame_local_load_propagate(double* value, double* stdDev, double* corr, double* outValue, double* outStdDev, int* outNote, double* outGrad, ErrorDetail* detail);
+    [LibraryImport(Lib)] internal static unsafe partial int rm_frame_projected_load_propagate(double* value, double* stdDev, double* corr, double* outValue, double* outStdDev, int* outNote, double* outGrad, ErrorDetail* detail);
+    [LibraryImport(Lib)] internal static unsafe partial int rm_frame_timoshenko_global_stiffness_propagate(double* value, double* stdDev, double* corr, double* outValue, double* outStdDev, int* outNote, double* outGrad, ErrorDetail* detail);
+    [LibraryImport(Lib)] internal static unsafe partial int rm_frame_released_fixed_end_propagate(double* value, double* stdDev, double* corr, int release, double* outValue, double* outStdDev, int* outNote, double* outGrad, ErrorDetail* detail);
+    [LibraryImport(Lib)] internal static unsafe partial int rm_frame_spring_fixed_end_propagate(double* value, double* stdDev, double* corr, double* outValue, double* outStdDev, int* outNote, double* outGrad, ErrorDetail* detail);
+    [LibraryImport(Lib)] internal static unsafe partial int rm_frame_section_forces_propagate(double* value, double* stdDev, double* corr, double* outValue, double* outStdDev, int* outNote, double* outGrad, ErrorDetail* detail);
+    [LibraryImport(Lib)] internal static unsafe partial int rm_frame_section_deflection_propagate(double* value, double* stdDev, double* corr, double* outValue, double* outStdDev, int* outNote, double* outGrad, ErrorDetail* detail);
+    [LibraryImport(Lib)] internal static unsafe partial int rm_frame_section_forces_point_propagate(double* value, double* stdDev, double* corr, double* outValue, double* outStdDev, int* outNote, double* outGrad, ErrorDetail* detail);
+    [LibraryImport(Lib)] internal static unsafe partial int rm_frame_section_forces_couple_propagate(double* value, double* stdDev, double* corr, double* outValue, double* outStdDev, int* outNote, double* outGrad, ErrorDetail* detail);
+    [LibraryImport(Lib)] internal static unsafe partial int rm_frame_section_forces_linear_propagate(double* value, double* stdDev, double* corr, double* outValue, double* outStdDev, int* outNote, double* outGrad, ErrorDetail* detail);
+    [LibraryImport(Lib)] internal static unsafe partial int rm_frame_section_deflection_point_propagate(double* value, double* stdDev, double* corr, double* outValue, double* outStdDev, int* outNote, double* outGrad, ErrorDetail* detail);
+    [LibraryImport(Lib)] internal static unsafe partial int rm_frame_section_deflection_couple_propagate(double* value, double* stdDev, double* corr, double* outValue, double* outStdDev, int* outNote, double* outGrad, ErrorDetail* detail);
+    [LibraryImport(Lib)] internal static unsafe partial int rm_frame_section_deflection_linear_propagate(double* value, double* stdDev, double* corr, double* outValue, double* outStdDev, int* outNote, double* outGrad, ErrorDetail* detail);
 }
 
 public static unsafe partial class FrameApi
@@ -649,6 +666,765 @@ public static unsafe partial class FrameApi
         }
 
         return UncertainCore.Build(new[] { "first_order", "p", "p_cr" }, outValue, outStdDev,
+            outNote, outGrad);
+    }
+
+    /// <summary>Calculates frame global stiffness with measured inputs (plain call above).</summary>
+    /// <param name="e">The measured input e.</param>
+    /// <param name="a">The measured input a.</param>
+    /// <param name="i">The measured input i.</param>
+    /// <param name="s0">The measured input s0.</param>
+    /// <param name="s1">The measured input s1.</param>
+    /// <param name="t0">The measured input t0.</param>
+    /// <param name="t1">The measured input t1.</param>
+    /// <returns>36 output(s), in the order of the plain call.</returns>
+    public static Uncertain[] FrameGlobalStiffness(Measured e, Measured a, Measured i, Measured s0, Measured s1, Measured t0, Measured t1)
+    {
+        return FrameGlobalStiffnessPropagate(new[] { e.Value, a.Value, i.Value, s0.Value, s1.Value, t0.Value, t1.Value },
+            new[] { e.StdDev, a.StdDev, i.StdDev, s0.StdDev, s1.StdDev, t0.StdDev, t1.StdDev }, default);
+    }
+
+    /// <summary>Calculates frame global stiffness from spans and a correlation matrix.</summary>
+    /// <param name="value">The nominal values, in the order of the plain call.</param>
+    /// <param name="stdDev">The standard deviations. 0 is an exact input.</param>
+    /// <param name="corr">The correlation matrix (row-major), or empty.</param>
+    /// <returns>36 output(s), each with its gradient.</returns>
+    public static Uncertain[] FrameGlobalStiffnessPropagate(ReadOnlySpan<double> value,
+        ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr)
+    {
+        UncertainCore.CheckInputs(value.Length, stdDev.Length, corr.Length, 7);
+        var outValue = new double[36];
+        var outStdDev = new double[36];
+        var outNote = new int[36];
+        var outGrad = new double[252];
+        ErrorDetail detail;
+        fixed (double* pValue = value, pStdDev = stdDev, pCorr = corr,
+            pOutValue = outValue, pOutStdDev = outStdDev, pOutGrad = outGrad)
+        fixed (int* pOutNote = outNote)
+        {
+            int status = Native.rm_frame_frame_global_stiffness_propagate(pValue, pStdDev, pCorr,
+                pOutValue, pOutStdDev, pOutNote, pOutGrad, &detail);
+            Check(status, detail);
+        }
+
+        return UncertainCore.Build(new[] { "e", "a", "i", "s0", "s1", "t0", "t1" }, outValue, outStdDev,
+            outNote, outGrad);
+    }
+
+    /// <summary>Calculates truss global stiffness with measured inputs (plain call above).</summary>
+    /// <param name="e">The measured input e.</param>
+    /// <param name="a">The measured input a.</param>
+    /// <param name="s0">The measured input s0.</param>
+    /// <param name="s1">The measured input s1.</param>
+    /// <param name="t0">The measured input t0.</param>
+    /// <param name="t1">The measured input t1.</param>
+    /// <returns>16 output(s), in the order of the plain call.</returns>
+    public static Uncertain[] TrussGlobalStiffness(Measured e, Measured a, Measured s0, Measured s1, Measured t0, Measured t1)
+    {
+        return TrussGlobalStiffnessPropagate(new[] { e.Value, a.Value, s0.Value, s1.Value, t0.Value, t1.Value },
+            new[] { e.StdDev, a.StdDev, s0.StdDev, s1.StdDev, t0.StdDev, t1.StdDev }, default);
+    }
+
+    /// <summary>Calculates truss global stiffness from spans and a correlation matrix.</summary>
+    /// <param name="value">The nominal values, in the order of the plain call.</param>
+    /// <param name="stdDev">The standard deviations. 0 is an exact input.</param>
+    /// <param name="corr">The correlation matrix (row-major), or empty.</param>
+    /// <returns>16 output(s), each with its gradient.</returns>
+    public static Uncertain[] TrussGlobalStiffnessPropagate(ReadOnlySpan<double> value,
+        ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr)
+    {
+        UncertainCore.CheckInputs(value.Length, stdDev.Length, corr.Length, 6);
+        var outValue = new double[16];
+        var outStdDev = new double[16];
+        var outNote = new int[16];
+        var outGrad = new double[96];
+        ErrorDetail detail;
+        fixed (double* pValue = value, pStdDev = stdDev, pCorr = corr,
+            pOutValue = outValue, pOutStdDev = outStdDev, pOutGrad = outGrad)
+        fixed (int* pOutNote = outNote)
+        {
+            int status = Native.rm_frame_truss_global_stiffness_propagate(pValue, pStdDev, pCorr,
+                pOutValue, pOutStdDev, pOutNote, pOutGrad, &detail);
+            Check(status, detail);
+        }
+
+        return UncertainCore.Build(new[] { "e", "a", "s0", "s1", "t0", "t1" }, outValue, outStdDev,
+            outNote, outGrad);
+    }
+
+    /// <summary>Calculates frame global geometric stiffness with measured inputs (plain call above).</summary>
+    /// <param name="n">The measured input n.</param>
+    /// <param name="s0">The measured input s0.</param>
+    /// <param name="s1">The measured input s1.</param>
+    /// <param name="t0">The measured input t0.</param>
+    /// <param name="t1">The measured input t1.</param>
+    /// <returns>36 output(s), in the order of the plain call.</returns>
+    public static Uncertain[] FrameGlobalGeometricStiffness(Measured n, Measured s0, Measured s1, Measured t0, Measured t1)
+    {
+        return FrameGlobalGeometricStiffnessPropagate(new[] { n.Value, s0.Value, s1.Value, t0.Value, t1.Value },
+            new[] { n.StdDev, s0.StdDev, s1.StdDev, t0.StdDev, t1.StdDev }, default);
+    }
+
+    /// <summary>Calculates frame global geometric stiffness from spans and a correlation matrix.</summary>
+    /// <param name="value">The nominal values, in the order of the plain call.</param>
+    /// <param name="stdDev">The standard deviations. 0 is an exact input.</param>
+    /// <param name="corr">The correlation matrix (row-major), or empty.</param>
+    /// <returns>36 output(s), each with its gradient.</returns>
+    public static Uncertain[] FrameGlobalGeometricStiffnessPropagate(ReadOnlySpan<double> value,
+        ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr)
+    {
+        UncertainCore.CheckInputs(value.Length, stdDev.Length, corr.Length, 5);
+        var outValue = new double[36];
+        var outStdDev = new double[36];
+        var outNote = new int[36];
+        var outGrad = new double[180];
+        ErrorDetail detail;
+        fixed (double* pValue = value, pStdDev = stdDev, pCorr = corr,
+            pOutValue = outValue, pOutStdDev = outStdDev, pOutGrad = outGrad)
+        fixed (int* pOutNote = outNote)
+        {
+            int status = Native.rm_frame_frame_global_geometric_stiffness_propagate(pValue, pStdDev, pCorr,
+                pOutValue, pOutStdDev, pOutNote, pOutGrad, &detail);
+            Check(status, detail);
+        }
+
+        return UncertainCore.Build(new[] { "n", "s0", "s1", "t0", "t1" }, outValue, outStdDev,
+            outNote, outGrad);
+    }
+
+    /// <summary>Calculates frame3d global stiffness with measured inputs (plain call above).</summary>
+    /// <param name="e">The measured input e.</param>
+    /// <param name="g">The measured input g.</param>
+    /// <param name="area">The measured input area.</param>
+    /// <param name="iy">The measured input iy.</param>
+    /// <param name="iz">The measured input iz.</param>
+    /// <param name="j">The measured input j.</param>
+    /// <param name="s0">The measured input s0.</param>
+    /// <param name="s1">The measured input s1.</param>
+    /// <param name="s2">The measured input s2.</param>
+    /// <param name="t0">The measured input t0.</param>
+    /// <param name="t1">The measured input t1.</param>
+    /// <param name="t2">The measured input t2.</param>
+    /// <param name="u0">The measured input u0.</param>
+    /// <param name="u1">The measured input u1.</param>
+    /// <param name="u2">The measured input u2.</param>
+    /// <returns>144 output(s), in the order of the plain call.</returns>
+    public static Uncertain[] Frame3dGlobalStiffness(Measured e, Measured g, Measured area, Measured iy, Measured iz, Measured j, Measured s0, Measured s1, Measured s2, Measured t0, Measured t1, Measured t2, Measured u0, Measured u1, Measured u2)
+    {
+        return Frame3dGlobalStiffnessPropagate(new[] { e.Value, g.Value, area.Value, iy.Value, iz.Value, j.Value, s0.Value, s1.Value, s2.Value, t0.Value, t1.Value, t2.Value, u0.Value, u1.Value, u2.Value },
+            new[] { e.StdDev, g.StdDev, area.StdDev, iy.StdDev, iz.StdDev, j.StdDev, s0.StdDev, s1.StdDev, s2.StdDev, t0.StdDev, t1.StdDev, t2.StdDev, u0.StdDev, u1.StdDev, u2.StdDev }, default);
+    }
+
+    /// <summary>Calculates frame3d global stiffness from spans and a correlation matrix.</summary>
+    /// <param name="value">The nominal values, in the order of the plain call.</param>
+    /// <param name="stdDev">The standard deviations. 0 is an exact input.</param>
+    /// <param name="corr">The correlation matrix (row-major), or empty.</param>
+    /// <returns>144 output(s), each with its gradient.</returns>
+    public static Uncertain[] Frame3dGlobalStiffnessPropagate(ReadOnlySpan<double> value,
+        ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr)
+    {
+        UncertainCore.CheckInputs(value.Length, stdDev.Length, corr.Length, 15);
+        var outValue = new double[144];
+        var outStdDev = new double[144];
+        var outNote = new int[144];
+        var outGrad = new double[2160];
+        ErrorDetail detail;
+        fixed (double* pValue = value, pStdDev = stdDev, pCorr = corr,
+            pOutValue = outValue, pOutStdDev = outStdDev, pOutGrad = outGrad)
+        fixed (int* pOutNote = outNote)
+        {
+            int status = Native.rm_frame_frame3d_global_stiffness_propagate(pValue, pStdDev, pCorr,
+                pOutValue, pOutStdDev, pOutNote, pOutGrad, &detail);
+            Check(status, detail);
+        }
+
+        return UncertainCore.Build(new[] { "e", "g", "area", "iy", "iz", "j", "s0", "s1", "s2", "t0", "t1", "t2", "u0", "u1", "u2" }, outValue, outStdDev,
+            outNote, outGrad);
+    }
+
+    /// <summary>Calculates local load with measured inputs (plain call above).</summary>
+    /// <param name="qx">The measured input qx.</param>
+    /// <param name="qy">The measured input qy.</param>
+    /// <param name="s0">The measured input s0.</param>
+    /// <param name="s1">The measured input s1.</param>
+    /// <param name="t0">The measured input t0.</param>
+    /// <param name="t1">The measured input t1.</param>
+    /// <returns>2 output(s), in the order of the plain call.</returns>
+    public static Uncertain[] LocalLoad(Measured qx, Measured qy, Measured s0, Measured s1, Measured t0, Measured t1)
+    {
+        return LocalLoadPropagate(new[] { qx.Value, qy.Value, s0.Value, s1.Value, t0.Value, t1.Value },
+            new[] { qx.StdDev, qy.StdDev, s0.StdDev, s1.StdDev, t0.StdDev, t1.StdDev }, default);
+    }
+
+    /// <summary>Calculates local load from spans and a correlation matrix.</summary>
+    /// <param name="value">The nominal values, in the order of the plain call.</param>
+    /// <param name="stdDev">The standard deviations. 0 is an exact input.</param>
+    /// <param name="corr">The correlation matrix (row-major), or empty.</param>
+    /// <returns>2 output(s), each with its gradient.</returns>
+    public static Uncertain[] LocalLoadPropagate(ReadOnlySpan<double> value,
+        ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr)
+    {
+        UncertainCore.CheckInputs(value.Length, stdDev.Length, corr.Length, 6);
+        var outValue = new double[2];
+        var outStdDev = new double[2];
+        var outNote = new int[2];
+        var outGrad = new double[12];
+        ErrorDetail detail;
+        fixed (double* pValue = value, pStdDev = stdDev, pCorr = corr,
+            pOutValue = outValue, pOutStdDev = outStdDev, pOutGrad = outGrad)
+        fixed (int* pOutNote = outNote)
+        {
+            int status = Native.rm_frame_local_load_propagate(pValue, pStdDev, pCorr,
+                pOutValue, pOutStdDev, pOutNote, pOutGrad, &detail);
+            Check(status, detail);
+        }
+
+        return UncertainCore.Build(new[] { "qx", "qy", "s0", "s1", "t0", "t1" }, outValue, outStdDev,
+            outNote, outGrad);
+    }
+
+    /// <summary>Calculates projected load with measured inputs (plain call above).</summary>
+    /// <param name="qy">The measured input qy.</param>
+    /// <param name="s0">The measured input s0.</param>
+    /// <param name="s1">The measured input s1.</param>
+    /// <param name="t0">The measured input t0.</param>
+    /// <param name="t1">The measured input t1.</param>
+    /// <returns>2 output(s), in the order of the plain call.</returns>
+    public static Uncertain[] ProjectedLoad(Measured qy, Measured s0, Measured s1, Measured t0, Measured t1)
+    {
+        return ProjectedLoadPropagate(new[] { qy.Value, s0.Value, s1.Value, t0.Value, t1.Value },
+            new[] { qy.StdDev, s0.StdDev, s1.StdDev, t0.StdDev, t1.StdDev }, default);
+    }
+
+    /// <summary>Calculates projected load from spans and a correlation matrix.</summary>
+    /// <param name="value">The nominal values, in the order of the plain call.</param>
+    /// <param name="stdDev">The standard deviations. 0 is an exact input.</param>
+    /// <param name="corr">The correlation matrix (row-major), or empty.</param>
+    /// <returns>2 output(s), each with its gradient.</returns>
+    public static Uncertain[] ProjectedLoadPropagate(ReadOnlySpan<double> value,
+        ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr)
+    {
+        UncertainCore.CheckInputs(value.Length, stdDev.Length, corr.Length, 5);
+        var outValue = new double[2];
+        var outStdDev = new double[2];
+        var outNote = new int[2];
+        var outGrad = new double[10];
+        ErrorDetail detail;
+        fixed (double* pValue = value, pStdDev = stdDev, pCorr = corr,
+            pOutValue = outValue, pOutStdDev = outStdDev, pOutGrad = outGrad)
+        fixed (int* pOutNote = outNote)
+        {
+            int status = Native.rm_frame_projected_load_propagate(pValue, pStdDev, pCorr,
+                pOutValue, pOutStdDev, pOutNote, pOutGrad, &detail);
+            Check(status, detail);
+        }
+
+        return UncertainCore.Build(new[] { "qy", "s0", "s1", "t0", "t1" }, outValue, outStdDev,
+            outNote, outGrad);
+    }
+
+    /// <summary>Calculates timoshenko global stiffness with measured inputs (plain call above).</summary>
+    /// <param name="e">The measured input e.</param>
+    /// <param name="g">The measured input g.</param>
+    /// <param name="a">The measured input a.</param>
+    /// <param name="aShear">The measured input a_shear.</param>
+    /// <param name="i">The measured input i.</param>
+    /// <param name="s0">The measured input s0.</param>
+    /// <param name="s1">The measured input s1.</param>
+    /// <param name="t0">The measured input t0.</param>
+    /// <param name="t1">The measured input t1.</param>
+    /// <returns>36 output(s), in the order of the plain call.</returns>
+    public static Uncertain[] TimoshenkoGlobalStiffness(Measured e, Measured g, Measured a, Measured aShear, Measured i, Measured s0, Measured s1, Measured t0, Measured t1)
+    {
+        return TimoshenkoGlobalStiffnessPropagate(new[] { e.Value, g.Value, a.Value, aShear.Value, i.Value, s0.Value, s1.Value, t0.Value, t1.Value },
+            new[] { e.StdDev, g.StdDev, a.StdDev, aShear.StdDev, i.StdDev, s0.StdDev, s1.StdDev, t0.StdDev, t1.StdDev }, default);
+    }
+
+    /// <summary>Calculates timoshenko global stiffness from spans and a correlation matrix.</summary>
+    /// <param name="value">The nominal values, in the order of the plain call.</param>
+    /// <param name="stdDev">The standard deviations. 0 is an exact input.</param>
+    /// <param name="corr">The correlation matrix (row-major), or empty.</param>
+    /// <returns>36 output(s), each with its gradient.</returns>
+    public static Uncertain[] TimoshenkoGlobalStiffnessPropagate(ReadOnlySpan<double> value,
+        ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr)
+    {
+        UncertainCore.CheckInputs(value.Length, stdDev.Length, corr.Length, 9);
+        var outValue = new double[36];
+        var outStdDev = new double[36];
+        var outNote = new int[36];
+        var outGrad = new double[324];
+        ErrorDetail detail;
+        fixed (double* pValue = value, pStdDev = stdDev, pCorr = corr,
+            pOutValue = outValue, pOutStdDev = outStdDev, pOutGrad = outGrad)
+        fixed (int* pOutNote = outNote)
+        {
+            int status = Native.rm_frame_timoshenko_global_stiffness_propagate(pValue, pStdDev, pCorr,
+                pOutValue, pOutStdDev, pOutNote, pOutGrad, &detail);
+            Check(status, detail);
+        }
+
+        return UncertainCore.Build(new[] { "e", "g", "a", "a_shear", "i", "s0", "s1", "t0", "t1" }, outValue, outStdDev,
+            outNote, outGrad);
+    }
+
+    /// <summary>Calculates released fixed end with measured inputs (plain call above).</summary>
+    /// <param name="l">The measured input l.</param>
+    /// <param name="f0">The measured input f0.</param>
+    /// <param name="f1">The measured input f1.</param>
+    /// <param name="f2">The measured input f2.</param>
+    /// <param name="f3">The measured input f3.</param>
+    /// <param name="f4">The measured input f4.</param>
+    /// <param name="f5">The measured input f5.</param>
+    /// <param name="release">The release code, exact, as in the plain call.</param>
+    /// <returns>6 output(s), in the order of the plain call.</returns>
+    public static Uncertain[] ReleasedFixedEnd(Measured l, Measured f0, Measured f1, Measured f2, Measured f3, Measured f4, Measured f5, Release release)
+    {
+        return ReleasedFixedEndPropagate(new[] { l.Value, f0.Value, f1.Value, f2.Value, f3.Value, f4.Value, f5.Value },
+            new[] { l.StdDev, f0.StdDev, f1.StdDev, f2.StdDev, f3.StdDev, f4.StdDev, f5.StdDev }, default, release);
+    }
+
+    /// <summary>Calculates released fixed end from spans and a correlation matrix.</summary>
+    /// <param name="value">The nominal values, in the order of the plain call.</param>
+    /// <param name="stdDev">The standard deviations. 0 is an exact input.</param>
+    /// <param name="corr">The correlation matrix (row-major), or empty.</param>
+    /// <param name="release">The release code, exact, as in the plain call.</param>
+    /// <returns>6 output(s), each with its gradient.</returns>
+    public static Uncertain[] ReleasedFixedEndPropagate(ReadOnlySpan<double> value,
+        ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr, Release release)
+    {
+        UncertainCore.CheckInputs(value.Length, stdDev.Length, corr.Length, 7);
+        var outValue = new double[6];
+        var outStdDev = new double[6];
+        var outNote = new int[6];
+        var outGrad = new double[42];
+        ErrorDetail detail;
+        fixed (double* pValue = value, pStdDev = stdDev, pCorr = corr,
+            pOutValue = outValue, pOutStdDev = outStdDev, pOutGrad = outGrad)
+        fixed (int* pOutNote = outNote)
+        {
+            int status = Native.rm_frame_released_fixed_end_propagate(pValue, pStdDev, pCorr,
+                (int)release, pOutValue, pOutStdDev, pOutNote, pOutGrad, &detail);
+            Check(status, detail);
+        }
+
+        return UncertainCore.Build(new[] { "l", "f0", "f1", "f2", "f3", "f4", "f5" }, outValue, outStdDev,
+            outNote, outGrad);
+    }
+
+    /// <summary>Calculates spring fixed end with measured inputs (plain call above).</summary>
+    /// <param name="e">The measured input e.</param>
+    /// <param name="i">The measured input i.</param>
+    /// <param name="l">The measured input l.</param>
+    /// <param name="k1">The measured input k1.</param>
+    /// <param name="k2">The measured input k2.</param>
+    /// <param name="f0">The measured input f0.</param>
+    /// <param name="f1">The measured input f1.</param>
+    /// <param name="f2">The measured input f2.</param>
+    /// <param name="f3">The measured input f3.</param>
+    /// <param name="f4">The measured input f4.</param>
+    /// <param name="f5">The measured input f5.</param>
+    /// <returns>6 output(s), in the order of the plain call.</returns>
+    public static Uncertain[] SpringFixedEnd(Measured e, Measured i, Measured l, Measured k1, Measured k2, Measured f0, Measured f1, Measured f2, Measured f3, Measured f4, Measured f5)
+    {
+        return SpringFixedEndPropagate(new[] { e.Value, i.Value, l.Value, k1.Value, k2.Value, f0.Value, f1.Value, f2.Value, f3.Value, f4.Value, f5.Value },
+            new[] { e.StdDev, i.StdDev, l.StdDev, k1.StdDev, k2.StdDev, f0.StdDev, f1.StdDev, f2.StdDev, f3.StdDev, f4.StdDev, f5.StdDev }, default);
+    }
+
+    /// <summary>Calculates spring fixed end from spans and a correlation matrix.</summary>
+    /// <param name="value">The nominal values, in the order of the plain call.</param>
+    /// <param name="stdDev">The standard deviations. 0 is an exact input.</param>
+    /// <param name="corr">The correlation matrix (row-major), or empty.</param>
+    /// <returns>6 output(s), each with its gradient.</returns>
+    public static Uncertain[] SpringFixedEndPropagate(ReadOnlySpan<double> value,
+        ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr)
+    {
+        UncertainCore.CheckInputs(value.Length, stdDev.Length, corr.Length, 11);
+        var outValue = new double[6];
+        var outStdDev = new double[6];
+        var outNote = new int[6];
+        var outGrad = new double[66];
+        ErrorDetail detail;
+        fixed (double* pValue = value, pStdDev = stdDev, pCorr = corr,
+            pOutValue = outValue, pOutStdDev = outStdDev, pOutGrad = outGrad)
+        fixed (int* pOutNote = outNote)
+        {
+            int status = Native.rm_frame_spring_fixed_end_propagate(pValue, pStdDev, pCorr,
+                pOutValue, pOutStdDev, pOutNote, pOutGrad, &detail);
+            Check(status, detail);
+        }
+
+        return UncertainCore.Build(new[] { "e", "i", "l", "k1", "k2", "f0", "f1", "f2", "f3", "f4", "f5" }, outValue, outStdDev,
+            outNote, outGrad);
+    }
+
+    /// <summary>Calculates section forces with measured inputs (plain call above).</summary>
+    /// <param name="q0">The measured input q0.</param>
+    /// <param name="q1">The measured input q1.</param>
+    /// <param name="q2">The measured input q2.</param>
+    /// <param name="q3">The measured input q3.</param>
+    /// <param name="q4">The measured input q4.</param>
+    /// <param name="q5">The measured input q5.</param>
+    /// <param name="w">The measured input w.</param>
+    /// <param name="n">The measured input n.</param>
+    /// <param name="l">The measured input l.</param>
+    /// <param name="x">The measured input x.</param>
+    /// <returns>3 output(s), in the order of the plain call.</returns>
+    public static Uncertain[] SectionForces(Measured q0, Measured q1, Measured q2, Measured q3, Measured q4, Measured q5, Measured w, Measured n, Measured l, Measured x)
+    {
+        return SectionForcesPropagate(new[] { q0.Value, q1.Value, q2.Value, q3.Value, q4.Value, q5.Value, w.Value, n.Value, l.Value, x.Value },
+            new[] { q0.StdDev, q1.StdDev, q2.StdDev, q3.StdDev, q4.StdDev, q5.StdDev, w.StdDev, n.StdDev, l.StdDev, x.StdDev }, default);
+    }
+
+    /// <summary>Calculates section forces from spans and a correlation matrix.</summary>
+    /// <param name="value">The nominal values, in the order of the plain call.</param>
+    /// <param name="stdDev">The standard deviations. 0 is an exact input.</param>
+    /// <param name="corr">The correlation matrix (row-major), or empty.</param>
+    /// <returns>3 output(s), each with its gradient.</returns>
+    public static Uncertain[] SectionForcesPropagate(ReadOnlySpan<double> value,
+        ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr)
+    {
+        UncertainCore.CheckInputs(value.Length, stdDev.Length, corr.Length, 10);
+        var outValue = new double[3];
+        var outStdDev = new double[3];
+        var outNote = new int[3];
+        var outGrad = new double[30];
+        ErrorDetail detail;
+        fixed (double* pValue = value, pStdDev = stdDev, pCorr = corr,
+            pOutValue = outValue, pOutStdDev = outStdDev, pOutGrad = outGrad)
+        fixed (int* pOutNote = outNote)
+        {
+            int status = Native.rm_frame_section_forces_propagate(pValue, pStdDev, pCorr,
+                pOutValue, pOutStdDev, pOutNote, pOutGrad, &detail);
+            Check(status, detail);
+        }
+
+        return UncertainCore.Build(new[] { "q0", "q1", "q2", "q3", "q4", "q5", "w", "n", "l", "x" }, outValue, outStdDev,
+            outNote, outGrad);
+    }
+
+    /// <summary>Calculates section deflection with measured inputs (plain call above).</summary>
+    /// <param name="d0">The measured input d0.</param>
+    /// <param name="d1">The measured input d1.</param>
+    /// <param name="d2">The measured input d2.</param>
+    /// <param name="d3">The measured input d3.</param>
+    /// <param name="d4">The measured input d4.</param>
+    /// <param name="d5">The measured input d5.</param>
+    /// <param name="e">The measured input e.</param>
+    /// <param name="i">The measured input i.</param>
+    /// <param name="w">The measured input w.</param>
+    /// <param name="l">The measured input l.</param>
+    /// <param name="x">The measured input x.</param>
+    /// <returns>2 output(s), in the order of the plain call.</returns>
+    public static Uncertain[] SectionDeflection(Measured d0, Measured d1, Measured d2, Measured d3, Measured d4, Measured d5, Measured e, Measured i, Measured w, Measured l, Measured x)
+    {
+        return SectionDeflectionPropagate(new[] { d0.Value, d1.Value, d2.Value, d3.Value, d4.Value, d5.Value, e.Value, i.Value, w.Value, l.Value, x.Value },
+            new[] { d0.StdDev, d1.StdDev, d2.StdDev, d3.StdDev, d4.StdDev, d5.StdDev, e.StdDev, i.StdDev, w.StdDev, l.StdDev, x.StdDev }, default);
+    }
+
+    /// <summary>Calculates section deflection from spans and a correlation matrix.</summary>
+    /// <param name="value">The nominal values, in the order of the plain call.</param>
+    /// <param name="stdDev">The standard deviations. 0 is an exact input.</param>
+    /// <param name="corr">The correlation matrix (row-major), or empty.</param>
+    /// <returns>2 output(s), each with its gradient.</returns>
+    public static Uncertain[] SectionDeflectionPropagate(ReadOnlySpan<double> value,
+        ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr)
+    {
+        UncertainCore.CheckInputs(value.Length, stdDev.Length, corr.Length, 11);
+        var outValue = new double[2];
+        var outStdDev = new double[2];
+        var outNote = new int[2];
+        var outGrad = new double[22];
+        ErrorDetail detail;
+        fixed (double* pValue = value, pStdDev = stdDev, pCorr = corr,
+            pOutValue = outValue, pOutStdDev = outStdDev, pOutGrad = outGrad)
+        fixed (int* pOutNote = outNote)
+        {
+            int status = Native.rm_frame_section_deflection_propagate(pValue, pStdDev, pCorr,
+                pOutValue, pOutStdDev, pOutNote, pOutGrad, &detail);
+            Check(status, detail);
+        }
+
+        return UncertainCore.Build(new[] { "d0", "d1", "d2", "d3", "d4", "d5", "e", "i", "w", "l", "x" }, outValue, outStdDev,
+            outNote, outGrad);
+    }
+
+    /// <summary>Calculates section forces point with measured inputs (plain call above).</summary>
+    /// <param name="q0">The measured input q0.</param>
+    /// <param name="q1">The measured input q1.</param>
+    /// <param name="q2">The measured input q2.</param>
+    /// <param name="q3">The measured input q3.</param>
+    /// <param name="q4">The measured input q4.</param>
+    /// <param name="q5">The measured input q5.</param>
+    /// <param name="p">The measured input p.</param>
+    /// <param name="a">The measured input a.</param>
+    /// <param name="l">The measured input l.</param>
+    /// <param name="x">The measured input x.</param>
+    /// <returns>3 output(s), in the order of the plain call.</returns>
+    public static Uncertain[] SectionForcesPoint(Measured q0, Measured q1, Measured q2, Measured q3, Measured q4, Measured q5, Measured p, Measured a, Measured l, Measured x)
+    {
+        return SectionForcesPointPropagate(new[] { q0.Value, q1.Value, q2.Value, q3.Value, q4.Value, q5.Value, p.Value, a.Value, l.Value, x.Value },
+            new[] { q0.StdDev, q1.StdDev, q2.StdDev, q3.StdDev, q4.StdDev, q5.StdDev, p.StdDev, a.StdDev, l.StdDev, x.StdDev }, default);
+    }
+
+    /// <summary>Calculates section forces point from spans and a correlation matrix.</summary>
+    /// <param name="value">The nominal values, in the order of the plain call.</param>
+    /// <param name="stdDev">The standard deviations. 0 is an exact input.</param>
+    /// <param name="corr">The correlation matrix (row-major), or empty.</param>
+    /// <returns>3 output(s), each with its gradient.</returns>
+    public static Uncertain[] SectionForcesPointPropagate(ReadOnlySpan<double> value,
+        ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr)
+    {
+        UncertainCore.CheckInputs(value.Length, stdDev.Length, corr.Length, 10);
+        var outValue = new double[3];
+        var outStdDev = new double[3];
+        var outNote = new int[3];
+        var outGrad = new double[30];
+        ErrorDetail detail;
+        fixed (double* pValue = value, pStdDev = stdDev, pCorr = corr,
+            pOutValue = outValue, pOutStdDev = outStdDev, pOutGrad = outGrad)
+        fixed (int* pOutNote = outNote)
+        {
+            int status = Native.rm_frame_section_forces_point_propagate(pValue, pStdDev, pCorr,
+                pOutValue, pOutStdDev, pOutNote, pOutGrad, &detail);
+            Check(status, detail);
+        }
+
+        return UncertainCore.Build(new[] { "q0", "q1", "q2", "q3", "q4", "q5", "p", "a", "l", "x" }, outValue, outStdDev,
+            outNote, outGrad);
+    }
+
+    /// <summary>Calculates section forces couple with measured inputs (plain call above).</summary>
+    /// <param name="q0">The measured input q0.</param>
+    /// <param name="q1">The measured input q1.</param>
+    /// <param name="q2">The measured input q2.</param>
+    /// <param name="q3">The measured input q3.</param>
+    /// <param name="q4">The measured input q4.</param>
+    /// <param name="q5">The measured input q5.</param>
+    /// <param name="m">The measured input m.</param>
+    /// <param name="a">The measured input a.</param>
+    /// <param name="l">The measured input l.</param>
+    /// <param name="x">The measured input x.</param>
+    /// <returns>3 output(s), in the order of the plain call.</returns>
+    public static Uncertain[] SectionForcesCouple(Measured q0, Measured q1, Measured q2, Measured q3, Measured q4, Measured q5, Measured m, Measured a, Measured l, Measured x)
+    {
+        return SectionForcesCouplePropagate(new[] { q0.Value, q1.Value, q2.Value, q3.Value, q4.Value, q5.Value, m.Value, a.Value, l.Value, x.Value },
+            new[] { q0.StdDev, q1.StdDev, q2.StdDev, q3.StdDev, q4.StdDev, q5.StdDev, m.StdDev, a.StdDev, l.StdDev, x.StdDev }, default);
+    }
+
+    /// <summary>Calculates section forces couple from spans and a correlation matrix.</summary>
+    /// <param name="value">The nominal values, in the order of the plain call.</param>
+    /// <param name="stdDev">The standard deviations. 0 is an exact input.</param>
+    /// <param name="corr">The correlation matrix (row-major), or empty.</param>
+    /// <returns>3 output(s), each with its gradient.</returns>
+    public static Uncertain[] SectionForcesCouplePropagate(ReadOnlySpan<double> value,
+        ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr)
+    {
+        UncertainCore.CheckInputs(value.Length, stdDev.Length, corr.Length, 10);
+        var outValue = new double[3];
+        var outStdDev = new double[3];
+        var outNote = new int[3];
+        var outGrad = new double[30];
+        ErrorDetail detail;
+        fixed (double* pValue = value, pStdDev = stdDev, pCorr = corr,
+            pOutValue = outValue, pOutStdDev = outStdDev, pOutGrad = outGrad)
+        fixed (int* pOutNote = outNote)
+        {
+            int status = Native.rm_frame_section_forces_couple_propagate(pValue, pStdDev, pCorr,
+                pOutValue, pOutStdDev, pOutNote, pOutGrad, &detail);
+            Check(status, detail);
+        }
+
+        return UncertainCore.Build(new[] { "q0", "q1", "q2", "q3", "q4", "q5", "m", "a", "l", "x" }, outValue, outStdDev,
+            outNote, outGrad);
+    }
+
+    /// <summary>Calculates section forces linear with measured inputs (plain call above).</summary>
+    /// <param name="q0">The measured input q0.</param>
+    /// <param name="q1">The measured input q1.</param>
+    /// <param name="q2">The measured input q2.</param>
+    /// <param name="q3">The measured input q3.</param>
+    /// <param name="q4">The measured input q4.</param>
+    /// <param name="q5">The measured input q5.</param>
+    /// <param name="w1">The measured input w1.</param>
+    /// <param name="w2">The measured input w2.</param>
+    /// <param name="a">The measured input a.</param>
+    /// <param name="b">The measured input b.</param>
+    /// <param name="l">The measured input l.</param>
+    /// <param name="x">The measured input x.</param>
+    /// <returns>3 output(s), in the order of the plain call.</returns>
+    public static Uncertain[] SectionForcesLinear(Measured q0, Measured q1, Measured q2, Measured q3, Measured q4, Measured q5, Measured w1, Measured w2, Measured a, Measured b, Measured l, Measured x)
+    {
+        return SectionForcesLinearPropagate(new[] { q0.Value, q1.Value, q2.Value, q3.Value, q4.Value, q5.Value, w1.Value, w2.Value, a.Value, b.Value, l.Value, x.Value },
+            new[] { q0.StdDev, q1.StdDev, q2.StdDev, q3.StdDev, q4.StdDev, q5.StdDev, w1.StdDev, w2.StdDev, a.StdDev, b.StdDev, l.StdDev, x.StdDev }, default);
+    }
+
+    /// <summary>Calculates section forces linear from spans and a correlation matrix.</summary>
+    /// <param name="value">The nominal values, in the order of the plain call.</param>
+    /// <param name="stdDev">The standard deviations. 0 is an exact input.</param>
+    /// <param name="corr">The correlation matrix (row-major), or empty.</param>
+    /// <returns>3 output(s), each with its gradient.</returns>
+    public static Uncertain[] SectionForcesLinearPropagate(ReadOnlySpan<double> value,
+        ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr)
+    {
+        UncertainCore.CheckInputs(value.Length, stdDev.Length, corr.Length, 12);
+        var outValue = new double[3];
+        var outStdDev = new double[3];
+        var outNote = new int[3];
+        var outGrad = new double[36];
+        ErrorDetail detail;
+        fixed (double* pValue = value, pStdDev = stdDev, pCorr = corr,
+            pOutValue = outValue, pOutStdDev = outStdDev, pOutGrad = outGrad)
+        fixed (int* pOutNote = outNote)
+        {
+            int status = Native.rm_frame_section_forces_linear_propagate(pValue, pStdDev, pCorr,
+                pOutValue, pOutStdDev, pOutNote, pOutGrad, &detail);
+            Check(status, detail);
+        }
+
+        return UncertainCore.Build(new[] { "q0", "q1", "q2", "q3", "q4", "q5", "w1", "w2", "a", "b", "l", "x" }, outValue, outStdDev,
+            outNote, outGrad);
+    }
+
+    /// <summary>Calculates section deflection point with measured inputs (plain call above).</summary>
+    /// <param name="d0">The measured input d0.</param>
+    /// <param name="d1">The measured input d1.</param>
+    /// <param name="d2">The measured input d2.</param>
+    /// <param name="d3">The measured input d3.</param>
+    /// <param name="d4">The measured input d4.</param>
+    /// <param name="d5">The measured input d5.</param>
+    /// <param name="e">The measured input e.</param>
+    /// <param name="i">The measured input i.</param>
+    /// <param name="p">The measured input p.</param>
+    /// <param name="a">The measured input a.</param>
+    /// <param name="l">The measured input l.</param>
+    /// <param name="x">The measured input x.</param>
+    /// <returns>2 output(s), in the order of the plain call.</returns>
+    public static Uncertain[] SectionDeflectionPoint(Measured d0, Measured d1, Measured d2, Measured d3, Measured d4, Measured d5, Measured e, Measured i, Measured p, Measured a, Measured l, Measured x)
+    {
+        return SectionDeflectionPointPropagate(new[] { d0.Value, d1.Value, d2.Value, d3.Value, d4.Value, d5.Value, e.Value, i.Value, p.Value, a.Value, l.Value, x.Value },
+            new[] { d0.StdDev, d1.StdDev, d2.StdDev, d3.StdDev, d4.StdDev, d5.StdDev, e.StdDev, i.StdDev, p.StdDev, a.StdDev, l.StdDev, x.StdDev }, default);
+    }
+
+    /// <summary>Calculates section deflection point from spans and a correlation matrix.</summary>
+    /// <param name="value">The nominal values, in the order of the plain call.</param>
+    /// <param name="stdDev">The standard deviations. 0 is an exact input.</param>
+    /// <param name="corr">The correlation matrix (row-major), or empty.</param>
+    /// <returns>2 output(s), each with its gradient.</returns>
+    public static Uncertain[] SectionDeflectionPointPropagate(ReadOnlySpan<double> value,
+        ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr)
+    {
+        UncertainCore.CheckInputs(value.Length, stdDev.Length, corr.Length, 12);
+        var outValue = new double[2];
+        var outStdDev = new double[2];
+        var outNote = new int[2];
+        var outGrad = new double[24];
+        ErrorDetail detail;
+        fixed (double* pValue = value, pStdDev = stdDev, pCorr = corr,
+            pOutValue = outValue, pOutStdDev = outStdDev, pOutGrad = outGrad)
+        fixed (int* pOutNote = outNote)
+        {
+            int status = Native.rm_frame_section_deflection_point_propagate(pValue, pStdDev, pCorr,
+                pOutValue, pOutStdDev, pOutNote, pOutGrad, &detail);
+            Check(status, detail);
+        }
+
+        return UncertainCore.Build(new[] { "d0", "d1", "d2", "d3", "d4", "d5", "e", "i", "p", "a", "l", "x" }, outValue, outStdDev,
+            outNote, outGrad);
+    }
+
+    /// <summary>Calculates section deflection couple with measured inputs (plain call above).</summary>
+    /// <param name="d0">The measured input d0.</param>
+    /// <param name="d1">The measured input d1.</param>
+    /// <param name="d2">The measured input d2.</param>
+    /// <param name="d3">The measured input d3.</param>
+    /// <param name="d4">The measured input d4.</param>
+    /// <param name="d5">The measured input d5.</param>
+    /// <param name="e">The measured input e.</param>
+    /// <param name="i">The measured input i.</param>
+    /// <param name="m">The measured input m.</param>
+    /// <param name="a">The measured input a.</param>
+    /// <param name="l">The measured input l.</param>
+    /// <param name="x">The measured input x.</param>
+    /// <returns>2 output(s), in the order of the plain call.</returns>
+    public static Uncertain[] SectionDeflectionCouple(Measured d0, Measured d1, Measured d2, Measured d3, Measured d4, Measured d5, Measured e, Measured i, Measured m, Measured a, Measured l, Measured x)
+    {
+        return SectionDeflectionCouplePropagate(new[] { d0.Value, d1.Value, d2.Value, d3.Value, d4.Value, d5.Value, e.Value, i.Value, m.Value, a.Value, l.Value, x.Value },
+            new[] { d0.StdDev, d1.StdDev, d2.StdDev, d3.StdDev, d4.StdDev, d5.StdDev, e.StdDev, i.StdDev, m.StdDev, a.StdDev, l.StdDev, x.StdDev }, default);
+    }
+
+    /// <summary>Calculates section deflection couple from spans and a correlation matrix.</summary>
+    /// <param name="value">The nominal values, in the order of the plain call.</param>
+    /// <param name="stdDev">The standard deviations. 0 is an exact input.</param>
+    /// <param name="corr">The correlation matrix (row-major), or empty.</param>
+    /// <returns>2 output(s), each with its gradient.</returns>
+    public static Uncertain[] SectionDeflectionCouplePropagate(ReadOnlySpan<double> value,
+        ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr)
+    {
+        UncertainCore.CheckInputs(value.Length, stdDev.Length, corr.Length, 12);
+        var outValue = new double[2];
+        var outStdDev = new double[2];
+        var outNote = new int[2];
+        var outGrad = new double[24];
+        ErrorDetail detail;
+        fixed (double* pValue = value, pStdDev = stdDev, pCorr = corr,
+            pOutValue = outValue, pOutStdDev = outStdDev, pOutGrad = outGrad)
+        fixed (int* pOutNote = outNote)
+        {
+            int status = Native.rm_frame_section_deflection_couple_propagate(pValue, pStdDev, pCorr,
+                pOutValue, pOutStdDev, pOutNote, pOutGrad, &detail);
+            Check(status, detail);
+        }
+
+        return UncertainCore.Build(new[] { "d0", "d1", "d2", "d3", "d4", "d5", "e", "i", "m", "a", "l", "x" }, outValue, outStdDev,
+            outNote, outGrad);
+    }
+
+    /// <summary>Calculates section deflection linear with measured inputs (plain call above).</summary>
+    /// <param name="d0">The measured input d0.</param>
+    /// <param name="d1">The measured input d1.</param>
+    /// <param name="d2">The measured input d2.</param>
+    /// <param name="d3">The measured input d3.</param>
+    /// <param name="d4">The measured input d4.</param>
+    /// <param name="d5">The measured input d5.</param>
+    /// <param name="e">The measured input e.</param>
+    /// <param name="i">The measured input i.</param>
+    /// <param name="w1">The measured input w1.</param>
+    /// <param name="w2">The measured input w2.</param>
+    /// <param name="a">The measured input a.</param>
+    /// <param name="b">The measured input b.</param>
+    /// <param name="l">The measured input l.</param>
+    /// <param name="x">The measured input x.</param>
+    /// <returns>2 output(s), in the order of the plain call.</returns>
+    public static Uncertain[] SectionDeflectionLinear(Measured d0, Measured d1, Measured d2, Measured d3, Measured d4, Measured d5, Measured e, Measured i, Measured w1, Measured w2, Measured a, Measured b, Measured l, Measured x)
+    {
+        return SectionDeflectionLinearPropagate(new[] { d0.Value, d1.Value, d2.Value, d3.Value, d4.Value, d5.Value, e.Value, i.Value, w1.Value, w2.Value, a.Value, b.Value, l.Value, x.Value },
+            new[] { d0.StdDev, d1.StdDev, d2.StdDev, d3.StdDev, d4.StdDev, d5.StdDev, e.StdDev, i.StdDev, w1.StdDev, w2.StdDev, a.StdDev, b.StdDev, l.StdDev, x.StdDev }, default);
+    }
+
+    /// <summary>Calculates section deflection linear from spans and a correlation matrix.</summary>
+    /// <param name="value">The nominal values, in the order of the plain call.</param>
+    /// <param name="stdDev">The standard deviations. 0 is an exact input.</param>
+    /// <param name="corr">The correlation matrix (row-major), or empty.</param>
+    /// <returns>2 output(s), each with its gradient.</returns>
+    public static Uncertain[] SectionDeflectionLinearPropagate(ReadOnlySpan<double> value,
+        ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr)
+    {
+        UncertainCore.CheckInputs(value.Length, stdDev.Length, corr.Length, 14);
+        var outValue = new double[2];
+        var outStdDev = new double[2];
+        var outNote = new int[2];
+        var outGrad = new double[28];
+        ErrorDetail detail;
+        fixed (double* pValue = value, pStdDev = stdDev, pCorr = corr,
+            pOutValue = outValue, pOutStdDev = outStdDev, pOutGrad = outGrad)
+        fixed (int* pOutNote = outNote)
+        {
+            int status = Native.rm_frame_section_deflection_linear_propagate(pValue, pStdDev, pCorr,
+                pOutValue, pOutStdDev, pOutNote, pOutGrad, &detail);
+            Check(status, detail);
+        }
+
+        return UncertainCore.Build(new[] { "d0", "d1", "d2", "d3", "d4", "d5", "e", "i", "w1", "w2", "a", "b", "l", "x" }, outValue, outStdDev,
             outNote, outGrad);
     }
 }

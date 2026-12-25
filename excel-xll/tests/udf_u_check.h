@@ -2,11 +2,12 @@
    and std_dev agree with it, and the value has the bits of the plain function. */
 #include <math.h>
 #include <stdlib.h>
+#include "ricemath_frame_uncertain.h"
+#define UMAX_IN 16
+#define UMAX_OUT 144
 typedef XLOPER12 *(*UCall)(FARPROC address, const double *x, const double *s);
 typedef int32_t (*UPlain)(const double *x, double *out);
 #include "udf_u_calls.h"
-#define UMAX_IN 8
-#define UMAX_OUT 144
 static int u_same_bits(double a, double b) {
     uint64_t x = 0; uint64_t y = 0;
     memcpy(&x, &a, sizeof(x)); memcpy(&y, &b, sizeof(y));
