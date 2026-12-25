@@ -355,3 +355,68 @@ fn near_limit_at_the_end_of_the_member() {
 fn station_outside_is_an_error() {
     assert!(forces_at(6.0, 0.1).is_err());
 }
+
+fn jump_case(
+    couple: bool,
+    x: f64,
+    sx: f64,
+    sa: f64,
+    corr: Option<f64>,
+) -> [Field<f64>; 3] {
+    let mut v = [0.0; 10];
+    v[..6].copy_from_slice(&Q);
+    v[6..].copy_from_slice(&[if couple { 7.0 } else { 10.0 }, 1.5, 5.0, x]);
+    let mut s = [0.0; 10];
+    s[7] = sa;
+    s[9] = sx;
+    let mut c = [[0.0; 10]; 10];
+    for (i, row) in c.iter_mut().enumerate() {
+        row[i] = 1.0;
+    }
+    if let Some(r) = corr {
+        c[7][9] = r;
+        c[9][7] = r;
+    }
+    let cc = corr.map(|_| &c);
+    if couple {
+        section_forces_couple_propagate(v, s, cc).unwrap().outputs
+    } else {
+        section_forces_point_propagate(v, s, cc).unwrap().outputs
+    }
+}
+
+// Given a station at the point load (a jump of V), when run, then V is unavailable and N, M are not;
+// away from the seam, or with x and a fully correlated and equal std_dev, V has a std_dev.
+#[test]
+fn seam_rule_point_load_jump() {
+    let at = jump_case(false, 1.5, 0.01, 0.0, None);
+    assert!(at[1].is_err() && at[0].is_ok() && at[2].is_ok());
+    let near = jump_case(false, 1.51, 0.01, 0.0, None);
+    assert!(near[1].is_err());
+    let far = jump_case(false, 3.0, 0.01, 0.0, None);
+    assert!(far[1].is_ok());
+    let exact = jump_case(false, 1.5, 0.0, 0.0, None);
+    assert!(exact[1].is_err());
+    let corr = jump_case(false, 1.51, 0.01, 0.01, Some(1.0));
+    assert!(corr[1].is_ok());
+}
+
+// Given a station at the couple (a jump of M), when run, then M is unavailable and N, V are not.
+#[test]
+fn seam_rule_couple_jump() {
+    let at = jump_case(true, 1.5, 0.01, 0.0, None);
+    assert!(at[2].is_err() && at[0].is_ok() && at[1].is_ok());
+    assert!(jump_case(true, 4.0, 0.01, 0.0, None)[2].is_ok());
+}
+
+// Given a corner seam (the linear load start), when run, then no output is unavailable.
+#[test]
+fn corner_seam_stays_available() {
+    let mut v = [0.0; 12];
+    v[..6].copy_from_slice(&Q);
+    v[6..].copy_from_slice(&[2.0, 6.0, 1.0, 3.0, 5.0, 1.0]);
+    let mut s = [0.0; 12];
+    s[11] = 0.01;
+    let p = section_forces_linear_propagate(v, s, None).unwrap();
+    assert!(p.outputs.iter().all(Result::is_ok));
+}
