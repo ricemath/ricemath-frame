@@ -16,8 +16,12 @@ mod tests {
     const F6: [f64; 6] = [0.0, -10.0, -13.3, 0.0, -10.0, 13.3];
 
     type Call<T> = dyn Fn(*const T, *const T, *const T, *mut T, *mut T, *mut i32, *mut T) -> i32;
-    /// The output arrays of one call: value, std_dev, note, gradient.
+    /// The output arrays of one call: value, `std_dev`, note, gradient.
     type Run<T> = (Vec<T>, Vec<T>, Vec<i32>, Vec<T>);
+    /// A function of the reference file, run by name.
+    type Named<T> = fn(&str, &[T], &[T], Option<&[T]>) -> Run<T>;
+    /// The reference rows of one case: function, inputs, and (output, input, derivative).
+    type Group = (String, String, Vec<(usize, usize, f64)>);
 
     /// The C call of a `_propagate` function without detail, as a closure over the pointers.
     macro_rules! cfn {
@@ -164,7 +168,7 @@ mod tests {
     }
 
     /// Runs one C function and the Rust form with the same inputs and compares every output: the
-    /// value, the std_dev, the note and the gradient, with and without a correlation.
+    /// value, the `std_dev`, the note and the gradient, with and without a correlation.
     fn agree<T: Float, const N: usize, const M: usize>(
         name: &str,
         c: &Call<T>,
@@ -178,21 +182,18 @@ mod tests {
         let v: [T; N] = core::array::from_fn(|i| T::from_f64(x[i]));
         let s: [T; N] = v.map(|a| T::from_f64(0.01 * (a.to_f64().abs() + 0.1)));
         let corr_flat = flat_corr::<T>(N);
-        let corr = equi::<T, N>();
+        let matrix = equi::<T, N>();
         for linked in [false, true] {
             let (ov, os, on, og) = run(M, &v, &s, linked.then_some(&corr_flat[..]), c);
-            let want = core(v, s, linked.then_some(&corr)).unwrap();
+            let want = core(v, s, linked.then_some(&matrix)).unwrap();
             for o in 0..M {
-                match &want.outputs[o] {
-                    Ok(u) => {
-                        assert_eq!(bits(ov[o]), bits(u.value), "{name} value {o}");
-                        assert_eq!(bits(os[o]), bits(u.std_dev), "{name} std_dev {o}");
-                        assert_eq!(on[o] == 0, u.warning.is_none(), "{name} note {o}");
-                    }
-                    Err(_) => {
-                        assert!(ov[o].to_f64().is_nan() && os[o].to_f64().is_nan());
-                        assert_eq!(on[o] & 255, RM_FRAME_NOTE_UNAVAILABLE, "{name} note {o}");
-                    }
+                if let Ok(u) = &want.outputs[o] {
+                    assert_eq!(bits(ov[o]), bits(u.value), "{name} value {o}");
+                    assert_eq!(bits(os[o]), bits(u.std_dev), "{name} std_dev {o}");
+                    assert_eq!(on[o] == 0, u.warning.is_none(), "{name} note {o}");
+                } else {
+                    assert!(ov[o].to_f64().is_nan() && os[o].to_f64().is_nan());
+                    assert_eq!(on[o] & 255, RM_FRAME_NOTE_UNAVAILABLE, "{name} note {o}");
                 }
                 for i in 0..N {
                     assert_eq!(
@@ -430,19 +431,15 @@ mod tests {
     named!(named_f64, f64, first);
     named!(named_f32, f32, second);
 
-    /// Replays the reference rows: the gradient with std_dev 0, and the std_dev of a correlated
+    /// Replays the reference rows: the gradient with `std_dev` 0, and the `std_dev` of a correlated
     /// case against sqrt(g C g^T) from the reference gradient.
-    fn replay<T: Float>(
-        exec: fn(&str, &[T], &[T], Option<&[T]>) -> Run<T>,
-        rel: f64,
-        floor: f64,
-    ) -> usize {
+    fn replay<T: Float>(exec: Named<T>, rel: f64, floor: f64) -> usize {
         let path = concat!(
             env!("CARGO_MANIFEST_DIR"),
             "/../tests/data/uncertain_reference_scope.tsv"
         );
         let text = std::fs::read_to_string(path).unwrap();
-        let mut groups: Vec<(String, String, Vec<(usize, usize, f64)>)> = Vec::new();
+        let mut groups: Vec<Group> = Vec::new();
         for line in text.lines().filter(|l| !l.starts_with('#')) {
             let f: Vec<&str> = line.split('\t').collect();
             let row = (
@@ -543,16 +540,16 @@ mod tests {
         at: usize,
     ) -> bool {
         let (v, s) = seam_input::<T>(step, x, sa, sx);
-        let mut corr: [[T; 10]; 10] = core::array::from_fn(|i| {
+        let mut matrix: [[T; 10]; 10] = core::array::from_fn(|i| {
             core::array::from_fn(|j| T::from_f64(f64::from(u8::from(i == j))))
         });
         if let Some(r) = r {
-            corr[7][9] = T::from_f64(r);
-            corr[9][7] = T::from_f64(r);
+            matrix[7][9] = T::from_f64(r);
+            matrix[9][7] = T::from_f64(r);
         }
-        let flat: Vec<T> = corr.iter().flatten().copied().collect();
+        let flat: Vec<T> = matrix.iter().flatten().copied().collect();
         let (ov, os, on, _) = run(3, &v, &s, r.map(|_| &flat[..]), c);
-        let want = core(v, s, r.map(|_| &corr)).unwrap();
+        let want = core(v, s, r.map(|_| &matrix)).unwrap();
         for o in 0..3 {
             let gone = want.outputs[o].is_err();
             assert_eq!(ov[o].to_f64().is_nan(), gone);
