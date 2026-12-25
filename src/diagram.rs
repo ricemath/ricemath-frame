@@ -712,7 +712,14 @@ fn section_deflection_linear_flat<D: Float>(
     l: D,
     x: D,
 ) -> Result<[D; 2], Error> {
-    section_deflection_linear([d0, d1, d2, d3, d4, d5], e, i, LinearLoad { w1, w2, a, b }, l, x)
+    section_deflection_linear(
+        [d0, d1, d2, d3, d4, d5],
+        e,
+        i,
+        LinearLoad { w1, w2, a, b },
+        l,
+        x,
+    )
 }
 
 crate::shape::uncertain_flat! {

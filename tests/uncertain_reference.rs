@@ -6,12 +6,12 @@ use ricemath_frame::element::{
     frame_global_stiffness_propagate, frame_local_stiffness_propagate,
     truss_global_stiffness_propagate,
 };
-use ricemath_frame::model::Release;
-use ricemath_frame::projection::{local_load_propagate, projected_load_propagate};
-use ricemath_frame::release::released_fixed_end_propagate;
 use ricemath_frame::fixed_end::{
     fef_couple_propagate, fef_partial_uniform_propagate, fef_point_propagate, fef_uniform_propagate,
 };
+use ricemath_frame::model::Release;
+use ricemath_frame::projection::{local_load_propagate, projected_load_propagate};
+use ricemath_frame::release::released_fixed_end_propagate;
 use ricemath_frame::varying::{
     fef_axial_point_propagate, fef_axial_uniform_propagate, fef_linear_propagate,
 };
