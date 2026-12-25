@@ -17,12 +17,12 @@ function run(dir: string, ...args: string[]): ReturnType<typeof spawnSync> {
     encoding: "utf8",
   });
 }
-await test("Given JSDoc, when checked, then 68 generated functions match", (): void => {
+await test("Given JSDoc, when checked, then 85 generated functions match", (): void => {
   assert.equal(run(root, "functions-json", "--check").status, 0);
   const data = JSON.parse(read(resolve(root, "excel/generated/functions.json"))) as {
     functions: { parameters: { dimensionality: string }[] }[];
   };
-  assert.equal(data.functions.length, 68);
+  assert.equal(data.functions.length, 85);
   assert.ok(data.functions.flatMap((f) => f.parameters).some((p) => p.dimensionality === "matrix"));
 });
 await test("Given changed param text, when checked, then the function and first line are named without writing", (): void => {
