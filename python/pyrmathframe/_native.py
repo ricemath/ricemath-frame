@@ -114,7 +114,15 @@ def load() -> ctypes.CDLL:
     here = ROOT / "target" / "release" / name
     given = os.environ.get("RICEMATH_FRAME_LIB")
     module = _module_file()
-    path = Path(given) if given else bundled if bundled.is_file() else here if here.is_file() else module
+    path = (
+        Path(given)
+        if given
+        else bundled
+        if bundled.is_file()
+        else here
+        if here.is_file()
+        else module
+    )
     if path is None or not path.is_file():
         message = (
             f"library not found: RICEMATH_FRAME_LIB={given!r}, "
