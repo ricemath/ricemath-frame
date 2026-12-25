@@ -2,8 +2,8 @@
 #ifndef RICEMATH_FRAME_MEX_UNCERTAIN_H
 #define RICEMATH_FRAME_MEX_UNCERTAIN_H
 #include "ricemath_frame_uncertain.h"
-#define RM_MEX_U_COUNT 16U
-#define RM_MEX_U_MAX_IN 7U
+#define RM_MEX_U_COUNT 33U
+#define RM_MEX_U_MAX_IN 15U
 #define RM_MEX_U_MAX_OUT 144U
 typedef int32_t (*rm_mex_u_fn)(const double *, const double *, int32_t,
   double *, double *,
@@ -128,6 +128,125 @@ static int32_t u_frame3d_amplify_p_delta_af(const double *v, const double *s, in
   (void)release;
   return rm_frame_frame3d_amplify_p_delta_af_propagate(v, s, NULL, ov, os, on, og, d);
 }
+static int32_t u_frame_global_stiffness(const double *v, const double *s, int32_t release,
+  double *ov,
+  double *os, int32_t *on, double *og, rm_frame_error_detail *d)
+{
+  (void)release;
+  return rm_frame_frame_global_stiffness_propagate(v, s, NULL, ov, os, on, og, d);
+}
+static int32_t u_truss_global_stiffness(const double *v, const double *s, int32_t release,
+  double *ov,
+  double *os, int32_t *on, double *og, rm_frame_error_detail *d)
+{
+  (void)release;
+  return rm_frame_truss_global_stiffness_propagate(v, s, NULL, ov, os, on, og, d);
+}
+static int32_t u_frame_global_geometric_stiffness(const double *v, const double *s, int32_t release,
+  double *ov,
+  double *os, int32_t *on, double *og, rm_frame_error_detail *d)
+{
+  (void)release;
+  return rm_frame_frame_global_geometric_stiffness_propagate(v, s, NULL, ov, os, on, og, d);
+}
+static int32_t u_frame3d_global_stiffness(const double *v, const double *s, int32_t release,
+  double *ov,
+  double *os, int32_t *on, double *og, rm_frame_error_detail *d)
+{
+  (void)release;
+  return rm_frame_frame3d_global_stiffness_propagate(v, s, NULL, ov, os, on, og, d);
+}
+static int32_t u_local_load(const double *v, const double *s, int32_t release,
+  double *ov,
+  double *os, int32_t *on, double *og, rm_frame_error_detail *d)
+{
+  (void)release;
+  return rm_frame_local_load_propagate(v, s, NULL, ov, os, on, og, d);
+}
+static int32_t u_projected_load(const double *v, const double *s, int32_t release,
+  double *ov,
+  double *os, int32_t *on, double *og, rm_frame_error_detail *d)
+{
+  (void)release;
+  return rm_frame_projected_load_propagate(v, s, NULL, ov, os, on, og, d);
+}
+static int32_t u_timoshenko_global_stiffness(const double *v, const double *s, int32_t release,
+  double *ov,
+  double *os, int32_t *on, double *og, rm_frame_error_detail *d)
+{
+  (void)release;
+  return rm_frame_timoshenko_global_stiffness_propagate(v, s, NULL, ov, os, on, og, d);
+}
+static int32_t u_released_fixed_end(const double *v, const double *s, int32_t release,
+  double *ov,
+  double *os, int32_t *on, double *og, rm_frame_error_detail *d)
+{
+  (void)release;
+  return rm_frame_released_fixed_end_propagate(v, s, NULL, release, ov, os, on, og, d);
+}
+static int32_t u_spring_fixed_end(const double *v, const double *s, int32_t release,
+  double *ov,
+  double *os, int32_t *on, double *og, rm_frame_error_detail *d)
+{
+  (void)release;
+  return rm_frame_spring_fixed_end_propagate(v, s, NULL, ov, os, on, og, d);
+}
+static int32_t u_section_forces(const double *v, const double *s, int32_t release,
+  double *ov,
+  double *os, int32_t *on, double *og, rm_frame_error_detail *d)
+{
+  (void)release;
+  return rm_frame_section_forces_propagate(v, s, NULL, ov, os, on, og, d);
+}
+static int32_t u_section_deflection(const double *v, const double *s, int32_t release,
+  double *ov,
+  double *os, int32_t *on, double *og, rm_frame_error_detail *d)
+{
+  (void)release;
+  return rm_frame_section_deflection_propagate(v, s, NULL, ov, os, on, og, d);
+}
+static int32_t u_section_forces_point(const double *v, const double *s, int32_t release,
+  double *ov,
+  double *os, int32_t *on, double *og, rm_frame_error_detail *d)
+{
+  (void)release;
+  return rm_frame_section_forces_point_propagate(v, s, NULL, ov, os, on, og, d);
+}
+static int32_t u_section_forces_couple(const double *v, const double *s, int32_t release,
+  double *ov,
+  double *os, int32_t *on, double *og, rm_frame_error_detail *d)
+{
+  (void)release;
+  return rm_frame_section_forces_couple_propagate(v, s, NULL, ov, os, on, og, d);
+}
+static int32_t u_section_forces_linear(const double *v, const double *s, int32_t release,
+  double *ov,
+  double *os, int32_t *on, double *og, rm_frame_error_detail *d)
+{
+  (void)release;
+  return rm_frame_section_forces_linear_propagate(v, s, NULL, ov, os, on, og, d);
+}
+static int32_t u_section_deflection_point(const double *v, const double *s, int32_t release,
+  double *ov,
+  double *os, int32_t *on, double *og, rm_frame_error_detail *d)
+{
+  (void)release;
+  return rm_frame_section_deflection_point_propagate(v, s, NULL, ov, os, on, og, d);
+}
+static int32_t u_section_deflection_couple(const double *v, const double *s, int32_t release,
+  double *ov,
+  double *os, int32_t *on, double *og, rm_frame_error_detail *d)
+{
+  (void)release;
+  return rm_frame_section_deflection_couple_propagate(v, s, NULL, ov, os, on, og, d);
+}
+static int32_t u_section_deflection_linear(const double *v, const double *s, int32_t release,
+  double *ov,
+  double *os, int32_t *on, double *og, rm_frame_error_detail *d)
+{
+  (void)release;
+  return rm_frame_section_deflection_linear_propagate(v, s, NULL, ov, os, on, og, d);
+}
 static const rm_mex_u_entry RM_MEX_U_TABLE[RM_MEX_U_COUNT] = {
   {"frame_local_stiffness", "e a i l", u_frame_local_stiffness, 4U, 36U, 0U},
   {"frame_local_geometric_stiffness", "n l", u_frame_local_geometric_stiffness, 2U, 36U, 0U},
@@ -145,5 +264,22 @@ static const rm_mex_u_entry RM_MEX_U_TABLE[RM_MEX_U_COUNT] = {
   {"fef_thermal", "e a i alpha dt dt_grad depth", u_fef_thermal, 7U, 6U, 0U},
   {"frame3d_local_stiffness", "e g area iy iz j l", u_frame3d_local_stiffness, 7U, 144U, 0U},
   {"frame3d_amplify_p_delta_af", "first_order p p_cr", u_frame3d_amplify_p_delta_af, 3U, 1U, 0U},
+  {"frame_global_stiffness", "e a i s0 s1 t0 t1", u_frame_global_stiffness, 7U, 36U, 0U},
+  {"truss_global_stiffness", "e a s0 s1 t0 t1", u_truss_global_stiffness, 6U, 16U, 0U},
+  {"frame_global_geometric_stiffness", "n s0 s1 t0 t1", u_frame_global_geometric_stiffness, 5U, 36U, 0U},
+  {"frame3d_global_stiffness", "e g area iy iz j s0 s1 s2 t0 t1 t2 u0 u1 u2", u_frame3d_global_stiffness, 15U, 144U, 0U},
+  {"local_load", "qx qy s0 s1 t0 t1", u_local_load, 6U, 2U, 0U},
+  {"projected_load", "qy s0 s1 t0 t1", u_projected_load, 5U, 2U, 0U},
+  {"timoshenko_global_stiffness", "e g a a_shear i s0 s1 t0 t1", u_timoshenko_global_stiffness, 9U, 36U, 0U},
+  {"released_fixed_end", "l f0 f1 f2 f3 f4 f5", u_released_fixed_end, 7U, 6U, 1U},
+  {"spring_fixed_end", "e i l k1 k2 f0 f1 f2 f3 f4 f5", u_spring_fixed_end, 11U, 6U, 0U},
+  {"section_forces", "q0 q1 q2 q3 q4 q5 w n l x", u_section_forces, 10U, 3U, 0U},
+  {"section_deflection", "d0 d1 d2 d3 d4 d5 e i w l x", u_section_deflection, 11U, 2U, 0U},
+  {"section_forces_point", "q0 q1 q2 q3 q4 q5 p a l x", u_section_forces_point, 10U, 3U, 0U},
+  {"section_forces_couple", "q0 q1 q2 q3 q4 q5 m a l x", u_section_forces_couple, 10U, 3U, 0U},
+  {"section_forces_linear", "q0 q1 q2 q3 q4 q5 w1 w2 a b l x", u_section_forces_linear, 12U, 3U, 0U},
+  {"section_deflection_point", "d0 d1 d2 d3 d4 d5 e i p a l x", u_section_deflection_point, 12U, 2U, 0U},
+  {"section_deflection_couple", "d0 d1 d2 d3 d4 d5 e i m a l x", u_section_deflection_couple, 12U, 2U, 0U},
+  {"section_deflection_linear", "d0 d1 d2 d3 d4 d5 e i w1 w2 a b l x", u_section_deflection_linear, 14U, 2U, 0U},
 };
 #endif

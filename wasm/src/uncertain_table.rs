@@ -3,7 +3,7 @@ use crate::UPointers;
 use ricemath_frame_capi::RmFrameErrorDetail;
 
 /// Name, inputs, outputs and release flag of each function with an uncertain form.
-pub(crate) const UNCERTAIN: [(&str, usize, usize, bool); 16] = [
+pub(crate) const UNCERTAIN: [(&str, usize, usize, bool); 33] = [
     ("frame_local_stiffness", 4, 36, false),
     ("frame_local_geometric_stiffness", 2, 36, false),
     ("released_local_stiffness", 4, 36, true),
@@ -20,6 +20,23 @@ pub(crate) const UNCERTAIN: [(&str, usize, usize, bool); 16] = [
     ("fef_thermal", 7, 6, false),
     ("frame3d_local_stiffness", 7, 144, false),
     ("frame3d_amplify_p_delta_af", 3, 1, false),
+    ("frame_global_stiffness", 7, 36, false),
+    ("truss_global_stiffness", 6, 16, false),
+    ("frame_global_geometric_stiffness", 5, 36, false),
+    ("frame3d_global_stiffness", 15, 144, false),
+    ("local_load", 6, 2, false),
+    ("projected_load", 5, 2, false),
+    ("timoshenko_global_stiffness", 9, 36, false),
+    ("released_fixed_end", 7, 6, true),
+    ("spring_fixed_end", 11, 6, false),
+    ("section_forces", 10, 3, false),
+    ("section_deflection", 11, 2, false),
+    ("section_forces_point", 10, 3, false),
+    ("section_forces_couple", 10, 3, false),
+    ("section_forces_linear", 12, 3, false),
+    ("section_deflection_point", 12, 2, false),
+    ("section_deflection_couple", 12, 2, false),
+    ("section_deflection_linear", 14, 2, false),
 ];
 
 type PlainFn = unsafe extern "C" fn(
@@ -44,7 +61,7 @@ type ReleaseFn = unsafe extern "C" fn(
     *mut RmFrameErrorDetail,
 ) -> i32;
 
-const PLAIN: [(&str, PlainFn); 15] = [
+const PLAIN: [(&str, PlainFn); 31] = [
     (
         "frame_local_stiffness",
         ricemath_frame_capi::uncertain::rm_frame_frame_local_stiffness_propagate,
@@ -105,11 +122,77 @@ const PLAIN: [(&str, PlainFn); 15] = [
         "frame3d_amplify_p_delta_af",
         ricemath_frame_capi::uncertain::rm_frame_frame3d_amplify_p_delta_af_propagate,
     ),
+    (
+        "frame_global_stiffness",
+        ricemath_frame_capi::uncertain::rm_frame_frame_global_stiffness_propagate,
+    ),
+    (
+        "truss_global_stiffness",
+        ricemath_frame_capi::uncertain::rm_frame_truss_global_stiffness_propagate,
+    ),
+    (
+        "frame_global_geometric_stiffness",
+        ricemath_frame_capi::uncertain::rm_frame_frame_global_geometric_stiffness_propagate,
+    ),
+    (
+        "frame3d_global_stiffness",
+        ricemath_frame_capi::uncertain::rm_frame_frame3d_global_stiffness_propagate,
+    ),
+    (
+        "local_load",
+        ricemath_frame_capi::uncertain::rm_frame_local_load_propagate,
+    ),
+    (
+        "projected_load",
+        ricemath_frame_capi::uncertain::rm_frame_projected_load_propagate,
+    ),
+    (
+        "timoshenko_global_stiffness",
+        ricemath_frame_capi::uncertain::rm_frame_timoshenko_global_stiffness_propagate,
+    ),
+    (
+        "spring_fixed_end",
+        ricemath_frame_capi::uncertain::rm_frame_spring_fixed_end_propagate,
+    ),
+    (
+        "section_forces",
+        ricemath_frame_capi::uncertain::rm_frame_section_forces_propagate,
+    ),
+    (
+        "section_deflection",
+        ricemath_frame_capi::uncertain::rm_frame_section_deflection_propagate,
+    ),
+    (
+        "section_forces_point",
+        ricemath_frame_capi::uncertain::rm_frame_section_forces_point_propagate,
+    ),
+    (
+        "section_forces_couple",
+        ricemath_frame_capi::uncertain::rm_frame_section_forces_couple_propagate,
+    ),
+    (
+        "section_forces_linear",
+        ricemath_frame_capi::uncertain::rm_frame_section_forces_linear_propagate,
+    ),
+    (
+        "section_deflection_point",
+        ricemath_frame_capi::uncertain::rm_frame_section_deflection_point_propagate,
+    ),
+    (
+        "section_deflection_couple",
+        ricemath_frame_capi::uncertain::rm_frame_section_deflection_couple_propagate,
+    ),
+    (
+        "section_deflection_linear",
+        ricemath_frame_capi::uncertain::rm_frame_section_deflection_linear_propagate,
+    ),
 ];
 
-const RELEASE: [(&str, ReleaseFn); 1] = [(
+const RELEASE: [(&str, ReleaseFn); 2] = [(
     "released_local_stiffness",
     ricemath_frame_capi::uncertain::rm_frame_released_local_stiffness_propagate,
+    "released_fixed_end",
+    ricemath_frame_capi::uncertain::rm_frame_released_fixed_end_propagate,
 )];
 
 /// Calls the propagate function of a name; None for an unknown name.

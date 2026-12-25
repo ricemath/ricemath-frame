@@ -2219,5 +2219,509 @@ public final class Frame {
         return Uncertainty.propagate("frame3d_amplify_p_delta_af", new String[] {"first_order", "p", "p_cr"}, 1,
             value, stdDev, corr, -1);
     }
+    /** frame global stiffness with measured inputs (the plain call is above).
+     * @param e measured input e, one measured number (value, std_dev)
+     * @param a measured input a, one measured number (value, std_dev)
+     * @param i measured input i, one measured number (value, std_dev)
+     * @param s0 measured input s0, one measured number (value, std_dev)
+     * @param s1 measured input s1, one measured number (value, std_dev)
+     * @param t0 measured input t0, one measured number (value, std_dev)
+     * @param t1 measured input t1, one measured number (value, std_dev)
+     * @return 36 outputs, in the order of the plain call
+     * @throws FrameException if the C library rejects the input
+     */
+    public static Uncertain[] frameGlobalStiffness(Measured e, Measured a, Measured i, Measured s0, Measured s1, Measured t0, Measured t1) {
+        return Uncertainty.run("frame_global_stiffness", new String[] {"e", "a", "i", "s0", "s1", "t0", "t1"}, 36,
+            new Measured[] {e, a, i, s0, s1, t0, t1}, -1);
+    }
+    /** frame global stiffness with arrays and a correlation matrix.
+     * @param value nominal values, in the order of the plain call
+     * @param stdDev standard deviations, same length; 0 is an exact input
+     * @param corr correlation matrix, row-major; null is independent
+     * @return 36 outputs, each with its gradient
+     * @throws FrameException if the C library rejects the input
+     */
+    public static Uncertain[] frameGlobalStiffnessPropagate(double[] value, double[] stdDev,
+                                              double[] corr) {
+        return Uncertainty.propagate("frame_global_stiffness", new String[] {"e", "a", "i", "s0", "s1", "t0", "t1"}, 36,
+            value, stdDev, corr, -1);
+    }
+    /** truss global stiffness with measured inputs (the plain call is above).
+     * @param e measured input e, one measured number (value, std_dev)
+     * @param a measured input a, one measured number (value, std_dev)
+     * @param s0 measured input s0, one measured number (value, std_dev)
+     * @param s1 measured input s1, one measured number (value, std_dev)
+     * @param t0 measured input t0, one measured number (value, std_dev)
+     * @param t1 measured input t1, one measured number (value, std_dev)
+     * @return 16 outputs, in the order of the plain call
+     * @throws FrameException if the C library rejects the input
+     */
+    public static Uncertain[] trussGlobalStiffness(Measured e, Measured a, Measured s0, Measured s1, Measured t0, Measured t1) {
+        return Uncertainty.run("truss_global_stiffness", new String[] {"e", "a", "s0", "s1", "t0", "t1"}, 16,
+            new Measured[] {e, a, s0, s1, t0, t1}, -1);
+    }
+    /** truss global stiffness with arrays and a correlation matrix.
+     * @param value nominal values, in the order of the plain call
+     * @param stdDev standard deviations, same length; 0 is an exact input
+     * @param corr correlation matrix, row-major; null is independent
+     * @return 16 outputs, each with its gradient
+     * @throws FrameException if the C library rejects the input
+     */
+    public static Uncertain[] trussGlobalStiffnessPropagate(double[] value, double[] stdDev,
+                                              double[] corr) {
+        return Uncertainty.propagate("truss_global_stiffness", new String[] {"e", "a", "s0", "s1", "t0", "t1"}, 16,
+            value, stdDev, corr, -1);
+    }
+    /** frame global geometric stiffness with measured inputs (the plain call is above).
+     * @param n measured input n, one measured number (value, std_dev)
+     * @param s0 measured input s0, one measured number (value, std_dev)
+     * @param s1 measured input s1, one measured number (value, std_dev)
+     * @param t0 measured input t0, one measured number (value, std_dev)
+     * @param t1 measured input t1, one measured number (value, std_dev)
+     * @return 36 outputs, in the order of the plain call
+     * @throws FrameException if the C library rejects the input
+     */
+    public static Uncertain[] frameGlobalGeometricStiffness(Measured n, Measured s0, Measured s1, Measured t0, Measured t1) {
+        return Uncertainty.run("frame_global_geometric_stiffness", new String[] {"n", "s0", "s1", "t0", "t1"}, 36,
+            new Measured[] {n, s0, s1, t0, t1}, -1);
+    }
+    /** frame global geometric stiffness with arrays and a correlation matrix.
+     * @param value nominal values, in the order of the plain call
+     * @param stdDev standard deviations, same length; 0 is an exact input
+     * @param corr correlation matrix, row-major; null is independent
+     * @return 36 outputs, each with its gradient
+     * @throws FrameException if the C library rejects the input
+     */
+    public static Uncertain[] frameGlobalGeometricStiffnessPropagate(double[] value, double[] stdDev,
+                                              double[] corr) {
+        return Uncertainty.propagate("frame_global_geometric_stiffness", new String[] {"n", "s0", "s1", "t0", "t1"}, 36,
+            value, stdDev, corr, -1);
+    }
+    /** frame3d global stiffness with measured inputs (the plain call is above).
+     * @param e measured input e, one measured number (value, std_dev)
+     * @param g measured input g, one measured number (value, std_dev)
+     * @param area measured input area, one measured number (value, std_dev)
+     * @param iy measured input iy, one measured number (value, std_dev)
+     * @param iz measured input iz, one measured number (value, std_dev)
+     * @param j measured input j, one measured number (value, std_dev)
+     * @param s0 measured input s0, one measured number (value, std_dev)
+     * @param s1 measured input s1, one measured number (value, std_dev)
+     * @param s2 measured input s2, one measured number (value, std_dev)
+     * @param t0 measured input t0, one measured number (value, std_dev)
+     * @param t1 measured input t1, one measured number (value, std_dev)
+     * @param t2 measured input t2, one measured number (value, std_dev)
+     * @param u0 measured input u0, one measured number (value, std_dev)
+     * @param u1 measured input u1, one measured number (value, std_dev)
+     * @param u2 measured input u2, one measured number (value, std_dev)
+     * @return 144 outputs, in the order of the plain call
+     * @throws FrameException if the C library rejects the input
+     */
+    public static Uncertain[] frame3dGlobalStiffness(Measured e, Measured g, Measured area, Measured iy, Measured iz, Measured j, Measured s0, Measured s1, Measured s2, Measured t0, Measured t1, Measured t2, Measured u0, Measured u1, Measured u2) {
+        return Uncertainty.run("frame3d_global_stiffness", new String[] {"e", "g", "area", "iy", "iz", "j", "s0", "s1", "s2", "t0", "t1", "t2", "u0", "u1", "u2"}, 144,
+            new Measured[] {e, g, area, iy, iz, j, s0, s1, s2, t0, t1, t2, u0, u1, u2}, -1);
+    }
+    /** frame3d global stiffness with arrays and a correlation matrix.
+     * @param value nominal values, in the order of the plain call
+     * @param stdDev standard deviations, same length; 0 is an exact input
+     * @param corr correlation matrix, row-major; null is independent
+     * @return 144 outputs, each with its gradient
+     * @throws FrameException if the C library rejects the input
+     */
+    public static Uncertain[] frame3dGlobalStiffnessPropagate(double[] value, double[] stdDev,
+                                              double[] corr) {
+        return Uncertainty.propagate("frame3d_global_stiffness", new String[] {"e", "g", "area", "iy", "iz", "j", "s0", "s1", "s2", "t0", "t1", "t2", "u0", "u1", "u2"}, 144,
+            value, stdDev, corr, -1);
+    }
+    /** local load with measured inputs (the plain call is above).
+     * @param qx measured input qx, one measured number (value, std_dev)
+     * @param qy measured input qy, one measured number (value, std_dev)
+     * @param s0 measured input s0, one measured number (value, std_dev)
+     * @param s1 measured input s1, one measured number (value, std_dev)
+     * @param t0 measured input t0, one measured number (value, std_dev)
+     * @param t1 measured input t1, one measured number (value, std_dev)
+     * @return 2 outputs, in the order of the plain call
+     * @throws FrameException if the C library rejects the input
+     */
+    public static Uncertain[] localLoad(Measured qx, Measured qy, Measured s0, Measured s1, Measured t0, Measured t1) {
+        return Uncertainty.run("local_load", new String[] {"qx", "qy", "s0", "s1", "t0", "t1"}, 2,
+            new Measured[] {qx, qy, s0, s1, t0, t1}, -1);
+    }
+    /** local load with arrays and a correlation matrix.
+     * @param value nominal values, in the order of the plain call
+     * @param stdDev standard deviations, same length; 0 is an exact input
+     * @param corr correlation matrix, row-major; null is independent
+     * @return 2 outputs, each with its gradient
+     * @throws FrameException if the C library rejects the input
+     */
+    public static Uncertain[] localLoadPropagate(double[] value, double[] stdDev,
+                                              double[] corr) {
+        return Uncertainty.propagate("local_load", new String[] {"qx", "qy", "s0", "s1", "t0", "t1"}, 2,
+            value, stdDev, corr, -1);
+    }
+    /** projected load with measured inputs (the plain call is above).
+     * @param qy measured input qy, one measured number (value, std_dev)
+     * @param s0 measured input s0, one measured number (value, std_dev)
+     * @param s1 measured input s1, one measured number (value, std_dev)
+     * @param t0 measured input t0, one measured number (value, std_dev)
+     * @param t1 measured input t1, one measured number (value, std_dev)
+     * @return 2 outputs, in the order of the plain call
+     * @throws FrameException if the C library rejects the input
+     */
+    public static Uncertain[] projectedLoad(Measured qy, Measured s0, Measured s1, Measured t0, Measured t1) {
+        return Uncertainty.run("projected_load", new String[] {"qy", "s0", "s1", "t0", "t1"}, 2,
+            new Measured[] {qy, s0, s1, t0, t1}, -1);
+    }
+    /** projected load with arrays and a correlation matrix.
+     * @param value nominal values, in the order of the plain call
+     * @param stdDev standard deviations, same length; 0 is an exact input
+     * @param corr correlation matrix, row-major; null is independent
+     * @return 2 outputs, each with its gradient
+     * @throws FrameException if the C library rejects the input
+     */
+    public static Uncertain[] projectedLoadPropagate(double[] value, double[] stdDev,
+                                              double[] corr) {
+        return Uncertainty.propagate("projected_load", new String[] {"qy", "s0", "s1", "t0", "t1"}, 2,
+            value, stdDev, corr, -1);
+    }
+    /** timoshenko global stiffness with measured inputs (the plain call is above).
+     * @param e measured input e, one measured number (value, std_dev)
+     * @param g measured input g, one measured number (value, std_dev)
+     * @param a measured input a, one measured number (value, std_dev)
+     * @param aShear measured input a_shear, one measured number (value, std_dev)
+     * @param i measured input i, one measured number (value, std_dev)
+     * @param s0 measured input s0, one measured number (value, std_dev)
+     * @param s1 measured input s1, one measured number (value, std_dev)
+     * @param t0 measured input t0, one measured number (value, std_dev)
+     * @param t1 measured input t1, one measured number (value, std_dev)
+     * @return 36 outputs, in the order of the plain call
+     * @throws FrameException if the C library rejects the input
+     */
+    public static Uncertain[] timoshenkoGlobalStiffness(Measured e, Measured g, Measured a, Measured aShear, Measured i, Measured s0, Measured s1, Measured t0, Measured t1) {
+        return Uncertainty.run("timoshenko_global_stiffness", new String[] {"e", "g", "a", "a_shear", "i", "s0", "s1", "t0", "t1"}, 36,
+            new Measured[] {e, g, a, aShear, i, s0, s1, t0, t1}, -1);
+    }
+    /** timoshenko global stiffness with arrays and a correlation matrix.
+     * @param value nominal values, in the order of the plain call
+     * @param stdDev standard deviations, same length; 0 is an exact input
+     * @param corr correlation matrix, row-major; null is independent
+     * @return 36 outputs, each with its gradient
+     * @throws FrameException if the C library rejects the input
+     */
+    public static Uncertain[] timoshenkoGlobalStiffnessPropagate(double[] value, double[] stdDev,
+                                              double[] corr) {
+        return Uncertainty.propagate("timoshenko_global_stiffness", new String[] {"e", "g", "a", "a_shear", "i", "s0", "s1", "t0", "t1"}, 36,
+            value, stdDev, corr, -1);
+    }
+    /** released fixed end with measured inputs (the plain call is above).
+     * @param l measured input l, one measured number (value, std_dev)
+     * @param f0 measured input f0, one measured number (value, std_dev)
+     * @param f1 measured input f1, one measured number (value, std_dev)
+     * @param f2 measured input f2, one measured number (value, std_dev)
+     * @param f3 measured input f3, one measured number (value, std_dev)
+     * @param f4 measured input f4, one measured number (value, std_dev)
+     * @param f5 measured input f5, one measured number (value, std_dev)
+     * @param release release code, exact, as in the plain call
+     * @return 6 outputs, in the order of the plain call
+     * @throws FrameException if the C library rejects the input
+     */
+    public static Uncertain[] releasedFixedEnd(Measured l, Measured f0, Measured f1, Measured f2, Measured f3, Measured f4, Measured f5, int release) {
+        return Uncertainty.run("released_fixed_end", new String[] {"l", "f0", "f1", "f2", "f3", "f4", "f5"}, 6,
+            new Measured[] {l, f0, f1, f2, f3, f4, f5}, release);
+    }
+    /** released fixed end with arrays and a correlation matrix.
+     * @param value nominal values, in the order of the plain call
+     * @param stdDev standard deviations, same length; 0 is an exact input
+     * @param corr correlation matrix, row-major; null is independent
+     * @param release release code, exact, as in the plain call
+     * @return 6 outputs, each with its gradient
+     * @throws FrameException if the C library rejects the input
+     */
+    public static Uncertain[] releasedFixedEndPropagate(double[] value, double[] stdDev,
+                                              double[] corr, int release) {
+        return Uncertainty.propagate("released_fixed_end", new String[] {"l", "f0", "f1", "f2", "f3", "f4", "f5"}, 6,
+            value, stdDev, corr, release);
+    }
+    /** spring fixed end with measured inputs (the plain call is above).
+     * @param e measured input e, one measured number (value, std_dev)
+     * @param i measured input i, one measured number (value, std_dev)
+     * @param l measured input l, one measured number (value, std_dev)
+     * @param k1 measured input k1, one measured number (value, std_dev)
+     * @param k2 measured input k2, one measured number (value, std_dev)
+     * @param f0 measured input f0, one measured number (value, std_dev)
+     * @param f1 measured input f1, one measured number (value, std_dev)
+     * @param f2 measured input f2, one measured number (value, std_dev)
+     * @param f3 measured input f3, one measured number (value, std_dev)
+     * @param f4 measured input f4, one measured number (value, std_dev)
+     * @param f5 measured input f5, one measured number (value, std_dev)
+     * @return 6 outputs, in the order of the plain call
+     * @throws FrameException if the C library rejects the input
+     */
+    public static Uncertain[] springFixedEnd(Measured e, Measured i, Measured l, Measured k1, Measured k2, Measured f0, Measured f1, Measured f2, Measured f3, Measured f4, Measured f5) {
+        return Uncertainty.run("spring_fixed_end", new String[] {"e", "i", "l", "k1", "k2", "f0", "f1", "f2", "f3", "f4", "f5"}, 6,
+            new Measured[] {e, i, l, k1, k2, f0, f1, f2, f3, f4, f5}, -1);
+    }
+    /** spring fixed end with arrays and a correlation matrix.
+     * @param value nominal values, in the order of the plain call
+     * @param stdDev standard deviations, same length; 0 is an exact input
+     * @param corr correlation matrix, row-major; null is independent
+     * @return 6 outputs, each with its gradient
+     * @throws FrameException if the C library rejects the input
+     */
+    public static Uncertain[] springFixedEndPropagate(double[] value, double[] stdDev,
+                                              double[] corr) {
+        return Uncertainty.propagate("spring_fixed_end", new String[] {"e", "i", "l", "k1", "k2", "f0", "f1", "f2", "f3", "f4", "f5"}, 6,
+            value, stdDev, corr, -1);
+    }
+    /** section forces with measured inputs (the plain call is above).
+     * @param q0 measured input q0, one measured number (value, std_dev)
+     * @param q1 measured input q1, one measured number (value, std_dev)
+     * @param q2 measured input q2, one measured number (value, std_dev)
+     * @param q3 measured input q3, one measured number (value, std_dev)
+     * @param q4 measured input q4, one measured number (value, std_dev)
+     * @param q5 measured input q5, one measured number (value, std_dev)
+     * @param w measured input w, one measured number (value, std_dev)
+     * @param n measured input n, one measured number (value, std_dev)
+     * @param l measured input l, one measured number (value, std_dev)
+     * @param x measured input x, one measured number (value, std_dev)
+     * @return 3 outputs, in the order of the plain call
+     * @throws FrameException if the C library rejects the input
+     */
+    public static Uncertain[] sectionForces(Measured q0, Measured q1, Measured q2, Measured q3, Measured q4, Measured q5, Measured w, Measured n, Measured l, Measured x) {
+        return Uncertainty.run("section_forces", new String[] {"q0", "q1", "q2", "q3", "q4", "q5", "w", "n", "l", "x"}, 3,
+            new Measured[] {q0, q1, q2, q3, q4, q5, w, n, l, x}, -1);
+    }
+    /** section forces with arrays and a correlation matrix.
+     * @param value nominal values, in the order of the plain call
+     * @param stdDev standard deviations, same length; 0 is an exact input
+     * @param corr correlation matrix, row-major; null is independent
+     * @return 3 outputs, each with its gradient
+     * @throws FrameException if the C library rejects the input
+     */
+    public static Uncertain[] sectionForcesPropagate(double[] value, double[] stdDev,
+                                              double[] corr) {
+        return Uncertainty.propagate("section_forces", new String[] {"q0", "q1", "q2", "q3", "q4", "q5", "w", "n", "l", "x"}, 3,
+            value, stdDev, corr, -1);
+    }
+    /** section deflection with measured inputs (the plain call is above).
+     * @param d0 measured input d0, one measured number (value, std_dev)
+     * @param d1 measured input d1, one measured number (value, std_dev)
+     * @param d2 measured input d2, one measured number (value, std_dev)
+     * @param d3 measured input d3, one measured number (value, std_dev)
+     * @param d4 measured input d4, one measured number (value, std_dev)
+     * @param d5 measured input d5, one measured number (value, std_dev)
+     * @param e measured input e, one measured number (value, std_dev)
+     * @param i measured input i, one measured number (value, std_dev)
+     * @param w measured input w, one measured number (value, std_dev)
+     * @param l measured input l, one measured number (value, std_dev)
+     * @param x measured input x, one measured number (value, std_dev)
+     * @return 2 outputs, in the order of the plain call
+     * @throws FrameException if the C library rejects the input
+     */
+    public static Uncertain[] sectionDeflection(Measured d0, Measured d1, Measured d2, Measured d3, Measured d4, Measured d5, Measured e, Measured i, Measured w, Measured l, Measured x) {
+        return Uncertainty.run("section_deflection", new String[] {"d0", "d1", "d2", "d3", "d4", "d5", "e", "i", "w", "l", "x"}, 2,
+            new Measured[] {d0, d1, d2, d3, d4, d5, e, i, w, l, x}, -1);
+    }
+    /** section deflection with arrays and a correlation matrix.
+     * @param value nominal values, in the order of the plain call
+     * @param stdDev standard deviations, same length; 0 is an exact input
+     * @param corr correlation matrix, row-major; null is independent
+     * @return 2 outputs, each with its gradient
+     * @throws FrameException if the C library rejects the input
+     */
+    public static Uncertain[] sectionDeflectionPropagate(double[] value, double[] stdDev,
+                                              double[] corr) {
+        return Uncertainty.propagate("section_deflection", new String[] {"d0", "d1", "d2", "d3", "d4", "d5", "e", "i", "w", "l", "x"}, 2,
+            value, stdDev, corr, -1);
+    }
+    /** section forces point with measured inputs (the plain call is above).
+     * @param q0 measured input q0, one measured number (value, std_dev)
+     * @param q1 measured input q1, one measured number (value, std_dev)
+     * @param q2 measured input q2, one measured number (value, std_dev)
+     * @param q3 measured input q3, one measured number (value, std_dev)
+     * @param q4 measured input q4, one measured number (value, std_dev)
+     * @param q5 measured input q5, one measured number (value, std_dev)
+     * @param p measured input p, one measured number (value, std_dev)
+     * @param a measured input a, one measured number (value, std_dev)
+     * @param l measured input l, one measured number (value, std_dev)
+     * @param x measured input x, one measured number (value, std_dev)
+     * @return 3 outputs, in the order of the plain call
+     * @throws FrameException if the C library rejects the input
+     */
+    public static Uncertain[] sectionForcesPoint(Measured q0, Measured q1, Measured q2, Measured q3, Measured q4, Measured q5, Measured p, Measured a, Measured l, Measured x) {
+        return Uncertainty.run("section_forces_point", new String[] {"q0", "q1", "q2", "q3", "q4", "q5", "p", "a", "l", "x"}, 3,
+            new Measured[] {q0, q1, q2, q3, q4, q5, p, a, l, x}, -1);
+    }
+    /** section forces point with arrays and a correlation matrix.
+     * @param value nominal values, in the order of the plain call
+     * @param stdDev standard deviations, same length; 0 is an exact input
+     * @param corr correlation matrix, row-major; null is independent
+     * @return 3 outputs, each with its gradient
+     * @throws FrameException if the C library rejects the input
+     */
+    public static Uncertain[] sectionForcesPointPropagate(double[] value, double[] stdDev,
+                                              double[] corr) {
+        return Uncertainty.propagate("section_forces_point", new String[] {"q0", "q1", "q2", "q3", "q4", "q5", "p", "a", "l", "x"}, 3,
+            value, stdDev, corr, -1);
+    }
+    /** section forces couple with measured inputs (the plain call is above).
+     * @param q0 measured input q0, one measured number (value, std_dev)
+     * @param q1 measured input q1, one measured number (value, std_dev)
+     * @param q2 measured input q2, one measured number (value, std_dev)
+     * @param q3 measured input q3, one measured number (value, std_dev)
+     * @param q4 measured input q4, one measured number (value, std_dev)
+     * @param q5 measured input q5, one measured number (value, std_dev)
+     * @param m measured input m, one measured number (value, std_dev)
+     * @param a measured input a, one measured number (value, std_dev)
+     * @param l measured input l, one measured number (value, std_dev)
+     * @param x measured input x, one measured number (value, std_dev)
+     * @return 3 outputs, in the order of the plain call
+     * @throws FrameException if the C library rejects the input
+     */
+    public static Uncertain[] sectionForcesCouple(Measured q0, Measured q1, Measured q2, Measured q3, Measured q4, Measured q5, Measured m, Measured a, Measured l, Measured x) {
+        return Uncertainty.run("section_forces_couple", new String[] {"q0", "q1", "q2", "q3", "q4", "q5", "m", "a", "l", "x"}, 3,
+            new Measured[] {q0, q1, q2, q3, q4, q5, m, a, l, x}, -1);
+    }
+    /** section forces couple with arrays and a correlation matrix.
+     * @param value nominal values, in the order of the plain call
+     * @param stdDev standard deviations, same length; 0 is an exact input
+     * @param corr correlation matrix, row-major; null is independent
+     * @return 3 outputs, each with its gradient
+     * @throws FrameException if the C library rejects the input
+     */
+    public static Uncertain[] sectionForcesCouplePropagate(double[] value, double[] stdDev,
+                                              double[] corr) {
+        return Uncertainty.propagate("section_forces_couple", new String[] {"q0", "q1", "q2", "q3", "q4", "q5", "m", "a", "l", "x"}, 3,
+            value, stdDev, corr, -1);
+    }
+    /** section forces linear with measured inputs (the plain call is above).
+     * @param q0 measured input q0, one measured number (value, std_dev)
+     * @param q1 measured input q1, one measured number (value, std_dev)
+     * @param q2 measured input q2, one measured number (value, std_dev)
+     * @param q3 measured input q3, one measured number (value, std_dev)
+     * @param q4 measured input q4, one measured number (value, std_dev)
+     * @param q5 measured input q5, one measured number (value, std_dev)
+     * @param w1 measured input w1, one measured number (value, std_dev)
+     * @param w2 measured input w2, one measured number (value, std_dev)
+     * @param a measured input a, one measured number (value, std_dev)
+     * @param b measured input b, one measured number (value, std_dev)
+     * @param l measured input l, one measured number (value, std_dev)
+     * @param x measured input x, one measured number (value, std_dev)
+     * @return 3 outputs, in the order of the plain call
+     * @throws FrameException if the C library rejects the input
+     */
+    public static Uncertain[] sectionForcesLinear(Measured q0, Measured q1, Measured q2, Measured q3, Measured q4, Measured q5, Measured w1, Measured w2, Measured a, Measured b, Measured l, Measured x) {
+        return Uncertainty.run("section_forces_linear", new String[] {"q0", "q1", "q2", "q3", "q4", "q5", "w1", "w2", "a", "b", "l", "x"}, 3,
+            new Measured[] {q0, q1, q2, q3, q4, q5, w1, w2, a, b, l, x}, -1);
+    }
+    /** section forces linear with arrays and a correlation matrix.
+     * @param value nominal values, in the order of the plain call
+     * @param stdDev standard deviations, same length; 0 is an exact input
+     * @param corr correlation matrix, row-major; null is independent
+     * @return 3 outputs, each with its gradient
+     * @throws FrameException if the C library rejects the input
+     */
+    public static Uncertain[] sectionForcesLinearPropagate(double[] value, double[] stdDev,
+                                              double[] corr) {
+        return Uncertainty.propagate("section_forces_linear", new String[] {"q0", "q1", "q2", "q3", "q4", "q5", "w1", "w2", "a", "b", "l", "x"}, 3,
+            value, stdDev, corr, -1);
+    }
+    /** section deflection point with measured inputs (the plain call is above).
+     * @param d0 measured input d0, one measured number (value, std_dev)
+     * @param d1 measured input d1, one measured number (value, std_dev)
+     * @param d2 measured input d2, one measured number (value, std_dev)
+     * @param d3 measured input d3, one measured number (value, std_dev)
+     * @param d4 measured input d4, one measured number (value, std_dev)
+     * @param d5 measured input d5, one measured number (value, std_dev)
+     * @param e measured input e, one measured number (value, std_dev)
+     * @param i measured input i, one measured number (value, std_dev)
+     * @param p measured input p, one measured number (value, std_dev)
+     * @param a measured input a, one measured number (value, std_dev)
+     * @param l measured input l, one measured number (value, std_dev)
+     * @param x measured input x, one measured number (value, std_dev)
+     * @return 2 outputs, in the order of the plain call
+     * @throws FrameException if the C library rejects the input
+     */
+    public static Uncertain[] sectionDeflectionPoint(Measured d0, Measured d1, Measured d2, Measured d3, Measured d4, Measured d5, Measured e, Measured i, Measured p, Measured a, Measured l, Measured x) {
+        return Uncertainty.run("section_deflection_point", new String[] {"d0", "d1", "d2", "d3", "d4", "d5", "e", "i", "p", "a", "l", "x"}, 2,
+            new Measured[] {d0, d1, d2, d3, d4, d5, e, i, p, a, l, x}, -1);
+    }
+    /** section deflection point with arrays and a correlation matrix.
+     * @param value nominal values, in the order of the plain call
+     * @param stdDev standard deviations, same length; 0 is an exact input
+     * @param corr correlation matrix, row-major; null is independent
+     * @return 2 outputs, each with its gradient
+     * @throws FrameException if the C library rejects the input
+     */
+    public static Uncertain[] sectionDeflectionPointPropagate(double[] value, double[] stdDev,
+                                              double[] corr) {
+        return Uncertainty.propagate("section_deflection_point", new String[] {"d0", "d1", "d2", "d3", "d4", "d5", "e", "i", "p", "a", "l", "x"}, 2,
+            value, stdDev, corr, -1);
+    }
+    /** section deflection couple with measured inputs (the plain call is above).
+     * @param d0 measured input d0, one measured number (value, std_dev)
+     * @param d1 measured input d1, one measured number (value, std_dev)
+     * @param d2 measured input d2, one measured number (value, std_dev)
+     * @param d3 measured input d3, one measured number (value, std_dev)
+     * @param d4 measured input d4, one measured number (value, std_dev)
+     * @param d5 measured input d5, one measured number (value, std_dev)
+     * @param e measured input e, one measured number (value, std_dev)
+     * @param i measured input i, one measured number (value, std_dev)
+     * @param m measured input m, one measured number (value, std_dev)
+     * @param a measured input a, one measured number (value, std_dev)
+     * @param l measured input l, one measured number (value, std_dev)
+     * @param x measured input x, one measured number (value, std_dev)
+     * @return 2 outputs, in the order of the plain call
+     * @throws FrameException if the C library rejects the input
+     */
+    public static Uncertain[] sectionDeflectionCouple(Measured d0, Measured d1, Measured d2, Measured d3, Measured d4, Measured d5, Measured e, Measured i, Measured m, Measured a, Measured l, Measured x) {
+        return Uncertainty.run("section_deflection_couple", new String[] {"d0", "d1", "d2", "d3", "d4", "d5", "e", "i", "m", "a", "l", "x"}, 2,
+            new Measured[] {d0, d1, d2, d3, d4, d5, e, i, m, a, l, x}, -1);
+    }
+    /** section deflection couple with arrays and a correlation matrix.
+     * @param value nominal values, in the order of the plain call
+     * @param stdDev standard deviations, same length; 0 is an exact input
+     * @param corr correlation matrix, row-major; null is independent
+     * @return 2 outputs, each with its gradient
+     * @throws FrameException if the C library rejects the input
+     */
+    public static Uncertain[] sectionDeflectionCouplePropagate(double[] value, double[] stdDev,
+                                              double[] corr) {
+        return Uncertainty.propagate("section_deflection_couple", new String[] {"d0", "d1", "d2", "d3", "d4", "d5", "e", "i", "m", "a", "l", "x"}, 2,
+            value, stdDev, corr, -1);
+    }
+    /** section deflection linear with measured inputs (the plain call is above).
+     * @param d0 measured input d0, one measured number (value, std_dev)
+     * @param d1 measured input d1, one measured number (value, std_dev)
+     * @param d2 measured input d2, one measured number (value, std_dev)
+     * @param d3 measured input d3, one measured number (value, std_dev)
+     * @param d4 measured input d4, one measured number (value, std_dev)
+     * @param d5 measured input d5, one measured number (value, std_dev)
+     * @param e measured input e, one measured number (value, std_dev)
+     * @param i measured input i, one measured number (value, std_dev)
+     * @param w1 measured input w1, one measured number (value, std_dev)
+     * @param w2 measured input w2, one measured number (value, std_dev)
+     * @param a measured input a, one measured number (value, std_dev)
+     * @param b measured input b, one measured number (value, std_dev)
+     * @param l measured input l, one measured number (value, std_dev)
+     * @param x measured input x, one measured number (value, std_dev)
+     * @return 2 outputs, in the order of the plain call
+     * @throws FrameException if the C library rejects the input
+     */
+    public static Uncertain[] sectionDeflectionLinear(Measured d0, Measured d1, Measured d2, Measured d3, Measured d4, Measured d5, Measured e, Measured i, Measured w1, Measured w2, Measured a, Measured b, Measured l, Measured x) {
+        return Uncertainty.run("section_deflection_linear", new String[] {"d0", "d1", "d2", "d3", "d4", "d5", "e", "i", "w1", "w2", "a", "b", "l", "x"}, 2,
+            new Measured[] {d0, d1, d2, d3, d4, d5, e, i, w1, w2, a, b, l, x}, -1);
+    }
+    /** section deflection linear with arrays and a correlation matrix.
+     * @param value nominal values, in the order of the plain call
+     * @param stdDev standard deviations, same length; 0 is an exact input
+     * @param corr correlation matrix, row-major; null is independent
+     * @return 2 outputs, each with its gradient
+     * @throws FrameException if the C library rejects the input
+     */
+    public static Uncertain[] sectionDeflectionLinearPropagate(double[] value, double[] stdDev,
+                                              double[] corr) {
+        return Uncertainty.propagate("section_deflection_linear", new String[] {"d0", "d1", "d2", "d3", "d4", "d5", "e", "i", "w1", "w2", "a", "b", "l", "x"}, 2,
+            value, stdDev, corr, -1);
+    }
     // END GENERATED UNCERTAIN
 }
