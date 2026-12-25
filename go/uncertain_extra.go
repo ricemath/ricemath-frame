@@ -323,7 +323,7 @@ func elastic3D(e, g, area, iy, iz, j, l dual) [12][12]dual {
 	var k [12][12]dual
 	for r := range k {
 		for c := range k[r] {
-			k[r][c] = constant(0, 7)
+			k[r][c] = constant(0, len(l.d))
 		}
 	}
 	for _, c := range []struct {
@@ -339,10 +339,10 @@ func elastic3D(e, g, area, iy, iz, j, l dual) [12][12]dual {
 		sign    float64
 	}{{[4]int{1, 5, 7, 11}, iz, 1}, {[4]int{2, 4, 8, 10}, iy, -1}} {
 		ei := e.mul(p.inertia)
-		a := constant(12, 7).mul(ei).div(l).div(l).div(l)
-		b := constant(6, 7).mul(ei).div(l).div(l)
-		c := constant(4, 7).mul(ei).div(l)
-		d := constant(2, 7).mul(ei).div(l)
+		a := constant(12, len(l.d)).mul(ei).div(l).div(l).div(l)
+		b := constant(6, len(l.d)).mul(ei).div(l).div(l)
+		c := constant(4, len(l.d)).mul(ei).div(l)
+		d := constant(2, len(l.d)).mul(ei).div(l)
 		block := [4][4]dual{
 			{a, b, a.neg(), b}, {b, c, b.neg(), d}, {a.neg(), b.neg(), a, b.neg()}, {b, d, b.neg(), c},
 		}

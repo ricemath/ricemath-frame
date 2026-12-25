@@ -16,6 +16,21 @@ package Ricemath_Frame.Trusses with SPARK_Mode => Off is
    function Bar_Forces_Imposed
      (Item : N.Truss; Strain, U : N.Real_Array; Output : in out N.Real_Array)
       return Error;
+   --  Solves K_ff d_f = F_f - K_fs d_s with loads EA*strain on the bars.
+   --  Strain: one finite value per bar, elongation positive. Presc: one finite
+   --  value per dof; only fixed dofs may move. Zero inputs match the plain
+   --  solve bit for bit. Units: force and length. W needs n*(n+1) values.
+   --  Errors: model, strain, prescribed, work, disp, react in order; global
+   --  unstable pivot; No_Value for nonfinite results.
+   function Truss_Solve_Imposed
+     (Item      : N.Truss;
+      Strain    : N.Real_Array;
+      Presc     : N.Real_Array;
+      W, U, Rct : in out N.Real_Array) return Error;
+   --  Solves K u = P and recovers the reactions: the imposed solve with zero
+   --  strain and zero prescribed displacement. Same errors and units.
+   function Truss_Solve
+     (Item : N.Truss; W, U, Rct : in out N.Real_Array) return Error;
 private
    package El is new Element (Real, N);
    function Axial
