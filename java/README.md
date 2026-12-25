@@ -11,7 +11,7 @@ Use Java 22 or later. The package has no third-party dependency.
 
 ## Install
 
-Until then, build it from the source. You need the Rust toolchain and a JDK 22 or later. Run these steps in the repository root:
+The package is not on Maven Central yet. Until then, build it from the source. You need the Rust toolchain and a JDK 22 or later. Run these steps in the repository root:
 
 ```sh
 cargo build --release -p ricemath-frame-capi

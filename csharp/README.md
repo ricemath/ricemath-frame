@@ -6,7 +6,7 @@ ricemath-frame analyses plane frames and plane trusses. From .NET code you can g
 
 ## Install
 
-Until then, build it from the source. You need the Rust toolchain and the .NET 10 SDK. Run these steps in the repository root:
+The package is not on NuGet yet. Until then, build it from the source. You need the Rust toolchain and the .NET 10 SDK. Run these steps in the repository root:
 
 1. Build the C library with Cargo:
 
