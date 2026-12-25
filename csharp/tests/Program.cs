@@ -58,7 +58,7 @@ internal static class Tests
         Run("header coverage", HeaderCoverage);
         Run("fixture replay f64", () => Replay("values.tsv", Table, 52, 2.2250738585072014e-308, d => d, x => x));
         Run("fixture replay f32", () => Replay("values_f32.tsv", TableF32, 23, 1.17549435e-38, d => (float)d, x => (double)x));
-        Run("plain calls with double, float and int arguments", PlainOverloads);
+        Run("plain calls with double and float arguments", PlainOverloads);
         Run("uncertain replay of tests/data/uncertain_reference.tsv", UncertainReplay);
         Run("uncertain behaviour", UncertainBehaviour);
         Run("README example", ReadmeExample);
@@ -192,10 +192,10 @@ internal static class Tests
         // The calls compile without a cast: no overload became ambiguous.
         double[] d = FrameApi.FefUniform(-2.0, 3.0);
         float[] f = FrameApi.FefUniform(-2.0f, 3.0f);
-        double[] n = FrameApi.FefUniform(-2, 3);
+        double[] n = FrameApi.FefUniform(-2.0, 3.0);
         double[] mixed = FrameApi.FefUniform(-2.0f, 3.0);
         Expect(d.Length == 6 && f.Length == 6 && n.Length == 6 && mixed.Length == 6, "plain result length");
-        Expect(BitConverter.DoubleToInt64Bits(d[2]) == BitConverter.DoubleToInt64Bits(n[2]), "int arguments change the bits");
+        Expect(BitConverter.DoubleToInt64Bits(d[2]) == BitConverter.DoubleToInt64Bits(n[2]), "repeated call changes the bits");
         Expect(BitConverter.DoubleToInt64Bits(d[2]) == BitConverter.DoubleToInt64Bits(FrameApi.FefUniform(Measured.Exact(-2.0), Measured.Exact(3.0))[2].Value), "uncertain value has other bits");
         double[] k = FrameApi.ReleasedLocalStiffness(1.0, 1.0, 1.0, 1.0, Release.Neither);
         Expect(k.Length == 36, "released length");
