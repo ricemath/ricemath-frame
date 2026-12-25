@@ -248,50 +248,50 @@ is
      External_Name => "rm_frame_released_local_stiffness_propagate";
 
    function Frame_Global_Stiffness_C
-     (Value, Std_Dev, Corr, Out_Value, Out_Std_Dev, Out_Note, Out_Grad, Detail :
-        System.Address) return Interfaces.C.int
+     (Value, Std_Dev, Corr, Out_Value, Out_Std_Dev, Out_Note, Out_Grad,
+      Detail : System.Address) return Interfaces.C.int
    with
      Import,
      Convention    => C,
      External_Name => "rm_frame_frame_global_stiffness_propagate";
    function Truss_Global_Stiffness_C
-     (Value, Std_Dev, Corr, Out_Value, Out_Std_Dev, Out_Note, Out_Grad, Detail :
-        System.Address) return Interfaces.C.int
+     (Value, Std_Dev, Corr, Out_Value, Out_Std_Dev, Out_Note, Out_Grad,
+      Detail : System.Address) return Interfaces.C.int
    with
      Import,
      Convention    => C,
      External_Name => "rm_frame_truss_global_stiffness_propagate";
    function Frame_Global_Geometric_Stiffness_C
-     (Value, Std_Dev, Corr, Out_Value, Out_Std_Dev, Out_Note, Out_Grad, Detail :
-        System.Address) return Interfaces.C.int
+     (Value, Std_Dev, Corr, Out_Value, Out_Std_Dev, Out_Note, Out_Grad,
+      Detail : System.Address) return Interfaces.C.int
    with
      Import,
      Convention    => C,
      External_Name => "rm_frame_frame_global_geometric_stiffness_propagate";
    function Frame3d_Global_Stiffness_C
-     (Value, Std_Dev, Corr, Out_Value, Out_Std_Dev, Out_Note, Out_Grad, Detail :
-        System.Address) return Interfaces.C.int
+     (Value, Std_Dev, Corr, Out_Value, Out_Std_Dev, Out_Note, Out_Grad,
+      Detail : System.Address) return Interfaces.C.int
    with
      Import,
      Convention    => C,
      External_Name => "rm_frame_frame3d_global_stiffness_propagate";
    function Local_Load_C
-     (Value, Std_Dev, Corr, Out_Value, Out_Std_Dev, Out_Note, Out_Grad, Detail :
-        System.Address) return Interfaces.C.int
+     (Value, Std_Dev, Corr, Out_Value, Out_Std_Dev, Out_Note, Out_Grad,
+      Detail : System.Address) return Interfaces.C.int
    with
      Import,
      Convention    => C,
      External_Name => "rm_frame_local_load_propagate";
    function Projected_Load_C
-     (Value, Std_Dev, Corr, Out_Value, Out_Std_Dev, Out_Note, Out_Grad, Detail :
-        System.Address) return Interfaces.C.int
+     (Value, Std_Dev, Corr, Out_Value, Out_Std_Dev, Out_Note, Out_Grad,
+      Detail : System.Address) return Interfaces.C.int
    with
      Import,
      Convention    => C,
      External_Name => "rm_frame_projected_load_propagate";
    function Timoshenko_Global_Stiffness_C
-     (Value, Std_Dev, Corr, Out_Value, Out_Std_Dev, Out_Note, Out_Grad, Detail :
-        System.Address) return Interfaces.C.int
+     (Value, Std_Dev, Corr, Out_Value, Out_Std_Dev, Out_Note, Out_Grad,
+      Detail : System.Address) return Interfaces.C.int
    with
      Import,
      Convention    => C,
@@ -306,64 +306,64 @@ is
      Convention    => C,
      External_Name => "rm_frame_released_fixed_end_propagate";
    function Spring_Fixed_End_C
-     (Value, Std_Dev, Corr, Out_Value, Out_Std_Dev, Out_Note, Out_Grad, Detail :
-        System.Address) return Interfaces.C.int
+     (Value, Std_Dev, Corr, Out_Value, Out_Std_Dev, Out_Note, Out_Grad,
+      Detail : System.Address) return Interfaces.C.int
    with
      Import,
      Convention    => C,
      External_Name => "rm_frame_spring_fixed_end_propagate";
    function Section_Forces_C
-     (Value, Std_Dev, Corr, Out_Value, Out_Std_Dev, Out_Note, Out_Grad, Detail :
-        System.Address) return Interfaces.C.int
+     (Value, Std_Dev, Corr, Out_Value, Out_Std_Dev, Out_Note, Out_Grad,
+      Detail : System.Address) return Interfaces.C.int
    with
      Import,
      Convention    => C,
      External_Name => "rm_frame_section_forces_propagate";
    function Section_Deflection_C
-     (Value, Std_Dev, Corr, Out_Value, Out_Std_Dev, Out_Note, Out_Grad, Detail :
-        System.Address) return Interfaces.C.int
+     (Value, Std_Dev, Corr, Out_Value, Out_Std_Dev, Out_Note, Out_Grad,
+      Detail : System.Address) return Interfaces.C.int
    with
      Import,
      Convention    => C,
      External_Name => "rm_frame_section_deflection_propagate";
    function Section_Forces_Point_C
-     (Value, Std_Dev, Corr, Out_Value, Out_Std_Dev, Out_Note, Out_Grad, Detail :
-        System.Address) return Interfaces.C.int
+     (Value, Std_Dev, Corr, Out_Value, Out_Std_Dev, Out_Note, Out_Grad,
+      Detail : System.Address) return Interfaces.C.int
    with
      Import,
      Convention    => C,
      External_Name => "rm_frame_section_forces_point_propagate";
    function Section_Forces_Couple_C
-     (Value, Std_Dev, Corr, Out_Value, Out_Std_Dev, Out_Note, Out_Grad, Detail :
-        System.Address) return Interfaces.C.int
+     (Value, Std_Dev, Corr, Out_Value, Out_Std_Dev, Out_Note, Out_Grad,
+      Detail : System.Address) return Interfaces.C.int
    with
      Import,
      Convention    => C,
      External_Name => "rm_frame_section_forces_couple_propagate";
    function Section_Forces_Linear_C
-     (Value, Std_Dev, Corr, Out_Value, Out_Std_Dev, Out_Note, Out_Grad, Detail :
-        System.Address) return Interfaces.C.int
+     (Value, Std_Dev, Corr, Out_Value, Out_Std_Dev, Out_Note, Out_Grad,
+      Detail : System.Address) return Interfaces.C.int
    with
      Import,
      Convention    => C,
      External_Name => "rm_frame_section_forces_linear_propagate";
    function Section_Deflection_Point_C
-     (Value, Std_Dev, Corr, Out_Value, Out_Std_Dev, Out_Note, Out_Grad, Detail :
-        System.Address) return Interfaces.C.int
+     (Value, Std_Dev, Corr, Out_Value, Out_Std_Dev, Out_Note, Out_Grad,
+      Detail : System.Address) return Interfaces.C.int
    with
      Import,
      Convention    => C,
      External_Name => "rm_frame_section_deflection_point_propagate";
    function Section_Deflection_Couple_C
-     (Value, Std_Dev, Corr, Out_Value, Out_Std_Dev, Out_Note, Out_Grad, Detail :
-        System.Address) return Interfaces.C.int
+     (Value, Std_Dev, Corr, Out_Value, Out_Std_Dev, Out_Note, Out_Grad,
+      Detail : System.Address) return Interfaces.C.int
    with
      Import,
      Convention    => C,
      External_Name => "rm_frame_section_deflection_couple_propagate";
    function Section_Deflection_Linear_C
-     (Value, Std_Dev, Corr, Out_Value, Out_Std_Dev, Out_Note, Out_Grad, Detail :
-        System.Address) return Interfaces.C.int
+     (Value, Std_Dev, Corr, Out_Value, Out_Std_Dev, Out_Note, Out_Grad,
+      Detail : System.Address) return Interfaces.C.int
    with
      Import,
      Convention    => C,
