@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ctypes
+import importlib.util
 import os
 import sys
 from pathlib import Path
@@ -13,7 +14,7 @@ _PREFIX = "" if sys.platform == "win32" else "lib"
 
 
 class LibraryNotFoundError(OSError):
-    """The C library is in none of the three places that are searched."""
+    """The C library is in none of the four places that are searched."""
 
 
 class ErrorDetail(ctypes.Structure):
@@ -96,17 +97,29 @@ def _argtypes(kinds: str, ctype: type, out: int | str) -> list[object]:
     return [*types, ctypes.POINTER(ErrorDetail)]
 
 
+def _module_file() -> Path | None:
+    """Return the file of the pyo3 module, found without an import."""
+    try:
+        spec = importlib.util.find_spec(f"{__package__}._native_pyo3")
+    except (ImportError, ValueError):
+        return None
+    origin = spec.origin if spec else None
+    return Path(origin) if origin and Path(origin).is_file() else None
+
+
 def load() -> ctypes.CDLL:
     """Find and open the library, then declare every function."""
     name = f"{_PREFIX}ricemath_frame_capi{_SUFFIX}"
     bundled = Path(__file__).resolve().parent / "_lib" / name
     here = ROOT / "target" / "release" / name
     given = os.environ.get("RICEMATH_FRAME_LIB")
-    path = Path(given) if given else bundled if bundled.is_file() else here
-    if not path.is_file():
+    module = _module_file()
+    path = Path(given) if given else bundled if bundled.is_file() else here if here.is_file() else module
+    if path is None or not path.is_file():
         message = (
             f"library not found: RICEMATH_FRAME_LIB={given!r}, "
-            f"installed {str(bundled)!r}, default {str(here)!r}"
+            f"installed {str(bundled)!r}, default {str(here)!r}, "
+            f"pyo3 module {str(module) if module else None!r}"
         )
         raise LibraryNotFoundError(message)
     lib = ctypes.CDLL(str(path))
