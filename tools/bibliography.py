@@ -246,7 +246,7 @@ def check_entries(ctx: Ctx) -> list[str]:
 
 
 def best_read(ctx: Ctx, work: str) -> str:
-    """The highest read state that the register gives for a work."""
+    """Give the highest read state that the register has for a work."""
     best = "none"
     for entry in ctx["funcs"].values():
         for ref in entry.get("refs", []):
@@ -282,7 +282,7 @@ def check_specs(ctx: Ctx) -> list[str]:
 
 
 def author_line(work: Entry) -> str:
-    """The authors of a work as one text."""
+    """Give the authors of a work as one text."""
     names = work.get("authors", [])
     return ", ".join(names) if names else "no author"
 
@@ -301,7 +301,7 @@ def describe_work(key: str, work: Entry) -> str:
 
 
 def make_bib(ctx: Ctx) -> str:
-    """The BibTeX file of the works."""
+    """Make the BibTeX file of the works."""
     out = []
     for key, work in ctx["works"].items():
         out.append(f"@{BIB_TYPES.get(work.get('kind', ''), 'misc')}{{{key},")
@@ -316,7 +316,7 @@ def make_bib(ctx: Ctx) -> str:
 
 
 def users_of(ctx: Ctx, work_key: str) -> list[str]:
-    """The functions whose refs name a work."""
+    """List the functions whose refs name a work."""
     return [
         name
         for name, entry in ctx["funcs"].items()
@@ -325,7 +325,7 @@ def users_of(ctx: Ctx, work_key: str) -> list[str]:
 
 
 def make_page(ctx: Ctx) -> str:
-    """The page docs/pages/bibliography.md."""
+    """Make the page docs/pages/bibliography.md."""
     out = ["# Bibliography", "", "Each work of the register and the functions that name it.", ""]
     for key, work in ctx["works"].items():
         users = users_of(ctx, key)
@@ -348,7 +348,7 @@ def make_page(ctx: Ctx) -> str:
 
 
 def ref_lines(ctx: Ctx, entry: Entry) -> list[str]:
-    """The lines of the `# References` section of one function."""
+    """Make the lines of the `# References` section of one function."""
     if entry.get("kind") == "same-as":
         return [f"- Same method as `{entry.get('of', '')}`."]
     lines = [f"- Method: {entry.get('method', '').replace('#', ', section ')}."]
@@ -375,7 +375,8 @@ def edit_doc(lines: list[str], index: int, new: list[str]) -> None:
     indent = lines[end][: len(lines[end]) - len(lines[end].lstrip())]
     texts = ["", "# References", *new]
     block = [f"{indent}/// {text}" if text else f"{indent}///" for text in texts]
-    cut = next((n for n in range(start, end + 1) if lines[n].strip() == "/// # References"), end + 1)
+    marks = [n for n in range(start, end + 1) if lines[n].strip() == "/// # References"]
+    cut = marks[0] if marks else end + 1
     if cut > start and lines[cut - 1].strip() == "///":
         cut -= 1
     lines[cut : end + 1] = block
@@ -398,7 +399,7 @@ def make_rustdoc(ctx: Ctx) -> dict[Path, str]:
 
 
 def sources_line(ctx: Ctx, key: str, entry: Entry) -> str:
-    """The Sources line of one function for docs/pages/functions.md."""
+    """Make the Sources line of one function for docs/pages/functions.md."""
     if entry.get("kind") == "same-as":
         return f"- **Sources:** same method as `{entry.get('of', '')}`."
     works = [ref.get("work", "") for ref in entry.get("refs", [])]
@@ -408,7 +409,7 @@ def sources_line(ctx: Ctx, key: str, entry: Entry) -> str:
 
 
 def make_functions_page(ctx: Ctx) -> str | None:
-    """The page docs/pages/functions.md with a Sources line for each function."""
+    """Make docs/pages/functions.md with a Sources line for each function."""
     path = ctx["root"] / "docs" / "pages" / "functions.md"
     if not path.is_file():
         return None
@@ -429,18 +430,19 @@ def make_functions_page(ctx: Ctx) -> str | None:
 
 
 def counts(ctx: Ctx) -> tuple[int, int]:
-    """The number of public functions and the number of complete ones."""
+    """Count the public functions and the complete ones."""
     total = len(ctx["pubs"])
     done = sum(1 for pub in ctx["pubs"] if is_complete(ctx, pub["key"]))
     return total, done
 
 
 def readme_line(ctx: Ctx) -> str:
-    """The one README line with the true counts and a link."""
+    """Make the one README line with the true counts and a link."""
     total, done = counts(ctx)
     return (
         f"Sources: {done} of {total} public functions have a complete source and method record; "
-        "the rest are in docs/missing-citations.txt; see [the bibliography](docs/pages/bibliography.md)."
+        "the rest are in docs/missing-citations.txt; "
+        "see [the bibliography](docs/pages/bibliography.md)."
     )
 
 
