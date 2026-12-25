@@ -1,6 +1,8 @@
 //! Given/When/Then: the gate check `tools/check_uncertain_scope_forms.py` compares the scope page
 //! with the C header.
 
+mod outside_program;
+
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
@@ -34,6 +36,9 @@ fn real() -> (PathBuf, String, String) {
 
 #[test]
 fn the_check_passes_on_the_real_scope_page_and_header() {
+    if !outside_program::program_starts("python3") {
+        return;
+    }
     let (scope, _, _) = real();
     let header = root().join("capi/include/ricemath_frame_uncertain.h");
     let out = run(&scope, &header);
@@ -46,6 +51,9 @@ fn the_check_passes_on_the_real_scope_page_and_header() {
 
 #[test]
 fn the_check_fails_and_names_the_function_when_a_form_is_removed() {
+    if !outside_program::program_starts("python3") {
+        return;
+    }
     let (scope, _, h) = real();
     let dir = temp_dir("removed");
     let header = dir.join("h.h");
@@ -61,6 +69,9 @@ fn the_check_fails_and_names_the_function_when_a_form_is_removed() {
 
 #[test]
 fn a_function_marked_out_of_scope_without_a_form_does_not_fail_the_check() {
+    if !outside_program::program_starts("python3") {
+        return;
+    }
     let (scope, s, h) = real();
     let dir = temp_dir("out");
     let page = dir.join("s.md");

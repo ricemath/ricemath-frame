@@ -315,6 +315,7 @@ ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py
 step "shell lint v1"
 for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
+export RICEMATH_REPO_TESTS=1
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
@@ -426,7 +427,6 @@ test -s target/capi/fortran.expected
 diff -u target/capi/fortran.expected target/capi/fortran.actual
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
-export RICEMATH_REPO_TESTS=1
 
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum

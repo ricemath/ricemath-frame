@@ -1,5 +1,7 @@
 //! Offline contracts for C release archives and the publication boundary.
 
+mod outside_program;
+
 const RELEASE_GUARD: &str = "    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/c-v'))";
 const TARGETS: [&str; 6] = [
     "x86_64-unknown-linux-gnu",
@@ -157,6 +159,9 @@ fn given_c_docs_when_read_then_prebuilt_names_targets_and_verification_are_docum
 #[cfg(unix)]
 #[test]
 fn given_archives_when_release_validation_runs_then_versions_and_checksums_are_checked() {
+    if !outside_program::program_starts("bash") {
+        return;
+    }
     use std::{fs, process::Command};
 
     let script = WORKFLOW
