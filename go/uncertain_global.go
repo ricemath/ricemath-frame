@@ -481,8 +481,10 @@ func nameList(first []string, rest ...string) []string {
 	return append(append([]string{}, first...), rest...)
 }
 
-var qNames = []string{"q0", "q1", "q2", "q3", "q4", "q5"}
-var dNames = []string{"d0", "d1", "d2", "d3", "d4", "d5"}
+var (
+	qNames = []string{"q0", "q1", "q2", "q3", "q4", "q5"}
+	dNames = []string{"d0", "d1", "d2", "d3", "d4", "d5"}
+)
 
 // SectionForcesPropagate is the slice form of SectionForcesU: [q0..q5, w, n, l, x].
 func SectionForcesPropagate(values, stdDev []float64, corr [][]float64) ([3]Uncertain, error) {
@@ -494,8 +496,10 @@ func SectionForcesPropagate(values, stdDev []float64, corr [][]float64) ([3]Unce
 		},
 		func(x []dual) []dual {
 			q, w, n, xs := vec6D(x), x[6], x[7], x[9]
-			return []dual{q[0].add(n.mul(xs)).neg(), q[1].add(w.mul(xs)),
-				xs.mul(q[1].add(w.mul(xs).scale(0.5))).sub(q[2])}
+			return []dual{
+				q[0].add(n.mul(xs)).neg(), q[1].add(w.mul(xs)),
+				xs.mul(q[1].add(w.mul(xs).scale(0.5))).sub(q[2]),
+			}
 		}))
 }
 

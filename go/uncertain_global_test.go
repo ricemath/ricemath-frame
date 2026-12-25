@@ -42,28 +42,42 @@ func globalCases() []globalCase {
 	d := []float64{0, 0.001, 0.002, 0, 0.003, -0.002}
 	cat := func(parts ...[]float64) []float64 { return flatten(parts...) }
 	return []globalCase{
-		{"frame_global_stiffness", []float64{200, 0.01, 0.0002, 0, 0, 3, 4},
+		{
+			"frame_global_stiffness",
+			[]float64{200, 0.01, 0.0002, 0, 0, 3, 4},
 			func(x []float64) ([]float64, error) {
 				return sl6(GlobalStiffness(x[0], x[1], x[2], p2(x, 3), p2(x, 5)))
 			},
-			func(x, s []float64) ([]Uncertain, error) { return m6(GlobalStiffnessPropagate(x, s, nil)) }},
-		{"truss_global_stiffness", []float64{200, 0.01, 0, 0, 3, 4},
+			func(x, s []float64) ([]Uncertain, error) { return m6(GlobalStiffnessPropagate(x, s, nil)) },
+		},
+		{
+			"truss_global_stiffness",
+			[]float64{200, 0.01, 0, 0, 3, 4},
 			func(x []float64) ([]float64, error) {
 				return plain4(TrussGlobalStiffness(x[0], x[1], p2(x, 2), p2(x, 4)))
 			},
 			func(x, s []float64) ([]Uncertain, error) {
 				k, err := TrussGlobalStiffnessPropagate(x, s, nil)
 				return flatU[int](16, func(i int) Uncertain { return k[i/4][i%4] }, err)
-			}},
-		{"frame_global_geometric_stiffness", []float64{12, 0, 0, 3, 4},
+			},
+		},
+		{
+			"frame_global_geometric_stiffness",
+			[]float64{12, 0, 0, 3, 4},
 			func(x []float64) ([]float64, error) { return sl6(GlobalGeometricStiffness(x[0], p2(x, 1), p2(x, 3))) },
-			func(x, s []float64) ([]Uncertain, error) { return m6(GlobalGeometricStiffnessPropagate(x, s, nil)) }},
-		{"timoshenko_global_stiffness", []float64{200, 80, 0.01, 0.004, 0.0002, 0, 0, 3, 4},
+			func(x, s []float64) ([]Uncertain, error) { return m6(GlobalGeometricStiffnessPropagate(x, s, nil)) },
+		},
+		{
+			"timoshenko_global_stiffness",
+			[]float64{200, 80, 0.01, 0.004, 0.0002, 0, 0, 3, 4},
 			func(x []float64) ([]float64, error) {
 				return sl6(TimoshenkoGlobalStiffness(x[0], x[1], x[2], x[3], x[4], p2(x, 5), p2(x, 7)))
 			},
-			func(x, s []float64) ([]Uncertain, error) { return m6(TimoshenkoGlobalStiffnessPropagate(x, s, nil)) }},
-		{"frame3d_global_stiffness", []float64{200, 80, 0.01, 0.0002, 0.0003, 0.0001, 0, 0, 0, 3, 4, 2, 0, 0, 1},
+			func(x, s []float64) ([]Uncertain, error) { return m6(TimoshenkoGlobalStiffnessPropagate(x, s, nil)) },
+		},
+		{
+			"frame3d_global_stiffness",
+			[]float64{200, 80, 0.01, 0.0002, 0.0003, 0.0001, 0, 0, 0, 3, 4, 2, 0, 0, 1},
 			func(x []float64) ([]float64, error) {
 				k, err := GlobalStiffness3(x[0], x[1], x[2], x[3], x[4], x[5], p3(x, 6), p3(x, 9), p3(x, 12))
 				var f []float64
@@ -75,14 +89,20 @@ func globalCases() []globalCase {
 			func(x, s []float64) ([]Uncertain, error) {
 				k, err := GlobalStiffness3Propagate(x, s, nil)
 				return flatU[int](144, func(i int) Uncertain { return k[i/12][i%12] }, err)
-			}},
-		{"local_load", []float64{1, -2, 0, 0, 3, 4},
+			},
+		},
+		{
+			"local_load",
+			[]float64{1, -2, 0, 0, 3, 4},
 			func(x []float64) ([]float64, error) {
 				o, err := LocalLoad(x[0], x[1], p2(x, 2), p2(x, 4))
 				return o[:], err
 			},
-			func(x, s []float64) ([]Uncertain, error) { o, err := LocalLoadPropagate(x, s, nil); return o[:], err }},
-		{"projected_load", []float64{-2, 0, 0, -3, 4},
+			func(x, s []float64) ([]Uncertain, error) { o, err := LocalLoadPropagate(x, s, nil); return o[:], err },
+		},
+		{
+			"projected_load",
+			[]float64{-2, 0, 0, -3, 4},
 			func(x []float64) ([]float64, error) {
 				o, err := ProjectedLoad(x[0], p2(x, 1), p2(x, 3))
 				return o[:], err
@@ -90,8 +110,11 @@ func globalCases() []globalCase {
 			func(x, s []float64) ([]Uncertain, error) {
 				o, err := ProjectedLoadPropagate(x, s, nil)
 				return o[:], err
-			}},
-		{"released_fixed_end", []float64{4, 0, -10, -13.3, 0, -10, 13.3},
+			},
+		},
+		{
+			"released_fixed_end",
+			[]float64{4, 0, -10, -13.3, 0, -10, 13.3},
 			func(x []float64) ([]float64, error) {
 				o, err := ReleasedFixedEnd(x[0], vec6F(x[1:]), ReleaseStart)
 				return o[:], err
@@ -99,8 +122,10 @@ func globalCases() []globalCase {
 			func(x, s []float64) ([]Uncertain, error) {
 				o, err := ReleasedFixedEndPropagate(x, s, nil, ReleaseStart)
 				return o[:], err
-			}},
-		{"spring_fixed_end", cat([]float64{200, 0.0002, 4, 50, 80}, []float64{0, -10, -13.3, 0, -10, 13.3}),
+			},
+		},
+		{
+			"spring_fixed_end", cat([]float64{200, 0.0002, 4, 50, 80}, []float64{0, -10, -13.3, 0, -10, 13.3}),
 			func(x []float64) ([]float64, error) {
 				o, err := SpringFixedEnd(x[0], x[1], x[2], x[3], x[4], vec6F(x[5:]))
 				return o[:], err
@@ -108,8 +133,10 @@ func globalCases() []globalCase {
 			func(x, s []float64) ([]Uncertain, error) {
 				o, err := SpringFixedEndPropagate(x, s, nil)
 				return o[:], err
-			}},
-		{"section_forces", cat(q, []float64{2, 1, 5, 1.5}),
+			},
+		},
+		{
+			"section_forces", cat(q, []float64{2, 1, 5, 1.5}),
 			func(x []float64) ([]float64, error) {
 				o, err := SectionForces(vec6F(x), x[6], x[7], x[8], x[9])
 				return o[:], err
@@ -117,8 +144,10 @@ func globalCases() []globalCase {
 			func(x, s []float64) ([]Uncertain, error) {
 				o, err := SectionForcesPropagate(x, s, nil)
 				return o[:], err
-			}},
-		{"section_forces_point", cat(q, []float64{3, 1, 5, 2.5}),
+			},
+		},
+		{
+			"section_forces_point", cat(q, []float64{3, 1, 5, 2.5}),
 			func(x []float64) ([]float64, error) {
 				o, err := SectionForcesPoint(vec6F(x), x[6], x[7], x[8], x[9])
 				return o[:], err
@@ -126,8 +155,10 @@ func globalCases() []globalCase {
 			func(x, s []float64) ([]Uncertain, error) {
 				o, err := SectionForcesPointPropagate(x, s, nil)
 				return o[:], err
-			}},
-		{"section_forces_couple", cat(q, []float64{3, 1, 5, 2.5}),
+			},
+		},
+		{
+			"section_forces_couple", cat(q, []float64{3, 1, 5, 2.5}),
 			func(x []float64) ([]float64, error) {
 				o, err := SectionForcesCouple(vec6F(x), x[6], x[7], x[8], x[9])
 				return o[:], err
@@ -135,8 +166,10 @@ func globalCases() []globalCase {
 			func(x, s []float64) ([]Uncertain, error) {
 				o, err := SectionForcesCouplePropagate(x, s, nil)
 				return o[:], err
-			}},
-		{"section_forces_linear", cat(q, []float64{3, 5, 1, 3, 6, 2}),
+			},
+		},
+		{
+			"section_forces_linear", cat(q, []float64{3, 5, 1, 3, 6, 2}),
 			func(x []float64) ([]float64, error) {
 				o, err := SectionForcesLinear(vec6F(x), x[6], x[7], x[8], x[9], x[10], x[11])
 				return o[:], err
@@ -144,8 +177,10 @@ func globalCases() []globalCase {
 			func(x, s []float64) ([]Uncertain, error) {
 				o, err := SectionForcesLinearPropagate(x, s, nil)
 				return o[:], err
-			}},
-		{"section_deflection", cat(d, []float64{200, 0.0002, 2, 5, 1.5}),
+			},
+		},
+		{
+			"section_deflection", cat(d, []float64{200, 0.0002, 2, 5, 1.5}),
 			func(x []float64) ([]float64, error) {
 				o, err := SectionDeflection(vec6F(x), x[6], x[7], x[8], x[9], x[10])
 				return o[:], err
@@ -153,8 +188,10 @@ func globalCases() []globalCase {
 			func(x, s []float64) ([]Uncertain, error) {
 				o, err := SectionDeflectionPropagate(x, s, nil)
 				return o[:], err
-			}},
-		{"section_deflection_point", cat(d, []float64{200, 0.0002, 3, 1, 5, 2.5}),
+			},
+		},
+		{
+			"section_deflection_point", cat(d, []float64{200, 0.0002, 3, 1, 5, 2.5}),
 			func(x []float64) ([]float64, error) {
 				o, err := SectionDeflectionPoint(vec6F(x), x[6], x[7], x[8], x[9], x[10], x[11])
 				return o[:], err
@@ -162,8 +199,10 @@ func globalCases() []globalCase {
 			func(x, s []float64) ([]Uncertain, error) {
 				o, err := SectionDeflectionPointPropagate(x, s, nil)
 				return o[:], err
-			}},
-		{"section_deflection_couple", cat(d, []float64{200, 0.0002, 3, 1, 5, 2.5}),
+			},
+		},
+		{
+			"section_deflection_couple", cat(d, []float64{200, 0.0002, 3, 1, 5, 2.5}),
 			func(x []float64) ([]float64, error) {
 				o, err := SectionDeflectionCouple(vec6F(x), x[6], x[7], x[8], x[9], x[10], x[11])
 				return o[:], err
@@ -171,8 +210,10 @@ func globalCases() []globalCase {
 			func(x, s []float64) ([]Uncertain, error) {
 				o, err := SectionDeflectionCouplePropagate(x, s, nil)
 				return o[:], err
-			}},
-		{"section_deflection_linear", cat(d, []float64{200, 0.0002, 3, 5, 1, 3, 6, 2}),
+			},
+		},
+		{
+			"section_deflection_linear", cat(d, []float64{200, 0.0002, 3, 5, 1, 3, 6, 2}),
 			func(x []float64) ([]float64, error) {
 				o, err := SectionDeflectionLinear(vec6F(x), x[6], x[7],
 					LinearLoad[float64]{W1: x[8], W2: x[9], A: x[10], B: x[11]}, x[12], x[13])
@@ -181,7 +222,8 @@ func globalCases() []globalCase {
 			func(x, s []float64) ([]Uncertain, error) {
 				o, err := SectionDeflectionLinearPropagate(x, s, nil)
 				return o[:], err
-			}},
+			},
+		},
 	}
 }
 
