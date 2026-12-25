@@ -46,7 +46,9 @@ func extraCasesA() []extraCase {
 		},
 		{
 			name: "frame_local_geometric_stiffness", names: []string{"n", "l"}, x: []float64{-50, 4}, limits: []int{1},
-			plain: func(x []float64) ([]float64, error) { return flat6(func() ([6][6]float64, error) { return LocalGeometricStiffness(x[0], x[1]) }) },
+			plain: func(x []float64) ([]float64, error) {
+				return flat6(func() ([6][6]float64, error) { return LocalGeometricStiffness(x[0], x[1]) })
+			},
 			run: func(x, s []float64, c [][]float64) ([]Uncertain, error) {
 				return flatU6(func() ([6][6]Uncertain, error) { return LocalGeometricStiffnessPropagate(x, s, c) })
 			},
