@@ -1,4 +1,4 @@
-"""Fail when a function that the scope page marks "in scope" has no _u or _propagate form in the C header.
+"""Fail when an in-scope function of the scope page has no _u or _propagate C form.
 
 Reads docs/uncertainty-scope.md and capi/include/ricemath_frame_uncertain.h only.
 A function of src/frame3d.rs has the C prefix frame3d_. Standard library only.
@@ -11,7 +11,10 @@ from pathlib import Path
 
 SCOPE = Path("docs/uncertainty-scope.md")
 HEADER = Path("capi/include/ricemath_frame_uncertain.h")
-ROW = re.compile(r"^\| `src/([a-z0-9_]+)\.rs` \| `(\w+)` \| (in scope|not in scope) \|", re.MULTILINE)
+ROW = re.compile(
+    r"^\| `src/([a-z0-9_]+)\.rs` \| `(\w+)` \| (in scope|not in scope) \|",
+    re.MULTILINE,
+)
 
 
 def in_scope(text: str) -> list[str]:
