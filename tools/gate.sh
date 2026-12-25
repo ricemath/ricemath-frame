@@ -405,6 +405,8 @@ require_tool gnatmake
 mkdir -p target/ada-uncertain
 gnatmake -q -gnat2022 -gnatwa -gnata -D target/ada-uncertain -Iada/src -Iada/tests ada/tests/uncertain_tests.adb -o target/ada-uncertain/uncertain_tests -largs target/release/libricemath_frame_capi.a -ldl -lpthread -lm
 target/ada-uncertain/uncertain_tests tests/data/uncertain_reference.tsv
+python3 -I tools/check_ada_uncertain_coverage.py
+python3 -I tools/check_ada_uncertain_coverage.py --self-test
 F_LIB="$PWD/target/release"
 F_LINK="-L$F_LIB -Wl,-rpath,$F_LIB"
 (cd fortran && fpm test --c-flag "-I$PWD/../capi/include" --link-flag "$F_LINK")
