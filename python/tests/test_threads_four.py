@@ -30,4 +30,4 @@ def test_import_keeps_gil_state() -> None:
     for name in [n for n in sys.modules if n.startswith("pyrmathframe")]:
         del sys.modules[name]
     importlib.import_module("pyrmathframe")
-    assert not sys._is_gil_enabled()
+    assert not check()
