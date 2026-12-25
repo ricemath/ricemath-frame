@@ -356,13 +356,7 @@ fn station_outside_is_an_error() {
     assert!(forces_at(6.0, 0.1).is_err());
 }
 
-fn jump_case(
-    couple: bool,
-    x: f64,
-    sx: f64,
-    sa: f64,
-    corr: Option<f64>,
-) -> [Field<f64>; 3] {
+fn jump_case(couple: bool, x: f64, sx: f64, sa: f64, corr: Option<f64>) -> [Field<f64>; 3] {
     let mut v = [0.0; 10];
     v[..6].copy_from_slice(&Q);
     v[6..].copy_from_slice(&[if couple { 7.0 } else { 10.0 }, 1.5, 5.0, x]);

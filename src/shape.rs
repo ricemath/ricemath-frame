@@ -77,7 +77,10 @@ pub(crate) fn jump_at<T: Float, const N: usize, const M: usize>(
         1.0
     } else {
         match correlation {
-            Some(c) => c.get(a).and_then(|row| row.get(x)).map_or(0.0, |t| t.to_f64()),
+            Some(c) => c
+                .get(a)
+                .and_then(|row| row.get(x))
+                .map_or(0.0, |t| t.to_f64()),
             None => 0.0,
         }
     };
