@@ -13,7 +13,14 @@ crate-type = ["cdylib"]
 
 [dependencies]
 ricemath-frame = { path = "../.." }
-pyo3 = { version = "=0.30.1", features = ["abi3-py311", "extension-module"] }
+pyo3 = { version = "=0.30.1", features = ["extension-module"] }
+# The C functions go into the module file (see src/keep.rs), so a source package needs no built C library.
+ricemath-frame-capi = { path = "../../capi" }
+
+[features]
+default = ["abi3"]
+abi3 = ["pyo3/abi3-py311"]
+free-threaded = []
 
 [lints]
 workspace = true

@@ -129,6 +129,86 @@ jobs:
           name: wheels-${{ matrix.name }}
           path: wheelhouse/*.whl
 
+  # The source package serves each platform that has Rust and no wheel. It holds no built C library:
+  # the pyo3 module file holds the C functions. It is not published (the artifact name starts with extra-).
+  sdist:
+    name: Source package
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # stable
+        with:
+          toolchain: stable
+      - name: Build the source package
+        shell: bash
+        env:
+          RUSTUP_TOOLCHAIN: stable
+        run: |
+          python -m pip install "maturin>=1.7,<2" pytest
+          cp LICENSE-MIT LICENSE-APACHE python/
+          (cd python && python -m maturin sdist --out ../sdist-out)
+          mkdir -p target
+          cargo run --locked --quiet -p "$LIB_WASM_PACKAGE" --example "$LIB_REPLAY_EXAMPLE" > target/fixture_results.tsv
+      - name: Install the source package and replay the fixtures
+        shell: bash
+        env:
+          RUSTUP_TOOLCHAIN: stable
+        run: CARGO_NET_OFFLINE=false bash tools/python/sdist_install_check.sh sdist-out target/fixture_results.tsv
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: extra-sdist
+          path: sdist-out/*.tar.gz
+
+  # Free-threaded Python cannot use the abi3 wheels: these wheels are built without abi3.
+  freethreaded:
+    name: free-threaded ${{ matrix.python }} ${{ matrix.os }}
+    if: github.event_name == 'workflow_dispatch' || (startsWith(github.ref, 'refs/tags/') && endsWith(github.ref, '.0.0'))
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.14t"]
+        os: [ubuntu-24.04, macos-15, windows-2025]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # stable
+        with:
+          toolchain: stable
+      - name: Build the wheel
+        shell: bash
+        env:
+          RUSTUP_TOOLCHAIN: stable
+        run: |
+          python -m pip install "maturin>=1.7,<2" pytest
+          # The C library of the ctypes layer goes into the wheel.
+          cargo build --locked --release -p "$LIB_CAPI_PACKAGE"
+          mkdir -p python/pyrmathframe/_lib
+          cp target/release/lib${LIB_CAPI_FILE}.so target/release/lib${LIB_CAPI_FILE}.dylib \
+            target/release/${LIB_CAPI_FILE}.dll python/pyrmathframe/_lib/ 2>/dev/null || true
+          (cd python && python -m maturin build --release --locked --no-default-features --features free-threaded -i python --out ../wheelhouse)
+      - name: Install the wheel, check the GIL, replay and run the 4-thread test
+        shell: bash
+        env:
+          RUSTUP_TOOLCHAIN: stable
+        run: |
+          python -m pip install --no-deps --no-index --find-links wheelhouse "$LIB_PYTHON_PACKAGE"
+          python -c "import sys, pyrmathframe; assert not sys._is_gil_enabled()"
+          cargo run --locked --quiet -p "$LIB_WASM_PACKAGE" --example "$LIB_REPLAY_EXAMPLE" > target/fixture_results.tsv
+          cd "$RUNNER_TEMP"
+          RICEMATH_FRAME_RESULTS="$GITHUB_WORKSPACE/target/fixture_results.tsv" \
+            python -m pytest -q -p no:cacheprovider "$GITHUB_WORKSPACE/python/tests/test_replay.py" \
+            "$GITHUB_WORKSPACE/python/tests/test_threads_four.py"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: extra-freethreaded-${{ matrix.python }}-${{ matrix.os }}
+          path: wheelhouse/*.whl
+
   publish:
     name: Publish to PyPI
     needs: wheels

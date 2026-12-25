@@ -11,6 +11,7 @@ use pyo3::types::{PyDict, PyTuple, PyType};
 use ricemath_frame::Error;
 
 mod functions;
+mod keep;
 
 /// The full name of the module; it is the `__module__` of each class.
 const MODULE: &str = "pyrmathframe._native_pyo3";
@@ -194,8 +195,11 @@ fn raise_core_error(py: Python<'_>, variant: &str) -> PyResult<i32> {
 }
 
 /// The module `pyrmathframe._native_pyo3`.
-#[pymodule]
-#[pyo3(name = "_native_pyo3")]
+#[cfg_attr(not(feature = "free-threaded"), pymodule(name = "_native_pyo3"))]
+#[cfg_attr(
+    feature = "free-threaded",
+    pymodule(name = "_native_pyo3", gil_used = false)
+)]
 fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = module.py();
     let classes = classes(py)?;

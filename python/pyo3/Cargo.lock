@@ -104,6 +104,7 @@ version = "0.2.0"
 dependencies = [
  "pyo3",
  "ricemath-frame",
+ "ricemath-frame-capi",
 ]
 
 [[package]]
@@ -120,6 +121,13 @@ name = "ricemath-frame"
 version = "0.2.0"
 dependencies = [
  "libm",
+]
+
+[[package]]
+name = "ricemath-frame-capi"
+version = "0.2.0"
+dependencies = [
+ "ricemath-frame",
 ]
 
 [[package]]
