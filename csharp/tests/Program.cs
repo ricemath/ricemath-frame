@@ -259,7 +259,8 @@ internal static class Tests
         var corr = Assert.Throws(() => FrameApi.FefUniformPropagate(new[] { 1.0, 1.0 }, new[] { 0.1, 0.1 }, new[] { 1.0, 2.0, 2.0, 1.0 }));
         Expect(corr.Kind == ErrorKind.BadCorrelation, $"correlation kind {corr.Kind}");
         // An unavailable output throws on read; IsAvailable tests it.
-        var gone = UncertainCore.Build(new[] { "x" }, new[] { double.NaN }, new[] { double.NaN }, new[] { 2 + 256 }, new[] { 0.0 })[0];
+        var build = typeof(Uncertain).Assembly.GetType("RiceMath.Frame.UncertainCore")!.GetMethod("Build", BindingFlags.NonPublic | BindingFlags.Static)!;
+        var gone = ((Uncertain[])build.Invoke(null, new object[] { new[] { "x" }, new[] { double.NaN }, new[] { double.NaN }, new[] { 2 + 256 }, new[] { 0.0 } })!)[0];
         Expect(!gone.IsAvailable && gone.UnavailableReason is not null, "unavailable flag");
         Expect(Assert.Throws(() => _ = gone.Value).Kind == ErrorKind.Unavailable, "unavailable kind");
         Expect(gone.ToString().StartsWith("unavailable", StringComparison.Ordinal), "unavailable text");

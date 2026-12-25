@@ -35,7 +35,8 @@ public static unsafe partial class FrameApi
     /// <returns>36 output(s), in the order of the plain call.</returns>
     public static Uncertain[] FrameLocalStiffness(Measured e, Measured a, Measured i, Measured l)
     {
-        return FrameLocalStiffnessPropagate(new[] { e.Value, a.Value, i.Value, l.Value }, new[] { e.StdDev, a.StdDev, i.StdDev, l.StdDev }, default);
+        return FrameLocalStiffnessPropagate(new[] { e.Value, a.Value, i.Value, l.Value },
+            new[] { e.StdDev, a.StdDev, i.StdDev, l.StdDev }, default);
     }
 
     /// <summary>Calculates frame local stiffness from spans and a correlation matrix.</summary>
@@ -71,7 +72,8 @@ public static unsafe partial class FrameApi
     /// <returns>36 output(s), in the order of the plain call.</returns>
     public static Uncertain[] FrameLocalGeometricStiffness(Measured n, Measured l)
     {
-        return FrameLocalGeometricStiffnessPropagate(new[] { n.Value, l.Value }, new[] { n.StdDev, l.StdDev }, default);
+        return FrameLocalGeometricStiffnessPropagate(new[] { n.Value, l.Value },
+            new[] { n.StdDev, l.StdDev }, default);
     }
 
     /// <summary>Calculates frame local geometric stiffness from spans and a correlation matrix.</summary>
@@ -110,7 +112,8 @@ public static unsafe partial class FrameApi
     /// <returns>36 output(s), in the order of the plain call.</returns>
     public static Uncertain[] ReleasedLocalStiffness(Measured e, Measured a, Measured i, Measured l, Release release)
     {
-        return ReleasedLocalStiffnessPropagate(new[] { e.Value, a.Value, i.Value, l.Value }, new[] { e.StdDev, a.StdDev, i.StdDev, l.StdDev }, default, release);
+        return ReleasedLocalStiffnessPropagate(new[] { e.Value, a.Value, i.Value, l.Value },
+            new[] { e.StdDev, a.StdDev, i.StdDev, l.StdDev }, default, release);
     }
 
     /// <summary>Calculates released local stiffness from spans and a correlation matrix.</summary>
@@ -151,7 +154,8 @@ public static unsafe partial class FrameApi
     /// <returns>36 output(s), in the order of the plain call.</returns>
     public static Uncertain[] TimoshenkoLocalStiffness(Measured e, Measured g, Measured a, Measured aShear, Measured i, Measured l)
     {
-        return TimoshenkoLocalStiffnessPropagate(new[] { e.Value, g.Value, a.Value, aShear.Value, i.Value, l.Value }, new[] { e.StdDev, g.StdDev, a.StdDev, aShear.StdDev, i.StdDev, l.StdDev }, default);
+        return TimoshenkoLocalStiffnessPropagate(new[] { e.Value, g.Value, a.Value, aShear.Value, i.Value, l.Value },
+            new[] { e.StdDev, g.StdDev, a.StdDev, aShear.StdDev, i.StdDev, l.StdDev }, default);
     }
 
     /// <summary>Calculates timoshenko local stiffness from spans and a correlation matrix.</summary>
@@ -191,7 +195,8 @@ public static unsafe partial class FrameApi
     /// <returns>36 output(s), in the order of the plain call.</returns>
     public static Uncertain[] SpringLocalStiffness(Measured e, Measured a, Measured i, Measured l, Measured k1, Measured k2)
     {
-        return SpringLocalStiffnessPropagate(new[] { e.Value, a.Value, i.Value, l.Value, k1.Value, k2.Value }, new[] { e.StdDev, a.StdDev, i.StdDev, l.StdDev, k1.StdDev, k2.StdDev }, default);
+        return SpringLocalStiffnessPropagate(new[] { e.Value, a.Value, i.Value, l.Value, k1.Value, k2.Value },
+            new[] { e.StdDev, a.StdDev, i.StdDev, l.StdDev, k1.StdDev, k2.StdDev }, default);
     }
 
     /// <summary>Calculates spring local stiffness from spans and a correlation matrix.</summary>
@@ -227,7 +232,8 @@ public static unsafe partial class FrameApi
     /// <returns>9 output(s), in the order of the plain call.</returns>
     public static Uncertain[] InclinedRotation(Measured cos, Measured sin)
     {
-        return InclinedRotationPropagate(new[] { cos.Value, sin.Value }, new[] { cos.StdDev, sin.StdDev }, default);
+        return InclinedRotationPropagate(new[] { cos.Value, sin.Value },
+            new[] { cos.StdDev, sin.StdDev }, default);
     }
 
     /// <summary>Calculates inclined rotation from spans and a correlation matrix.</summary>
@@ -263,7 +269,8 @@ public static unsafe partial class FrameApi
     /// <returns>6 output(s), in the order of the plain call.</returns>
     public static Uncertain[] FefUniform(Measured w, Measured l)
     {
-        return FefUniformPropagate(new[] { w.Value, l.Value }, new[] { w.StdDev, l.StdDev }, default);
+        return FefUniformPropagate(new[] { w.Value, l.Value },
+            new[] { w.StdDev, l.StdDev }, default);
     }
 
     /// <summary>Calculates fef uniform from spans and a correlation matrix.</summary>
@@ -301,7 +308,8 @@ public static unsafe partial class FrameApi
     /// <returns>6 output(s), in the order of the plain call.</returns>
     public static Uncertain[] FefPartialUniform(Measured w, Measured a, Measured b, Measured l)
     {
-        return FefPartialUniformPropagate(new[] { w.Value, a.Value, b.Value, l.Value }, new[] { w.StdDev, a.StdDev, b.StdDev, l.StdDev }, default);
+        return FefPartialUniformPropagate(new[] { w.Value, a.Value, b.Value, l.Value },
+            new[] { w.StdDev, a.StdDev, b.StdDev, l.StdDev }, default);
     }
 
     /// <summary>Calculates fef partial uniform from spans and a correlation matrix.</summary>
@@ -338,7 +346,8 @@ public static unsafe partial class FrameApi
     /// <returns>6 output(s), in the order of the plain call.</returns>
     public static Uncertain[] FefPoint(Measured p, Measured a, Measured l)
     {
-        return FefPointPropagate(new[] { p.Value, a.Value, l.Value }, new[] { p.StdDev, a.StdDev, l.StdDev }, default);
+        return FefPointPropagate(new[] { p.Value, a.Value, l.Value },
+            new[] { p.StdDev, a.StdDev, l.StdDev }, default);
     }
 
     /// <summary>Calculates fef point from spans and a correlation matrix.</summary>
@@ -375,7 +384,8 @@ public static unsafe partial class FrameApi
     /// <returns>6 output(s), in the order of the plain call.</returns>
     public static Uncertain[] FefCouple(Measured m, Measured a, Measured l)
     {
-        return FefCouplePropagate(new[] { m.Value, a.Value, l.Value }, new[] { m.StdDev, a.StdDev, l.StdDev }, default);
+        return FefCouplePropagate(new[] { m.Value, a.Value, l.Value },
+            new[] { m.StdDev, a.StdDev, l.StdDev }, default);
     }
 
     /// <summary>Calculates fef couple from spans and a correlation matrix.</summary>
@@ -414,7 +424,8 @@ public static unsafe partial class FrameApi
     /// <returns>6 output(s), in the order of the plain call.</returns>
     public static Uncertain[] FefLinear(Measured w1, Measured w2, Measured a, Measured b, Measured l)
     {
-        return FefLinearPropagate(new[] { w1.Value, w2.Value, a.Value, b.Value, l.Value }, new[] { w1.StdDev, w2.StdDev, a.StdDev, b.StdDev, l.StdDev }, default);
+        return FefLinearPropagate(new[] { w1.Value, w2.Value, a.Value, b.Value, l.Value },
+            new[] { w1.StdDev, w2.StdDev, a.StdDev, b.StdDev, l.StdDev }, default);
     }
 
     /// <summary>Calculates fef linear from spans and a correlation matrix.</summary>
@@ -450,7 +461,8 @@ public static unsafe partial class FrameApi
     /// <returns>6 output(s), in the order of the plain call.</returns>
     public static Uncertain[] FefAxialUniform(Measured n, Measured l)
     {
-        return FefAxialUniformPropagate(new[] { n.Value, l.Value }, new[] { n.StdDev, l.StdDev }, default);
+        return FefAxialUniformPropagate(new[] { n.Value, l.Value },
+            new[] { n.StdDev, l.StdDev }, default);
     }
 
     /// <summary>Calculates fef axial uniform from spans and a correlation matrix.</summary>
@@ -487,7 +499,8 @@ public static unsafe partial class FrameApi
     /// <returns>6 output(s), in the order of the plain call.</returns>
     public static Uncertain[] FefAxialPoint(Measured p, Measured a, Measured l)
     {
-        return FefAxialPointPropagate(new[] { p.Value, a.Value, l.Value }, new[] { p.StdDev, a.StdDev, l.StdDev }, default);
+        return FefAxialPointPropagate(new[] { p.Value, a.Value, l.Value },
+            new[] { p.StdDev, a.StdDev, l.StdDev }, default);
     }
 
     /// <summary>Calculates fef axial point from spans and a correlation matrix.</summary>
@@ -528,7 +541,8 @@ public static unsafe partial class FrameApi
     /// <returns>6 output(s), in the order of the plain call.</returns>
     public static Uncertain[] FefThermal(Measured e, Measured a, Measured i, Measured alpha, Measured dt, Measured dtGrad, Measured depth)
     {
-        return FefThermalPropagate(new[] { e.Value, a.Value, i.Value, alpha.Value, dt.Value, dtGrad.Value, depth.Value }, new[] { e.StdDev, a.StdDev, i.StdDev, alpha.StdDev, dt.StdDev, dtGrad.StdDev, depth.StdDev }, default);
+        return FefThermalPropagate(new[] { e.Value, a.Value, i.Value, alpha.Value, dt.Value, dtGrad.Value, depth.Value },
+            new[] { e.StdDev, a.StdDev, i.StdDev, alpha.StdDev, dt.StdDev, dtGrad.StdDev, depth.StdDev }, default);
     }
 
     /// <summary>Calculates fef thermal from spans and a correlation matrix.</summary>
@@ -569,7 +583,8 @@ public static unsafe partial class FrameApi
     /// <returns>144 output(s), in the order of the plain call.</returns>
     public static Uncertain[] Frame3dLocalStiffness(Measured e, Measured g, Measured area, Measured iy, Measured iz, Measured j, Measured l)
     {
-        return Frame3dLocalStiffnessPropagate(new[] { e.Value, g.Value, area.Value, iy.Value, iz.Value, j.Value, l.Value }, new[] { e.StdDev, g.StdDev, area.StdDev, iy.StdDev, iz.StdDev, j.StdDev, l.StdDev }, default);
+        return Frame3dLocalStiffnessPropagate(new[] { e.Value, g.Value, area.Value, iy.Value, iz.Value, j.Value, l.Value },
+            new[] { e.StdDev, g.StdDev, area.StdDev, iy.StdDev, iz.StdDev, j.StdDev, l.StdDev }, default);
     }
 
     /// <summary>Calculates frame3d local stiffness from spans and a correlation matrix.</summary>
@@ -606,7 +621,8 @@ public static unsafe partial class FrameApi
     /// <returns>1 output(s), in the order of the plain call.</returns>
     public static Uncertain[] Frame3dAmplifyPDeltaAf(Measured firstOrder, Measured p, Measured pCr)
     {
-        return Frame3dAmplifyPDeltaAfPropagate(new[] { firstOrder.Value, p.Value, pCr.Value }, new[] { firstOrder.StdDev, p.StdDev, pCr.StdDev }, default);
+        return Frame3dAmplifyPDeltaAfPropagate(new[] { firstOrder.Value, p.Value, pCr.Value },
+            new[] { firstOrder.StdDev, p.StdDev, pCr.StdDev }, default);
     }
 
     /// <summary>Calculates frame3d amplify p delta af from spans and a correlation matrix.</summary>
