@@ -7,7 +7,6 @@ name = "pyrmathframe"
 version = "0.2.0"
 description = "Calculate how plane frames and trusses bend, and the forces in their beams and supports."
 license = "MIT OR Apache-2.0"
-license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
 readme = "README.md"
 keywords = ["structural analysis", "frame", "truss", "beam", "stiffness matrix", "finite element", "statics", "civil engineering", "mechanics"]
 requires-python = ">=3.11"
