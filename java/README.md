@@ -9,34 +9,12 @@ It does not decide whether a design is safe.
 
 Use Java 22 or later. The package has no third-party dependency.
 
-## Maven and Gradle
-
-The jar on Maven Central holds the C library for each platform, so you install no library.
-
-```xml
-<dependency>
-  <groupId>com.ricemath</groupId>
-  <artifactId>ricemath-frame</artifactId>
-  <version>0.2.0</version>
-</dependency>
-```
-
-```groovy
-implementation 'com.ricemath:ricemath-frame:0.2.0'
-```
-
-Platforms in the jar (`native/<os>-<arch>/`): linux-x86_64, linux-aarch64, macos-x86_64,
-macos-aarch64 and windows-x86_64. On another platform the loader error names the platform and the
-property `ricemath.frame.lib`. The loader writes the library to a private temporary folder and removes it
-when the JVM exits.
-
 ## Install
 
-Download the [Java sources](https://github.com/ricemath/ricemath-frame/tree/main/java)
-and a matching C shared library, or build the C library with Cargo:
+Until then, build it from the source. You need the Rust toolchain and a JDK 22 or later. Run these steps in the repository root:
 
 ```sh
-cargo build --offline --locked -j 2 --release -p ricemath-frame-capi
+cargo build --release -p ricemath-frame-capi
 mkdir -p target/java
 javac --release 22 -Xlint:all -Werror -d target/java java/src/main/java/com/ricemath/frame/*.java
 jar --create --file target/ricemath-frame.jar -C target/java com/ricemath/frame
@@ -54,6 +32,22 @@ the architecture is `os.arch` (for example `linux-amd64`).
 The loader extracts a resource to a temporary file and marks it for deletion when the JVM exits.
 If all attempts fail, the error names the property and expected file.
 Always run Java with `--enable-native-access=ALL-UNNAMED`.
+
+When the package is on Maven Central, this command installs it:
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-frame</artifactId>
+  <version>0.2.0</version>
+</dependency>
+```
+
+```groovy
+implementation 'com.ricemath:ricemath-frame:0.2.0'
+```
+
+The jar will hold the C library for each platform (`native/<os>-<arch>/`): linux-x86_64, linux-aarch64, macos-x86_64, macos-aarch64 and windows-x86_64. On another platform the loader error names the platform and the property `ricemath.frame.lib`.
 
 ## Example
 
