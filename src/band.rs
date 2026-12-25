@@ -35,7 +35,7 @@ pub(crate) fn set<T: Float>(a: &mut [T], i: usize, v: T) {
 /// - [`band_from_dense`]: copies into band storage.
 ///
 /// # References
-/// - Method: docs/methods/band.md, section half_bandwidth.
+/// - Method: docs/methods/band.md, section `half_bandwidth`.
 /// - Kind: definition.
 pub fn half_bandwidth<T: Float>(a: &[T], n: usize) -> Result<usize, Error> {
     if a.len() < n * n {
@@ -70,7 +70,7 @@ pub fn half_bandwidth<T: Float>(a: &[T], n: usize) -> Result<usize, Error> {
 /// - [`half_bandwidth`]: finds `bw`.
 ///
 /// # References
-/// - Method: docs/methods/band.md, section band_from_dense.
+/// - Method: docs/methods/band.md, section `band_from_dense`.
 /// - Kind: definition.
 pub fn band_from_dense<T: Float>(
     a: &[T],
@@ -117,7 +117,7 @@ pub fn band_from_dense<T: Float>(
 /// - [`crate::linalg::ldlt_solve`]: the dense solver.
 ///
 /// # References
-/// - Method: docs/methods/band.md, section band_ldlt_solve.
+/// - Method: docs/methods/band.md, section `band_ldlt_solve`.
 /// - Kind: derived.
 pub fn band_ldlt_solve<T: Float>(band: &mut [T], bw: usize, b: &mut [T]) -> Result<(), Error> {
     let n = b.len();

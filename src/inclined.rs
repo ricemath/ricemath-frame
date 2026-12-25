@@ -45,7 +45,7 @@ fn rot2<T: Float>(v: &mut [T], at: usize, cos: T, sin: T, back: bool) {
 /// - [`inclined_restrain`]: applies it to a system.
 ///
 /// # References
-/// - Method: docs/methods/inclined.md, section inclined_rotation.
+/// - Method: docs/methods/inclined.md, section `inclined_rotation`.
 /// - Kind: definition.
 pub fn inclined_rotation<T: Float>(cos: T, sin: T) -> Result<[[T; 3]; 3], Error> {
     check_axes(cos, sin)?;
@@ -77,7 +77,7 @@ pub fn inclined_rotation<T: Float>(cos: T, sin: T) -> Result<[[T; 3]; 3], Error>
 /// - [`inclined_rotation`]: the matrix `T`.
 ///
 /// # References
-/// - Method: docs/methods/inclined.md, section inclined_restrain.
+/// - Method: docs/methods/inclined.md, section `inclined_restrain`.
 /// - Kind: derived.
 pub fn inclined_restrain<T: Float>(
     k: &mut [T],
@@ -131,7 +131,7 @@ pub fn inclined_restrain<T: Float>(
 /// - [`inclined_restrain`]: the forward rotation.
 ///
 /// # References
-/// - Method: docs/methods/inclined.md, section inclined_restore.
+/// - Method: docs/methods/inclined.md, section `inclined_restore`.
 /// - Kind: derived.
 pub fn inclined_restore<T: Float>(v: &mut [T], node: usize, cos: T, sin: T) -> Result<(), Error> {
     check_axes(cos, sin)?;

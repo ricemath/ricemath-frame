@@ -215,9 +215,9 @@ fn forces<T: Float>(p: &Parts<T>, ds: [usize; 6], u: &[T]) -> Result<[T; 6], Err
 /// - [`ldlt_solve`](crate::linalg::ldlt_solve): the solver for your own system.
 ///
 /// # References
-/// - Method: docs/methods/frame.md, section frame_solve.
+/// - Method: docs/methods/frame.md, section `frame_solve`.
 /// - Kind: derived.
-/// - see-also: McGuire, William, Gallagher, Richard H., Ziemian, Ronald D., Matrix Structural Analysis, locator missing; read: none.
+/// - see-also: work `mcguire2000` (docs/pages/bibliography.md), locator missing; read: none.
 pub fn frame_solve<T: Float>(
     frame: &Frame<'_, T>,
     work: &mut [T],
@@ -419,7 +419,7 @@ fn reactions<T: Float>(
 /// - [`bar_forces`](crate::bar_forces): the truss counterpart.
 ///
 /// # References
-/// - Method: docs/methods/frame.md, section member_end_forces.
+/// - Method: docs/methods/frame.md, section `member_end_forces`.
 /// - Kind: derived.
 pub fn member_end_forces<T: Float>(
     frame: &Frame<'_, T>,
@@ -450,9 +450,9 @@ pub fn member_end_forces<T: Float>(
 /// [`frame_solve_p_delta`] updates axial forces iteratively.
 ///
 /// # References
-/// - Method: docs/methods/frame.md, section frame_solve_with_axial.
+/// - Method: docs/methods/frame.md, section `frame_solve_with_axial`.
 /// - Kind: textbook.
-/// - see-also: McGuire, William, Gallagher, Richard H., Ziemian, Ronald D., Matrix Structural Analysis, locator missing; read: none.
+/// - see-also: work `mcguire2000` (docs/pages/bibliography.md), locator missing; read: none.
 pub fn frame_solve_with_axial<T: Float>(
     frame: &Frame<'_, T>,
     axial: &[T],
@@ -481,9 +481,9 @@ pub fn frame_solve_with_axial<T: Float>(
 /// [`frame_solve_with_axial`] solves for prescribed axial forces.
 ///
 /// # References
-/// - Method: docs/methods/frame.md, section frame_solve_p_delta.
+/// - Method: docs/methods/frame.md, section `frame_solve_p_delta`.
 /// - Kind: textbook.
-/// - see-also: McGuire, William, Gallagher, Richard H., Ziemian, Ronald D., Matrix Structural Analysis, locator missing; read: none.
+/// - see-also: work `mcguire2000` (docs/pages/bibliography.md), locator missing; read: none.
 pub fn frame_solve_p_delta<T: Float>(
     frame: &Frame<'_, T>,
     max_iter: usize,
@@ -541,9 +541,9 @@ pub fn frame_solve_p_delta<T: Float>(
 /// [`frame_solve`], [`member_end_forces`] for settlement forces from the displacement.
 ///
 /// # References
-/// - Method: docs/methods/frame.md, section frame_solve_prescribed.
+/// - Method: docs/methods/frame.md, section `frame_solve_prescribed`.
 /// - Kind: textbook.
-/// - see-also: McGuire, William, Gallagher, Richard H., Ziemian, Ronald D., Matrix Structural Analysis, locator missing; read: none.
+/// - see-also: work `mcguire2000` (docs/pages/bibliography.md), locator missing; read: none.
 pub fn frame_solve_prescribed<T: Float>(
     frame: &Frame<'_, T>,
     prescribed: &[T],

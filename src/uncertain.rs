@@ -43,7 +43,7 @@ impl<T: Float> Measured<T> {
     /// - [`Measured::exact`]: an input with `std_dev` 0.
     ///
     /// # References
-    /// - Method: docs/methods/uncertain.md, section measurednew.
+    /// - Method: docs/methods/uncertain.md, section `measurednew`.
     /// - Kind: definition.
     pub fn new(value: T, std_dev: T) -> Result<Self, UncertainError> {
         if std_dev.is_finite() && std_dev >= T::ZERO {
@@ -75,7 +75,7 @@ impl<T: Float> Measured<T> {
     /// - [`Measured::new`]: an input with a `std_dev`.
     ///
     /// # References
-    /// - Method: docs/methods/uncertain.md, section measuredexact.
+    /// - Method: docs/methods/uncertain.md, section `measuredexact`.
     /// - Kind: definition.
     #[must_use]
     pub fn exact(value: T) -> Self {
@@ -107,7 +107,7 @@ impl<T: Float> Measured<T> {
     /// - [`Measured::std_dev`]: the standard deviation.
     ///
     /// # References
-    /// - Method: docs/methods/uncertain.md, section measured.
+    /// - Method: docs/methods/uncertain.md, section `measured`.
     /// - Kind: definition.
     #[must_use]
     pub fn value(&self) -> T {
@@ -136,7 +136,7 @@ impl<T: Float> Measured<T> {
     /// - [`Measured::value`]: the value.
     ///
     /// # References
-    /// - Method: docs/methods/uncertain.md, section measured.
+    /// - Method: docs/methods/uncertain.md, section `measured`.
     /// - Kind: definition.
     #[must_use]
     pub fn std_dev(&self) -> T {

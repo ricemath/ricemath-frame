@@ -347,18 +347,17 @@ def make_page(ctx: Ctx) -> str:
     return "\n".join(out)
 
 
-def ref_lines(ctx: Ctx, entry: Entry) -> list[str]:
+def ref_lines(entry: Entry) -> list[str]:
     """Make the lines of the `# References` section of one function."""
     if entry.get("kind") == "same-as":
         return [f"- Same method as `{entry.get('of', '')}`."]
-    lines = [f"- Method: {entry.get('method', '').replace('#', ', section ')}."]
-    lines.append(f"- Kind: {entry.get('kind', '')}.")
-    for ref in entry.get("refs", []):
-        work = ctx["works"].get(ref.get("work", ""), {})
-        lines.append(
-            f"- {ref.get('role', '')}: {author_line(work)}, {work.get('title', '')}, "
-            f"locator {ref.get('locator', 'missing')}; read: {ref.get('read', 'none')}.",
-        )
+    file_part, _, anchor = entry.get("method", "").partition("#")
+    lines = [f"- Method: {file_part}, section `{anchor}`.", f"- Kind: {entry.get('kind', '')}."]
+    lines.extend(
+        f"- {ref.get('role', '')}: work `{ref.get('work', '')}` (docs/pages/bibliography.md), "
+        f"locator {ref.get('locator', 'missing')}; read: {ref.get('read', 'none')}."
+        for ref in entry.get("refs", [])
+    )
     return lines
 
 
@@ -393,7 +392,7 @@ def make_rustdoc(ctx: Ctx) -> dict[Path, str]:
         for pub in sorted(pubs, key=lambda p: -p["line"]):
             entry = lookup(ctx["funcs"], pub["key"])
             if entry is not None:
-                edit_doc(lines, pub["line"], ref_lines(ctx, entry))
+                edit_doc(lines, pub["line"], ref_lines(entry))
         result[path] = "\n".join(lines)
     return result
 

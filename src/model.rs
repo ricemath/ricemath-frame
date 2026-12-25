@@ -151,7 +151,7 @@ pub struct Frame<'a, T> {
 /// - [`Frame::dofs`]: the frame degree-of-freedom count.
 ///
 /// # References
-/// - Method: docs/methods/model.md, section work_len.
+/// - Method: docs/methods/model.md, section `work_len`.
 /// - Kind: definition.
 #[must_use]
 pub const fn work_len(n: usize) -> usize {
@@ -281,7 +281,7 @@ impl<T: Float> Truss<'_, T> {
     /// - [`Frame::dofs`](crate::Frame::dofs): three per node.
     ///
     /// # References
-    /// - Method: docs/methods/model.md, section trussdofs.
+    /// - Method: docs/methods/model.md, section `trussdofs`.
     /// - Kind: definition.
     #[must_use]
     pub fn dofs(&self) -> usize {
@@ -330,7 +330,7 @@ impl<T: Float> Truss<'_, T> {
     /// - [`truss_solve`](crate::truss_solve): also finds mechanisms.
     ///
     /// # References
-    /// - Method: docs/methods/model.md, section trusscheck.
+    /// - Method: docs/methods/model.md, section `trusscheck`.
     /// - Kind: definition.
     pub fn check(&self) -> Result<(), Error> {
         check_nodes(self.nodes)?;
@@ -378,7 +378,7 @@ impl<T: Float> Frame<'_, T> {
     /// - [`Truss::dofs`](crate::Truss::dofs): two per node.
     ///
     /// # References
-    /// - Method: docs/methods/model.md, section framedofs.
+    /// - Method: docs/methods/model.md, section `framedofs`.
     /// - Kind: definition.
     #[must_use]
     pub fn dofs(&self) -> usize {
@@ -429,7 +429,7 @@ impl<T: Float> Frame<'_, T> {
     /// - [`frame_solve`](crate::frame_solve): also finds mechanisms.
     ///
     /// # References
-    /// - Method: docs/methods/model.md, section framecheck.
+    /// - Method: docs/methods/model.md, section `framecheck`.
     /// - Kind: definition.
     pub fn check(&self) -> Result<(), Error> {
         check_nodes(self.nodes)?;
@@ -481,7 +481,7 @@ impl<T: Float> Frame<'_, T> {
 /// - [`Truss::dofs`](crate::Truss::dofs): gives `n` for a truss.
 ///
 /// # References
-/// - Method: docs/methods/model.md, section check_slices.
+/// - Method: docs/methods/model.md, section `check_slices`.
 /// - Kind: definition.
 pub fn check_slices<T>(n: usize, work: &[T], disp: &[T], react: &[T]) -> Result<(), Error> {
     if work.len() < work_len(n) {

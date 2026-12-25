@@ -39,7 +39,7 @@ pub type Lane<T> = Result<[T; 6], Error>;
 /// [`fef_uniform_batch`](crate::fef_uniform_batch).
 ///
 /// # References
-/// - Method: docs/methods/kernel.md, section batch_kernel.
+/// - Method: docs/methods/kernel.md, section `batch_kernel`.
 /// - Kind: definition.
 #[must_use]
 pub fn batch_kernel() -> &'static str {
