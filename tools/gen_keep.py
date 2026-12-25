@@ -23,7 +23,8 @@ def functions() -> list[tuple[str, str]]:
     """Return (name, Rust path) for each function declared in the headers."""
     found: dict[str, str] = {}
     for header, prefix in HEADERS:
-        text = re.sub(r"/\*.*?\*/", "", (ROOT / header).read_text(encoding="utf-8"), flags=re.DOTALL)
+        raw = (ROOT / header).read_text(encoding="utf-8")
+        text = re.sub(r"/\*.*?\*/", "", raw, flags=re.DOTALL)
         for name in NAME.findall(text):
             found.setdefault(name, prefix + name)
     return sorted(found.items())
