@@ -5,8 +5,14 @@ use std::fs;
 
 /// C names without a function of the same name in `ada/src/`. Each has a reason.
 const EXCEPTIONS: &[(&str, &str)] = &[
-    ("error_kind", "Ada has the Status_Kind type; no function is needed"),
-    ("error_kind_name", "Ada has the Status_Kind type; no function is needed"),
+    (
+        "error_kind",
+        "Ada has the Status_Kind type; no function is needed",
+    ),
+    (
+        "error_kind_name",
+        "Ada has the Status_Kind type; no function is needed",
+    ),
     ("version", "Ada has the constant Ricemath_Frame.Version"),
     ("truss_check", "Ada has Check in Ricemath_Frame.Model"),
     ("frame_check", "Ada has Check in Ricemath_Frame.Model"),
@@ -19,7 +25,10 @@ fn c_names(header: &str) -> Vec<String> {
         .filter_map(|rest| {
             let end = rest.find('(')?;
             let name = &rest[..end];
-            let ok = !name.is_empty() && name.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_');
+            let ok = !name.is_empty()
+                && name
+                    .bytes()
+                    .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_');
             ok.then(|| name.to_string())
         })
         .filter(|n| !n.ends_with("_f32") && !n.ends_with("_u") && !n.ends_with("_propagate"))
@@ -39,7 +48,8 @@ fn missing(header: &str, ada_text: &str) -> Vec<String> {
             ![n.as_str(), short].iter().any(|c| {
                 ["function ", "procedure "].iter().any(|kw| {
                     ada.match_indices(&format!("{kw}{c}")).any(|(i, m)| {
-                        !ada[i + m.len()..].starts_with(|ch: char| ch.is_ascii_alphanumeric() || ch == '_')
+                        !ada[i + m.len()..]
+                            .starts_with(|ch: char| ch.is_ascii_alphanumeric() || ch == '_')
                     })
                 })
             })
@@ -77,5 +87,9 @@ fn a_copy_without_truss_solve_imposed_fails_and_names_it() {
 
 #[test]
 fn each_exception_has_a_reason() {
-    assert!(EXCEPTIONS.iter().all(|(_, why)| why.len() > 10 && !why.contains("not written")));
+    assert!(
+        EXCEPTIONS
+            .iter()
+            .all(|(_, why)| why.len() > 10 && !why.contains("not written"))
+    );
 }
