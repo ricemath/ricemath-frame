@@ -366,12 +366,42 @@ package body Thermal_Truss_Tests is
          Close (Data);
          Assert (Rows = 12 and then Fails = 4, "rows replayed");
       end Imposed_Replay;
+      procedure Plain_Solve;
+      procedure Plain_Solve is
+         Ns   : aliased Node_Array := [[0.0, 0.0], [4.0, 0.0]];
+         Bs   : aliased Bar_Array := [(0, 1, 8.0, 2.0)];
+         Ss   : aliased Support_Array :=
+           [(0, [True, True, False], [others => 0.0]),
+            (1, [False, True, False], [others => 0.0])];
+         Ls   : aliased Nodal_Load_Array := [(1, [2.0, 0.0, 0.0])];
+         No_S : aliased Support_Array := [1 .. 0 => <>];
+         Item : Truss :=
+           (Ns'Unchecked_Access,
+            Bs'Unchecked_Access,
+            Ss'Unchecked_Access,
+            Ls'Unchecked_Access);
+         W    : Real_Array (0 .. 11) := [others => 0.0];
+         U    : Real_Array (0 .. 3) := [others => 0.0];
+         R    : Real_Array (0 .. 3) := [others => 0.0];
+      begin
+         Assert
+           (Tr.Truss_Solve (Item, W, U, R).Kind = Success
+            and U (2) = 0.5
+            and R (0) = -2.0,
+            "plain truss solve");
+         Named (Tr.Truss_Solve (Item, W (0 .. 1), U, R), "work");
+         Item.Supports := No_S'Unchecked_Access;
+         Assert
+           (Tr.Truss_Solve (Item, W, U, R).Kind = Unstable,
+            "mechanism is unstable");
+      end Plain_Solve;
       procedure Run is
       begin
          Thermal_Properties;
          Errors;
          Recovery;
          Imposed_Replay;
+         Plain_Solve;
       end Run;
    end Cases;
    procedure Properties (Object : in out Fixture_Tests.Test) is

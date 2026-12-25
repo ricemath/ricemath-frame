@@ -27,6 +27,10 @@ package Ricemath_Frame.Trusses with SPARK_Mode => Off is
       Strain    : N.Real_Array;
       Presc     : N.Real_Array;
       W, U, Rct : in out N.Real_Array) return Error;
+   --  Solves K u = P and recovers the reactions: the imposed solve with zero
+   --  strain and zero prescribed displacement. Same errors and units.
+   function Truss_Solve
+     (Item : N.Truss; W, U, Rct : in out N.Real_Array) return Error;
 private
    package El is new Element (Real, N);
    function Axial

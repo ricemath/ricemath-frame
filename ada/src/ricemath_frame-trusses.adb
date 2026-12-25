@@ -372,4 +372,21 @@ package body Ricemath_Frame.Trusses is
       end;
       return Recover (Item, Strain, U, Rct);
    end Truss_Solve_Imposed;
+   function Truss_Solve
+     (Item : Truss; W, U, Rct : in out Real_Array) return Error
+   is
+      Checked : constant Error := Modl.Check (Item);
+   begin
+      if Checked.Kind /= Success then
+         return Checked;
+      end if;
+      declare
+         Strain : constant Real_Array (1 .. Item.Bars'Length) :=
+           [others => Zero];
+         Presc  : constant Real_Array (1 .. Modl.Dofs (Item)) :=
+           [others => Zero];
+      begin
+         return Truss_Solve_Imposed (Item, Strain, Presc, W, U, Rct);
+      end;
+   end Truss_Solve;
 end Ricemath_Frame.Trusses;
