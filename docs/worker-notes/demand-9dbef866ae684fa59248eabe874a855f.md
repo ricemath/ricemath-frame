@@ -7,3 +7,4 @@ Added Ada replay test in thermal_truss_tests.adb; compiling tests.
 Ada Truss_Solve_Imposed + replay test pass (19/19). Next: commit, Ada coverage test vs C header, docs.
 Ada gnatformat/proof ok. Next: tests/ada_coverage.rs, docs/ada.md, functions.md, CHANGELOG.
 Committed coverage test+docs. Running lint_standard, go tests, fortran.
+All focused tests pass (Ada AUnit, gnatprove, Go, Fortran fpm, ada_coverage.rs, lint_standard). Done.
