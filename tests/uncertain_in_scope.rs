@@ -294,6 +294,11 @@ fn section_deflections() {
         },
         |v, s, c| section_deflection_point_propagate(v, s, c).unwrap(),
     );
+}
+
+#[test]
+fn section_deflections_couple_and_linear() {
+    let with = |head: &[f64], tail: &[f64]| [head, tail].concat();
     check::<12, 2>(
         "section_deflection_couple",
         with(&D, &[200.0, 0.0002, 7.0, 1.5, 5.0, 3.0])
