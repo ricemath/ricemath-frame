@@ -89,6 +89,9 @@ fn same(expected: usize, got: usize) -> Result<(), BatchError> {
 /// # See also
 ///
 /// [`fef_uniform`], [`fef_point_batch`], [`batch_kernel`].
+///
+/// # References
+/// - Same method as `fef_uniform`.
 pub fn fef_uniform_batch<T: Float>(
     w: &[T],
     l: &[T],
@@ -139,6 +142,9 @@ pub fn fef_uniform_batch<T: Float>(
 /// # See also
 ///
 /// [`fef_point`], [`fef_couple_batch`], [`batch_kernel`].
+///
+/// # References
+/// - Same method as `fef_point`.
 pub fn fef_point_batch<T: Float>(
     p: &[T],
     a: &[T],
@@ -188,6 +194,9 @@ pub fn fef_point_batch<T: Float>(
 /// # See also
 ///
 /// [`fef_couple`], [`fef_point_batch`], [`batch_kernel`].
+///
+/// # References
+/// - Same method as `fef_couple`.
 pub fn fef_couple_batch<T: Float>(
     m: &[T],
     a: &[T],

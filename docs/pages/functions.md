@@ -271,6 +271,7 @@ Each function in this group gives six fixed-end forces in local axes. The order 
 - **Result:** one result for each member: six end forces or the error of `fef_uniform`.
 - **It fails when:** a slice is not as long as the output slice. Nothing is written then.
 - **Method:** It calls the same arithmetic as `fef_uniform` for each member, in the same order.
+- **Sources:** same method as `fef_uniform`.
 ### fef_point_batch
 **In plain words:** Does the work of `fef_point` for many members in one call. Each result has the same bits as the single call.
 
@@ -282,6 +283,7 @@ Each function in this group gives six fixed-end forces in local axes. The order 
 - **Result:** one result for each member: six end forces or the error of `fef_point`.
 - **It fails when:** a slice is not as long as the output slice. Nothing is written then.
 - **Method:** It calls the same arithmetic as `fef_point` for each member, in the same order.
+- **Sources:** same method as `fef_point`.
 ### fef_couple_batch
 **In plain words:** Does the work of `fef_couple` for many members in one call. Each result has the same bits as the single call.
 
@@ -293,6 +295,7 @@ Each function in this group gives six fixed-end forces in local axes. The order 
 - **Result:** one result for each member: six end forces or the error of `fef_couple`.
 - **It fails when:** a slice is not as long as the output slice. Nothing is written then.
 - **Method:** It calls the same arithmetic as `fef_couple` for each member, in the same order.
+- **Sources:** same method as `fef_couple`.
 ### batch_kernel
 **In plain words:** Tells you which kernel the batch functions use. It gives the text `scalar`, `avx2` or `neon`.
 
