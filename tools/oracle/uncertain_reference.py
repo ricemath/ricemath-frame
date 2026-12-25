@@ -88,17 +88,17 @@ def truss_global(*x: Num) -> list:
 
 def released_start(*x: Num) -> list:
     """Fixed-end forces condensed for the release code 1 (start hinge): length, then 6 forces."""
-    return F.released_fixed_end_s(x[0], tuple(x[1:]), 1)
+    return F.released_fixed_end_s(x[0], x[1:], 1)
 
 
 def section_forces(*x: Num) -> list:
     """Section forces: q (6), w, n, l, x."""
-    return F.section_forces_s(tuple(x[:6]), x[6], x[7], x[8], x[9])
+    return F.section_forces_s(x[:6], x[6], x[7], x[8], x[9])
 
 
 def section_deflection(*x: Num) -> list:
     """Section deflection: d (6), e, i, w, l, x."""
-    return F.section_deflection_s(tuple(x[:6]), x[6], x[7], x[8], x[9], x[10])
+    return F.section_deflection_s(x[:6], x[6], x[7], x[8], x[9], x[10])
 
 
 # name -> (function of mpf inputs giving a flat list, test points)
