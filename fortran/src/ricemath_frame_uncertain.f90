@@ -18,7 +18,24 @@ module ricemath_frame_uncertain
       rm_plain_fef_axial_point => rm_frame_fef_axial_point, &
       rm_plain_fef_thermal => rm_frame_fef_thermal, &
       rm_plain_frame3d_local_stiffness => rm_frame_frame3d_local_stiffness, &
-      rm_plain_frame3d_amplify_p_delta_af => rm_frame_frame3d_amplify_p_delta_af
+      rm_plain_frame3d_amplify_p_delta_af => rm_frame_frame3d_amplify_p_delta_af, &
+      rm_plain_frame_global_stiffness => rm_frame_frame_global_stiffness, &
+      rm_plain_truss_global_stiffness => rm_frame_truss_global_stiffness, &
+      rm_plain_frame_global_geometric_stiffness => rm_frame_frame_global_geometric_stiffness, &
+      rm_plain_timoshenko_global_stiffness => rm_frame_timoshenko_global_stiffness, &
+      rm_plain_frame3d_global_stiffness => rm_frame_frame3d_global_stiffness, &
+      rm_plain_local_load => rm_frame_local_load, &
+      rm_plain_projected_load => rm_frame_projected_load, &
+      rm_plain_released_fixed_end => rm_frame_released_fixed_end, &
+      rm_plain_spring_fixed_end => rm_frame_spring_fixed_end, &
+      rm_plain_section_forces => rm_frame_section_forces, &
+      rm_plain_section_forces_point => rm_frame_section_forces_point, &
+      rm_plain_section_forces_couple => rm_frame_section_forces_couple, &
+      rm_plain_section_forces_linear => rm_frame_section_forces_linear, &
+      rm_plain_section_deflection => rm_frame_section_deflection, &
+      rm_plain_section_deflection_point => rm_frame_section_deflection_point, &
+      rm_plain_section_deflection_couple => rm_frame_section_deflection_couple, &
+      rm_plain_section_deflection_linear => rm_frame_section_deflection_linear
   implicit none
   public
   private :: c_note_text
@@ -280,6 +297,245 @@ module ricemath_frame_uncertain
       type(rm_frame_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: res
     end function c_frame3d_amplify_p_delta_af
+    function c_frame_global_stiffness(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, &
+        detail) bind(c, name="rm_frame_frame_global_stiffness_propagate") result(res)
+      import
+      implicit none
+      real(c_double), intent(in) :: value(*)
+      real(c_double), intent(in) :: std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(inout) :: out_value(*)
+      real(c_double), intent(inout) :: out_std_dev(*)
+      integer(c_int32_t), intent(inout) :: out_note(*)
+      real(c_double), intent(inout) :: out_grad(*)
+      type(rm_frame_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: res
+    end function c_frame_global_stiffness
+    function c_truss_global_stiffness(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, &
+        detail) bind(c, name="rm_frame_truss_global_stiffness_propagate") result(res)
+      import
+      implicit none
+      real(c_double), intent(in) :: value(*)
+      real(c_double), intent(in) :: std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(inout) :: out_value(*)
+      real(c_double), intent(inout) :: out_std_dev(*)
+      integer(c_int32_t), intent(inout) :: out_note(*)
+      real(c_double), intent(inout) :: out_grad(*)
+      type(rm_frame_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: res
+    end function c_truss_global_stiffness
+    function c_frame_global_geometric_stiffness(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, &
+        detail) bind(c, name="rm_frame_frame_global_geometric_stiffness_propagate") result(res)
+      import
+      implicit none
+      real(c_double), intent(in) :: value(*)
+      real(c_double), intent(in) :: std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(inout) :: out_value(*)
+      real(c_double), intent(inout) :: out_std_dev(*)
+      integer(c_int32_t), intent(inout) :: out_note(*)
+      real(c_double), intent(inout) :: out_grad(*)
+      type(rm_frame_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: res
+    end function c_frame_global_geometric_stiffness
+    function c_timoshenko_global_stiffness(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, &
+        detail) bind(c, name="rm_frame_timoshenko_global_stiffness_propagate") result(res)
+      import
+      implicit none
+      real(c_double), intent(in) :: value(*)
+      real(c_double), intent(in) :: std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(inout) :: out_value(*)
+      real(c_double), intent(inout) :: out_std_dev(*)
+      integer(c_int32_t), intent(inout) :: out_note(*)
+      real(c_double), intent(inout) :: out_grad(*)
+      type(rm_frame_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: res
+    end function c_timoshenko_global_stiffness
+    function c_frame3d_global_stiffness(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, &
+        detail) bind(c, name="rm_frame_frame3d_global_stiffness_propagate") result(res)
+      import
+      implicit none
+      real(c_double), intent(in) :: value(*)
+      real(c_double), intent(in) :: std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(inout) :: out_value(*)
+      real(c_double), intent(inout) :: out_std_dev(*)
+      integer(c_int32_t), intent(inout) :: out_note(*)
+      real(c_double), intent(inout) :: out_grad(*)
+      type(rm_frame_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: res
+    end function c_frame3d_global_stiffness
+    function c_local_load(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, &
+        detail) bind(c, name="rm_frame_local_load_propagate") result(res)
+      import
+      implicit none
+      real(c_double), intent(in) :: value(*)
+      real(c_double), intent(in) :: std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(inout) :: out_value(*)
+      real(c_double), intent(inout) :: out_std_dev(*)
+      integer(c_int32_t), intent(inout) :: out_note(*)
+      real(c_double), intent(inout) :: out_grad(*)
+      type(rm_frame_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: res
+    end function c_local_load
+    function c_projected_load(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, &
+        detail) bind(c, name="rm_frame_projected_load_propagate") result(res)
+      import
+      implicit none
+      real(c_double), intent(in) :: value(*)
+      real(c_double), intent(in) :: std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(inout) :: out_value(*)
+      real(c_double), intent(inout) :: out_std_dev(*)
+      integer(c_int32_t), intent(inout) :: out_note(*)
+      real(c_double), intent(inout) :: out_grad(*)
+      type(rm_frame_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: res
+    end function c_projected_load
+    function c_released_fixed_end(value, std_dev, corr, release, out_value, out_std_dev, out_note, out_grad, &
+        detail) bind(c, name="rm_frame_released_fixed_end_propagate") result(res)
+      import
+      implicit none
+      real(c_double), intent(in) :: value(*)
+      real(c_double), intent(in) :: std_dev(*)
+      type(c_ptr), value :: corr
+      integer(c_int32_t), value :: release
+      real(c_double), intent(inout) :: out_value(*)
+      real(c_double), intent(inout) :: out_std_dev(*)
+      integer(c_int32_t), intent(inout) :: out_note(*)
+      real(c_double), intent(inout) :: out_grad(*)
+      type(rm_frame_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: res
+    end function c_released_fixed_end
+    function c_spring_fixed_end(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, &
+        detail) bind(c, name="rm_frame_spring_fixed_end_propagate") result(res)
+      import
+      implicit none
+      real(c_double), intent(in) :: value(*)
+      real(c_double), intent(in) :: std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(inout) :: out_value(*)
+      real(c_double), intent(inout) :: out_std_dev(*)
+      integer(c_int32_t), intent(inout) :: out_note(*)
+      real(c_double), intent(inout) :: out_grad(*)
+      type(rm_frame_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: res
+    end function c_spring_fixed_end
+    function c_section_forces(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, &
+        detail) bind(c, name="rm_frame_section_forces_propagate") result(res)
+      import
+      implicit none
+      real(c_double), intent(in) :: value(*)
+      real(c_double), intent(in) :: std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(inout) :: out_value(*)
+      real(c_double), intent(inout) :: out_std_dev(*)
+      integer(c_int32_t), intent(inout) :: out_note(*)
+      real(c_double), intent(inout) :: out_grad(*)
+      type(rm_frame_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: res
+    end function c_section_forces
+    function c_section_forces_point(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, &
+        detail) bind(c, name="rm_frame_section_forces_point_propagate") result(res)
+      import
+      implicit none
+      real(c_double), intent(in) :: value(*)
+      real(c_double), intent(in) :: std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(inout) :: out_value(*)
+      real(c_double), intent(inout) :: out_std_dev(*)
+      integer(c_int32_t), intent(inout) :: out_note(*)
+      real(c_double), intent(inout) :: out_grad(*)
+      type(rm_frame_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: res
+    end function c_section_forces_point
+    function c_section_forces_couple(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, &
+        detail) bind(c, name="rm_frame_section_forces_couple_propagate") result(res)
+      import
+      implicit none
+      real(c_double), intent(in) :: value(*)
+      real(c_double), intent(in) :: std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(inout) :: out_value(*)
+      real(c_double), intent(inout) :: out_std_dev(*)
+      integer(c_int32_t), intent(inout) :: out_note(*)
+      real(c_double), intent(inout) :: out_grad(*)
+      type(rm_frame_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: res
+    end function c_section_forces_couple
+    function c_section_forces_linear(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, &
+        detail) bind(c, name="rm_frame_section_forces_linear_propagate") result(res)
+      import
+      implicit none
+      real(c_double), intent(in) :: value(*)
+      real(c_double), intent(in) :: std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(inout) :: out_value(*)
+      real(c_double), intent(inout) :: out_std_dev(*)
+      integer(c_int32_t), intent(inout) :: out_note(*)
+      real(c_double), intent(inout) :: out_grad(*)
+      type(rm_frame_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: res
+    end function c_section_forces_linear
+    function c_section_deflection(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, &
+        detail) bind(c, name="rm_frame_section_deflection_propagate") result(res)
+      import
+      implicit none
+      real(c_double), intent(in) :: value(*)
+      real(c_double), intent(in) :: std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(inout) :: out_value(*)
+      real(c_double), intent(inout) :: out_std_dev(*)
+      integer(c_int32_t), intent(inout) :: out_note(*)
+      real(c_double), intent(inout) :: out_grad(*)
+      type(rm_frame_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: res
+    end function c_section_deflection
+    function c_section_deflection_point(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, &
+        detail) bind(c, name="rm_frame_section_deflection_point_propagate") result(res)
+      import
+      implicit none
+      real(c_double), intent(in) :: value(*)
+      real(c_double), intent(in) :: std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(inout) :: out_value(*)
+      real(c_double), intent(inout) :: out_std_dev(*)
+      integer(c_int32_t), intent(inout) :: out_note(*)
+      real(c_double), intent(inout) :: out_grad(*)
+      type(rm_frame_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: res
+    end function c_section_deflection_point
+    function c_section_deflection_couple(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, &
+        detail) bind(c, name="rm_frame_section_deflection_couple_propagate") result(res)
+      import
+      implicit none
+      real(c_double), intent(in) :: value(*)
+      real(c_double), intent(in) :: std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(inout) :: out_value(*)
+      real(c_double), intent(inout) :: out_std_dev(*)
+      integer(c_int32_t), intent(inout) :: out_note(*)
+      real(c_double), intent(inout) :: out_grad(*)
+      type(rm_frame_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: res
+    end function c_section_deflection_couple
+    function c_section_deflection_linear(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, &
+        detail) bind(c, name="rm_frame_section_deflection_linear_propagate") result(res)
+      import
+      implicit none
+      real(c_double), intent(in) :: value(*)
+      real(c_double), intent(in) :: std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(inout) :: out_value(*)
+      real(c_double), intent(inout) :: out_std_dev(*)
+      integer(c_int32_t), intent(inout) :: out_note(*)
+      real(c_double), intent(inout) :: out_grad(*)
+      type(rm_frame_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: res
+    end function c_section_deflection_linear
   end interface
 
   interface rm_frame_frame_local_stiffness
@@ -378,6 +634,108 @@ module ricemath_frame_uncertain
   end interface rm_frame_frame3d_amplify_p_delta_af
   public :: rm_frame_frame3d_amplify_p_delta_af
   private :: c_frame3d_amplify_p_delta_af
+  interface rm_frame_frame_global_stiffness
+    procedure :: rm_plain_frame_global_stiffness
+    module procedure rm_frame_frame_global_stiffness_u
+  end interface rm_frame_frame_global_stiffness
+  public :: rm_frame_frame_global_stiffness
+  private :: c_frame_global_stiffness
+  interface rm_frame_truss_global_stiffness
+    procedure :: rm_plain_truss_global_stiffness
+    module procedure rm_frame_truss_global_stiffness_u
+  end interface rm_frame_truss_global_stiffness
+  public :: rm_frame_truss_global_stiffness
+  private :: c_truss_global_stiffness
+  interface rm_frame_frame_global_geometric_stiffness
+    procedure :: rm_plain_frame_global_geometric_stiffness
+    module procedure rm_frame_frame_global_geometric_stiffness_u
+  end interface rm_frame_frame_global_geometric_stiffness
+  public :: rm_frame_frame_global_geometric_stiffness
+  private :: c_frame_global_geometric_stiffness
+  interface rm_frame_timoshenko_global_stiffness
+    procedure :: rm_plain_timoshenko_global_stiffness
+    module procedure rm_frame_timoshenko_global_stiffness_u
+  end interface rm_frame_timoshenko_global_stiffness
+  public :: rm_frame_timoshenko_global_stiffness
+  private :: c_timoshenko_global_stiffness
+  interface rm_frame_frame3d_global_stiffness
+    procedure :: rm_plain_frame3d_global_stiffness
+    module procedure rm_frame_frame3d_global_stiffness_u
+  end interface rm_frame_frame3d_global_stiffness
+  public :: rm_frame_frame3d_global_stiffness
+  private :: c_frame3d_global_stiffness
+  interface rm_frame_local_load
+    procedure :: rm_plain_local_load
+    module procedure rm_frame_local_load_u
+  end interface rm_frame_local_load
+  public :: rm_frame_local_load
+  private :: c_local_load
+  interface rm_frame_projected_load
+    procedure :: rm_plain_projected_load
+    module procedure rm_frame_projected_load_u
+  end interface rm_frame_projected_load
+  public :: rm_frame_projected_load
+  private :: c_projected_load
+  interface rm_frame_released_fixed_end
+    procedure :: rm_plain_released_fixed_end
+    module procedure rm_frame_released_fixed_end_u
+  end interface rm_frame_released_fixed_end
+  public :: rm_frame_released_fixed_end
+  private :: c_released_fixed_end
+  interface rm_frame_spring_fixed_end
+    procedure :: rm_plain_spring_fixed_end
+    module procedure rm_frame_spring_fixed_end_u
+  end interface rm_frame_spring_fixed_end
+  public :: rm_frame_spring_fixed_end
+  private :: c_spring_fixed_end
+  interface rm_frame_section_forces
+    procedure :: rm_plain_section_forces
+    module procedure rm_frame_section_forces_u
+  end interface rm_frame_section_forces
+  public :: rm_frame_section_forces
+  private :: c_section_forces
+  interface rm_frame_section_forces_point
+    procedure :: rm_plain_section_forces_point
+    module procedure rm_frame_section_forces_point_u
+  end interface rm_frame_section_forces_point
+  public :: rm_frame_section_forces_point
+  private :: c_section_forces_point
+  interface rm_frame_section_forces_couple
+    procedure :: rm_plain_section_forces_couple
+    module procedure rm_frame_section_forces_couple_u
+  end interface rm_frame_section_forces_couple
+  public :: rm_frame_section_forces_couple
+  private :: c_section_forces_couple
+  interface rm_frame_section_forces_linear
+    procedure :: rm_plain_section_forces_linear
+    module procedure rm_frame_section_forces_linear_u
+  end interface rm_frame_section_forces_linear
+  public :: rm_frame_section_forces_linear
+  private :: c_section_forces_linear
+  interface rm_frame_section_deflection
+    procedure :: rm_plain_section_deflection
+    module procedure rm_frame_section_deflection_u
+  end interface rm_frame_section_deflection
+  public :: rm_frame_section_deflection
+  private :: c_section_deflection
+  interface rm_frame_section_deflection_point
+    procedure :: rm_plain_section_deflection_point
+    module procedure rm_frame_section_deflection_point_u
+  end interface rm_frame_section_deflection_point
+  public :: rm_frame_section_deflection_point
+  private :: c_section_deflection_point
+  interface rm_frame_section_deflection_couple
+    procedure :: rm_plain_section_deflection_couple
+    module procedure rm_frame_section_deflection_couple_u
+  end interface rm_frame_section_deflection_couple
+  public :: rm_frame_section_deflection_couple
+  private :: c_section_deflection_couple
+  interface rm_frame_section_deflection_linear
+    procedure :: rm_plain_section_deflection_linear
+    module procedure rm_frame_section_deflection_linear_u
+  end interface rm_frame_section_deflection_linear
+  public :: rm_frame_section_deflection_linear
+  private :: c_section_deflection_linear
 
 contains
 
@@ -717,6 +1075,364 @@ contains
     res = c_frame3d_amplify_p_delta_af(zv, zs, zp, out%value, out%std_dev, out%note, zg, detail)
     out%gradient = transpose(zg)
   end function rm_frame_frame3d_amplify_p_delta_af_u
+
+  function rm_frame_frame_global_stiffness_u(e, a, i, s0, s1, t0, t1, out, detail, corr) result(res)
+    type(measured), intent(in) :: e, a, i, s0, s1, t0, t1
+    type(measured_result), intent(out) :: out
+    type(rm_frame_error_detail), intent(inout), optional :: detail
+    real(c_double), intent(in), optional :: corr(:, :)
+    integer(c_int32_t) :: res
+    real(c_double) :: zv(7), zs(7), zg(7, 36)
+    real(c_double), target :: zt(7, 7)
+    type(c_ptr) :: zp
+    allocate (out%value(36), out%std_dev(36), out%note(36), out%gradient(36, 7))
+    zv = [e%value, a%value, i%value, s0%value, s1%value, t0%value, t1%value]
+    zs = [e%std_dev, a%std_dev, i%std_dev, s0%std_dev, s1%std_dev, t0%std_dev, t1%std_dev]
+    zp = c_null_ptr
+    if (present(corr)) then
+      zt = transpose(corr)
+      zp = c_loc(zt)
+    end if
+    res = c_frame_global_stiffness(zv, zs, zp, out%value, out%std_dev, out%note, zg, detail)
+    out%gradient = transpose(zg)
+  end function rm_frame_frame_global_stiffness_u
+
+  function rm_frame_truss_global_stiffness_u(e, a, s0, s1, t0, t1, out, detail, corr) result(res)
+    type(measured), intent(in) :: e, a, s0, s1, t0, t1
+    type(measured_result), intent(out) :: out
+    type(rm_frame_error_detail), intent(inout), optional :: detail
+    real(c_double), intent(in), optional :: corr(:, :)
+    integer(c_int32_t) :: res
+    real(c_double) :: zv(6), zs(6), zg(6, 16)
+    real(c_double), target :: zt(6, 6)
+    type(c_ptr) :: zp
+    allocate (out%value(16), out%std_dev(16), out%note(16), out%gradient(16, 6))
+    zv = [e%value, a%value, s0%value, s1%value, t0%value, t1%value]
+    zs = [e%std_dev, a%std_dev, s0%std_dev, s1%std_dev, t0%std_dev, t1%std_dev]
+    zp = c_null_ptr
+    if (present(corr)) then
+      zt = transpose(corr)
+      zp = c_loc(zt)
+    end if
+    res = c_truss_global_stiffness(zv, zs, zp, out%value, out%std_dev, out%note, zg, detail)
+    out%gradient = transpose(zg)
+  end function rm_frame_truss_global_stiffness_u
+
+  function rm_frame_frame_global_geometric_stiffness_u(n, s0, s1, t0, t1, out, detail, corr) result(res)
+    type(measured), intent(in) :: n, s0, s1, t0, t1
+    type(measured_result), intent(out) :: out
+    type(rm_frame_error_detail), intent(inout), optional :: detail
+    real(c_double), intent(in), optional :: corr(:, :)
+    integer(c_int32_t) :: res
+    real(c_double) :: zv(5), zs(5), zg(5, 36)
+    real(c_double), target :: zt(5, 5)
+    type(c_ptr) :: zp
+    allocate (out%value(36), out%std_dev(36), out%note(36), out%gradient(36, 5))
+    zv = [n%value, s0%value, s1%value, t0%value, t1%value]
+    zs = [n%std_dev, s0%std_dev, s1%std_dev, t0%std_dev, t1%std_dev]
+    zp = c_null_ptr
+    if (present(corr)) then
+      zt = transpose(corr)
+      zp = c_loc(zt)
+    end if
+    res = c_frame_global_geometric_stiffness(zv, zs, zp, out%value, out%std_dev, out%note, zg, detail)
+    out%gradient = transpose(zg)
+  end function rm_frame_frame_global_geometric_stiffness_u
+
+  function rm_frame_timoshenko_global_stiffness_u(e, g, a, a_shear, i, s0, s1, t0, t1, out, detail, corr) result(res)
+    type(measured), intent(in) :: e, g, a, a_shear, i, s0, s1, t0, t1
+    type(measured_result), intent(out) :: out
+    type(rm_frame_error_detail), intent(inout), optional :: detail
+    real(c_double), intent(in), optional :: corr(:, :)
+    integer(c_int32_t) :: res
+    real(c_double) :: zv(9), zs(9), zg(9, 36)
+    real(c_double), target :: zt(9, 9)
+    type(c_ptr) :: zp
+    allocate (out%value(36), out%std_dev(36), out%note(36), out%gradient(36, 9))
+    zv = [e%value, g%value, a%value, a_shear%value, i%value, s0%value, s1%value, t0%value, t1%value]
+    zs = [e%std_dev, g%std_dev, a%std_dev, a_shear%std_dev, i%std_dev, s0%std_dev, s1%std_dev, t0%std_dev, t1%std_dev]
+    zp = c_null_ptr
+    if (present(corr)) then
+      zt = transpose(corr)
+      zp = c_loc(zt)
+    end if
+    res = c_timoshenko_global_stiffness(zv, zs, zp, out%value, out%std_dev, out%note, zg, detail)
+    out%gradient = transpose(zg)
+  end function rm_frame_timoshenko_global_stiffness_u
+
+  function rm_frame_frame3d_global_stiffness_u(e, g, area, iy, iz, j, s0, s1, s2, t0, t1, t2, u0, u1, u2, out, detail, corr) result(res)
+    type(measured), intent(in) :: e, g, area, iy, iz, j, s0, s1, s2, t0, t1, t2, u0, u1, u2
+    type(measured_result), intent(out) :: out
+    type(rm_frame_error_detail), intent(inout), optional :: detail
+    real(c_double), intent(in), optional :: corr(:, :)
+    integer(c_int32_t) :: res
+    real(c_double) :: zv(15), zs(15), zg(15, 144)
+    real(c_double), target :: zt(15, 15)
+    type(c_ptr) :: zp
+    allocate (out%value(144), out%std_dev(144), out%note(144), out%gradient(144, 15))
+    zv = [e%value, g%value, area%value, iy%value, iz%value, j%value, s0%value, s1%value, s2%value, t0%value, t1%value, t2%value, u0%value, u1%value, u2%value]
+    zs = [e%std_dev, g%std_dev, area%std_dev, iy%std_dev, iz%std_dev, j%std_dev, s0%std_dev, s1%std_dev, s2%std_dev, t0%std_dev, t1%std_dev, t2%std_dev, u0%std_dev, u1%std_dev, u2%std_dev]
+    zp = c_null_ptr
+    if (present(corr)) then
+      zt = transpose(corr)
+      zp = c_loc(zt)
+    end if
+    res = c_frame3d_global_stiffness(zv, zs, zp, out%value, out%std_dev, out%note, zg, detail)
+    out%gradient = transpose(zg)
+  end function rm_frame_frame3d_global_stiffness_u
+
+  function rm_frame_local_load_u(qx, qy, s0, s1, t0, t1, out, detail, corr) result(res)
+    type(measured), intent(in) :: qx, qy, s0, s1, t0, t1
+    type(measured_result), intent(out) :: out
+    type(rm_frame_error_detail), intent(inout), optional :: detail
+    real(c_double), intent(in), optional :: corr(:, :)
+    integer(c_int32_t) :: res
+    real(c_double) :: zv(6), zs(6), zg(6, 2)
+    real(c_double), target :: zt(6, 6)
+    type(c_ptr) :: zp
+    allocate (out%value(2), out%std_dev(2), out%note(2), out%gradient(2, 6))
+    zv = [qx%value, qy%value, s0%value, s1%value, t0%value, t1%value]
+    zs = [qx%std_dev, qy%std_dev, s0%std_dev, s1%std_dev, t0%std_dev, t1%std_dev]
+    zp = c_null_ptr
+    if (present(corr)) then
+      zt = transpose(corr)
+      zp = c_loc(zt)
+    end if
+    res = c_local_load(zv, zs, zp, out%value, out%std_dev, out%note, zg, detail)
+    out%gradient = transpose(zg)
+  end function rm_frame_local_load_u
+
+  function rm_frame_projected_load_u(qy, s0, s1, t0, t1, out, detail, corr) result(res)
+    type(measured), intent(in) :: qy, s0, s1, t0, t1
+    type(measured_result), intent(out) :: out
+    type(rm_frame_error_detail), intent(inout), optional :: detail
+    real(c_double), intent(in), optional :: corr(:, :)
+    integer(c_int32_t) :: res
+    real(c_double) :: zv(5), zs(5), zg(5, 2)
+    real(c_double), target :: zt(5, 5)
+    type(c_ptr) :: zp
+    allocate (out%value(2), out%std_dev(2), out%note(2), out%gradient(2, 5))
+    zv = [qy%value, s0%value, s1%value, t0%value, t1%value]
+    zs = [qy%std_dev, s0%std_dev, s1%std_dev, t0%std_dev, t1%std_dev]
+    zp = c_null_ptr
+    if (present(corr)) then
+      zt = transpose(corr)
+      zp = c_loc(zt)
+    end if
+    res = c_projected_load(zv, zs, zp, out%value, out%std_dev, out%note, zg, detail)
+    out%gradient = transpose(zg)
+  end function rm_frame_projected_load_u
+
+  function rm_frame_released_fixed_end_u(l, f0, f1, f2, f3, f4, f5, release, out, detail, corr) result(res)
+    type(measured), intent(in) :: l, f0, f1, f2, f3, f4, f5
+    integer(c_int32_t), intent(in) :: release
+    type(measured_result), intent(out) :: out
+    type(rm_frame_error_detail), intent(inout), optional :: detail
+    real(c_double), intent(in), optional :: corr(:, :)
+    integer(c_int32_t) :: res
+    real(c_double) :: zv(7), zs(7), zg(7, 6)
+    real(c_double), target :: zt(7, 7)
+    type(c_ptr) :: zp
+    allocate (out%value(6), out%std_dev(6), out%note(6), out%gradient(6, 7))
+    zv = [l%value, f0%value, f1%value, f2%value, f3%value, f4%value, f5%value]
+    zs = [l%std_dev, f0%std_dev, f1%std_dev, f2%std_dev, f3%std_dev, f4%std_dev, f5%std_dev]
+    zp = c_null_ptr
+    if (present(corr)) then
+      zt = transpose(corr)
+      zp = c_loc(zt)
+    end if
+    res = c_released_fixed_end(zv, zs, zp, release, out%value, out%std_dev, out%note, zg, detail)
+    out%gradient = transpose(zg)
+  end function rm_frame_released_fixed_end_u
+
+  function rm_frame_spring_fixed_end_u(e, i, l, k1, k2, f0, f1, f2, f3, f4, f5, out, detail, corr) result(res)
+    type(measured), intent(in) :: e, i, l, k1, k2, f0, f1, f2, f3, f4, f5
+    type(measured_result), intent(out) :: out
+    type(rm_frame_error_detail), intent(inout), optional :: detail
+    real(c_double), intent(in), optional :: corr(:, :)
+    integer(c_int32_t) :: res
+    real(c_double) :: zv(11), zs(11), zg(11, 6)
+    real(c_double), target :: zt(11, 11)
+    type(c_ptr) :: zp
+    allocate (out%value(6), out%std_dev(6), out%note(6), out%gradient(6, 11))
+    zv = [e%value, i%value, l%value, k1%value, k2%value, f0%value, f1%value, f2%value, f3%value, f4%value, f5%value]
+    zs = [e%std_dev, i%std_dev, l%std_dev, k1%std_dev, k2%std_dev, f0%std_dev, f1%std_dev, f2%std_dev, f3%std_dev, f4%std_dev, f5%std_dev]
+    zp = c_null_ptr
+    if (present(corr)) then
+      zt = transpose(corr)
+      zp = c_loc(zt)
+    end if
+    res = c_spring_fixed_end(zv, zs, zp, out%value, out%std_dev, out%note, zg, detail)
+    out%gradient = transpose(zg)
+  end function rm_frame_spring_fixed_end_u
+
+  function rm_frame_section_forces_u(q0, q1, q2, q3, q4, q5, w, n, l, x, out, detail, corr) result(res)
+    type(measured), intent(in) :: q0, q1, q2, q3, q4, q5, w, n, l, x
+    type(measured_result), intent(out) :: out
+    type(rm_frame_error_detail), intent(inout), optional :: detail
+    real(c_double), intent(in), optional :: corr(:, :)
+    integer(c_int32_t) :: res
+    real(c_double) :: zv(10), zs(10), zg(10, 3)
+    real(c_double), target :: zt(10, 10)
+    type(c_ptr) :: zp
+    allocate (out%value(3), out%std_dev(3), out%note(3), out%gradient(3, 10))
+    zv = [q0%value, q1%value, q2%value, q3%value, q4%value, q5%value, w%value, n%value, l%value, x%value]
+    zs = [q0%std_dev, q1%std_dev, q2%std_dev, q3%std_dev, q4%std_dev, q5%std_dev, w%std_dev, n%std_dev, l%std_dev, x%std_dev]
+    zp = c_null_ptr
+    if (present(corr)) then
+      zt = transpose(corr)
+      zp = c_loc(zt)
+    end if
+    res = c_section_forces(zv, zs, zp, out%value, out%std_dev, out%note, zg, detail)
+    out%gradient = transpose(zg)
+  end function rm_frame_section_forces_u
+
+  function rm_frame_section_forces_point_u(q0, q1, q2, q3, q4, q5, p, a, l, x, out, detail, corr) result(res)
+    type(measured), intent(in) :: q0, q1, q2, q3, q4, q5, p, a, l, x
+    type(measured_result), intent(out) :: out
+    type(rm_frame_error_detail), intent(inout), optional :: detail
+    real(c_double), intent(in), optional :: corr(:, :)
+    integer(c_int32_t) :: res
+    real(c_double) :: zv(10), zs(10), zg(10, 3)
+    real(c_double), target :: zt(10, 10)
+    type(c_ptr) :: zp
+    allocate (out%value(3), out%std_dev(3), out%note(3), out%gradient(3, 10))
+    zv = [q0%value, q1%value, q2%value, q3%value, q4%value, q5%value, p%value, a%value, l%value, x%value]
+    zs = [q0%std_dev, q1%std_dev, q2%std_dev, q3%std_dev, q4%std_dev, q5%std_dev, p%std_dev, a%std_dev, l%std_dev, x%std_dev]
+    zp = c_null_ptr
+    if (present(corr)) then
+      zt = transpose(corr)
+      zp = c_loc(zt)
+    end if
+    res = c_section_forces_point(zv, zs, zp, out%value, out%std_dev, out%note, zg, detail)
+    out%gradient = transpose(zg)
+  end function rm_frame_section_forces_point_u
+
+  function rm_frame_section_forces_couple_u(q0, q1, q2, q3, q4, q5, m, a, l, x, out, detail, corr) result(res)
+    type(measured), intent(in) :: q0, q1, q2, q3, q4, q5, m, a, l, x
+    type(measured_result), intent(out) :: out
+    type(rm_frame_error_detail), intent(inout), optional :: detail
+    real(c_double), intent(in), optional :: corr(:, :)
+    integer(c_int32_t) :: res
+    real(c_double) :: zv(10), zs(10), zg(10, 3)
+    real(c_double), target :: zt(10, 10)
+    type(c_ptr) :: zp
+    allocate (out%value(3), out%std_dev(3), out%note(3), out%gradient(3, 10))
+    zv = [q0%value, q1%value, q2%value, q3%value, q4%value, q5%value, m%value, a%value, l%value, x%value]
+    zs = [q0%std_dev, q1%std_dev, q2%std_dev, q3%std_dev, q4%std_dev, q5%std_dev, m%std_dev, a%std_dev, l%std_dev, x%std_dev]
+    zp = c_null_ptr
+    if (present(corr)) then
+      zt = transpose(corr)
+      zp = c_loc(zt)
+    end if
+    res = c_section_forces_couple(zv, zs, zp, out%value, out%std_dev, out%note, zg, detail)
+    out%gradient = transpose(zg)
+  end function rm_frame_section_forces_couple_u
+
+  function rm_frame_section_forces_linear_u(q0, q1, q2, q3, q4, q5, w1, w2, a, b, l, x, out, detail, corr) result(res)
+    type(measured), intent(in) :: q0, q1, q2, q3, q4, q5, w1, w2, a, b, l, x
+    type(measured_result), intent(out) :: out
+    type(rm_frame_error_detail), intent(inout), optional :: detail
+    real(c_double), intent(in), optional :: corr(:, :)
+    integer(c_int32_t) :: res
+    real(c_double) :: zv(12), zs(12), zg(12, 3)
+    real(c_double), target :: zt(12, 12)
+    type(c_ptr) :: zp
+    allocate (out%value(3), out%std_dev(3), out%note(3), out%gradient(3, 12))
+    zv = [q0%value, q1%value, q2%value, q3%value, q4%value, q5%value, w1%value, w2%value, a%value, b%value, l%value, x%value]
+    zs = [q0%std_dev, q1%std_dev, q2%std_dev, q3%std_dev, q4%std_dev, q5%std_dev, w1%std_dev, w2%std_dev, a%std_dev, b%std_dev, l%std_dev, x%std_dev]
+    zp = c_null_ptr
+    if (present(corr)) then
+      zt = transpose(corr)
+      zp = c_loc(zt)
+    end if
+    res = c_section_forces_linear(zv, zs, zp, out%value, out%std_dev, out%note, zg, detail)
+    out%gradient = transpose(zg)
+  end function rm_frame_section_forces_linear_u
+
+  function rm_frame_section_deflection_u(d0, d1, d2, d3, d4, d5, e, i, w, l, x, out, detail, corr) result(res)
+    type(measured), intent(in) :: d0, d1, d2, d3, d4, d5, e, i, w, l, x
+    type(measured_result), intent(out) :: out
+    type(rm_frame_error_detail), intent(inout), optional :: detail
+    real(c_double), intent(in), optional :: corr(:, :)
+    integer(c_int32_t) :: res
+    real(c_double) :: zv(11), zs(11), zg(11, 2)
+    real(c_double), target :: zt(11, 11)
+    type(c_ptr) :: zp
+    allocate (out%value(2), out%std_dev(2), out%note(2), out%gradient(2, 11))
+    zv = [d0%value, d1%value, d2%value, d3%value, d4%value, d5%value, e%value, i%value, w%value, l%value, x%value]
+    zs = [d0%std_dev, d1%std_dev, d2%std_dev, d3%std_dev, d4%std_dev, d5%std_dev, e%std_dev, i%std_dev, w%std_dev, l%std_dev, x%std_dev]
+    zp = c_null_ptr
+    if (present(corr)) then
+      zt = transpose(corr)
+      zp = c_loc(zt)
+    end if
+    res = c_section_deflection(zv, zs, zp, out%value, out%std_dev, out%note, zg, detail)
+    out%gradient = transpose(zg)
+  end function rm_frame_section_deflection_u
+
+  function rm_frame_section_deflection_point_u(d0, d1, d2, d3, d4, d5, e, i, p, a, l, x, out, detail, corr) result(res)
+    type(measured), intent(in) :: d0, d1, d2, d3, d4, d5, e, i, p, a, l, x
+    type(measured_result), intent(out) :: out
+    type(rm_frame_error_detail), intent(inout), optional :: detail
+    real(c_double), intent(in), optional :: corr(:, :)
+    integer(c_int32_t) :: res
+    real(c_double) :: zv(12), zs(12), zg(12, 2)
+    real(c_double), target :: zt(12, 12)
+    type(c_ptr) :: zp
+    allocate (out%value(2), out%std_dev(2), out%note(2), out%gradient(2, 12))
+    zv = [d0%value, d1%value, d2%value, d3%value, d4%value, d5%value, e%value, i%value, p%value, a%value, l%value, x%value]
+    zs = [d0%std_dev, d1%std_dev, d2%std_dev, d3%std_dev, d4%std_dev, d5%std_dev, e%std_dev, i%std_dev, p%std_dev, a%std_dev, l%std_dev, x%std_dev]
+    zp = c_null_ptr
+    if (present(corr)) then
+      zt = transpose(corr)
+      zp = c_loc(zt)
+    end if
+    res = c_section_deflection_point(zv, zs, zp, out%value, out%std_dev, out%note, zg, detail)
+    out%gradient = transpose(zg)
+  end function rm_frame_section_deflection_point_u
+
+  function rm_frame_section_deflection_couple_u(d0, d1, d2, d3, d4, d5, e, i, m, a, l, x, out, detail, corr) result(res)
+    type(measured), intent(in) :: d0, d1, d2, d3, d4, d5, e, i, m, a, l, x
+    type(measured_result), intent(out) :: out
+    type(rm_frame_error_detail), intent(inout), optional :: detail
+    real(c_double), intent(in), optional :: corr(:, :)
+    integer(c_int32_t) :: res
+    real(c_double) :: zv(12), zs(12), zg(12, 2)
+    real(c_double), target :: zt(12, 12)
+    type(c_ptr) :: zp
+    allocate (out%value(2), out%std_dev(2), out%note(2), out%gradient(2, 12))
+    zv = [d0%value, d1%value, d2%value, d3%value, d4%value, d5%value, e%value, i%value, m%value, a%value, l%value, x%value]
+    zs = [d0%std_dev, d1%std_dev, d2%std_dev, d3%std_dev, d4%std_dev, d5%std_dev, e%std_dev, i%std_dev, m%std_dev, a%std_dev, l%std_dev, x%std_dev]
+    zp = c_null_ptr
+    if (present(corr)) then
+      zt = transpose(corr)
+      zp = c_loc(zt)
+    end if
+    res = c_section_deflection_couple(zv, zs, zp, out%value, out%std_dev, out%note, zg, detail)
+    out%gradient = transpose(zg)
+  end function rm_frame_section_deflection_couple_u
+
+  function rm_frame_section_deflection_linear_u(d0, d1, d2, d3, d4, d5, e, i, w1, w2, a, b, l, x, out, detail, corr) result(res)
+    type(measured), intent(in) :: d0, d1, d2, d3, d4, d5, e, i, w1, w2, a, b, l, x
+    type(measured_result), intent(out) :: out
+    type(rm_frame_error_detail), intent(inout), optional :: detail
+    real(c_double), intent(in), optional :: corr(:, :)
+    integer(c_int32_t) :: res
+    real(c_double) :: zv(14), zs(14), zg(14, 2)
+    real(c_double), target :: zt(14, 14)
+    type(c_ptr) :: zp
+    allocate (out%value(2), out%std_dev(2), out%note(2), out%gradient(2, 14))
+    zv = [d0%value, d1%value, d2%value, d3%value, d4%value, d5%value, e%value, i%value, w1%value, w2%value, a%value, b%value, l%value, x%value]
+    zs = [d0%std_dev, d1%std_dev, d2%std_dev, d3%std_dev, d4%std_dev, d5%std_dev, e%std_dev, i%std_dev, w1%std_dev, w2%std_dev, a%std_dev, b%std_dev, l%std_dev, x%std_dev]
+    zp = c_null_ptr
+    if (present(corr)) then
+      zt = transpose(corr)
+      zp = c_loc(zt)
+    end if
+    res = c_section_deflection_linear(zv, zs, zp, out%value, out%std_dev, out%note, zg, detail)
+    out%gradient = transpose(zg)
+  end function rm_frame_section_deflection_linear_u
 
   !> The text of a note.
   function note_text(note) result(res)
