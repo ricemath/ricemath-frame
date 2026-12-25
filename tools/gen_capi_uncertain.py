@@ -12,6 +12,31 @@ MEX_TABLE = pathlib.Path("matlab/src/ricemath_frame_mex_uncertain.h")
 PERL_TABLE = pathlib.Path("perl/lib/Math/RiceMath/Frame/UncertainTable.pm")
 
 # name, rust module, rust name, inputs, number of outputs, release flag
+# Functions whose plain Perl form takes array references (points, vectors). The Perl dispatch treats
+# a reference argument as a measured input, so these stay out of the Perl table until Perl has a
+# form for them.
+PERL_PLAIN_ARRAYS = frozenset(
+    {
+        "frame_global_stiffness",
+        "truss_global_stiffness",
+        "frame_global_geometric_stiffness",
+        "frame3d_global_stiffness",
+        "local_load",
+        "projected_load",
+        "timoshenko_global_stiffness",
+        "released_fixed_end",
+        "spring_fixed_end",
+        "section_forces",
+        "section_deflection",
+        "section_forces_point",
+        "section_forces_couple",
+        "section_forces_linear",
+        "section_deflection_point",
+        "section_deflection_couple",
+        "section_deflection_linear",
+    }
+)
+
 FUNCTIONS = [
     ("frame_local_stiffness", "element", "frame_local_stiffness", "e a i l", 36, False),
     (
@@ -347,6 +372,7 @@ def perl_table() -> str:
     rows = [
         (name, f"[qw({inputs})],", f"{outs},", 1 if rel else 0)
         for name, _mod, _rust, inputs, outs, rel in FUNCTIONS
+        if name not in PERL_PLAIN_ARRAYS
     ]
     wide = [max(len(row[k]) for row in rows) for k in range(3)]
     lines += [
