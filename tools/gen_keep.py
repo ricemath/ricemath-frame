@@ -40,6 +40,7 @@ def generate() -> str:
         "use core::sync::atomic::AtomicPtr;",
         "",
         "/// One pointer to each exported C function of `ricemath-frame-capi`.",
+        "#[rustfmt::skip]",
         "#[used]",
         f"pub(crate) static KEEP: [AtomicPtr<()>; {len(items)}] = [",
     ]

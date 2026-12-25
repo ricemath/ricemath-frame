@@ -4,6 +4,7 @@
 use core::sync::atomic::AtomicPtr;
 
 /// One pointer to each exported C function of `ricemath-frame-capi`.
+#[rustfmt::skip]
 #[used]
 pub(crate) static KEEP: [AtomicPtr<()>; 175] = [
     AtomicPtr::new(ricemath_frame_capi::rm_frame_band_from_dense as *mut ()),
