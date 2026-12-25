@@ -26,8 +26,8 @@ func flatU6(k [6][6]Uncertain, err error) ([]Uncertain, error) {
 	return f, err
 }
 
-func extraCases() []extraCase {
-	cs := []extraCase{
+func extraCasesA() []extraCase {
+	return []extraCase{
 		{
 			name: "fef_thermal", names: []string{"e", "a", "i", "alpha", "dt", "dt_grad", "depth"},
 			x: []float64{200, 0.01, 0.0002, 1.2e-5, 30, 10, 0.3}, limits: []int{0},
@@ -66,6 +66,13 @@ func extraCases() []extraCase {
 				return f, err
 			},
 		},
+	}
+}
+
+func extraCases() []extraCase {
+	cs := make([]extraCase, 0, 11)
+	cs = append(cs, extraCasesA()...)
+	cs = append(cs, []extraCase{
 		{
 			name: "timoshenko_local_stiffness", names: timoshenkoNames, x: []float64{200, 80, 0.01, 0.005, 0.0002, 4},
 			limits: []int{0, 1, 2, 3, 4, 5},
@@ -117,7 +124,7 @@ func extraCases() []extraCase {
 				return []Uncertain{v}, err
 			},
 		},
-	}
+	}...)
 	for _, rel := range []Release{ReleaseNeither, ReleaseStart, ReleaseEnd, ReleaseBoth} {
 		cs = append(cs, extraCase{
 			name: "released_local_stiffness/" + rel.String(), names: []string{"e", "a", "i", "l"},

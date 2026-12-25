@@ -51,7 +51,7 @@ func TestUncertainCoverageOfCHeader(t *testing.T) {
 		t.Fatalf("the header lists only %d functions", len(set))
 	}
 	src := goSources(t)
-	var names []string
+	names := make([]string, 0, len(set))
 	for n := range set {
 		names = append(names, n)
 	}
@@ -87,7 +87,7 @@ func goSources(t *testing.T) string {
 		if strings.HasSuffix(f, "_test.go") {
 			continue
 		}
-		data, err := os.ReadFile(f)
+		data, err := os.ReadFile(filepath.Clean(f))
 		if err != nil {
 			t.Fatal(err)
 		}
