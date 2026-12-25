@@ -60,9 +60,6 @@ func run6(names []string, lim []limit, values, stdDev []float64, corr [][]float6
 	return out, nil
 }
 
-// ptr5 gives the address of a copy of pt.
-func ptr5(pt [5]dual) *[5]dual { return &pt }
-
 // localMatrixD is localMatrix on dual numbers.
 func localMatrixD(pt *[5]dual) [6][6]dual {
 	z := constant(0, len(pt[0].d))
@@ -201,7 +198,8 @@ func ReleasedLocalStiffnessPropagate(values, stdDev []float64, corr [][]float64,
 			return ReleasedLocalStiffness(values[0], values[1], values[2], values[3], release)
 		},
 		func(x []dual) [6][6]dual {
-			k := localMatrixD(ptr5(partsD(x[0], x[1], x[2], x[3])))
+			pt5 := partsD(x[0], x[1], x[2], x[3])
+			k := localMatrixD(&pt5)
 			if release == ReleaseStart || release == ReleaseBoth {
 				condenseD(&k, 2)
 			}
@@ -262,7 +260,8 @@ func SpringLocalStiffnessPropagate(values, stdDev []float64, corr [][]float64) (
 			one := constant(1, 6)
 			t := one.sub(h.div(da).mul(h.div(dd)))
 			inv := [3]dual{one.div(da).div(t), h.div(da).div(dd).neg().div(t), one.div(dd).div(t)}
-			orig := localMatrixD(ptr5(partsD(e, a, i, l)))
+			pt5 := partsD(e, a, i, l)
+			orig := localMatrixD(&pt5)
 			out := orig
 			for xi := range out {
 				for yi := range out[xi] {
