@@ -1,7 +1,6 @@
 //! Fixed-end forces of a linearly varying transverse load and of axial member loads.
 //!
-//! Status: implemented. Row `VARYING-AND-AXIAL-LOADS` writes this module and its test file
-//! `tests/varying.rs`, and sets `status: implemented` in `spec/varying.yaml`.
+//! The specification is in `spec/varying.yaml` and the tests are in `tests/varying.rs`.
 //!
 //! The result `[N1, V1, M1, N2, V2, M2]` is in local axes, as in the module `fixed_end`: the
 //! forces and moments that the two fixed ends apply to the member. A transverse load is

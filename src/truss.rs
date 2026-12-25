@@ -1,8 +1,7 @@
 //! Linear elastic analysis of a plane truss: displacements, reactions and bar forces.
 //!
-//! Status: implemented. Row `TRUSS-SOLVE` writes this module and its test file `tests/truss.rs`,
-//! and sets `status: implemented` in `spec/truss.yaml`. Initial strains and settlements
-//! are specified in `spec/truss_imposed.yaml` (row `TRUSS-INITIAL-STRAIN-AND-SETTLEMENT`).
+//! The specification is in `spec/truss.yaml` and the tests are in `tests/truss.rs`.
+//! Initial strains and settlements are specified in `spec/truss_imposed.yaml`.
 //!
 //! The model is `crate::model::Truss` (nodes, bars, supports, nodal loads). A node has the
 //! degrees of freedom `ux, uy`: global index `2 * node + j`. Results go into caller slices:

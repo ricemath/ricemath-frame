@@ -250,6 +250,10 @@ step "plain-language pages: self-test and check (standard-library check)"
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
 
+step "user-facing text has no internal work words"
+python3 -I tools/check_user_text.py --self-test
+python3 -I tools/check_user_text.py
+
 step "COBOL: fixtures and C results through GnuCOBOL 3 or later, static and shared library"
 require_tool cobc
 cobc_line=$(cobc --version) || fail "cannot run cobc --version"
