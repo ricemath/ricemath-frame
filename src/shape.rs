@@ -60,8 +60,8 @@ pub(crate) fn no_seam<T: Float, const N: usize, const M: usize>(
 }
 
 /// Seam rule for a jump of `step` in output `out` at the station `at` (input `x` meets input `a`).
-/// The jump is a step above 1e-4 of the result (1 % of a 1 % std_dev). The output is unavailable
-/// when `x - a` is within 2 std_dev of 0 (the correlation of `a` and `x` counts).
+/// The jump is a step above 1e-4 of the result (1 % of a 1 % `std_dev`). The output is unavailable
+/// when `x - a` is within 2 `std_dev` of 0 (the correlation of `a` and `x` counts).
 pub(crate) fn jump_at<T: Float, const N: usize, const M: usize>(
     (a, x): (usize, usize),
     step: T,
