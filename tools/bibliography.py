@@ -442,7 +442,8 @@ def readme_line(ctx: Ctx) -> str:
     return (
         f"Sources: {done} of {total} public functions have a complete source and method record; "
         "the rest are in docs/missing-citations.txt; "
-        "see [the bibliography](docs/pages/bibliography.md)."
+        "see [the bibliography]"
+        "(https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/bibliography.md)."
     )
 
 

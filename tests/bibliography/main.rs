@@ -48,8 +48,8 @@ fn run(base: &Path, flag: &str) -> (bool, String) {
         .current_dir(root())
         .output()
         .unwrap();
-    let text = String::from_utf8_lossy(&out.stderr).into_owned()
-        + &String::from_utf8_lossy(&out.stdout);
+    let text =
+        String::from_utf8_lossy(&out.stderr).into_owned() + &String::from_utf8_lossy(&out.stdout);
     (out.status.success(), text)
 }
 
@@ -85,7 +85,8 @@ fn sample_passes() {
 // Given a new public function with no entry, when the check runs, then it fails and names it.
 #[test]
 fn new_function_without_entry_fails() {
-    let src = "/// A.\npub fn alpha() {}\n\n/// B.\npub fn beta() {}\n\n/// G.\npub fn gamma() {}\n";
+    let src =
+        "/// A.\npub fn alpha() {}\n\n/// B.\npub fn beta() {}\n\n/// G.\npub fn gamma() {}\n";
     fails_with("noentry", &[("src/m.rs", src)], "gamma: no entry");
 }
 
@@ -129,7 +130,11 @@ fn unknown_name_fails() {
         ("docs/missing-citations.txt", gaps),
         ("docs/bibliography/first-gaps.txt", gaps),
     ];
-    fails_with("ghost", &both, "ghost: in the gap list but not a public function");
+    fails_with(
+        "ghost",
+        &both,
+        "ghost: in the gap list but not a public function",
+    );
 }
 
 // Given a ref that names no work, when the check runs, then it fails.
@@ -200,8 +205,13 @@ fn changed_written_file_fails() {
 // check runs, then it fails.
 #[test]
 fn spec_read_above_register_fails() {
-    let spec = "citations:\n  - source: \"x\"\n    work: w1\n    read: direct\n    locator: \"p. 1\"\n";
-    fails_with("spec", &[("spec/m.yaml", spec)], "says more than the register");
+    let spec =
+        "citations:\n  - source: \"x\"\n    work: w1\n    read: direct\n    locator: \"p. 1\"\n";
+    fails_with(
+        "spec",
+        &[("spec/m.yaml", spec)],
+        "says more than the register",
+    );
 }
 
 // Given the library before and after this row, when the check runs on this repository, then
