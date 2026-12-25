@@ -1,1 +1,2 @@
 Plan: add tests/tool_present/mod.rs, guard tests that spawn programs; verify with restricted PATH.
+- 2026-12-25T16:47:13Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: capi/tests/c_release_workflow.rs, capi/tests/outside_program/mod.rs, docs/worker-notes/demand-98bf48b35ca44da89cd0538c87ad14ba.md, tests/outside_program/mod.rs, tests/sverif.rs, tests/uncertain_scope_forms.rs, tools/gate.sh.
