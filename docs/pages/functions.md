@@ -107,6 +107,7 @@ The library only calculates forces and movements. It does not say if a design is
 - **Result:** the number `n * (n + 1)`.
 - **It fails when:** it does not return an error. A very large `n` makes the number too big for the type.
 - **Method:** It multiplies `n` by `n + 1`.
+- **Sources:** none named; method in docs/methods/model.md#work_len; record complete.
 ### Truss::dofs
 **In plain words:** Tells you how many ways the nodes of a truss can move. You need this number to size the lists for `truss_solve`.
 
@@ -118,6 +119,7 @@ The library only calculates forces and movements. It does not say if a design is
 - **Result:** a whole number: 2 for each node.
 - **It fails when:** it does not fail.
 - **Method:** It multiplies the node count by 2.
+- **Sources:** none named; method in docs/methods/model.md#trussdofs; record complete.
 ### Frame::dofs
 **In plain words:** Tells you how many ways the nodes of a frame can move. You need this number to size the lists for `frame_solve`.
 
@@ -129,6 +131,7 @@ The library only calculates forces and movements. It does not say if a design is
 - **Result:** a whole number: 3 for each node.
 - **It fails when:** it does not fail.
 - **Method:** It multiplies the node count by 3.
+- **Sources:** none named; method in docs/methods/model.md#framedofs; record complete.
 ### Truss::check
 **In plain words:** Checks that a truss description is complete and makes sense. Use it before you trust the data of a model.
 
@@ -140,6 +143,7 @@ The library only calculates forces and movements. It does not say if a design is
 - **Result:** nothing when the model is valid.
 - **It fails when:** a number is not finite, a node number does not exist, a bar has no valid length or property, a support has a rotation, or a load has a moment.
 - **Method:** It tests each part of the model in a fixed order and stops at the first fault.
+- **Sources:** none named; method in docs/methods/model.md#trusscheck; record complete.
 ### Frame::check
 **In plain words:** Checks that a frame description is complete and makes sense. Use it before you trust the data of a model.
 
@@ -151,6 +155,7 @@ The library only calculates forces and movements. It does not say if a design is
 - **Result:** nothing when the model is valid.
 - **It fails when:** a number is not finite, a node or member number does not exist, a member has no valid length or property, or a support is both fixed and on a spring.
 - **Method:** It tests each part of the model in a fixed order and stops at the first fault.
+- **Sources:** none named; method in docs/methods/model.md#framecheck; record complete.
 
 ## Member stiffness
 ### frame_local_stiffness
@@ -164,6 +169,7 @@ The library only calculates forces and movements. It does not say if a design is
 - **Result:** a 6 by 6 table in the order `[u1, v1, turn1, u2, v2, turn2]`: along, across and turn at the start, then at the end.
 - **It fails when:** `e`, `a`, `i` or `l` is not finite or not more than 0, or a result is not finite (error `NoValue`).
 - **Method:** It builds the table of the Euler-Bernoulli beam from `EA/l` and the bending terms `12EI/l³`, `6EI/l²`, `4EI/l` and `2EI/l`.
+- **Sources:** mcguire2000; method in docs/methods/element.md#frame_local_stiffness; record complete.
 ### frame_global_stiffness
 **In plain words:** Tells you how stiff one beam is, when it lies at any angle in the structure. You give the two end points of the beam.
 
@@ -175,6 +181,7 @@ The library only calculates forces and movements. It does not say if a design is
 - **Result:** a 6 by 6 table in global axes, in the order `[x1, y1, turn1, x2, y2, turn2]`.
 - **It fails when:** `e`, `a` or `i` is not finite or not more than 0, a point is not finite, the two points are the same, or a result is not finite.
 - **Method:** It builds the local table and turns it into global axes with the angle of the beam.
+- **Sources:** mcguire2000; method in docs/methods/element.md#frame_global_stiffness; record complete.
 ### truss_global_stiffness
 **In plain words:** Tells you how stiff one truss bar is, when it lies at any angle. A truss bar only pulls or pushes along its length.
 
@@ -186,6 +193,7 @@ The library only calculates forces and movements. It does not say if a design is
 - **Result:** a 4 by 4 table in the order `[x1, y1, x2, y2]`.
 - **It fails when:** `e` or `a` is not finite or not more than 0, a point is not finite, the two points are the same, or a result is not finite.
 - **Method:** It multiplies the axial stiffness `EA/l` by the products of the direction cosines of the bar.
+- **Sources:** mcguire2000; method in docs/methods/element.md#truss_global_stiffness; record complete.
 ### released_local_stiffness
 **In plain words:** Tells you how stiff a beam is when one or both ends have a hinge. Use it for a beam that is pinned to its neighbour.
 
@@ -197,6 +205,7 @@ The library only calculates forces and movements. It does not say if a design is
 - **Result:** a 6 by 6 table in local axes. A hinged end carries no moment.
 - **It fails when:** `e`, `a`, `i` or `l` is not finite or not more than 0, or a result is not finite.
 - **Method:** It removes the turn of the hinged end from the full table by static condensation.
+- **Sources:** none named; method in docs/methods/release.md#released_local_stiffness; record complete.
 
 ## Loads on one member
 Each function in this group gives six fixed-end forces in local axes. The order is `[axial1, shear1, moment1, axial2, shear2, moment2]`. A transverse load acts along local y. A negative value is down on a horizontal member.
@@ -214,6 +223,7 @@ Each function in this group gives six fixed-end forces in local axes. The order 
 - **Result:** six end forces. The shear is `-w·l/2` at each end. The moments are `-w·l²/12` at the start and `w·l²/12` at the end.
 - **It fails when:** `w` is not finite, `l` is not finite or not more than 0, or a result is not finite.
 - **Method:** It uses the closed formula for a beam with both ends held.
+- **Sources:** none named; method in docs/methods/fixed_end.md#fef_uniform; record complete.
 ### fef_partial_uniform
 **In plain words:** Tells you the end forces of a beam when an even load covers only a part of it. Use it for a stack of goods on a part of a beam.
 
@@ -225,6 +235,7 @@ Each function in this group gives six fixed-end forces in local axes. The order 
 - **Result:** six end forces.
 - **It fails when:** `w` is not finite, `l` is not finite or not more than 0, `a` is outside 0 to `l`, `b` is not more than `a` or is more than `l`, or a result is not finite.
 - **Method:** It integrates the load against the beam shape functions with an exact three-point Gauss-Legendre rule.
+- **Sources:** none named; method in docs/methods/fixed_end.md#fef_partial_uniform; record complete.
 ### fef_point
 **In plain words:** Tells you the end forces of a beam that carries one force at one place. Use it for a machine that stands on a beam.
 
@@ -236,6 +247,7 @@ Each function in this group gives six fixed-end forces in local axes. The order 
 - **Result:** six end forces.
 - **It fails when:** `p` is not finite, `l` is not finite or not more than 0, `a` is outside 0 to `l`, or a result is not finite.
 - **Method:** It uses the beam shape functions at the place of the force.
+- **Sources:** none named; method in docs/methods/fixed_end.md#fef_point; record complete.
 ### fef_couple
 **In plain words:** Tells you the end forces of a beam that carries one turning force at one place. Use it for a bracket that pushes a moment into a beam.
 
@@ -247,6 +259,7 @@ Each function in this group gives six fixed-end forces in local axes. The order 
 - **Result:** six end forces.
 - **It fails when:** `m` is not finite, `l` is not finite or not more than 0, `a` is outside 0 to `l`, or a result is not finite.
 - **Method:** It uses the slopes of the beam shape functions at the place of the moment.
+- **Sources:** none named; method in docs/methods/fixed_end.md#fef_couple; record complete.
 ### fef_uniform_batch
 **In plain words:** Does the work of `fef_uniform` for many members in one call. Each result has the same bits as the single call.
 
@@ -289,6 +302,7 @@ Each function in this group gives six fixed-end forces in local axes. The order 
 
 - **Result:** the text `scalar` when the `simd` feature is off or the processor does not support it; `avx2` (x86-64) or `neon` (ARM64) when the `simd` feature is on and the processor supports it.
 - **Method:** The function checks at run time whether the `simd` kernel can run. If it can, it names that kernel; if not, it names `scalar`.
+- **Sources:** none named; method in docs/methods/kernel.md#batch_kernel; record complete.
 ### fef_linear
 **In plain words:** Tells you the end forces of a beam that carries a load that grows or falls in a straight line. Use it for the push of soil or water on a wall.
 
@@ -333,6 +347,7 @@ Each function in this group gives six fixed-end forces in local axes. The order 
 - **Result:** six end forces in local axes: an axial pair and a moment pair.
 - **It fails when:** `e`, `a`, `i` or `depth` is not finite or not more than 0, `alpha`, `dt` or `dt_grad` is not finite, or a result is not finite.
 - **Method:** It multiplies the strain from the heat by the axial and bending stiffness.
+- **Sources:** none named; method in docs/methods/thermal.md#fef_thermal; record complete.
 ### released_fixed_end
 **In plain words:** Changes the end forces of a load when a member has a hinge. Use it after one of the `fef_` functions, for a member with a hinge.
 
@@ -344,6 +359,7 @@ Each function in this group gives six fixed-end forces in local axes. The order 
 - **Result:** six end forces for the member with the hinge.
 - **It fails when:** `l` is not finite or not more than 0, a value of `fef` is not finite, or a result is not finite.
 - **Method:** It removes the moment of each hinged end by static condensation.
+- **Sources:** none named; method in docs/methods/release.md#released_fixed_end; record complete.
 
 ## Loads in other directions
 ### local_load
@@ -357,6 +373,7 @@ Each function in this group gives six fixed-end forces in local axes. The order 
 - **Result:** two numbers `[along, across]`, the load for each length in local axes.
 - **It fails when:** `qx` or `qy` is not finite, a point is not finite, the two points are the same, or a result is not finite.
 - **Method:** It rotates the load by the angle of the member.
+- **Sources:** none named; method in docs/methods/projection.md#local_load; record complete.
 ### projected_load
 **In plain words:** Turns a vertical load that is given for each horizontal length into a load for each member length. Use it for snow on a sloping roof rafter.
 
@@ -368,6 +385,7 @@ Each function in this group gives six fixed-end forces in local axes. The order 
 - **Result:** two numbers `[along, across]`, the load for each member length in local axes.
 - **It fails when:** `qy` is not finite, a point is not finite, the two points are the same, or a result is not finite.
 - **Method:** It scales the vertical load to a load for each member length, then splits it into the local axes.
+- **Sources:** none named; method in docs/methods/projection.md#projected_load; record complete.
 
 ## Solving a model
 ### truss_solve
@@ -381,6 +399,7 @@ Each function in this group gives six fixed-end forces in local axes. The order 
 - **Result:** `disp` holds the movement of each node. `react` holds the support force at each degree of freedom.
 - **It fails when:** the model is not valid, a list has the wrong length, the truss is a mechanism (error `Unstable`, with the degree of freedom that failed), or a result is not finite.
 - **Method:** It builds the stiffness matrix of the whole truss, solves `K u = P` with an LDLT factorization, then finds the reactions.
+- **Sources:** none named; method in docs/methods/truss.md#truss_solve; record complete.
 ### bar_forces
 **In plain words:** Tells you the pull or push in each bar of a truss after you solved it. Use it when you want to know which bars are in tension.
 
@@ -392,6 +411,7 @@ Each function in this group gives six fixed-end forces in local axes. The order 
 - **Result:** `out` holds the axial force of each bar. A pull is positive.
 - **It fails when:** the model is not valid, `disp` or `out` has the wrong length, or a result is not finite. It does not check that the truss is stable.
 - **Method:** It multiplies the stiffness of each bar by the change of its length.
+- **Sources:** none named; method in docs/methods/truss.md#bar_forces; record complete.
 ### frame_solve
 **In plain words:** Tells you how a whole frame moves under its loads, and what force and moment each support gives. Use it for any frame of beams, with or without hinges.
 
@@ -403,6 +423,7 @@ Each function in this group gives six fixed-end forces in local axes. The order 
 - **Result:** `disp` holds the movement and turn of each node. `react` holds the support force or moment at each degree of freedom.
 - **It fails when:** the model is not valid, a list has the wrong length, the frame is a mechanism (error `Unstable`), or a result is not finite.
 - **Method:** It builds the stiffness matrix of the whole frame, solves `K u = P` with an LDLT factorization, then finds the reactions.
+- **Sources:** mcguire2000; method in docs/methods/frame.md#frame_solve; record complete.
 ### member_end_forces
 **In plain words:** Tells you the forces at both ends of each member after you solved a frame. Use it to see what each beam carries.
 
@@ -427,6 +448,7 @@ Each function in this group gives six fixed-end forces in local axes. The order 
 - **Result:** three numbers `[N, V, M]` at `x`.
 - **It fails when:** a value of `q`, `w` or `n` is not finite, `l` is not finite or not more than 0, `x` is outside 0 to `l`, or a result is not finite.
 - **Method:** It starts from the forces at the start end and adds the effect of the even loads up to `x`.
+- **Sources:** none named; method in docs/methods/diagram.md#section_forces; record complete.
 ### section_deflection
 **In plain words:** Tells you how far a member bends at one place along its length. Use it to check the sag of a beam.
 
@@ -438,6 +460,7 @@ Each function in this group gives six fixed-end forces in local axes. The order 
 - **Result:** two numbers `[u, v]`: the movement along the member and across it at `x`.
 - **It fails when:** a value of `d` or `w` is not finite, `e`, `i` or `l` is not finite or not more than 0, `x` is outside 0 to `l`, or a result is not finite.
 - **Method:** It mixes the end movements with the beam shape functions and adds the extra sag from the even load.
+- **Sources:** none named; method in docs/methods/diagram.md#section_deflection; record complete.
 
 ## Numbers with an uncertainty
 

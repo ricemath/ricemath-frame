@@ -330,8 +330,10 @@ def edit_doc(lines, index, new):
     while start > 0 and lines[start - 1].lstrip().startswith("///"):
         start -= 1
     indent = lines[end][: len(lines[end]) - len(lines[end].lstrip())]
-    block = [f"{indent}/// {text}" for text in ["# References", *new]]
+    block = [f"{indent}///" if not text else f"{indent}/// {text}" for text in ["", "# References", *new]]
     cut = next((n for n in range(start, end + 1) if lines[n].strip() == "/// # References"), end + 1)
+    if cut > start and lines[cut - 1].strip() == "///":
+        cut -= 1
     lines[cut : end + 1] = block
 
 
@@ -397,9 +399,15 @@ def make_readme(ctx):
     path = ctx["root"] / "README.md"
     if not path.is_file():
         return None
-    lines = [ln for ln in path.read_text(encoding="utf-8").split("\n") if not ln.startswith("Sources: ")]
+    lines = []
+    for ln in path.read_text(encoding="utf-8").split("\n"):
+        if lines and lines[-1].startswith("Sources: ") and not ln.strip():
+            lines.pop()
+            continue
+        lines.append(ln)
+    lines = [ln for ln in lines if not ln.startswith("Sources: ")]
     at = next((n for n, ln in enumerate(lines) if ln.startswith("**Languages:**")), 0)
-    lines[at + 1 : at + 1] = ["", readme_line(ctx)]
+    lines[at + 2 : at + 2] = [readme_line(ctx), ""]
     return "\n".join(lines)
 
 

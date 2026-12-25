@@ -80,6 +80,10 @@ use crate::uncertain::Limit;
 ///
 /// [`crate::fef_axial_uniform`] represents mechanical axial loading;
 /// [`crate::released_fixed_end`] applies hinges; [`crate::frame_solve`] uses these member loads.
+///
+/// # References
+/// - Method: docs/methods/thermal.md, section fef_thermal.
+/// - Kind: derived.
 pub fn fef_thermal<T: Float>(
     e: T,
     a: T,

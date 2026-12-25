@@ -161,6 +161,10 @@ fn axial<T: Float>(t: &Truss<'_, T>, b: &Bar<T>, u: &[T], strain: T) -> Result<[
 ///
 /// [`bar_forces`] recovers axial forces from displacements; [`crate::frame_solve`]
 /// includes bending; [`crate::work_len`] sizes caller workspace.
+///
+/// # References
+/// - Method: docs/methods/truss.md, section truss_solve.
+/// - Kind: derived.
 pub fn truss_solve<T: Float>(
     truss: &Truss<'_, T>,
     work: &mut [T],
@@ -315,6 +319,10 @@ fn recover<T: Float>(t: &Truss<'_, T>, strain: &[T], u: &[T], r: &mut [T]) -> Re
 ///
 /// [`truss_solve`] computes displacements and reactions; [`crate::member_end_forces`]
 /// recovers frame forces and moments; [`crate::truss_global_stiffness`] gives a bar matrix.
+///
+/// # References
+/// - Method: docs/methods/truss.md, section bar_forces.
+/// - Kind: derived.
 pub fn bar_forces<T: Float>(truss: &Truss<'_, T>, disp: &[T], out: &mut [T]) -> Result<(), Error> {
     truss.check()?;
     if disp.len() != truss.dofs() {
@@ -350,6 +358,11 @@ fn check_strain<T: Float>(t: &Truss<'_, T>, strain: &[T]) -> Result<(), Error> {
 /// ```
 /// # See also
 /// [`bar_forces_imposed`], [`truss_solve`].
+///
+/// # References
+/// - Method: docs/methods/truss.md, section truss_solve_imposed.
+/// - Kind: textbook.
+/// - see-also: McGuire, William, Gallagher, Richard H., Ziemian, Ronald D., Matrix Structural Analysis, locator missing; read: none.
 pub fn truss_solve_imposed<T: Float>(
     truss: &Truss<'_, T>,
     strain: &[T],
@@ -389,6 +402,11 @@ pub fn truss_solve_imposed<T: Float>(
 /// ```
 /// # See also
 /// [`truss_solve_imposed`], [`bar_forces`].
+///
+/// # References
+/// - Method: docs/methods/truss.md, section bar_forces_imposed.
+/// - Kind: textbook.
+/// - see-also: McGuire, William, Gallagher, Richard H., Ziemian, Ronald D., Matrix Structural Analysis, locator missing; read: none.
 pub fn bar_forces_imposed<T: Float>(
     truss: &Truss<'_, T>,
     strain: &[T],

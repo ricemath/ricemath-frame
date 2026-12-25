@@ -132,6 +132,10 @@ fn check_position<T: Float>(a: T, l: T) -> Result<(), Error> {
 /// - [`fef_partial_uniform`]: uniform load on `[a, b]`.
 /// - [`fef_linear`](crate::fef_linear): linearly varying load.
 /// - [`fef_axial_uniform`](crate::fef_axial_uniform): load along the axis.
+///
+/// # References
+/// - Method: docs/methods/fixed_end.md, section fef_uniform.
+/// - Kind: derived.
 pub fn fef_uniform<T: Float>(w: T, l: T) -> Result<[T; 6], Error> {
     check_finite("w", &[w])?;
     check_positive("l", l)?;
@@ -184,6 +188,10 @@ pub fn fef_uniform<T: Float>(w: T, l: T) -> Result<[T; 6], Error> {
 /// - [`fef_uniform`]: uniform load on the whole member.
 /// - [`fef_point`]: transverse point load.
 /// - [`fef_linear`](crate::fef_linear): linearly varying load.
+///
+/// # References
+/// - Method: docs/methods/fixed_end.md, section fef_partial_uniform.
+/// - Kind: derived.
 pub fn fef_partial_uniform<T: Float>(w: T, a: T, b: T, l: T) -> Result<[T; 6], Error> {
     check_finite("w", &[w])?;
     check_positive("l", l)?;
@@ -236,6 +244,10 @@ pub fn fef_partial_uniform<T: Float>(w: T, a: T, b: T, l: T) -> Result<[T; 6], E
 /// - [`fef_couple`]: applied couple.
 /// - [`fef_uniform`]: uniform load on the whole member.
 /// - [`fef_axial_point`](crate::fef_axial_point): force along the axis.
+///
+/// # References
+/// - Method: docs/methods/fixed_end.md, section fef_point.
+/// - Kind: derived.
 pub fn fef_point<T: Float>(p: T, a: T, l: T) -> Result<[T; 6], Error> {
     check_finite("p", &[p])?;
     check_positive("l", l)?;
@@ -284,6 +296,10 @@ pub fn fef_point<T: Float>(p: T, a: T, l: T) -> Result<[T; 6], Error> {
 ///
 /// - [`fef_point`]: transverse point load.
 /// - [`NodalLoad`](crate::NodalLoad): a moment on a node.
+///
+/// # References
+/// - Method: docs/methods/fixed_end.md, section fef_couple.
+/// - Kind: derived.
 pub fn fef_couple<T: Float>(m: T, a: T, l: T) -> Result<[T; 6], Error> {
     check_finite("m", &[m])?;
     check_positive("l", l)?;

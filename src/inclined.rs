@@ -43,6 +43,10 @@ fn rot2<T: Float>(v: &mut [T], at: usize, cos: T, sin: T, back: bool) {
 /// ```
 /// # See also
 /// - [`inclined_restrain`]: applies it to a system.
+///
+/// # References
+/// - Method: docs/methods/inclined.md, section inclined_rotation.
+/// - Kind: definition.
 pub fn inclined_rotation<T: Float>(cos: T, sin: T) -> Result<[[T; 3]; 3], Error> {
     check_axes(cos, sin)?;
     let (z, o) = (T::ZERO, T::ONE);
@@ -71,6 +75,10 @@ pub fn inclined_rotation<T: Float>(cos: T, sin: T) -> Result<[[T; 3]; 3], Error>
 /// ```
 /// # See also
 /// - [`inclined_rotation`]: the matrix `T`.
+///
+/// # References
+/// - Method: docs/methods/inclined.md, section inclined_restrain.
+/// - Kind: derived.
 pub fn inclined_restrain<T: Float>(
     k: &mut [T],
     f: &mut [T],
@@ -121,6 +129,10 @@ pub fn inclined_restrain<T: Float>(
 /// ```
 /// # See also
 /// - [`inclined_restrain`]: the forward rotation.
+///
+/// # References
+/// - Method: docs/methods/inclined.md, section inclined_restore.
+/// - Kind: derived.
 pub fn inclined_restore<T: Float>(v: &mut [T], node: usize, cos: T, sin: T) -> Result<(), Error> {
     check_axes(cos, sin)?;
     if 3 * node + 3 > v.len() {
