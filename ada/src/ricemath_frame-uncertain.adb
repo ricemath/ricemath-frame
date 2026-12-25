@@ -248,49 +248,91 @@ is
      External_Name => "rm_frame_released_local_stiffness_propagate";
 
    function Frame_Global_Stiffness_C
-     (Value, Std_Dev, Corr, Out_Value, Out_Std_Dev, Out_Note, Out_Grad,
+     (Value,
+      Std_Dev,
+      Corr,
+      Out_Value,
+      Out_Std_Dev,
+      Out_Note,
+      Out_Grad,
       Detail : System.Address) return Interfaces.C.int
    with
      Import,
      Convention    => C,
      External_Name => "rm_frame_frame_global_stiffness_propagate";
    function Truss_Global_Stiffness_C
-     (Value, Std_Dev, Corr, Out_Value, Out_Std_Dev, Out_Note, Out_Grad,
+     (Value,
+      Std_Dev,
+      Corr,
+      Out_Value,
+      Out_Std_Dev,
+      Out_Note,
+      Out_Grad,
       Detail : System.Address) return Interfaces.C.int
    with
      Import,
      Convention    => C,
      External_Name => "rm_frame_truss_global_stiffness_propagate";
    function Frame_Global_Geometric_Stiffness_C
-     (Value, Std_Dev, Corr, Out_Value, Out_Std_Dev, Out_Note, Out_Grad,
+     (Value,
+      Std_Dev,
+      Corr,
+      Out_Value,
+      Out_Std_Dev,
+      Out_Note,
+      Out_Grad,
       Detail : System.Address) return Interfaces.C.int
    with
      Import,
      Convention    => C,
      External_Name => "rm_frame_frame_global_geometric_stiffness_propagate";
    function Frame3d_Global_Stiffness_C
-     (Value, Std_Dev, Corr, Out_Value, Out_Std_Dev, Out_Note, Out_Grad,
+     (Value,
+      Std_Dev,
+      Corr,
+      Out_Value,
+      Out_Std_Dev,
+      Out_Note,
+      Out_Grad,
       Detail : System.Address) return Interfaces.C.int
    with
      Import,
      Convention    => C,
      External_Name => "rm_frame_frame3d_global_stiffness_propagate";
    function Local_Load_C
-     (Value, Std_Dev, Corr, Out_Value, Out_Std_Dev, Out_Note, Out_Grad,
+     (Value,
+      Std_Dev,
+      Corr,
+      Out_Value,
+      Out_Std_Dev,
+      Out_Note,
+      Out_Grad,
       Detail : System.Address) return Interfaces.C.int
    with
      Import,
      Convention    => C,
      External_Name => "rm_frame_local_load_propagate";
    function Projected_Load_C
-     (Value, Std_Dev, Corr, Out_Value, Out_Std_Dev, Out_Note, Out_Grad,
+     (Value,
+      Std_Dev,
+      Corr,
+      Out_Value,
+      Out_Std_Dev,
+      Out_Note,
+      Out_Grad,
       Detail : System.Address) return Interfaces.C.int
    with
      Import,
      Convention    => C,
      External_Name => "rm_frame_projected_load_propagate";
    function Timoshenko_Global_Stiffness_C
-     (Value, Std_Dev, Corr, Out_Value, Out_Std_Dev, Out_Note, Out_Grad,
+     (Value,
+      Std_Dev,
+      Corr,
+      Out_Value,
+      Out_Std_Dev,
+      Out_Note,
+      Out_Grad,
       Detail : System.Address) return Interfaces.C.int
    with
      Import,
@@ -306,63 +348,117 @@ is
      Convention    => C,
      External_Name => "rm_frame_released_fixed_end_propagate";
    function Spring_Fixed_End_C
-     (Value, Std_Dev, Corr, Out_Value, Out_Std_Dev, Out_Note, Out_Grad,
+     (Value,
+      Std_Dev,
+      Corr,
+      Out_Value,
+      Out_Std_Dev,
+      Out_Note,
+      Out_Grad,
       Detail : System.Address) return Interfaces.C.int
    with
      Import,
      Convention    => C,
      External_Name => "rm_frame_spring_fixed_end_propagate";
    function Section_Forces_C
-     (Value, Std_Dev, Corr, Out_Value, Out_Std_Dev, Out_Note, Out_Grad,
+     (Value,
+      Std_Dev,
+      Corr,
+      Out_Value,
+      Out_Std_Dev,
+      Out_Note,
+      Out_Grad,
       Detail : System.Address) return Interfaces.C.int
    with
      Import,
      Convention    => C,
      External_Name => "rm_frame_section_forces_propagate";
    function Section_Deflection_C
-     (Value, Std_Dev, Corr, Out_Value, Out_Std_Dev, Out_Note, Out_Grad,
+     (Value,
+      Std_Dev,
+      Corr,
+      Out_Value,
+      Out_Std_Dev,
+      Out_Note,
+      Out_Grad,
       Detail : System.Address) return Interfaces.C.int
    with
      Import,
      Convention    => C,
      External_Name => "rm_frame_section_deflection_propagate";
    function Section_Forces_Point_C
-     (Value, Std_Dev, Corr, Out_Value, Out_Std_Dev, Out_Note, Out_Grad,
+     (Value,
+      Std_Dev,
+      Corr,
+      Out_Value,
+      Out_Std_Dev,
+      Out_Note,
+      Out_Grad,
       Detail : System.Address) return Interfaces.C.int
    with
      Import,
      Convention    => C,
      External_Name => "rm_frame_section_forces_point_propagate";
    function Section_Forces_Couple_C
-     (Value, Std_Dev, Corr, Out_Value, Out_Std_Dev, Out_Note, Out_Grad,
+     (Value,
+      Std_Dev,
+      Corr,
+      Out_Value,
+      Out_Std_Dev,
+      Out_Note,
+      Out_Grad,
       Detail : System.Address) return Interfaces.C.int
    with
      Import,
      Convention    => C,
      External_Name => "rm_frame_section_forces_couple_propagate";
    function Section_Forces_Linear_C
-     (Value, Std_Dev, Corr, Out_Value, Out_Std_Dev, Out_Note, Out_Grad,
+     (Value,
+      Std_Dev,
+      Corr,
+      Out_Value,
+      Out_Std_Dev,
+      Out_Note,
+      Out_Grad,
       Detail : System.Address) return Interfaces.C.int
    with
      Import,
      Convention    => C,
      External_Name => "rm_frame_section_forces_linear_propagate";
    function Section_Deflection_Point_C
-     (Value, Std_Dev, Corr, Out_Value, Out_Std_Dev, Out_Note, Out_Grad,
+     (Value,
+      Std_Dev,
+      Corr,
+      Out_Value,
+      Out_Std_Dev,
+      Out_Note,
+      Out_Grad,
       Detail : System.Address) return Interfaces.C.int
    with
      Import,
      Convention    => C,
      External_Name => "rm_frame_section_deflection_point_propagate";
    function Section_Deflection_Couple_C
-     (Value, Std_Dev, Corr, Out_Value, Out_Std_Dev, Out_Note, Out_Grad,
+     (Value,
+      Std_Dev,
+      Corr,
+      Out_Value,
+      Out_Std_Dev,
+      Out_Note,
+      Out_Grad,
       Detail : System.Address) return Interfaces.C.int
    with
      Import,
      Convention    => C,
      External_Name => "rm_frame_section_deflection_couple_propagate";
    function Section_Deflection_Linear_C
-     (Value, Std_Dev, Corr, Out_Value, Out_Std_Dev, Out_Note, Out_Grad,
+     (Value,
+      Std_Dev,
+      Corr,
+      Out_Value,
+      Out_Std_Dev,
+      Out_Note,
+      Out_Grad,
       Detail : System.Address) return Interfaces.C.int
    with
      Import,
@@ -629,8 +725,8 @@ is
    end Released_Local_Stiffness;
 
    function Frame_Global_Stiffness
-     (E, A, I, S0, S1, T0, T1 : Measured;
-      Corr                    : Correlation := No_Correlation) return Result is
+     (E, A, I, S0, S1, T0, T1 : Measured; Corr : Correlation := No_Correlation)
+      return Result is
    begin
       return
         Run
@@ -663,7 +759,8 @@ is
 
    function Frame3d_Global_Stiffness
      (E, G, Area, Iy, Iz, J, S0, S1, S2, T0, T1, T2, U0, U1, U2 : Measured;
-      Corr : Correlation := No_Correlation) return Result is
+      Corr                                                      :
+        Correlation := No_Correlation) return Result is
    begin
       return
         Run
@@ -703,8 +800,8 @@ is
    function Released_Fixed_End
      (L, F0, F1, F2, F3, F4, F5 : Measured;
       Ends                      : Release_Kind;
-      Corr                      : Correlation := No_Correlation)
-      return Result is
+      Corr                      : Correlation := No_Correlation) return Result
+   is
    begin
       return
         Run
@@ -731,7 +828,7 @@ is
 
    function Section_Forces
      (Q0, Q1, Q2, Q3, Q4, Q5, W, N, L, X : Measured;
-      Corr                                : Correlation := No_Correlation)
+      Corr                               : Correlation := No_Correlation)
       return Result is
    begin
       return
@@ -783,7 +880,8 @@ is
 
    function Section_Forces_Linear
      (Q0, Q1, Q2, Q3, Q4, Q5, W1, W2, A, B, L, X : Measured;
-      Corr : Correlation := No_Correlation) return Result is
+      Corr                                       : Correlation :=
+        No_Correlation) return Result is
    begin
       return
         Run
@@ -821,7 +919,8 @@ is
 
    function Section_Deflection_Linear
      (D0, D1, D2, D3, D4, D5, E, I, W1, W2, A, B, L, X : Measured;
-      Corr : Correlation := No_Correlation) return Result is
+      Corr                                             : Correlation :=
+        No_Correlation) return Result is
    begin
       return
         Run

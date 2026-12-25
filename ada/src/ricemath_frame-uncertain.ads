@@ -106,8 +106,8 @@ is
    --  are the real arguments of the plain function in order; an array
    --  argument is written one input for each entry.
    function Frame_Global_Stiffness
-     (E, A, I, S0, S1, T0, T1 : Measured;
-      Corr                    : Correlation := No_Correlation) return Result;
+     (E, A, I, S0, S1, T0, T1 : Measured; Corr : Correlation := No_Correlation)
+      return Result;
    function Truss_Global_Stiffness
      (E, A, S0, S1, T0, T1 : Measured; Corr : Correlation := No_Correlation)
       return Result;
@@ -116,7 +116,8 @@ is
       return Result;
    function Frame3d_Global_Stiffness
      (E, G, Area, Iy, Iz, J, S0, S1, S2, T0, T1, T2, U0, U1, U2 : Measured;
-      Corr : Correlation := No_Correlation) return Result;
+      Corr                                                      :
+        Correlation := No_Correlation) return Result;
    function Local_Load
      (Qx, Qy, S0, S1, T0, T1 : Measured; Corr : Correlation := No_Correlation)
       return Result;
@@ -130,15 +131,14 @@ is
    function Released_Fixed_End
      (L, F0, F1, F2, F3, F4, F5 : Measured;
       Ends                      : Release_Kind;
-      Corr                      : Correlation := No_Correlation)
-      return Result;
+      Corr                      : Correlation := No_Correlation) return Result;
    function Spring_Fixed_End
      (E, I, L, K1, K2, F0, F1, F2, F3, F4, F5 : Measured;
       Corr                                    : Correlation := No_Correlation)
       return Result;
    function Section_Forces
      (Q0, Q1, Q2, Q3, Q4, Q5, W, N, L, X : Measured;
-      Corr                                : Correlation := No_Correlation)
+      Corr                               : Correlation := No_Correlation)
       return Result;
    function Section_Deflection
      (D0, D1, D2, D3, D4, D5, E, I, W, L, X : Measured;
@@ -154,7 +154,8 @@ is
       return Result;
    function Section_Forces_Linear
      (Q0, Q1, Q2, Q3, Q4, Q5, W1, W2, A, B, L, X : Measured;
-      Corr : Correlation := No_Correlation) return Result;
+      Corr                                       : Correlation :=
+        No_Correlation) return Result;
    function Section_Deflection_Point
      (D0, D1, D2, D3, D4, D5, E, I, P, A, L, X : Measured;
       Corr                                     : Correlation := No_Correlation)
@@ -165,5 +166,6 @@ is
       return Result;
    function Section_Deflection_Linear
      (D0, D1, D2, D3, D4, D5, E, I, W1, W2, A, B, L, X : Measured;
-      Corr : Correlation := No_Correlation) return Result;
+      Corr                                             : Correlation :=
+        No_Correlation) return Result;
 end Ricemath_Frame.Uncertain;
