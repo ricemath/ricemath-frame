@@ -16,9 +16,13 @@ type extraCase struct {
 	noFD   bool  // the plain call rejects a changed input (inclined_rotation)
 }
 
-func flat6(k [6][6]float64, err error) ([]float64, error) { return flatMatrix6(k), err }
+func flat6(f func() ([6][6]float64, error)) ([]float64, error) {
+	k, err := f()
+	return flatMatrix6(&k), err
+}
 
-func flatU6(k [6][6]Uncertain, err error) ([]Uncertain, error) {
+func flatU6(g func() ([6][6]Uncertain, error)) ([]Uncertain, error) {
+	k, err := g()
 	var f []Uncertain
 	for r := range k {
 		f = append(f, k[r][:]...)
@@ -42,9 +46,9 @@ func extraCasesA() []extraCase {
 		},
 		{
 			name: "frame_local_geometric_stiffness", names: []string{"n", "l"}, x: []float64{-50, 4}, limits: []int{1},
-			plain: func(x []float64) ([]float64, error) { return flat6(LocalGeometricStiffness(x[0], x[1])) },
+			plain: func(x []float64) ([]float64, error) { return flat6(func() ([6][6]float64, error) { return LocalGeometricStiffness(x[0], x[1]) }) },
 			run: func(x, s []float64, c [][]float64) ([]Uncertain, error) {
-				return flatU6(LocalGeometricStiffnessPropagate(x, s, c))
+				return flatU6(func() ([6][6]Uncertain, error) { return LocalGeometricStiffnessPropagate(x, s, c) })
 			},
 		},
 		{
@@ -77,20 +81,20 @@ func extraCases() []extraCase {
 			name: "timoshenko_local_stiffness", names: timoshenkoNames, x: []float64{200, 80, 0.01, 0.005, 0.0002, 4},
 			limits: []int{0, 1, 2, 3, 4, 5},
 			plain: func(x []float64) ([]float64, error) {
-				return flat6(TimoshenkoLocalStiffness(x[0], x[1], x[2], x[3], x[4], x[5]))
+				return flat6(func() ([6][6]float64, error) { return TimoshenkoLocalStiffness(x[0], x[1], x[2], x[3], x[4], x[5]) })
 			},
 			run: func(x, s []float64, c [][]float64) ([]Uncertain, error) {
-				return flatU6(TimoshenkoLocalStiffnessPropagate(x, s, c))
+				return flatU6(func() ([6][6]Uncertain, error) { return TimoshenkoLocalStiffnessPropagate(x, s, c) })
 			},
 		},
 		{
 			name: "spring_local_stiffness", names: []string{"e", "a", "i", "l", "k1", "k2"},
 			x: []float64{200, 0.01, 0.0002, 4, 1000, 2000}, limits: []int{0, 1, 2, 3},
 			plain: func(x []float64) ([]float64, error) {
-				return flat6(SpringLocalStiffness(x[0], x[1], x[2], x[3], x[4], x[5]))
+				return flat6(func() ([6][6]float64, error) { return SpringLocalStiffness(x[0], x[1], x[2], x[3], x[4], x[5]) })
 			},
 			run: func(x, s []float64, c [][]float64) ([]Uncertain, error) {
-				return flatU6(SpringLocalStiffnessPropagate(x, s, c))
+				return flatU6(func() ([6][6]Uncertain, error) { return SpringLocalStiffnessPropagate(x, s, c) })
 			},
 		},
 		{
@@ -130,10 +134,10 @@ func extraCases() []extraCase {
 			name: "released_local_stiffness/" + rel.String(), names: []string{"e", "a", "i", "l"},
 			x: []float64{200, 0.01, 0.0002, 4}, limits: []int{0, 1, 2, 3},
 			plain: func(x []float64) ([]float64, error) {
-				return flat6(ReleasedLocalStiffness(x[0], x[1], x[2], x[3], rel))
+				return flat6(func() ([6][6]float64, error) { return ReleasedLocalStiffness(x[0], x[1], x[2], x[3], rel) })
 			},
 			run: func(x, s []float64, c [][]float64) ([]Uncertain, error) {
-				return flatU6(ReleasedLocalStiffnessPropagate(x, s, c, rel))
+				return flatU6(func() ([6][6]Uncertain, error) { return ReleasedLocalStiffnessPropagate(x, s, c, rel) })
 			},
 		})
 	}

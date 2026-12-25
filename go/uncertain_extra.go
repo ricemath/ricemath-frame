@@ -6,7 +6,7 @@ package frame
 // written on dual numbers; the value of each output is the value of the plain call.
 
 // flatMatrix6 gives the plain 6x6 result as a flat list for propagate.
-func flatMatrix6(k [6][6]float64) []float64 {
+func flatMatrix6(k *[6][6]float64) []float64 {
 	var f []float64
 	for r := range k {
 		f = append(f, k[r][:]...)
@@ -14,7 +14,7 @@ func flatMatrix6(k [6][6]float64) []float64 {
 	return f
 }
 
-func flat6D(m [6][6]dual) []dual {
+func flat6D(m *[6][6]dual) []dual {
 	var f []dual
 	for r := range m {
 		f = append(f, m[r][:]...)
@@ -22,7 +22,7 @@ func flat6D(m [6][6]dual) []dual {
 	return f
 }
 
-func flat12D(m [12][12]dual) []dual {
+func flat12D(m *[12][12]dual) []dual {
 	var f []dual
 	for r := range m {
 		f = append(f, m[r][:]...)
@@ -44,10 +44,11 @@ func run6(names []string, lim []limit, values, stdDev []float64, corr [][]float6
 		flat, err = propagate(names, lim, values, stdDev, corr,
 			func() ([]float64, error) {
 				k, kerr := plain()
-				return flatMatrix6(k), kerr
+				return flatMatrix6(&k), kerr
 			},
 			func(x []dual) []dual {
-				return flat6D(f(x))
+				m := f(x)
+				return flat6D(&m)
 			})
 	}
 	if err != nil {
@@ -59,8 +60,11 @@ func run6(names []string, lim []limit, values, stdDev []float64, corr [][]float6
 	return out, nil
 }
 
+// ptr5 gives the address of a copy of pt.
+func ptr5(pt [5]dual) *[5]dual { return &pt }
+
 // localMatrixD is localMatrix on dual numbers.
-func localMatrixD(pt [5]dual) [6][6]dual {
+func localMatrixD(pt *[5]dual) [6][6]dual {
 	z := constant(0, len(pt[0].d))
 	p, q, g, h, h2 := pt[0], pt[1], pt[2], pt[3], pt[4]
 	return [6][6]dual{
@@ -118,7 +122,7 @@ func LocalGeometricStiffnessPropagate(values, stdDev []float64, corr [][]float64
 			g := constant(3, 2).mul(base)
 			h2 := x[1].mul(base).neg()
 			h := h2.scale(-4)
-			return localMatrixD([5]dual{constant(0, 2), q, g, h, h2})
+			return localMatrixD(&[5]dual{constant(0, 2), q, g, h, h2})
 		})
 }
 
@@ -197,7 +201,7 @@ func ReleasedLocalStiffnessPropagate(values, stdDev []float64, corr [][]float64,
 			return ReleasedLocalStiffness(values[0], values[1], values[2], values[3], release)
 		},
 		func(x []dual) [6][6]dual {
-			k := localMatrixD(partsD(x[0], x[1], x[2], x[3]))
+			k := localMatrixD(ptr5(partsD(x[0], x[1], x[2], x[3])))
 			if release == ReleaseStart || release == ReleaseBoth {
 				condenseD(&k, 2)
 			}
@@ -233,7 +237,7 @@ func TimoshenkoLocalStiffnessPropagate(values, stdDev []float64, corr [][]float6
 				constant(4, 6).add(phi).mul(ei).mul(d),
 				constant(2, 6).sub(phi).mul(ei).mul(d),
 			}
-			return localMatrixD(pt)
+			return localMatrixD(&pt)
 		})
 }
 
@@ -258,7 +262,7 @@ func SpringLocalStiffnessPropagate(values, stdDev []float64, corr [][]float64) (
 			one := constant(1, 6)
 			t := one.sub(h.div(da).mul(h.div(dd)))
 			inv := [3]dual{one.div(da).div(t), h.div(da).div(dd).neg().div(t), one.div(dd).div(t)}
-			orig := localMatrixD(partsD(e, a, i, l))
+			orig := localMatrixD(ptr5(partsD(e, a, i, l)))
 			out := orig
 			for xi := range out {
 				for yi := range out[xi] {
@@ -301,7 +305,8 @@ func LocalStiffness3Propagate(values, stdDev []float64, corr [][]float64) ([12][
 				return f, kerr
 			},
 			func(x []dual) []dual {
-				return flat12D(elastic3D(x[0], x[1], x[2], x[3], x[4], x[5], x[6]))
+				m := elastic3D(x[0], x[1], x[2], x[3], x[4], x[5], x[6])
+				return flat12D(&m)
 			})
 	}
 	if err != nil {
