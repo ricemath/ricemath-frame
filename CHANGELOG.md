@@ -1,5 +1,6 @@
 # Release notes
 
+- C: the release has archives for Windows on ARM64 and for x86-64-v3 and x86-64-v4 (Linux and Windows); the normal archives stay baseline. See `docs/c-api.md`.
 - Python and R: the functions of `docs/uncertainty-scope.md` accept numbers with an uncertainty under the same names (`nominal` and `std_dev` in Python, the class `uncertain` in R). Plain calls do not change.
 - JavaScript, Perl and MATLAB: functions accept measured inputs (`{ value, stdDev }`, `{ value => , std_dev => }`, struct with `value` and `std_dev`); plain calls do not change. Pages: `wasm/js/README.md`, `docs/wasm.md`, `docs/perl.md`, `docs/matlab.md`.
 - Ada, Fortran and COBOL: `Ricemath_Frame.Uncertain`, `ricemath_frame_uncertain` and the copybook `RMUNCERT` take numbers with an uncertainty for the fixed-end, stiffness and rotation functions. Plain calls do not change.
