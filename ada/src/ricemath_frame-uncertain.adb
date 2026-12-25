@@ -634,7 +634,10 @@ is
    begin
       return
         Run
-          (Frame_Global_Stiffness_C'Access, [E, A, I, S0, S1, T0, T1], 36, Corr);
+          (Frame_Global_Stiffness_C'Access,
+           [E, A, I, S0, S1, T0, T1],
+           36,
+           Corr);
    end Frame_Global_Stiffness;
 
    function Truss_Global_Stiffness
@@ -780,8 +783,7 @@ is
 
    function Section_Forces_Linear
      (Q0, Q1, Q2, Q3, Q4, Q5, W1, W2, A, B, L, X : Measured;
-      Corr                                       : Correlation := No_Correlation)
-      return Result is
+      Corr : Correlation := No_Correlation) return Result is
    begin
       return
         Run

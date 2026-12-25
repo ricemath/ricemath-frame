@@ -154,8 +154,7 @@ is
       return Result;
    function Section_Forces_Linear
      (Q0, Q1, Q2, Q3, Q4, Q5, W1, W2, A, B, L, X : Measured;
-      Corr                                       : Correlation := No_Correlation)
-      return Result;
+      Corr : Correlation := No_Correlation) return Result;
    function Section_Deflection_Point
      (D0, D1, D2, D3, D4, D5, E, I, P, A, L, X : Measured;
       Corr                                     : Correlation := No_Correlation)
