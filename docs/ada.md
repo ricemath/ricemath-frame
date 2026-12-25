@@ -19,3 +19,23 @@ U : constant Ricemath_Frame.Uncertain.Result :=
 ```
 
 How to read the note: `Kind (U.Items (K))` is `None`, `Near_Limit` or `Not_Available`; `Image (U.Items (K))` shows it as text. Near_limit gives the full result and raises no exception. `Value_Of` raises `Unavailable` for an unavailable output. A negative, infinite or NaN std_dev raises `Uncertain_Error`.
+
+### Functions with an uncertain form
+
+Each function has the name of the plain function, with `Measured` arguments in the same order and the optional `Corr`: `Frame_Local_Stiffness`, `Fef_Uniform`, `Fef_Partial_Uniform`, `Fef_Point`, `Fef_Couple`, `Fef_Linear`, `Fef_Axial_Uniform`, `Fef_Axial_Point`, `Fef_Thermal`, `Frame_Local_Geometric_Stiffness`, `Frame3d_Local_Stiffness`, `Frame3d_Amplify_P_Delta_Af`, `Inclined_Rotation`, `Released_Local_Stiffness` (with `Ends : Release_Kind` after the real inputs), `Spring_Local_Stiffness` and `Timoshenko_Local_Stiffness`. The value of each output has the same bits as the plain result. The check `tools/check_ada_uncertain_coverage.py` is in the gate and fails when a function with an uncertainty form in the C header has none here.
+
+Plain call and uncertain call of `Timoshenko_Local_Stiffness`, with a correlation between `E` and `G`:
+
+```ada
+package R is new Ricemath_Frame.Releases (Long_Float, Ricemath_Frame.Float64);
+Plain : constant R.Matrix_Result :=
+  R.Timoshenko_Local_Stiffness (2.0E8, 8.0E7, 1.0E-2, 8.0E-3, 8.0E-5, 4.0);
+
+Corr : constant Ricemath_Frame.Uncertain.Correlation :=
+  (Size => 6, Data => [for I in 1 .. 6 => [for J in 1 .. 6 =>
+     (if I = J then 1.0 elsif I + J = 3 then 0.5 else 0.0)]]);
+U : constant Ricemath_Frame.Uncertain.Result :=
+  Ricemath_Frame.Uncertain.Timoshenko_Local_Stiffness
+    ((2.0E8, 1.0E6), (8.0E7, 1.0E6), (1.0E-2, 1.0E-4),
+     (8.0E-3, 1.0E-4), (8.0E-5, 1.0E-6), (4.0, 0.01), Corr);
+```
