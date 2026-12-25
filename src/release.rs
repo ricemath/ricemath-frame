@@ -440,3 +440,73 @@ crate::shape::uncertain_fn! {
     margs = "Measured::new(200.0_f64, 0.01).unwrap(), Measured::new(0.01_f64, 0.01).unwrap(), Measured::new(0.0002_f64, 0.01).unwrap(), Measured::new(4.0_f64, 0.01).unwrap(), Measured::new(1000.0_f64, 0.01).unwrap(), Measured::new(2000.0_f64, 0.01).unwrap()", args = "200.0_f64, 0.01_f64, 0.0002_f64, 4.0_f64, 1000.0_f64, 2000.0_f64", eargs = "",
     peek = "u[0][0].unwrap().value.to_bits() == plain[0][0].to_bits()", extra = [], uses = "",
 }
+
+/// The plain function with one real argument for each input (the wrapper of the `_u` form).
+fn timoshenko_global_stiffness_flat<D: Float>(
+    e: D,
+    g: D,
+    a: D,
+    a_shear: D,
+    i: D,
+    s0: D,
+    s1: D,
+    t0: D,
+    t1: D,
+) -> Result<[[D; 6]; 6], Error> {
+    timoshenko_global_stiffness(e, g, a, a_shear, i, [s0, s1], [t0, t1])
+}
+
+crate::shape::uncertain_flat! {
+    module = "ricemath_frame::release", plain = timoshenko_global_stiffness, call = timoshenko_global_stiffness_flat, u = timoshenko_global_stiffness_u, propagate = timoshenko_global_stiffness_propagate,
+    inputs = [e, g, a, a_shear, i, s0, s1, t0, t1], n = 9, m = 36,
+    limits = |&[_e, _g, _a, _a_shear, _i, _s0, _s1, _t0, _t1]: &[f64; 9]| [Limit::POSITIVE, Limit::POSITIVE, Limit::POSITIVE, Limit::POSITIVE, Limit::POSITIVE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE], ret = [[crate::uncertain::Field<T>; 6]; 6], flat = crate::shape::flat_mat, shape = |p| Ok(crate::shape::shape_mat(p)),
+    margs = "Measured::new(200.0_f64, 0.01).unwrap(), Measured::new(80.0_f64, 0.01).unwrap(), Measured::new(0.01_f64, 0.01).unwrap(), Measured::new(0.005_f64, 0.01).unwrap(), Measured::new(0.0002_f64, 0.01).unwrap(), Measured::new(0.0_f64, 0.01).unwrap(), Measured::new(0.0_f64, 0.01).unwrap(), Measured::new(3.0_f64, 0.01).unwrap(), Measured::new(4.0_f64, 0.01).unwrap()", pargs = "200.0_f64, 80.0_f64, 0.01_f64, 0.005_f64, 0.0002_f64, [0.0_f64, 0.0_f64], [3.0_f64, 4.0_f64]", args = "200.0_f64, 80.0_f64, 0.01_f64, 0.005_f64, 0.0002_f64, 0.0_f64, 0.0_f64, 3.0_f64, 4.0_f64", eargs = "",
+    peek = "u[0][0].unwrap().value.to_bits() == plain[0][0].to_bits()", extra = [], uses = "",
+}
+
+/// The plain function with one real argument for each input (the wrapper of the `_u` form).
+fn released_fixed_end_flat<D: Float>(
+    l: D,
+    f0: D,
+    f1: D,
+    f2: D,
+    f3: D,
+    f4: D,
+    f5: D,
+    release: Release,
+) -> Result<[D; 6], Error> {
+    released_fixed_end(l, [f0, f1, f2, f3, f4, f5], release)
+}
+
+crate::shape::uncertain_flat! {
+    module = "ricemath_frame::release", plain = released_fixed_end, call = released_fixed_end_flat, u = released_fixed_end_u, propagate = released_fixed_end_propagate,
+    inputs = [l, f0, f1, f2, f3, f4, f5], n = 7, m = 6,
+    limits = |&[_l, _f0, _f1, _f2, _f3, _f4, _f5]: &[f64; 7]| [Limit::POSITIVE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE], ret = [crate::uncertain::Field<T>; 6], flat = crate::shape::flat_vec, shape = |p| Ok(crate::shape::shape_vec(p)),
+    margs = "Measured::new(4.0_f64, 0.01).unwrap(), Measured::new(0.0_f64, 0.01).unwrap(), Measured::new(-10.0_f64, 0.01).unwrap(), Measured::new(-13.3_f64, 0.01).unwrap(), Measured::new(0.0_f64, 0.01).unwrap(), Measured::new(-10.0_f64, 0.01).unwrap(), Measured::new(13.3_f64, 0.01).unwrap()", pargs = "4.0_f64, [0.0_f64, -10.0_f64, -13.3_f64, 0.0_f64, -10.0_f64, 13.3_f64]", args = "4.0_f64, 0.0_f64, -10.0_f64, -13.3_f64, 0.0_f64, -10.0_f64, 13.3_f64", eargs = ", Release::Start",
+    peek = "u[0].unwrap().value.to_bits() == plain[0].to_bits()", extra = [release: Release], uses = "use ricemath_frame::Release;",
+}
+
+/// The plain function with one real argument for each input (the wrapper of the `_u` form).
+fn spring_fixed_end_flat<D: Float>(
+    e: D,
+    i: D,
+    l: D,
+    k1: D,
+    k2: D,
+    f0: D,
+    f1: D,
+    f2: D,
+    f3: D,
+    f4: D,
+    f5: D,
+) -> Result<[D; 6], Error> {
+    spring_fixed_end(e, i, l, k1, k2, [f0, f1, f2, f3, f4, f5])
+}
+
+crate::shape::uncertain_flat! {
+    module = "ricemath_frame::release", plain = spring_fixed_end, call = spring_fixed_end_flat, u = spring_fixed_end_u, propagate = spring_fixed_end_propagate,
+    inputs = [e, i, l, k1, k2, f0, f1, f2, f3, f4, f5], n = 11, m = 6,
+    limits = |&[_e, _i, _l, _k1, _k2, _f0, _f1, _f2, _f3, _f4, _f5]: &[f64; 11]| [Limit::POSITIVE, Limit::POSITIVE, Limit::POSITIVE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE], ret = [crate::uncertain::Field<T>; 6], flat = crate::shape::flat_vec, shape = |p| Ok(crate::shape::shape_vec(p)),
+    margs = "Measured::new(200.0_f64, 0.01).unwrap(), Measured::new(0.0002_f64, 0.01).unwrap(), Measured::new(4.0_f64, 0.01).unwrap(), Measured::new(1000.0_f64, 0.01).unwrap(), Measured::new(2000.0_f64, 0.01).unwrap(), Measured::new(0.0_f64, 0.01).unwrap(), Measured::new(-10.0_f64, 0.01).unwrap(), Measured::new(-13.3_f64, 0.01).unwrap(), Measured::new(0.0_f64, 0.01).unwrap(), Measured::new(-10.0_f64, 0.01).unwrap(), Measured::new(13.3_f64, 0.01).unwrap()", pargs = "200.0_f64, 0.0002_f64, 4.0_f64, 1000.0_f64, 2000.0_f64, [0.0_f64, -10.0_f64, -13.3_f64, 0.0_f64, -10.0_f64, 13.3_f64]", args = "200.0_f64, 0.0002_f64, 4.0_f64, 1000.0_f64, 2000.0_f64, 0.0_f64, -10.0_f64, -13.3_f64, 0.0_f64, -10.0_f64, 13.3_f64", eargs = "",
+    peek = "u[0].unwrap().value.to_bits() == plain[0].to_bits()", extra = [], uses = "",
+}

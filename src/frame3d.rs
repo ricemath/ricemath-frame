@@ -913,3 +913,44 @@ crate::shape::uncertain_fn! {
     margs = "Measured::new(2.0_f64, 0.01).unwrap(), Measured::new(10.0_f64, 0.01).unwrap(), Measured::new(100.0_f64, 0.01).unwrap()", args = "2.0_f64, 10.0_f64, 100.0_f64", eargs = "",
     peek = "u.value.to_bits() == plain.to_bits()", extra = [], uses = "",
 }
+
+/// The plain function with one real argument for each input (the wrapper of the `_u` form).
+fn global_stiffness_flat<D: Float>(
+    e: D,
+    g: D,
+    area: D,
+    iy: D,
+    iz: D,
+    j: D,
+    s0: D,
+    s1: D,
+    s2: D,
+    t0: D,
+    t1: D,
+    t2: D,
+    u0: D,
+    u1: D,
+    u2: D,
+) -> Result<[[D; 12]; 12], Error> {
+    global_stiffness(
+        Section3 {
+            e,
+            g,
+            area,
+            iy,
+            iz,
+            j,
+        },
+        [s0, s1, s2],
+        [t0, t1, t2],
+        [u0, u1, u2],
+    )
+}
+
+crate::shape::uncertain_flat! {
+    module = "ricemath_frame::frame3d", plain = global_stiffness, call = global_stiffness_flat, u = global_stiffness_u, propagate = global_stiffness_propagate,
+    inputs = [e, g, area, iy, iz, j, s0, s1, s2, t0, t1, t2, u0, u1, u2], n = 15, m = 144,
+    limits = |&[_e, _g, _area, _iy, _iz, _j, _s0, _s1, _s2, _t0, _t1, _t2, _u0, _u1, _u2]: &[f64; 15]| [Limit::POSITIVE, Limit::POSITIVE, Limit::POSITIVE, Limit::POSITIVE, Limit::POSITIVE, Limit::POSITIVE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE], ret = [[crate::uncertain::Field<T>; 12]; 12], flat = crate::shape::flat_mat, shape = |p| Ok(crate::shape::shape_mat(p)),
+    margs = "Measured::new(200.0_f64, 0.01).unwrap(), Measured::new(80.0_f64, 0.01).unwrap(), Measured::new(0.01_f64, 0.01).unwrap(), Measured::new(0.0002_f64, 0.01).unwrap(), Measured::new(0.0003_f64, 0.01).unwrap(), Measured::new(0.0001_f64, 0.01).unwrap(), Measured::new(0.0_f64, 0.01).unwrap(), Measured::new(0.0_f64, 0.01).unwrap(), Measured::new(0.0_f64, 0.01).unwrap(), Measured::new(0.0_f64, 0.01).unwrap(), Measured::new(4.0_f64, 0.01).unwrap(), Measured::new(0.0_f64, 0.01).unwrap(), Measured::new(1.0_f64, 0.01).unwrap(), Measured::new(0.0_f64, 0.01).unwrap(), Measured::new(0.0_f64, 0.01).unwrap()", pargs = "ricemath_frame::frame3d::Section3 { e: 200.0_f64, g: 80.0, area: 0.01, iy: 0.0002, iz: 0.0003, j: 0.0001 }, [0.0, 0.0, 0.0], [0.0, 4.0, 0.0], [1.0, 0.0, 0.0]", args = "200.0_f64, 80.0_f64, 0.01_f64, 0.0002_f64, 0.0003_f64, 0.0001_f64, 0.0_f64, 0.0_f64, 0.0_f64, 0.0_f64, 4.0_f64, 0.0_f64, 1.0_f64, 0.0_f64, 0.0_f64", eargs = "",
+    peek = "u[0][0].unwrap().value.to_bits() == plain[0][0].to_bits()", extra = [], uses = "",
+}
