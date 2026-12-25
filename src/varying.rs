@@ -172,6 +172,10 @@ fn gauss_load<T: Float>(w1: T, w2: T, a: T, b: T, l: T) -> [T; 4] {
 ///
 /// [`crate::fef_partial_uniform`] uses constant intensity over a partial span;
 /// [`crate::fef_uniform`] loads the full span uniformly; [`fef_axial_uniform`] loads axially.
+///
+/// # References
+/// - Method: `docs/methods/varying.md`, section `fef_linear`.
+/// - Kind: derived.
 pub fn fef_linear<T: Float>(w1: T, w2: T, a: T, b: T, l: T) -> Result<[T; 6], Error> {
     finite("w1", w1)?;
     finite("w2", w2)?;
@@ -221,6 +225,10 @@ pub fn fef_linear<T: Float>(w1: T, w2: T, a: T, b: T, l: T) -> Result<[T; 6], Er
 ///
 /// [`fef_axial_point`] uses a concentrated force; [`crate::fef_uniform`] loads
 /// transversely; [`crate::local_load`] resolves global distributed loads into local components.
+///
+/// # References
+/// - Method: `docs/methods/varying.md`, section `fef_axial_uniform`.
+/// - Kind: derived.
 pub fn fef_axial_uniform<T: Float>(n: T, l: T) -> Result<[T; 6], Error> {
     finite("n", n)?;
     check_positive("l", l)?;
@@ -265,6 +273,10 @@ pub fn fef_axial_uniform<T: Float>(n: T, l: T) -> Result<[T; 6], Error> {
 ///
 /// [`fef_axial_uniform`] uses force per length; [`crate::fef_point`] loads transversely;
 /// [`crate::released_fixed_end`] condenses the resulting vector for hinges.
+///
+/// # References
+/// - Method: `docs/methods/varying.md`, section `fef_axial_point`.
+/// - Kind: derived.
 pub fn fef_axial_point<T: Float>(p: T, a: T, l: T) -> Result<[T; 6], Error> {
     finite("p", p)?;
     check_positive("l", l)?;

@@ -314,6 +314,7 @@ Each function in this group gives six fixed-end forces in local axes. The order 
 - **Result:** six end forces.
 - **It fails when:** `w1` or `w2` is not finite, `l` is not finite or not more than 0, `a` is not finite or is negative, `b` is not more than `a` or is more than `l`, or a result is not finite.
 - **Method:** It integrates the straight-line load against the beam shape functions.
+- **Sources:** none named; method in docs/methods/varying.md#fef_linear; record complete.
 ### fef_axial_uniform
 **In plain words:** Tells you the end forces of a beam that carries an even load along its own axis. Use it for friction along a pipe.
 
@@ -325,6 +326,7 @@ Each function in this group gives six fixed-end forces in local axes. The order 
 - **Result:** six end forces. Only the two axial values are not zero. Each is half of the total load, with a minus sign.
 - **It fails when:** `n` is not finite, `l` is not finite or not more than 0, or a result is not finite.
 - **Method:** It shares the total load `n·l` equally between the two ends.
+- **Sources:** none named; method in docs/methods/varying.md#fef_axial_uniform; record complete.
 ### fef_axial_point
 **In plain words:** Tells you the end forces of a beam that carries one push or pull along its axis at one place.
 
@@ -336,6 +338,7 @@ Each function in this group gives six fixed-end forces in local axes. The order 
 - **Result:** six end forces. Only the two axial values are not zero.
 - **It fails when:** `p` is not finite, `l` is not finite or not more than 0, `a` is outside 0 to `l`, or a result is not finite.
 - **Method:** It shares the force between the two ends in the ratio of the distances.
+- **Sources:** none named; method in docs/methods/varying.md#fef_axial_point; record complete.
 ### fef_thermal
 **In plain words:** Tells you the end forces that heat puts into a beam that cannot grow or bend. Use it when a beam is warmer than the air, or when its top is warmer than its bottom.
 
