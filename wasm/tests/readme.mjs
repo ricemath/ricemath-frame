@@ -98,7 +98,7 @@ test('README: each function has its own section with all parts', async () => {
     for (const part of PARTS) assert.ok(s.includes(part), `section ${s.split('\n')[0]} has no ${part}`);
   }
   const dts = await readFile(join(root, 'wasm/js/frame.d.ts'), 'utf8');
-  const names = [...dts.matchAll(/^ {2}(\w+): (?:List|Solve)/gm)].map((m) => m[1]);
+  const names = [...dts.matchAll(/^ {2}(\w+): (?:U?List|Solve)/gm)].map((m) => m[1]);
   assert.ok(names.length > 30, 'the type file lists the functions');
   for (const n of names) assert.ok(text.includes(`\`${n}\``), `function ${n} is not on the page`);
 });
