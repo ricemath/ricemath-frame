@@ -85,8 +85,6 @@ func flatD(rows ...[]dual) []dual {
 	return out
 }
 
-func rows6(k *[6][6]float64) []float64 { return flatMatrix6(k) }
-
 func rowsD6(k [6][6]dual) []dual { return flat6D(&k) }
 
 func plain6(k [6][6]float64, err error) ([]float64, error) { return flatMatrix6(&k), err }

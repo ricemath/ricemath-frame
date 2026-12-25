@@ -19,8 +19,6 @@ type globalCase struct {
 func p2(x []float64, i int) [2]float64 { return [2]float64{x[i], x[i+1]} }
 func p3(x []float64, i int) [3]float64 { return [3]float64{x[i], x[i+1], x[i+2]} }
 
-func flat2[A any](f func(x []float64) ([]A, error)) func(x []float64) ([]A, error) { return f }
-
 func sl6(k [6][6]float64, err error) ([]float64, error) { return plain6(k, err) }
 
 func flatU[A any](n int, get func(i int) Uncertain, err error) ([]Uncertain, error) {
