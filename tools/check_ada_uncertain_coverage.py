@@ -16,12 +16,14 @@ EXEMPT: dict[str, str] = {}
 
 
 def c_functions(text: str) -> set[str]:
+    """Names of the functions that have a _propagate form in the header."""
     names = re.findall(r"\brm_frame_([a-z0-9_]+?)(?:_f32)?_propagate\(", text)
     return set(names)
 
 
 def missing(header: str, spec: str, body: str) -> list[str]:
-    declared = {m.lower() for m in re.findall(r"^\s*function\s+(\w+)", spec, re.M)}
+    """Names of the header functions that the Ada package does not bind and declare."""
+    declared = {m.lower() for m in re.findall(r"^\s*function\s+(\w+)", spec, re.MULTILINE)}
     bound = set(re.findall(r'External_Name\s*=>\s*"rm_frame_([a-z0-9_]+)_propagate"', body))
     out = []
     for name in sorted(c_functions(header)):
@@ -34,6 +36,7 @@ def missing(header: str, spec: str, body: str) -> list[str]:
 
 
 def main() -> int:
+    """Run the check, or the self-test with --self-test."""
     header, spec, body = (p.read_text() for p in (HEADER, SPEC, BODY))
     if len(c_functions(header)) < 16:
         print("fewer than 16 functions found in the header")
