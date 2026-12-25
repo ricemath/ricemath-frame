@@ -453,13 +453,14 @@ def make_readme(ctx: Ctx) -> str | None:
         return None
     lines: list[str] = []
     for ln in path.read_text(encoding="utf-8").split("\n"):
-        if lines and lines[-1].startswith("Sources: ") and not ln.strip():
-            lines.pop()
+        if ln.startswith("Sources: "):
+            if lines and not lines[-1].strip():
+                lines.pop()
             continue
         lines.append(ln)
-    lines = [ln for ln in lines if not ln.startswith("Sources: ")]
     at = next((n for n, ln in enumerate(lines) if ln.startswith("**Languages:**")), 0)
-    lines[at + 2 : at + 2] = [readme_line(ctx), ""]
+    end = next((n for n in range(at + 2, len(lines)) if not lines[n].strip()), len(lines))
+    lines[end:end] = ["", readme_line(ctx)]
     return "\n".join(lines)
 
 
