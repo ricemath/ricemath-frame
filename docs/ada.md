@@ -7,6 +7,12 @@ package P is new Ricemath_Frame.Fixed_End (Long_Float, Ricemath_Frame.Float64);
 Plain : constant P.Results.Result := P.Fef_Uniform (-5.0, 4.0);
 ```
 
+## Truss solve
+
+The package `Ricemath_Frame.Trusses` has `Truss_Solve` and `Truss_Solve_Imposed`. `Truss_Solve_Imposed (Item, Strain, Presc, W, U, Rct)` takes one initial strain for each bar (elongation positive) and one prescribed displacement for each degree of freedom. Only a fixed degree of freedom can have a prescribed value that is not zero. `W` needs `n * (n + 1)` values, with `n` the number of degrees of freedom. The function returns an `Error`: `Invalid_Input` for a bad model, `strain`, `prescribed`, `work`, `disp` or `react`; `Unstable` for a mechanism; `No_Value` for a result that is not finite. `Bar_Forces_Imposed` gives the bar forces of the solved truss.
+
+Some C functions have no Ada function with the same name. `error_kind` and `error_kind_name` are the `Status_Kind` type. `version` is the constant `Ricemath_Frame.Version`. `truss_check` and `frame_check` are the function `Check` in `Ricemath_Frame.Model`.
+
 ## Numbers with an uncertainty
 
 Plain calls do not change. This section is for a program that has a standard deviation for an input.
