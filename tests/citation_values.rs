@@ -42,7 +42,11 @@ fn section_forces_obey_equilibrium_of_the_left_part() {
     let (w1, w2, b) = (2.0, 5.0, 3.0);
     let lin = |x: f64| section_forces_linear(Q, w1, w2, a, b, l, x).unwrap();
     let x = 2.0;
-    close((lin(x + h)[1] - lin(x - h)[1]) / (2.0 * h), w1 + (w2 - w1) * (x - a) / (b - a), 1e-8);
+    close(
+        (lin(x + h)[1] - lin(x - h)[1]) / (2.0 * h),
+        w1 + (w2 - w1) * (x - a) / (b - a),
+        1e-8,
+    );
     close((lin(x + h)[2] - lin(x - h)[2]) / (2.0 * h), lin(x)[1], 1e-8);
     close(lin(3.5)[1], Q[1] + (w1 + w2) / 2.0 * (b - a), 1e-13);
     // Couple: M jumps by -m after a, N and V do not change.
@@ -62,7 +66,12 @@ fn section_deflection_obeys_the_beam_equation() {
     let vp = |x: f64| section_deflection_point(d, e, i, 3.0, a, l, x).unwrap()[1];
     let qc = fef_couple(5.0, a, l).unwrap();
     let vc = |x: f64| section_deflection_couple(d, e, i, 5.0, a, l, x).unwrap()[1];
-    let load = LinearLoad { w1: 2.0, w2: 4.0, a: 1.0, b: 3.0 };
+    let load = LinearLoad {
+        w1: 2.0,
+        w2: 4.0,
+        a: 1.0,
+        b: 3.0,
+    };
     let ql = fef_linear(2.0, 4.0, 1.0, 3.0, l).unwrap();
     let vl = |x: f64| section_deflection_linear(d, e, i, load, l, x).unwrap()[1];
     for x in [0.7, 2.0, 3.4] {
@@ -93,7 +102,11 @@ fn frame3d_stiffness_entries_follow_the_beam_formulas() {
 }
 
 fn cross(a: [f64; 3], b: [f64; 3]) -> [f64; 3] {
-    [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+    [
+        a[1] * b[2] - a[2] * b[1],
+        a[2] * b[0] - a[0] * b[2],
+        a[0] * b[1] - a[1] * b[0],
+    ]
 }
 fn unit(v: [f64; 3]) -> [f64; 3] {
     let n = (v[0] * v[0] + v[1] * v[1] + v[2] * v[2]).sqrt();
@@ -112,31 +125,66 @@ fn rotation_rows_are_x_then_z_cross_x_then_x_cross_up() {
             close(*a, b, 1e-14);
         }
     }
-    assert!(rotation(s, en, [0.0, 4.0, 4.0]).is_err());
+    assert!(rotation(s, en, [0.0, 6.0, 8.0]).is_err());
 }
 
 #[test]
 fn global_stiffness_does_equal_work_with_local() {
     // Given a tilted member, u^T Kg u equals (T u)^T k (T u) for a global displacement u.
-    let sec = Section3 { e: 210e6, g: 80e6, area: 0.01, iy: 2e-5, iz: 8e-5, j: 1e-5 };
+    let sec = Section3 {
+        e: 210e6,
+        g: 80e6,
+        area: 0.01,
+        iy: 2e-5,
+        iz: 8e-5,
+        j: 1e-5,
+    };
     let (s, en, up) = ([0.0; 3], [1.0, 2.0, 2.0], [0.0, 0.0, 1.0]);
     let kg = global_stiffness(sec, s, en, up).unwrap();
     let kl = local_stiffness(sec.e, sec.g, sec.area, sec.iy, sec.iz, sec.j, 3.0).unwrap();
     let r = rotation(s, en, up).unwrap();
-    let u: Vec<f64> = (0..12).map(|n| 1e-3 * (1.0 + 0.37 * f64::from(n as u8).sin())).collect();
-    let ul: Vec<f64> = (0..12).map(|n| (0..3).map(|c| r[n % 3][c] * u[n - n % 3 + c]).sum()).collect();
+    let u: Vec<f64> = (0..12)
+        .map(|n| 1e-3 * (1.0 + 0.37 * f64::from(n as u8).sin()))
+        .collect();
+    let ul: Vec<f64> = (0..12)
+        .map(|n| (0..3).map(|c| r[n % 3][c] * u[n - n % 3 + c]).sum())
+        .collect();
     let work = |k: &[[f64; 12]; 12], v: &[f64]| -> f64 {
-        (0..12).map(|a| (0..12).map(|b| v[a] * k[a][b] * v[b]).sum::<f64>()).sum()
+        (0..12)
+            .map(|a| (0..12).map(|b| v[a] * k[a][b] * v[b]).sum::<f64>())
+            .sum()
     };
     close(work(&kg, &u), work(&kl, &ul), 1e-12);
 }
 
-fn cantilever3(load: [f64; 6]) -> (Vec<[f64; 3]>, Vec<Member3<f64>>, Vec<Support3<f64>>, Vec<NodalLoad3<f64>>) {
-    let m = Member3 { start: 0, end: 1, e: 210e6, g: 80e6, area: 0.01, iy: 2e-5, iz: 8e-5, j: 1e-5, up: [0.0, 1.0, 0.0], release: [false; 12] };
+fn cantilever3(
+    load: [f64; 6],
+) -> (
+    Vec<[f64; 3]>,
+    Vec<Member3<f64>>,
+    Vec<Support3<f64>>,
+    Vec<NodalLoad3<f64>>,
+) {
+    let m = Member3 {
+        start: 0,
+        end: 1,
+        e: 210e6,
+        g: 80e6,
+        area: 0.01,
+        iy: 2e-5,
+        iz: 8e-5,
+        j: 1e-5,
+        up: [0.0, 1.0, 0.0],
+        release: [false; 12],
+    };
     (
         vec![[0.0; 3], [3.0, 0.0, 0.0]],
         vec![m],
-        vec![Support3 { node: 0, fixed: [true; 6], spring: [0.0; 6] }],
+        vec![Support3 {
+            node: 0,
+            fixed: [true; 6],
+            spring: [0.0; 6],
+        }],
         vec![NodalLoad3 { node: 1, load }],
     )
 }
@@ -144,7 +192,13 @@ fn cantilever3(load: [f64; 6]) -> (Vec<[f64; 3]>, Vec<Member3<f64>>, Vec<Support
 #[test]
 fn solve_end_forces_and_combine_follow_equilibrium_and_superposition() {
     let (nodes, members, supports, loads) = cantilever3([0.0, -10.0, 0.0, 0.0, 0.0, 0.0]);
-    let f = Frame3 { nodes: &nodes, members: &members, supports: &supports, loads: &loads, member_loads: &[] };
+    let f = Frame3 {
+        nodes: &nodes,
+        members: &members,
+        supports: &supports,
+        loads: &loads,
+        member_loads: &[],
+    };
     let (mut w, mut d, mut r) = ([0.0; 156], [0.0; 12], [0.0; 12]);
     solve(&f, &mut w, &mut d, &mut r).unwrap();
     close(d[7], -10.0 * 27.0 / (3.0 * 210e6 * 8e-5), 1e-12);
@@ -165,7 +219,13 @@ fn solve_end_forces_and_combine_follow_equilibrium_and_superposition() {
 fn p_delta_gs_solves_the_geometric_stiffness_system() {
     let (p, h) = (1000.0, 10.0);
     let (nodes, members, supports, loads) = cantilever3([-p, h, 0.0, 0.0, 0.0, 0.0]);
-    let f = Frame3 { nodes: &nodes, members: &members, supports: &supports, loads: &loads, member_loads: &[] };
+    let f = Frame3 {
+        nodes: &nodes,
+        members: &members,
+        supports: &supports,
+        loads: &loads,
+        member_loads: &[],
+    };
     let (mut w, mut d, mut r, mut axial) = ([0.0; 156], [0.0; 12], [0.0; 12], [0.0]);
     solve_p_delta_gs(&f, 200, 1e-13, &mut axial, &mut w, &mut d, &mut r).unwrap();
     close(axial[0], -p, 1e-8);
@@ -177,20 +237,57 @@ fn p_delta_gs_solves_the_geometric_stiffness_system() {
     close(d[7], h * ktt / (kvv * ktt - kvt * kvt), 1e-8);
 }
 
-fn column(load: [f64; 3], fix1: [bool; 3]) -> (Vec<[f64; 2]>, Vec<Member<f64>>, Vec<Support<f64>>, Vec<NodalLoad<f64>>) {
-    let m = Member { start: 0, end: 1, e: 1000.0, area: 1.0, inertia: 1.0, release: Release::Neither };
-    let mut s = vec![Support { node: 0, fix: [true; 3], spring: [0.0; 3] }];
+fn column(
+    load: [f64; 3],
+    fix1: [bool; 3],
+) -> (
+    Vec<[f64; 2]>,
+    Vec<Member<f64>>,
+    Vec<Support<f64>>,
+    Vec<NodalLoad<f64>>,
+) {
+    let m = Member {
+        start: 0,
+        end: 1,
+        e: 1000.0,
+        area: 1.0,
+        inertia: 1.0,
+        release: Release::Neither,
+    };
+    let mut s = vec![Support {
+        node: 0,
+        fix: [true; 3],
+        spring: [0.0; 3],
+    }];
     if fix1 != [false; 3] {
-        s.push(Support { node: 1, fix: fix1, spring: [0.0; 3] });
+        s.push(Support {
+            node: 1,
+            fix: fix1,
+            spring: [0.0; 3],
+        });
     }
-    (vec![[0.0, 0.0], [4.0, 0.0]], vec![m], s, vec![NodalLoad { node: 1, force: load }])
+    (
+        vec![[0.0, 0.0], [4.0, 0.0]],
+        vec![m],
+        s,
+        vec![NodalLoad {
+            node: 1,
+            force: load,
+        }],
+    )
 }
 
 #[test]
 fn frame_second_order_adds_the_geometric_stiffness() {
     let (p, h, ei, l) = (50.0, 1.0, 1000.0, 4.0);
     let (nodes, members, supports, loads) = column([-p, h, 0.0], [false; 3]);
-    let f = Frame { nodes: &nodes, members: &members, supports: &supports, loads: &loads, member_loads: &[] };
+    let f = Frame {
+        nodes: &nodes,
+        members: &members,
+        supports: &supports,
+        loads: &loads,
+        member_loads: &[],
+    };
     let hand = |n: f64| {
         let fg = n / (30.0 * l);
         let kvv = 12.0 * ei / l.powi(3) + 36.0 * fg;
@@ -212,7 +309,13 @@ fn frame_prescribed_translation_moves_to_the_right_side() {
     // Given a clamped member whose far end has a prescribed deflection and free rotation (M = 0).
     let (delta, l) = (0.01, 4.0);
     let (nodes, members, supports, loads) = column([0.0; 3], [false, true, false]);
-    let f = Frame { nodes: &nodes, members: &members, supports: &supports, loads: &loads, member_loads: &[] };
+    let f = Frame {
+        nodes: &nodes,
+        members: &members,
+        supports: &supports,
+        loads: &loads,
+        member_loads: &[],
+    };
     let mut pre = vec![0.0; 6];
     pre[4] = delta;
     let (mut w, mut d, mut r) = (vec![0.0; work_len(6)], vec![0.0; 6], vec![0.0; 6]);
@@ -225,7 +328,11 @@ fn frame_prescribed_translation_moves_to_the_right_side() {
 fn timoshenko_adds_the_shear_flexibility() {
     let (e, g, a, asr, i, l) = (200.0, 80.0, 0.01, 0.005, 2e-4, 4.0);
     let k = timoshenko_local_stiffness(e, g, a, asr, i, l).unwrap();
-    close(1.0 / k[1][1], l.powi(3) / (12.0 * e * i) + l / (g * asr), 1e-12);
+    close(
+        1.0 / k[1][1],
+        l.powi(3) / (12.0 * e * i) + l / (g * asr),
+        1e-12,
+    );
     let phi = 12.0 * e * i / (g * asr * l * l);
     close(k[2][2], (4.0 + phi) * e * i / (l * (1.0 + phi)), 1e-12);
     close(k[2][5], (2.0 - phi) * e * i / (l * (1.0 + phi)), 1e-12);
@@ -249,14 +356,23 @@ fn spring_condensation_matches_the_series_formulas() {
     let s = [k1, k2];
     for (r, row) in kr.iter().enumerate() {
         for cc in 0..2 {
-            let want: f64 = (0..2).map(|m| (0..2).map(|n| row[n] * inv[n][m]).sum::<f64>() * s[m] * f64::from(u8::from(m == cc))).sum();
+            let want: f64 = (0..2)
+                .map(|m| {
+                    (0..2).map(|n| row[n] * inv[n][m]).sum::<f64>()
+                        * s[m]
+                        * f64::from(u8::from(m == cc))
+                })
+                .sum();
             close(k[[2, 5][r]][[2, 5][cc]], want, 1e-10);
         }
     }
     // Fixed-end moments at the outer nodes are S M^-1 f_r.
     let fef = [0.0, 5.0, 7.0, 0.0, 5.0, -7.0];
     let out = spring_fixed_end(e, i, l, k1, k2, fef).unwrap();
-    let z = [inv[0][0] * fef[2] + inv[0][1] * fef[5], inv[1][0] * fef[2] + inv[1][1] * fef[5]];
+    let z = [
+        inv[0][0] * fef[2] + inv[0][1] * fef[5],
+        inv[1][0] * fef[2] + inv[1][1] * fef[5],
+    ];
     close(out[2], k1 * z[0], 1e-10);
     close(out[5], k2 * z[1], 1e-10);
 }
@@ -264,18 +380,56 @@ fn spring_condensation_matches_the_series_formulas() {
 #[test]
 fn imposed_strain_and_settlement_follow_hooke() {
     let (e, area, l, eps) = (1000.0, 2.0, 4.0, 0.001);
-    let bars = [Bar { start: 0, end: 1, e, area }];
+    let bars = [Bar {
+        start: 0,
+        end: 1,
+        e,
+        area,
+    }];
     let nodes = [[0.0, 0.0], [l, 0.0]];
-    let free = [Support { node: 0, fix: [true, true, false], spring: [0.0; 3] }, Support { node: 1, fix: [false, true, false], spring: [0.0; 3] }];
-    let t = Truss { nodes: &nodes, bars: &bars, supports: &free, loads: &[] };
-    let (mut w, mut d, mut r, mut out) = (vec![0.0; work_len(4)], vec![0.0; 4], vec![0.0; 4], [0.0]);
+    let free = [
+        Support {
+            node: 0,
+            fix: [true, true, false],
+            spring: [0.0; 3],
+        },
+        Support {
+            node: 1,
+            fix: [false, true, false],
+            spring: [0.0; 3],
+        },
+    ];
+    let t = Truss {
+        nodes: &nodes,
+        bars: &bars,
+        supports: &free,
+        loads: &[],
+    };
+    let (mut w, mut d, mut r, mut out) =
+        (vec![0.0; work_len(4)], vec![0.0; 4], vec![0.0; 4], [0.0]);
     truss_solve_imposed(&t, &[eps], &[0.0; 4], &mut w, &mut d, &mut r).unwrap();
     close(d[2], eps * l, 1e-12);
     bar_forces_imposed(&t, &[eps], &d, &mut out).unwrap();
     close(out[0], 0.0, 1e-9);
     // Both ends fixed with a prescribed end shift: N = E A (shift / L - strain).
-    let held = [Support { node: 0, fix: [true, true, false], spring: [0.0; 3] }, Support { node: 1, fix: [true, true, false], spring: [0.0; 3] }];
-    let t2 = Truss { nodes: &nodes, bars: &bars, supports: &held, loads: &[] };
+    let held = [
+        Support {
+            node: 0,
+            fix: [true, true, false],
+            spring: [0.0; 3],
+        },
+        Support {
+            node: 1,
+            fix: [true, true, false],
+            spring: [0.0; 3],
+        },
+    ];
+    let t2 = Truss {
+        nodes: &nodes,
+        bars: &bars,
+        supports: &held,
+        loads: &[],
+    };
     let shift = 0.002;
     let mut pre = [0.0; 4];
     pre[2] = shift;
