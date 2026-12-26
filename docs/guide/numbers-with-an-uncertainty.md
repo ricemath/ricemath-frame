@@ -34,6 +34,8 @@ println!("shear at the start: {:.3}", f[1]);
 shear at the start: 20.000
 ```
 
+The `Measured` type is shared by the ricemath libraries (`ricemath_core::measured`).
+
 <!-- example: rust uncertain -->
 ```rust
 use ricemath_frame::fixed_end::fef_uniform_u;

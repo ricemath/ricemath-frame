@@ -470,7 +470,7 @@ Each function in this group gives six fixed-end forces in local axes. The order 
 
 ## Numbers with an uncertainty
 
-Each function below has a second form with the suffix `_u`. It takes one `Measured` number (a value and a standard deviation) for each real input, in the order of the plain function, and gives the same value with a standard deviation. Use the `_propagate` form for arrays and a correlation matrix. The plain call does not change.
+Each function below has a second form with the suffix `_u`. It takes one `Measured` number (a value and a standard deviation; the type is shared by the ricemath libraries) for each real input, in the order of the plain function, and gives the same value with a standard deviation. Use the `_propagate` form for arrays and a correlation matrix. The plain call does not change.
 
 - `section_forces` takes plain numbers only. It has no uncertain form.
 - `section_deflection` takes plain numbers only. It has no uncertain form.
