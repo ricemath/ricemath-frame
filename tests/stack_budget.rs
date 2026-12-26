@@ -7,7 +7,13 @@ use ricemath_frame::element::{
     frame_local_stiffness_u, truss_global_stiffness_u,
 };
 use ricemath_frame::frame3d::{global_stiffness_u, local_stiffness_u};
+use ricemath_frame::inclined::inclined_rotation_u;
+use ricemath_frame::release::{
+    released_local_stiffness_u, spring_local_stiffness_u, timoshenko_global_stiffness_u,
+    timoshenko_local_stiffness_u,
+};
 use ricemath_frame::uncertain::{Measured, MeasuredFloat};
+use ricemath_frame::Release;
 use ricemath_frame::Float;
 
 fn kb() -> usize {
@@ -79,6 +85,44 @@ fn run_all<T: Float + MeasuredFloat>() {
     let e = truss_global_stiffness_u([m::<T>(200.0), m(0.01), m(0.0), m(0.0), m(0.0), m(4.0)])
         .unwrap();
     assert!(e[0][0].is_ok());
+    let r = released_local_stiffness_u(m::<T>(200.0), m(0.01), m(0.0002), m(4.0), Release::Both)
+        .unwrap();
+    assert!(r[0][0].is_ok());
+    let t = timoshenko_local_stiffness_u(
+        m::<T>(200.0),
+        m(80.0),
+        m(0.01),
+        m(0.005),
+        m(0.0002),
+        m(4.0),
+    )
+    .unwrap();
+    assert!(t[0][0].is_ok());
+    let sp = spring_local_stiffness_u(
+        m::<T>(200.0),
+        m(0.01),
+        m(0.0002),
+        m(4.0),
+        m(1000.0),
+        m(1000.0),
+    )
+    .unwrap();
+    assert!(sp[0][0].is_ok());
+    let tg = timoshenko_global_stiffness_u([
+        m::<T>(200.0),
+        m(80.0),
+        m(0.01),
+        m(0.005),
+        m(0.0002),
+        m(0.0),
+        m(0.0),
+        m(3.0),
+        m(4.0),
+    ])
+    .unwrap();
+    assert!(tg[0][0].is_ok());
+    let ir = inclined_rotation_u(m::<T>(0.6), m(0.8)).unwrap();
+    assert!(ir[0][0].is_ok());
 }
 
 fn on_stack<F: FnOnce() + Send + 'static>(f: F) {
