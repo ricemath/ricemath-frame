@@ -1,0 +1,1 @@
+- Review failed on rustfmt diffs in src/uncertain.rs; run cargo fmt, check, run focused tests.

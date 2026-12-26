@@ -17,7 +17,9 @@ use crate::error::Error;
 use crate::float::Float;
 
 pub use num_core::Fraction;
-pub use num_core::measured::{Field, Measured, MeasuredFloat, Uncertain, Unavailable, Warning, WarningKind};
+pub use num_core::measured::{
+    Field, Measured, MeasuredFloat, Unavailable, Uncertain, Warning, WarningKind,
+};
 
 /// Why an uncertain call gave no result.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -437,7 +439,9 @@ pub(crate) fn single<T: Float, const N: usize>(
 }
 
 /// Splits `Measured` inputs into value and `std_dev` arrays.
-pub(crate) fn split<T: Float + MeasuredFloat, const N: usize>(m: [Measured<T>; N]) -> ([T; N], [T; N]) {
+pub(crate) fn split<T: Float + MeasuredFloat, const N: usize>(
+    m: [Measured<T>; N],
+) -> ([T; N], [T; N]) {
     (m.map(|x| x.value()), m.map(|x| x.std_dev()))
 }
 
