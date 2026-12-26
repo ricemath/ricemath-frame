@@ -11,7 +11,7 @@ Example: a steel beam sticks out of a wall like a diving board, and a person sta
 The library tells you how far the tip goes down and how hard the wall must hold the beam.
 The library only calculates forces and movements. It does not say if a design is safe. A qualified person must check that.
 
-Sources: 44 of 67 public functions have a complete source and method record; the rest are in docs/missing-citations.txt; see [the bibliography](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/bibliography.md).
+Sources: 40 of 63 public functions have a complete source and method record; the rest are in docs/missing-citations.txt; see [the bibliography](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/bibliography.md).
 
 - Rust crate for plane frames and trusses: linear elastic, small displacement, 2-D.
 - It uses the direct stiffness method with Euler-Bernoulli beam elements.
@@ -1522,7 +1522,7 @@ println!(
 
 ## Numbers with an uncertainty
 
-Read this section only if your inputs are measured numbers. A plain call, as above, does not change. To add an uncertainty, give one `Measured` number (a value and a standard deviation) for each input, in the same order, and call the function with the suffix `_u`.
+The `Measured` type is shared by the ricemath libraries (it is `ricemath_core::measured::Measured`, re-exported here), so a measured value of one library goes into another with no conversion. Read this section only if your inputs are measured numbers. A plain call, as above, does not change. To add an uncertainty, give one `Measured` number (a value and a standard deviation) for each input, in the same order, and call the function with the suffix `_u`.
 
 ```rust
 use ricemath_frame::fixed_end::fef_uniform_u;

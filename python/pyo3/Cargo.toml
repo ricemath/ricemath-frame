@@ -22,6 +22,9 @@ default = ["abi3"]
 abi3 = ["pyo3/abi3-py311"]
 free-threaded = []
 
+[patch.crates-io]
+ricemath-core = { path = "../../vendor/generated/num-core" }
+
 [lints]
 workspace = true
 

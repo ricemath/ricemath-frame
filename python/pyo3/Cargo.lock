@@ -117,10 +117,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "ricemath-core"
+version = "0.1.3"
+dependencies = [
+ "libm",
+]
+
+[[package]]
 name = "ricemath-frame"
 version = "0.2.0"
 dependencies = [
  "libm",
+ "ricemath-core",
 ]
 
 [[package]]

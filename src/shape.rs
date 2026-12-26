@@ -138,7 +138,7 @@ macro_rules! uncertain_fn {
         ///
         #[doc = concat!("- [`", stringify!($plain), "`]: the plain call.")]
         #[doc = concat!("- [`", stringify!($p), "`]: arrays and a correlation matrix.")]
-        pub fn $u<T: Float>(
+        pub fn $u<T: Float + $crate::uncertain::MeasuredFloat>(
             $($x: $crate::uncertain::Measured<T>,)+ $($ex: $ext,)*
         ) -> Result<$ret, $crate::uncertain::UncertainError> {
             let (values, std_dev) = $crate::uncertain::split([$($x),+]);
@@ -253,7 +253,7 @@ macro_rules! uncertain_flat {
         ///
         #[doc = concat!("- [`", stringify!($plain), "`]: the plain call.")]
         #[doc = concat!("- [`", stringify!($p), "`]: arrays and a correlation matrix.")]
-        pub fn $u<T: Float>(
+        pub fn $u<T: Float + $crate::uncertain::MeasuredFloat>(
             inputs: [$crate::uncertain::Measured<T>; $n], $($ex: $ext,)*
         ) -> Result<$ret, $crate::uncertain::UncertainError> {
             let (values, std_dev) = $crate::uncertain::split(inputs);

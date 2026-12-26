@@ -303,20 +303,6 @@ method = "docs/methods/truss.md#bar_forces_imposed"
 refs = [{ work = "mcguire2000", locator = "missing", read = "none", role = "see-also" }]
 
 # --- uncertain ---
-["Measured::new"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measurednew"
-refs = []
-
-["Measured::exact"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measuredexact"
-refs = []
-
-["Measured::*"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measured"
-refs = []
 
 # --- varying ---
 [fef_linear]
