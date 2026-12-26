@@ -425,10 +425,5 @@ fn section_api_and_breaking_release_contract() {
         .unwrap();
     assert!(release.contains("Breaking:") && release.contains("frame3d::global_stiffness"));
     assert!(release.contains("frame3d::Section3<T>"));
-    assert!(
-        !include_str!("../tools/lint/baseline.txt")
-            .lines()
-            .any(|line| line.starts_with("src/frame3d.rs "))
-    );
     assert!(!include_str!("../src/frame3d.rs").contains("clippy::too_many_arguments"));
 }

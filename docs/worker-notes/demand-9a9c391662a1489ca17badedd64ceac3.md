@@ -1,1 +1,2 @@
 start: read AGENTS.md, Cargo.toml include, gate.sh; then edit Cargo.toml include, gate.sh step, release-ci.yml, test, CHANGELOG.
+plan: exclude repo tests in Cargo.toml include; split frame3d baseline assert to tests/frame3d_repo.rs; gate step; release-ci; capi test; changelog
