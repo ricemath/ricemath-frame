@@ -249,7 +249,6 @@ step "crates.io package: unpack it and run its tests as a user gets them (no pyt
 # is not on crates.io yet, and cargo does not use [patch.crates-io] of a package manifest.
 package_patch='patch.crates-io.ricemath-core.path="vendor/generated/num-core"'
 package_root="$PWD"
-rm -f target/package/ricemath-frame-*.crate
 cargo package --no-verify --allow-dirty --offline --config "$package_patch" >/dev/null 2>&1 \
   || fail "cargo package failed"
 package_files=(target/package/ricemath-frame-*.crate)
