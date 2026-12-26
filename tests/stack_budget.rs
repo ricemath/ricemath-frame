@@ -2,9 +2,11 @@
 //! The size comes from the environment variable STACK_BUDGET_KB (default 512): a program with a
 //! main stack of 1 MB (Windows, WebAssembly) must not overflow in a build without optimization.
 
+use ricemath_frame::Float;
+use ricemath_frame::Release;
 use ricemath_frame::element::{
-    frame_global_geometric_stiffness_u, frame_global_stiffness_u, frame_local_geometric_stiffness_u,
-    frame_local_stiffness_u, truss_global_stiffness_u,
+    frame_global_geometric_stiffness_u, frame_global_stiffness_u,
+    frame_local_geometric_stiffness_u, frame_local_stiffness_u, truss_global_stiffness_u,
 };
 use ricemath_frame::frame3d::{global_stiffness_u, local_stiffness_u};
 use ricemath_frame::inclined::inclined_rotation_u;
@@ -13,8 +15,6 @@ use ricemath_frame::release::{
     timoshenko_local_stiffness_u,
 };
 use ricemath_frame::uncertain::{Measured, MeasuredFloat};
-use ricemath_frame::Release;
-use ricemath_frame::Float;
 
 fn kb() -> usize {
     std::env::var("STACK_BUDGET_KB")
@@ -73,30 +73,18 @@ fn run_all<T: Float + MeasuredFloat>() {
     ])
     .unwrap();
     assert!(c[0][0].is_ok());
-    let d = frame_global_geometric_stiffness_u([
-        m::<T>(-10.0),
-        m(0.0),
-        m(0.0),
-        m(0.0),
-        m(4.0),
-    ])
-    .unwrap();
-    assert!(d[1][1].is_ok());
-    let e = truss_global_stiffness_u([m::<T>(200.0), m(0.01), m(0.0), m(0.0), m(0.0), m(4.0)])
+    let d = frame_global_geometric_stiffness_u([m::<T>(-10.0), m(0.0), m(0.0), m(0.0), m(4.0)])
         .unwrap();
+    assert!(d[1][1].is_ok());
+    let e =
+        truss_global_stiffness_u([m::<T>(200.0), m(0.01), m(0.0), m(0.0), m(0.0), m(4.0)]).unwrap();
     assert!(e[0][0].is_ok());
     let r = released_local_stiffness_u(m::<T>(200.0), m(0.01), m(0.0002), m(4.0), Release::Both)
         .unwrap();
     assert!(r[0][0].is_ok());
-    let t = timoshenko_local_stiffness_u(
-        m::<T>(200.0),
-        m(80.0),
-        m(0.01),
-        m(0.005),
-        m(0.0002),
-        m(4.0),
-    )
-    .unwrap();
+    let t =
+        timoshenko_local_stiffness_u(m::<T>(200.0), m(80.0), m(0.01), m(0.005), m(0.0002), m(4.0))
+            .unwrap();
     assert!(t[0][0].is_ok());
     let sp = spring_local_stiffness_u(
         m::<T>(200.0),
