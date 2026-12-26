@@ -1,6 +1,3 @@
-fef_uniform_batch	next part
-fef_point_batch	next part
-fef_couple_batch	next part
 section_forces_point	only a textbook named; not read; no full derivation yet
 section_forces_linear	only a textbook named; not read; no full derivation yet
 section_forces_couple	only a textbook named; not read; no full derivation yet
@@ -24,6 +21,3 @@ spring_local_stiffness	only a textbook named; not read; no full derivation yet
 spring_fixed_end	only a textbook named; not read; no full derivation yet
 truss_solve_imposed	only a textbook named; not read; no full derivation yet
 bar_forces_imposed	only a textbook named; not read; no full derivation yet
-fef_linear	next part
-fef_axial_uniform	next part
-fef_axial_point	next part

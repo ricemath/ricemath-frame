@@ -317,3 +317,35 @@ refs = []
 kind = "definition"
 method = "docs/methods/uncertain.md#measured"
 refs = []
+
+# --- varying ---
+[fef_linear]
+kind = "derived"
+method = "docs/methods/varying.md#fef_linear"
+refs = []
+
+[fef_axial_uniform]
+kind = "derived"
+method = "docs/methods/varying.md#fef_axial_uniform"
+refs = []
+
+[fef_axial_point]
+kind = "derived"
+method = "docs/methods/varying.md#fef_axial_point"
+refs = []
+
+# --- batch forms of fixed_end ---
+[fef_uniform_batch]
+kind = "same-as"
+of = "fef_uniform"
+refs = []
+
+[fef_point_batch]
+kind = "same-as"
+of = "fef_point"
+refs = []
+
+[fef_couple_batch]
+kind = "same-as"
+of = "fef_couple"
+refs = []
