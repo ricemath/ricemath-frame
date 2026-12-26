@@ -1,0 +1,7 @@
+FRAME-UNCERTAIN-STIFFNESS-FITS-A-1-MB-STACK: fix rustfmt and clippy in the stack test
+
+tests/stack_budget.rs failed cargo fmt --check and clippy -D warnings
+(doc_markdown, too_many_lines). Format the file, add backticks to the
+variable name, and split the long test body into two functions.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
