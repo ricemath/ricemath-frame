@@ -1,3 +1,0 @@
-- start: plan: restore gate-prerequisites.mjs to base, apply ci.yml text, CHANGELOG line, fix tests reading old line
-- restored gate-prerequisites.mjs to base (scope fix). ci.yml already has point-1 text.
-- committed restore. ci.yml test fails (1/82) because mjs out of scope; NEEDS_OWNER.json written. stopping.
