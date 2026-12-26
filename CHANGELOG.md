@@ -24,6 +24,7 @@ Batch results keep the bits and errors of the scalar functions.
 
 This file lists what is new for a user of `ricemath-frame`, release by release. The newest release is first.
 ## Unreleased
+- CI: the gate workflow runs on pushes to `main`, `dev-*` and `release/**`, on tags and on pull requests only; task branches are not run on GitHub.
 These parts are in the repository. They are in no package registry yet. Build them from a checkout.
 
 - Tests and docs pin the plain calls (`tests/plain_api_unchanged.rs`) and list the scope of uncertain numbers (`docs/uncertainty-scope.md`). No library change.
