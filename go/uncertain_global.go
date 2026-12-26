@@ -87,9 +87,9 @@ func flatD(rows ...[]dual) []dual {
 
 func rowsD6(k *[6][6]dual) []dual { return flat6D(k) }
 
-func plain6(k [6][6]float64, err error) ([]float64, error) { return flatMatrix6(&k), err }
+func plain6(k *[6][6]float64, err error) ([]float64, error) { return flatMatrix6(k), err }
 
-func plain4(k [4][4]float64, err error) ([]float64, error) {
+func plain4(k *[4][4]float64, err error) ([]float64, error) {
 	var f []float64
 	for r := range k {
 		f = append(f, k[r][:]...)
@@ -140,8 +140,9 @@ func GlobalStiffnessPropagate(values, stdDev []float64, corr [][]float64) ([6][6
 	return matrixOut6(runFlat(names, limitsOf(7, map[int]limit{0: positive(), 1: positive(), 2: positive()}),
 		values, stdDev, corr,
 		func() ([]float64, error) {
-			return plain6(GlobalStiffness(values[0], values[1], values[2],
-				[2]float64{values[3], values[4]}, [2]float64{values[5], values[6]}))
+			k, err := GlobalStiffness(values[0], values[1], values[2],
+				[2]float64{values[3], values[4]}, [2]float64{values[5], values[6]})
+			return plain6(&k, err)
 		},
 		func(x []dual) []dual {
 			c, s, l := directionD(x[3], x[4], x[5], x[6])
@@ -167,8 +168,9 @@ func TrussGlobalStiffnessPropagate(values, stdDev []float64, corr [][]float64) (
 	flat, err := runFlat(names, limitsOf(6, map[int]limit{0: positive(), 1: positive()}),
 		values, stdDev, corr,
 		func() ([]float64, error) {
-			return plain4(TrussGlobalStiffness(values[0], values[1],
-				[2]float64{values[2], values[3]}, [2]float64{values[4], values[5]}))
+			k, err := TrussGlobalStiffness(values[0], values[1],
+				[2]float64{values[2], values[3]}, [2]float64{values[4], values[5]})
+			return plain4(&k, err)
 		},
 		func(x []dual) []dual {
 			c, s, l := directionD(x[2], x[3], x[4], x[5])
@@ -199,8 +201,9 @@ func GlobalGeometricStiffnessPropagate(values, stdDev []float64, corr [][]float6
 	names := []string{"n", "s0", "s1", "t0", "t1"}
 	return matrixOut6(runFlat(names, limitsOf(5, nil), values, stdDev, corr,
 		func() ([]float64, error) {
-			return plain6(GlobalGeometricStiffness(values[0],
-				[2]float64{values[1], values[2]}, [2]float64{values[3], values[4]}))
+			k, err := GlobalGeometricStiffness(values[0],
+				[2]float64{values[1], values[2]}, [2]float64{values[3], values[4]})
+			return plain6(&k, err)
 		},
 		func(x []dual) []dual {
 			c, s, l := directionD(x[1], x[2], x[3], x[4])
@@ -227,8 +230,9 @@ func TimoshenkoGlobalStiffnessPropagate(values, stdDev []float64, corr [][]float
 	return matrixOut6(runFlat(names, limitsOf(9, map[int]limit{0: positive(), 1: positive(), 2: positive(), 3: positive(), 4: positive()}),
 		values, stdDev, corr,
 		func() ([]float64, error) {
-			return plain6(TimoshenkoGlobalStiffness(values[0], values[1], values[2], values[3], values[4],
-				[2]float64{values[5], values[6]}, [2]float64{values[7], values[8]}))
+			k, err := TimoshenkoGlobalStiffness(values[0], values[1], values[2], values[3], values[4],
+				[2]float64{values[5], values[6]}, [2]float64{values[7], values[8]})
+			return plain6(&k, err)
 		},
 		func(x []dual) []dual {
 			n := len(x)

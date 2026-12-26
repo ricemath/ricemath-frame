@@ -19,7 +19,7 @@ type globalCase struct {
 func p2(x []float64, i int) [2]float64 { return [2]float64{x[i], x[i+1]} }
 func p3(x []float64, i int) [3]float64 { return [3]float64{x[i], x[i+1], x[i+2]} }
 
-func sl6(k [6][6]float64, err error) ([]float64, error) { return plain6(k, err) }
+func sl6(k *[6][6]float64, err error) ([]float64, error) { return plain6(k, err) }
 
 func flatU[A any](n int, get func(i int) Uncertain, err error) ([]Uncertain, error) {
 	out := make([]Uncertain, n)
@@ -31,7 +31,7 @@ func flatU[A any](n int, get func(i int) Uncertain, err error) ([]Uncertain, err
 	return out, err
 }
 
-func m6(k [6][6]Uncertain, err error) ([]Uncertain, error) {
+func m6(k *[6][6]Uncertain, err error) ([]Uncertain, error) {
 	return flatU[int](36, func(i int) Uncertain { return k[i/6][i%6] }, err)
 }
 
@@ -49,15 +49,20 @@ func stiffnessCases() []globalCase {
 			"frame_global_stiffness",
 			[]float64{200, 0.01, 0.0002, 0, 0, 3, 4},
 			func(x []float64) ([]float64, error) {
-				return sl6(GlobalStiffness(x[0], x[1], x[2], p2(x, 3), p2(x, 5)))
+				k, err := GlobalStiffness(x[0], x[1], x[2], p2(x, 3), p2(x, 5))
+				return sl6(&k, err)
 			},
-			func(x, s []float64) ([]Uncertain, error) { return m6(GlobalStiffnessPropagate(x, s, nil)) },
+			func(x, s []float64) ([]Uncertain, error) {
+				k, err := GlobalStiffnessPropagate(x, s, nil)
+				return m6(&k, err)
+			},
 		},
 		{
 			"truss_global_stiffness",
 			[]float64{200, 0.01, 0, 0, 3, 4},
 			func(x []float64) ([]float64, error) {
-				return plain4(TrussGlobalStiffness(x[0], x[1], p2(x, 2), p2(x, 4)))
+				k, err := TrussGlobalStiffness(x[0], x[1], p2(x, 2), p2(x, 4))
+				return plain4(&k, err)
 			},
 			func(x, s []float64) ([]Uncertain, error) {
 				k, err := TrussGlobalStiffnessPropagate(x, s, nil)
@@ -67,16 +72,26 @@ func stiffnessCases() []globalCase {
 		{
 			"frame_global_geometric_stiffness",
 			[]float64{12, 0, 0, 3, 4},
-			func(x []float64) ([]float64, error) { return sl6(GlobalGeometricStiffness(x[0], p2(x, 1), p2(x, 3))) },
-			func(x, s []float64) ([]Uncertain, error) { return m6(GlobalGeometricStiffnessPropagate(x, s, nil)) },
+			func(x []float64) ([]float64, error) {
+				k, err := GlobalGeometricStiffness(x[0], p2(x, 1), p2(x, 3))
+				return sl6(&k, err)
+			},
+			func(x, s []float64) ([]Uncertain, error) {
+				k, err := GlobalGeometricStiffnessPropagate(x, s, nil)
+				return m6(&k, err)
+			},
 		},
 		{
 			"timoshenko_global_stiffness",
 			[]float64{200, 80, 0.01, 0.004, 0.0002, 0, 0, 3, 4},
 			func(x []float64) ([]float64, error) {
-				return sl6(TimoshenkoGlobalStiffness(x[0], x[1], x[2], x[3], x[4], p2(x, 5), p2(x, 7)))
+				k, err := TimoshenkoGlobalStiffness(x[0], x[1], x[2], x[3], x[4], p2(x, 5), p2(x, 7))
+				return sl6(&k, err)
 			},
-			func(x, s []float64) ([]Uncertain, error) { return m6(TimoshenkoGlobalStiffnessPropagate(x, s, nil)) },
+			func(x, s []float64) ([]Uncertain, error) {
+				k, err := TimoshenkoGlobalStiffnessPropagate(x, s, nil)
+				return m6(&k, err)
+			},
 		},
 		{
 			"frame3d_global_stiffness",
