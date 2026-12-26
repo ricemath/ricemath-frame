@@ -38,8 +38,8 @@ func directionD(s0, s1, t0, t1 dual) (c, s, l dual) {
 	return dx.div(l), dy.div(l), l
 }
 
-func globalMatrixD(xx, xy, yy, sg, cg, h, h2 dual) [6][6]dual {
-	return [6][6]dual{
+func globalMatrixD(xx, xy, yy, sg, cg, h, h2 dual) *[6][6]dual {
+	return &[6][6]dual{
 		{xx, xy, sg.neg(), xx.neg(), xy.neg(), sg.neg()},
 		{xy, yy, cg, xy.neg(), yy.neg(), cg},
 		{sg.neg(), cg, h, sg, cg.neg(), h2},
@@ -85,7 +85,7 @@ func flatD(rows ...[]dual) []dual {
 	return out
 }
 
-func rowsD6(k [6][6]dual) []dual { return flat6D(&k) }
+func rowsD6(k *[6][6]dual) []dual { return flat6D(k) }
 
 func plain6(k [6][6]float64, err error) ([]float64, error) { return flatMatrix6(&k), err }
 
@@ -109,7 +109,7 @@ func into[A any](dst []A, src []Uncertain, err error, conv func(Uncertain) A) er
 
 func ident(u Uncertain) Uncertain { return u }
 
-func intoU(dst []Uncertain, src []Uncertain, err error) error {
+func intoU(dst, src []Uncertain, err error) error {
 	return into(dst, src, err, ident)
 }
 
@@ -388,6 +388,9 @@ func ProjectedLoadU(qy, s0, s1, t0, t1 Measured) ([2]Uncertain, error) {
 
 func vec6D(x []dual) [6]dual { return [6]dual{x[0], x[1], x[2], x[3], x[4], x[5]} }
 
+// vec6P is vec6D as a pointer, for callers that avoid a copy of the array.
+func vec6P(x []dual) *[6]dual { v := vec6D(x); return &v }
+
 // ReleasedFixedEndPropagate is the slice form of ReleasedFixedEndU: [l, f0, f1, f2, f3, f4, f5].
 func ReleasedFixedEndPropagate(values, stdDev []float64, corr [][]float64, release Release) ([6]Uncertain, error) {
 	names := []string{"l", "f0", "f1", "f2", "f3", "f4", "f5"}
@@ -511,7 +514,7 @@ func SectionForcesU(q [6]Measured, w, n, l, x Measured) ([3]Uncertain, error) {
 }
 
 // sectionDeflectionD gives [u, v] without a load term for [d0..d5, e, i, w, l, x] as duals.
-func sectionDeflectionD(d [6]dual, e, i, w, l, x dual) []dual {
+func sectionDeflectionD(d *[6]dual, e, i, w, l, x dual) []dual {
 	xi, eta := x.div(l), l.sub(x).div(l)
 	u := d[0].mul(eta).add(d[3].mul(xi))
 	sh := shapeD(xi, eta, l)
@@ -530,7 +533,7 @@ func SectionDeflectionPropagate(values, stdDev []float64, corr [][]float64) ([2]
 			return o[:], err
 		},
 		func(x []dual) []dual {
-			return sectionDeflectionD(vec6D(x), x[6], x[7], x[8], x[9], x[10])
+			return sectionDeflectionD(vec6P(x), x[6], x[7], x[8], x[9], x[10])
 		}))
 }
 
@@ -625,7 +628,10 @@ func fefD(prop func(v, s []float64, c [][]float64) ([6]Uncertain, error), in ...
 	for k := range in {
 		v[k] = in[k].v
 	}
-	r, _ := prop(v, make([]float64, len(in)), nil)
+	r, err := prop(v, make([]float64, len(in)), nil)
+	if err != nil {
+		r = [6]Uncertain{} // toArray6 already returns zeros on error; keep that explicit
+	}
 	var out [6]dual
 	for k := range out {
 		out[k] = constant(r[k].Value, n)
@@ -649,7 +655,7 @@ func constantGradient(a dual, g float64) dual {
 }
 
 // deflectionLoadD adds the load term (momentIntegral + extra)/e/i to v at an interior station.
-func deflectionLoadD(base []dual, q [6]dual, e, i, l, x, extra dual) []dual {
+func deflectionLoadD(base []dual, q *[6]dual, e, i, l, x, extra dual) []dual {
 	if x.v > 0 && x.v < l.v {
 		mi := x.mul(x).mul(q[2].scale(-0.5).add(q[1].mul(x).scale(1.0 / 6)))
 		base[1] = base[1].add(mi.add(extra).div(e).div(i))
@@ -667,10 +673,10 @@ func SectionDeflectionPointPropagate(values, stdDev []float64, corr [][]float64)
 		},
 		func(x []dual) []dual {
 			e, i, p, a, l, xs := x[6], x[7], x[8], x[9], x[10], x[11]
-			base := sectionDeflectionD(vec6D(x), e, i, constant(0, len(x)), l, xs)
+			base := sectionDeflectionD(vec6P(x), e, i, constant(0, len(x)), l, xs)
 			q := fefD(FefPointPropagate, p, a, l)
 			z := pastD(xs, a)
-			return deflectionLoadD(base, q, e, i, l, xs, p.mul(z).mul(z).mul(z).scale(1.0/6))
+			return deflectionLoadD(base, &q, e, i, l, xs, p.mul(z).mul(z).mul(z).scale(1.0/6))
 		}))
 }
 
@@ -690,10 +696,10 @@ func SectionDeflectionCouplePropagate(values, stdDev []float64, corr [][]float64
 		},
 		func(x []dual) []dual {
 			e, i, m, a, l, xs := x[6], x[7], x[8], x[9], x[10], x[11]
-			base := sectionDeflectionD(vec6D(x), e, i, constant(0, len(x)), l, xs)
+			base := sectionDeflectionD(vec6P(x), e, i, constant(0, len(x)), l, xs)
 			q := fefD(FefCouplePropagate, m, a, l)
 			z := pastD(xs, a)
-			return deflectionLoadD(base, q, e, i, l, xs, m.mul(z).mul(z).scale(0.5).neg())
+			return deflectionLoadD(base, &q, e, i, l, xs, m.mul(z).mul(z).scale(0.5).neg())
 		}))
 }
 
@@ -715,7 +721,7 @@ func SectionDeflectionLinearPropagate(values, stdDev []float64, corr [][]float64
 		},
 		func(x []dual) []dual {
 			e, i, w1, w2, a, b, l, xs := x[6], x[7], x[8], x[9], x[10], x[11], x[12], x[13]
-			base := sectionDeflectionD(vec6D(x), e, i, constant(0, len(x)), l, xs)
+			base := sectionDeflectionD(vec6P(x), e, i, constant(0, len(x)), l, xs)
 			q := fefD(FefLinearPropagate, w1, w2, a, b, l)
 			za, zb := pastD(xs, a), pastD(xs, b)
 			slope := w2.sub(w1).div(b.sub(a))
@@ -723,7 +729,7 @@ func SectionDeflectionLinearPropagate(values, stdDev []float64, corr [][]float64
 				z4 := z.mul(z).mul(z).mul(z)
 				return z4.mul(w.scale(1.0 / 24).add(slope.mul(z).scale(1.0 / 120)))
 			}
-			return deflectionLoadD(base, q, e, i, l, xs, quartic(za, w1).sub(quartic(zb, w2)))
+			return deflectionLoadD(base, &q, e, i, l, xs, quartic(za, w1).sub(quartic(zb, w2)))
 		}))
 }
 
