@@ -244,6 +244,37 @@ if size > LIMIT:
 print(f"crates.io package: {len(paths)} files, archive {size} bytes")
 PY
 
+step "crates.io package: unpack it and run its tests as a user gets them (no python3, node or git)"
+# The copy of vendor/generated/num-core into the unpacked folder is for this test only: ricemath-core 0.1.3
+# is not on crates.io yet, and cargo does not use [patch.crates-io] of a package manifest.
+package_patch='patch.crates-io.ricemath-core.path="vendor/generated/num-core"'
+package_root="$PWD"
+cargo package --no-verify --allow-dirty --offline --config "$package_patch" >/dev/null
+package_files=(target/package/ricemath-frame-*.crate)
+[ "${#package_files[@]}" -eq 1 ] && [ -f "${package_files[0]}" ] \
+  || fail "expected exactly one ricemath-frame .crate file"
+package_tmp="$(mktemp -d)"
+package_bin="$(mktemp -d)"
+tar -xzf "${package_files[0]}" -C "$package_tmp"
+package_dir=("$package_tmp"/ricemath-frame-*/)
+[ "${#package_dir[@]}" -eq 1 ] || fail "the package holds not exactly one folder"
+mkdir -p "${package_dir[0]}vendor/generated"
+cp -R vendor/generated/num-core "${package_dir[0]}vendor/generated/num-core"
+for program in cargo rustc cc gcc ld as ar; do
+  program_path="$(command -v "$program" || true)"
+  [ -n "$program_path" ] && ln -s "$program_path" "$package_bin/$program"
+done
+package_log="$package_tmp/test.log"
+(
+  cd "${package_dir[0]}"
+  PATH="$package_bin" CARGO_TARGET_DIR="$package_root/target/package-test" \
+    cargo test --offline --config "$package_patch"
+) >"$package_log" 2>&1 || { tail -40 "$package_log" >&2; fail "tests of the unpacked package failed"; }
+package_tests="$(awk '/^test result: ok\./ { n += $4 } END { print n + 0 }' "$package_log")"
+[ "$package_tests" -gt 0 ] || fail "the unpacked package ran no test"
+echo "unpacked package: $package_tests tests passed"
+rm -rf "$package_tmp" "$package_bin"
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 

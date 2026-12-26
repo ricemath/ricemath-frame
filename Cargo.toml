@@ -17,6 +17,12 @@ include = [
     "/CITATION.cff", "/Cargo.toml",
     "!/tests/doc_examples.rs", "!/tests/plain_api_unchanged.rs", "!/tests/plain_api_gen.rs",
     "!/tests/uncertainty_scope_table.rs", "!/tests/fn_docs.rs", "!/tests/lint_standard.rs", "!/tests/sverif.rs",
+    "!/tests/ada_coverage.rs", "!/tests/ada_frame3d.rs", "!/tests/doc_uncertain.rs", "!/tests/nuget_workflow.rs",
+    "!/tests/perl_frame3d.rs", "!/tests/python_frame3d.rs", "!/tests/python_version.rs",
+    "!/tests/readme_for_python.rs", "!/tests/uncertain_python.rs", "!/tests/uncertain_python/**",
+    "!/tests/uncertain_scope_forms.rs", "!/tests/wheels_workflow_musl.rs", "!/tests/wheels_workflow_sdist.rs",
+    "!/tests/frame3d_repo.rs", "!/tests/bibliography/**", "!/tests/outside_program/**", "!/tests/sverif/**",
+    "!/tests/plain_api_common/**", "!/tests/data/plain_api.txt", "!/tests/c-archives/**",
 ]
 
 [lib]

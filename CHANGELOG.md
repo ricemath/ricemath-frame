@@ -1,5 +1,7 @@
 # Release notes
 
+- Package tests: `cargo package` leaves out the tests that read files outside the package or start another program (python3, node, git, a compiler); `tools/gate.sh` and `release-ci.yml` unpack the `.crate` file and run `cargo test` in it, with the core crate copied to `vendor/generated/num-core` for this test only.
+
 - Source package: `python/pyo3/Cargo.toml` names `ricemath-core` as a path dependency, so `maturin sdist` packs `vendor/generated/num-core`. The gate and `tools/python/sdist_install_check.sh` check the unpacked package for `vendor/generated/num-core/Cargo.toml` and build it with no copied file. The `include` entry of `python/pyproject.toml` that matched nothing is removed.
 
 - Rust API change (for release 0.2.0; the package version does not change): `Measured`, `Warning`, `WarningKind`, `Uncertain`, `Unavailable` and `Field` of `ricemath_frame::uncertain` are now the shared types of `ricemath-core` (`ricemath_core::measured`, alias `num_core`), so a measured value goes into the `_u` functions of every ricemath library with no conversion. `Fraction` is exported too, for `Measured::from_fraction`. The fields of `Measured` are read with `value()` and `std_dev()`. `Measured::new` gives the shared `num_core::measured::UncertainError`; `From` makes the local `UncertainError` from it with the same texts. `WarningKind` has one more variant, `OutsideCalibration`. The `_u` functions take `T: Float + MeasuredFloat`. No result, warning or error text changes.
