@@ -408,12 +408,6 @@ package body Ricemath_Frame.Trusses is
       end;
       return Recover (Item, Strain, U, Rct);
    end Truss_Solve_Imposed;
-   procedure Probe_Goto is
-   begin
-      goto Done;
-      <<Done>>
-      null;
-   end Probe_Goto;
    function Truss_Solve
      (Item : Truss; W, U, Rct : in out Real_Array) return Error
    is
