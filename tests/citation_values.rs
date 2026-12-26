@@ -48,7 +48,7 @@ fn section_forces_obey_equilibrium_of_the_left_part() {
         1e-8,
     );
     close((lin(x + h)[2] - lin(x - h)[2]) / (2.0 * h), lin(x)[1], 1e-8);
-    close(lin(3.5)[1], Q[1] + (w1 + w2) / 2.0 * (b - a), 1e-13);
+    close(lin(3.5)[1], Q[1] + 0.5 * (w1 + w2) * (b - a), 1e-13);
     // Couple: M jumps by -m after a, N and V do not change.
     let m0 = 7.0;
     let c = |x: f64| section_forces_couple(Q, m0, a, l, x).unwrap();
@@ -144,7 +144,7 @@ fn global_stiffness_does_equal_work_with_local() {
     let kl = local_stiffness(sec.e, sec.g, sec.area, sec.iy, sec.iz, sec.j, 3.0).unwrap();
     let r = rotation(s, en, up).unwrap();
     let u: Vec<f64> = (0..12)
-        .map(|n| 1e-3 * (1.0 + 0.37 * f64::from(n as u8).sin()))
+        .map(|n| 1e-3 * (1.0 + 0.37 * f64::from(u8::try_from(n).unwrap()).sin()))
         .collect();
     let ul: Vec<f64> = (0..12)
         .map(|n| (0..3).map(|c| r[n % 3][c] * u[n - n % 3 + c]).sum())
@@ -157,14 +157,14 @@ fn global_stiffness_does_equal_work_with_local() {
     close(work(&kg, &u), work(&kl, &ul), 1e-12);
 }
 
-fn cantilever3(
-    load: [f64; 6],
-) -> (
+type Model3 = (
     Vec<[f64; 3]>,
     Vec<Member3<f64>>,
     Vec<Support3<f64>>,
     Vec<NodalLoad3<f64>>,
-) {
+);
+
+fn cantilever3(load: [f64; 6]) -> Model3 {
     let m = Member3 {
         start: 0,
         end: 1,
@@ -237,15 +237,14 @@ fn p_delta_gs_solves_the_geometric_stiffness_system() {
     close(d[7], h * ktt / (kvv * ktt - kvt * kvt), 1e-8);
 }
 
-fn column(
-    load: [f64; 3],
-    fix1: [bool; 3],
-) -> (
+type Model2 = (
     Vec<[f64; 2]>,
     Vec<Member<f64>>,
     Vec<Support<f64>>,
     Vec<NodalLoad<f64>>,
-) {
+);
+
+fn column(load: [f64; 3], fix1: [bool; 3]) -> Model2 {
     let m = Member {
         start: 0,
         end: 1,
