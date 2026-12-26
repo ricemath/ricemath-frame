@@ -10,23 +10,18 @@ fn job<'a>(text: &'a str, name: &str) -> &'a str {
     let header = format!("\n  {name}:\n");
     let start = text.find(&header).expect("job is present") + 1;
     let rest = &text[start..];
-    let end = rest[header.len()..]
-        .find("\n  ")
-        .map_or(rest.len(), |_| {
-            rest.lines()
-                .skip(1)
-                .scan(rest.lines().next().map_or(0, |l| l.len() + 1), |at, line| {
-                    let here = *at;
-                    *at += line.len() + 1;
-                    Some((here, line))
-                })
-                .find(|(_, line)| {
-                    line.starts_with("  ")
-                        && !line.starts_with("   ")
-                        && line.trim_end().ends_with(':')
-                })
-                .map_or(rest.len(), |(here, _)| here)
-        });
+    let mut end = rest.len();
+    let mut at = 0;
+    for (index, line) in rest.split_inclusive('\n').enumerate() {
+        let header_line = line.starts_with("  ")
+            && !line.starts_with("   ")
+            && line.trim_end().ends_with(':');
+        if index > 0 && header_line {
+            end = at;
+            break;
+        }
+        at += line.len();
+    }
     &rest[..end]
 }
 
