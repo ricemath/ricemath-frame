@@ -25,15 +25,15 @@ py="$work/venv/bin/python"
 offline=(--offline)
 [ "${CARGO_NET_OFFLINE:-}" = "false" ] && offline=()
 
-if "$py" -c 'import maturin' >/dev/null 2>&1; then
-  "$py" -m pip install --no-deps --no-build-isolation "$archive"
-else
-  # maturin is only a program: build the wheel from the unpacked archive.
-  mkdir "$work/src" "$work/wheels"
-  python3 -I -m tarfile -e "$archive" "$work/src"
-  (cd "$work"/src/*/ && maturin build --release "${offline[@]}" --out "$work/wheels")
-  "$py" -m pip install --no-deps --no-index "$work"/wheels/*.whl
-fi
+# maturin is only a program: build the wheel from the unpacked archive. The checked copy of the shared
+# number crate (the target of the patch line of Cargo.toml) is not in the archive: copy it from the repository.
+mkdir "$work/src" "$work/wheels"
+python3 -I -m tarfile -e "$archive" "$work/src"
+unpacked=("$work"/src/*/)
+mkdir -p "${unpacked[0]}vendor/generated"
+cp -R "$repo/vendor/generated/num-core" "${unpacked[0]}vendor/generated/num-core"
+(cd "${unpacked[0]}" && maturin build --release "${offline[@]}" --out "$work/wheels")
+"$py" -m pip install --no-deps --no-index "$work"/wheels/*.whl
 
 site="$("$py" -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])')"
 [ ! -e "$site/pyrmathframe/_lib" ] || { echo "the install holds pyrmathframe/_lib/" >&2; exit 1; }
