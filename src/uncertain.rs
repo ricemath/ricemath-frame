@@ -357,7 +357,7 @@ pub(crate) fn propagate<T: Float, const N: usize, const M: usize, const S: bool>
     values: [T; N],
     std_dev: [T; N],
     correlation: Option<&[[T; N]; N]>,
-    f: impl Fn([Dual<N, S>; N]) -> Result<[Dual<N, S>; M], Error>,
+    f: impl Fn([Dual<1, S>; N]) -> Result<[Dual<1, S>; M], Error>,
 ) -> Result<PropagatedMany<T, M, N>, UncertainError> {
     for (u, name) in std_dev.iter().zip(names.iter()) {
         if !(u.is_finite() && *u >= T::ZERO) {
@@ -367,18 +367,31 @@ pub(crate) fn propagate<T: Float, const N: usize, const M: usize, const S: bool>
     if let Some(r) = correlation {
         check_correlation(r)?;
     }
-    let mut x = [Dual::<N, S>::constant(0.0); N];
-    for (i, (xi, v)) in x.iter_mut().zip(values.iter()).enumerate() {
-        *xi = Dual::<N, S>::from_f64(v.to_f64());
-        if let Some(slot) = xi.d.get_mut(i) {
-            *slot = 1.0;
+    // One slope at a time: a number carries 1 derivative, not `N`. Each slope is the same
+    // forward-mode sum as with `N` derivatives, so the bits do not change; the stack holds
+    // `M` numbers of 16 bytes, not `M` numbers of `8 + 8 N` bytes.
+    let xv: [f64; N] = core::array::from_fn(|i| {
+        Dual::<1, S>::from_f64(values.get(i).map_or(0.0, |v| v.to_f64())).v
+    });
+    let mut slope = [[0.0_f64; N]; M];
+    let mut val = [0.0_f64; M];
+    for k in 0..N {
+        let x: [Dual<1, S>; N] = core::array::from_fn(|i| Dual::<1, S> {
+            v: xv.get(i).copied().unwrap_or(0.0),
+            d: [f64::from(u8::from(i == k))],
+        });
+        let out = f(x)?;
+        for ((sl, v), dual) in slope.iter_mut().zip(val.iter_mut()).zip(out.iter()) {
+            if let Some(slot) = sl.get_mut(k) {
+                *slot = dual.d.first().copied().unwrap_or(0.0);
+            }
+            *v = dual.v;
         }
     }
-    let out = f(x)?;
     let u: [f64; N] = core::array::from_fn(|i| std_dev.get(i).map_or(0.0, |s| s.to_f64()));
     let mut warning = None;
-    for ((name, lim), (xi, ui)) in names.iter().zip(limits.iter()).zip(x.iter().zip(u.iter())) {
-        if warning.is_none() && *ui > 0.0 && lim.leaves(xi.v, *ui) {
+    for ((name, lim), (xi, ui)) in names.iter().zip(limits.iter()).zip(xv.iter().zip(u.iter())) {
+        if warning.is_none() && *ui > 0.0 && lim.leaves(*xi, *ui) {
             warning = Some(Warning {
                 kind: WarningKind::NearLimit,
                 input: name,
@@ -387,15 +400,20 @@ pub(crate) fn propagate<T: Float, const N: usize, const M: usize, const S: bool>
     }
     let mut gradient = [[T::ZERO; N]; M];
     let mut outputs = [Err(Unavailable { reason: "" }); M];
-    for ((g_out, o), dual) in gradient.iter_mut().zip(outputs.iter_mut()).zip(out.iter()) {
-        for (g, d) in g_out.iter_mut().zip(dual.d.iter()) {
+    for (((g_out, o), dd), v) in gradient
+        .iter_mut()
+        .zip(outputs.iter_mut())
+        .zip(slope.iter())
+        .zip(val.iter())
+    {
+        for (g, d) in g_out.iter_mut().zip(dd.iter()) {
             *g = T::from_f64(*d);
         }
         let mut var = 0.0;
         let mut no_slope = false;
-        for (i, (gi, ui)) in dual.d.iter().zip(u.iter()).enumerate() {
+        for (i, (gi, ui)) in dd.iter().zip(u.iter()).enumerate() {
             no_slope |= !gi.is_finite() && *ui > 0.0;
-            for (j, (gj, uj)) in dual.d.iter().zip(u.iter()).enumerate() {
+            for (j, (gj, uj)) in dd.iter().zip(u.iter()).enumerate() {
                 let r = match correlation {
                     Some(c) => c
                         .get(i)
@@ -412,7 +430,7 @@ pub(crate) fn propagate<T: Float, const N: usize, const M: usize, const S: bool>
             })
         } else {
             Ok(Uncertain {
-                value: T::from_f64(dual.v),
+                value: T::from_f64(*v),
                 std_dev: T::from_f64(Float::sqrt(var.max(0.0))),
                 warning,
             })

@@ -1,6 +1,7 @@
 # Release notes
 
 - Ada gate: `gnatcheck` runs when installed (its folder is added to PATH, the rules file has a full path), a non-zero exit stops the gate after it prints the findings of `gnatcheck.out`; `Truss_Solve_Imposed` is split into private helpers (same results) to meet the complexity limit of 20.
+- Stack use: the `_u` and `_propagate` forms calculate one slope at a time, so a number carries 1 derivative and not `N`. The results have the same bits. `frame3d::global_stiffness_u` (15 inputs, 144 outputs) ran out of stack in a thread of 512 KB in the dev profile; it now runs in less than 384 KB (more than 256 KB). `tests/stack_budget.rs` runs the 144-output and 36-output stiffness `_u` functions in a thread of 512 KB, in f64 and f32. The table is `docs/methods/stack.md`.
 
 - Package tests: `cargo package` leaves out the tests that read files outside the package or start another program (python3, node, git, a compiler); `tools/gate.sh` and `release-ci.yml` unpack the `.crate` file and run `cargo test` in it, with the core crate copied to `vendor/generated/num-core` for this test only.
 
