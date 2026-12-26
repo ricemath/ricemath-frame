@@ -630,7 +630,7 @@ func fefD(prop func(v, s []float64, c [][]float64) ([6]Uncertain, error), in ...
 	}
 	r, err := prop(v, make([]float64, len(in)), nil)
 	if err != nil {
-		panic(err)
+		r = [6]Uncertain{} // toArray6 already returns zeros on error; keep that explicit
 	}
 	var out [6]dual
 	for k := range out {

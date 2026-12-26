@@ -258,7 +258,10 @@ func TestUncertainGlobalGradientMatchesDifference(t *testing.T) {
 		if err != nil {
 			t.Fatalf("%s: %v", c.name, err)
 		}
-		want, _ := c.plain(c.x)
+		want, err := c.plain(c.x)
+		if err != nil {
+			t.Fatalf("%s: %v", c.name, err)
+		}
 		for k := range want {
 			if math.Float64bits(got[k].Value) != math.Float64bits(want[k]) {
 				t.Fatalf("%s out %d: value %v vs %v", c.name, k, got[k].Value, want[k])
@@ -269,8 +272,11 @@ func TestUncertainGlobalGradientMatchesDifference(t *testing.T) {
 			hi, lo := append([]float64{}, c.x...), append([]float64{}, c.x...)
 			hi[i] += h
 			lo[i] -= h
-			a, _ := c.plain(hi)
-			b, _ := c.plain(lo)
+			a, errA := c.plain(hi)
+			b, errB := c.plain(lo)
+			if errA != nil || errB != nil {
+				t.Fatalf("%s: %v %v", c.name, errA, errB)
+			}
 			for k := range want {
 				fd := (a[k] - b[k]) / (2 * h)
 				g := got[k].Gradient[i]
@@ -329,9 +335,12 @@ func TestUncertainGlobalReferenceReplay(t *testing.T) {
 			}
 			x = append(x, v)
 		}
-		o, _ := strconv.Atoi(f[2])
-		i, _ := strconv.Atoi(f[3])
-		want, _ := strconv.ParseFloat(f[4], 64)
+		o, errO := strconv.Atoi(f[2])
+		i, errI := strconv.Atoi(f[3])
+		want, errW := strconv.ParseFloat(f[4], 64)
+		if errO != nil || errI != nil || errW != nil {
+			t.Fatalf("%s: bad fields %v %v %v", f[0], errO, errI, errW)
+		}
 		u, err := c.prop(x, make([]float64, len(x)))
 		if err != nil {
 			t.Fatalf("%s %v: %v", f[0], x, err)
