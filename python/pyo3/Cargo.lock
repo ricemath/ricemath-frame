@@ -103,6 +103,7 @@ name = "pyrmathframe-pyo3"
 version = "0.2.0"
 dependencies = [
  "pyo3",
+ "ricemath-core",
  "ricemath-frame",
  "ricemath-frame-capi",
 ]

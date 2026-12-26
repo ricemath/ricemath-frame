@@ -24,6 +24,10 @@ default = ["abi3"]
 abi3 = ["pyo3/abi3-py311"]
 free-threaded = []
 
+[patch.crates-io]
+# ricemath-frame reaches ricemath-core through the registry name; the path is the same crate as the dependency above.
+ricemath-core = { path = "../../vendor/generated/num-core" }
+
 [lints]
 workspace = true
 
