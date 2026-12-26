@@ -26,13 +26,13 @@ Derivation: the elongation of a bar for small displacements is the projection of
 
 Solves a truss with initial bar strains and fixed support translations with `K_ff d_f = F_f - K_fs d_s`.
 
-Equation: `K_ff d_f = F_f - f0_f - K_fs d_s`, `f0 = E A strain [-c, -s, c, s]` per bar with a minus sign for the compression that the strain causes (`f0 = -E A strain` is the force of the restrained bar, applied to the nodes as `[-c, -s, c, s]` times the bar force).
+Equation: `K_ff d_f = F_f - f0_f - K_fs d_s`, with `f0 = N0 [-c, -s, c, s]` per bar and `N0 = -E A strain` (the force of the bar when both ends are held).
 
 Steps: `truss.check()`; `strain.len() == bars.len()` and finite; `prescribed.len() == dofs`, finite, non-zero only at fixed dofs (`InvalidInput`, name `prescribed`); buffers; if all values are zero call `truss_solve`; else the common solve: for each bar the force `-E A strain` (from `axial` with zero displacements), the vector `[-c f, -s f, c f, s f]` subtracted from the right side, the term `-(K[i][j] d_s[j])` for each fixed dof with a non-zero value; `ldlt_solve`; reactions with the bar forces `E A (e / L - strain)`.
 
 Range and errors: as `truss_solve`; `InvalidInput` for `strain`, `prescribed`.
 
-Derivation: the bar force is `N = E A (e / L - strain)` where `e` is the elongation `(c, s) . (d_end - d_start)` and `strain` is the initial strain (the free length change). With both ends held, `e = 0` and the force is `N0 = -E A strain` (a bar that wants to be longer is compressed). The forces on the end nodes are `+-N (c, s)`; the part of `N` that comes from `strain` is a known joint load `E A strain` along the bar, applied to the joints as `N0 [-c, -s, c, s]`-pattern vector `f0` of the code (the force that the joints apply on the bar is `[-c, -s, c, s] N0`). Equilibrium of a free node reads `K d + f0 = F`, `K d = F - f0`. The known displacements `d_s` of the supports move to the right side: `K_ff d_f + K_fs d_s = F_f - f0_f`, so `K_ff d_f = F_f - f0_f - K_fs d_s`. For one bar with a free end and no load, `d = strain L`, and the bar force is 0.
+Derivation: the bar force is `N = E A (e / L - strain)` where `e` is the elongation `(c, s) . (d_end - d_start)` and `strain` is the initial strain (the free length change). With both ends held, `e = 0` and the force is `N0 = -E A strain` (a bar that wants to be longer is compressed). The end forces on the bar are `N [-c, -s, c, s]` (the same sign rule as `truss_solve`). The part of `N` that comes from `strain` does not depend on `d`: it is the known vector `f0 = N0 [-c, -s, c, s]`, a joint load of size `E A strain` along the bar. Equilibrium of a free node, the bar forces on the node plus the load, reads `K d + f0 = F`, so `K d = F - f0`. The known displacements `d_s` of the supports move to the right side: `K_ff d_f + K_fs d_s = F_f - f0_f`, so `K_ff d_f = F_f - f0_f - K_fs d_s`. For one bar with a free end and no load, `d = strain L`, and the bar force is 0.
 
 ## bar_forces_imposed
 

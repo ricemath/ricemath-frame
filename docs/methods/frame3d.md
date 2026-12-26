@@ -1,6 +1,6 @@
 # Methods of src/frame3d.rs
 
-The module doc names two books (Przemieniecki; Timoshenko and Gere) with locators missing and the source text not read. No section below is derived yet; each stays in the gap list.
+The module doc names two books (Przemieniecki; Timoshenko and Gere) with locators missing and the source text not read. Each section below has its own derivation from the starting equations.
 
 ## rotation
 
