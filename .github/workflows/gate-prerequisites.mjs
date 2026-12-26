@@ -527,7 +527,7 @@ test("ci.yml runs the gate and pins every action", () => {
   const ci = readFileSync(join(root, ".github/workflows/ci.yml"), "utf8");
   for (const pattern of [
     /^name: gate$/m,
-    /^on:\n {2}push:\n {4}branches: \[main, 'dev-\*', 'release\/\*\*'\]\n {4}tags: \['\*\*'\]\n {2}pull_request:\n/m,
+    /^on: \[push, pull_request\]$/m,
     /^permissions:\n {2}contents: read$/m,
     /^ {2}gate:$/m,
     /^ {4}runs-on: ubuntu-24\.04$/m,
