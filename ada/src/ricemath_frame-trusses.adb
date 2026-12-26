@@ -345,10 +345,10 @@ package body Ricemath_Frame.Trusses is
       W, U   : in out Real_Array) return Error
    is
       N_Dofs : constant Natural := Modl.Dofs (Item);
-      Mat : Real_Array renames W (W'First .. W'First + Nf * Nf - 1);
-      Rhs : Real_Array renames
+      Mat    : Real_Array renames W (W'First .. W'First + Nf * Nf - 1);
+      Rhs    : Real_Array renames
         W (W'First + Nf * Nf .. W'First + Nf * Nf + Nf - 1);
-      E   : constant Error := Assemble (Item, Strain, Presc, Mat, Rhs);
+      E      : constant Error := Assemble (Item, Strain, Presc, Mat, Rhs);
    begin
       if E.Kind /= Success then
          return E;
