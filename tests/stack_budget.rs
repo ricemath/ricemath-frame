@@ -1,5 +1,5 @@
 //! Every public uncertain stiffness function runs once in a thread with a small stack.
-//! The size comes from the environment variable STACK_BUDGET_KB (default 512): a program with a
+//! The size comes from the environment variable `STACK_BUDGET_KB` (default 512): a program with a
 //! main stack of 1 MB (Windows, WebAssembly) must not overflow in a build without optimization.
 
 use ricemath_frame::Float;
@@ -79,6 +79,9 @@ fn run_all<T: Float + MeasuredFloat>() {
     let e =
         truss_global_stiffness_u([m::<T>(200.0), m(0.01), m(0.0), m(0.0), m(0.0), m(4.0)]).unwrap();
     assert!(e[0][0].is_ok());
+}
+
+fn run_release<T: Float + MeasuredFloat>() {
     let r = released_local_stiffness_u(m::<T>(200.0), m(0.01), m(0.0002), m(4.0), Release::Both)
         .unwrap();
     assert!(r[0][0].is_ok());
@@ -124,10 +127,16 @@ fn on_stack<F: FnOnce() + Send + 'static>(f: F) {
 
 #[test]
 fn uncertain_stiffness_f64_fits_the_stack_budget() {
-    on_stack(run_all::<f64>);
+    on_stack(|| {
+        run_all::<f64>();
+        run_release::<f64>();
+    });
 }
 
 #[test]
 fn uncertain_stiffness_f32_fits_the_stack_budget() {
-    on_stack(run_all::<f32>);
+    on_stack(|| {
+        run_all::<f32>();
+        run_release::<f32>();
+    });
 }
