@@ -574,7 +574,7 @@ with tarfile.open(archives[0]) as tar:
     names = [name.split("/", 1)[1] for name in tar.getnames() if "/" in name]
 required = ["Cargo.toml", "Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs", "capi/Cargo.toml",
             "capi/src/lib.rs", "python/pyo3/Cargo.toml", "python/pyo3/Cargo.lock", "python/pyo3/src/lib.rs",
-            "python/pyo3/src/keep.rs"]
+            "python/pyo3/src/keep.rs", "vendor/generated/num-core/Cargo.toml"]
 missing = [name for name in required if name not in names]
 if missing:
     sys.exit(f"gate: ERROR: the source package lacks {missing}")
