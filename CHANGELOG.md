@@ -1,5 +1,7 @@
 # Release notes
 
+- Ada gate: `gnatcheck` runs when installed (its folder is added to PATH, the rules file has a full path), a non-zero exit stops the gate after it prints the findings of `gnatcheck.out`; `Truss_Solve_Imposed` is split into private helpers (same results) to meet the complexity limit of 20.
+
 - Package tests: `cargo package` leaves out the tests that read files outside the package or start another program (python3, node, git, a compiler); `tools/gate.sh` and `release-ci.yml` unpack the `.crate` file and run `cargo test` in it, with the core crate copied to `vendor/generated/num-core` for this test only.
 
 - Source package: `python/pyo3/Cargo.toml` names `ricemath-core` as a path dependency, so `maturin sdist` packs `vendor/generated/num-core`. The gate and `tools/python/sdist_install_check.sh` check the unpacked package for `vendor/generated/num-core/Cargo.toml` and build it with no copied file. The `include` entry of `python/pyproject.toml` that matched nothing is removed.

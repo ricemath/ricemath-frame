@@ -120,6 +120,7 @@ package body Frame_Tests is
 
 end Frame_Tests;
 ADA_TEST_SOURCE
+if [ -d "${HOME:-}/.local/opt/gnatcheck/gate-bin" ]; then PATH="${HOME:-}/.local/opt/gnatcheck/gate-bin:$PATH"; export PATH; fi
 for tool in gprbuild gnatformat gnatcheck gnatprove; do
   if ! command -v gprbuild >/dev/null 2>&1 || ! command -v "$tool" >/dev/null 2>&1; then
     echo "SKIPPED: $tool"
@@ -128,7 +129,18 @@ for tool in gprbuild gnatformat gnatcheck gnatprove; do
   case "$tool" in
     gprbuild) nice -n 10 gprbuild -p -P ada/ricemath_frame.gpr -j2 ;;
     gnatformat) nice -n 10 gnatformat --check ada/src/*.ads ada/src/*.adb "$RICEMATH_ADA_BUILD"/*.ads "$RICEMATH_ADA_BUILD"/*.adb ;;
-    gnatcheck) nice -n 10 gnatcheck -P ada/ricemath_frame.gpr ada/src/*.ads ada/src/*.adb -o "$RICEMATH_ADA_BUILD/gnatcheck.out" -rules -from=ada/gnatcheck.rules ;;
+    gnatcheck)
+      rm -f "$RICEMATH_ADA_BUILD/gnatcheck.out"
+      gnatcheck_status=0
+      nice -n 10 gnatcheck -P ada/ricemath_frame.gpr ada/src/*.ads ada/src/*.adb -o "$RICEMATH_ADA_BUILD/gnatcheck.out" -rules -from="$PWD/ada/gnatcheck.rules" || gnatcheck_status=$?
+      if [ "$gnatcheck_status" -ne 0 ]; then
+        if ! grep -E '^[^ :]+:[0-9]+:[0-9]+: ' "$RICEMATH_ADA_BUILD/gnatcheck.out" 2>/dev/null; then
+          cat "$RICEMATH_ADA_BUILD/gnatcheck.out" 2>/dev/null || true
+          echo "gnatcheck failed with exit code $gnatcheck_status"
+        fi
+        exit "$gnatcheck_status"
+      fi
+      ;;
     gnatprove) nice -n 10 gnatprove -P ada/ricemath_frame.gpr --mode=silver --level=2 --checks-as-errors=on --warnings=error -j2 ;;
   esac
 done
@@ -197,6 +209,21 @@ test("Given optional Ada tools, When gate runs, Then skips, errors and clean bui
   if (spawnSync("gprls", ["-P", "target/ada/aunit_probe.gpr"]).status === 0)
     assert.match(built.stdout, /Successful Tests:\s+1/);
   assert.deepEqual(sources(), before);
+});
+test("Given a gnatcheck that reports a finding, When the step runs, Then it stops and prints the finding", () => {
+  const stub = `gprbuild() { return 0; }
+gnatformat() { return 0; }
+gnatprove() { echo "gnatprove reached"; }
+nice() { shift 2; "$@"; }
+gnatcheck() {
+  while [ $# -gt 0 ]; do if [ "$1" = -o ]; then out=$2; fi; shift; done
+  echo "ada/src/x.adb:7:4: goto statement" > "$out"
+  return 1
+}`;
+  const result = run(stub);
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.match(result.stdout, /^ada\/src\/x\.adb:7:4: goto statement$/m);
+  assert.doesNotMatch(result.stdout, /gnatprove reached/);
 });
 function sources() {
   return readdirSync("ada", { recursive: true, withFileTypes: true })

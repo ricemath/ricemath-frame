@@ -288,15 +288,19 @@ package body Ricemath_Frame.Trusses is
       end loop;
       return (Success, 0, 0);
    end Recover;
-   function Truss_Solve_Imposed
+   function Check_Imposed
      (Item      : Truss;
       Strain    : Real_Array;
       Presc     : Real_Array;
-      W, U, Rct : in out Real_Array) return Error
+      W, U, Rct : Real_Array) return Error;
+   function Check_Imposed
+     (Item      : Truss;
+      Strain    : Real_Array;
+      Presc     : Real_Array;
+      W, U, Rct : Real_Array) return Error
    is
       Checked : constant Error := Modl.Check (Item);
       N_Dofs  : constant Natural := Modl.Dofs (Item);
-      Nf      : Natural := 0;
    begin
       if Checked.Kind /= Success then
          return Checked;
@@ -324,50 +328,83 @@ package body Ricemath_Frame.Trusses is
       declare
          F : constant Error := Modl.Check_Slices (N_Dofs, W, U, Rct);
       begin
-         if F.Kind /= Success then
+         return F;
+      end;
+   end Check_Imposed;
+   function Solve_Free
+     (Item   : Truss;
+      Strain : Real_Array;
+      Presc  : Real_Array;
+      Nf     : Natural;
+      W, U   : in out Real_Array) return Error;
+   function Solve_Free
+     (Item   : Truss;
+      Strain : Real_Array;
+      Presc  : Real_Array;
+      Nf     : Natural;
+      W, U   : in out Real_Array) return Error
+   is
+      N_Dofs : constant Natural := Modl.Dofs (Item);
+      Mat : Real_Array renames W (W'First .. W'First + Nf * Nf - 1);
+      Rhs : Real_Array renames
+        W (W'First + Nf * Nf .. W'First + Nf * Nf + Nf - 1);
+      E   : constant Error := Assemble (Item, Strain, Presc, Mat, Rhs);
+   begin
+      if E.Kind /= Success then
+         return E;
+      end if;
+      declare
+         F : constant Error := Lin.Ldlt_Solve (Mat, Rhs);
+      begin
+         if F.Kind = Unstable then
+            for D in 0 .. N_Dofs - 1 loop
+               if Free (Item, D) = F.Dof then
+                  return (Unstable, 0, 0, D);
+               end if;
+            end loop;
+            return (Unstable, 0, 0, N_Dofs);
+         elsif F.Kind /= Success then
             return F;
          end if;
       end;
       for D in 0 .. N_Dofs - 1 loop
+         declare
+            A : constant Integer := Free (Item, D);
+            V : constant Real :=
+              (if A < 0 then Get (Presc, D) else Rhs (Rhs'First + A));
+         begin
+            U (U'First + D) := V;
+            if not El.Helpers.Is_Finite (V) then
+               return El.Overflow;
+            end if;
+         end;
+      end loop;
+      return (Success, 0, 0);
+   end Solve_Free;
+   function Truss_Solve_Imposed
+     (Item      : Truss;
+      Strain    : Real_Array;
+      Presc     : Real_Array;
+      W, U, Rct : in out Real_Array) return Error
+   is
+      Checked : constant Error :=
+        Check_Imposed (Item, Strain, Presc, W, U, Rct);
+      Nf      : Natural := 0;
+   begin
+      if Checked.Kind /= Success then
+         return Checked;
+      end if;
+      for D in 0 .. Modl.Dofs (Item) - 1 loop
          if not Fixed (Item, D) then
             Nf := Nf + 1;
          end if;
       end loop;
       declare
-         Mat : Real_Array renames W (W'First .. W'First + Nf * Nf - 1);
-         Rhs : Real_Array renames
-           W (W'First + Nf * Nf .. W'First + Nf * Nf + Nf - 1);
-         E   : constant Error := Assemble (Item, Strain, Presc, Mat, Rhs);
+         E : constant Error := Solve_Free (Item, Strain, Presc, Nf, W, U);
       begin
          if E.Kind /= Success then
             return E;
          end if;
-         declare
-            F : constant Error := Lin.Ldlt_Solve (Mat, Rhs);
-         begin
-            if F.Kind = Unstable then
-               for D in 0 .. N_Dofs - 1 loop
-                  if Free (Item, D) = F.Dof then
-                     return (Unstable, 0, 0, D);
-                  end if;
-               end loop;
-               return (Unstable, 0, 0, N_Dofs);
-            elsif F.Kind /= Success then
-               return F;
-            end if;
-         end;
-         for D in 0 .. N_Dofs - 1 loop
-            declare
-               A : constant Integer := Free (Item, D);
-               V : constant Real :=
-                 (if A < 0 then Get (Presc, D) else Rhs (Rhs'First + A));
-            begin
-               U (U'First + D) := V;
-               if not El.Helpers.Is_Finite (V) then
-                  return El.Overflow;
-               end if;
-            end;
-         end loop;
       end;
       return Recover (Item, Strain, U, Rct);
    end Truss_Solve_Imposed;
