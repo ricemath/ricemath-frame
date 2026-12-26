@@ -381,12 +381,7 @@ pub(crate) fn propagate<T: Float, const N: usize, const M: usize, const S: bool>
             d: [f64::from(u8::from(i == k))],
         });
         let out = f(x)?;
-        for (((sl, v), dual), _) in slope
-            .iter_mut()
-            .zip(val.iter_mut())
-            .zip(out.iter())
-            .zip(0..M)
-        {
+        for ((sl, v), dual) in slope.iter_mut().zip(val.iter_mut()).zip(out.iter()) {
             if let Some(slot) = sl.get_mut(k) {
                 *slot = dual.d.first().copied().unwrap_or(0.0);
             }
