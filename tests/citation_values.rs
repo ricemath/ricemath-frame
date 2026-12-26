@@ -48,7 +48,7 @@ fn section_forces_obey_equilibrium_of_the_left_part() {
         1e-8,
     );
     close((lin(x + h)[2] - lin(x - h)[2]) / (2.0 * h), lin(x)[1], 1e-8);
-    close(lin(3.5)[1], Q[1] + 0.5 * (w1 + w2) * (b - a), 1e-13);
+    close(lin(3.5)[1], Q[1] + (w1 + w2) * (b - a) * 0.5, 1e-13);
     // Couple: M jumps by -m after a, N and V do not change.
     let m0 = 7.0;
     let c = |x: f64| section_forces_couple(Q, m0, a, l, x).unwrap();
