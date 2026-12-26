@@ -50,5 +50,4 @@ python-packages = ["pyrmathframe"]
 features = ["pyo3/abi3-py311"]
 # The C library of the ctypes layer: the build copies it into pyrmathframe/_lib/ before maturin runs.
 exclude = ["pyrmathframe/__pycache__/**"]
-# The checked copy of the shared number crate: the patch line of Cargo.toml points at it.
-include = [{ path = "pyrmathframe/_lib/*", format = "wheel" }, { path = "vendor/generated/num-core/**", format = "sdist" }]
+include = [{ path = "pyrmathframe/_lib/*", format = "wheel" }]

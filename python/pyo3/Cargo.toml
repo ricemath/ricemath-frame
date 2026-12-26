@@ -16,14 +16,13 @@ ricemath-frame = { path = "../.." }
 pyo3 = { version = "=0.30.1", features = ["extension-module"] }
 # The C functions go into the module file (see src/keep.rs), so a source package needs no built C library.
 ricemath-frame-capi = { path = "../../capi" }
+# The checked copy of the shared number crate: a path dependency, so maturin packs it into the source package.
+ricemath-core = { version = "0.1.3", path = "../../vendor/generated/num-core" }
 
 [features]
 default = ["abi3"]
 abi3 = ["pyo3/abi3-py311"]
 free-threaded = []
-
-[patch.crates-io]
-ricemath-core = { path = "../../vendor/generated/num-core" }
 
 [lints]
 workspace = true
