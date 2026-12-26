@@ -8,204 +8,13 @@
 use core::fmt;
 use core::ops::{Add, Div, Mul, Neg, Sub};
 
+use num_core::measured::UncertainError as SharedError;
+
 use crate::error::Error;
 use crate::float::Float;
 
-/// A measured number: a value and its standard deviation (a difference for a temperature).
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct Measured<T> {
-    value: T,
-    std_dev: T,
-}
-
-impl<T: Float> Measured<T> {
-    /// Makes a measured number. The value is not checked: the function that receives it checks
-    /// the range, as the plain call does.
-    ///
-    /// # Usage
-    ///
-    /// `std_dev` has the unit of `value`; 0 means an exact input.
-    ///
-    /// # Errors
-    ///
-    /// [`UncertainError::BadStdDev`] when `std_dev` is negative, infinite or NaN.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use ricemath_frame::uncertain::Measured;
-    /// assert!(Measured::new(2.0_f64, 0.1).is_ok());
-    /// assert!(Measured::new(2.0_f64, -0.1).is_err());
-    /// ```
-    ///
-    /// # See also
-    ///
-    /// - [`Measured::exact`]: an input with `std_dev` 0.
-    ///
-    /// # References
-    /// - Method: `docs/methods/uncertain.md`, section `measurednew`.
-    /// - Kind: definition.
-    pub fn new(value: T, std_dev: T) -> Result<Self, UncertainError> {
-        if std_dev.is_finite() && std_dev >= T::ZERO {
-            Ok(Self { value, std_dev })
-        } else {
-            Err(UncertainError::BadStdDev { input: "" })
-        }
-    }
-
-    /// Makes an exact input (`std_dev` 0).
-    ///
-    /// # Usage
-    ///
-    /// Use it for an input without uncertainty.
-    ///
-    /// # Errors
-    ///
-    /// None: the call cannot fail.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use ricemath_frame::uncertain::Measured;
-    /// assert_eq!(Measured::exact(3.0_f64).std_dev(), 0.0);
-    /// ```
-    ///
-    /// # See also
-    ///
-    /// - [`Measured::new`]: an input with a `std_dev`.
-    ///
-    /// # References
-    /// - Method: `docs/methods/uncertain.md`, section `measuredexact`.
-    /// - Kind: definition.
-    #[must_use]
-    pub fn exact(value: T) -> Self {
-        Self {
-            value,
-            std_dev: T::ZERO,
-        }
-    }
-
-    /// The value.
-    ///
-    /// # Usage
-    ///
-    /// Reads the nominal value.
-    ///
-    /// # Errors
-    ///
-    /// None: the call cannot fail.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use ricemath_frame::uncertain::Measured;
-    /// assert_eq!(Measured::exact(3.0_f64).value(), 3.0);
-    /// ```
-    ///
-    /// # See also
-    ///
-    /// - [`Measured::std_dev`]: the standard deviation.
-    ///
-    /// # References
-    /// - Method: `docs/methods/uncertain.md`, section `measured`.
-    /// - Kind: definition.
-    #[must_use]
-    pub fn value(&self) -> T {
-        self.value
-    }
-
-    /// The standard deviation.
-    ///
-    /// # Usage
-    ///
-    /// Reads the standard deviation.
-    ///
-    /// # Errors
-    ///
-    /// None: the call cannot fail.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use ricemath_frame::uncertain::Measured;
-    /// assert_eq!(Measured::new(3.0_f64, 0.5).unwrap().std_dev(), 0.5);
-    /// ```
-    ///
-    /// # See also
-    ///
-    /// - [`Measured::value`]: the value.
-    ///
-    /// # References
-    /// - Method: `docs/methods/uncertain.md`, section `measured`.
-    /// - Kind: definition.
-    #[must_use]
-    pub fn std_dev(&self) -> T {
-        self.std_dev
-    }
-}
-
-/// The kind of a warning.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-#[non_exhaustive]
-pub enum WarningKind {
-    /// The nominal value plus or minus 2 standard deviations of an input leaves its range.
-    NearLimit,
-}
-
-/// A warning that names the input.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Warning {
-    /// The kind.
-    pub kind: WarningKind,
-    /// The input.
-    pub input: &'static str,
-}
-
-impl fmt::Display for Warning {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self.kind {
-            WarningKind::NearLimit => write!(f, "near_limit: {}", self.input),
-        }
-    }
-}
-
-/// A result with its standard deviation and an optional warning.
-#[derive(Debug, Clone, Copy, PartialEq)]
-#[must_use]
-pub struct Uncertain<T> {
-    /// The value (the bits of the plain result).
-    pub value: T,
-    /// The standard deviation.
-    pub std_dev: T,
-    /// The warning, when there is one.
-    pub warning: Option<Warning>,
-}
-
-impl<T: fmt::Display> fmt::Display for Uncertain<T> {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{} +/- {}", self.value, self.std_dev)?;
-        if let Some(w) = &self.warning {
-            write!(f, " (warning: {w})")?;
-        }
-        Ok(())
-    }
-}
-
-/// An output without a correct standard deviation, with the reason.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Unavailable {
-    /// Why.
-    pub reason: &'static str,
-}
-
-impl fmt::Display for Unavailable {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "unavailable: {}", self.reason)
-    }
-}
-
-/// One output of a function with more outputs.
-pub type Field<T> = Result<Uncertain<T>, Unavailable>;
+pub use num_core::Fraction;
+pub use num_core::measured::{Field, Measured, MeasuredFloat, Uncertain, Unavailable, Warning, WarningKind};
 
 /// Why an uncertain call gave no result.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -244,6 +53,17 @@ impl fmt::Display for UncertainError {
 }
 
 impl core::error::Error for UncertainError {}
+
+impl From<SharedError> for UncertainError {
+    fn from(e: SharedError) -> Self {
+        match e {
+            SharedError::BadStdDev { input } => Self::BadStdDev { input },
+            SharedError::BadCorrelation { reason } => Self::BadCorrelation { reason },
+            SharedError::Unavailable(u) => Self::Unavailable(u),
+            _ => Self::BadStdDev { input: "" },
+        }
+    }
+}
 
 impl From<Error> for UncertainError {
     fn from(e: Error) -> Self {
@@ -614,8 +434,8 @@ pub(crate) fn single<T: Float, const N: usize>(
 }
 
 /// Splits `Measured` inputs into value and `std_dev` arrays.
-pub(crate) fn split<T: Float, const N: usize>(m: [Measured<T>; N]) -> ([T; N], [T; N]) {
-    (m.map(|x| x.value), m.map(|x| x.std_dev))
+pub(crate) fn split<T: Float + MeasuredFloat, const N: usize>(m: [Measured<T>; N]) -> ([T; N], [T; N]) {
+    (m.map(|x| x.value()), m.map(|x| x.std_dev()))
 }
 
 /// A flat array of `M` items as a matrix of `R` rows.
