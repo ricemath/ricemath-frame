@@ -1,5 +1,8 @@
 //! Numbers with an uncertainty: the types and the propagation of the `_u` and `_propagate` forms.
 //!
+//! The types `Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable` and `Field` are the
+//! shared types of `ricemath-core` (module `measured`), used by all ricemath libraries.
+//!
 //! A plain call is unchanged. A `_u` call takes one [`Measured`] (value, standard deviation) for
 //! each real input, in the order of the plain function, and returns the same value with a
 //! standard deviation. The derivatives are exact: the plain function runs on a private number

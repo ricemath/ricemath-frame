@@ -1522,7 +1522,7 @@ println!(
 
 ## Numbers with an uncertainty
 
-Read this section only if your inputs are measured numbers. A plain call, as above, does not change. To add an uncertainty, give one `Measured` number (a value and a standard deviation) for each input, in the same order, and call the function with the suffix `_u`.
+The `Measured` type is shared by the ricemath libraries (it is `ricemath_core::measured::Measured`, re-exported here), so a measured value of one library goes into another with no conversion. Read this section only if your inputs are measured numbers. A plain call, as above, does not change. To add an uncertainty, give one `Measured` number (a value and a standard deviation) for each input, in the same order, and call the function with the suffix `_u`.
 
 ```rust
 use ricemath_frame::fixed_end::fef_uniform_u;
