@@ -150,7 +150,7 @@ pub fn released_local_stiffness<T: Float>(
 ///
 /// # References
 /// - Method: `docs/methods/release.md`, section `timoshenko_local_stiffness`.
-/// - Kind: textbook.
+/// - Kind: derived.
 /// - see-also: work `mcguire2000` (docs/pages/bibliography.md), locator missing; read: none.
 pub fn timoshenko_local_stiffness<T: Float>(
     e: T,
@@ -213,7 +213,7 @@ pub fn timoshenko_local_stiffness<T: Float>(
 ///
 /// # References
 /// - Method: `docs/methods/release.md`, section `timoshenko_global_stiffness`.
-/// - Kind: textbook.
+/// - Kind: derived.
 /// - see-also: work `mcguire2000` (docs/pages/bibliography.md), locator missing; read: none.
 pub fn timoshenko_global_stiffness<T: Float>(
     e: T,
@@ -360,7 +360,7 @@ pub fn released_fixed_end<T: Float>(l: T, fef: [T; 6], release: Release) -> Resu
 ///
 /// # References
 /// - Method: `docs/methods/release.md`, section `spring_local_stiffness`.
-/// - Kind: textbook.
+/// - Kind: derived.
 /// - see-also: work `mcguire2000` (docs/pages/bibliography.md), locator missing; read: none.
 pub fn spring_local_stiffness<T: Float>(
     e: T,
@@ -406,7 +406,7 @@ pub fn spring_local_stiffness<T: Float>(
 ///
 /// # References
 /// - Method: `docs/methods/release.md`, section `spring_fixed_end`.
-/// - Kind: textbook.
+/// - Kind: derived.
 /// - see-also: work `mcguire2000` (docs/pages/bibliography.md), locator missing; read: none.
 pub fn spring_fixed_end<T: Float>(
     e: T,

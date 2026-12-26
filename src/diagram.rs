@@ -226,7 +226,7 @@ pub fn section_deflection<T: Float>(
 ///
 /// # References
 /// - Method: `docs/methods/diagram.md`, section `section_forces_point`.
-/// - Kind: textbook.
+/// - Kind: derived.
 /// - see-also: work `mcguire2000` (docs/pages/bibliography.md), locator missing; read: none.
 pub fn section_forces_point<T: Float>(q: [T; 6], p: T, a: T, l: T, x: T) -> Result<[T; 3], Error> {
     check_finite("q", &q)?;
@@ -284,7 +284,7 @@ pub fn section_forces_point<T: Float>(q: [T; 6], p: T, a: T, l: T, x: T) -> Resu
 ///
 /// # References
 /// - Method: `docs/methods/diagram.md`, section `section_forces_linear`.
-/// - Kind: textbook.
+/// - Kind: derived.
 /// - see-also: work `mcguire2000` (docs/pages/bibliography.md), locator missing; read: none.
 pub fn section_forces_linear<T: Float>(
     q: [T; 6],
@@ -367,7 +367,7 @@ fn past<T: Float>(x: T, a: T) -> T {
 ///
 /// # References
 /// - Method: `docs/methods/diagram.md`, section `section_forces_couple`.
-/// - Kind: textbook.
+/// - Kind: derived.
 /// - see-also: work `mcguire2000` (docs/pages/bibliography.md), locator missing; read: none.
 pub fn section_forces_couple<T: Float>(q: [T; 6], m: T, a: T, l: T, x: T) -> Result<[T; 3], Error> {
     check_finite("q", &q)?;
@@ -410,7 +410,7 @@ pub fn section_forces_couple<T: Float>(q: [T; 6], m: T, a: T, l: T, x: T) -> Res
 ///
 /// # References
 /// - Method: `docs/methods/diagram.md`, section `section_deflection_point`.
-/// - Kind: textbook.
+/// - Kind: derived.
 /// - see-also: work `mcguire2000` (docs/pages/bibliography.md), locator missing; read: none.
 pub fn section_deflection_point<T: Float>(
     d: [T; 6],
@@ -458,7 +458,7 @@ pub fn section_deflection_point<T: Float>(
 ///
 /// # References
 /// - Method: `docs/methods/diagram.md`, section `section_deflection_couple`.
-/// - Kind: textbook.
+/// - Kind: derived.
 /// - see-also: work `mcguire2000` (docs/pages/bibliography.md), locator missing; read: none.
 pub fn section_deflection_couple<T: Float>(
     d: [T; 6],
@@ -523,7 +523,7 @@ pub struct LinearLoad<T> {
 ///
 /// # References
 /// - Method: `docs/methods/diagram.md`, section `section_deflection_linear`.
-/// - Kind: textbook.
+/// - Kind: derived.
 /// - see-also: work `mcguire2000` (docs/pages/bibliography.md), locator missing; read: none.
 pub fn section_deflection_linear<T: Float>(
     d: [T; 6],

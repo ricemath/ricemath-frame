@@ -361,7 +361,7 @@ fn check_strain<T: Float>(t: &Truss<'_, T>, strain: &[T]) -> Result<(), Error> {
 ///
 /// # References
 /// - Method: `docs/methods/truss.md`, section `truss_solve_imposed`.
-/// - Kind: textbook.
+/// - Kind: derived.
 /// - see-also: work `mcguire2000` (docs/pages/bibliography.md), locator missing; read: none.
 pub fn truss_solve_imposed<T: Float>(
     truss: &Truss<'_, T>,
@@ -405,7 +405,7 @@ pub fn truss_solve_imposed<T: Float>(
 ///
 /// # References
 /// - Method: `docs/methods/truss.md`, section `bar_forces_imposed`.
-/// - Kind: textbook.
+/// - Kind: derived.
 /// - see-also: work `mcguire2000` (docs/pages/bibliography.md), locator missing; read: none.
 pub fn bar_forces_imposed<T: Float>(
     truss: &Truss<'_, T>,
