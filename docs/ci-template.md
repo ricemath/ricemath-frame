@@ -26,6 +26,10 @@ Change its package name and URL by hand.
 - No wasm crate: remove `LIB_WASM_PACKAGE` and the replay steps that use it in `wheels.yml`.
 - No Python package: delete `wheels.yml`.
 
+## Package test
+
+The jobs `native`, `musl` and `emulated` of `release-ci.yml` run `cargo package --locked`, check that there is exactly one `.crate` file, unpack it and run the tests of the main crate in the unpacked folder (`--release`; `cross test` with `CROSS_CONFIG` = `.github/cross.toml` in the emulated job). The copy of the core crate into the unpacked folder is for this test only, until `ricemath-core` 0.1.3 is on crates.io.
+
 ## Fixed rules
 
 - Pin each action to a full commit id.

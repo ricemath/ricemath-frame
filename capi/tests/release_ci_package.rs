@@ -8,14 +8,15 @@ const PATCH: &str = "patch.crates-io.ricemath-core.path=";
 /// The text of one job: from its header line to the next job header or the end.
 fn job<'a>(text: &'a str, name: &str) -> &'a str {
     let header = format!("\n  {name}:\n");
-    let start = text.find(&header).expect("job is present") + 1;
+    let found = text.find(&header);
+    assert!(found.is_some(), "job {name} is present");
+    let start = found.unwrap_or(0) + 1;
     let rest = &text[start..];
     let mut end = rest.len();
     let mut at = 0;
     for (index, line) in rest.split_inclusive('\n').enumerate() {
-        let header_line = line.starts_with("  ")
-            && !line.starts_with("   ")
-            && line.trim_end().ends_with(':');
+        let header_line =
+            line.starts_with("  ") && !line.starts_with("   ") && line.trim_end().ends_with(':');
         if index > 0 && header_line {
             end = at;
             break;
@@ -80,8 +81,10 @@ fn cross_file_sets_the_native_runner() {
     for target in ["s390x-unknown-linux-gnu", "powerpc64le-unknown-linux-gnu"] {
         let table = CROSS
             .split("[target.")
-            .find(|part| part.starts_with(target))
-            .expect("table");
-        assert!(table.contains("runner = \"native\""), "{target}");
+            .find(|part| part.starts_with(target));
+        assert!(
+            table.is_some_and(|t| t.contains("runner = \"native\"")),
+            "{target}"
+        );
     }
 }
