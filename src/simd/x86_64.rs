@@ -1,11 +1,10 @@
 //! AVX2 arithmetic. No fused operation or sum reassociation is used.
 use crate::{Float, Lane};
 use core::arch::x86_64::{
-    __m256, __m256d, _CMP_GT_OQ, _CMP_LE_OQ, _mm256_add_pd, _mm256_add_ps, _mm256_and_pd,
-    _mm256_and_ps, _mm256_andnot_pd, _mm256_andnot_ps, _mm256_cmp_pd, _mm256_cmp_ps,
-    _mm256_div_pd, _mm256_div_ps, _mm256_loadu_pd, _mm256_loadu_ps, _mm256_movemask_pd,
-    _mm256_movemask_ps, _mm256_mul_pd, _mm256_mul_ps, _mm256_storeu_pd, _mm256_storeu_ps,
-    _mm256_sub_pd, _mm256_sub_ps, _mm256_xor_pd, _mm256_xor_ps,
+    __m256, _CMP_GT_OQ, _CMP_LE_OQ, _mm256_add_pd, _mm256_add_ps, _mm256_and_pd, _mm256_and_ps,
+    _mm256_andnot_pd, _mm256_andnot_ps, _mm256_cmp_pd, _mm256_cmp_ps, _mm256_div_pd, _mm256_div_ps,
+    _mm256_loadu_ps, _mm256_movemask_pd, _mm256_movemask_ps, _mm256_mul_pd, _mm256_mul_ps,
+    _mm256_storeu_pd, _mm256_storeu_ps, _mm256_sub_pd, _mm256_sub_ps, _mm256_xor_pd, _mm256_xor_ps,
 };
 
 // V never leaves these private modules. It is constructed only after AVX2 detection.
@@ -168,7 +167,11 @@ macro_rules! kernel {
                     let lanes = output.as_mut_ptr().cast::<Result<[$t; 6], crate::Error>>();
                     for i in 0..$n {
                         // SAFETY: i < $n = output.len(); Lane<T> is Lane<$t> (checked above).
-                        unsafe { lanes.add(i).write(Ok([0.0, v1[i], m1[i], 0.0, v2[i], m2[i]])) };
+                        unsafe {
+                            lanes
+                                .add(i)
+                                .write(Ok([0.0, v1[i], m1[i], 0.0, v2[i], m2[i]]))
+                        };
                     }
                 }
                 count
@@ -176,23 +179,6 @@ macro_rules! kernel {
         }
     };
 }
-kernel!(
-    wide,
-    f64,
-    __m256d,
-    4,
-    _mm256_loadu_pd,
-    _mm256_storeu_pd,
-    _mm256_add_pd,
-    _mm256_sub_pd,
-    _mm256_mul_pd,
-    _mm256_div_pd,
-    _mm256_xor_pd,
-    _mm256_and_pd,
-    _mm256_andnot_pd,
-    _mm256_cmp_pd,
-    _mm256_movemask_pd
-);
 kernel!(
     narrow,
     f32,
@@ -211,12 +197,14 @@ kernel!(
     _mm256_movemask_ps
 );
 
+/// Only `f32` has an AVX2 path. The `f64` kernel was slower than the scalar loop at 1000 elements
+/// in every row after the repair (`docs/benchmarks.md`), so `f64` returns 0 lanes done and the
+/// scalar lanes run.
 pub(super) fn run<T: Float>(p: &[T], a: &[T], l: &[T], out: &mut [Lane<T>], kind: u8) -> usize {
     if T::MANTISSA_DIGITS == 24 {
         // SAFETY: the parent calls this function only after AVX2 detection.
         unsafe { narrow::run(p, a, l, out, kind) }
     } else {
-        // SAFETY: the parent calls this function only after AVX2 detection.
-        unsafe { wide::run(p, a, l, out, kind) }
+        0
     }
 }
