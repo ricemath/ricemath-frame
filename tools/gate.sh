@@ -49,6 +49,7 @@ cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy i
 step "the vendored shared number crate matches its SNAPSHOT (standard-library check)"
 python3 -I tools/check_core_snapshot.py
 python3 -I tools/check_core_snapshot.py --self-test
+python3 -I tools/third_party_notices.py --check
 
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
@@ -597,6 +598,7 @@ PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_FRAME_LIB="$PWD/target/rele
 step "Python: maturin wheel (pyo3 module and ctypes layer), install and replay through pyrmathframe._native_pyo3"
 cmp -s LICENSE-MIT python/LICENSE-MIT || fail "python/LICENSE-MIT differs from LICENSE-MIT"
 cmp -s LICENSE-APACHE python/LICENSE-APACHE || fail "python/LICENSE-APACHE differs from LICENSE-APACHE"
+cmp -s NOTICE python/NOTICE || fail "python/NOTICE differs from NOTICE"
 command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
 mkdir -p target/wheels target/wheel-run python/pyrmathframe/_lib
 find target/wheels -maxdepth 1 -name 'pyrmathframe-*.whl' -delete
@@ -612,6 +614,22 @@ shopt -u nullglob
 WHEEL_LISTING="$(python3 -m zipfile -l "${WHEELS[0]}")"
 grep -q '^pyrmathframe/_native_pyo3\.abi3\.so ' <<<"$WHEEL_LISTING" || fail "${WHEELS[0]} holds no pyo3 module"
 grep -q '^pyrmathframe/_lib/libricemath_frame_capi\.so ' <<<"$WHEEL_LISTING" || fail "${WHEELS[0]} holds no pyrmathframe/_lib/ library"
+python3 - "${WHEELS[0]}" <<'WHEEL_NOTICES'
+import sys
+import zipfile
+from pathlib import Path
+
+with zipfile.ZipFile(sys.argv[1]) as wheel:
+    names = set(wheel.namelist())
+    for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+        packaged = f"pyrmathframe-0.2.0.dist-info/licenses/{name}"
+        if packaged not in names:
+            sys.exit(f"gate: ERROR: wheel lacks {packaged}")
+        if wheel.read(packaged) != Path(name if name == "NOTICE" else name).read_bytes() and name == "NOTICE":
+            sys.exit("gate: ERROR: wheel NOTICE differs from root NOTICE")
+        if name != "NOTICE" and wheel.read(packaged) != Path(name).read_bytes():
+            sys.exit(f"gate: ERROR: wheel {name} differs from root {name}")
+WHEEL_NOTICES
 echo "wheel: ${WHEELS[0]}"
 python3 -m venv --clear --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "${WHEELS[0]}"
