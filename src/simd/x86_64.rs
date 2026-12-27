@@ -6,6 +6,17 @@ use core::arch::x86_64::{
     _mm256_sub_ps, _mm256_xor_ps,
 };
 
+/// The scalar function for each lane of one group.
+fn scalar_group<T: Float>(p: &[T], a: &[T], l: &[T], out: &mut [Lane<T>], kind: u8) {
+    for (((o, &p), &a), &l) in out.iter_mut().zip(p).zip(a).zip(l) {
+        *o = match kind {
+            0 => crate::fef_uniform(p, l),
+            1 => crate::fef_point(p, a, l),
+            _ => crate::fef_couple(p, a, l),
+        };
+    }
+}
+
 // V never leaves these private modules. It is constructed only after AVX2 detection.
 macro_rules! kernel {
     ($module:ident, $t:ty, $v:ty, $n:literal, $load:ident, $store:ident,
@@ -151,26 +162,21 @@ macro_rules! kernel {
                         .both(g2.finite_mask());
                     if !all.all() {
                         // A group with an invalid lane or an overflow: the scalar function decides.
-                        for (((o, &p), &a), &l) in
-                            output.iter_mut().zip(ps).zip(positions).zip(lengths)
-                        {
-                            *o = match kind {
-                                0 => crate::fef_uniform(p, l),
-                                1 => crate::fef_point(p, a, l),
-                                _ => crate::fef_couple(p, a, l),
-                            };
-                        }
+                        scalar_group(ps, positions, lengths, output, kind);
                         continue;
                     }
                     let [v1, m1, v2, m2] = forces.map(|f| f.array());
-                    let lanes = output.as_mut_ptr().cast::<Result<[$t; 6], crate::Error>>();
-                    for i in 0..$n {
-                        // SAFETY: i < $n = output.len(); Lane<T> is Lane<$t> (checked above).
-                        unsafe {
-                            lanes
-                                .add(i)
-                                .write(Ok([0.0, v1[i], m1[i], 0.0, v2[i], m2[i]]))
-                        };
+                    // SAFETY: T has the layout of `$t` (checked above), so Lane<T> is Lane<$t>.
+                    let lanes = unsafe {
+                        core::slice::from_raw_parts_mut(
+                            output.as_mut_ptr().cast::<Result<[$t; 6], crate::Error>>(),
+                            $n,
+                        )
+                    };
+                    for ((((o, v1), m1), v2), m2) in
+                        lanes.iter_mut().zip(v1).zip(m1).zip(v2).zip(m2)
+                    {
+                        *o = Ok([0.0, v1, m1, 0.0, v2, m2]);
                     }
                 }
                 count
