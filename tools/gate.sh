@@ -620,14 +620,11 @@ import zipfile
 from pathlib import Path
 
 with zipfile.ZipFile(sys.argv[1]) as wheel:
-    names = set(wheel.namelist())
     for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
-        packaged = f"pyrmathframe-0.2.0.dist-info/licenses/{name}"
-        if packaged not in names:
-            sys.exit(f"gate: ERROR: wheel lacks {packaged}")
-        if wheel.read(packaged) != Path(name if name == "NOTICE" else name).read_bytes() and name == "NOTICE":
-            sys.exit("gate: ERROR: wheel NOTICE differs from root NOTICE")
-        if name != "NOTICE" and wheel.read(packaged) != Path(name).read_bytes():
+        matches = [path for path in wheel.namelist() if path.rsplit("/", 1)[-1] == name]
+        if len(matches) != 1:
+            sys.exit(f"gate: ERROR: wheel contains {len(matches)} copies of {name}")
+        if wheel.read(matches[0]) != Path(name).read_bytes():
             sys.exit(f"gate: ERROR: wheel {name} differs from root {name}")
 WHEEL_NOTICES
 echo "wheel: ${WHEELS[0]}"
