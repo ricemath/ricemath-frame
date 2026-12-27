@@ -647,9 +647,7 @@ target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "${WHEELS[0]
 step "Python: source package holds the Rust sources and no built library, installs with no C library, replays"
 cargo check --offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3-build --no-default-features --features free-threaded
 rm -rf target/sdist-gate 2>/dev/null || true
-# The source package takes the three licence files from the root; the python/ copies (made for the wheel above) would be added twice.
-rm -f python/LICENSE-MIT python/LICENSE-APACHE python/NOTICE
-(cd python && maturin sdist --out "$REPO/target/sdist-gate")
+bash tools/python/build_sdist.sh "$REPO/target/sdist-gate"
 python3 -I - target/sdist-gate <<'SDIST_CONTENT'
 import sys, tarfile
 from pathlib import Path

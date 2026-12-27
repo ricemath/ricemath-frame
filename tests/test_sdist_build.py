@@ -36,6 +36,11 @@ def test_build_sdist_keeps_each_root_license_once_and_restores_copies(tmp_path):
 
 def test_workflow_source_package_uses_wrapper():
     workflow = (ROOT / ".github/workflows/wheels.yml").read_text(encoding="utf-8")
-    sdist_job = workflow.split("\n  sdist:\n", 1)[1].split("\n  ", 1)[0]
+    sdist_job = workflow.split("\n  sdist:\n", 1)[1].split("\n  publish:", 1)[0]
     assert "tools/python/build_sdist.sh" in sdist_job
     assert "maturin sdist" not in sdist_job
+
+
+def test_no_workflow_runs_maturin_sdist_directly():
+    for path in (ROOT / ".github/workflows").glob("*.yml"):
+        assert "maturin sdist" not in path.read_text(encoding="utf-8"), path
