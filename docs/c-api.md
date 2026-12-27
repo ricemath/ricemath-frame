@@ -62,7 +62,7 @@ sha256sum -c SHA256SUMS.txt
 Each archive must show `OK` before you extract it.
 Add the extracted `include/` folder to your compiler's header search path.
 Add the extracted `lib/` folder to your linker's library search path.
-For a shared library, also add `lib/` to the runtime library search path.
+For a shared library, a program finds it by its short name (`libricemath_frame_capi.so` on Linux, `@rpath/libricemath_frame_capi.dylib` on macOS), so put `lib/` in a standard library folder or in the runtime search path of the program (an rpath, or `LD_LIBRARY_PATH` or `DYLD_LIBRARY_PATH` while testing).
 On Windows, link with `ricemath_frame_capi.dll.lib` for the DLL.
 Use `ricemath_frame_capi.lib` for static linking.
 
