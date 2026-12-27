@@ -1,13 +1,28 @@
 """Regression checks for source package licensing and workflow invocation."""
 
+import asyncio
 import os
 import shutil
-import subprocess
 import tarfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 LICENSES = ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE")
+
+
+async def run_sdist(script: Path, output: Path, env: dict[str, str]) -> tuple[int, str]:
+    """Run the source package wrapper and capture its exit status and diagnostics."""
+    process = await asyncio.create_subprocess_exec(
+        "/bin/bash",
+        str(script),
+        str(output),
+        cwd=ROOT,
+        env=env,
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.PIPE,
+    )
+    _, stderr = await process.communicate()
+    return process.returncode or 0, stderr.decode()
 
 
 def test_build_sdist_keeps_each_root_license_once_and_restores_copies(tmp_path: Path) -> None:
@@ -21,16 +36,9 @@ def test_build_sdist_keeps_each_root_license_once_and_restores_copies(tmp_path: 
     env = os.environ.copy()
     env["MATURIN"] = shutil.which("maturin") or "maturin"
     script = ROOT / "tools/python/build_sdist.sh"
-    result = subprocess.run(
-        ["/bin/bash", str(script), str(output)],
-        cwd=ROOT,
-        env=env,
-        check=False,
-        capture_output=True,
-        text=True,
-    )
+    returncode, stderr = asyncio.run(run_sdist(script, output, env))
     try:
-        assert result.returncode == 0, result.stderr
+        assert returncode == 0, stderr
         assert {name: (python_dir / name).read_bytes() for name in LICENSES} == originals
         archives = list(output.glob("*.tar.gz"))
         assert len(archives) == 1
