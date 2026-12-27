@@ -19,68 +19,70 @@ macro_rules! kernel {
             struct V($v);
             impl V {
                 /// Load `$n` values from `ptr`, which must be valid for that many reads.
+                #[target_feature(enable = "avx2")]
                 unsafe fn load_ptr(ptr: *const $t) -> Self {
                     // SAFETY: the caller gives a pointer valid for a full unaligned vector.
                     Self(unsafe { $load(ptr) })
                 }
                 /// The finite test of every lane: `|x| <= MAX`, false for NaN.
+                #[target_feature(enable = "avx2")]
                 fn finite_mask(self) -> Self {
                     let sign = Self::splat(-0.0);
-                    // SAFETY: V is constructed only after AVX2 detection.
-                    let abs = unsafe { $andnot(sign.0, self.0) };
-                    Self(unsafe { $cmp::<{ _CMP_LE_OQ }>(abs, Self::splat(<$t>::MAX).0) })
+                    let abs = $andnot(sign.0, self.0);
+                    Self($cmp::<{ _CMP_LE_OQ }>(abs, Self::splat(<$t>::MAX).0))
                 }
+                #[target_feature(enable = "avx2")]
                 fn le(self, rhs: Self) -> Self {
-                    // SAFETY: V is constructed only after AVX2 detection.
-                    Self(unsafe { $cmp::<{ _CMP_LE_OQ }>(self.0, rhs.0) })
+                    Self($cmp::<{ _CMP_LE_OQ }>(self.0, rhs.0))
                 }
+                #[target_feature(enable = "avx2")]
                 fn gt(self, rhs: Self) -> Self {
-                    // SAFETY: V is constructed only after AVX2 detection.
-                    Self(unsafe { $cmp::<{ _CMP_GT_OQ }>(self.0, rhs.0) })
+                    Self($cmp::<{ _CMP_GT_OQ }>(self.0, rhs.0))
                 }
+                #[target_feature(enable = "avx2")]
                 fn both(self, rhs: Self) -> Self {
-                    // SAFETY: V is constructed only after AVX2 detection.
-                    Self(unsafe { $and(self.0, rhs.0) })
+                    Self($and(self.0, rhs.0))
                 }
+                #[target_feature(enable = "avx2")]
                 fn all(self) -> bool {
-                    // SAFETY: V is constructed only after AVX2 detection.
-                    unsafe { $mask(self.0) == (1 << $n) - 1 }
+                    $mask(self.0) == (1 << $n) - 1
                 }
+                #[target_feature(enable = "avx2")]
                 fn load(values: &[$t; $n]) -> Self {
                     // SAFETY: AVX2 was detected; the array contains a full unaligned vector.
                     Self(unsafe { $load(values.as_ptr()) })
                 }
+                #[target_feature(enable = "avx2")]
                 fn splat(value: $t) -> Self {
                     Self::load(&[value; $n])
                 }
+                #[target_feature(enable = "avx2")]
                 fn array(self) -> [$t; $n] {
                     let mut result = [0.0; $n];
                     // SAFETY: AVX2 was detected; the array has space for the full vector.
                     unsafe { $store(result.as_mut_ptr(), self.0) };
                     result
                 }
-            }
-            macro_rules! binary {
-                ($trait:ident, $method:ident, $op:ident) => {
-                    impl core::ops::$trait for V {
-                        type Output = Self;
-                        fn $method(self, rhs: Self) -> Self {
-                            // SAFETY: V is constructed only after AVX2 detection.
-                            Self(unsafe { $op(self.0, rhs.0) })
-                        }
-                    }
-                };
-            }
-            binary!(Add, add, $add);
-            binary!(Sub, sub, $sub);
-            binary!(Mul, mul, $mul);
-            binary!(Div, div, $div);
-            impl core::ops::Neg for V {
-                type Output = Self;
+                #[target_feature(enable = "avx2")]
+                fn add(self, rhs: Self) -> Self {
+                    Self($add(self.0, rhs.0))
+                }
+                #[target_feature(enable = "avx2")]
+                fn sub(self, rhs: Self) -> Self {
+                    Self($sub(self.0, rhs.0))
+                }
+                #[target_feature(enable = "avx2")]
+                fn mul(self, rhs: Self) -> Self {
+                    Self($mul(self.0, rhs.0))
+                }
+                #[target_feature(enable = "avx2")]
+                fn div(self, rhs: Self) -> Self {
+                    Self($div(self.0, rhs.0))
+                }
+                #[target_feature(enable = "avx2")]
                 fn neg(self) -> Self {
-                    let sign = Self::splat(-0.0);
-                    // SAFETY: V is constructed only after AVX2 detection. XOR flips only the sign.
-                    Self(unsafe { $xor(self.0, sign.0) })
+                    // XOR with -0.0 flips only the sign.
+                    Self($xor(self.0, Self::splat(-0.0).0))
                 }
             }
             #[target_feature(enable = "avx2")]
@@ -118,30 +120,30 @@ macro_rules! kernel {
                     }
                     let (one, two) = (V::splat(1.0), V::splat(2.0));
                     let forces = if kind == 0 {
-                        let wl = p * l;
-                        let v = -wl / two;
-                        let m = wl * l / V::splat(12.0);
-                        [v, -m, v, m]
+                        let wl = p.mul(l);
+                        let v = wl.neg().div(two);
+                        let m = wl.mul(l).div(V::splat(12.0));
+                        [v, m.neg(), v, m]
                     } else {
-                        let xi = a / l;
-                        let eta = (l - a) / l;
+                        let xi = a.div(l);
+                        let eta = l.sub(a).div(l);
                         let n = if kind == 1 {
                             [
-                                eta * eta * (one + two * xi),
-                                l * (xi * (eta * eta)),
-                                xi * xi * (V::splat(3.0) - two * xi),
-                                -(l * (xi * xi * eta)),
+                                eta.mul(eta).mul(one.add(two.mul(xi))),
+                                l.mul(xi.mul(eta.mul(eta))),
+                                xi.mul(xi).mul(V::splat(3.0).sub(two.mul(xi))),
+                                l.mul(xi.mul(xi).mul(eta)).neg(),
                             ]
                         } else {
                             let six = V::splat(6.0);
                             [
-                                -(six * (xi * eta)) / l,
-                                eta * (((l - two * a) - a) / l),
-                                six * (xi * eta) / l,
-                                xi * (((two * a - l) + (a - l)) / l),
+                                six.mul(xi.mul(eta)).neg().div(l),
+                                eta.mul(l.sub(two.mul(a)).sub(a).div(l)),
+                                six.mul(xi.mul(eta)).div(l),
+                                xi.mul(two.mul(a).sub(l).add(a.sub(l)).div(l)),
                             ]
                         };
-                        n.map(|n| -(p * n))
+                        n.map(|n| p.mul(n).neg())
                     };
                     let [f1, g1, f2, g2] = forces;
                     let all = valid
@@ -162,7 +164,7 @@ macro_rules! kernel {
                         }
                         continue;
                     }
-                    let [v1, m1, v2, m2] = forces.map(V::array);
+                    let [v1, m1, v2, m2] = forces.map(|f| f.array());
                     let lanes = output.as_mut_ptr().cast::<Result<[$t; 6], crate::Error>>();
                     for i in 0..$n {
                         // SAFETY: i < $n = output.len(); Lane<T> is Lane<$t> (checked above).
