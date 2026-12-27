@@ -37,32 +37,32 @@ method = "docs/methods/diagram.md#section_deflection"
 refs = []
 
 [section_forces_point]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/diagram.md#section_forces_point"
 refs = [{ work = "mcguire2000", locator = "missing", read = "none", role = "see-also" }]
 
 [section_forces_linear]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/diagram.md#section_forces_linear"
 refs = [{ work = "mcguire2000", locator = "missing", read = "none", role = "see-also" }]
 
 [section_forces_couple]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/diagram.md#section_forces_couple"
 refs = [{ work = "mcguire2000", locator = "missing", read = "none", role = "see-also" }]
 
 [section_deflection_point]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/diagram.md#section_deflection_point"
 refs = [{ work = "mcguire2000", locator = "missing", read = "none", role = "see-also" }]
 
 [section_deflection_couple]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/diagram.md#section_deflection_couple"
 refs = [{ work = "mcguire2000", locator = "missing", read = "none", role = "see-also" }]
 
 [section_deflection_linear]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/diagram.md#section_deflection_linear"
 refs = [{ work = "mcguire2000", locator = "missing", read = "none", role = "see-also" }]
 
@@ -125,58 +125,58 @@ method = "docs/methods/frame.md#member_end_forces"
 refs = []
 
 [frame_solve_with_axial]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/frame.md#frame_solve_with_axial"
 refs = [{ work = "mcguire2000", locator = "missing", read = "none", role = "see-also" }]
 
 [frame_solve_p_delta]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/frame.md#frame_solve_p_delta"
 refs = [{ work = "mcguire2000", locator = "missing", read = "none", role = "see-also" }]
 
 [frame_solve_prescribed]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/frame.md#frame_solve_prescribed"
 refs = [{ work = "mcguire2000", locator = "missing", read = "none", role = "see-also" }]
 
 # --- frame3d (the module doc names two books; neither was read) ---
 [rotation]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/frame3d.md#rotation"
-refs = [{ work = "przemieniecki1968", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "przemieniecki1968", locator = "missing", read = "none", role = "see-also" }]
 
 [local_stiffness]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/frame3d.md#local_stiffness"
-refs = [{ work = "przemieniecki1968", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "przemieniecki1968", locator = "missing", read = "none", role = "see-also" }]
 
 [global_stiffness]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/frame3d.md#global_stiffness"
-refs = [{ work = "przemieniecki1968", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "przemieniecki1968", locator = "missing", read = "none", role = "see-also" }]
 
 [solve]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/frame3d.md#solve"
-refs = [{ work = "przemieniecki1968", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "przemieniecki1968", locator = "missing", read = "none", role = "see-also" }]
 
 [solve_p_delta_gs]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/frame3d.md#solve_p_delta_gs"
-refs = [{ work = "timoshenko1961", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "timoshenko1961", locator = "missing", read = "none", role = "see-also" }]
 
 [amplify_p_delta_af]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/frame3d.md#amplify_p_delta_af"
-refs = [{ work = "timoshenko1961", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "timoshenko1961", locator = "missing", read = "none", role = "see-also" }]
 
 ["frame3d::member_end_forces"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/frame3d.md#frame3dmember_end_forces"
-refs = [{ work = "przemieniecki1968", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "przemieniecki1968", locator = "missing", read = "none", role = "see-also" }]
 
 [combine]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/frame3d.md#combine"
 refs = [{ work = "przemieniecki1968", locator = "missing", read = "none", role = "see-also" }]
 
@@ -256,22 +256,22 @@ method = "docs/methods/release.md#released_fixed_end"
 refs = []
 
 [timoshenko_local_stiffness]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/release.md#timoshenko_local_stiffness"
 refs = [{ work = "mcguire2000", locator = "missing", read = "none", role = "see-also" }]
 
 [timoshenko_global_stiffness]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/release.md#timoshenko_global_stiffness"
 refs = [{ work = "mcguire2000", locator = "missing", read = "none", role = "see-also" }]
 
 [spring_local_stiffness]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/release.md#spring_local_stiffness"
 refs = [{ work = "mcguire2000", locator = "missing", read = "none", role = "see-also" }]
 
 [spring_fixed_end]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/release.md#spring_fixed_end"
 refs = [{ work = "mcguire2000", locator = "missing", read = "none", role = "see-also" }]
 
@@ -293,12 +293,12 @@ method = "docs/methods/truss.md#bar_forces"
 refs = []
 
 [truss_solve_imposed]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/truss.md#truss_solve_imposed"
 refs = [{ work = "mcguire2000", locator = "missing", read = "none", role = "see-also" }]
 
 [bar_forces_imposed]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/truss.md#bar_forces_imposed"
 refs = [{ work = "mcguire2000", locator = "missing", read = "none", role = "see-also" }]
 

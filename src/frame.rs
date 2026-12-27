@@ -451,7 +451,7 @@ pub fn member_end_forces<T: Float>(
 ///
 /// # References
 /// - Method: `docs/methods/frame.md`, section `frame_solve_with_axial`.
-/// - Kind: textbook.
+/// - Kind: derived.
 /// - see-also: work `mcguire2000` (docs/pages/bibliography.md), locator missing; read: none.
 pub fn frame_solve_with_axial<T: Float>(
     frame: &Frame<'_, T>,
@@ -482,7 +482,7 @@ pub fn frame_solve_with_axial<T: Float>(
 ///
 /// # References
 /// - Method: `docs/methods/frame.md`, section `frame_solve_p_delta`.
-/// - Kind: textbook.
+/// - Kind: derived.
 /// - see-also: work `mcguire2000` (docs/pages/bibliography.md), locator missing; read: none.
 pub fn frame_solve_p_delta<T: Float>(
     frame: &Frame<'_, T>,
@@ -542,7 +542,7 @@ pub fn frame_solve_p_delta<T: Float>(
 ///
 /// # References
 /// - Method: `docs/methods/frame.md`, section `frame_solve_prescribed`.
-/// - Kind: textbook.
+/// - Kind: derived.
 /// - see-also: work `mcguire2000` (docs/pages/bibliography.md), locator missing; read: none.
 pub fn frame_solve_prescribed<T: Float>(
     frame: &Frame<'_, T>,
