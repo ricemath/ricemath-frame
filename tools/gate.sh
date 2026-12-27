@@ -648,6 +648,9 @@ step "Python: source package holds the Rust sources and no built library, instal
 cargo check --offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3-build --no-default-features --features free-threaded
 rm -rf target/sdist-gate 2>/dev/null || true
 bash tools/python/build_sdist.sh "$REPO/target/sdist-gate"
+for name in LICENSE-MIT LICENSE-APACHE NOTICE; do
+  cmp -s "$name" "python/$name" || fail "source package build did not restore python/$name"
+done
 python3 -I - target/sdist-gate <<'SDIST_CONTENT'
 import sys, tarfile
 from pathlib import Path
@@ -656,18 +659,27 @@ archives = sorted(Path(sys.argv[1]).glob("*.tar.gz"))
 if len(archives) != 1:
     sys.exit(f"gate: ERROR: expected one source package, found {len(archives)}")
 with tarfile.open(archives[0]) as tar:
-    names = [name.split("/", 1)[1] for name in tar.getnames() if "/" in name]
+    members = tar.getnames()
+    names = [name.split("/", 1)[1] for name in members if "/" in name]
 required = ["Cargo.toml", "Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs", "capi/Cargo.toml",
             "capi/src/lib.rs", "python/pyo3/Cargo.toml", "python/pyo3/Cargo.lock", "python/pyo3/src/lib.rs",
             "python/pyo3/src/keep.rs", "vendor/generated/num-core/Cargo.toml"]
 missing = [name for name in required if name not in names]
 if missing:
     sys.exit(f"gate: ERROR: the source package lacks {missing}")
+for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+    count = sum(member.rsplit("/", 1)[-1] == name for member in members)
+    root_count = sum(member.endswith("/" + name) and member.count("/") == 1 for member in members)
+    if count != 1 or root_count != 1:
+        sys.exit(f"gate: ERROR: source package contains {count} copies of {name}, {root_count} at archive root")
 built = [name for name in names if name.endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd"))]
 if built:
     sys.exit(f"gate: ERROR: the source package holds built files {built}")
 print("source package:", archives[0], len(names), "files")
 SDIST_CONTENT
+if grep -Eq '(^|[[:space:]])maturin[[:space:]]+sdist([[:space:]]|$)' .github/workflows/wheels.yml .github/workflows/platform-wheels.yml 2>/dev/null; then
+  fail "workflow runs maturin sdist directly instead of tools/python/build_sdist.sh"
+fi
 bash tools/python/sdist_install_check.sh target/sdist-gate target/python/fixture_results.tsv
 
 PERL_FILES=$(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
