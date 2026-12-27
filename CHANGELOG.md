@@ -1,5 +1,6 @@
 # Release notes
 
+- Licence texts: `NOTICE` has a last section with the licence text of each crate that a compiled package contains (`tools/third_party_notices.py --write`; `tools/gate.sh` runs `--check`). The libm licence is MIT only. The wheel, the npm package and the C archive carry `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE`; the Go module copy of `NOTICE` is updated.
 - Ada gate: `gnatcheck` runs when installed (its folder is added to PATH, the rules file has a full path), a non-zero exit stops the gate after it prints the findings of `gnatcheck.out`; `Truss_Solve_Imposed` is split into private helpers (same results) to meet the complexity limit of 20.
 - Stack use: the `_u` and `_propagate` forms calculate one slope at a time, so a number carries 1 derivative and not `N`. The results have the same bits. `frame3d::global_stiffness_u` (15 inputs, 144 outputs) ran out of stack in a thread of 512 KB in the dev profile; it now runs in less than 384 KB (more than 256 KB). `tests/stack_budget.rs` runs the 144-output and 36-output stiffness `_u` functions in a thread of 512 KB, in f64 and f32. The table is `docs/methods/stack.md`.
 

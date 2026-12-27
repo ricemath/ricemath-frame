@@ -595,7 +595,12 @@ mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-frame-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_FRAME_LIB="$PWD/target/release/libricemath_frame_capi.so" RICEMATH_FRAME_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider --ignore=python/tests/test_bdd_pyo3_errors.py --ignore=python/tests/test_bdd_pyo3_api_parity.py --ignore=python/tests/test_bdd_pyo3_wheel.py python/tests
 
+step "licence files: the npm package and the C archive carry NOTICE"
+grep -q 'cp LICENSE-MIT LICENSE-APACHE NOTICE wasm/js/' wasm/build-npm.sh || fail "wasm/build-npm.sh does not copy NOTICE into wasm/js/"
+grep -q 'cp LICENSE-MIT LICENSE-APACHE NOTICE "$package/"' .github/workflows/c-release.yml || fail "c-release.yml does not copy NOTICE into the C archive"
+
 step "Python: maturin wheel (pyo3 module and ctypes layer), install and replay through pyrmathframe._native_pyo3"
+cp LICENSE-MIT LICENSE-APACHE NOTICE python/
 cmp -s LICENSE-MIT python/LICENSE-MIT || fail "python/LICENSE-MIT differs from LICENSE-MIT"
 cmp -s LICENSE-APACHE python/LICENSE-APACHE || fail "python/LICENSE-APACHE differs from LICENSE-APACHE"
 cmp -s NOTICE python/NOTICE || fail "python/NOTICE differs from NOTICE"
