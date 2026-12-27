@@ -24,7 +24,7 @@ Neither add-in is in a package registry or in AppSource. You build the Office ad
 
 ### Build and sideload the Office add-in
 
-Owner steps (not run by the gate): use an Excel host supporting CustomFunctionsRuntime 1.1
+Do these steps by hand on your computer: use an Excel host supporting CustomFunctionsRuntime 1.1
 and SharedRuntime 1.1, install the Rust `wasm32-unknown-unknown` target and host tools below,
 then build from the repository root:
 
@@ -37,15 +37,15 @@ node excel/tools/addin.mjs build target/excel/dist
 
 Serve `target/excel/dist` over HTTPS on `localhost:3000` with a locally trusted certificate,
 preserving its layout. Manifest URLs such as `https://localhost:3000/excel/src/functions.html`
-and `https://localhost:3000/excel/generated/functions.json` are placeholders for owner sideloading.
+and `https://localhost:3000/excel/generated/functions.json` are placeholders for sideloading.
 The build copies the manifest, page, metadata, compiled adapters, wrapper and wasm;
 it starts no server. Check wasm exists: a missing module copy is reported as skipped.
 
 Use Insert > Add-ins > Upload My Add-in and select `target/excel/dist/excel/manifest.xml`
 on a host offering that action. Enter `=FRAME.FEF_UNIFORM(10,4)` with six rows free.
-The owner checks HTTPS, certificate trust and Excel separately. The online command
-`office-addin-manifest validate target/excel/dist/excel/manifest.xml` is an owner check,
-requiring validation tooling and network; it is not a gate step.
+You check HTTPS, certificate trust and Excel separately. The online command
+`office-addin-manifest validate target/excel/dist/excel/manifest.xml` is a check that you can run,
+requiring validation tooling and network.
 
 ## Quick start
 
@@ -2479,11 +2479,6 @@ The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-frame/b
 
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-frame/issues).
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-frame/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-frame/blob/main/LICENSE-APACHE), at your option.
-<!-- user-page -->
-
 ## Technical notes
 
 ### How it works
@@ -2538,3 +2533,8 @@ The test `excel/tests/page.test.ts` runs each `excel` block of the function sect
 The batch functions are in the Rust library only.
 
 Not in this language: fef_uniform_batch, fef_point_batch, fef_couple_batch, batch_kernel
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-frame/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-frame/blob/main/LICENSE-APACHE), at your option.
+<!-- user-page -->

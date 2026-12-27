@@ -100,7 +100,7 @@ await test("Given functions.json, when the document is read, then every ID has a
   }
 });
 
-await test("Given the document, when read, then sections and owner sideload steps are present", (): void => {
+await test("Given the document, when read, then sections and sideload steps are present", (): void => {
   for (const section of [
     "## Install",
     "## Quick start",
@@ -117,7 +117,7 @@ await test("Given the document, when read, then sections and owner sideload step
     assert.ok(document.includes(`\n${section}\n`), `missing section ${section}`);
   }
   assert.doesNotMatch(document, /\bTODO\b/);
-  assert.match(document, /Owner steps \(not run by the gate\)/);
+  assert.match(document, /Do these steps by hand on your computer/);
   assert.match(document, /Insert > Add-ins > Upload My Add-in/);
   assert.match(document, /office-addin-manifest validate/);
 });

@@ -342,7 +342,7 @@ SUCCESS
 40.000
 ```
 
-The full program, with the model, is `ada/tests/page_example.adb`, and the gate runs it.
+The full program, with the model, is `ada/tests/page_example.adb`.
 
 ## Results along a member
 
@@ -444,6 +444,12 @@ U : constant Ricemath_Frame.Uncertain.Result :=
 - The Ada library is in the folder `ada/` of the repository. It is not in a registry yet: use it from a checkout.
 
 The full list of changes is in the [CHANGELOG.md](https://github.com/ricemath/ricemath-frame/blob/main/CHANGELOG.md).
+
+## Technical notes
+
+### Tests
+
+The full program, with the model, is `ada/tests/page_example.adb`, and the gate runs it.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

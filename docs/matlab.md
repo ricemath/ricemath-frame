@@ -20,7 +20,7 @@ This binding is in this repository only. It is in no package registry, so you bu
 ### Build with Octave
 
 Use Octave 8 or later, `mkoctfile`, a C compiler, Rust and Python 3 (for enumerating the package index). From the
-repository root, these are the Linux build commands used by the gate:
+repository root, these are the Linux build commands:
 
 ```sh
 nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-frame-capi
@@ -57,8 +57,7 @@ mex('-R2018a', '-Icapi/include', '-Imatlab/src', '-Imatlab/generated', ...
     '-ldl', '-lpthread', '-lm', '-outdir', 'target/matlab', '-output', 'ricemath_frame_mex');
 ```
 
-Add the absolute source paths as above; adapt libraries for the host compiler. MATLAB is not run by the gate (no
-licence); `checkcode` is an owner step (D54). The package builder and `%!test` runner require Octave.
+Add the absolute source paths as above; adapt libraries for the host compiler. `checkcode` is a check that you can run in MATLAB. The package builder and `%!test` runner require Octave.
 
 After `addpath` (or `pkg('load', 'ricemath-frame')` in Octave) there is no import line. Call the functions by their full package name, for example `ricemath.frame.fef_uniform(10, 4)`.
 
@@ -1668,11 +1667,6 @@ The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-frame/b
 
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-frame/issues).
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-frame/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-frame/blob/main/LICENSE-APACHE), at your option.
-<!-- user-page -->
-
 ## Technical notes
 
 ### C exports and MATLAB calls
@@ -1752,3 +1746,8 @@ Per-function examples: the page test runs each `matlab` block that a `text` bloc
 The batch functions are in the Rust library only.
 
 Not in this language: fef_uniform_batch, fef_point_batch, fef_couple_batch, batch_kernel
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-frame/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-frame/blob/main/LICENSE-APACHE), at your option.
+<!-- user-page -->
