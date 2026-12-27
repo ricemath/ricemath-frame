@@ -676,9 +676,17 @@ if built:
     sys.exit(f"gate: ERROR: the source package holds built files {built}")
 print("source package:", archives[0], len(names), "files")
 SDIST_CONTENT
-if grep -Eq '(^|[[:space:]])maturin[[:space:]]+sdist([[:space:]]|$)' .github/workflows/wheels.yml .github/workflows/platform-wheels.yml 2>/dev/null; then
-  fail "workflow runs maturin sdist directly instead of tools/python/build_sdist.sh"
-fi
+python3 -I <<'SDIST_WORKFLOW'
+import re
+import sys
+from pathlib import Path
+
+pattern = re.compile(r"\b(?:python(?:3)?\s+-m\s+)?maturin\s+sdist\b")
+for workflow in Path(".github/workflows").glob("*.yml"):
+    if pattern.search(workflow.read_text(encoding="utf-8")):
+        sys.exit(f"gate: ERROR: {workflow} runs maturin sdist directly")
+print("source package workflows: wrapper used")
+SDIST_WORKFLOW
 bash tools/python/sdist_install_check.sh target/sdist-gate target/python/fixture_results.tsv
 
 PERL_FILES=$(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
