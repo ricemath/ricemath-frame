@@ -51,7 +51,7 @@ ricemath-frame = { version = "0.1", features = ["simd"] }
 ```
 
 It processes lanes together in `fef_uniform_batch`, `fef_point_batch` and `fef_couple_batch`.
-ARM64 uses NEON. With `std`, x86-64 uses AVX2 when the processor supports it.
+ARM64 uses NEON. With `std`, x86-64 uses AVX2 for f32 uniform and couple batches when the processor supports it; other x86-64 batches use the scalar kernel (`docs/benchmarks.md`).
 Other builds use scalar lanes. Each result has the same bits as its scalar function.
 The kernels keep the scalar operation order and do not use fused multiply-add.
 See [measured batch timings](https://github.com/ricemath/ricemath-frame/blob/main/docs/benchmarks.md) for the speed and commands to repeat the test.

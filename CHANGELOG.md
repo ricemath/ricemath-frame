@@ -30,7 +30,7 @@
 - New guide page `docs/guide/numbers-with-an-uncertainty.md` and a README section on numbers with an uncertainty. The plain call comes first and does not change.
 
 The optional `simd` feature selects NEON batch arithmetic on ARM64.
-It selects AVX2 on supported x86-64 processors with `std`.
+It selects AVX2 on supported x86-64 processors with `std`, for f32 uniform and couple batches only: the AVX2 kernels for f64 and for the f32 point load were not faster than the scalar loop and were removed (`docs/benchmarks.md`).
 Batch results keep the bits and errors of the scalar functions.
 
 This file lists what is new for a user of `ricemath-frame`, release by release. The newest release is first.
