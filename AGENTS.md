@@ -132,6 +132,7 @@ SIMD exception: the off-by-default `simd` feature permits unsafe intrinsics only
 | `tools/lint/` | Lint standard v1 |
 | `spec/` | One spec per module |
 | `docs/` | Generated reports (made by rows) |
+| `kotlin/`, `php/`, `swift/`, `vb/` | One folder for each language: its package, its tests, its page and its own `gate.sh`. A task of one language changes only its folder and its generator in `tools/` |
 
 ## C library error details
 The last argument of each fallible C function is a caller-owned detail pointer; null is allowed.
