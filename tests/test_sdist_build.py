@@ -1,6 +1,7 @@
 """Regression checks for source package licensing and workflow invocation."""
 
 import os
+import shutil
 import subprocess
 import tarfile
 from pathlib import Path
@@ -18,9 +19,10 @@ def test_build_sdist_keeps_each_root_license_once_and_restores_copies(tmp_path: 
     originals = {name: (python_dir / name).read_bytes() for name in LICENSES}
     output = tmp_path / "sdist"
     env = os.environ.copy()
-    env["MATURIN"] = "maturin"
+    env["MATURIN"] = shutil.which("maturin") or "maturin"
+    script = ROOT / "tools/python/build_sdist.sh"
     result = subprocess.run(
-        ["bash", str(ROOT / "tools/python/build_sdist.sh"), str(output)],
+        ["/bin/bash", str(script), str(output)],
         cwd=ROOT,
         env=env,
         check=False,
