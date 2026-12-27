@@ -647,9 +647,10 @@ target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "${WHEELS[0]
 step "Python: source package holds the Rust sources and no built library, installs with no C library, replays"
 cargo check --offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3-build --no-default-features --features free-threaded
 rm -rf target/sdist-gate 2>/dev/null || true
-# The source package takes the three licence files from the root; the python/ copies (made for the wheel above) would be added twice.
-rm -f python/LICENSE-MIT python/LICENSE-APACHE python/NOTICE
-(cd python && maturin sdist --out "$REPO/target/sdist-gate")
+bash tools/python/build_sdist.sh "$REPO/target/sdist-gate"
+for name in LICENSE-MIT LICENSE-APACHE NOTICE; do
+  cmp -s "$name" "python/$name" || fail "source package build did not restore python/$name"
+done
 python3 -I - target/sdist-gate <<'SDIST_CONTENT'
 import sys, tarfile
 from pathlib import Path
@@ -658,18 +659,34 @@ archives = sorted(Path(sys.argv[1]).glob("*.tar.gz"))
 if len(archives) != 1:
     sys.exit(f"gate: ERROR: expected one source package, found {len(archives)}")
 with tarfile.open(archives[0]) as tar:
-    names = [name.split("/", 1)[1] for name in tar.getnames() if "/" in name]
+    members = tar.getnames()
+    names = [name.split("/", 1)[1] for name in members if "/" in name]
 required = ["Cargo.toml", "Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs", "capi/Cargo.toml",
             "capi/src/lib.rs", "python/pyo3/Cargo.toml", "python/pyo3/Cargo.lock", "python/pyo3/src/lib.rs",
             "python/pyo3/src/keep.rs", "vendor/generated/num-core/Cargo.toml"]
 missing = [name for name in required if name not in names]
 if missing:
     sys.exit(f"gate: ERROR: the source package lacks {missing}")
+for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+    root_count = sum(member.endswith("/" + name) and member.count("/") == 1 for member in members)
+    if root_count != 1:
+        sys.exit(f"gate: ERROR: source package contains {root_count} copies of {name} at archive root")
 built = [name for name in names if name.endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd"))]
 if built:
     sys.exit(f"gate: ERROR: the source package holds built files {built}")
 print("source package:", archives[0], len(names), "files")
 SDIST_CONTENT
+python3 -I <<'SDIST_WORKFLOW'
+import re
+import sys
+from pathlib import Path
+
+pattern = re.compile(r"\b(?:python(?:3)?\s+-m\s+)?maturin\s+sdist\b")
+for workflow in Path(".github/workflows").glob("*.yml"):
+    if pattern.search(workflow.read_text(encoding="utf-8")):
+        sys.exit(f"gate: ERROR: {workflow} runs maturin sdist directly")
+print("source package workflows: wrapper used")
+SDIST_WORKFLOW
 bash tools/python/sdist_install_check.sh target/sdist-gate target/python/fixture_results.tsv
 
 PERL_FILES=$(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
