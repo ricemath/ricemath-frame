@@ -14,3 +14,8 @@ __pycache__/
 /wasm/js/LICENSE-APACHE
 /wasm/js/NOTICE
 /wasm/js/*.tgz
+
+# Licence copies made by the build (copied from the root files; not in git)
+/python/LICENSE-MIT
+/python/LICENSE-APACHE
+/python/NOTICE

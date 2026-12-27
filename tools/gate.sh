@@ -49,6 +49,7 @@ cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy i
 step "the vendored shared number crate matches its SNAPSHOT (standard-library check)"
 python3 -I tools/check_core_snapshot.py
 python3 -I tools/check_core_snapshot.py --self-test
+python3 -I tools/third_party_notices.py --check
 
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
@@ -594,9 +595,15 @@ mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-frame-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_FRAME_LIB="$PWD/target/release/libricemath_frame_capi.so" RICEMATH_FRAME_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider --ignore=python/tests/test_bdd_pyo3_errors.py --ignore=python/tests/test_bdd_pyo3_api_parity.py --ignore=python/tests/test_bdd_pyo3_wheel.py python/tests
 
+step "licence files: the npm package and the C archive carry NOTICE"
+grep -q 'cp LICENSE-MIT LICENSE-APACHE NOTICE wasm/js/' wasm/build-npm.sh || fail "wasm/build-npm.sh does not copy NOTICE into wasm/js/"
+grep -q 'cp LICENSE-MIT LICENSE-APACHE NOTICE "$package/"' .github/workflows/c-release.yml || fail "c-release.yml does not copy NOTICE into the C archive"
+
 step "Python: maturin wheel (pyo3 module and ctypes layer), install and replay through pyrmathframe._native_pyo3"
+cp LICENSE-MIT LICENSE-APACHE NOTICE python/
 cmp -s LICENSE-MIT python/LICENSE-MIT || fail "python/LICENSE-MIT differs from LICENSE-MIT"
 cmp -s LICENSE-APACHE python/LICENSE-APACHE || fail "python/LICENSE-APACHE differs from LICENSE-APACHE"
+cmp -s NOTICE python/NOTICE || fail "python/NOTICE differs from NOTICE"
 command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
 mkdir -p target/wheels target/wheel-run python/pyrmathframe/_lib
 find target/wheels -maxdepth 1 -name 'pyrmathframe-*.whl' -delete
@@ -612,6 +619,19 @@ shopt -u nullglob
 WHEEL_LISTING="$(python3 -m zipfile -l "${WHEELS[0]}")"
 grep -q '^pyrmathframe/_native_pyo3\.abi3\.so ' <<<"$WHEEL_LISTING" || fail "${WHEELS[0]} holds no pyo3 module"
 grep -q '^pyrmathframe/_lib/libricemath_frame_capi\.so ' <<<"$WHEEL_LISTING" || fail "${WHEELS[0]} holds no pyrmathframe/_lib/ library"
+python3 - "${WHEELS[0]}" <<'WHEEL_NOTICES'
+import sys
+import zipfile
+from pathlib import Path
+
+with zipfile.ZipFile(sys.argv[1]) as wheel:
+    for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+        matches = [path for path in wheel.namelist() if path.rsplit("/", 1)[-1] == name]
+        if len(matches) != 1:
+            sys.exit(f"gate: ERROR: wheel contains {len(matches)} copies of {name}")
+        if wheel.read(matches[0]) != Path(name).read_bytes():
+            sys.exit(f"gate: ERROR: wheel {name} differs from root {name}")
+WHEEL_NOTICES
 echo "wheel: ${WHEELS[0]}"
 python3 -m venv --clear --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "${WHEELS[0]}"
@@ -627,6 +647,8 @@ target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "${WHEELS[0]
 step "Python: source package holds the Rust sources and no built library, installs with no C library, replays"
 cargo check --offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3-build --no-default-features --features free-threaded
 rm -rf target/sdist-gate 2>/dev/null || true
+# The source package takes the three licence files from the root; the python/ copies (made for the wheel above) would be added twice.
+rm -f python/LICENSE-MIT python/LICENSE-APACHE python/NOTICE
 (cd python && maturin sdist --out "$REPO/target/sdist-gate")
 python3 -I - target/sdist-gate <<'SDIST_CONTENT'
 import sys, tarfile

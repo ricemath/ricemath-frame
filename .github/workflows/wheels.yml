@@ -64,6 +64,7 @@ jobs:
           # The C library of the ctypes layer goes into the wheel.
           cargo build --locked --release -p "$LIB_CAPI_PACKAGE"
           mkdir -p python/pyrmathframe/_lib
+          cp LICENSE-MIT LICENSE-APACHE NOTICE python/
           cp "target/release/lib${LIB_CAPI_FILE}.so" python/pyrmathframe/_lib/
           cd python
           "$py/python" -m maturin build --release --locked --out ../wheelhouse
@@ -102,6 +103,7 @@ jobs:
           # The C library of the ctypes layer goes into the wheel.
           cargo build --locked --release -p "$LIB_CAPI_PACKAGE"
           mkdir -p python/pyrmathframe/_lib
+          cp LICENSE-MIT LICENSE-APACHE NOTICE python/
           cp target/release/lib${LIB_CAPI_FILE}.so target/release/lib${LIB_CAPI_FILE}.dylib \
             target/release/${LIB_CAPI_FILE}.dll python/pyrmathframe/_lib/ 2>/dev/null || true
           cd python
@@ -148,7 +150,7 @@ jobs:
           RUSTUP_TOOLCHAIN: stable
         run: |
           python -m pip install "maturin>=1.7,<2" pytest
-          cp LICENSE-MIT LICENSE-APACHE python/
+          cp LICENSE-MIT LICENSE-APACHE NOTICE python/
           (cd python && python -m maturin sdist --out ../sdist-out)
           mkdir -p target
           cargo run --locked --quiet -p "$LIB_WASM_PACKAGE" --example "$LIB_REPLAY_EXAMPLE" > target/fixture_results.tsv
@@ -189,6 +191,7 @@ jobs:
           # The C library of the ctypes layer goes into the wheel.
           cargo build --locked --release -p "$LIB_CAPI_PACKAGE"
           mkdir -p python/pyrmathframe/_lib
+          cp LICENSE-MIT LICENSE-APACHE NOTICE python/
           cp target/release/lib${LIB_CAPI_FILE}.so target/release/lib${LIB_CAPI_FILE}.dylib \
             target/release/${LIB_CAPI_FILE}.dll python/pyrmathframe/_lib/ 2>/dev/null || true
           (cd python && python -m maturin build --release --locked --no-default-features --features free-threaded -i python --out ../wheelhouse)
