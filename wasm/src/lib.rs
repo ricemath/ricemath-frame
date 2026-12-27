@@ -567,13 +567,28 @@ fn load_call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Res<(
 
 fn diagram_call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Res<()> {
     match function {
-        15 => sec::<T, 4, 3>((args, out, "q w n l x out"), |q, [w, n, l, x]| diagram::section_forces(q, w, n, l, x)),
-        16 => sec::<T, 5, 2>((args, out, "d e i w l x out"), |d, [e, i, w, l, x]| diagram::section_deflection(d, e, i, w, l, x)),
-        25 => sec::<T, 4, 3>((args, out, "q p a l x out"), |q, [p, a, l, x]| diagram::section_forces_point(q, p, a, l, x)),
-        26 => sec::<T, 6, 3>((args, out, "q w1 w2 a b l x out"), |q, [w1, w2, a, b, l, x]| diagram::section_forces_linear(q, w1, w2, a, b, l, x)),
-        27 => sec::<T, 4, 3>((args, out, "q m a l x out"), |q, [m, a, l, x]| diagram::section_forces_couple(q, m, a, l, x)),
-        28 => sec::<T, 6, 2>((args, out, "d e i p a l x out"), |d, [e, i, p, a, l, x]| diagram::section_deflection_point(d, e, i, p, a, l, x)),
-        29 => sec::<T, 6, 2>((args, out, "d e i m a l x out"), |d, [e, i, m, a, l, x]| diagram::section_deflection_couple(d, e, i, m, a, l, x)),
+        15 => sec::<T, 4, 3>((args, out, "q w n l x out"), |q, [w, n, l, x]| {
+            diagram::section_forces(q, w, n, l, x)
+        }),
+        16 => sec::<T, 5, 2>((args, out, "d e i w l x out"), |d, [e, i, w, l, x]| {
+            diagram::section_deflection(d, e, i, w, l, x)
+        }),
+        25 => sec::<T, 4, 3>((args, out, "q p a l x out"), |q, [p, a, l, x]| {
+            diagram::section_forces_point(q, p, a, l, x)
+        }),
+        26 => sec::<T, 6, 3>(
+            (args, out, "q w1 w2 a b l x out"),
+            |q, [w1, w2, a, b, l, x]| diagram::section_forces_linear(q, w1, w2, a, b, l, x),
+        ),
+        27 => sec::<T, 4, 3>((args, out, "q m a l x out"), |q, [m, a, l, x]| {
+            diagram::section_forces_couple(q, m, a, l, x)
+        }),
+        28 => sec::<T, 6, 2>((args, out, "d e i p a l x out"), |d, [e, i, p, a, l, x]| {
+            diagram::section_deflection_point(d, e, i, p, a, l, x)
+        }),
+        29 => sec::<T, 6, 2>((args, out, "d e i m a l x out"), |d, [e, i, m, a, l, x]| {
+            diagram::section_deflection_couple(d, e, i, m, a, l, x)
+        }),
         _ => sec::<T, 8, 2>(
             (args, out, "d e i load l x out"),
             |d, [e, i, w1, w2, a, b, l, x]| {
