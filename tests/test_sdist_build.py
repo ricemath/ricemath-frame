@@ -21,8 +21,9 @@ def test_build_sdist_keeps_each_root_license_once_and_restores_copies(tmp_path: 
     env = os.environ.copy()
     env["MATURIN"] = shutil.which("maturin") or "maturin"
     script = ROOT / "tools/python/build_sdist.sh"
+    command = ["/bin/bash", str(script), str(output)]
     result = subprocess.run(
-        ["/bin/bash", str(script), str(output)],
+        command,
         cwd=ROOT,
         env=env,
         check=False,
