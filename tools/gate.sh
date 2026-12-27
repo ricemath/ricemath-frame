@@ -569,6 +569,12 @@ diff -u target/wasm/example.expected target/wasm/example.actual
 node --test wasm/tests/readme.mjs
 node --test wasm/tests/uncertain.mjs
 
+step "Python: every public name of pyrmathframe has a complete type (pyright --verifytypes)"
+command -v pyright >/dev/null 2>&1 || fail "required tool pyright is not installed (the type completeness step is not skipped)"
+types_report=$(PYTHONPATH=python pyright --verifytypes pyrmathframe --ignoreexternal) || fail "pyright --verifytypes failed"
+printf '%s\n' "$types_report"
+printf '%s\n' "$types_report" | grep -Eq 'Type completeness score: 100(\.0+)?%$' || fail "pyrmathframe public types are not 100 percent complete"
+
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml python
 ruff format --config tools/lint/ruff.toml --check python
