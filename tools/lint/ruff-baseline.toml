@@ -1,4 +1,3 @@
 extend = "ruff.toml"
 
 [lint.extend-per-file-ignores]
-"tests/test_sdist_build.py" = ["S603"]
