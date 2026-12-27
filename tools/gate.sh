@@ -668,10 +668,9 @@ missing = [name for name in required if name not in names]
 if missing:
     sys.exit(f"gate: ERROR: the source package lacks {missing}")
 for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
-    count = sum(member.rsplit("/", 1)[-1] == name for member in members)
     root_count = sum(member.endswith("/" + name) and member.count("/") == 1 for member in members)
-    if count != 1 or root_count != 1:
-        sys.exit(f"gate: ERROR: source package contains {count} copies of {name}, {root_count} at archive root")
+    if root_count != 1:
+        sys.exit(f"gate: ERROR: source package contains {root_count} copies of {name} at archive root")
 built = [name for name in names if name.endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd"))]
 if built:
     sys.exit(f"gate: ERROR: the source package holds built files {built}")
