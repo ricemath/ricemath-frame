@@ -1,5 +1,6 @@
 # Release notes
 
+- Pages for Kotlin, PHP, Swift and Visual Basic (package in preparation), the Languages line links them, and `tools/gate.sh` runs the `gate.sh` of each folder when it exists.
 - C library: the shared library names itself (SONAME `libricemath_frame_capi.so` on Linux, install name `@rpath/libricemath_frame_capi.dylib` on macOS), so a program linked with it starts on another machine; the archive checks this name and runs the library from a new folder.
 - Licence texts: `NOTICE` has a last section with the licence text of each crate that a compiled package contains (`tools/third_party_notices.py --write`; `tools/gate.sh` runs `--check`). The libm licence is MIT only. The wheel, the npm package and the C archive carry `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE`; the Go module copy of `NOTICE` is updated.
 - Ada gate: `gnatcheck` runs when installed (its folder is added to PATH, the rules file has a full path), a non-zero exit stops the gate after it prints the findings of `gnatcheck.out`; `Truss_Solve_Imposed` is split into private helpers (same results) to meet the complexity limit of 20.
