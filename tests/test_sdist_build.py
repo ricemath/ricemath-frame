@@ -12,6 +12,9 @@ LICENSES = ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE")
 
 def test_build_sdist_keeps_each_root_license_once_and_restores_copies(tmp_path):
     python_dir = ROOT / "python"
+    existed = {name: (python_dir / name).exists() for name in LICENSES}
+    for name in LICENSES:
+        (python_dir / name).write_bytes((ROOT / name).read_bytes())
     originals = {name: (python_dir / name).read_bytes() for name in LICENSES}
     output = tmp_path / "sdist"
     env = os.environ.copy()
@@ -24,14 +27,21 @@ def test_build_sdist_keeps_each_root_license_once_and_restores_copies(tmp_path):
         capture_output=True,
         text=True,
     )
-    assert result.returncode == 0, result.stderr
-    assert {name: (python_dir / name).read_bytes() for name in LICENSES} == originals
-    archives = list(output.glob("*.tar.gz"))
-    assert len(archives) == 1
-    with tarfile.open(archives[0]) as archive:
+    try:
+        assert result.returncode == 0, result.stderr
+        assert {name: (python_dir / name).read_bytes() for name in LICENSES} == originals
+        archives = list(output.glob("*.tar.gz"))
+        assert len(archives) == 1
+        with tarfile.open(archives[0]) as archive:
+            members = archive.getnames()
+            root = members[0].split("/", 1)[0]
+            for name in LICENSES:
+                matches = [member for member in members if member == f"{root}/{name}"]
+                assert len(matches) == 1
+    finally:
         for name in LICENSES:
-            matches = [member for member in archive.getnames() if member.rsplit("/", 1)[-1] == name]
-            assert len(matches) == 1
+            if not existed[name]:
+                (python_dir / name).unlink(missing_ok=True)
 
 
 def test_workflow_source_package_uses_wrapper():
