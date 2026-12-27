@@ -127,7 +127,7 @@ macro_rules! kernel {
                     if kind != 0 {
                         valid = valid.both(zero.le(a)).both(a.le(l));
                     }
-                    let (one, two) = (V::splat(1.0), V::splat(2.0));
+                    let two = V::splat(2.0);
                     let forces = if kind == 0 {
                         let wl = p.mul(l);
                         let v = wl.neg().div(two);
@@ -136,22 +136,13 @@ macro_rules! kernel {
                     } else {
                         let xi = a.div(l);
                         let eta = l.sub(a).div(l);
-                        let n = if kind == 1 {
-                            [
-                                eta.mul(eta).mul(one.add(two.mul(xi))),
-                                l.mul(xi.mul(eta.mul(eta))),
-                                xi.mul(xi).mul(V::splat(3.0).sub(two.mul(xi))),
-                                l.mul(xi.mul(xi).mul(eta)).neg(),
-                            ]
-                        } else {
-                            let six = V::splat(6.0);
-                            [
-                                six.mul(xi.mul(eta)).neg().div(l),
-                                eta.mul(l.sub(two.mul(a)).sub(a).div(l)),
-                                six.mul(xi.mul(eta)).div(l),
-                                xi.mul(two.mul(a).sub(l).add(a.sub(l)).div(l)),
-                            ]
-                        };
+                        let six = V::splat(6.0);
+                        let n = [
+                            six.mul(xi.mul(eta)).neg().div(l),
+                            eta.mul(l.sub(two.mul(a)).sub(a).div(l)),
+                            six.mul(xi.mul(eta)).div(l),
+                            xi.mul(two.mul(a).sub(l).add(a.sub(l)).div(l)),
+                        ];
                         n.map(|n| p.mul(n).neg())
                     };
                     let [f1, g1, f2, g2] = forces;
@@ -202,11 +193,11 @@ kernel!(
     _mm256_movemask_ps
 );
 
-/// Only `f32` has an AVX2 path. The `f64` kernel was slower than the scalar loop at 1000 elements
-/// in every row after the repair (`docs/benchmarks.md`), so `f64` returns 0 lanes done and the
-/// scalar lanes run.
+/// Only `f32` uniform and couple loads have an AVX2 path. The `f64` kernel and the point-load kernel
+/// were not faster than the scalar loop at 1000 elements after the repair (`docs/benchmarks.md`),
+/// so they return 0 lanes done and the scalar lanes run.
 pub(super) fn run<T: Float>(p: &[T], a: &[T], l: &[T], out: &mut [Lane<T>], kind: u8) -> usize {
-    if T::MANTISSA_DIGITS == 24 {
+    if T::MANTISSA_DIGITS == 24 && kind != 1 {
         // SAFETY: the parent calls this function only after AVX2 detection.
         unsafe { narrow::run(p, a, l, out, kind) }
     } else {
