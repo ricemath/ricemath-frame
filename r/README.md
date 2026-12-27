@@ -15,11 +15,20 @@ The library only calculates forces and movements. It does not say if a design is
 
 ## Install
 
-- You need R, a C compiler, and the C library of this project (the file `libricemath_frame_capi.so`, or the same library for your system) with its header `ricemath_frame.h`.
-- Download the source folder: https://github.com/ricemath/ricemath-frame/tree/main/r
-- Set `RICEMATH_FRAME_INCLUDE` to the folder of the header and `RICEMATH_FRAME_LIBDIR` to the folder of the library.
-- Install with `R CMD INSTALL r`, then start R with the library folder on the library search path.
-- The package is not on CRAN.
+You need R, a C compiler, and Rust (`cargo`). The R package is built against the C library of this project, which you build from the same clone.
+
+Run these shell commands in order. They work in a fresh clone:
+
+```sh
+git clone https://github.com/ricemath/ricemath-frame.git
+cd ricemath-frame
+(cd capi && cargo build --release)
+RICEMATH_FRAME_INCLUDE="$PWD/capi/include" RICEMATH_FRAME_LIBDIR="$PWD/target/release" R CMD INSTALL r
+```
+
+The package is linked to the static library `libricemath_frame_capi.a`, so the installed package does not need the build folder afterwards.
+Start R and run `library(ricemathframe)`.
+The package is not on CRAN.
 
 ## Quick start
 
