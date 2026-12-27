@@ -552,16 +552,7 @@ fn sec<T: Float, const M: usize, const K: usize>(
 /// Calls a core function of plain scalars; the argument names are the parameter names.
 macro_rules! plain {
     ($args:expr, $out:expr, $f:path, $($a:ident),+) => {
-        plain::<T, _, _>(($args, $out, concat!(stringify!($($a)+), " out")), |[$($a),+]| $f($($a),+))
-    };
-}
-
-/// Calls a core function with a 6-value lead and scalars.
-macro_rules! sect {
-    ($args:expr, $out:expr, $f:path, $q:ident; $($a:ident),+) => {
-        sec::<T, _, _>(($args, $out, concat!(stringify!($q $($a)+), " out")), |$q, [$($a),+]| {
-            $f($q, $($a),+)
-        })
+        plain::<T, { [$(stringify!($a)),+].len() }, 6>(($args, $out, concat!(stringify!($($a)+), " out")), |[$($a),+]| $f($($a),+))
     };
 }
 
@@ -576,14 +567,29 @@ fn load_call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Res<(
 
 fn diagram_call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Res<()> {
     match function {
-        15 => sect!(args, out, diagram::section_forces, q; w, n, l, x),
-        16 => sect!(args, out, diagram::section_deflection, d; e, i, w, l, x),
-        25 => sect!(args, out, diagram::section_forces_point, q; p, a, l, x),
-        26 => sect!(args, out, diagram::section_forces_linear, q; w1, w2, a, b, l, x),
-        27 => sect!(args, out, diagram::section_forces_couple, q; m, a, l, x),
-        28 => sect!(args, out, diagram::section_deflection_point, d; e, i, p, a, l, x),
-        29 => sect!(args, out, diagram::section_deflection_couple, d; e, i, m, a, l, x),
-        _ => sec::<T, _, _>(
+        15 => sec::<T, 4, 3>((args, out, "q w n l x out"), |q, [w, n, l, x]| {
+            diagram::section_forces(q, w, n, l, x)
+        }),
+        16 => sec::<T, 5, 2>((args, out, "d e i w l x out"), |d, [e, i, w, l, x]| {
+            diagram::section_deflection(d, e, i, w, l, x)
+        }),
+        25 => sec::<T, 4, 3>((args, out, "q p a l x out"), |q, [p, a, l, x]| {
+            diagram::section_forces_point(q, p, a, l, x)
+        }),
+        26 => sec::<T, 6, 3>(
+            (args, out, "q w1 w2 a b l x out"),
+            |q, [w1, w2, a, b, l, x]| diagram::section_forces_linear(q, w1, w2, a, b, l, x),
+        ),
+        27 => sec::<T, 4, 3>((args, out, "q m a l x out"), |q, [m, a, l, x]| {
+            diagram::section_forces_couple(q, m, a, l, x)
+        }),
+        28 => sec::<T, 6, 2>((args, out, "d e i p a l x out"), |d, [e, i, p, a, l, x]| {
+            diagram::section_deflection_point(d, e, i, p, a, l, x)
+        }),
+        29 => sec::<T, 6, 2>((args, out, "d e i m a l x out"), |d, [e, i, m, a, l, x]| {
+            diagram::section_deflection_couple(d, e, i, m, a, l, x)
+        }),
+        _ => sec::<T, 8, 2>(
             (args, out, "d e i load l x out"),
             |d, [e, i, w1, w2, a, b, l, x]| {
                 let load = LinearLoad { w1, w2, a, b };

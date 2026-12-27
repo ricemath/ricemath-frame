@@ -358,6 +358,34 @@ step "shell lint v1"
 for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
 export RICEMATH_REPO_TESTS=1
+step "minimum supported Rust version: release workspace libraries"
+python3 -I - <<'PY_MSRV'
+import os
+import subprocess
+import sys
+import tomllib
+from pathlib import Path
+
+version = tomllib.loads(Path("Cargo.toml").read_text(encoding="utf-8"))["package"]["rust-version"]
+toolchain = version if version.count(".") == 2 else f"{version}.0"
+installed = subprocess.run(
+    ["rustup", "toolchain", "list"], capture_output=True, text=True, check=True
+).stdout.splitlines()
+if not any(line.split()[0] == toolchain or line.split()[0].startswith(f"{toolchain}-") for line in installed):
+    if os.environ.get("CI", "").lower() == "true":
+        sys.exit(f"gate: ERROR: Rust toolchain {toolchain} is not installed")
+    print(f"MSRV check not run: Rust toolchain {toolchain} is not installed")
+else:
+    result = subprocess.run(
+        ["cargo", "check", "--offline", "--locked", "--release", "--workspace", "--lib"],
+        env={**os.environ, "RUSTUP_TOOLCHAIN": toolchain, "CARGO_TARGET_DIR": "target/msrv"},
+        check=False,
+    )
+    if result.returncode:
+        sys.exit(result.returncode)
+    print(f"MSRV check ran with Rust {toolchain}")
+PY_MSRV
+
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
