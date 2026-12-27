@@ -1,11 +1,42 @@
 # Excel XLL
 
-## Status
+## Install
 
 The XLL supports **64-bit Excel for Windows only**. It is not published and is not signed.
-The add-in is never code-signed (owner decision D55). Nothing here publishes or installs it.
+The add-in is never code-signed. Nothing here publishes or installs it.
 It computes mechanics; an engineer checks the model, loads and results used for a structure.
 It does not check member or connection adequacy.
+
+### Build
+
+From the repository root, with mingw-w64 (`x86_64-w64-mingw32-gcc`), Rust target
+`x86_64-pc-windows-gnu`, cargo and python3 installed, build the C static library with:
+
+```sh
+cargo build --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-frame-capi
+cargo rustc --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-frame-capi --lib --crate-type staticlib -- --print native-static-libs
+```
+
+The cross-build step links `excel-xll/src/xll.c` against that library and the printed
+native libraries, producing **`target/xll/ricemath_frame.xll`**. The same flags link
+`excel-xll/tests/harness.c` to `target/xll/harness.exe`. There is no signing step,
+certificate placeholder or publishing command. Missing cross tools skip XLL steps;
+a build with those steps skipped does not prove the Windows boundary works.
+
+### Install and unblock
+
+Do these steps by hand on your computer, in Windows, after you review the local build or download:
+
+1. Copy `ricemath_frame.xll` to a trusted folder you control.
+2. The add-in is never signed. For a downloaded file, right-click the copied XLL,
+   choose **Properties**, tick **Unblock** if shown, then choose **Apply** and **OK**.
+3. In Excel choose **File > Options > Add-ins**. Select **Excel Add-ins** in Manage,
+   choose **Go**, then **Browse**, and select the unblocked XLL. Enable its checkbox.
+4. Load only one FRAME add-in. Try `=FRAME.WORK_LEN(6)`, which returns 42.
+
+Windows SmartScreen or Excel may warn about an unsigned add-in. Unblock removes the
+download mark; it does not sign the file or establish its origin. Follow the local
+administrator's policy if Excel still blocks it. This page does not change trust settings.
 
 ## Which route
 
@@ -148,43 +179,6 @@ The 16384-entry workspace limit can restrict model size before the result limit 
 The adapter maps C error kinds to cells; it does not attach the C error-detail text.
 Excel may independently report host errors such as a blocked spill.
 
-## Build
-
-From the repository root, with mingw-w64 (`x86_64-w64-mingw32-gcc`), Rust target
-`x86_64-pc-windows-gnu`, cargo and python3 installed, run the declared gate:
-
-```sh
-nice -n 10 tools/gate.sh
-```
-
-The gate builds the C static library with:
-
-```sh
-cargo build --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-frame-capi
-cargo rustc --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-frame-capi --lib --crate-type staticlib -- --print native-static-libs
-```
-
-Its cross-build step links `excel-xll/src/xll.c` against that library and the printed
-native libraries, producing **`target/xll/ricemath_frame.xll`**. The same flags link
-`excel-xll/tests/harness.c` to `target/xll/harness.exe`. There is no signing step,
-certificate placeholder or publishing command. Missing cross tools skip XLL steps;
-a green gate with those steps skipped does not prove the Windows boundary works.
-
-## Install and unblock
-
-These are **owner steps**, performed in Windows after reviewing the local build or download:
-
-1. Copy `ricemath_frame.xll` to a trusted folder you control.
-2. The add-in is never signed (D55). For a downloaded file, right-click the copied XLL,
-   choose **Properties**, tick **Unblock** if shown, then choose **Apply** and **OK**.
-3. In Excel choose **File > Options > Add-ins**. Select **Excel Add-ins** in Manage,
-   choose **Go**, then **Browse**, and select the unblocked XLL. Enable its checkbox.
-4. Load only one FRAME add-in. Try `=FRAME.WORK_LEN(6)`, which returns 42.
-
-Windows SmartScreen or Excel may warn about an unsigned add-in. Unblock removes the
-download mark; it does not sign the file or establish its origin. Follow the local
-administrator's policy if Excel still blocks it. The gate does not change trust settings.
-
 ## The declarations
 
 `excel-xll/src/xll_abi.h` contains our own interoperability declarations written from
@@ -195,7 +189,24 @@ they are not an SDK redistribution. Ordinary mingw Windows headers supply platfo
 Compile-time size checks pin Win64 XLOPER12 to 32 bytes and its type tag offset to 24.
 The harness checks callback registration, names, signatures, help, coercion and freeing.
 
-## Lint and tests
+## Example
+
+`excel-xll/tests/docs.c` invokes exported UDFs from element, fixed-end load and model
+modules using test numbers in kN and m. It prints selected one-based output entries
+and a zero-length error. Numeric values use 12 significant digits (`%.12g`).
+The harness checks this text block against its output:
+
+<!-- expected output of the XLL harness example -->
+```text
+FRAME.FRAME_LOCAL_STIFFNESS(20,2,3,5)[1] = 8
+FRAME.FEF_UNIFORM(2,5)[2] = -5
+FRAME.WORK_LEN(6) = 42
+FRAME.FEF_UNIFORM(2,0) = #NUM!
+```
+
+## Technical notes
+
+### Lint and tests
 
 The gate uses C11, `-O2`, `-Wall -Wextra -Wpedantic -Werror`, plus:
 
@@ -227,18 +238,3 @@ The isolated wine prefix is `target/xll/wine`; the DLL overrides disable Mono an
 HTML engine loading. Wine is a harness host, not evidence of an interactive Excel test.
 A differing example prints the first differing document line and fails the harness.
 The successful full gate ends with `GATE GREEN`.
-
-## Example
-
-`excel-xll/tests/docs.c` invokes exported UDFs from element, fixed-end load and model
-modules using test numbers in kN and m. It prints selected one-based output entries
-and a zero-length error. Numeric values use 12 significant digits (`%.12g`).
-The harness checks this text block against its output:
-
-<!-- expected output of the XLL harness example -->
-```text
-FRAME.FRAME_LOCAL_STIFFNESS(20,2,3,5)[1] = 8
-FRAME.FEF_UNIFORM(2,5)[2] = -5
-FRAME.WORK_LEN(6) = 42
-FRAME.FEF_UNIFORM(2,0) = #NUM!
-```
