@@ -6,22 +6,19 @@ import tempfile
 from pathlib import Path
 
 B = "https://github.com/ricemath/ricemath-frame/blob/main/"
-U = B + "docs/pages/under-construction.md#"
 ITEMS = (
     "Rust|README.md,Go|go/README.md,Python|python/README.md,"
     "JavaScript and TypeScript|wasm/js/README.md,C|docs/c-api.md,COBOL|cobol/README.md,"
     "R|r/README.md,Perl|docs/perl.md,"
-    "Java|java/README.md,Ada|docs/ada.md,Kotlin|#kotlin,Fortran|fortran/README.md,"
+    "Java|java/README.md,Ada|docs/ada.md,Kotlin|kotlin/README.md,Fortran|fortran/README.md,"
     "MATLAB and Octave|docs/matlab.md,"
-    "C# and .NET|csharp/README.md,Excel|docs/excel.md,PHP|#php,Swift|#swift,Visual Basic|#vb"
+    "C# and .NET|csharp/README.md,Excel|docs/excel.md,PHP|php/README.md,Swift|swift/README.md,"
+    "Visual Basic|vb/README.md"
 )
 LINKS = []
 for item in ITEMS.split(","):
     name, to = item.split("|")
-    if to[0] == "#":
-        LINKS.append(f"[{name} (under construction)]({U}{to[1:]})")
-    else:
-        LINKS.append(f"[{name}]({B}{to})")
+    LINKS.append(f"[{name}]({B}{to})")
 LANGUAGES = "**Languages:** " + " | ".join(LINKS)
 MARKER = "<!-- user-page -->"
 LIC = f"[MIT licence]({B}LICENSE-MIT) or the [Apache Licence 2.0]({B}LICENSE-APACHE)"
@@ -46,6 +43,7 @@ BANNED = [
     "not yet published",
     "names no overlap",
 ]
+PREP = "<!-- package: in preparation -->"
 PLAIN = "**In plain words:**"
 TECH = "## Technical notes"
 FN = "docs/pages/functions.md"
@@ -102,7 +100,7 @@ def check_page(rel: str, text: str, funcs: list[str], plain: dict[str, str]) -> 
         faults.append(f"{rel}: ## Release notes missing")
     head = text.split(TECH, maxsplit=1)[0]
     faults += [f"{rel}: banned text: {b}" for b in BANNED if b in head]
-    if special:
+    if special or PREP in lines:
         return faults
     out: set[str] = set()
     for line in lines:
@@ -136,6 +134,7 @@ def check(root: Path) -> list[str]:
     pages = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md"]
     pages += ["r/README.md", "cobol/README.md"]
     pages += ["fortran/README.md", "java/README.md", "csharp/README.md"]
+    pages += ["kotlin/README.md", "php/README.md", "swift/README.md", "vb/README.md"]
     pages += ["docs/guide/" + GUIDE]
     pages += sorted(str(p.relative_to(root)) for p in found)
     for rel in dict.fromkeys(pages):
@@ -154,6 +153,8 @@ def self_test() -> int:
     page = f"# P\n{LANGUAGES}\n### RafterLength\n{PLAIN} Tells you a length.\n## Release notes\n"
     page += "\n".join(FOOTER) + "\n"
     go = page.replace("RafterLength", "NewRafterLength") + "Not in this language: other_fn\n"
+    prep = f"# K\n{LANGUAGES}\n{PREP}\nThe Kotlin package is in preparation.\n## Release notes\n"
+    prep += "No release yet.\n" + "\n".join(FOOTER) + "\n"
     cases = {
         "good": (fn, page, True),
         "go prefix and not-in-language": (fn2, go, True),
@@ -167,9 +168,12 @@ def self_test() -> int:
         "ada page with the line": (fn, page, True),
         "ada page without the line": (fn, page.replace(MARKER, ""), False),
         "function left out of the second page": (fn2, page, False),
+        "language page in preparation": (fn, page, True, prep),
+        "in preparation, no languages line": (fn, page, False, prep.replace(LANGUAGES, "")),
+        "language page without the line and no function": (fn, page, False, prep.replace(PREP, "")),
     }
     bad = 0
-    for name, (functions, readme, ok) in cases.items():
+    for name, (functions, readme, ok, *extra) in cases.items():
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / "src").mkdir()
@@ -178,6 +182,10 @@ def self_test() -> int:
             (root / "src/lib.rs").write_text("pub use a::{" + exports + "};\n")
             (root / FN).write_text(functions)
             (root / "README.md").write_text(readme)
+            if extra:
+                for lang in ("kotlin", "php", "swift", "vb"):
+                    (root / lang).mkdir()
+                    (root / lang / "README.md").write_text(extra[0])
             if name.startswith("ada page"):
                 (root / "docs/ada.md").write_text(readme)
             faults = check(root)
