@@ -1,0 +1,41 @@
+"""Regression checks for source package licensing and workflow invocation."""
+
+import os
+import subprocess
+import tarfile
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+LICENSES = ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE")
+
+
+def test_build_sdist_keeps_each_root_license_once_and_restores_copies(tmp_path):
+    python_dir = ROOT / "python"
+    originals = {name: (python_dir / name).read_bytes() for name in LICENSES}
+    output = tmp_path / "sdist"
+    env = os.environ.copy()
+    env["MATURIN"] = "maturin"
+    result = subprocess.run(
+        ["bash", str(ROOT / "tools/python/build_sdist.sh"), str(output)],
+        cwd=ROOT,
+        env=env,
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0, result.stderr
+    assert {name: (python_dir / name).read_bytes() for name in LICENSES} == originals
+    archives = list(output.glob("*.tar.gz"))
+    assert len(archives) == 1
+    with tarfile.open(archives[0]) as archive:
+        for name in LICENSES:
+            matches = [member for member in archive.getnames() if member.rsplit("/", 1)[-1] == name]
+            assert len(matches) == 1
+
+
+def test_workflow_source_package_uses_wrapper():
+    workflow = (ROOT / ".github/workflows/wheels.yml").read_text(encoding="utf-8")
+    sdist_job = workflow.split("\n  sdist:\n", 1)[1].split("\n  ", 1)[0]
+    assert "tools/python/build_sdist.sh" in sdist_job
+    assert "maturin sdist" not in sdist_job
