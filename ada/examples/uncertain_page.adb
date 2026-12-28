@@ -15,6 +15,6 @@ begin
       Ada.Long_Float_Text_IO.Put (U.Items (K).Value, Fore => 1, Aft => 3, Exp => 0);
       Put (" ");
       Ada.Long_Float_Text_IO.Put (U.Items (K).Std_Dev, Fore => 1, Aft => 3, Exp => 0);
-      Put_Line (" " & Image (U.Items (K)));
+      New_Line;
    end loop;
 end Uncertain_Page;

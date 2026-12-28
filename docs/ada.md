@@ -419,6 +419,56 @@ U : constant Ricemath_Frame.Uncertain.Result :=
 
 How to read the note: `Kind (U.Items (K))` is `None`, `Near_Limit` or `Not_Available`; `Image (U.Items (K))` shows it as text. Near_limit gives the full result and raises no exception. `Value_Of` raises `Unavailable` for an unavailable output. A negative, infinite or NaN std_dev raises `Uncertain_Error`.
 
+### Linking the C library for an uncertain call
+
+Plain calls need no C library. Only the uncertain functions call the C library, so a program with an uncertain call must link it. The C library is built from `capi/` with cargo, so Rust is needed for this part.
+
+Build the C library, then build a program `main.adb` in the root of a checkout:
+
+```sh
+cargo build --release -p ricemath-frame-capi
+gnatmake -gnat2022 -Iada/src main.adb -largs target/release/libricemath_frame_capi.a -ldl -lpthread -lm
+```
+
+With a project file, use this line instead: `gprbuild -P your.gpr -largs target/release/libricemath_frame_capi.a -ldl -lpthread -lm`.
+
+The full program is `ada/examples/uncertain_page.adb`. It makes one uncertain call and prints the value and standard deviation of each output:
+
+```ada
+with Ada.Text_IO; use Ada.Text_IO;
+with Ada.Long_Float_Text_IO;
+with Ricemath_Frame.Uncertain; use Ricemath_Frame.Uncertain;
+
+--  The uncertain program of docs/ada.md, section "Numbers with an uncertainty".
+--  The gate builds it with the command of that page and compares the output
+--  with the output block of that page.
+procedure Uncertain_Page is
+   U : constant Result :=
+     Fef_Uniform ((-5.0, 0.25), (4.0, 0.1));
+begin
+   Put_Line ("end  value  std_dev");
+   for K in U.Items'Range loop
+      Put (K'Image & " ");
+      Ada.Long_Float_Text_IO.Put (U.Items (K).Value, Fore => 1, Aft => 3, Exp => 0);
+      Put (" ");
+      Ada.Long_Float_Text_IO.Put (U.Items (K).Std_Dev, Fore => 1, Aft => 3, Exp => 0);
+      New_Line;
+   end loop;
+end Uncertain_Page;
+```
+
+Output of the program:
+
+```text
+end  value  std_dev
+ 1 0.000 0.000
+ 2 10.000 0.559
+ 3 6.667 0.471
+ 4 0.000 0.000
+ 5 10.000 0.559
+ 6 -6.667 0.471
+```
+
 ### Functions with an uncertain form
 
 Each function has the name of the plain function, with `Measured` arguments in the same order and the optional `Corr`: `Frame_Local_Stiffness`, `Fef_Uniform`, `Fef_Partial_Uniform`, `Fef_Point`, `Fef_Couple`, `Fef_Linear`, `Fef_Axial_Uniform`, `Fef_Axial_Point`, `Fef_Thermal`, `Frame_Local_Geometric_Stiffness`, `Frame3d_Local_Stiffness`, `Frame3d_Amplify_P_Delta_Af`, `Inclined_Rotation`, `Released_Local_Stiffness` (with `Ends : Release_Kind` after the real inputs), `Spring_Local_Stiffness` and `Timoshenko_Local_Stiffness`. The value of each output has the same bits as the plain result. The check `tools/check_ada_uncertain_coverage.py` is in the gate and fails when a function with an uncertainty form in the C header has none here.
