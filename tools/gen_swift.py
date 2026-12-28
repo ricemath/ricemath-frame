@@ -675,6 +675,91 @@ def number(text: str) -> str:
     return re.sub(r"(\d)f$", r"\1", text.strip())
 
 
+MODEL_FIELDS = {
+    "rm_frame_support": ("Support", ["node", "fix", "spring"]),
+    "rm_frame_nodal_load": ("NodalLoad", ["node", "force"]),
+    "rm_frame_bar": ("Bar", ["start", "end", "e", "area"]),
+    "rm_frame_member": ("Member", ["start", "end", "e", "area", "inertia", "release"]),
+    "rm_frame_member_load": ("MemberLoad", ["member", "fef"]),
+}
+MODEL_ITEMS = {
+    "rm_frame_truss": ("Truss", {"nodes": 0, "bars": 2, "supports": 4, "loads": 6}),
+    "rm_frame_frame": (
+        "FrameModel",
+        {"nodes": 0, "members": 2, "supports": 4, "loads": 6, "memberLoads": 8},
+    ),
+}
+NODES = re.compile(r"^const (?:double|float) (\w+)\[\d+\]\[2\] = \{(.*)\};$")
+STRUCT = re.compile(r"^(rm_frame_\w+?)(_f32)? (\w+)(?:\[\d+\])? = (.*);$")
+
+
+def split_top(text: str) -> list[str]:
+    """Split a C initializer at the commas that are not inside braces."""
+    items, depth, start = [], 0, 0
+    for index, char in enumerate(text):
+        depth += (char == "{") - (char == "}")
+        if char == "," and depth == 0:
+            items.append(text[start:index].strip())
+            start = index + 1
+    items.append(text[start:].strip())
+    return [item for item in items if item]
+
+
+def swift_value(text: str) -> str:
+    """Return a C initializer value as a Swift value."""
+    if text.startswith("{"):
+        return "[" + ", ".join(number(v) for v in split_top(text[1:-1])) + "]"
+    return number(text)
+
+
+def struct_init(base: str, suffix: str, text: str) -> str:
+    """Return a Swift value for one struct initializer or a name."""
+    if not text.startswith("{"):
+        return text
+    name, fields = MODEL_FIELDS[base]
+    items = split_top(text[1:-1])
+    pairs = ", ".join(f"{f}: {swift_value(v)}" for f, v in zip(fields, items, strict=False))
+    return f"{name}{suffix}({pairs})"
+
+
+def wrap_items(text: str) -> str:
+    """Return the Swift list for a pointer or an array name of a model."""
+    return "[" + text[1:] + "]" if text.startswith("&") else text
+
+
+def model_line(base: str, suffix: str, name: str, text: str) -> str:
+    """Return the Swift line of a truss or a frame model."""
+    kind, positions = MODEL_ITEMS[base]
+    items = split_top(text[1:-1])
+    pairs = ", ".join(f"{k}: {wrap_items(items[i])}" for k, i in positions.items())
+    return f"        let {name} = {kind}{suffix}({pairs})"
+
+
+def model_lines(lines: list[str]) -> list[str]:
+    """Return the Swift lines that make the model of a block."""
+    out = []
+    for line in lines:
+        nodes = NODES.match(line)
+        struct = STRUCT.match(line)
+        if nodes:
+            kind = "Double" if "double" in line else "Float"
+            values = ", ".join(number(v) for v in re.findall(r"-?[\d.]+", nodes.group(2)))
+            out.append(f"        let {nodes.group(1)}: [{kind}] = [{values}]")
+        elif struct and struct.group(1) in MODEL_ITEMS:
+            suffix = "F32" if struct.group(2) else ""
+            out.append(model_line(struct.group(1), suffix, struct.group(3), struct.group(4)))
+        elif struct and struct.group(1) in MODEL_FIELDS:
+            suffix = "F32" if struct.group(2) else ""
+            items = split_top(struct.group(4)[1:-1])
+            if "[" in line.split("=")[0]:
+                value = ", ".join(struct_init(struct.group(1), suffix, i) for i in items)
+                value = "[" + value + "]"
+            else:
+                value = struct_init(struct.group(1), suffix, "{" + ", ".join(items) + "}")
+            out.append(f"        let {struct.group(3)} = {value}")
+    return out
+
+
 def read_block(lines: list[str]) -> tuple[dict[str, tuple[str, list[str]]], re.Match[str] | None]:
     """Return the array declarations and the C call of a block."""
     decls = {}
@@ -691,7 +776,7 @@ def read_block(lines: list[str]) -> tuple[dict[str, tuple[str, list[str]]], re.M
 
 def result_line(param: Param, carg: str) -> str:
     """Return the first part of the line that keeps the result of a call."""
-    if param.kind == "arrout":
+    if param.kind in ("arrout", "rows", "outslice"):
         kind = "[" + SWIFT_ARRAY[param.ctype] + "]"
     else:
         kind = SWIFT_TYPE[param.ctype]
@@ -701,19 +786,25 @@ def result_line(param: Param, carg: str) -> str:
 def replay_block(lines: list[str], by_name: dict[str, Func]) -> str:
     """Return the Swift text of one replay block."""
     decls, call = read_block(lines)
-    if call is None or "&model" in call.group(2) or call.group(1) not in by_name:
+    if call is None or call.group(1) not in by_name:
         return ""
     func = by_name[call.group(1)]
     if skip_reason(func):
         return ""
-    out = ["    do {"]
+    out = ["    do {"] + model_lines(lines)
     args = []
     result = ""
     scalars: set[str] = set()
-    for param, carg in zip(func.params, call.group(2).split(", "), strict=False):
-        if param.kind == "scalar" and param.name.endswith("_len"):
+    previous = None
+    for param, raw in zip(func.params, call.group(2).split(", "), strict=False):
+        carg = re.sub(r"^.*\)", "", raw).strip() if "(*)" in raw else raw
+        has_len = previous is not None and previous.kind not in ("rows", "outslice")
+        previous = param
+        if param.kind == "scalar" and param.name.endswith("_len") and has_len:
             continue
-        if param.kind == "arrout" or (param.kind == "ptr" and param.name == "out"):
+        if param.kind == "model":
+            args.append("model: model")
+        elif param.kind in ("arrout", "rows", "outslice") or is_out_pointer(param):
             result = result_line(param, carg)
             if param.kind == "ptr":
                 scalars.add(carg)

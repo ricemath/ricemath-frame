@@ -97,6 +97,14 @@ A table is a flat list in row-major order. A point is `[x, y]`.
 Each call has a `Double` form and a `Float` form. Choose with the type of the inputs.
 Global x points right and y points up. Positive turns are counterclockwise.
 End forces are `[N1, V1, M1, N2, V2, M2]`.
+A model is a value: `Truss`, `FrameModel` and the parts `Bar`, `Member`, `Support`, `NodalLoad`
+and `MemberLoad` (the `Float` forms end in `F32`). `nodes` is the flat list `[x, y, x, y, ...]`.
+A support has 3 fix flags (1 is fixed) and 3 spring stiffnesses. A nodal load has 2 forces and a moment.
+`release` of a member is 0 (neither end), 1 (start), 2 (end) or 3 (both).
+A solve call takes the model and three lists: `work`, `disp` and `react`. Make `work` as long as
+`workLen(n: degrees)` says, where a truss node has 2 degrees and a frame node has 3.
+The solve call writes `disp` and `react`, and it writes nothing when it fails.
+`barForces` and `memberEndForces` return a list of `outLen` rows (1 value or 6 values for each row).
 The calls are safe to use from many threads. Do not change one list during a call.
 
 ## Functions
@@ -206,6 +214,14 @@ A function marked "not in this package" has no Swift call in this release. Use t
 
 **In plain words:** Tells you the end forces of a beam that carries an even load along its whole length. Use it for the weight of a floor on a beam.
 
+### frameSolve
+
+**In plain words:** Tells you how a whole frame moves under its loads, and what force and moment each support gives. Use it for any frame of beams, with or without hinges.
+
+### memberEndForces
+
+**In plain words:** Tells you the forces at both ends of each member after you solved a frame. Use it to see what each beam carries.
+
 ### localLoad
 
 **In plain words:** Turns a load that you know in global directions into the directions along and across a member. Use it before the `fef_` functions, when a load does not follow the member.
@@ -226,6 +242,14 @@ A function marked "not in this package" has no Swift call in this release. Use t
 
 **In plain words:** Tells you the end forces that heat puts into a beam that cannot grow or bend. Use it when a beam is warmer than the air, or when its top is warmer than its bottom.
 
+### barForces
+
+**In plain words:** Tells you the pull or push in each bar of a truss after you solved it. Use it when you want to know which bars are in tension.
+
+### trussSolve
+
+**In plain words:** Tells you how a whole truss moves under its loads, and what force each support gives. Use it when all members are pinned bars.
+
 ### fefAxialPoint
 
 **In plain words:** Tells you the end forces of a beam that carries one push or pull along its axis at one place.
@@ -238,7 +262,7 @@ A function marked "not in this package" has no Swift call in this release. Use t
 
 **In plain words:** Tells you the end forces of a beam that carries a load that grows or falls in a straight line. Use it for the push of soil or water on a wall.
 
-Not in this language: batch_kernel, fef_couple_batch, fef_point_batch, fef_uniform_batch, frame_solve, member_end_forces, bar_forces, truss_solve
+Not in this language: batch_kernel, fef_couple_batch, fef_point_batch, fef_uniform_batch
 
 ## Release notes
 

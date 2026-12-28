@@ -414,4 +414,278 @@ func replayAll(_ replay: Replay) throws {
         let out: Int = try checkSlicesF32(n: 3, work: 12, disp: 3, react: 3)
         try replay.compare("check_slices_f32", [[Double(out)]])
     }
+    do {
+        let nodes: [Double] = [0, 0, 4, 0]
+        let support = Support(node: 0, fix: [1, 1, 0], spring: [0, 0, 0])
+        let load = NodalLoad(node: 1, force: [-1, -2, 0])
+        let supports = [support, Support(node: 1, fix: [0, 1, 0], spring: [0, 0, 0])]
+        let bar = Bar(start: 0, end: 1, e: 200, area: 2)
+        let model = Truss(nodes: nodes, bars: [bar], supports: supports, loads: [load])
+        try trussCheck(model: model)
+        try replay.compare("truss_check", [])
+    }
+    do {
+        let nodes: [Double] = [0, 0, 4, 0]
+        let support = Support(node: 0, fix: [1, 1, 1], spring: [0, 0, 0])
+        let load = NodalLoad(node: 1, force: [-1, -2, 0])
+        let member = Member(start: 0, end: 1, e: 200, area: 2, inertia: 3, release: 0)
+        let ml = MemberLoad(member: 0, fef: [0, 1, 0, 0, 1, 0])
+        let model = FrameModel(nodes: nodes, members: [member], supports: [support], loads: [load], memberLoads: [ml])
+        try frameCheck(model: model)
+        try replay.compare("frame_check", [])
+    }
+    do {
+        let nodes: [Double] = [0, 0, 4, 0]
+        let support = Support(node: 0, fix: [1, 1, 0], spring: [0, 0, 0])
+        let load = NodalLoad(node: 1, force: [-1, -2, 0])
+        let supports = [support, Support(node: 1, fix: [0, 1, 0], spring: [0, 0, 0])]
+        let bar = Bar(start: 0, end: 1, e: 200, area: 2)
+        let model = Truss(nodes: nodes, bars: [bar], supports: supports, loads: [load])
+        var work: [Double] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+        var disp: [Double] = [0.0, 0.0, 0.0, 0.0]
+        var react: [Double] = [0.0, 0.0, 0.0, 0.0]
+        try trussSolve(model: model, work: &work, disp: &disp, react: &react)
+        try replay.compare("truss_solve", [disp.map { Double($0) }, react.map { Double($0) }])
+    }
+    do {
+        let nodes: [Double] = [0, 0, 4, 0]
+        let support = Support(node: 0, fix: [1, 1, 0], spring: [0, 0, 0])
+        let load = NodalLoad(node: 1, force: [-1, -2, 0])
+        let supports = [support, Support(node: 1, fix: [0, 1, 0], spring: [0, 0, 0])]
+        let bar = Bar(start: 0, end: 1, e: 200, area: 2)
+        let model = Truss(nodes: nodes, bars: [bar], supports: supports, loads: [load])
+        let disp: [Double] = [0.0, 0.0, 0.0, 0.0]
+        let out: [Double] = try barForces(model: model, disp: disp, outLen: 1)
+        try replay.compare("bar_forces", [out.map { Double($0) }])
+    }
+    do {
+        let nodes: [Double] = [0, 0, 4, 0]
+        let support = Support(node: 0, fix: [1, 1, 1], spring: [0, 0, 0])
+        let load = NodalLoad(node: 1, force: [-1, -2, 0])
+        let member = Member(start: 0, end: 1, e: 200, area: 2, inertia: 3, release: 0)
+        let ml = MemberLoad(member: 0, fef: [0, 1, 0, 0, 1, 0])
+        let model = FrameModel(nodes: nodes, members: [member], supports: [support], loads: [load], memberLoads: [ml])
+        var work: [Double] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+        var disp: [Double] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+        var react: [Double] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+        try frameSolve(model: model, work: &work, disp: &disp, react: &react)
+        try replay.compare("frame_solve", [disp.map { Double($0) }, react.map { Double($0) }])
+    }
+    do {
+        let nodes: [Double] = [0, 0, 4, 0]
+        let support = Support(node: 0, fix: [1, 1, 1], spring: [0, 0, 0])
+        let load = NodalLoad(node: 1, force: [-1, -2, 0])
+        let member = Member(start: 0, end: 1, e: 200, area: 2, inertia: 3, release: 0)
+        let ml = MemberLoad(member: 0, fef: [0, 1, 0, 0, 1, 0])
+        let model = FrameModel(nodes: nodes, members: [member], supports: [support], loads: [load], memberLoads: [ml])
+        let disp: [Double] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+        let out: [Double] = try memberEndForces(model: model, disp: disp, outLen: 1)
+        try replay.compare("member_end_forces", [out.map { Double($0) }])
+    }
+    do {
+        let nodes: [Double] = [0, 0, 4, 0]
+        let support = Support(node: 0, fix: [1, 1, 1], spring: [0, 0, 0])
+        let load = NodalLoad(node: 1, force: [-1, -2, 0])
+        let member = Member(start: 0, end: 1, e: 200, area: 2, inertia: 3, release: 0)
+        let ml = MemberLoad(member: 0, fef: [0, 1, 0, 0, 1, 0])
+        let model = FrameModel(nodes: nodes, members: [member], supports: [support], loads: [load], memberLoads: [ml])
+        let axial: [Double] = [0.0]
+        var work: [Double] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+        var disp: [Double] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+        var react: [Double] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+        try frameSolveWithAxial(model: model, axial: axial, work: &work, disp: &disp, react: &react)
+        try replay.compare("frame_solve_with_axial", [disp.map { Double($0) }, react.map { Double($0) }])
+    }
+    do {
+        let nodes: [Double] = [0, 0, 4, 0]
+        let support = Support(node: 0, fix: [1, 1, 1], spring: [0, 0, 0])
+        let load = NodalLoad(node: 1, force: [-1, -2, 0])
+        let member = Member(start: 0, end: 1, e: 200, area: 2, inertia: 3, release: 0)
+        let ml = MemberLoad(member: 0, fef: [0, 1, 0, 0, 1, 0])
+        let model = FrameModel(nodes: nodes, members: [member], supports: [support], loads: [load], memberLoads: [ml])
+        let prescribed: [Double] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+        var work: [Double] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+        var disp: [Double] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+        var react: [Double] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+        try frameSolvePrescribed(model: model, prescribed: prescribed, work: &work, disp: &disp, react: &react)
+        try replay.compare("frame_solve_prescribed", [disp.map { Double($0) }, react.map { Double($0) }])
+    }
+    do {
+        let nodes: [Double] = [0, 0, 4, 0]
+        let support = Support(node: 0, fix: [1, 1, 0], spring: [0, 0, 0])
+        let load = NodalLoad(node: 1, force: [-1, -2, 0])
+        let supports = [support, Support(node: 1, fix: [0, 1, 0], spring: [0, 0, 0])]
+        let bar = Bar(start: 0, end: 1, e: 200, area: 2)
+        let model = Truss(nodes: nodes, bars: [bar], supports: supports, loads: [load])
+        let strain: [Double] = [0.01]
+        let prescribed: [Double] = [0.0, 0.0, 0.0, 0.0]
+        var work: [Double] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+        var disp: [Double] = [0.0, 0.0, 0.0, 0.0]
+        var react: [Double] = [0.0, 0.0, 0.0, 0.0]
+        try trussSolveImposed(model: model, strain: strain, prescribed: prescribed, work: &work, disp: &disp, react: &react)
+        try replay.compare("truss_solve_imposed", [disp.map { Double($0) }, react.map { Double($0) }])
+    }
+    do {
+        let nodes: [Double] = [0, 0, 4, 0]
+        let support = Support(node: 0, fix: [1, 1, 0], spring: [0, 0, 0])
+        let load = NodalLoad(node: 1, force: [-1, -2, 0])
+        let supports = [support, Support(node: 1, fix: [0, 1, 0], spring: [0, 0, 0])]
+        let bar = Bar(start: 0, end: 1, e: 200, area: 2)
+        let model = Truss(nodes: nodes, bars: [bar], supports: supports, loads: [load])
+        let strain: [Double] = [0.01]
+        let disp: [Double] = [0.0, 0.0, 0.0, 0.0]
+        let out: [Double] = try barForcesImposed(model: model, strain: strain, disp: disp, outLen: 1)
+        try replay.compare("bar_forces_imposed", [out.map { Double($0) }])
+    }
+    do {
+        let nodes: [Float] = [0, 0, 4, 0]
+        let support = SupportF32(node: 0, fix: [1, 1, 0], spring: [0, 0, 0])
+        let load = NodalLoadF32(node: 1, force: [-1, -2, 0])
+        let supports = [support, SupportF32(node: 1, fix: [0, 1, 0], spring: [0, 0, 0])]
+        let bar = BarF32(start: 0, end: 1, e: 200, area: 2)
+        let model = TrussF32(nodes: nodes, bars: [bar], supports: supports, loads: [load])
+        try trussCheckF32(model: model)
+        try replay.compare("truss_check_f32", [])
+    }
+    do {
+        let nodes: [Float] = [0, 0, 4, 0]
+        let support = SupportF32(node: 0, fix: [1, 1, 1], spring: [0, 0, 0])
+        let load = NodalLoadF32(node: 1, force: [-1, -2, 0])
+        let member = MemberF32(start: 0, end: 1, e: 200, area: 2, inertia: 3, release: 0)
+        let ml = MemberLoadF32(member: 0, fef: [0, 1, 0, 0, 1, 0])
+        let model = FrameModelF32(nodes: nodes, members: [member], supports: [support], loads: [load], memberLoads: [ml])
+        try frameCheckF32(model: model)
+        try replay.compare("frame_check_f32", [])
+    }
+    do {
+        let nodes: [Float] = [0, 0, 4, 0]
+        let support = SupportF32(node: 0, fix: [1, 1, 0], spring: [0, 0, 0])
+        let load = NodalLoadF32(node: 1, force: [-1, -2, 0])
+        let supports = [support, SupportF32(node: 1, fix: [0, 1, 0], spring: [0, 0, 0])]
+        let bar = BarF32(start: 0, end: 1, e: 200, area: 2)
+        let model = TrussF32(nodes: nodes, bars: [bar], supports: supports, loads: [load])
+        var work: [Float] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+        var disp: [Float] = [0.0, 0.0, 0.0, 0.0]
+        var react: [Float] = [0.0, 0.0, 0.0, 0.0]
+        try trussSolve(model: model, work: &work, disp: &disp, react: &react)
+        try replay.compare("truss_solve_f32", [disp.map { Double($0) }, react.map { Double($0) }])
+    }
+    do {
+        let nodes: [Float] = [0, 0, 4, 0]
+        let support = SupportF32(node: 0, fix: [1, 1, 0], spring: [0, 0, 0])
+        let load = NodalLoadF32(node: 1, force: [-1, -2, 0])
+        let supports = [support, SupportF32(node: 1, fix: [0, 1, 0], spring: [0, 0, 0])]
+        let bar = BarF32(start: 0, end: 1, e: 200, area: 2)
+        let model = TrussF32(nodes: nodes, bars: [bar], supports: supports, loads: [load])
+        let disp: [Float] = [0.0, 0.0, 0.0, 0.0]
+        let out: [Float] = try barForces(model: model, disp: disp, outLen: 1)
+        try replay.compare("bar_forces_f32", [out.map { Double($0) }])
+    }
+    do {
+        let nodes: [Float] = [0, 0, 4, 0]
+        let support = SupportF32(node: 0, fix: [1, 1, 1], spring: [0, 0, 0])
+        let load = NodalLoadF32(node: 1, force: [-1, -2, 0])
+        let member = MemberF32(start: 0, end: 1, e: 200, area: 2, inertia: 3, release: 0)
+        let ml = MemberLoadF32(member: 0, fef: [0, 1, 0, 0, 1, 0])
+        let model = FrameModelF32(nodes: nodes, members: [member], supports: [support], loads: [load], memberLoads: [ml])
+        var work: [Float] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+        var disp: [Float] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+        var react: [Float] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+        try frameSolve(model: model, work: &work, disp: &disp, react: &react)
+        try replay.compare("frame_solve_f32", [disp.map { Double($0) }, react.map { Double($0) }])
+    }
+    do {
+        let nodes: [Float] = [0, 0, 4, 0]
+        let support = SupportF32(node: 0, fix: [1, 1, 1], spring: [0, 0, 0])
+        let load = NodalLoadF32(node: 1, force: [-1, -2, 0])
+        let member = MemberF32(start: 0, end: 1, e: 200, area: 2, inertia: 3, release: 0)
+        let ml = MemberLoadF32(member: 0, fef: [0, 1, 0, 0, 1, 0])
+        let model = FrameModelF32(nodes: nodes, members: [member], supports: [support], loads: [load], memberLoads: [ml])
+        let disp: [Float] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+        let out: [Float] = try memberEndForces(model: model, disp: disp, outLen: 1)
+        try replay.compare("member_end_forces_f32", [out.map { Double($0) }])
+    }
+    do {
+        let nodes: [Float] = [0, 0, 4, 0]
+        let support = SupportF32(node: 0, fix: [1, 1, 1], spring: [0, 0, 0])
+        let load = NodalLoadF32(node: 1, force: [-1, -2, 0])
+        let member = MemberF32(start: 0, end: 1, e: 200, area: 2, inertia: 3, release: 0)
+        let ml = MemberLoadF32(member: 0, fef: [0, 1, 0, 0, 1, 0])
+        let model = FrameModelF32(nodes: nodes, members: [member], supports: [support], loads: [load], memberLoads: [ml])
+        let axial: [Float] = [0.0]
+        var work: [Float] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+        var disp: [Float] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+        var react: [Float] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+        try frameSolveWithAxial(model: model, axial: axial, work: &work, disp: &disp, react: &react)
+        try replay.compare("frame_solve_with_axial_f32", [disp.map { Double($0) }, react.map { Double($0) }])
+    }
+    do {
+        let nodes: [Float] = [0, 0, 4, 0]
+        let support = SupportF32(node: 0, fix: [1, 1, 1], spring: [0, 0, 0])
+        let load = NodalLoadF32(node: 1, force: [-1, -2, 0])
+        let member = MemberF32(start: 0, end: 1, e: 200, area: 2, inertia: 3, release: 0)
+        let ml = MemberLoadF32(member: 0, fef: [0, 1, 0, 0, 1, 0])
+        let model = FrameModelF32(nodes: nodes, members: [member], supports: [support], loads: [load], memberLoads: [ml])
+        let prescribed: [Float] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+        var work: [Float] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+        var disp: [Float] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+        var react: [Float] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+        try frameSolvePrescribed(model: model, prescribed: prescribed, work: &work, disp: &disp, react: &react)
+        try replay.compare("frame_solve_prescribed_f32", [disp.map { Double($0) }, react.map { Double($0) }])
+    }
+    do {
+        let nodes: [Float] = [0, 0, 4, 0]
+        let support = SupportF32(node: 0, fix: [1, 1, 0], spring: [0, 0, 0])
+        let load = NodalLoadF32(node: 1, force: [-1, -2, 0])
+        let supports = [support, SupportF32(node: 1, fix: [0, 1, 0], spring: [0, 0, 0])]
+        let bar = BarF32(start: 0, end: 1, e: 200, area: 2)
+        let model = TrussF32(nodes: nodes, bars: [bar], supports: supports, loads: [load])
+        let strain: [Float] = [0.01]
+        let prescribed: [Float] = [0.0, 0.0, 0.0, 0.0]
+        var work: [Float] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+        var disp: [Float] = [0.0, 0.0, 0.0, 0.0]
+        var react: [Float] = [0.0, 0.0, 0.0, 0.0]
+        try trussSolveImposed(model: model, strain: strain, prescribed: prescribed, work: &work, disp: &disp, react: &react)
+        try replay.compare("truss_solve_imposed_f32", [disp.map { Double($0) }, react.map { Double($0) }])
+    }
+    do {
+        let nodes: [Float] = [0, 0, 4, 0]
+        let support = SupportF32(node: 0, fix: [1, 1, 0], spring: [0, 0, 0])
+        let load = NodalLoadF32(node: 1, force: [-1, -2, 0])
+        let supports = [support, SupportF32(node: 1, fix: [0, 1, 0], spring: [0, 0, 0])]
+        let bar = BarF32(start: 0, end: 1, e: 200, area: 2)
+        let model = TrussF32(nodes: nodes, bars: [bar], supports: supports, loads: [load])
+        let strain: [Float] = [0.01]
+        let disp: [Float] = [0.0, 0.0, 0.0, 0.0]
+        let out: [Float] = try barForcesImposed(model: model, strain: strain, disp: disp, outLen: 1)
+        try replay.compare("bar_forces_imposed_f32", [out.map { Double($0) }])
+    }
+    do {
+        let nodes: [Double] = [0, 0, 4, 0]
+        let support = Support(node: 0, fix: [1, 1, 1], spring: [0, 0, 0])
+        let load = NodalLoad(node: 1, force: [-1, -2, 0])
+        let member = Member(start: 0, end: 1, e: 200, area: 2, inertia: 3, release: 0)
+        let ml = MemberLoad(member: 0, fef: [0, 1, 0, 0, 1, 0])
+        let model = FrameModel(nodes: nodes, members: [member], supports: [support], loads: [load], memberLoads: [ml])
+        var axial: [Double] = [0.0]
+        var work: [Double] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+        var disp: [Double] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+        var react: [Double] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+        let iterations: Int = try frameSolvePDelta(model: model, maxIter: 20, tol: 0.001, axial: &axial, work: &work, disp: &disp, react: &react)
+        try replay.compare("frame_solve_p_delta", [axial.map { Double($0) }, disp.map { Double($0) }, react.map { Double($0) }, [Double(iterations)]])
+    }
+    do {
+        let nodes: [Float] = [0, 0, 4, 0]
+        let support = SupportF32(node: 0, fix: [1, 1, 1], spring: [0, 0, 0])
+        let load = NodalLoadF32(node: 1, force: [-1, -2, 0])
+        let member = MemberF32(start: 0, end: 1, e: 200, area: 2, inertia: 3, release: 0)
+        let ml = MemberLoadF32(member: 0, fef: [0, 1, 0, 0, 1, 0])
+        let model = FrameModelF32(nodes: nodes, members: [member], supports: [support], loads: [load], memberLoads: [ml])
+        var axial: [Float] = [0.0]
+        var work: [Float] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+        var disp: [Float] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+        var react: [Float] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+        let iterations: Int = try frameSolvePDelta(model: model, maxIter: 20, tol: 0.001, axial: &axial, work: &work, disp: &disp, react: &react)
+        try replay.compare("frame_solve_p_delta_f32", [axial.map { Double($0) }, disp.map { Double($0) }, react.map { Double($0) }, [Double(iterations)]])
+    }
 }
