@@ -123,10 +123,10 @@ def root_path() -> Path:
 
 def clean_header(text: str) -> str:
     """Drop preprocessor lines, comments and extern C from one header."""
-    text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
-    text = re.sub(r"^#.*$", "", text, flags=re.M)
+    text = re.sub(r"/\*.*?\*/", "", text, flags=re.DOTALL)
+    text = re.sub(r"^#.*$", "", text, flags=re.MULTILINE)
     text = text.replace('extern "C" {', "")
-    text = re.sub(r"^\s*\}\s*$", "", text, flags=re.M)
+    text = re.sub(r"^\s*\}\s*$", "", text, flags=re.MULTILINE)
     lines = [line.rstrip() for line in text.splitlines()]
     return "\n".join(lines).strip() + "\n"
 
@@ -134,7 +134,7 @@ def clean_header(text: str) -> str:
 def declarations(plain: str, uncertain: str) -> str:
     """Return the FFI declaration text."""
     body = STD_TYPES + clean_header(plain) + clean_header(uncertain)
-    names = re.findall(r"^typedef\b.*\s(\w+)\s*;\s*$", body, flags=re.M)
+    names = re.findall(r"^typedef\b.*\s(\w+)\s*;\s*$", body, flags=re.MULTILINE)
     dupes = sorted({name for name in names if names.count(name) > 1})
     if dupes:
         fail("typedef repeated: " + ", ".join(dupes))
@@ -194,7 +194,7 @@ def match_param(raw: str) -> Param:
     fail("unknown parameter: " + raw)
 
 
-def param_from(kind: str, found: re.Match[str], count: int) -> Param:
+def param_from(kind: str, found: re.MULTILINEatch[str], count: int) -> Param:
     """Build a Param from one successful match."""
     if kind == "detail":
         return Param(kind, found.group(1), "rm_frame_error_detail")
@@ -239,7 +239,7 @@ def parse_functions(text: str) -> list[Func]:
     found = re.findall(
         r"(int32_t|const char \*)\s*(rm_frame_[A-Za-z0-9_]+)\((.*?)\)\s*;",
         text,
-        flags=re.S,
+        flags=re.DOTALL,
     )
     funcs: list[Func] = []
     for ret, name, args in found:
@@ -590,7 +590,7 @@ def norm(name: str) -> str:
 def root_functions(text: str) -> list[str]:
     """Return public function names re-exported by the crate root."""
     names: list[str] = []
-    for body in re.findall(r"^pub use [\w:]+::\{?([^;]*?)\}?;", text, flags=re.M):
+    for body in re.findall(r"^pub use [\w:]+::\{?([^;]*?)\}?;", text, flags=re.MULTILINE):
         for part in body.split(","):
             part = part.strip()
             if re.fullmatch(r"[a-z][a-z0-9_]*", part):
@@ -601,7 +601,7 @@ def root_functions(text: str) -> list[str]:
 def read_plain(text: str) -> dict[str, dict[str, str]]:
     """Map each functions.md section title to its plain, input and result lines."""
     out: dict[str, dict[str, str]] = {}
-    parts = re.split(r"(?=^### )", text, flags=re.M)
+    parts = re.split(r"(?=^### )", text, flags=re.MULTILINE)
     for part in parts:
         if not part.startswith("### "):
             continue
@@ -843,7 +843,7 @@ def translate_block(block: str) -> str:
     ):
         text = text.replace(f"new Frame.{old}(", f"new {old}(")
 
-    def rename(found: re.Match[str]) -> str:
+    def rename(found: re.MULTILINEatch[str]) -> str:
         name = found.group(1)
         if f32 and not name.endswith("F32"):
             name += "F32"
