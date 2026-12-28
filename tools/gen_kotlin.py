@@ -3,7 +3,9 @@
 import re
 import sys
 from dataclasses import dataclass
+from itertools import starmap
 from pathlib import Path
+from typing import NoReturn
 
 ROOT = Path(__file__).resolve().parent.parent
 MARK_START = "<!-- gen:kotlin-functions -->"
@@ -183,7 +185,7 @@ class Expr:
     raw: str = ""
 
 
-def die(text: str) -> None:
+def die(text: str) -> NoReturn:
     """Stop the generator."""
     message = text
     raise SystemExit(message)
@@ -427,12 +429,12 @@ def fallback_names(c_name: str, size: int) -> list[str]:
     end_force = "fef" in c_name or "fixed_end" in c_name or "end_force" in c_name
     names: list[str]
     if size == 6 and end_force:
-        names = list(END_FORCES)
+        names = END_FORCES.copy()
     elif size == 36:
         axes = GLOBAL_AXES if "global" in c_name else LOCAL_AXES
-        names = square_names(list(axes))
+        names = square_names(axes.copy())
     elif size == 16 and "truss" in c_name:
-        names = square_names(list(TRUSS_AXES))
+        names = square_names(TRUSS_AXES.copy())
     elif size == 3:
         names = ["n", "v", "m"]
     elif size == 2 and "load" in c_name:
@@ -466,8 +468,7 @@ def names_expr(names: list[str] | None) -> str:
 
 def cell(text: str) -> str:
     """Return one markdown table cell."""
-    flat = " ".join(text.split())
-    return flat.replace("|", "/")
+    return " ".join(text.split()).replace("|", "/")
 
 
 def reason_for(c_name: str) -> str:
@@ -496,8 +497,10 @@ def kdoc(method: Method, params: list[Param], names: list[str] | None) -> list[s
     if method.jtype != "void":
         label = ", ".join(names) if names else "the Java result"
         lines.append("     * @return " + label)
-    lines.append("     * @throws FrameException when the Java call rejects the input")
-    lines.append("     */")
+    lines.extend((
+        "     * @throws FrameException when the Java call rejects the input",
+        "     */",
+    ))
     return lines
 
 
@@ -726,8 +729,7 @@ def render_frame(methods: list[Method], sections: dict[str, dict[str, str]]) -> 
     ])
     for method in methods:
         lines.extend(render_method(method, sections))
-    lines.append("}")
-    lines.append("")
+    lines.extend(("}", ""))
     return "\n".join(lines)
 
 
@@ -838,10 +840,7 @@ def render_table(
         plain = section.get("plain", "")
         if not plain:
             die("functions.md has no plain words for " + name)
-        lines.append("### " + name)
-        lines.append("")
-        lines.append(plain)
-        lines.append("")
+        lines.extend(("### " + name, "", plain, ""))
     return "\n".join(lines).rstrip() + "\n"
 
 
@@ -993,7 +992,7 @@ class Scan:
             die("no constructor for " + simple)
         if len(types) != len(args):
             die("constructor arity " + simple)
-        fitted = [fit(arg, typ) for arg, typ in zip(args, types, strict=True)]
+        fitted = list(starmap(fit, zip(args, types, strict=True)))
         code = "JFrame." + simple + "(" + ", ".join(fitted) + ")"
         return Expr(code, simple)
 
@@ -1186,7 +1185,6 @@ def main_body(text: str) -> str:
             if depth == 0:
                 return text[open_at + 1:index]
     die("main method does not close")
-    return ""
 
 
 def convert_statement(stmt: str, methods: dict[str, list[Method]]) -> str | None:
@@ -1209,7 +1207,6 @@ def convert_statement(stmt: str, methods: dict[str, list[Method]]) -> str | None
             die("leftover " + stmt[:80])
         return expr.code
     die("unparsed statement " + stmt[:80])
-    return None
 
 
 def compared_names(statements: list[str]) -> list[str]:
