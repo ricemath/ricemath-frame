@@ -70,7 +70,10 @@ java --enable-native-access=ALL-UNNAMED -cp target/kotlin/example:target/kotlin/
 Output:
 
 ```text
-PENDING
+n1=0.0, v1=3.0, m1=1.5, n2=0.0, v2=3.0, m2=-1.5
+INVALID_INPUT: l
+3.0 +/- 0.0
+note: none
 ```
 
 ## Errors
