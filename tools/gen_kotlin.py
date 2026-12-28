@@ -1171,6 +1171,14 @@ def convert_statement(stmt: str, methods: dict[str, list[Method]]) -> str | None
     """Return one Kotlin statement, or None when the Java line is bookkeeping."""
     if stmt.startswith(SKIP_STMT):
         return None
+    matched = re.match(r"^([\w.\[\]]+)\s+(\w+)\s*=\s*(.*)$", stmt, re.DOTALL)
+    if matched:
+        scan = Scan(matched.group(3).strip(), methods)
+        expr = scan.parse()
+        scan.skip()
+        if scan.at != len(scan.text):
+            die("leftover assignment " + stmt[:80])
+        return "val " + matched.group(2) + " = " + expr.code
     if stmt.startswith("compare(") or stmt.startswith("Frame."):
         scan = Scan(stmt, methods)
         expr = scan.parse()
@@ -1178,17 +1186,7 @@ def convert_statement(stmt: str, methods: dict[str, list[Method]]) -> str | None
         if scan.at != len(scan.text):
             die("leftover " + stmt[:80])
         return expr.code
-    matched = re.match(r"^([\w.\[\]]+)\s+(\w+)\s*=\s*(.*)$", stmt, re.DOTALL)
-    if not matched:
-        die("unparsed statement " + stmt[:80])
-    scan = Scan(matched.group(3).strip(), methods)
-    expr = scan.parse()
-    scan.skip()
-    if scan.at != len(scan.text):
-        die("leftover assignment " + stmt[:80])
-    return "val " + matched.group(2) + " = " + expr.code
-
-
+    die("unparsed statement " + stmt[:80])
 def compared_names(statements: list[str]) -> list[str]:
     """Return the function names passed to compare, in order."""
     names: list[str] = []
