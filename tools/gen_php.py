@@ -276,15 +276,9 @@ def add_detail(build: Build, param: Param) -> None:
     build.args.append("\\FFI::addr($detail)")
 
 
-def add_float(build: Build, param: Param) -> None:
-    """Pass one floating scalar."""
-    build.params.append(f"float ${param.name}")
-    build.args.append(f"${param.name}")
-
-
-def add_int(build: Build, param: Param) -> None:
-    """Pass one integer scalar."""
-    build.params.append(f"int ${param.name}")
+def add_scalar(build: Build, param: Param) -> None:
+    """Pass one scalar, typed by its kind."""
+    build.params.append(f"{param.kind} ${param.name}")
     build.args.append(f"${param.name}")
 
 
@@ -292,12 +286,10 @@ def add_array_in(build: Build, param: Param) -> None:
     """Copy a fixed input array."""
     temp = c_temp(param.name)
     build.params.append(f"array ${param.name}")
-    build.setup.append(
+    build.setup.extend((
         f"        Library::needCount(${param.name}, {param.count}, '{param.name}');",
-    )
-    build.setup.append(
         f"        {temp} = Library::putFloats($ffi, ${param.name}, '{param.ctype}');",
-    )
+    ))
     build.args.append(temp)
 
 
@@ -306,7 +298,8 @@ def add_array_out(build: Build, param: Param) -> None:
     temp = c_temp(param.name)
     build.setup.append(f"        {temp} = $ffi->new('{param.ctype}[{param.count}]');")
     build.args.append(temp)
-    set_return(build, "array", f"Library::takeFloats({temp}, {param.count})")
+    take = "takeMeasured" if param.kind == "measured_out" else "takeFloats"
+    set_return(build, "array", f"Library::{take}({temp}, {param.count})")
 
 
 def add_ptr_in(build: Build, param: Param) -> None:
@@ -381,14 +374,6 @@ def add_measured(build: Build, param: Param) -> None:
     build.args.append(temp)
 
 
-def add_measured_out(build: Build, param: Param) -> None:
-    """Return a list of measured outputs."""
-    temp = c_temp(param.name)
-    build.setup.append(f"        {temp} = $ffi->new('{param.ctype}[{param.count}]');")
-    build.args.append(temp)
-    set_return(build, "array", f"Library::takeMeasured({temp}, {param.count})")
-
-
 def add_measured_one(build: Build, param: Param) -> None:
     """Return one measured output."""
     temp = c_temp(param.name)
@@ -404,17 +389,17 @@ def add_model(build: Build, param: Param) -> None:
     """Pack a model struct and keep its buffers alive."""
     php = MODEL_PHP[param.ctype]
     build.params.append(f"{php} ${param.name}")
-    build.setup.append("        $keep = [];")
-    build.setup.append(
+    build.setup.extend((
+        "        $keep = [];",
         f"        $cModel = Library::packModel($ffi, ${param.name}, $keep);",
-    )
+    ))
     build.args.append("\\FFI::addr($cModel)")
 
 
 HANDLERS = {
     "detail": add_detail,
-    "float": add_float,
-    "int": add_int,
+    "float": add_scalar,
+    "int": add_scalar,
     "array_in": add_array_in,
     "array_out": add_array_out,
     "ptr_in": add_ptr_in,
@@ -424,7 +409,7 @@ HANDLERS = {
     "int_out_ref": add_int_out_ref,
     "rows": add_rows,
     "measured": add_measured,
-    "measured_out": add_measured_out,
+    "measured_out": add_array_out,
     "measured_one": add_measured_one,
     "model": add_model,
 }
@@ -479,8 +464,7 @@ def status_method(func: Func, build: Build) -> str:
     ]
     if build.ret:
         lines.append(f"        return {build.ret};")
-    lines.append("    }")
-    lines.append("")
+    lines.extend(("    }", ""))
     return "\n".join(lines)
 
 
