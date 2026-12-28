@@ -1,5 +1,5 @@
 // DO NOT EDIT. Written by tools/gen_swift.py from the C headers.
-// The inputs come from the C reference program that the Java tests replay.
+// The inputs come from the C reference program of the Java tests.
 
 import RiceMathFrame
 

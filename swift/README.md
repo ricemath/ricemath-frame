@@ -108,60 +108,60 @@ A function marked "not in this package" has no Swift call in this release. Use t
 <!-- function table: begin -->
 | Function | Inputs with units | Result with unit | Forms |
 |---|---|---|---|
-| `frame_local_stiffness` | `e` (force per area), `a` (area), `i` (length^4), `l` (length) | stiffness table, 6 by 6, in force and length units | not in this package, use the C call |
-| `frame_global_stiffness` | `e` (force per area), `a` (area), `i` (length^4), `start` ([x, y] in length), `end` ([x, y] in length) | stiffness table, 6 by 6, in force and length units | not in this package, use the C call |
-| `truss_global_stiffness` | `e` (force per area), `a` (area), `start` ([x, y] in length), `end` ([x, y] in length) | stiffness table, 4 by 4, in force and length units | not in this package, use the C call |
-| `released_local_stiffness` | `e` (force per area), `a` (area), `i` (length^4), `l` (length), `release` (code 0 to 3) | stiffness table, 6 by 6, in force and length units | not in this package, use the C call |
-| `released_fixed_end` | `l` (length), `fef` (6 end forces), `release` (code 0 to 3) | 6 end forces [N1, V1, M1, N2, V2, M2] in force, force, force * length | not in this package, use the C call |
-| `local_load` | `qx` (number), `qy` (number), `start` ([x, y] in length), `end` ([x, y] in length) | [along, across] in force per length | not in this package, use the C call |
-| `projected_load` | `qy` (number), `start` ([x, y] in length), `end` ([x, y] in length) | [along, across] in force per length | not in this package, use the C call |
-| `fef_uniform` | `w` (force per length), `l` (length) | 6 end forces [N1, V1, M1, N2, V2, M2] in force, force, force * length | not in this package, use the C call |
-| `fef_partial_uniform` | `w` (force per length), `a` (length), `b` (length), `l` (length) | 6 end forces [N1, V1, M1, N2, V2, M2] in force, force, force * length | not in this package, use the C call |
-| `fef_point` | `p` (force), `a` (length), `l` (length) | 6 end forces [N1, V1, M1, N2, V2, M2] in force, force, force * length | not in this package, use the C call |
-| `fef_couple` | `m` (force * length), `a` (length), `l` (length) | 6 end forces [N1, V1, M1, N2, V2, M2] in force, force, force * length | not in this package, use the C call |
-| `fef_linear` | `w1` (force per length), `w2` (force per length), `a` (length), `b` (length), `l` (length) | 6 end forces [N1, V1, M1, N2, V2, M2] in force, force, force * length | not in this package, use the C call |
-| `fef_axial_uniform` | `n` (force per length), `l` (length) | 6 end forces [N1, V1, M1, N2, V2, M2] in force, force, force * length | not in this package, use the C call |
-| `fef_axial_point` | `p` (force), `a` (length), `l` (length) | 6 end forces [N1, V1, M1, N2, V2, M2] in force, force, force * length | not in this package, use the C call |
-| `fef_thermal` | `e` (force per area), `a` (length), `i` (length^4), `alpha` (1 per temperature), `dt` (temperature), `dt_grad` (temperature), `depth` (length) | 6 end forces [N1, V1, M1, N2, V2, M2] in force, force, force * length | not in this package, use the C call |
-| `section_forces` | `q` (6 end forces), `w` (force per length), `n` (force per length), `l` (length), `x` (length) | [N, V, M] in force, force, force * length | not in this package, use the C call |
-| `section_deflection` | `d` (6 end displacements), `e` (force per area), `i` (length^4), `w` (force per length), `l` (length), `x` (length) | [u, v] in length | not in this package, use the C call |
-| `section_forces_point` | `q` (6 end forces), `p` (force), `a` (length), `l` (length), `x` (length) | [N, V, M] in force, force, force * length | not in this package, use the C call |
-| `section_forces_linear` | `q` (6 end forces), `w1` (force per length), `w2` (force per length), `a` (length), `b` (length), `l` (length), `x` (length) | [N, V, M] in force, force, force * length | not in this package, use the C call |
-| `section_forces_couple` | `q` (6 end forces), `m` (force * length), `a` (length), `l` (length), `x` (length) | [N, V, M] in force, force, force * length | not in this package, use the C call |
-| `section_deflection_point` | `d` (6 end displacements), `e` (force per area), `i` (length^4), `p` (force), `a` (length), `l` (length), `x` (length) | [u, v] in length | not in this package, use the C call |
-| `section_deflection_couple` | `d` (6 end displacements), `e` (force per area), `i` (length^4), `m` (force * length), `a` (length), `l` (length), `x` (length) | [u, v] in length | not in this package, use the C call |
-| `section_deflection_linear` | `d` (6 end displacements), `e` (force per area), `i` (length^4), `load` (number), `l` (length), `x` (length) | [u, v] in length | not in this package, use the C call |
+| `frameLocalStiffness` | `e` (force per area), `a` (area), `i` (length^4), `l` (length) | stiffness table, 6 by 6, in force and length units | `Double`; `Float`; with `std_dev` (`Uncertain`, `Measured`) |
+| `frameGlobalStiffness` | `e` (force per area), `a` (area), `i` (length^4), `start` ([x, y] in length), `end` ([x, y] in length) | stiffness table, 6 by 6, in force and length units | `Double`; `Float`; with `std_dev` (`Uncertain`, `Measured`) |
+| `trussGlobalStiffness` | `e` (force per area), `a` (area), `start` ([x, y] in length), `end` ([x, y] in length) | stiffness table, 4 by 4, in force and length units | `Double`; `Float`; with `std_dev` (`Uncertain`, `Measured`) |
+| `releasedLocalStiffness` | `e` (force per area), `a` (area), `i` (length^4), `l` (length), `release` (code 0 to 3) | stiffness table, 6 by 6, in force and length units | `Double`; `Float`; with `std_dev` (`Uncertain`, `Measured`) |
+| `releasedFixedEnd` | `l` (length), `fef` (6 end forces), `release` (code 0 to 3) | 6 end forces [N1, V1, M1, N2, V2, M2] in force, force, force * length | `Double`; `Float`; with `std_dev` (`Uncertain`, `Measured`) |
+| `localLoad` | `qx` (number), `qy` (number), `start` ([x, y] in length), `end` ([x, y] in length) | [along, across] in force per length | `Double`; `Float`; with `std_dev` (`Uncertain`, `Measured`) |
+| `projectedLoad` | `qy` (number), `start` ([x, y] in length), `end` ([x, y] in length) | [along, across] in force per length | `Double`; `Float`; with `std_dev` (`Uncertain`, `Measured`) |
+| `fefUniform` | `w` (force per length), `l` (length) | 6 end forces [N1, V1, M1, N2, V2, M2] in force, force, force * length | `Double`; `Float`; with `std_dev` (`Uncertain`, `Measured`) |
+| `fefPartialUniform` | `w` (force per length), `a` (length), `b` (length), `l` (length) | 6 end forces [N1, V1, M1, N2, V2, M2] in force, force, force * length | `Double`; `Float`; with `std_dev` (`Uncertain`, `Measured`) |
+| `fefPoint` | `p` (force), `a` (length), `l` (length) | 6 end forces [N1, V1, M1, N2, V2, M2] in force, force, force * length | `Double`; `Float`; with `std_dev` (`Uncertain`, `Measured`) |
+| `fefCouple` | `m` (force * length), `a` (length), `l` (length) | 6 end forces [N1, V1, M1, N2, V2, M2] in force, force, force * length | `Double`; `Float`; with `std_dev` (`Uncertain`, `Measured`) |
+| `fefLinear` | `w1` (force per length), `w2` (force per length), `a` (length), `b` (length), `l` (length) | 6 end forces [N1, V1, M1, N2, V2, M2] in force, force, force * length | `Double`; `Float`; with `std_dev` (`Uncertain`, `Measured`) |
+| `fefAxialUniform` | `n` (force per length), `l` (length) | 6 end forces [N1, V1, M1, N2, V2, M2] in force, force, force * length | `Double`; `Float`; with `std_dev` (`Uncertain`, `Measured`) |
+| `fefAxialPoint` | `p` (force), `a` (length), `l` (length) | 6 end forces [N1, V1, M1, N2, V2, M2] in force, force, force * length | `Double`; `Float`; with `std_dev` (`Uncertain`, `Measured`) |
+| `fefThermal` | `e` (force per area), `a` (length), `i` (length^4), `alpha` (1 per temperature), `dt` (temperature), `dt_grad` (temperature), `depth` (length) | 6 end forces [N1, V1, M1, N2, V2, M2] in force, force, force * length | `Double`; `Float`; with `std_dev` (`Uncertain`, `Measured`) |
+| `sectionForces` | `q` (6 end forces), `w` (force per length), `n` (force per length), `l` (length), `x` (length) | [N, V, M] in force, force, force * length | `Double`; `Float`; with `std_dev` (`Uncertain`, `Measured`) |
+| `sectionDeflection` | `d` (6 end displacements), `e` (force per area), `i` (length^4), `w` (force per length), `l` (length), `x` (length) | [u, v] in length | `Double`; `Float`; with `std_dev` (`Uncertain`, `Measured`) |
+| `sectionForcesPoint` | `q` (6 end forces), `p` (force), `a` (length), `l` (length), `x` (length) | [N, V, M] in force, force, force * length | `Double`; `Float`; with `std_dev` (`Uncertain`, `Measured`) |
+| `sectionForcesLinear` | `q` (6 end forces), `w1` (force per length), `w2` (force per length), `a` (length), `b` (length), `l` (length), `x` (length) | [N, V, M] in force, force, force * length | `Double`; `Float`; with `std_dev` (`Uncertain`, `Measured`) |
+| `sectionForcesCouple` | `q` (6 end forces), `m` (force * length), `a` (length), `l` (length), `x` (length) | [N, V, M] in force, force, force * length | `Double`; `Float`; with `std_dev` (`Uncertain`, `Measured`) |
+| `sectionDeflectionPoint` | `d` (6 end displacements), `e` (force per area), `i` (length^4), `p` (force), `a` (length), `l` (length), `x` (length) | [u, v] in length | `Double`; `Float`; with `std_dev` (`Uncertain`, `Measured`) |
+| `sectionDeflectionCouple` | `d` (6 end displacements), `e` (force per area), `i` (length^4), `m` (force * length), `a` (length), `l` (length), `x` (length) | [u, v] in length | `Double`; `Float`; with `std_dev` (`Uncertain`, `Measured`) |
+| `sectionDeflectionLinear` | `d` (6 end displacements), `e` (force per area), `i` (length^4), `load` (number), `l` (length), `x` (length) | [u, v] in length | `Double`; `Float`; with `std_dev` (`Uncertain`, `Measured`) |
 | `ldltSolve` | `a` (area), `b` (vector), `n` (count) | no value, the arguments change | `Double`; `Float` |
 | `frame3dRotation` | `start` ([x, y] in length), `end` ([x, y] in length), `up` (direction) | rotation table, 3 by 3, no unit | `Double`; `Float` |
-| `frame3d_local_stiffness` | `e` (force per area), `g` (force per area), `area` (number), `iy` (length^4), `iz` (length^4), `j` (length^4), `l` (length) | stiffness table, 12 by 12, in force and length units | not in this package, use the C call |
-| `frame3d_global_stiffness` | `e` (force per area), `g` (force per area), `area` (number), `iy` (length^4), `iz` (length^4), `j` (length^4), `start` ([x, y] in length), `end` ([x, y] in length), `up` (direction) | stiffness table, 12 by 12, in force and length units | not in this package, use the C call |
-| `frame3d_amplify_p_delta_af` | `first_order` (number), `p` (force), `p_cr` (force) | one number | not in this package, use the C call |
-| `frame3d_combine` | `cases` (number), `factors` (number), `count` (number), `len` (number) | one number | not in this package, use the C call |
-| `inclined_rotation` | `cos` (no unit), `sin` (no unit) | rotation table, 3 by 3, no unit | not in this package, use the C call |
+| `frame3dLocalStiffness` | `e` (force per area), `g` (force per area), `area` (number), `iy` (length^4), `iz` (length^4), `j` (length^4), `l` (length) | stiffness table, 12 by 12, in force and length units | `Double`; `Float`; with `std_dev` (`Uncertain`, `Measured`) |
+| `frame3dGlobalStiffness` | `e` (force per area), `g` (force per area), `area` (number), `iy` (length^4), `iz` (length^4), `j` (length^4), `start` ([x, y] in length), `end` ([x, y] in length), `up` (direction) | stiffness table, 12 by 12, in force and length units | `Double`; `Float`; with `std_dev` (`Uncertain`, `Measured`) |
+| `frame3dAmplifyPDeltaAf` | `first_order` (number), `p` (force), `p_cr` (force) | one number | `Double`; `Float`; with `std_dev` (`Uncertain`, `Measured`) |
+| `frame3d_combine` | see the C header | see the C header | not in this package, use the C call |
+| `inclinedRotation` | `cos` (no unit), `sin` (no unit) | rotation table, 3 by 3, no unit | `Double`; `Float`; with `std_dev` (`Uncertain`, `Measured`) |
 | `inclinedRestrain` | `k` (number), `f` (number), `n` (count), `node` (number), `cos` (no unit), `sin` (no unit) | no value, the arguments change | `Double`; `Float` |
 | `inclinedRestore` | `v` (number), `n` (count), `node` (number), `cos` (no unit), `sin` (no unit) | no value, the arguments change | `Double`; `Float` |
 | `halfBandwidth` | `a` (area), `n` (count) | one number (a count) | `Double`; `Float` |
 | `bandFromDense` | `a` (area), `n` (count), `bw` (number), `band` (number) | no value, the arguments change | `Double`; `Float` |
 | `bandLdltSolve` | `band` (number), `bw` (number), `b` (vector), `n` (count) | no value, the arguments change | `Double`; `Float` |
 | `workLen` | `n` (count) | one number (a count) | `Double`; `Float` |
-| `frame_local_geometric_stiffness` | `n` (force), `l` (length) | stiffness table, 6 by 6, in force and length units | not in this package, use the C call |
-| `frame_global_geometric_stiffness` | `n` (force), `start` ([x, y] in length), `end` ([x, y] in length) | stiffness table, 6 by 6, in force and length units | not in this package, use the C call |
-| `timoshenko_local_stiffness` | `e` (force per area), `g` (force per area), `a` (area), `a_shear` (area), `i` (length^4), `l` (length) | stiffness table, 6 by 6, in force and length units | not in this package, use the C call |
-| `timoshenko_global_stiffness` | `e` (force per area), `g` (force per area), `a` (area), `a_shear` (area), `i` (length^4), `start` ([x, y] in length), `end` ([x, y] in length) | stiffness table, 6 by 6, in force and length units | not in this package, use the C call |
-| `spring_local_stiffness` | `e` (force per area), `a` (area), `i` (length^4), `l` (length), `k1` (force * length per radian), `k2` (force * length per radian) | stiffness table, 6 by 6, in force and length units | not in this package, use the C call |
-| `spring_fixed_end` | `e` (force per area), `i` (length^4), `l` (length), `k1` (force * length per radian), `k2` (force * length per radian), `fef` (6 end forces) | 6 end forces [N1, V1, M1, N2, V2, M2] in force, force, force * length | not in this package, use the C call |
+| `frameLocalGeometricStiffness` | `n` (force), `l` (length) | stiffness table, 6 by 6, in force and length units | `Double`; `Float`; with `std_dev` (`Uncertain`, `Measured`) |
+| `frameGlobalGeometricStiffness` | `n` (force), `start` ([x, y] in length), `end` ([x, y] in length) | stiffness table, 6 by 6, in force and length units | `Double`; `Float`; with `std_dev` (`Uncertain`, `Measured`) |
+| `timoshenkoLocalStiffness` | `e` (force per area), `g` (force per area), `a` (area), `a_shear` (area), `i` (length^4), `l` (length) | stiffness table, 6 by 6, in force and length units | `Double`; `Float`; with `std_dev` (`Uncertain`, `Measured`) |
+| `timoshenkoGlobalStiffness` | `e` (force per area), `g` (force per area), `a` (area), `a_shear` (area), `i` (length^4), `start` ([x, y] in length), `end` ([x, y] in length) | stiffness table, 6 by 6, in force and length units | `Double`; `Float`; with `std_dev` (`Uncertain`, `Measured`) |
+| `springLocalStiffness` | `e` (force per area), `a` (area), `i` (length^4), `l` (length), `k1` (force * length per radian), `k2` (force * length per radian) | stiffness table, 6 by 6, in force and length units | `Double`; `Float`; with `std_dev` (`Uncertain`, `Measured`) |
+| `springFixedEnd` | `e` (force per area), `i` (length^4), `l` (length), `k1` (force * length per radian), `k2` (force * length per radian), `fef` (6 end forces) | 6 end forces [N1, V1, M1, N2, V2, M2] in force, force, force * length | `Double`; `Float`; with `std_dev` (`Uncertain`, `Measured`) |
 | `checkSlices` | `n` (count), `work` (number), `disp` (number), `react` (number) | one number (a count) | `Double`; `Float` |
-| `truss_check` | none | no value, the arguments change | not in this package, use the C call |
-| `frame_check` | none | no value, the arguments change | not in this package, use the C call |
-| `truss_solve` | `work` (number), `disp` (number), `react` (number) | no value, the arguments change | not in this package, use the C call |
-| `bar_forces` | `disp` (number) | one number | not in this package, use the C call |
-| `frame_solve` | `work` (number), `disp` (number), `react` (number) | no value, the arguments change | not in this package, use the C call |
-| `member_end_forces` | `disp` (number) | no value, the arguments change | not in this package, use the C call |
-| `frame_solve_with_axial` | `axial` (number), `work` (number), `disp` (number), `react` (number) | no value, the arguments change | not in this package, use the C call |
-| `frame_solve_prescribed` | `prescribed` (number), `work` (number), `disp` (number), `react` (number) | no value, the arguments change | not in this package, use the C call |
-| `truss_solve_imposed` | `strain` (number), `prescribed` (number), `work` (number), `disp` (number), `react` (number) | no value, the arguments change | not in this package, use the C call |
-| `bar_forces_imposed` | `strain` (number), `disp` (number) | one number | not in this package, use the C call |
-| `frame_solve_p_delta` | `max_iter` (number), `tol` (no unit), `axial` (number), `work` (number), `disp` (number), `react` (number) | one number (a count) | not in this package, use the C call |
+| `truss_check` | see the C header | see the C header | not in this package, use the C call |
+| `frame_check` | see the C header | see the C header | not in this package, use the C call |
+| `truss_solve` | see the C header | see the C header | not in this package, use the C call |
+| `bar_forces` | see the C header | see the C header | not in this package, use the C call |
+| `frame_solve` | see the C header | see the C header | not in this package, use the C call |
+| `member_end_forces` | see the C header | see the C header | not in this package, use the C call |
+| `frame_solve_with_axial` | see the C header | see the C header | not in this package, use the C call |
+| `frame_solve_prescribed` | see the C header | see the C header | not in this package, use the C call |
+| `truss_solve_imposed` | see the C header | see the C header | not in this package, use the C call |
+| `bar_forces_imposed` | see the C header | see the C header | not in this package, use the C call |
+| `frame_solve_p_delta` | see the C header | see the C header | not in this package, use the C call |
 <!-- function table: end -->
 
 ## Function notes

@@ -68,9 +68,8 @@ class Func:
     @property
     def base(self) -> str:
         """Return the name without the prefix and the form suffixes."""
-        name = self.name.removeprefix("rm_frame_")
-        name = name.removesuffix("_u").removesuffix("_propagate").removesuffix("_f32")
-        return name
+        name = self.name.removeprefix("rm_frame_").removesuffix("_u")
+        return name.removesuffix("_propagate").removesuffix("_f32")
 
 
 def parse_param(text: str) -> Param:
@@ -147,7 +146,7 @@ def swift_name(func: Func) -> str:
     return name
 
 
-def element(func: Func, param: Param) -> str:
+def element(param: Param) -> str:
     """Return the Swift element type of a parameter."""
     if param.ctype in MEASURED:
         return "Uncertain<" + MEASURED[param.ctype] + ">"
@@ -156,15 +155,20 @@ def element(func: Func, param: Param) -> str:
     return SWIFT_TYPE[param.ctype]
 
 
+def is_out_pointer(param: Param) -> bool:
+    """Return true for a pointer that gives one output value."""
+    return param.kind == "ptr" and not param.const and param.name in ("out", "iterations")
+
+
 def swift_params(func: Func) -> list[Param]:
     """Return the C parameters that stay in the Swift signature."""
     keep = []
     previous = None
     for param in func.params:
         is_len = param.kind == "scalar" and previous and param.name == previous.name + "_len"
-        is_scalar_out = param.kind == "ptr" and not param.const and param.name in ("out", "iterations")
+        is_scalar_out = is_out_pointer(param)
         pointer_array = param.kind == "ptr" and not is_scalar_out
-        if param.kind in ("arrin", "scalar") and not is_len or pointer_array:
+        if (param.kind in ("arrin", "scalar") and not is_len) or pointer_array:
             keep.append(param)
         previous = param
     return keep
@@ -174,9 +178,9 @@ def result_type(func: Func) -> str:
     """Return the Swift result type."""
     for param in func.params:
         if param.kind == "arrout":
-            return "[" + element(func, param) + "]"
+            return "[" + element(param) + "]"
         if param.kind == "ptr" and param.name in ("out", "iterations"):
-            return element(func, param) if param.ctype in MEASURED_OUT else SWIFT_TYPE[param.ctype]
+            return element(param) if param.ctype in MEASURED_OUT else SWIFT_TYPE[param.ctype]
     return "Void"
 
 
@@ -184,7 +188,7 @@ def signature(func: Func) -> str:
     """Return the Swift declaration line of a call."""
     items = []
     for param in swift_params(func):
-        kind = element(func, param)
+        kind = element(param)
         if param.kind == "arrin":
             kind = "[" + kind + "]"
         elif param.kind == "ptr":
@@ -206,11 +210,9 @@ def body_prelude(func: Func) -> tuple[list[str], dict[str, str]]:
             args[param.name] = word
         elif param.kind == "arrout":
             args[param.name] = "&" + word
-            if param.ctype in MEASURED_OUT:
-                init = f"{param.ctype}()"
-            else:
-                init = "0"
-            lines.append(f"var {word} = [{c_swift(param)}](repeating: {init}, count: {param.count})")
+            init = f"{param.ctype}()" if param.ctype in MEASURED_OUT else "0"
+            kind = c_swift(param)
+            lines.append(f"var {word} = [{kind}](repeating: {init}, count: {param.count})")
         elif param.kind == "scalar" and param.ctype in MEASURED:
             raw = "raw" + word.capitalize()
             lines.append(f"let {raw} = {param.ctype}(value: {word}.value, std_dev: {word}.stdDev)")
@@ -292,7 +294,8 @@ def source_files(funcs: list[Func]) -> dict[Path, str]:
     """Return each generated Swift file with its text."""
     files = {}
     for key, items in groups(funcs).items():
-        text = BANNER + "// Each call wraps one function of the C library.\n\nimport CRiceMathFrame\n\n"
+        text = BANNER + "// Each call wraps one function of the C library.\n\n"
+        text += "import CRiceMathFrame\n\n"
         text += "\n".join(render(func) for func in items)
         files[SRC / f"Generated{key}.swift"] = text
     return files
@@ -361,20 +364,22 @@ def table_text(funcs: list[Func]) -> str:
     for func in funcs:
         if func.name not in HAND_WRITTEN:
             rows.setdefault(func.base, []).append(func)
-    skipped = {f.base for f in funcs if skip_reason(f) not in ("", "hand")}
+    skipped = {b for b, items in rows.items() if all(skip_reason(f) for f in items)}
     lines = ["| Function | Inputs with units | Result with unit | Forms |", "|---|---|---|---|"]
     for base, items in rows.items():
         first = items[0]
         ins = [p for p in first.params if p.kind in ("arrin", "scalar", "ptr")]
-        ins = [p for p in ins if not p.name.endswith("_len") and p.name not in ("out", "iterations")]
+        ins = [p for p in ins if not p.name.endswith("_len") and not is_out_pointer(p)]
         inputs = ", ".join(f"`{p.name}` ({unit_of(base, p.name)})" for p in ins) or "none"
         forms = ["`Double`", "`Float`"]
         if any(f.is_u for f in items):
             forms.append("with `std_dev` (`Uncertain`, `Measured`)")
         if base in skipped:
             forms = ["not in this package, use the C call"]
+            inputs = "see the C header"
         name = camel(base) if base not in skipped else base
-        lines.append(f"| `{name}` | {inputs} | {result_text(base, first)} | {'; '.join(forms)} |")
+        result = "see the C header" if base in skipped else result_text(base, first)
+        lines.append(f"| `{name}` | {inputs} | {result} | {'; '.join(forms)} |")
     return "\n".join(lines)
 
 
@@ -414,8 +419,8 @@ def number(text: str) -> str:
     return re.sub(r"(\d)f$", r"\1", text.strip())
 
 
-def replay_block(lines: list[str], by_name: dict[str, Func]) -> str:
-    """Return the Swift text of one replay block."""
+def read_block(lines: list[str]) -> tuple[dict[str, tuple[str, list[str]]], re.Match[str] | None]:
+    """Return the array declarations and the C call of a block."""
     decls = {}
     call = None
     for line in lines:
@@ -425,24 +430,37 @@ def replay_block(lines: list[str], by_name: dict[str, Func]) -> str:
         found = CALL.match(line)
         if found:
             call = found
+    return decls, call
+
+
+def result_line(param: Param, carg: str) -> str:
+    """Return the first part of the line that keeps the result of a call."""
+    if param.kind == "arrout":
+        kind = "[" + SWIFT_ARRAY[param.ctype] + "]"
+    else:
+        kind = SWIFT_TYPE[param.ctype]
+    return f"        let {carg}: {kind} = try "
+
+
+def replay_block(lines: list[str], by_name: dict[str, Func]) -> str:
+    """Return the Swift text of one replay block."""
+    decls, call = read_block(lines)
     if call is None or "&model" in call.group(2) or call.group(1) not in by_name:
         return ""
     func = by_name[call.group(1)]
     if skip_reason(func):
         return ""
-    cargs = call.group(2).split(", ")
     out = ["    do {"]
     args = []
     result = ""
     scalars: set[str] = set()
-    for param, carg in zip(func.params, cargs, strict=False):
+    for param, carg in zip(func.params, call.group(2).split(", "), strict=False):
         if param.kind == "scalar" and param.name.endswith("_len"):
             continue
         if param.kind == "arrout" or (param.kind == "ptr" and param.name == "out"):
-            kind = "[" + SWIFT_ARRAY[param.ctype] + "]" if param.kind == "arrout" else SWIFT_TYPE[param.ctype]
+            result = result_line(param, carg)
             if param.kind == "ptr":
                 scalars.add(carg)
-            result = f"        let {carg}: {kind} = try "
         elif param.kind in ("arrin", "ptr"):
             ctype, values = decls[carg]
             word = "let" if param.kind == "arrin" or param.const else "var"
@@ -450,12 +468,9 @@ def replay_block(lines: list[str], by_name: dict[str, Func]) -> str:
             args.append(f"{label(param.name)}: {'' if word == 'let' else '&'}{carg}")
         elif param.kind == "scalar":
             args.append(f"{label(param.name)}: {number(carg)}")
-    call_text = f"{swift_name(func)}({', '.join(args)})"
-    out.append((result or "        try ") + call_text)
-    parts = []
-    for name in [m for line in lines for m in PRINTED.findall(line)]:
-        scalar = name in scalars
-        parts.append(f"[Double({name})]" if scalar else f"{name}.map {{ Double($0) }}")
+    out.append((result or "        try ") + f"{swift_name(func)}({', '.join(args)})")
+    printed = [m for line in lines for m in PRINTED.findall(line)]
+    parts = [f"[Double({n})]" if n in scalars else f"{n}.map {{ Double($0) }}" for n in printed]
     row = func.name.removeprefix("rm_frame_")
     out.append(f'        try replay.compare("{row}", [{", ".join(parts)}])')
     out.append("    }")
@@ -466,7 +481,7 @@ def replay_text(funcs: list[Func]) -> str:
     """Return the generated replay file."""
     by_name = {f.name: f for f in funcs}
     body = "".join(replay_block(lines, by_name) for lines in reference_blocks())
-    head = BANNER + "// The inputs come from the C reference program that the Java tests replay.\n\n"
+    head = BANNER + "// The inputs come from the C reference program of the Java tests.\n\n"
     head += "import RiceMathFrame\n\n"
     head += "func replayAll(_ replay: Replay) throws {\n"
     return head + body + "}\n"
