@@ -1,4 +1,0 @@
-- Plan: fix README.md and src/lib.rs lines that say libm is the only dependency; say libm + ricemath-core; leave release history and other-language pages alone.
-- Then run focused tests only (not full gate).
-- Edited README lines 21, 1599, 1620 (current text). Left CHANGELOG history and NOTICE (not in task files). Ran readme_for_users test.
-- Reverted README 1620 (release history). Final: README lines 21 and 1599 corrected; tests readme_for_users (8) and fn_docs (4) pass. Not run: full gate (per session rules). Left NOTICE:24 and Cargo.toml:36 comment (out of named files).
