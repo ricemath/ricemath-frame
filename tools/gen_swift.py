@@ -73,8 +73,12 @@ class Func:
     @property
     def base(self) -> str:
         """Return the name without the prefix and the form suffixes."""
-        name = self.name.removeprefix("rm_frame_").removesuffix("_u")
-        return name.removesuffix("_propagate").removesuffix("_f32")
+        return (
+            self.name.removeprefix("rm_frame_")
+            .removesuffix("_u")
+            .removesuffix("_propagate")
+            .removesuffix("_f32")
+        )
 
 
 def parse_param(text: str) -> Param:
@@ -183,8 +187,10 @@ def swift_params(func: Func) -> list[Param]:
     keep = []
     previous = None
     for param in func.params:
-        is_len = param.kind == "scalar" and previous and param.name == previous.name + "_len"
-        is_len = is_len and previous.kind not in ("rows", "outslice")
+        is_len = False
+        if previous is not None and param.kind == "scalar":
+            is_len = param.name == previous.name + "_len"
+            is_len = is_len and previous.kind not in ("rows", "outslice")
         is_scalar_out = is_out_pointer(param)
         pointer_array = param.kind == "ptr" and not is_scalar_out
         if (param.kind in ("arrin", "scalar", "model") and not is_len) or pointer_array:
@@ -842,8 +848,7 @@ def replay_block(lines: list[str], by_name: dict[str, Func]) -> str:
     printed = [m for line in lines for m in PRINTED.findall(line)]
     parts = [f"[Double({n})]" if n in scalars else f"{n}.map {{ Double($0) }}" for n in printed]
     row = func.name.removeprefix("rm_frame_")
-    out.append(f'        try replay.compare("{row}", [{", ".join(parts)}])')
-    out.append("    }")
+    out.extend((f'        try replay.compare("{row}", [{", ".join(parts)}])', "    }"))
     return "\n".join(out) + "\n"
 
 
