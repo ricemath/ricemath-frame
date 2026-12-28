@@ -18,7 +18,7 @@ Sources: 63 of 63 public functions have a complete source and method record; the
 - `no_std` with no allocation: all work memory is in slices that the caller owns.
 - Without `simd`, the crate has `#![forbid(unsafe_code)]`. The optional SIMD kernels use unsafe intrinsics.
 - `f32` and `f64`: both types implement the sealed `Float` trait.
-- Two dependencies: `libm`, for transcendental math, and `ricemath-core`, for the shared measured-value types (`uncertain` module).
+- Two dependencies: `libm`, for transcendental math, and `ricemath-core`, for shared measured-value types.
 - Pure mechanics: the crate makes no design check against a standard.
 
 ## Install
