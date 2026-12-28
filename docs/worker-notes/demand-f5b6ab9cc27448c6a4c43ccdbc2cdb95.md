@@ -3,3 +3,4 @@ Plan: read AGENTS.md, csharp layout, java gate analog; write vb/ projects, gate.
 - read csharp tests/readme/check_pages; next: write vb projects, gate.sh, README
 - wrote vb projects + Program.vb; fixing build; then gate.sh, README
 - gate runs; ErrorKind/ErrorKindName in csharp README are not methods in assembly (report, dropped from vb page)
+- gate green locally, page ok; committing
