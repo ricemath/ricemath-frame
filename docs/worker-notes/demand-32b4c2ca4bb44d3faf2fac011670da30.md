@@ -5,6 +5,8 @@ Plan: read AGENTS.md, PLAN.md, Java/C# package shape, C headers, page checker, a
 Why: the page still says the PHP package is in preparation. This task builds the package, its tests, and the page from the C API.
 
 Next: open AGENTS.md, php/README.md, java package layout, and check_pages.py requirements.
+FFI accepts the headers after preprocessor and extern C are removed. fef_uniform(-2, 3) is 0 3 1.5 0 3 -1.5. Truss solve works when pointer fields are casts of owned arrays.
+Next: write gen_php.py, the PHP runtime, tests, gate and page.
 - 2026-12-28T02:29:32Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-32b4c2ca4bb44d3faf2fac011670da30.md.
 - 2026-12-28T02:30:38Z launcher: no commit for 60 s; 157 s elapsed. Files changed so far: docs/worker-notes/demand-32b4c2ca4bb44d3faf2fac011670da30.md.
 - 2026-12-28T02:31:41Z launcher: no commit for 60 s; 219 s elapsed. Files changed so far: docs/worker-notes/demand-32b4c2ca4bb44d3faf2fac011670da30.md.
