@@ -1,27 +1,5 @@
 rm_frame_frame3d_combine	This call needs a matrix of load cases. Use the C library for this call.
 rm_frame_frame3d_combine_f32	This call needs a matrix of load cases. Use the C library for this call.
-rm_frame_truss_check	The model structs are not in this release. Use the C library for this call.
-rm_frame_frame_check	The model structs are not in this release. Use the C library for this call.
-rm_frame_truss_solve	The model structs are not in this release. Use the C library for this call.
-rm_frame_bar_forces	The model structs are not in this release. Use the C library for this call.
-rm_frame_frame_solve	The model structs are not in this release. Use the C library for this call.
-rm_frame_member_end_forces	The model structs are not in this release. Use the C library for this call.
-rm_frame_frame_solve_with_axial	The model structs are not in this release. Use the C library for this call.
-rm_frame_frame_solve_prescribed	The model structs are not in this release. Use the C library for this call.
-rm_frame_truss_solve_imposed	The model structs are not in this release. Use the C library for this call.
-rm_frame_bar_forces_imposed	The model structs are not in this release. Use the C library for this call.
-rm_frame_truss_check_f32	The model structs are not in this release. Use the C library for this call.
-rm_frame_frame_check_f32	The model structs are not in this release. Use the C library for this call.
-rm_frame_truss_solve_f32	The model structs are not in this release. Use the C library for this call.
-rm_frame_bar_forces_f32	The model structs are not in this release. Use the C library for this call.
-rm_frame_frame_solve_f32	The model structs are not in this release. Use the C library for this call.
-rm_frame_member_end_forces_f32	The model structs are not in this release. Use the C library for this call.
-rm_frame_frame_solve_with_axial_f32	The model structs are not in this release. Use the C library for this call.
-rm_frame_frame_solve_prescribed_f32	The model structs are not in this release. Use the C library for this call.
-rm_frame_truss_solve_imposed_f32	The model structs are not in this release. Use the C library for this call.
-rm_frame_bar_forces_imposed_f32	The model structs are not in this release. Use the C library for this call.
-rm_frame_frame_solve_p_delta	The model structs are not in this release. Use the C library for this call.
-rm_frame_frame_solve_p_delta_f32	The model structs are not in this release. Use the C library for this call.
 rm_frame_frame_local_stiffness_propagate	The array form for other languages. Use the call with Uncertain values.
 rm_frame_frame_local_stiffness_f32_propagate	The array form for other languages. Use the call with Uncertain values.
 rm_frame_frame_local_geometric_stiffness_propagate	The array form for other languages. Use the call with Uncertain values.

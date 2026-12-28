@@ -399,3 +399,113 @@ public func checkSlices(n: Int, work: Int, disp: Int, react: Int) throws -> Int 
     try check(code, &detail)
     return out
 }
+
+/// Calls `rm_frame_truss_check`.
+public func trussCheck(model: Truss) throws {
+    var detail = rm_frame_error_detail()
+    let code = try model.withRaw { raw in
+        rm_frame_truss_check(raw, &detail)
+    }
+    try check(code, &detail)
+}
+
+/// Calls `rm_frame_frame_check`.
+public func frameCheck(model: FrameModel) throws {
+    var detail = rm_frame_error_detail()
+    let code = try model.withRaw { raw in
+        rm_frame_frame_check(raw, &detail)
+    }
+    try check(code, &detail)
+}
+
+/// Calls `rm_frame_truss_solve`.
+public func trussSolve(model: Truss, work: inout [Double], disp: inout [Double], react: inout [Double]) throws {
+    var detail = rm_frame_error_detail()
+    let code = try model.withRaw { raw in
+        rm_frame_truss_solve(raw, &work, work.count, &disp, disp.count, &react, react.count, &detail)
+    }
+    try check(code, &detail)
+}
+
+/// Calls `rm_frame_bar_forces`.
+public func barForces(model: Truss, disp: [Double]) throws -> Double {
+    var out: Double = 0
+    var detail = rm_frame_error_detail()
+    let code = try model.withRaw { raw in
+        rm_frame_bar_forces(raw, disp, disp.count, &out, out.count, &detail)
+    }
+    try check(code, &detail)
+    return out
+}
+
+/// Calls `rm_frame_frame_solve`.
+public func frameSolve(model: FrameModel, work: inout [Double], disp: inout [Double], react: inout [Double]) throws {
+    var detail = rm_frame_error_detail()
+    let code = try model.withRaw { raw in
+        rm_frame_frame_solve(raw, &work, work.count, &disp, disp.count, &react, react.count, &detail)
+    }
+    try check(code, &detail)
+}
+
+/// Calls `rm_frame_member_end_forces`.
+public func memberEndForces(model: FrameModel, disp: [Double], outLen: Int) throws -> [Double] {
+    let rowCount = max(outLen, 0)
+    let rowsPointer = UnsafeMutablePointer<(Double, Double, Double, Double, Double, Double)>.allocate(capacity: max(rowCount, 1))
+    rowsPointer.initialize(repeating: (0, 0, 0, 0, 0, 0), count: max(rowCount, 1))
+    defer { rowsPointer.deallocate() }
+    var detail = rm_frame_error_detail()
+    let code = try model.withRaw { raw in
+        rm_frame_member_end_forces(raw, disp, disp.count, rowsPointer, out.count, &detail)
+    }
+    try check(code, &detail)
+    return (0..<rowCount).flatMap { [rowsPointer[$0].0, rowsPointer[$0].1, rowsPointer[$0].2, rowsPointer[$0].3, rowsPointer[$0].4, rowsPointer[$0].5] }
+}
+
+/// Calls `rm_frame_frame_solve_with_axial`.
+public func frameSolveWithAxial(model: FrameModel, axial: [Double], work: inout [Double], disp: inout [Double], react: inout [Double]) throws {
+    var detail = rm_frame_error_detail()
+    let code = try model.withRaw { raw in
+        rm_frame_frame_solve_with_axial(raw, axial, axial.count, &work, work.count, &disp, disp.count, &react, react.count, &detail)
+    }
+    try check(code, &detail)
+}
+
+/// Calls `rm_frame_frame_solve_prescribed`.
+public func frameSolvePrescribed(model: FrameModel, prescribed: [Double], work: inout [Double], disp: inout [Double], react: inout [Double]) throws {
+    var detail = rm_frame_error_detail()
+    let code = try model.withRaw { raw in
+        rm_frame_frame_solve_prescribed(raw, prescribed, prescribed.count, &work, work.count, &disp, disp.count, &react, react.count, &detail)
+    }
+    try check(code, &detail)
+}
+
+/// Calls `rm_frame_truss_solve_imposed`.
+public func trussSolveImposed(model: Truss, strain: [Double], prescribed: [Double], work: inout [Double], disp: inout [Double], react: inout [Double]) throws {
+    var detail = rm_frame_error_detail()
+    let code = try model.withRaw { raw in
+        rm_frame_truss_solve_imposed(raw, strain, strain.count, prescribed, prescribed.count, &work, work.count, &disp, disp.count, &react, react.count, &detail)
+    }
+    try check(code, &detail)
+}
+
+/// Calls `rm_frame_bar_forces_imposed`.
+public func barForcesImposed(model: Truss, strain: [Double], disp: [Double]) throws -> Double {
+    var out: Double = 0
+    var detail = rm_frame_error_detail()
+    let code = try model.withRaw { raw in
+        rm_frame_bar_forces_imposed(raw, strain, strain.count, disp, disp.count, &out, out.count, &detail)
+    }
+    try check(code, &detail)
+    return out
+}
+
+/// Calls `rm_frame_frame_solve_p_delta`.
+public func frameSolvePDelta(model: FrameModel, maxIter: Int, tol: Double, axial: inout [Double], work: inout [Double], disp: inout [Double], react: inout [Double]) throws -> Int {
+    var iterations: Int = 0
+    var detail = rm_frame_error_detail()
+    let code = try model.withRaw { raw in
+        rm_frame_frame_solve_p_delta(raw, maxIter, tol, &axial, axial.count, &work, work.count, &disp, disp.count, &react, react.count, &iterations, &detail)
+    }
+    try check(code, &detail)
+    return iterations
+}

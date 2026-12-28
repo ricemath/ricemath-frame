@@ -151,17 +151,17 @@ A function marked "not in this package" has no Swift call in this release. Use t
 | `springLocalStiffness` | `e` (force per area), `a` (area), `i` (length^4), `l` (length), `k1` (force * length per radian), `k2` (force * length per radian) | stiffness table, 6 by 6, in force and length units | `Double`; `Float`; with `std_dev` (`Uncertain`, `Measured`) |
 | `springFixedEnd` | `e` (force per area), `i` (length^4), `l` (length), `k1` (force * length per radian), `k2` (force * length per radian), `fef` (6 end forces) | 6 end forces [N1, V1, M1, N2, V2, M2] in force, force, force * length | `Double`; `Float`; with `std_dev` (`Uncertain`, `Measured`) |
 | `checkSlices` | `n` (count), `work` (number), `disp` (number), `react` (number) | one number (a count) | `Double`; `Float` |
-| `truss_check` | see the C header | see the C header | not in this package, use the C call |
-| `frame_check` | see the C header | see the C header | not in this package, use the C call |
-| `truss_solve` | see the C header | see the C header | not in this package, use the C call |
-| `bar_forces` | see the C header | see the C header | not in this package, use the C call |
-| `frame_solve` | see the C header | see the C header | not in this package, use the C call |
-| `member_end_forces` | see the C header | see the C header | not in this package, use the C call |
-| `frame_solve_with_axial` | see the C header | see the C header | not in this package, use the C call |
-| `frame_solve_prescribed` | see the C header | see the C header | not in this package, use the C call |
-| `truss_solve_imposed` | see the C header | see the C header | not in this package, use the C call |
-| `bar_forces_imposed` | see the C header | see the C header | not in this package, use the C call |
-| `frame_solve_p_delta` | see the C header | see the C header | not in this package, use the C call |
+| `trussCheck` | none | no value, the arguments change | `Double`; `Float` |
+| `frameCheck` | none | no value, the arguments change | `Double`; `Float` |
+| `trussSolve` | `work` (number), `disp` (number), `react` (number) | no value, the arguments change | `Double`; `Float` |
+| `barForces` | `disp` (number) | one number | `Double`; `Float` |
+| `frameSolve` | `work` (number), `disp` (number), `react` (number) | no value, the arguments change | `Double`; `Float` |
+| `memberEndForces` | `disp` (number) | no value, the arguments change | `Double`; `Float` |
+| `frameSolveWithAxial` | `axial` (number), `work` (number), `disp` (number), `react` (number) | no value, the arguments change | `Double`; `Float` |
+| `frameSolvePrescribed` | `prescribed` (number), `work` (number), `disp` (number), `react` (number) | no value, the arguments change | `Double`; `Float` |
+| `trussSolveImposed` | `strain` (number), `prescribed` (number), `work` (number), `disp` (number), `react` (number) | no value, the arguments change | `Double`; `Float` |
+| `barForcesImposed` | `strain` (number), `disp` (number) | one number | `Double`; `Float` |
+| `frameSolvePDelta` | `max_iter` (number), `tol` (no unit), `axial` (number), `work` (number), `disp` (number), `react` (number) | one number (a count) | `Double`; `Float` |
 <!-- function table: end -->
 
 ## Function notes

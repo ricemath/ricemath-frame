@@ -390,3 +390,113 @@ public func checkSlicesF32(n: Int, work: Int, disp: Int, react: Int) throws -> I
     try check(code, &detail)
     return out
 }
+
+/// Calls `rm_frame_truss_check_f32`.
+public func trussCheckF32(model: TrussF32) throws {
+    var detail = rm_frame_error_detail()
+    let code = try model.withRaw { raw in
+        rm_frame_truss_check_f32(raw, &detail)
+    }
+    try check(code, &detail)
+}
+
+/// Calls `rm_frame_frame_check_f32`.
+public func frameCheckF32(model: FrameModelF32) throws {
+    var detail = rm_frame_error_detail()
+    let code = try model.withRaw { raw in
+        rm_frame_frame_check_f32(raw, &detail)
+    }
+    try check(code, &detail)
+}
+
+/// Calls `rm_frame_truss_solve_f32`.
+public func trussSolve(model: TrussF32, work: inout [Float], disp: inout [Float], react: inout [Float]) throws {
+    var detail = rm_frame_error_detail()
+    let code = try model.withRaw { raw in
+        rm_frame_truss_solve_f32(raw, &work, work.count, &disp, disp.count, &react, react.count, &detail)
+    }
+    try check(code, &detail)
+}
+
+/// Calls `rm_frame_bar_forces_f32`.
+public func barForces(model: TrussF32, disp: [Float]) throws -> Float {
+    var out: Float = 0
+    var detail = rm_frame_error_detail()
+    let code = try model.withRaw { raw in
+        rm_frame_bar_forces_f32(raw, disp, disp.count, &out, out.count, &detail)
+    }
+    try check(code, &detail)
+    return out
+}
+
+/// Calls `rm_frame_frame_solve_f32`.
+public func frameSolve(model: FrameModelF32, work: inout [Float], disp: inout [Float], react: inout [Float]) throws {
+    var detail = rm_frame_error_detail()
+    let code = try model.withRaw { raw in
+        rm_frame_frame_solve_f32(raw, &work, work.count, &disp, disp.count, &react, react.count, &detail)
+    }
+    try check(code, &detail)
+}
+
+/// Calls `rm_frame_member_end_forces_f32`.
+public func memberEndForces(model: FrameModelF32, disp: [Float], outLen: Int) throws -> [Float] {
+    let rowCount = max(outLen, 0)
+    let rowsPointer = UnsafeMutablePointer<(Float, Float, Float, Float, Float, Float)>.allocate(capacity: max(rowCount, 1))
+    rowsPointer.initialize(repeating: (0, 0, 0, 0, 0, 0), count: max(rowCount, 1))
+    defer { rowsPointer.deallocate() }
+    var detail = rm_frame_error_detail()
+    let code = try model.withRaw { raw in
+        rm_frame_member_end_forces_f32(raw, disp, disp.count, rowsPointer, out.count, &detail)
+    }
+    try check(code, &detail)
+    return (0..<rowCount).flatMap { [rowsPointer[$0].0, rowsPointer[$0].1, rowsPointer[$0].2, rowsPointer[$0].3, rowsPointer[$0].4, rowsPointer[$0].5] }
+}
+
+/// Calls `rm_frame_frame_solve_with_axial_f32`.
+public func frameSolveWithAxial(model: FrameModelF32, axial: [Float], work: inout [Float], disp: inout [Float], react: inout [Float]) throws {
+    var detail = rm_frame_error_detail()
+    let code = try model.withRaw { raw in
+        rm_frame_frame_solve_with_axial_f32(raw, axial, axial.count, &work, work.count, &disp, disp.count, &react, react.count, &detail)
+    }
+    try check(code, &detail)
+}
+
+/// Calls `rm_frame_frame_solve_prescribed_f32`.
+public func frameSolvePrescribed(model: FrameModelF32, prescribed: [Float], work: inout [Float], disp: inout [Float], react: inout [Float]) throws {
+    var detail = rm_frame_error_detail()
+    let code = try model.withRaw { raw in
+        rm_frame_frame_solve_prescribed_f32(raw, prescribed, prescribed.count, &work, work.count, &disp, disp.count, &react, react.count, &detail)
+    }
+    try check(code, &detail)
+}
+
+/// Calls `rm_frame_truss_solve_imposed_f32`.
+public func trussSolveImposed(model: TrussF32, strain: [Float], prescribed: [Float], work: inout [Float], disp: inout [Float], react: inout [Float]) throws {
+    var detail = rm_frame_error_detail()
+    let code = try model.withRaw { raw in
+        rm_frame_truss_solve_imposed_f32(raw, strain, strain.count, prescribed, prescribed.count, &work, work.count, &disp, disp.count, &react, react.count, &detail)
+    }
+    try check(code, &detail)
+}
+
+/// Calls `rm_frame_bar_forces_imposed_f32`.
+public func barForcesImposed(model: TrussF32, strain: [Float], disp: [Float]) throws -> Float {
+    var out: Float = 0
+    var detail = rm_frame_error_detail()
+    let code = try model.withRaw { raw in
+        rm_frame_bar_forces_imposed_f32(raw, strain, strain.count, disp, disp.count, &out, out.count, &detail)
+    }
+    try check(code, &detail)
+    return out
+}
+
+/// Calls `rm_frame_frame_solve_p_delta_f32`.
+public func frameSolvePDelta(model: FrameModelF32, maxIter: Int, tol: Float, axial: inout [Float], work: inout [Float], disp: inout [Float], react: inout [Float]) throws -> Int {
+    var iterations: Int = 0
+    var detail = rm_frame_error_detail()
+    let code = try model.withRaw { raw in
+        rm_frame_frame_solve_p_delta_f32(raw, maxIter, tol, &axial, axial.count, &work, work.count, &disp, disp.count, &react, react.count, &iterations, &detail)
+    }
+    try check(code, &detail)
+    return iterations
+}

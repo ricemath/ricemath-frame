@@ -139,3 +139,10 @@ func require<Value>(_ array: [Value], count: Int, name: String) throws {
         kind: .invalidInput, code: 1, argument: nil, field: name,
         reason: "expected \(count) values, found \(array.count)")
 }
+
+func require<Value>(_ array: [Value], multipleOf factor: Int, name: String) throws {
+    if array.count % factor == 0 { return }
+    throw FrameError(
+        kind: .invalidInput, code: 1, argument: nil, field: name,
+        reason: "the count must be a multiple of \(factor), found \(array.count)")
+}

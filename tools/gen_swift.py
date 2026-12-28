@@ -23,9 +23,14 @@ BANNER = "// DO NOT EDIT. Written by tools/gen_swift.py from the C headers.\n"
 HAND_WRITTEN = ("rm_frame_error_kind", "rm_frame_error_kind_name", "rm_frame_version")
 HAND_WRITTEN += ("rm_frame_note_text",)
 KEYWORDS = {"in", "is", "as", "do", "for", "if", "let", "var", "func", "init", "self", "case"}
-MODEL_WORDS = ("rm_frame_truss", "rm_frame_frame", "(*")
+MODEL_TYPE = {
+    "rm_frame_truss": "Truss",
+    "rm_frame_truss_f32": "TrussF32",
+    "rm_frame_frame": "FrameModel",
+    "rm_frame_frame_f32": "FrameModelF32",
+}
+ROWS = re.compile(r"^(\w+) \(\*(\w+)\)\[(\d+)\]$")
 CONVERT = "Measured(value: {0}.value, stdDev: {0}.std_dev, note: Note(code: {0}.note))"
-SKIP_MODEL = "The model structs are not in this release. Use the C library for this call."
 SKIP_PROPAGATE = "The array form for other languages. Use the call with Uncertain values."
 SKIP_COMBINE = "This call needs a matrix of load cases. Use the C library for this call."
 SWIFT_TYPE = {"double": "Double", "float": "Float", "int32_t": "Int32", "size_t": "Int"}
@@ -77,13 +82,16 @@ def parse_param(text: str) -> Param:
     text = text.strip()
     if "error_detail" in text:
         return Param("detail", "", "detail")
-    if any(word in text for word in MODEL_WORDS):
-        return Param("model", text, text)
+    found = ROWS.match(text)
+    if found:
+        return Param("rows", found.group(1), found.group(2), int(found.group(3)))
     found = ARRAY.match(text)
     if found:
         kind = "arrin" if found.group(1) else "arrout"
         return Param(kind, found.group(2), found.group(3), int(found.group(4)))
     found = POINTER.match(text)
+    if found and found.group(2) in MODEL_TYPE:
+        return Param("model", found.group(2), found.group(3), const=True)
     if found:
         return Param("ptr", found.group(2), found.group(3), const=bool(found.group(1)))
     found = SCALAR.match(text)
@@ -114,8 +122,6 @@ def skip_reason(func: Func) -> str:
         reason = SKIP_PROPAGATE
     elif "frame3d_combine" in func.name:
         reason = SKIP_COMBINE
-    elif any(p.kind == "model" for p in func.params):
-        reason = SKIP_MODEL
     return reason
 
 
@@ -148,6 +154,8 @@ def swift_name(func: Func) -> str:
 
 def element(param: Param) -> str:
     """Return the Swift element type of a parameter."""
+    if param.kind == "model":
+        return MODEL_TYPE[param.ctype]
     if param.ctype in MEASURED:
         return "Uncertain<" + MEASURED[param.ctype] + ">"
     if param.ctype in MEASURED_OUT:
@@ -166,9 +174,10 @@ def swift_params(func: Func) -> list[Param]:
     previous = None
     for param in func.params:
         is_len = param.kind == "scalar" and previous and param.name == previous.name + "_len"
+        is_len = is_len and previous.kind != "rows"
         is_scalar_out = is_out_pointer(param)
         pointer_array = param.kind == "ptr" and not is_scalar_out
-        if (param.kind in ("arrin", "scalar") and not is_len) or pointer_array:
+        if (param.kind in ("arrin", "scalar", "model") and not is_len) or pointer_array:
             keep.append(param)
         previous = param
     return keep
@@ -177,8 +186,9 @@ def swift_params(func: Func) -> list[Param]:
 def result_type(func: Func) -> str:
     """Return the Swift result type."""
     for param in func.params:
-        if param.kind == "arrout":
-            return "[" + element(param) + "]"
+        if param.kind in ("arrout", "rows"):
+            return "[" + SWIFT_TYPE[param.ctype] + "]" if param.kind == "rows" else (
+                "[" + element(param) + "]")
         if param.kind == "ptr" and param.name in ("out", "iterations"):
             return element(param) if param.ctype in MEASURED_OUT else SWIFT_TYPE[param.ctype]
     return "Void"
@@ -191,6 +201,8 @@ def signature(func: Func) -> str:
         kind = element(param)
         if param.kind == "arrin":
             kind = "[" + kind + "]"
+        elif param.kind == "model":
+            kind = element(param)
         elif param.kind == "ptr":
             kind = ("" if param.const else "inout ") + "[" + kind + "]"
         items.append(f"{label(param.name)}: {kind}")
@@ -213,6 +225,11 @@ def body_prelude(func: Func) -> tuple[list[str], dict[str, str]]:
             init = f"{param.ctype}()" if param.ctype in MEASURED_OUT else "0"
             kind = c_swift(param)
             lines.append(f"var {word} = [{kind}](repeating: {init}, count: {param.count})")
+        elif param.kind == "model":
+            args[param.name] = "raw"
+        elif param.kind == "rows":
+            lines += rows_setup(param)
+            args[param.name] = "rowsPointer"
         elif param.kind == "scalar" and param.ctype in MEASURED:
             raw = "raw" + word.capitalize()
             lines.append(f"let {raw} = {param.ctype}(value: {word}.value, std_dev: {word}.stdDev)")
@@ -227,6 +244,25 @@ def body_prelude(func: Func) -> tuple[list[str], dict[str, str]]:
                 else:
                     lines.append(f"var {word}: {SWIFT_TYPE[param.ctype]} = 0")
     return lines, args
+
+
+def rows_setup(param: Param) -> list[str]:
+    """Return the lines that make the rows of member end forces."""
+    kind = SWIFT_TYPE[param.ctype]
+    tuple_type = "(" + ", ".join([kind] * param.count) + ")"
+    zeros = "(" + ", ".join(["0"] * param.count) + ")"
+    return [
+        "let rowCount = max(outLen, 0)",
+        f"let rowsPointer = UnsafeMutablePointer<{tuple_type}>.allocate(capacity: max(rowCount, 1))",
+        f"rowsPointer.initialize(repeating: {zeros}, count: max(rowCount, 1))",
+        "defer { rowsPointer.deallocate() }",
+    ]
+
+
+def rows_return(param: Param) -> str:
+    """Return the line that copies the rows to a list."""
+    fields = ", ".join(f"rowsPointer[$0].{k}" for k in range(param.count))
+    return f"return (0..<rowCount).flatMap {{ [{fields}] }}"
 
 
 def c_swift(param: Param) -> str:
@@ -257,6 +293,8 @@ def body_return(func: Func) -> str:
         word = label(param.name)
         if param.kind == "arrout" and param.ctype in MEASURED_OUT:
             return f"return {word}.map {{ {CONVERT.format('$0')} }}"
+        if param.kind == "rows":
+            return rows_return(param)
         if param.kind == "ptr" and param.ctype in MEASURED_OUT:
             return "return " + CONVERT.format(word)
         if param.kind == "arrout" or (param.kind == "ptr" and param.name in ("out", "iterations")):
@@ -270,7 +308,11 @@ def render(func: Func) -> str:
     call = f"{func.name}({body_args(func, args)})"
     code = [f"/// Calls `{func.name}`.", signature(func) + " {"]
     code += ["    " + line for line in lines]
-    code += ["    var detail = rm_frame_error_detail()", f"    let code = {call}"]
+    code.append("    var detail = rm_frame_error_detail()")
+    if any(p.kind == "model" for p in func.params):
+        code += ["    let code = try model.withRaw { raw in", f"        {call}", "    }"]
+    else:
+        code.append(f"    let code = {call}")
     code += ["    try check(code, &detail)"]
     ret = body_return(func)
     if ret:
@@ -298,6 +340,11 @@ def source_files(funcs: list[Func]) -> dict[Path, str]:
         text += "import CRiceMathFrame\n\n"
         text += "\n".join(render(func) for func in items)
         files[SRC / f"Generated{key}.swift"] = text
+    text = BANNER + "// The model types of the trusses and the frames.\n\n"
+    text += "import CRiceMathFrame\n"
+    for suffix, kind, raw in (("", "Double", ""), ("F32", "Float", "_f32")):
+        text += MODEL_TEMPLATE.replace("@S@", suffix).replace("@T@", kind).replace("@C@", raw)
+    files[SRC / "GeneratedModels.swift"] = text
     return files
 
 
@@ -305,6 +352,198 @@ def skip_text(funcs: list[Func]) -> str:
     """Return the text of the skip list."""
     rows = [f"{f.name}\t{skip_reason(f)}\n" for f in funcs if skip_reason(f) not in ("", "hand")]
     return "".join(rows)
+
+MODEL_TEMPLATE = """
+/// A bar of a truss.
+public struct Bar@S@: Sendable {
+    public var start: Int
+    public var end: Int
+    public var e: @T@
+    public var area: @T@
+
+    /// Make a bar between two nodes.
+    public init(start: Int, end: Int, e: @T@, area: @T@) {
+        self.start = start
+        self.end = end
+        self.e = e
+        self.area = area
+    }
+}
+
+/// A member of a frame. `release` is 0 neither, 1 start, 2 end, 3 both.
+public struct Member@S@: Sendable {
+    public var start: Int
+    public var end: Int
+    public var e: @T@
+    public var area: @T@
+    public var inertia: @T@
+    public var release: Int32
+
+    /// Make a member between two nodes.
+    public init(start: Int, end: Int, e: @T@, area: @T@, inertia: @T@, release: Int32 = 0) {
+        self.start = start
+        self.end = end
+        self.e = e
+        self.area = area
+        self.inertia = inertia
+        self.release = release
+    }
+}
+
+/// A support: three fix flags (1 fixed) and three spring stiffnesses.
+public struct Support@S@: Sendable {
+    public var node: Int
+    public var fix: [Int32]
+    public var spring: [@T@]
+
+    /// Make a support of one node.
+    public init(node: Int, fix: [Int32], spring: [@T@] = [0, 0, 0]) {
+        self.node = node
+        self.fix = fix
+        self.spring = spring
+    }
+}
+
+/// A load on a node: two forces and a moment.
+public struct NodalLoad@S@: Sendable {
+    public var node: Int
+    public var force: [@T@]
+
+    /// Make a load of one node.
+    public init(node: Int, force: [@T@]) {
+        self.node = node
+        self.force = force
+    }
+}
+
+/// The end forces of a load on a member.
+public struct MemberLoad@S@: Sendable {
+    public var member: Int
+    public var fef: [@T@]
+
+    /// Make the load of one member.
+    public init(member: Int, fef: [@T@]) {
+        self.member = member
+        self.fef = fef
+    }
+}
+
+/// A truss. `nodes` is the flat list `[x, y, x, y, ...]`.
+public struct Truss@S@: Sendable {
+    public var nodes: [@T@]
+    public var bars: [Bar@S@]
+    public var supports: [Support@S@]
+    public var loads: [NodalLoad@S@]
+
+    /// Make a truss.
+    public init(nodes: [@T@], bars: [Bar@S@], supports: [Support@S@], loads: [NodalLoad@S@]) {
+        self.nodes = nodes
+        self.bars = bars
+        self.supports = supports
+        self.loads = loads
+    }
+
+    func withRaw(_ body: (UnsafePointer<rm_frame_truss@C@>) -> Int32) throws -> Int32 {
+        try require(nodes, multipleOf: 2, name: "nodes")
+        let rawBars = bars.map { rm_frame_bar@C@(start: $0.start, end: $0.end, e: $0.e, area: $0.area) }
+        let rawSupports = try supports.map { try $0.raw() }
+        let rawLoads = try loads.map { try $0.raw() }
+        return nodes.withUnsafeBufferPointer { points in
+            rawBars.withUnsafeBufferPointer { barPointer in
+                rawSupports.withUnsafeBufferPointer { supportPointer in
+                    rawLoads.withUnsafeBufferPointer { loadPointer in
+                        let pairs = UnsafeRawPointer(points.baseAddress)?
+                            .assumingMemoryBound(to: (@T@, @T@).self)
+                        let model = rm_frame_truss@C@(
+                            nodes: pairs, n_nodes: points.count / 2,
+                            bars: barPointer.baseAddress, n_bars: barPointer.count,
+                            supports: supportPointer.baseAddress, n_supports: supportPointer.count,
+                            loads: loadPointer.baseAddress, n_loads: loadPointer.count)
+                        return withUnsafePointer(to: model) { body($0) }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// A frame. `nodes` is the flat list `[x, y, x, y, ...]`.
+public struct FrameModel@S@: Sendable {
+    public var nodes: [@T@]
+    public var members: [Member@S@]
+    public var supports: [Support@S@]
+    public var loads: [NodalLoad@S@]
+    public var memberLoads: [MemberLoad@S@]
+
+    /// Make a frame.
+    public init(
+        nodes: [@T@], members: [Member@S@], supports: [Support@S@], loads: [NodalLoad@S@],
+        memberLoads: [MemberLoad@S@] = []
+    ) {
+        self.nodes = nodes
+        self.members = members
+        self.supports = supports
+        self.loads = loads
+        self.memberLoads = memberLoads
+    }
+
+    func withRaw(_ body: (UnsafePointer<rm_frame_frame@C@>) -> Int32) throws -> Int32 {
+        try require(nodes, multipleOf: 2, name: "nodes")
+        let rawMembers = members.map {
+            rm_frame_member@C@(
+                start: $0.start, end: $0.end, e: $0.e, area: $0.area, inertia: $0.inertia,
+                release: $0.release)
+        }
+        let rawSupports = try supports.map { try $0.raw() }
+        let rawLoads = try loads.map { try $0.raw() }
+        let rawMemberLoads = try memberLoads.map { try $0.raw() }
+        return nodes.withUnsafeBufferPointer { points in
+            rawMembers.withUnsafeBufferPointer { memberPointer in
+                rawSupports.withUnsafeBufferPointer { supportPointer in
+                    rawLoads.withUnsafeBufferPointer { loadPointer in
+                        rawMemberLoads.withUnsafeBufferPointer { memberLoadPointer in
+                            let pairs = UnsafeRawPointer(points.baseAddress)?
+                                .assumingMemoryBound(to: (@T@, @T@).self)
+                            let model = rm_frame_frame@C@(
+                                nodes: pairs, n_nodes: points.count / 2,
+                                members: memberPointer.baseAddress, n_members: memberPointer.count,
+                                supports: supportPointer.baseAddress, n_supports: supportPointer.count,
+                                loads: loadPointer.baseAddress, n_loads: loadPointer.count,
+                                member_loads: memberLoadPointer.baseAddress,
+                                n_member_loads: memberLoadPointer.count)
+                            return withUnsafePointer(to: model) { body($0) }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+extension Support@S@ {
+    func raw() throws -> rm_frame_support@C@ {
+        try require(fix, count: 3, name: "fix")
+        try require(spring, count: 3, name: "spring")
+        return rm_frame_support@C@(
+            node: node, fix: (fix[0], fix[1], fix[2]), spring: (spring[0], spring[1], spring[2]))
+    }
+}
+
+extension NodalLoad@S@ {
+    func raw() throws -> rm_frame_nodal_load@C@ {
+        try require(force, count: 3, name: "force")
+        return rm_frame_nodal_load@C@(node: node, force: (force[0], force[1], force[2]))
+    }
+}
+
+extension MemberLoad@S@ {
+    func raw() throws -> rm_frame_member_load@C@ {
+        try require(fef, count: 6, name: "fef")
+        return rm_frame_member_load@C@(
+            member: member, fef: (fef[0], fef[1], fef[2], fef[3], fef[4], fef[5]))
+    }
+}
+"""
 
 
 UNIT = {
