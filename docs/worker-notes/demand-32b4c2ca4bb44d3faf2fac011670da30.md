@@ -5,3 +5,4 @@ Plan: read AGENTS.md, PLAN.md, Java/C# package shape, C headers, page checker, a
 Why: the page still says the PHP package is in preparation. This task builds the package, its tests, and the page from the C API.
 
 Next: open AGENTS.md, php/README.md, java package layout, and check_pages.py requirements.
+- 2026-12-28T02:29:32Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-32b4c2ca4bb44d3faf2fac011670da30.md.
