@@ -36,12 +36,21 @@ fun coverage() {
         val message = "the C headers list no function"
         throw IllegalStateException(message)
     }
-    val sources = Files.walk(Path.of("kotlin/src/main/kotlin")).use { paths ->
-        paths.filter { it.toString().endsWith(".kt") }
-            .map { Files.readString(it) }
-            .reduce("") { left, right -> left + "\n" + right }
-            .orElse("")
+    val builder = StringBuilder()
+    val walked = Files.walk(Path.of("kotlin/src/main/kotlin"))
+    try {
+        val iterator = walked.iterator()
+        while (iterator.hasNext()) {
+            val path = iterator.next()
+            if (path.toString().endsWith(".kt")) {
+                builder.append('\n')
+                builder.append(Files.readString(path))
+            }
+        }
+    } finally {
+        walked.close()
     }
+    val sources = builder.toString()
     val excused = HashMap<String, String>()
     for (line in readText("kotlin/not-in-this-package.tsv").lineSequence()) {
         if (line.isBlank() || line.startsWith("#")) {
