@@ -422,20 +422,23 @@ def square_names(found: list[str]) -> list[str]:
 def fallback_names(c_name: str, size: int) -> list[str]:
     """Return field names from the function name and the width."""
     end_force = "fef" in c_name or "fixed_end" in c_name or "end_force" in c_name
+    names: list[str]
     if size == 6 and end_force:
-        return list(END_FORCES)
-    if size == 36:
+        names = list(END_FORCES)
+    elif size == 36:
         axes = GLOBAL_AXES if "global" in c_name else LOCAL_AXES
-        return square_names(list(axes))
-    if size == 16 and "truss" in c_name:
-        return square_names(list(TRUSS_AXES))
-    if size == 3:
-        return ["n", "v", "m"]
-    if size == 2 and "load" in c_name:
-        return ["along", "across"]
-    if size == 2:
-        return ["u", "v"]
-    return ["v" + str(index) for index in range(size)]
+        names = square_names(list(axes))
+    elif size == 16 and "truss" in c_name:
+        names = square_names(list(TRUSS_AXES))
+    elif size == 3:
+        names = ["n", "v", "m"]
+    elif size == 2 and "load" in c_name:
+        names = ["along", "across"]
+    elif size == 2:
+        names = ["u", "v"]
+    else:
+        names = ["v" + str(index) for index in range(size)]
+    return names
 
 
 def field_names(c_name: str, size: int | None, result: str) -> list[str] | None:
@@ -636,7 +639,10 @@ def render_types() -> str:
         "/** Return the Kotlin view of one Java uncertain value. */",
         "fun fromJava(raw: JUncertain): Uncertain {",
         "    if (!raw.isAvailable) {",
-        "        return Uncertain(Double.NaN, Double.NaN, doubleArrayOf(), emptyList(), raw.unavailableReason)",
+        "        return Uncertain(",
+        "            Double.NaN, Double.NaN, doubleArrayOf(), emptyList(),",
+        "            raw.unavailableReason,",
+        "        )",
         "    }",
         "    return Uncertain(raw.value, raw.stdDev, raw.gradient, raw.warnings.toList(), null)",
         "}",
@@ -660,7 +666,10 @@ def render_types() -> str:
         "}",
         "",
         "/** Wrap a Java uncertain array. */",
-        "internal fun namedUncertain(raw: Array<JUncertain>, fixed: List<String>?): NamedUncertain {",
+        "internal fun namedUncertain(",
+        "    raw: Array<JUncertain>,",
+        "    fixed: List<String>?,",
+        "): NamedUncertain {",
         "    val items = raw.map { item -> fromJava(item) }",
         "    return NamedUncertain(chooseNames(fixed, items.size), items)",
         "}",
@@ -732,19 +741,20 @@ def input_fallback(method: Method | None) -> str:
 
 def result_fallback(method: Method | None) -> str:
     """Return a result cell when functions.md has no sentence."""
+    text = "one number, in the units of the inputs"
     if method is None:
-        return "not in the Kotlin package"
-    if method.jtype == "void":
-        return "filled output lists, in the units of the inputs"
-    if method.jtype in {"double[]", "float[]", "Uncertain[]"}:
-        if method.size:
-            return str(method.size) + " numbers, in the units of the inputs"
-        return "numbers, in the units of the inputs"
-    if method.jtype == "String":
-        return "text"
-    if method.jtype in {"long", "int"}:
-        return "a count"
-    return "one number, in the units of the inputs"
+        text = "not in the Kotlin package"
+    elif method.jtype == "void":
+        text = "filled output lists, in the units of the inputs"
+    elif method.jtype in {"double[]", "float[]", "Uncertain[]"} and method.size:
+        text = str(method.size) + " numbers, in the units of the inputs"
+    elif method.jtype in {"double[]", "float[]", "Uncertain[]"}:
+        text = "numbers, in the units of the inputs"
+    elif method.jtype == "String":
+        text = "text"
+    elif method.jtype in {"long", "int"}:
+        text = "a count"
+    return text
 
 
 def method_for_base(base: str, methods: list[Method]) -> Method | None:
@@ -899,7 +909,7 @@ class Scan:
             self.at += 1
         self.take('"')
         raw = '"' + "".join(buf) + '"'
-        return Expr(raw, "string", True, raw)
+        return Expr(raw, "string", literal=True, raw=raw)
 
     def parse_number(self) -> Expr:
         """Parse one numeric literal."""
@@ -912,7 +922,7 @@ class Scan:
         if self.at < len(self.text) and self.text[self.at] in "fFlL":
             self.at += 1
         raw = self.text[start:self.at]
-        return Expr(raw, number_kind(raw), True, raw)
+        return Expr(raw, number_kind(raw), literal=True, raw=raw)
 
     def parse_new(self) -> Expr:
         """Parse a Java new expression."""
@@ -948,7 +958,10 @@ class Scan:
         """Read a dotted name."""
         self.skip()
         start = self.at
-        while self.at < len(self.text) and (self.text[self.at].isalnum() or self.text[self.at] in "._"):
+        while self.at < len(self.text):
+            char = self.text[self.at]
+            if not char.isalnum() and char not in "._":
+                break
             self.at += 1
         if start == self.at:
             die("expected a name in " + self.text[:80])
@@ -998,7 +1011,8 @@ class Scan:
             die("unexpected call " + qual)
         name = qual.split(".", 1)[1]
         chosen = pick(name, args, self.methods)
-        pairs = [param.name + " = " + fit(arg, param.jtype) for arg, param in zip(args, chosen.params, strict=True)]
+        zipped = zip(args, chosen.params, strict=True)
+        pairs = [param.name + " = " + fit(arg, param.jtype) for arg, param in zipped]
         code = "Frame." + name + "(" + ", ".join(pairs) + ")"
         return Expr(code, chosen.jtype)
 
@@ -1076,7 +1090,7 @@ def score_arg(kind: str, jtype: str) -> int:
     if jtype in allowed:
         return 2
     simple = jtype.replace("[]", "")
-    if kind == simple or kind == jtype:
+    if kind in {simple, jtype}:
         return 3
     return -1
 
@@ -1179,7 +1193,7 @@ def convert_statement(stmt: str, methods: dict[str, list[Method]]) -> str | None
         if scan.at != len(scan.text):
             die("leftover assignment " + stmt[:80])
         return "val " + matched.group(2) + " = " + expr.code
-    if stmt.startswith("compare(") or stmt.startswith("Frame."):
+    if stmt.startswith(("compare(", "Frame.")):
         scan = Scan(stmt, methods)
         expr = scan.parse()
         scan.skip()

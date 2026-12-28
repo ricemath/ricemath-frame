@@ -21,3 +21,4 @@ Why: kotlin/README.md still says the package is in preparation. This task makes 
 - 2026-12-28T01:57:06Z launcher: no commit for 60 s; 1032 s elapsed. Files changed so far: docs/worker-notes/demand-51672bcaf44842bdb1d393ae94f3bae8.md.
 - 2026-12-28T02:00:50Z launcher: no commit for 60 s; 1256 s elapsed. Files changed so far: docs/worker-notes/demand-51672bcaf44842bdb1d393ae94f3bae8.md, kotlin/README.md, kotlin/gate.sh, kotlin/src/test/kotlin/com/ricemath/frame/kotlin/TestMain.kt, tools/gen_kotlin.py.
 - 2026-12-28T02:01:51Z launcher: no commit for 60 s; 1317 s elapsed. Files changed so far: docs/worker-notes/demand-51672bcaf44842bdb1d393ae94f3bae8.md, kotlin/README.md, kotlin/gate.sh, kotlin/src/test/kotlin/com/ricemath/frame/kotlin/TestMain.kt, tools/gen_kotlin.py.
+- Cleared the remaining ruff findings in tools/gen_kotlin.py (return count, line length, boolean keywords). Next: ruff check, then python3 -I tools/gen_kotlin.py.
