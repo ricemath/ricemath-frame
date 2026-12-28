@@ -154,13 +154,13 @@ A function marked "not in this package" has no Swift call in this release. Use t
 | `trussCheck` | none | no value, the arguments change | `Double`; `Float` |
 | `frameCheck` | none | no value, the arguments change | `Double`; `Float` |
 | `trussSolve` | `work` (number), `disp` (number), `react` (number) | no value, the arguments change | `Double`; `Float` |
-| `barForces` | `disp` (number) | one number | `Double`; `Float` |
+| `barForces` | `disp` (number) | no value, the arguments change | `Double`; `Float` |
 | `frameSolve` | `work` (number), `disp` (number), `react` (number) | no value, the arguments change | `Double`; `Float` |
 | `memberEndForces` | `disp` (number) | no value, the arguments change | `Double`; `Float` |
 | `frameSolveWithAxial` | `axial` (number), `work` (number), `disp` (number), `react` (number) | no value, the arguments change | `Double`; `Float` |
 | `frameSolvePrescribed` | `prescribed` (number), `work` (number), `disp` (number), `react` (number) | no value, the arguments change | `Double`; `Float` |
 | `trussSolveImposed` | `strain` (number), `prescribed` (number), `work` (number), `disp` (number), `react` (number) | no value, the arguments change | `Double`; `Float` |
-| `barForcesImposed` | `strain` (number), `disp` (number) | one number | `Double`; `Float` |
+| `barForcesImposed` | `strain` (number), `disp` (number) | no value, the arguments change | `Double`; `Float` |
 | `frameSolvePDelta` | `max_iter` (number), `tol` (no unit), `axial` (number), `work` (number), `disp` (number), `react` (number) | one number (a count) | `Double`; `Float` |
 <!-- function table: end -->
 

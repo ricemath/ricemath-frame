@@ -428,11 +428,11 @@ public func trussSolve(model: Truss, work: inout [Double], disp: inout [Double],
 }
 
 /// Calls `rm_frame_bar_forces`.
-public func barForces(model: Truss, disp: [Double]) throws -> Double {
-    var out: Double = 0
+public func barForces(model: Truss, disp: [Double], outLen: Int) throws -> [Double] {
+    var out = [Double](repeating: 0, count: max(outLen, 0))
     var detail = rm_frame_error_detail()
     let code = try model.withRaw { raw in
-        rm_frame_bar_forces(raw, disp, disp.count, &out, out.count, &detail)
+        rm_frame_bar_forces(raw, disp, disp.count, &out, outLen, &detail)
     }
     try check(code, &detail)
     return out
@@ -455,7 +455,7 @@ public func memberEndForces(model: FrameModel, disp: [Double], outLen: Int) thro
     defer { rowsPointer.deallocate() }
     var detail = rm_frame_error_detail()
     let code = try model.withRaw { raw in
-        rm_frame_member_end_forces(raw, disp, disp.count, rowsPointer, out.count, &detail)
+        rm_frame_member_end_forces(raw, disp, disp.count, rowsPointer, outLen, &detail)
     }
     try check(code, &detail)
     return (0..<rowCount).flatMap { [rowsPointer[$0].0, rowsPointer[$0].1, rowsPointer[$0].2, rowsPointer[$0].3, rowsPointer[$0].4, rowsPointer[$0].5] }
@@ -489,11 +489,11 @@ public func trussSolveImposed(model: Truss, strain: [Double], prescribed: [Doubl
 }
 
 /// Calls `rm_frame_bar_forces_imposed`.
-public func barForcesImposed(model: Truss, strain: [Double], disp: [Double]) throws -> Double {
-    var out: Double = 0
+public func barForcesImposed(model: Truss, strain: [Double], disp: [Double], outLen: Int) throws -> [Double] {
+    var out = [Double](repeating: 0, count: max(outLen, 0))
     var detail = rm_frame_error_detail()
     let code = try model.withRaw { raw in
-        rm_frame_bar_forces_imposed(raw, strain, strain.count, disp, disp.count, &out, out.count, &detail)
+        rm_frame_bar_forces_imposed(raw, strain, strain.count, disp, disp.count, &out, outLen, &detail)
     }
     try check(code, &detail)
     return out

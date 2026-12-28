@@ -100,6 +100,13 @@ def parse_param(text: str) -> Param:
     return Param("model", text, text)
 
 
+def mark_slices(params: list[Param]) -> None:
+    """Mark an output pointer that has a length argument as an output slice."""
+    for index, param in enumerate(params[:-1]):
+        if param.kind == "ptr" and param.name == "out" and params[index + 1].name == "out_len":
+            param.kind = "outslice"
+
+
 def read_functions() -> list[Func]:
     """Read every function of the headers in file order."""
     funcs = []
@@ -109,7 +116,9 @@ def read_functions() -> list[Func]:
             found = PROTO.match(line)
             if found:
                 args = [] if found.group(2) == "void" else found.group(2).split(", ")
-                funcs.append(Func(found.group(1), [parse_param(a) for a in args]))
+                params = [parse_param(a) for a in args]
+                mark_slices(params)
+                funcs.append(Func(found.group(1), params))
     return funcs
 
 
@@ -174,7 +183,7 @@ def swift_params(func: Func) -> list[Param]:
     previous = None
     for param in func.params:
         is_len = param.kind == "scalar" and previous and param.name == previous.name + "_len"
-        is_len = is_len and previous.kind != "rows"
+        is_len = is_len and previous.kind not in ("rows", "outslice")
         is_scalar_out = is_out_pointer(param)
         pointer_array = param.kind == "ptr" and not is_scalar_out
         if (param.kind in ("arrin", "scalar", "model") and not is_len) or pointer_array:
@@ -186,9 +195,8 @@ def swift_params(func: Func) -> list[Param]:
 def result_type(func: Func) -> str:
     """Return the Swift result type."""
     for param in func.params:
-        if param.kind in ("arrout", "rows"):
-            return "[" + SWIFT_TYPE[param.ctype] + "]" if param.kind == "rows" else (
-                "[" + element(param) + "]")
+        if param.kind in ("arrout", "rows", "outslice"):
+            return "[" + SWIFT_TYPE.get(param.ctype, element(param)) + "]"
         if param.kind == "ptr" and param.name in ("out", "iterations"):
             return element(param) if param.ctype in MEASURED_OUT else SWIFT_TYPE[param.ctype]
     return "Void"
@@ -227,6 +235,10 @@ def body_prelude(func: Func) -> tuple[list[str], dict[str, str]]:
             lines.append(f"var {word} = [{kind}](repeating: {init}, count: {param.count})")
         elif param.kind == "model":
             args[param.name] = "raw"
+        elif param.kind == "outslice":
+            kind = SWIFT_TYPE[param.ctype]
+            lines.append(f"var {word} = [{kind}](repeating: 0, count: max(outLen, 0))")
+            args[param.name] = "&" + word
         elif param.kind == "rows":
             lines += rows_setup(param)
             args[param.name] = "rowsPointer"
@@ -279,7 +291,12 @@ def body_args(func: Func, args: dict[str, str]) -> str:
     for param in func.params:
         if param.kind == "detail":
             out.append("&detail")
-        elif param.kind == "scalar" and previous and param.name == previous.name + "_len":
+        elif (
+            param.kind == "scalar"
+            and previous
+            and param.name == previous.name + "_len"
+            and previous.kind not in ("rows", "outslice")
+        ):
             out.append(label(previous.name) + ".count")
         else:
             out.append(args[param.name])
@@ -297,7 +314,7 @@ def body_return(func: Func) -> str:
             return rows_return(param)
         if param.kind == "ptr" and param.ctype in MEASURED_OUT:
             return "return " + CONVERT.format(word)
-        if param.kind == "arrout" or (param.kind == "ptr" and param.name in ("out", "iterations")):
+        if param.kind in ("arrout", "outslice") or is_out_pointer(param):
             return "return " + label(param.name)
     return ""
 

@@ -419,11 +419,11 @@ public func trussSolve(model: TrussF32, work: inout [Float], disp: inout [Float]
 }
 
 /// Calls `rm_frame_bar_forces_f32`.
-public func barForces(model: TrussF32, disp: [Float]) throws -> Float {
-    var out: Float = 0
+public func barForces(model: TrussF32, disp: [Float], outLen: Int) throws -> [Float] {
+    var out = [Float](repeating: 0, count: max(outLen, 0))
     var detail = rm_frame_error_detail()
     let code = try model.withRaw { raw in
-        rm_frame_bar_forces_f32(raw, disp, disp.count, &out, out.count, &detail)
+        rm_frame_bar_forces_f32(raw, disp, disp.count, &out, outLen, &detail)
     }
     try check(code, &detail)
     return out
@@ -446,7 +446,7 @@ public func memberEndForces(model: FrameModelF32, disp: [Float], outLen: Int) th
     defer { rowsPointer.deallocate() }
     var detail = rm_frame_error_detail()
     let code = try model.withRaw { raw in
-        rm_frame_member_end_forces_f32(raw, disp, disp.count, rowsPointer, out.count, &detail)
+        rm_frame_member_end_forces_f32(raw, disp, disp.count, rowsPointer, outLen, &detail)
     }
     try check(code, &detail)
     return (0..<rowCount).flatMap { [rowsPointer[$0].0, rowsPointer[$0].1, rowsPointer[$0].2, rowsPointer[$0].3, rowsPointer[$0].4, rowsPointer[$0].5] }
@@ -480,11 +480,11 @@ public func trussSolveImposed(model: TrussF32, strain: [Float], prescribed: [Flo
 }
 
 /// Calls `rm_frame_bar_forces_imposed_f32`.
-public func barForcesImposed(model: TrussF32, strain: [Float], disp: [Float]) throws -> Float {
-    var out: Float = 0
+public func barForcesImposed(model: TrussF32, strain: [Float], disp: [Float], outLen: Int) throws -> [Float] {
+    var out = [Float](repeating: 0, count: max(outLen, 0))
     var detail = rm_frame_error_detail()
     let code = try model.withRaw { raw in
-        rm_frame_bar_forces_imposed_f32(raw, strain, strain.count, disp, disp.count, &out, out.count, &detail)
+        rm_frame_bar_forces_imposed_f32(raw, strain, strain.count, disp, disp.count, &out, outLen, &detail)
     }
     try check(code, &detail)
     return out
