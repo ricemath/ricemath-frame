@@ -628,7 +628,7 @@ final class Frame
         $ffi = Library::open();
         $cOut = $ffi->new('double');
         $detail = $ffi->new('rm_frame_error_detail');
-        $status = $ffi->rm_frame_frame3d_amplify_p_delta_af($first_order, $p, $p_cr, $cOut, \FFI::addr($detail));
+        $status = $ffi->rm_frame_frame3d_amplify_p_delta_af($first_order, $p, $p_cr, \FFI::addr($cOut), \FFI::addr($detail));
         Library::check($ffi, $status, $detail);
         return (float) $cOut->cdata;
     }
@@ -692,7 +692,7 @@ final class Frame
         $ffi = Library::open();
         $cOut = $ffi->new('float');
         $detail = $ffi->new('rm_frame_error_detail');
-        $status = $ffi->rm_frame_frame3d_amplify_p_delta_af_f32($first_order, $p, $p_cr, $cOut, \FFI::addr($detail));
+        $status = $ffi->rm_frame_frame3d_amplify_p_delta_af_f32($first_order, $p, $p_cr, \FFI::addr($cOut), \FFI::addr($detail));
         Library::check($ffi, $status, $detail);
         return (float) $cOut->cdata;
     }

@@ -336,7 +336,7 @@ def add_scalar_out(build: Build, param: Param) -> None:
     """Return one floating output."""
     temp = c_temp(param.name)
     build.setup.append(f"        {temp} = $ffi->new('{param.ctype}');")
-    build.args.append(temp)
+    build.args.append(f"\\FFI::addr({temp})")
     set_return(build, "float", f"(float) {temp}->cdata")
 
 
