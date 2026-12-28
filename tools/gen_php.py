@@ -865,7 +865,7 @@ def translate_block(block: str) -> str:
         name = found.group(1)
         if f32 and not name.endswith("F32"):
             name += "F32"
-        return "Frame::" + name
+        return "Frame::" + name + "("
 
     text = re.sub(r"Frame\.(\w+)\(", rename, text)
     text = prefix_vars(text, names)
