@@ -442,7 +442,7 @@ with Ricemath_Frame.Uncertain; use Ricemath_Frame.Uncertain;
 --  The uncertain program of docs/ada.md, section "Numbers with an uncertainty".
 --  The gate builds it with the command of that page and compares the output
 --  with the output block of that page.
-procedure Uncertain_Page is
+procedure Main is
    U : constant Result :=
      Fef_Uniform ((-5.0, 0.25), (4.0, 0.1));
 begin
@@ -454,7 +454,7 @@ begin
       Ada.Long_Float_Text_IO.Put (U.Items (K).Std_Dev, Fore => 1, Aft => 3, Exp => 0);
       New_Line;
    end loop;
-end Uncertain_Page;
+end Main;
 ```
 
 Output of the program:
