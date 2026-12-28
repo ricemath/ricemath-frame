@@ -1,0 +1,16 @@
+{
+    "name": "ricemath/frame",
+    "description": "Linear elastic frame and truss mechanics through the C library.",
+    "type": "library",
+    "license": ["MIT", "Apache-2.0"],
+    "require": {
+        "php": ">=8.2",
+        "ext-ffi": "*"
+    },
+    "autoload": {
+        "files": ["src/bootstrap.php"],
+        "psr-4": {
+            "RiceMath\\Frame\\": "src/"
+        }
+    }
+}
