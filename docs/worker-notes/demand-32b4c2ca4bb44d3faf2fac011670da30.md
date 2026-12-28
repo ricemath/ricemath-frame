@@ -21,3 +21,4 @@ Next: write gen_php.py, the PHP runtime, tests, gate and page.
 - 2026-12-28T02:41:49Z launcher: no commit for 60 s; 827 s elapsed. Files changed so far: docs/worker-notes/demand-32b4c2ca4bb44d3faf2fac011670da30.md.
 - 2026-12-28T02:42:57Z launcher: no commit for 60 s; 896 s elapsed. Files changed so far: docs/worker-notes/demand-32b4c2ca4bb44d3faf2fac011670da30.md.
 - 2026-12-28T02:45:10Z launcher: no commit for 60 s; 1029 s elapsed. Files changed so far: docs/worker-notes/demand-32b4c2ca4bb44d3faf2fac011670da30.md, php/composer.json, php/not-in-this-package.tsv, php/src/FrameException.php, php/src/Library.php, php/src/Models.php, php/src/bootstrap.php.
+- 2026-12-28T02:47:27Z launcher: no commit for 75 s; 1165 s elapsed. Files changed so far: docs/worker-notes/demand-32b4c2ca4bb44d3faf2fac011670da30.md, php/composer.json, php/not-in-this-package.tsv, php/src/FrameException.php, php/src/Library.php, php/src/Models.php, php/src/bootstrap.php, tools/gen_php.py.
