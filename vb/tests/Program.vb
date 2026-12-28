@@ -50,11 +50,11 @@ Module Program
     End Function
 
     ' Replay the rows of one function of a fixture file, at the tolerance of the C# test.
-    Private Function Replay(file As String, fn As String, bits As Integer, tiny As Double,
+    Private Function Replay(fileName As String, fn As String, bits As Integer, tiny As Double,
                             call64 As Func(Of Double(), Double())) As Integer
         Dim eps As Double = Math.Pow(2, -bits)
         Dim rows As Integer = 0
-        For Each line As String In File.ReadLines(Path.Combine(root, "tests", "fixtures", file))
+        For Each line As String In File.ReadLines(Path.Combine(root, "tests", "fixtures", fileName))
             If line.StartsWith("#", StringComparison.Ordinal) OrElse line.StartsWith("function" & vbTab, StringComparison.Ordinal) Then Continue For
             Dim c As String() = line.Split(vbTab(0))
             If c(0) <> fn Then Continue For
@@ -81,7 +81,7 @@ Module Program
             Dim bound As Double = k * ((eps * scale) + tiny)
             Expect(Math.Abs(y - o) <= bound, $"{fn} entry {entry}: {y} differs from {o} by more than {bound}")
         Next
-        Expect(rows > 0, $"no row of {fn} in {file}")
+        Expect(rows > 0, $"no row of {fn} in {fileName}")
         Return rows
     End Function
 
