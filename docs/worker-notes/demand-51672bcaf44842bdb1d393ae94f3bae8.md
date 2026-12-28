@@ -5,3 +5,4 @@ Plan: read AGENTS.md, the Java package, the page checker and an existing languag
 Why: kotlin/README.md still says the package is in preparation. This task makes the package, its tests and its page.
 - 2026-12-28T01:41:25Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-51672bcaf44842bdb1d393ae94f3bae8.md.
 - 2026-12-28T01:42:26Z launcher: no commit for 60 s; 152 s elapsed. Files changed so far: docs/worker-notes/demand-51672bcaf44842bdb1d393ae94f3bae8.md.
+- 2026-12-28T01:43:28Z launcher: no commit for 60 s; 213 s elapsed. Files changed so far: docs/worker-notes/demand-51672bcaf44842bdb1d393ae94f3bae8.md.
