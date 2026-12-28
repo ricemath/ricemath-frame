@@ -1,10 +1,10 @@
 name: NuGet
 
-# A tag v<version> publishes to NuGet from the GitHub environment nuget.
-# A manual start (workflow_dispatch) builds and tests only.
+# Builds and tests the NuGet package. It publishes nothing: ricemath/ricemath-publish uploads the artifact nuget-package.
 on:
   push:
     tags: ['v*']
+    branches: ['nuget/**']
   workflow_dispatch:
 
 permissions:
@@ -138,34 +138,3 @@ jobs:
           dotnet build csharp/package-tests/RiceMath.Frame.PackageTests.csproj --no-restore -warnaserror -p:PackageFolder="$pkg" -p:PackageVersion="$version"
           unset RICEMATH_FRAME_LIB LD_LIBRARY_PATH DYLD_LIBRARY_PATH
           dotnet target/csharp/bin/RiceMath.Frame.PackageTests/Debug/net10.0/RiceMath.Frame.PackageTests.dll "$root"
-
-  publish:
-    needs: replay
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
-    runs-on: ubuntu-24.04
-    environment: nuget
-    env:
-      NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Stop with a clear message when the secret is not set
-        run: |
-          if [ -z "$NUGET_API_KEY" ]; then
-            echo "::error::The secret NUGET_API_KEY is not set in the environment nuget. Publishing stopped."
-            exit 1
-          fi
-      - name: Skip when this version is already on NuGet
-        id: exists
-        run: |
-          version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
-          url="https://api.nuget.org/v3-flatcontainer/ricemath.frame/${version}/ricemath.frame.nuspec"
-          code=$(python3 -c "import sys,urllib.request,urllib.error; exec('try: print(urllib.request.urlopen(sys.argv[1], timeout=30).status)\nexcept urllib.error.HTTPError as e: print(e.code)')" "$url")
-          if [ "$code" = 200 ]; then echo "present=true" >> "$GITHUB_OUTPUT"; echo "Version $version is already on NuGet. Nothing to do."; else echo "present=false" >> "$GITHUB_OUTPUT"; fi
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        if: steps.exists.outputs.present == 'false'
-        with:
-          name: nuget-package
-          path: nuget-package
-      - name: Push the package
-        if: steps.exists.outputs.present == 'false'
-        run: dotnet nuget push nuget-package/*.nupkg --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate

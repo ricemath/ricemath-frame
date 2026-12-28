@@ -470,6 +470,7 @@ step "C#: .NET binding, header coverage, fixture replay, errors, threads (csharp
 require_tool dotnet
 python3 -I tools/gen_csharp_uncertain.py --check
 bash csharp/run_tests.sh
+bash csharp/pack.sh
 
 step "Fortran: generated files are current, build, tests and README example (fortran/)"
 python3 -I fortran/tools/gen.py --check
