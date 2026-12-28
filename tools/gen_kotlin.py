@@ -1232,7 +1232,7 @@ def emit_braces(lines: list[str], braces: str, depth: int) -> int:
     current = depth
     for brace in braces:
         if brace == "{":
-            lines.append(indent(current) + "{")
+            lines.append(indent(current) + "run {")
             current += 1
         elif current > 1:
             current -= 1
