@@ -388,11 +388,93 @@ def page_text(funcs: list[Func]) -> str:
     return head + BEGIN + "\n" + table_text(funcs) + "\n" + END + tail
 
 
+DECL = re.compile(r"^(double|float|size_t) (\w+)\[(\d+)\] = \{(.*)\};$")
+CALL = re.compile(r"^int status = (rm_frame_\w+)\((.*)\);$")
+PRINTED = re.compile(r"printf\(\"\\t%\.17g\", \(double\)(\w+)\[i\]\)")
+SWIFT_ARRAY = {"double": "Double", "float": "Float"}
+
+
+def reference_blocks() -> list[list[str]]:
+    """Return the lines of each block of the C reference program."""
+    blocks: list[list[str]] = []
+    current: list[str] | None = None
+    for line in REFERENCE_C.read_text(encoding="utf-8").splitlines():
+        if line == "{":
+            current = []
+        elif line == "}" and current is not None:
+            blocks.append(current)
+            current = None
+        elif current is not None:
+            current.append(line)
+    return blocks
+
+
+def number(text: str) -> str:
+    """Return a C number as a Swift number."""
+    return re.sub(r"(\d)f$", r"\1", text.strip())
+
+
+def replay_block(lines: list[str], by_name: dict[str, Func]) -> str:
+    """Return the Swift text of one replay block."""
+    decls = {}
+    call = None
+    for line in lines:
+        found = DECL.match(line)
+        if found:
+            decls[found.group(2)] = (found.group(1), [number(v) for v in found.group(4).split(",")])
+        found = CALL.match(line)
+        if found:
+            call = found
+    if call is None or "&model" in call.group(2) or call.group(1) not in by_name:
+        return ""
+    func = by_name[call.group(1)]
+    if skip_reason(func):
+        return ""
+    cargs = call.group(2).split(", ")
+    out = ["    do {"]
+    args = []
+    result = ""
+    for param, carg in zip(func.params, cargs, strict=False):
+        if param.kind == "scalar" and param.name.endswith("_len"):
+            continue
+        if param.kind == "arrout" or (param.kind == "ptr" and param.name == "out"):
+            kind = "Int" if param.ctype == "size_t" else "[" + SWIFT_ARRAY[param.ctype] + "]"
+            result = f"        let {carg}: {kind} = try "
+        elif param.kind in ("arrin", "ptr"):
+            ctype, values = decls[carg]
+            word = "let" if param.kind == "arrin" or param.const else "var"
+            out.append(f"        {word} {carg}: [{SWIFT_ARRAY[ctype]}] = [{', '.join(values)}]")
+            args.append(f"{label(param.name)}: {'' if word == 'let' else '&'}{carg}")
+        elif param.kind == "scalar":
+            args.append(f"{label(param.name)}: {number(carg)}")
+    call_text = f"{swift_name(func)}({', '.join(args)})"
+    out.append((result or "        try ") + call_text)
+    parts = []
+    for name in [m for line in lines for m in PRINTED.findall(line)]:
+        scalar = name in decls and decls[name][0] == "size_t"
+        parts.append(f"[Double({name})]" if scalar else f"{name}.map {{ Double($0) }}")
+    row = func.name.removeprefix("rm_frame_")
+    out.append(f'        try replay.compare("{row}", [{", ".join(parts)}])')
+    out.append("    }")
+    return "\n".join(out) + "\n"
+
+
+def replay_text(funcs: list[Func]) -> str:
+    """Return the generated replay file."""
+    by_name = {f.name: f for f in funcs}
+    body = "".join(replay_block(lines, by_name) for lines in reference_blocks())
+    head = BANNER + "// The inputs come from the C reference program that the Java tests replay.\n\n"
+    head += "import RiceMathFrame\n\n"
+    head += "func replayAll(_ replay: Replay) throws {\n"
+    return head + body + "}\n"
+
+
 def main() -> int:
     """Write the files, or compare them with --check."""
     funcs = read_functions()
     files = source_files(funcs)
     files[SKIP_TSV] = skip_text(funcs)
+    files[REPLAY] = replay_text(funcs)
     if PAGE.exists():
         files[PAGE] = page_text(funcs)
     bad = 0
