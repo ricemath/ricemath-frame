@@ -1617,7 +1617,7 @@ The newest release is first. This list shows what a Rust user can see. [The full
 - Load direction: `local_load`, `projected_load`.
 - Solvers: `truss_solve`, `bar_forces`, `frame_solve`, `member_end_forces`. They use caller slices and allocate nothing.
 - Results along a member: `section_forces`, `section_deflection`.
-- Works for `f32` and `f64`, with or without `std`. Its dependencies are `libm`, for transcendental math, and `ricemath-core`, for the shared measured-value types.
+- Works for `f32` and `f64`, with or without `std`. The only dependency is `libm`.
 - Pure mechanics: the crate gives displacements, reactions and member forces. It does not check a design against a standard.
 
 ## Help
