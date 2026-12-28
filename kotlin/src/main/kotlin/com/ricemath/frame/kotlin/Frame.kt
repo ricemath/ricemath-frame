@@ -11,7 +11,7 @@ import com.ricemath.frame.FrameException
  */
 object Frame {
     /**
-     * /** Error category decoded from a C error code.
+     * Error category decoded from a C error code.
      * Call for `rm_frame_error_kind`.
      * @param code see the Java method
      * @return the Java result
@@ -22,7 +22,7 @@ object Frame {
     }
 
     /**
-     * /** Error category name.
+     * Error category name.
      * Call for `rm_frame_error_kind_name`.
      * @param code see the Java method
      * @return the Java result
@@ -33,7 +33,7 @@ object Frame {
     }
 
     /**
-     * /** Library version.
+     * Library version.
      * Call for `rm_frame_version`.
      * @return the Java result
      * @throws FrameException when the Java call rejects the input
@@ -43,7 +43,7 @@ object Frame {
     }
 
     /**
-     * /** frame local stiffness in consistent caller units.
+     * frame local stiffness in consistent caller units.
      * Call for `rm_frame_frame_local_stiffness`.
      * @param e force per area
      * @param a area
@@ -57,7 +57,7 @@ object Frame {
     }
 
     /**
-     * /** frame local stiffness f32 in consistent caller units.
+     * frame local stiffness f32 in consistent caller units.
      * Call for `rm_frame_frame_local_stiffness_f32`.
      * @param e force per area
      * @param a area
@@ -71,7 +71,7 @@ object Frame {
     }
 
     /**
-     * /** frame global stiffness in consistent caller units.
+     * frame global stiffness in consistent caller units.
      * Call for `rm_frame_frame_global_stiffness`.
      * @param e force per area
      * @param a area
@@ -86,7 +86,7 @@ object Frame {
     }
 
     /**
-     * /** frame global stiffness f32 in consistent caller units.
+     * frame global stiffness f32 in consistent caller units.
      * Call for `rm_frame_frame_global_stiffness_f32`.
      * @param e force per area
      * @param a area
@@ -101,7 +101,7 @@ object Frame {
     }
 
     /**
-     * /** truss global stiffness in consistent caller units.
+     * truss global stiffness in consistent caller units.
      * Call for `rm_frame_truss_global_stiffness`.
      * @param e force per area
      * @param a area
@@ -115,7 +115,7 @@ object Frame {
     }
 
     /**
-     * /** truss global stiffness f32 in consistent caller units.
+     * truss global stiffness f32 in consistent caller units.
      * Call for `rm_frame_truss_global_stiffness_f32`.
      * @param e force per area
      * @param a area
@@ -129,7 +129,7 @@ object Frame {
     }
 
     /**
-     * /** released local stiffness in consistent caller units.
+     * released local stiffness in consistent caller units.
      * Call for `rm_frame_released_local_stiffness`.
      * @param e force per area
      * @param a area
@@ -144,7 +144,7 @@ object Frame {
     }
 
     /**
-     * /** released local stiffness f32 in consistent caller units.
+     * released local stiffness f32 in consistent caller units.
      * Call for `rm_frame_released_local_stiffness_f32`.
      * @param e force per area
      * @param a area
@@ -159,7 +159,7 @@ object Frame {
     }
 
     /**
-     * /** released fixed end in consistent caller units.
+     * released fixed end in consistent caller units.
      * Call for `rm_frame_released_fixed_end`.
      * @param l length
      * @param fef see the Java method
@@ -172,7 +172,7 @@ object Frame {
     }
 
     /**
-     * /** released fixed end f32 in consistent caller units.
+     * released fixed end f32 in consistent caller units.
      * Call for `rm_frame_released_fixed_end_f32`.
      * @param l length
      * @param fef see the Java method
@@ -185,7 +185,7 @@ object Frame {
     }
 
     /**
-     * /** local load in consistent caller units.
+     * local load in consistent caller units.
      * Call for `rm_frame_local_load`.
      * @param qx force per length
      * @param qy force per length
@@ -199,7 +199,7 @@ object Frame {
     }
 
     /**
-     * /** local load f32 in consistent caller units.
+     * local load f32 in consistent caller units.
      * Call for `rm_frame_local_load_f32`.
      * @param qx force per length
      * @param qy force per length
@@ -213,7 +213,7 @@ object Frame {
     }
 
     /**
-     * /** projected load in consistent caller units.
+     * projected load in consistent caller units.
      * Call for `rm_frame_projected_load`.
      * @param qy force per length
      * @param start length
@@ -226,7 +226,7 @@ object Frame {
     }
 
     /**
-     * /** projected load f32 in consistent caller units.
+     * projected load f32 in consistent caller units.
      * Call for `rm_frame_projected_load_f32`.
      * @param qy force per length
      * @param start length
@@ -239,7 +239,7 @@ object Frame {
     }
 
     /**
-     * /** fef uniform in consistent caller units.
+     * fef uniform in consistent caller units.
      * Call for `rm_frame_fef_uniform`.
      * @param w force per length
      * @param l length
@@ -251,7 +251,7 @@ object Frame {
     }
 
     /**
-     * /** fef uniform f32 in consistent caller units.
+     * fef uniform f32 in consistent caller units.
      * Call for `rm_frame_fef_uniform_f32`.
      * @param w force per length
      * @param l length
@@ -263,7 +263,7 @@ object Frame {
     }
 
     /**
-     * /** fef partial uniform in consistent caller units.
+     * fef partial uniform in consistent caller units.
      * Call for `rm_frame_fef_partial_uniform`.
      * @param w force per length
      * @param a area
@@ -277,7 +277,7 @@ object Frame {
     }
 
     /**
-     * /** fef partial uniform f32 in consistent caller units.
+     * fef partial uniform f32 in consistent caller units.
      * Call for `rm_frame_fef_partial_uniform_f32`.
      * @param w force per length
      * @param a area
@@ -291,7 +291,7 @@ object Frame {
     }
 
     /**
-     * /** fef point in consistent caller units.
+     * fef point in consistent caller units.
      * Call for `rm_frame_fef_point`.
      * @param p force
      * @param a area
@@ -304,7 +304,7 @@ object Frame {
     }
 
     /**
-     * /** fef point f32 in consistent caller units.
+     * fef point f32 in consistent caller units.
      * Call for `rm_frame_fef_point_f32`.
      * @param p force
      * @param a area
@@ -317,7 +317,7 @@ object Frame {
     }
 
     /**
-     * /** fef couple in consistent caller units.
+     * fef couple in consistent caller units.
      * Call for `rm_frame_fef_couple`.
      * @param m force times length
      * @param a area
@@ -330,7 +330,7 @@ object Frame {
     }
 
     /**
-     * /** fef couple f32 in consistent caller units.
+     * fef couple f32 in consistent caller units.
      * Call for `rm_frame_fef_couple_f32`.
      * @param m force times length
      * @param a area
@@ -343,7 +343,7 @@ object Frame {
     }
 
     /**
-     * /** fef linear in consistent caller units.
+     * fef linear in consistent caller units.
      * Call for `rm_frame_fef_linear`.
      * @param w1 force per length
      * @param w2 force per length
@@ -358,7 +358,7 @@ object Frame {
     }
 
     /**
-     * /** fef linear f32 in consistent caller units.
+     * fef linear f32 in consistent caller units.
      * Call for `rm_frame_fef_linear_f32`.
      * @param w1 force per length
      * @param w2 force per length
@@ -373,7 +373,7 @@ object Frame {
     }
 
     /**
-     * /** fef axial uniform in consistent caller units.
+     * fef axial uniform in consistent caller units.
      * Call for `rm_frame_fef_axial_uniform`.
      * @param n force
      * @param l length
@@ -385,7 +385,7 @@ object Frame {
     }
 
     /**
-     * /** fef axial uniform f32 in consistent caller units.
+     * fef axial uniform f32 in consistent caller units.
      * Call for `rm_frame_fef_axial_uniform_f32`.
      * @param n force
      * @param l length
@@ -397,7 +397,7 @@ object Frame {
     }
 
     /**
-     * /** fef axial point in consistent caller units.
+     * fef axial point in consistent caller units.
      * Call for `rm_frame_fef_axial_point`.
      * @param p force
      * @param a area
@@ -410,7 +410,7 @@ object Frame {
     }
 
     /**
-     * /** fef axial point f32 in consistent caller units.
+     * fef axial point f32 in consistent caller units.
      * Call for `rm_frame_fef_axial_point_f32`.
      * @param p force
      * @param a area
@@ -423,7 +423,7 @@ object Frame {
     }
 
     /**
-     * /** fef thermal in consistent caller units.
+     * fef thermal in consistent caller units.
      * Call for `rm_frame_fef_thermal`.
      * @param e force per area
      * @param a area
@@ -440,7 +440,7 @@ object Frame {
     }
 
     /**
-     * /** fef thermal f32 in consistent caller units.
+     * fef thermal f32 in consistent caller units.
      * Call for `rm_frame_fef_thermal_f32`.
      * @param e force per area
      * @param a area
@@ -457,7 +457,7 @@ object Frame {
     }
 
     /**
-     * /** section forces in consistent caller units.
+     * section forces in consistent caller units.
      * Call for `rm_frame_section_forces`.
      * @param q end forces
      * @param w force per length
@@ -472,7 +472,7 @@ object Frame {
     }
 
     /**
-     * /** section forces f32 in consistent caller units.
+     * section forces f32 in consistent caller units.
      * Call for `rm_frame_section_forces_f32`.
      * @param q end forces
      * @param w force per length
@@ -487,7 +487,7 @@ object Frame {
     }
 
     /**
-     * /** section deflection in consistent caller units.
+     * section deflection in consistent caller units.
      * Call for `rm_frame_section_deflection`.
      * @param d end movement
      * @param e force per area
@@ -503,7 +503,7 @@ object Frame {
     }
 
     /**
-     * /** section deflection f32 in consistent caller units.
+     * section deflection f32 in consistent caller units.
      * Call for `rm_frame_section_deflection_f32`.
      * @param d end movement
      * @param e force per area
@@ -519,7 +519,7 @@ object Frame {
     }
 
     /**
-     * /** section forces point in consistent caller units.
+     * section forces point in consistent caller units.
      * Call for `rm_frame_section_forces_point`.
      * @param q end forces
      * @param p force
@@ -534,7 +534,7 @@ object Frame {
     }
 
     /**
-     * /** section forces point f32 in consistent caller units.
+     * section forces point f32 in consistent caller units.
      * Call for `rm_frame_section_forces_point_f32`.
      * @param q end forces
      * @param p force
@@ -549,7 +549,7 @@ object Frame {
     }
 
     /**
-     * /** section forces linear in consistent caller units.
+     * section forces linear in consistent caller units.
      * Call for `rm_frame_section_forces_linear`.
      * @param q end forces
      * @param w1 force per length
@@ -566,7 +566,7 @@ object Frame {
     }
 
     /**
-     * /** section forces linear f32 in consistent caller units.
+     * section forces linear f32 in consistent caller units.
      * Call for `rm_frame_section_forces_linear_f32`.
      * @param q end forces
      * @param w1 force per length
@@ -583,7 +583,7 @@ object Frame {
     }
 
     /**
-     * /** section forces couple in consistent caller units.
+     * section forces couple in consistent caller units.
      * Call for `rm_frame_section_forces_couple`.
      * @param q end forces
      * @param m force times length
@@ -598,7 +598,7 @@ object Frame {
     }
 
     /**
-     * /** section forces couple f32 in consistent caller units.
+     * section forces couple f32 in consistent caller units.
      * Call for `rm_frame_section_forces_couple_f32`.
      * @param q end forces
      * @param m force times length
@@ -613,7 +613,7 @@ object Frame {
     }
 
     /**
-     * /** section deflection point in consistent caller units.
+     * section deflection point in consistent caller units.
      * Call for `rm_frame_section_deflection_point`.
      * @param d end movement
      * @param e force per area
@@ -630,7 +630,7 @@ object Frame {
     }
 
     /**
-     * /** section deflection point f32 in consistent caller units.
+     * section deflection point f32 in consistent caller units.
      * Call for `rm_frame_section_deflection_point_f32`.
      * @param d end movement
      * @param e force per area
@@ -647,7 +647,7 @@ object Frame {
     }
 
     /**
-     * /** section deflection couple in consistent caller units.
+     * section deflection couple in consistent caller units.
      * Call for `rm_frame_section_deflection_couple`.
      * @param d end movement
      * @param e force per area
@@ -664,7 +664,7 @@ object Frame {
     }
 
     /**
-     * /** section deflection couple f32 in consistent caller units.
+     * section deflection couple f32 in consistent caller units.
      * Call for `rm_frame_section_deflection_couple_f32`.
      * @param d end movement
      * @param e force per area
@@ -681,7 +681,7 @@ object Frame {
     }
 
     /**
-     * /** section deflection linear in consistent caller units.
+     * section deflection linear in consistent caller units.
      * Call for `rm_frame_section_deflection_linear`.
      * @param d end movement
      * @param e force per area
@@ -697,7 +697,7 @@ object Frame {
     }
 
     /**
-     * /** section deflection linear f32 in consistent caller units.
+     * section deflection linear f32 in consistent caller units.
      * Call for `rm_frame_section_deflection_linear_f32`.
      * @param d end movement
      * @param e force per area
@@ -713,7 +713,7 @@ object Frame {
     }
 
     /**
-     * /** ldlt solve in consistent caller units.
+     * ldlt solve in consistent caller units.
      * Call for `rm_frame_ldlt_solve`.
      * @param a area
      * @param b see the Java method
@@ -726,7 +726,7 @@ object Frame {
     }
 
     /**
-     * /** ldlt solve f32 in consistent caller units.
+     * ldlt solve f32 in consistent caller units.
      * Call for `rm_frame_ldlt_solve_f32`.
      * @param a area
      * @param b see the Java method
@@ -739,7 +739,7 @@ object Frame {
     }
 
     /**
-     * /** frame3d rotation in consistent caller units.
+     * frame3d rotation in consistent caller units.
      * Call for `rm_frame_frame3d_rotation`.
      * @param start length
      * @param end length
@@ -752,7 +752,7 @@ object Frame {
     }
 
     /**
-     * /** frame3d local stiffness in consistent caller units.
+     * frame3d local stiffness in consistent caller units.
      * Call for `rm_frame_frame3d_local_stiffness`.
      * @param e force per area
      * @param g force per area
@@ -769,7 +769,7 @@ object Frame {
     }
 
     /**
-     * /** frame3d global stiffness in consistent caller units.
+     * frame3d global stiffness in consistent caller units.
      * Call for `rm_frame_frame3d_global_stiffness`.
      * @param e force per area
      * @param g force per area
@@ -788,7 +788,7 @@ object Frame {
     }
 
     /**
-     * /** frame3d amplify p delta af in consistent caller units.
+     * frame3d amplify p delta af in consistent caller units.
      * Call for `rm_frame_frame3d_amplify_p_delta_af`.
      * @param firstOrder see the Java method
      * @param p force
@@ -801,7 +801,7 @@ object Frame {
     }
 
     /**
-     * /** frame3d combine in consistent caller units.
+     * frame3d combine in consistent caller units.
      * Call for `rm_frame_frame3d_combine`.
      * @param cases see the Java method
      * @param factors see the Java method
@@ -815,7 +815,7 @@ object Frame {
     }
 
     /**
-     * /** frame3d rotation f32 in consistent caller units.
+     * frame3d rotation f32 in consistent caller units.
      * Call for `rm_frame_frame3d_rotation_f32`.
      * @param start length
      * @param end length
@@ -828,7 +828,7 @@ object Frame {
     }
 
     /**
-     * /** frame3d local stiffness f32 in consistent caller units.
+     * frame3d local stiffness f32 in consistent caller units.
      * Call for `rm_frame_frame3d_local_stiffness_f32`.
      * @param e force per area
      * @param g force per area
@@ -845,7 +845,7 @@ object Frame {
     }
 
     /**
-     * /** frame3d global stiffness f32 in consistent caller units.
+     * frame3d global stiffness f32 in consistent caller units.
      * Call for `rm_frame_frame3d_global_stiffness_f32`.
      * @param e force per area
      * @param g force per area
@@ -864,7 +864,7 @@ object Frame {
     }
 
     /**
-     * /** frame3d amplify p delta af f32 in consistent caller units.
+     * frame3d amplify p delta af f32 in consistent caller units.
      * Call for `rm_frame_frame3d_amplify_p_delta_af_f32`.
      * @param firstOrder see the Java method
      * @param p force
@@ -877,7 +877,7 @@ object Frame {
     }
 
     /**
-     * /** frame3d combine f32 in consistent caller units.
+     * frame3d combine f32 in consistent caller units.
      * Call for `rm_frame_frame3d_combine_f32`.
      * @param cases see the Java method
      * @param factors see the Java method
@@ -891,7 +891,7 @@ object Frame {
     }
 
     /**
-     * /** inclined rotation in consistent caller units.
+     * inclined rotation in consistent caller units.
      * Call for `rm_frame_inclined_rotation`.
      * @param cos number
      * @param sin number
@@ -903,7 +903,7 @@ object Frame {
     }
 
     /**
-     * /** inclined restrain in consistent caller units.
+     * inclined restrain in consistent caller units.
      * Call for `rm_frame_inclined_restrain`.
      * @param k see the Java method
      * @param f see the Java method
@@ -919,7 +919,7 @@ object Frame {
     }
 
     /**
-     * /** inclined restore in consistent caller units.
+     * inclined restore in consistent caller units.
      * Call for `rm_frame_inclined_restore`.
      * @param v see the Java method
      * @param n force
@@ -933,7 +933,7 @@ object Frame {
     }
 
     /**
-     * /** half bandwidth in consistent caller units.
+     * half bandwidth in consistent caller units.
      * Call for `rm_frame_half_bandwidth`.
      * @param a area
      * @param n force
@@ -946,7 +946,7 @@ object Frame {
     }
 
     /**
-     * /** band from dense in consistent caller units.
+     * band from dense in consistent caller units.
      * Call for `rm_frame_band_from_dense`.
      * @param a area
      * @param n force
@@ -961,7 +961,7 @@ object Frame {
     }
 
     /**
-     * /** band ldlt solve in consistent caller units.
+     * band ldlt solve in consistent caller units.
      * Call for `rm_frame_band_ldlt_solve`.
      * @param band see the Java method
      * @param bw see the Java method
@@ -975,7 +975,7 @@ object Frame {
     }
 
     /**
-     * /** inclined rotation f32 in consistent caller units.
+     * inclined rotation f32 in consistent caller units.
      * Call for `rm_frame_inclined_rotation_f32`.
      * @param cos number
      * @param sin number
@@ -987,7 +987,7 @@ object Frame {
     }
 
     /**
-     * /** inclined restrain f32 in consistent caller units.
+     * inclined restrain f32 in consistent caller units.
      * Call for `rm_frame_inclined_restrain_f32`.
      * @param k see the Java method
      * @param f see the Java method
@@ -1003,7 +1003,7 @@ object Frame {
     }
 
     /**
-     * /** inclined restore f32 in consistent caller units.
+     * inclined restore f32 in consistent caller units.
      * Call for `rm_frame_inclined_restore_f32`.
      * @param v see the Java method
      * @param n force
@@ -1017,7 +1017,7 @@ object Frame {
     }
 
     /**
-     * /** half bandwidth f32 in consistent caller units.
+     * half bandwidth f32 in consistent caller units.
      * Call for `rm_frame_half_bandwidth_f32`.
      * @param a area
      * @param n force
@@ -1030,7 +1030,7 @@ object Frame {
     }
 
     /**
-     * /** band from dense f32 in consistent caller units.
+     * band from dense f32 in consistent caller units.
      * Call for `rm_frame_band_from_dense_f32`.
      * @param a area
      * @param n force
@@ -1045,7 +1045,7 @@ object Frame {
     }
 
     /**
-     * /** band ldlt solve f32 in consistent caller units.
+     * band ldlt solve f32 in consistent caller units.
      * Call for `rm_frame_band_ldlt_solve_f32`.
      * @param band see the Java method
      * @param bw see the Java method
@@ -1059,7 +1059,7 @@ object Frame {
     }
 
     /**
-     * /** work len in consistent caller units.
+     * work len in consistent caller units.
      * Call for `rm_frame_work_len`.
      * @param n force
      * @return the Java result
@@ -1070,7 +1070,7 @@ object Frame {
     }
 
     /**
-     * /** frame local geometric stiffness in consistent caller units.
+     * frame local geometric stiffness in consistent caller units.
      * Call for `rm_frame_frame_local_geometric_stiffness`.
      * @param n force
      * @param l length
@@ -1082,7 +1082,7 @@ object Frame {
     }
 
     /**
-     * /** frame local geometric stiffness f32 in consistent caller units.
+     * frame local geometric stiffness f32 in consistent caller units.
      * Call for `rm_frame_frame_local_geometric_stiffness_f32`.
      * @param n force
      * @param l length
@@ -1094,7 +1094,7 @@ object Frame {
     }
 
     /**
-     * /** frame global geometric stiffness in consistent caller units.
+     * frame global geometric stiffness in consistent caller units.
      * Call for `rm_frame_frame_global_geometric_stiffness`.
      * @param n force
      * @param start length
@@ -1107,7 +1107,7 @@ object Frame {
     }
 
     /**
-     * /** frame global geometric stiffness f32 in consistent caller units.
+     * frame global geometric stiffness f32 in consistent caller units.
      * Call for `rm_frame_frame_global_geometric_stiffness_f32`.
      * @param n force
      * @param start length
@@ -1120,7 +1120,7 @@ object Frame {
     }
 
     /**
-     * /** timoshenko local stiffness in consistent caller units.
+     * timoshenko local stiffness in consistent caller units.
      * Call for `rm_frame_timoshenko_local_stiffness`.
      * @param e force per area
      * @param g force per area
@@ -1136,7 +1136,7 @@ object Frame {
     }
 
     /**
-     * /** timoshenko local stiffness f32 in consistent caller units.
+     * timoshenko local stiffness f32 in consistent caller units.
      * Call for `rm_frame_timoshenko_local_stiffness_f32`.
      * @param e force per area
      * @param g force per area
@@ -1152,7 +1152,7 @@ object Frame {
     }
 
     /**
-     * /** timoshenko global stiffness in consistent caller units.
+     * timoshenko global stiffness in consistent caller units.
      * Call for `rm_frame_timoshenko_global_stiffness`.
      * @param e force per area
      * @param g force per area
@@ -1169,7 +1169,7 @@ object Frame {
     }
 
     /**
-     * /** timoshenko global stiffness f32 in consistent caller units.
+     * timoshenko global stiffness f32 in consistent caller units.
      * Call for `rm_frame_timoshenko_global_stiffness_f32`.
      * @param e force per area
      * @param g force per area
@@ -1186,7 +1186,7 @@ object Frame {
     }
 
     /**
-     * /** spring local stiffness in consistent caller units.
+     * spring local stiffness in consistent caller units.
      * Call for `rm_frame_spring_local_stiffness`.
      * @param e force per area
      * @param a area
@@ -1202,7 +1202,7 @@ object Frame {
     }
 
     /**
-     * /** spring local stiffness f32 in consistent caller units.
+     * spring local stiffness f32 in consistent caller units.
      * Call for `rm_frame_spring_local_stiffness_f32`.
      * @param e force per area
      * @param a area
@@ -1218,7 +1218,7 @@ object Frame {
     }
 
     /**
-     * /** spring fixed end in consistent caller units.
+     * spring fixed end in consistent caller units.
      * Call for `rm_frame_spring_fixed_end`.
      * @param e force per area
      * @param i length to the fourth power
@@ -1234,7 +1234,7 @@ object Frame {
     }
 
     /**
-     * /** spring fixed end f32 in consistent caller units.
+     * spring fixed end f32 in consistent caller units.
      * Call for `rm_frame_spring_fixed_end_f32`.
      * @param e force per area
      * @param i length to the fourth power
@@ -1250,7 +1250,7 @@ object Frame {
     }
 
     /**
-     * /** check slices in consistent caller units.
+     * check slices in consistent caller units.
      * Call for `rm_frame_check_slices`.
      * @param n force
      * @param work see the Java method
@@ -1264,7 +1264,7 @@ object Frame {
     }
 
     /**
-     * /** check slices f32 in consistent caller units.
+     * check slices f32 in consistent caller units.
      * Call for `rm_frame_check_slices_f32`.
      * @param n force
      * @param work see the Java method
@@ -1278,7 +1278,7 @@ object Frame {
     }
 
     /**
-     * /** truss check in consistent caller units.
+     * truss check in consistent caller units.
      * Call for `rm_frame_truss_check`.
      * @param model see the Java method
      * @throws FrameException when the Java call rejects the input
@@ -1288,7 +1288,7 @@ object Frame {
     }
 
     /**
-     * /** frame check in consistent caller units.
+     * frame check in consistent caller units.
      * Call for `rm_frame_frame_check`.
      * @param model see the Java method
      * @throws FrameException when the Java call rejects the input
@@ -1298,7 +1298,7 @@ object Frame {
     }
 
     /**
-     * /** truss solve in consistent caller units.
+     * truss solve in consistent caller units.
      * Call for `rm_frame_truss_solve`.
      * @param model see the Java method
      * @param work see the Java method
@@ -1314,7 +1314,7 @@ object Frame {
     }
 
     /**
-     * /** bar forces in consistent caller units.
+     * bar forces in consistent caller units.
      * Call for `rm_frame_bar_forces`.
      * @param model see the Java method
      * @param disp see the Java method
@@ -1328,7 +1328,7 @@ object Frame {
     }
 
     /**
-     * /** frame solve in consistent caller units.
+     * frame solve in consistent caller units.
      * Call for `rm_frame_frame_solve`.
      * @param model see the Java method
      * @param work see the Java method
@@ -1344,7 +1344,7 @@ object Frame {
     }
 
     /**
-     * /** member end forces in consistent caller units.
+     * member end forces in consistent caller units.
      * Call for `rm_frame_member_end_forces`.
      * @param model see the Java method
      * @param disp see the Java method
@@ -1358,7 +1358,7 @@ object Frame {
     }
 
     /**
-     * /** frame solve with axial in consistent caller units.
+     * frame solve with axial in consistent caller units.
      * Call for `rm_frame_frame_solve_with_axial`.
      * @param model see the Java method
      * @param axial see the Java method
@@ -1376,7 +1376,7 @@ object Frame {
     }
 
     /**
-     * /** frame solve prescribed in consistent caller units.
+     * frame solve prescribed in consistent caller units.
      * Call for `rm_frame_frame_solve_prescribed`.
      * @param model see the Java method
      * @param prescribed see the Java method
@@ -1394,7 +1394,7 @@ object Frame {
     }
 
     /**
-     * /** truss solve imposed in consistent caller units.
+     * truss solve imposed in consistent caller units.
      * Call for `rm_frame_truss_solve_imposed`.
      * @param model see the Java method
      * @param strain see the Java method
@@ -1414,7 +1414,7 @@ object Frame {
     }
 
     /**
-     * /** bar forces imposed in consistent caller units.
+     * bar forces imposed in consistent caller units.
      * Call for `rm_frame_bar_forces_imposed`.
      * @param model see the Java method
      * @param strain see the Java method
@@ -1430,7 +1430,7 @@ object Frame {
     }
 
     /**
-     * /** truss check f32 in consistent caller units.
+     * truss check f32 in consistent caller units.
      * Call for `rm_frame_truss_check_f32`.
      * @param model see the Java method
      * @throws FrameException when the Java call rejects the input
@@ -1440,7 +1440,7 @@ object Frame {
     }
 
     /**
-     * /** frame check f32 in consistent caller units.
+     * frame check f32 in consistent caller units.
      * Call for `rm_frame_frame_check_f32`.
      * @param model see the Java method
      * @throws FrameException when the Java call rejects the input
@@ -1450,7 +1450,7 @@ object Frame {
     }
 
     /**
-     * /** truss solve f32 in consistent caller units.
+     * truss solve f32 in consistent caller units.
      * Call for `rm_frame_truss_solve_f32`.
      * @param model see the Java method
      * @param work see the Java method
@@ -1466,7 +1466,7 @@ object Frame {
     }
 
     /**
-     * /** bar forces f32 in consistent caller units.
+     * bar forces f32 in consistent caller units.
      * Call for `rm_frame_bar_forces_f32`.
      * @param model see the Java method
      * @param disp see the Java method
@@ -1480,7 +1480,7 @@ object Frame {
     }
 
     /**
-     * /** frame solve f32 in consistent caller units.
+     * frame solve f32 in consistent caller units.
      * Call for `rm_frame_frame_solve_f32`.
      * @param model see the Java method
      * @param work see the Java method
@@ -1496,7 +1496,7 @@ object Frame {
     }
 
     /**
-     * /** member end forces f32 in consistent caller units.
+     * member end forces f32 in consistent caller units.
      * Call for `rm_frame_member_end_forces_f32`.
      * @param model see the Java method
      * @param disp see the Java method
@@ -1510,7 +1510,7 @@ object Frame {
     }
 
     /**
-     * /** frame solve with axial f32 in consistent caller units.
+     * frame solve with axial f32 in consistent caller units.
      * Call for `rm_frame_frame_solve_with_axial_f32`.
      * @param model see the Java method
      * @param axial see the Java method
@@ -1528,7 +1528,7 @@ object Frame {
     }
 
     /**
-     * /** frame solve prescribed f32 in consistent caller units.
+     * frame solve prescribed f32 in consistent caller units.
      * Call for `rm_frame_frame_solve_prescribed_f32`.
      * @param model see the Java method
      * @param prescribed see the Java method
@@ -1546,7 +1546,7 @@ object Frame {
     }
 
     /**
-     * /** truss solve imposed f32 in consistent caller units.
+     * truss solve imposed f32 in consistent caller units.
      * Call for `rm_frame_truss_solve_imposed_f32`.
      * @param model see the Java method
      * @param strain see the Java method
@@ -1566,7 +1566,7 @@ object Frame {
     }
 
     /**
-     * /** bar forces imposed f32 in consistent caller units.
+     * bar forces imposed f32 in consistent caller units.
      * Call for `rm_frame_bar_forces_imposed_f32`.
      * @param model see the Java method
      * @param strain see the Java method
@@ -1582,7 +1582,7 @@ object Frame {
     }
 
     /**
-     * /** frame solve p delta in consistent caller units.
+     * frame solve p delta in consistent caller units.
      * Call for `rm_frame_frame_solve_p_delta`.
      * @param model see the Java method
      * @param maxIter see the Java method
@@ -1603,7 +1603,7 @@ object Frame {
     }
 
     /**
-     * /** frame solve p delta f32 in consistent caller units.
+     * frame solve p delta f32 in consistent caller units.
      * Call for `rm_frame_frame_solve_p_delta_f32`.
      * @param model see the Java method
      * @param maxIter see the Java method
@@ -1624,7 +1624,7 @@ object Frame {
     }
 
     /**
-     * /** frame local stiffness with measured inputs (the plain call is above).
+     * frame local stiffness with measured inputs (the plain call is above).
      * Call for `rm_frame_frame_local_stiffness_u`.
      * @param e force per area
      * @param a area
@@ -1638,7 +1638,7 @@ object Frame {
     }
 
     /**
-     * /** frame local stiffness with arrays and a correlation matrix.
+     * frame local stiffness with arrays and a correlation matrix.
      * Call for `rm_frame_frame_local_stiffness_propagate`.
      * @param value number
      * @param stdDev standard deviation
@@ -1651,7 +1651,7 @@ object Frame {
     }
 
     /**
-     * /** frame local geometric stiffness with measured inputs (the plain call is above).
+     * frame local geometric stiffness with measured inputs (the plain call is above).
      * Call for `rm_frame_frame_local_geometric_stiffness_u`.
      * @param n force
      * @param l length
@@ -1663,7 +1663,7 @@ object Frame {
     }
 
     /**
-     * /** frame local geometric stiffness with arrays and a correlation matrix.
+     * frame local geometric stiffness with arrays and a correlation matrix.
      * Call for `rm_frame_frame_local_geometric_stiffness_propagate`.
      * @param value number
      * @param stdDev standard deviation
@@ -1676,7 +1676,7 @@ object Frame {
     }
 
     /**
-     * /** released local stiffness with measured inputs (the plain call is above).
+     * released local stiffness with measured inputs (the plain call is above).
      * Call for `rm_frame_released_local_stiffness_u`.
      * @param e force per area
      * @param a area
@@ -1691,7 +1691,7 @@ object Frame {
     }
 
     /**
-     * /** released local stiffness with arrays and a correlation matrix.
+     * released local stiffness with arrays and a correlation matrix.
      * Call for `rm_frame_released_local_stiffness_propagate`.
      * @param value number
      * @param stdDev standard deviation
@@ -1705,7 +1705,7 @@ object Frame {
     }
 
     /**
-     * /** timoshenko local stiffness with measured inputs (the plain call is above).
+     * timoshenko local stiffness with measured inputs (the plain call is above).
      * Call for `rm_frame_timoshenko_local_stiffness_u`.
      * @param e force per area
      * @param g force per area
@@ -1721,7 +1721,7 @@ object Frame {
     }
 
     /**
-     * /** timoshenko local stiffness with arrays and a correlation matrix.
+     * timoshenko local stiffness with arrays and a correlation matrix.
      * Call for `rm_frame_timoshenko_local_stiffness_propagate`.
      * @param value number
      * @param stdDev standard deviation
@@ -1734,7 +1734,7 @@ object Frame {
     }
 
     /**
-     * /** spring local stiffness with measured inputs (the plain call is above).
+     * spring local stiffness with measured inputs (the plain call is above).
      * Call for `rm_frame_spring_local_stiffness_u`.
      * @param e force per area
      * @param a area
@@ -1750,7 +1750,7 @@ object Frame {
     }
 
     /**
-     * /** spring local stiffness with arrays and a correlation matrix.
+     * spring local stiffness with arrays and a correlation matrix.
      * Call for `rm_frame_spring_local_stiffness_propagate`.
      * @param value number
      * @param stdDev standard deviation
@@ -1763,7 +1763,7 @@ object Frame {
     }
 
     /**
-     * /** inclined rotation with measured inputs (the plain call is above).
+     * inclined rotation with measured inputs (the plain call is above).
      * Call for `rm_frame_inclined_rotation_u`.
      * @param cos number
      * @param sin number
@@ -1775,7 +1775,7 @@ object Frame {
     }
 
     /**
-     * /** inclined rotation with arrays and a correlation matrix.
+     * inclined rotation with arrays and a correlation matrix.
      * Call for `rm_frame_inclined_rotation_propagate`.
      * @param value number
      * @param stdDev standard deviation
@@ -1788,7 +1788,7 @@ object Frame {
     }
 
     /**
-     * /** fef uniform with measured inputs (the plain call is above).
+     * fef uniform with measured inputs (the plain call is above).
      * Call for `rm_frame_fef_uniform_u`.
      * @param w force per length
      * @param l length
@@ -1800,7 +1800,7 @@ object Frame {
     }
 
     /**
-     * /** fef uniform with arrays and a correlation matrix.
+     * fef uniform with arrays and a correlation matrix.
      * Call for `rm_frame_fef_uniform_propagate`.
      * @param value number
      * @param stdDev standard deviation
@@ -1813,7 +1813,7 @@ object Frame {
     }
 
     /**
-     * /** fef partial uniform with measured inputs (the plain call is above).
+     * fef partial uniform with measured inputs (the plain call is above).
      * Call for `rm_frame_fef_partial_uniform_u`.
      * @param w force per length
      * @param a area
@@ -1827,7 +1827,7 @@ object Frame {
     }
 
     /**
-     * /** fef partial uniform with arrays and a correlation matrix.
+     * fef partial uniform with arrays and a correlation matrix.
      * Call for `rm_frame_fef_partial_uniform_propagate`.
      * @param value number
      * @param stdDev standard deviation
@@ -1840,7 +1840,7 @@ object Frame {
     }
 
     /**
-     * /** fef point with measured inputs (the plain call is above).
+     * fef point with measured inputs (the plain call is above).
      * Call for `rm_frame_fef_point_u`.
      * @param p force
      * @param a area
@@ -1853,7 +1853,7 @@ object Frame {
     }
 
     /**
-     * /** fef point with arrays and a correlation matrix.
+     * fef point with arrays and a correlation matrix.
      * Call for `rm_frame_fef_point_propagate`.
      * @param value number
      * @param stdDev standard deviation
@@ -1866,7 +1866,7 @@ object Frame {
     }
 
     /**
-     * /** fef couple with measured inputs (the plain call is above).
+     * fef couple with measured inputs (the plain call is above).
      * Call for `rm_frame_fef_couple_u`.
      * @param m force times length
      * @param a area
@@ -1879,7 +1879,7 @@ object Frame {
     }
 
     /**
-     * /** fef couple with arrays and a correlation matrix.
+     * fef couple with arrays and a correlation matrix.
      * Call for `rm_frame_fef_couple_propagate`.
      * @param value number
      * @param stdDev standard deviation
@@ -1892,7 +1892,7 @@ object Frame {
     }
 
     /**
-     * /** fef linear with measured inputs (the plain call is above).
+     * fef linear with measured inputs (the plain call is above).
      * Call for `rm_frame_fef_linear_u`.
      * @param w1 force per length
      * @param w2 force per length
@@ -1907,7 +1907,7 @@ object Frame {
     }
 
     /**
-     * /** fef linear with arrays and a correlation matrix.
+     * fef linear with arrays and a correlation matrix.
      * Call for `rm_frame_fef_linear_propagate`.
      * @param value number
      * @param stdDev standard deviation
@@ -1920,7 +1920,7 @@ object Frame {
     }
 
     /**
-     * /** fef axial uniform with measured inputs (the plain call is above).
+     * fef axial uniform with measured inputs (the plain call is above).
      * Call for `rm_frame_fef_axial_uniform_u`.
      * @param n force
      * @param l length
@@ -1932,7 +1932,7 @@ object Frame {
     }
 
     /**
-     * /** fef axial uniform with arrays and a correlation matrix.
+     * fef axial uniform with arrays and a correlation matrix.
      * Call for `rm_frame_fef_axial_uniform_propagate`.
      * @param value number
      * @param stdDev standard deviation
@@ -1945,7 +1945,7 @@ object Frame {
     }
 
     /**
-     * /** fef axial point with measured inputs (the plain call is above).
+     * fef axial point with measured inputs (the plain call is above).
      * Call for `rm_frame_fef_axial_point_u`.
      * @param p force
      * @param a area
@@ -1958,7 +1958,7 @@ object Frame {
     }
 
     /**
-     * /** fef axial point with arrays and a correlation matrix.
+     * fef axial point with arrays and a correlation matrix.
      * Call for `rm_frame_fef_axial_point_propagate`.
      * @param value number
      * @param stdDev standard deviation
@@ -1971,7 +1971,7 @@ object Frame {
     }
 
     /**
-     * /** fef thermal with measured inputs (the plain call is above).
+     * fef thermal with measured inputs (the plain call is above).
      * Call for `rm_frame_fef_thermal_u`.
      * @param e force per area
      * @param a area
@@ -1988,7 +1988,7 @@ object Frame {
     }
 
     /**
-     * /** fef thermal with arrays and a correlation matrix.
+     * fef thermal with arrays and a correlation matrix.
      * Call for `rm_frame_fef_thermal_propagate`.
      * @param value number
      * @param stdDev standard deviation
@@ -2001,7 +2001,7 @@ object Frame {
     }
 
     /**
-     * /** frame3d local stiffness with measured inputs (the plain call is above).
+     * frame3d local stiffness with measured inputs (the plain call is above).
      * Call for `rm_frame_frame3d_local_stiffness_u`.
      * @param e force per area
      * @param g force per area
@@ -2018,7 +2018,7 @@ object Frame {
     }
 
     /**
-     * /** frame3d local stiffness with arrays and a correlation matrix.
+     * frame3d local stiffness with arrays and a correlation matrix.
      * Call for `rm_frame_frame3d_local_stiffness_propagate`.
      * @param value number
      * @param stdDev standard deviation
@@ -2031,7 +2031,7 @@ object Frame {
     }
 
     /**
-     * /** frame3d amplify p delta af with measured inputs (the plain call is above).
+     * frame3d amplify p delta af with measured inputs (the plain call is above).
      * Call for `rm_frame_frame3d_amplify_p_delta_af_u`.
      * @param firstOrder see the Java method
      * @param p force
@@ -2044,7 +2044,7 @@ object Frame {
     }
 
     /**
-     * /** frame3d amplify p delta af with arrays and a correlation matrix.
+     * frame3d amplify p delta af with arrays and a correlation matrix.
      * Call for `rm_frame_frame3d_amplify_p_delta_af_propagate`.
      * @param value number
      * @param stdDev standard deviation
@@ -2057,7 +2057,7 @@ object Frame {
     }
 
     /**
-     * /** frame global stiffness with measured inputs (the plain call is above).
+     * frame global stiffness with measured inputs (the plain call is above).
      * Call for `rm_frame_frame_global_stiffness_u`.
      * @param e force per area
      * @param a area
@@ -2074,7 +2074,7 @@ object Frame {
     }
 
     /**
-     * /** frame global stiffness with arrays and a correlation matrix.
+     * frame global stiffness with arrays and a correlation matrix.
      * Call for `rm_frame_frame_global_stiffness_propagate`.
      * @param value number
      * @param stdDev standard deviation
@@ -2087,7 +2087,7 @@ object Frame {
     }
 
     /**
-     * /** truss global stiffness with measured inputs (the plain call is above).
+     * truss global stiffness with measured inputs (the plain call is above).
      * Call for `rm_frame_truss_global_stiffness_u`.
      * @param e force per area
      * @param a area
@@ -2103,7 +2103,7 @@ object Frame {
     }
 
     /**
-     * /** truss global stiffness with arrays and a correlation matrix.
+     * truss global stiffness with arrays and a correlation matrix.
      * Call for `rm_frame_truss_global_stiffness_propagate`.
      * @param value number
      * @param stdDev standard deviation
@@ -2116,7 +2116,7 @@ object Frame {
     }
 
     /**
-     * /** frame global geometric stiffness with measured inputs (the plain call is above).
+     * frame global geometric stiffness with measured inputs (the plain call is above).
      * Call for `rm_frame_frame_global_geometric_stiffness_u`.
      * @param n force
      * @param s0 see the Java method
@@ -2131,7 +2131,7 @@ object Frame {
     }
 
     /**
-     * /** frame global geometric stiffness with arrays and a correlation matrix.
+     * frame global geometric stiffness with arrays and a correlation matrix.
      * Call for `rm_frame_frame_global_geometric_stiffness_propagate`.
      * @param value number
      * @param stdDev standard deviation
@@ -2144,7 +2144,7 @@ object Frame {
     }
 
     /**
-     * /** frame3d global stiffness with measured inputs (the plain call is above).
+     * frame3d global stiffness with measured inputs (the plain call is above).
      * Call for `rm_frame_frame3d_global_stiffness_u`.
      * @param e force per area
      * @param g force per area
@@ -2169,7 +2169,7 @@ object Frame {
     }
 
     /**
-     * /** frame3d global stiffness with arrays and a correlation matrix.
+     * frame3d global stiffness with arrays and a correlation matrix.
      * Call for `rm_frame_frame3d_global_stiffness_propagate`.
      * @param value number
      * @param stdDev standard deviation
@@ -2182,7 +2182,7 @@ object Frame {
     }
 
     /**
-     * /** local load with measured inputs (the plain call is above).
+     * local load with measured inputs (the plain call is above).
      * Call for `rm_frame_local_load_u`.
      * @param qx force per length
      * @param qy force per length
@@ -2198,7 +2198,7 @@ object Frame {
     }
 
     /**
-     * /** local load with arrays and a correlation matrix.
+     * local load with arrays and a correlation matrix.
      * Call for `rm_frame_local_load_propagate`.
      * @param value number
      * @param stdDev standard deviation
@@ -2211,7 +2211,7 @@ object Frame {
     }
 
     /**
-     * /** projected load with measured inputs (the plain call is above).
+     * projected load with measured inputs (the plain call is above).
      * Call for `rm_frame_projected_load_u`.
      * @param qy force per length
      * @param s0 see the Java method
@@ -2226,7 +2226,7 @@ object Frame {
     }
 
     /**
-     * /** projected load with arrays and a correlation matrix.
+     * projected load with arrays and a correlation matrix.
      * Call for `rm_frame_projected_load_propagate`.
      * @param value number
      * @param stdDev standard deviation
@@ -2239,7 +2239,7 @@ object Frame {
     }
 
     /**
-     * /** timoshenko global stiffness with measured inputs (the plain call is above).
+     * timoshenko global stiffness with measured inputs (the plain call is above).
      * Call for `rm_frame_timoshenko_global_stiffness_u`.
      * @param e force per area
      * @param g force per area
@@ -2258,7 +2258,7 @@ object Frame {
     }
 
     /**
-     * /** timoshenko global stiffness with arrays and a correlation matrix.
+     * timoshenko global stiffness with arrays and a correlation matrix.
      * Call for `rm_frame_timoshenko_global_stiffness_propagate`.
      * @param value number
      * @param stdDev standard deviation
@@ -2271,7 +2271,7 @@ object Frame {
     }
 
     /**
-     * /** released fixed end with measured inputs (the plain call is above).
+     * released fixed end with measured inputs (the plain call is above).
      * Call for `rm_frame_released_fixed_end_u`.
      * @param l length
      * @param f0 see the Java method
@@ -2289,7 +2289,7 @@ object Frame {
     }
 
     /**
-     * /** released fixed end with arrays and a correlation matrix.
+     * released fixed end with arrays and a correlation matrix.
      * Call for `rm_frame_released_fixed_end_propagate`.
      * @param value number
      * @param stdDev standard deviation
@@ -2303,7 +2303,7 @@ object Frame {
     }
 
     /**
-     * /** spring fixed end with measured inputs (the plain call is above).
+     * spring fixed end with measured inputs (the plain call is above).
      * Call for `rm_frame_spring_fixed_end_u`.
      * @param e force per area
      * @param i length to the fourth power
@@ -2324,7 +2324,7 @@ object Frame {
     }
 
     /**
-     * /** spring fixed end with arrays and a correlation matrix.
+     * spring fixed end with arrays and a correlation matrix.
      * Call for `rm_frame_spring_fixed_end_propagate`.
      * @param value number
      * @param stdDev standard deviation
@@ -2337,7 +2337,7 @@ object Frame {
     }
 
     /**
-     * /** section forces with measured inputs (the plain call is above).
+     * section forces with measured inputs (the plain call is above).
      * Call for `rm_frame_section_forces_u`.
      * @param q0 see the Java method
      * @param q1 see the Java method
@@ -2357,7 +2357,7 @@ object Frame {
     }
 
     /**
-     * /** section forces with arrays and a correlation matrix.
+     * section forces with arrays and a correlation matrix.
      * Call for `rm_frame_section_forces_propagate`.
      * @param value number
      * @param stdDev standard deviation
@@ -2370,7 +2370,7 @@ object Frame {
     }
 
     /**
-     * /** section deflection with measured inputs (the plain call is above).
+     * section deflection with measured inputs (the plain call is above).
      * Call for `rm_frame_section_deflection_u`.
      * @param d0 see the Java method
      * @param d1 see the Java method
@@ -2391,7 +2391,7 @@ object Frame {
     }
 
     /**
-     * /** section deflection with arrays and a correlation matrix.
+     * section deflection with arrays and a correlation matrix.
      * Call for `rm_frame_section_deflection_propagate`.
      * @param value number
      * @param stdDev standard deviation
@@ -2404,7 +2404,7 @@ object Frame {
     }
 
     /**
-     * /** section forces point with measured inputs (the plain call is above).
+     * section forces point with measured inputs (the plain call is above).
      * Call for `rm_frame_section_forces_point_u`.
      * @param q0 see the Java method
      * @param q1 see the Java method
@@ -2424,7 +2424,7 @@ object Frame {
     }
 
     /**
-     * /** section forces point with arrays and a correlation matrix.
+     * section forces point with arrays and a correlation matrix.
      * Call for `rm_frame_section_forces_point_propagate`.
      * @param value number
      * @param stdDev standard deviation
@@ -2437,7 +2437,7 @@ object Frame {
     }
 
     /**
-     * /** section forces couple with measured inputs (the plain call is above).
+     * section forces couple with measured inputs (the plain call is above).
      * Call for `rm_frame_section_forces_couple_u`.
      * @param q0 see the Java method
      * @param q1 see the Java method
@@ -2457,7 +2457,7 @@ object Frame {
     }
 
     /**
-     * /** section forces couple with arrays and a correlation matrix.
+     * section forces couple with arrays and a correlation matrix.
      * Call for `rm_frame_section_forces_couple_propagate`.
      * @param value number
      * @param stdDev standard deviation
@@ -2470,7 +2470,7 @@ object Frame {
     }
 
     /**
-     * /** section forces linear with measured inputs (the plain call is above).
+     * section forces linear with measured inputs (the plain call is above).
      * Call for `rm_frame_section_forces_linear_u`.
      * @param q0 see the Java method
      * @param q1 see the Java method
@@ -2492,7 +2492,7 @@ object Frame {
     }
 
     /**
-     * /** section forces linear with arrays and a correlation matrix.
+     * section forces linear with arrays and a correlation matrix.
      * Call for `rm_frame_section_forces_linear_propagate`.
      * @param value number
      * @param stdDev standard deviation
@@ -2505,7 +2505,7 @@ object Frame {
     }
 
     /**
-     * /** section deflection point with measured inputs (the plain call is above).
+     * section deflection point with measured inputs (the plain call is above).
      * Call for `rm_frame_section_deflection_point_u`.
      * @param d0 see the Java method
      * @param d1 see the Java method
@@ -2527,7 +2527,7 @@ object Frame {
     }
 
     /**
-     * /** section deflection point with arrays and a correlation matrix.
+     * section deflection point with arrays and a correlation matrix.
      * Call for `rm_frame_section_deflection_point_propagate`.
      * @param value number
      * @param stdDev standard deviation
@@ -2540,7 +2540,7 @@ object Frame {
     }
 
     /**
-     * /** section deflection couple with measured inputs (the plain call is above).
+     * section deflection couple with measured inputs (the plain call is above).
      * Call for `rm_frame_section_deflection_couple_u`.
      * @param d0 see the Java method
      * @param d1 see the Java method
@@ -2562,7 +2562,7 @@ object Frame {
     }
 
     /**
-     * /** section deflection couple with arrays and a correlation matrix.
+     * section deflection couple with arrays and a correlation matrix.
      * Call for `rm_frame_section_deflection_couple_propagate`.
      * @param value number
      * @param stdDev standard deviation
@@ -2575,7 +2575,7 @@ object Frame {
     }
 
     /**
-     * /** section deflection linear with measured inputs (the plain call is above).
+     * section deflection linear with measured inputs (the plain call is above).
      * Call for `rm_frame_section_deflection_linear_u`.
      * @param d0 see the Java method
      * @param d1 see the Java method
@@ -2599,7 +2599,7 @@ object Frame {
     }
 
     /**
-     * /** section deflection linear with arrays and a correlation matrix.
+     * section deflection linear with arrays and a correlation matrix.
      * Call for `rm_frame_section_deflection_linear_propagate`.
      * @param value number
      * @param stdDev standard deviation

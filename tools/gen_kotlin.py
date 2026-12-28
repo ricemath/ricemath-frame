@@ -301,12 +301,15 @@ def summary_of(prefix: str) -> str:
     block = prefix[comment:prefix.rfind("*/")]
     lines: list[str] = []
     for raw in block.splitlines():
-        line = raw.strip().lstrip("*").strip()
+        line = raw.strip()
+        if line.startswith("/**"):
+            line = line[3:].strip()
+        line = line.lstrip("*").strip()
         if line.startswith("@"):
             break
-        if line and line != "/**":
+        if line:
             lines.append(line)
-    text = " ".join(lines).strip()
+    text = " ".join(lines).strip().replace("*/", "").replace("$", "")
     return text or "Call the Java method."
 
 
@@ -1150,22 +1153,22 @@ def split_statements(body: str) -> list[str]:
     return parts
 
 
-def unwrap(stmt: str) -> str:
-    """Remove block braces that wrap a statement."""
+def peel(stmt: str) -> tuple[str, str, str]:
+    """Return leading braces, the statement and extra trailing braces."""
     text = stmt.strip()
-    changed = True
-    while changed and text:
-        changed = False
-        if text[0] in "{}":
-            text = text[1:].strip()
-            changed = True
-            continue
+    lead: list[str] = []
+    while text[:1] in "{}":
+        lead.append(text[0])
+        text = text[1:].strip()
+    trail: list[str] = []
+    extra_close = text.endswith("}") and text.count("}") > text.count("{")
+    extra_open = text.endswith("{") and text.count("{") > text.count("}")
+    while text and (extra_close or extra_open):
+        trail.append(text[-1])
+        text = text[:-1].strip()
         extra_close = text.endswith("}") and text.count("}") > text.count("{")
         extra_open = text.endswith("{") and text.count("{") > text.count("}")
-        if extra_close or extra_open:
-            text = text[:-1].strip()
-            changed = True
-    return text
+    return "".join(lead), text, "".join(reversed(trail))
 
 
 def main_body(text: str) -> str:
@@ -1217,6 +1220,24 @@ def compared_names(statements: list[str]) -> list[str]:
     return names
 
 
+def indent(depth: int) -> str:
+    """Return the indent of one generated line."""
+    return "    " * depth
+
+
+def emit_braces(lines: list[str], braces: str, depth: int) -> int:
+    """Append block braces and return the new depth."""
+    current = depth
+    for brace in braces:
+        if brace == "{":
+            lines.append(indent(current) + "{")
+            current += 1
+        elif current > 1:
+            current -= 1
+            lines.append(indent(current) + "}")
+    return current
+
+
 def render_replay(reference: str, methods: list[Method], covered: list[str]) -> str:
     """Return Replay.kt."""
     grouped: dict[str, list[Method]] = {}
@@ -1259,14 +1280,19 @@ def render_replay(reference: str, methods: list[Method], covered: list[str]) -> 
         "    }",
     ])
     emitted: list[str] = []
+    depth = 1
     for raw in split_statements(main_body(reference)):
-        stmt = unwrap(raw)
-        if not stmt:
-            continue
-        code = convert_statement(stmt, grouped)
-        if code:
-            lines.append("    " + code)
-            emitted.append(code)
+        lead, stmt, trail = peel(raw)
+        depth = emit_braces(lines, lead, depth)
+        if stmt:
+            code = convert_statement(stmt, grouped)
+            if code:
+                lines.append(indent(depth) + code)
+                emitted.append(code)
+        depth = emit_braces(lines, trail, depth)
+    while depth > 1:
+        depth -= 1
+        lines.append(indent(depth) + "}")
     if not any(item.startswith("compare(") for item in emitted):
         die("replay converted no comparisons")
     seen = set(compared_names(emitted))
