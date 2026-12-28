@@ -18,7 +18,7 @@ Sources: 63 of 63 public functions have a complete source and method record; the
 - `no_std` with no allocation: all work memory is in slices that the caller owns.
 - Without `simd`, the crate has `#![forbid(unsafe_code)]`. The optional SIMD kernels use unsafe intrinsics.
 - `f32` and `f64`: both types implement the sealed `Float` trait.
-- One dependency: `libm`, for transcendental math.
+- Two dependencies: `libm`, for transcendental math, and `ricemath-core`, for shared measured-value types.
 - Pure mechanics: the crate makes no design check against a standard.
 
 ## Install
@@ -1596,7 +1596,7 @@ The methods are standard textbook mechanics:
 - a dense LDLᵀ solve.
 
 The book *Matrix Structural Analysis* by McGuire, Gallagher and Ziemian names the general method. No author of this crate read it, a paper or a design standard. The code is new. No code of another solver was copied or ported.
-The checks use mpmath, numpy and scipy (BSD-3-Clause) for values only. The library uses one dependency, `libm` (MIT OR Apache-2.0).
+The checks use mpmath, numpy and scipy (BSD-3-Clause) for values only. The library uses two dependencies: `libm` (MIT OR Apache-2.0), for transcendental math, and `ricemath-core`, for the shared measured-value types.
 
 [PROVENANCE.md](https://github.com/ricemath/ricemath-frame/blob/main/PROVENANCE.md) gives each source, its licence and its read status in a table.
 
