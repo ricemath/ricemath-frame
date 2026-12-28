@@ -646,7 +646,7 @@ def render_types() -> str:
         "    if (fixed != null && fixed.size == size) {",
         "        return fixed",
         "    }",
-        "    return List(size) { index -> \"v\" + index }",
+        '    return List(size) { index -> "v" + index }',
         "}",
         "",
         "/** Wrap a Java double array. */",
@@ -668,28 +668,28 @@ def render_types() -> str:
         "private fun indexOf(names: List<String>, name: String): Int {",
         "    val index = names.indexOf(name)",
         "    if (index < 0) {",
-        "        val message = \"no field \" + name",
+        '        val message = "no field " + name',
         "        throw IllegalArgumentException(message)",
         "    }",
         "    return index",
         "}",
         "",
         "private fun renderDoubles(names: List<String>, values: DoubleArray): String {",
-        "    return names.indices.joinToString(\", \") { index ->",
-        "        names[index] + \"=\" + values[index]",
+        '    return names.indices.joinToString(", ") { index ->',
+        '        names[index] + "=" + values[index]',
         "    }",
         "}",
         "",
         "private fun renderFloats(names: List<String>, values: FloatArray): String {",
-        "    return names.indices.joinToString(\", \") { index ->",
-        "        names[index] + \"=\" + values[index]",
+        '    return names.indices.joinToString(", ") { index ->',
+        '        names[index] + "=" + values[index]',
         "    }",
         "}",
         "",
         "private fun renderUncertain(names: List<String>, items: List<Uncertain>): String {",
-        "    return names.indices.joinToString(\", \") { index ->",
+        '    return names.indices.joinToString(", ") { index ->',
         "        val item = items[index]",
-        "        names[index] + \"=\" + item.value + \" +/- \" + item.stdDev",
+        '        names[index] + "=" + item.value + " +/- " + item.stdDev',
         "    }",
         "}",
         "",
@@ -969,7 +969,7 @@ class Scan:
 
     def render_ctor(self, type_name: str, args: list[Expr]) -> Expr:
         """Return a Kotlin constructor call."""
-        simple = type_name.split(".")[-1]
+        simple = type_name.rsplit(".", maxsplit=1)[-1]
         types = CTORS.get(simple)
         if types is None:
             die("no constructor for " + simple)
@@ -981,7 +981,7 @@ class Scan:
 
     def render_init(self, type_name: str, args: list[Expr]) -> Expr:
         """Return a Kotlin array builder."""
-        simple = type_name.split(".")[-1]
+        simple = type_name.rsplit(".", maxsplit=1)[-1]
         kind, maker, target = init_kind(simple)
         if target:
             fitted = [fit(arg, target) for arg in args]
@@ -1029,7 +1029,7 @@ def init_kind(simple: str) -> tuple[str, str, str]:
 
 def blank_array(type_name: str, size: Expr) -> Expr:
     """Return an empty Kotlin array of one size."""
-    simple = type_name.split(".")[-1]
+    simple = type_name.rsplit(".", maxsplit=1)[-1]
     makers = {
         "double": ("DoubleArray", "double[]"),
         "float": ("FloatArray", "float[]"),
@@ -1216,7 +1216,7 @@ def render_replay(reference: str, methods: list[Method], covered: list[str]) -> 
         "    val rows = Files.readAllLines(Path.of(path))",
         "    var row = 0",
         "    fun compare(name: String, vararg parts: Any?) {",
-        "        val fields = rows[row].split(\"\\t\")",
+        '        val fields = rows[row].split("\\t")',
         "        row += 1",
         "        if (fields[0] != name) {",
         "            val message = name",
@@ -1227,7 +1227,7 @@ def render_replay(reference: str, methods: list[Method], covered: list[str]) -> 
         "            flatten(part, got)",
         "        }",
         "        if (got.size != fields.size - 1) {",
-        "            val message = \"output count \" + name",
+        '            val message = "output count " + name',
         "            throw IllegalStateException(message)",
         "        }",
         "        for (index in got.indices) {",
@@ -1235,7 +1235,7 @@ def render_replay(reference: str, methods: list[Method], covered: list[str]) -> 
         "            val left = java.lang.Double.doubleToLongBits(got[index])",
         "            val right = java.lang.Double.doubleToLongBits(want)",
         "            if (left != right) {",
-        "                val message = name + \" got \" + got[index] + \" expected \" + want",
+        '                val message = name + " got " + got[index] + " expected " + want',
         "                throw IllegalStateException(message)",
         "            }",
         "        }",
@@ -1255,19 +1255,19 @@ def render_replay(reference: str, methods: list[Method], covered: list[str]) -> 
     seen = set(compared_names(emitted))
     lines.extend([
         "    if (row != rows.size) {",
-        "        val message = \"reference row count\"",
+        '        val message = "reference row count"',
         "        throw IllegalStateException(message)",
         "    }",
     ])
     for name in covered:
         if name not in seen:
             lines.append(
-                "    println(\"no replay data: "
+                '    println("no replay data: '
                 + name
-                + ": the Java reference test does not compare this function\")"
+                + ': the Java reference test does not compare this function")'
             )
     lines.extend([
-        "    println(\"C reference: \" + row + \" functions passed\")",
+        '    println("C reference: " + row + " functions passed")',
         "}",
         "",
         "private fun flatten(part: Any?, out: MutableList<Double>) {",
@@ -1284,7 +1284,7 @@ def render_replay(reference: str, methods: list[Method], covered: list[str]) -> 
         "        is Long -> out.add(part.toDouble())",
         "        is Int -> out.add(part.toDouble())",
         "        else -> {",
-        "            val message = \"cannot read \" + part.javaClass.name",
+        '            val message = "cannot read " + part.javaClass.name',
         "            throw IllegalStateException(message)",
         "        }",
         "    }",
