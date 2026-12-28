@@ -13,8 +13,10 @@ import com.ricemath.frame.Uncertain as JUncertain
  * @property stdDev the standard deviation, not negative
  */
 data class Measured(val value: Double, val stdDev: Double = 0.0) {
+    private val javaForm: JMeasured = JMeasured(value, stdDev)
+
     /** Return the Java measured value. */
-    fun toJava(): JMeasured = JMeasured(value, stdDev)
+    fun toJava(): JMeasured = javaForm
 }
 
 /**
