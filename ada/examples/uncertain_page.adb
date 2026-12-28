@@ -3,20 +3,18 @@ with Ada.Long_Float_Text_IO;
 with Ricemath_Frame.Uncertain; use Ricemath_Frame.Uncertain;
 
 --  The uncertain program of docs/ada.md, section "Numbers with an uncertainty".
---  The gate builds it with the command of that page and compares the output.
+--  The gate builds it with the command of that page and compares the output
+--  with the output block of that page.
 procedure Uncertain_Page is
-   procedure Show (Item : Output) is
-   begin
-      Ada.Long_Float_Text_IO.Put (Item.Value, Fore => 1, Aft => 3, Exp => 0);
-      Ada.Long_Float_Text_IO.Put (Item.Std_Dev, Fore => 1, Aft => 3, Exp => 0);
-      New_Line;
-   end Show;
-
    U : constant Result :=
      Fef_Uniform ((-5.0, 0.25), (4.0, 0.1));
 begin
-   Put_Line ("-- value and standard deviation of each end");
-   Show (U.Items (1));
-   Show (U.Items (2));
-   Put_Line ("-- note of the first end: '" & Image (U.Items (1)) & "'");
+   Put_Line ("end  value  std_dev");
+   for K in U.Items'Range loop
+      Put (K'Image & " ");
+      Ada.Long_Float_Text_IO.Put (U.Items (K).Value, Fore => 1, Aft => 3, Exp => 0);
+      Put (" ");
+      Ada.Long_Float_Text_IO.Put (U.Items (K).Std_Dev, Fore => 1, Aft => 3, Exp => 0);
+      Put_Line (" " & Image (U.Items (K)));
+   end loop;
 end Uncertain_Page;
