@@ -194,7 +194,7 @@ def match_param(raw: str) -> Param:
     fail("unknown parameter: " + raw)
 
 
-def param_from(kind: str, found: re.MULTILINEatch[str], count: int) -> Param:
+def param_from(kind: str, found: re.Match[str], count: int) -> Param:
     """Build a Param from one successful match."""
     if kind == "detail":
         return Param(kind, found.group(1), "rm_frame_error_detail")
@@ -523,7 +523,10 @@ def emit_propagate(func: Func, by_name: dict[str, Func]) -> str:
         f"        Library::needCount($stdDev, {n_in}, 'stdDev');",
         f"        $cValue = Library::putFloats($ffi, $value, '{ctype}');",
         f"        $cDev = Library::putFloats($ffi, $stdDev, '{ctype}');",
-        "        $cCorr = $corr === null ? null : Library::putFloats($ffi, $corr, '" + ctype + "');",
+        (
+            "        $cCorr = $corr === null ? null : "
+            f"Library::putFloats($ffi, $corr, '{ctype}');"
+        ),
         f"        $outValue = $ffi->new('{ctype}[{n_out}]');",
         f"        $outDev = $ffi->new('{ctype}[{n_out}]');",
         f"        $outNote = $ffi->new('{note}[{n_out}]');",
@@ -591,10 +594,10 @@ def root_functions(text: str) -> list[str]:
     """Return public function names re-exported by the crate root."""
     names: list[str] = []
     for body in re.findall(r"^pub use [\w:]+::\{?([^;]*?)\}?;", text, flags=re.MULTILINE):
-        for part in body.split(","):
-            part = part.strip()
-            if re.fullmatch(r"[a-z][a-z0-9_]*", part):
-                names.append(part)
+        for raw in body.split(","):
+            name = raw.strip()
+            if re.fullmatch(r"[a-z][a-z0-9_]*", name):
+                names.append(name)
     return names
 
 
@@ -651,19 +654,31 @@ def synth_inputs(func: Func, base: str) -> str:
     return ", ".join(parts)
 
 
+def result_of(param: Param) -> str:
+    """Return the result words of one output parameter."""
+    counted = {
+        "array_out": f"{param.count} numbers",
+        "measured_out": (
+            f"{param.count} values, each with a standard deviation and a note"
+        ),
+    }
+    fixed = {
+        "measured_one": "one value, a standard deviation and a note",
+        "scalar_out": "one number",
+        "int_out_return": "one count",
+        "int_out_ref": "one count",
+    }
+    if param.kind in counted:
+        return counted[param.kind]
+    return fixed.get(param.kind, "")
+
+
 def synth_result(func: Func) -> str:
     """Describe the result when functions.md has no row."""
     for param in func.params:
-        if param.kind == "array_out":
-            return f"{param.count} numbers"
-        if param.kind == "measured_out":
-            return f"{param.count} values, each with a standard deviation and a note"
-        if param.kind == "measured_one":
-            return "one value, a standard deviation and a note"
-        if param.kind == "scalar_out":
-            return "one number"
-        if param.kind in {"int_out_return", "int_out_ref"}:
-            return "one count"
+        text = result_of(param)
+        if text:
+            return text
     if func.ret == "const char *":
         return "text"
     if func.ret == "int32_t":
@@ -687,10 +702,9 @@ def function_table(funcs: list[Func], plain: dict[str, dict[str, str]]) -> str:
             groups[base] = []
         groups[base].append(func)
     for title in plain:
-        if "batch" in title or "bulk" in title:
-            if title not in groups:
-                order.append(title)
-                groups[title] = []
+        if ("batch" in title or "bulk" in title) and title not in groups:
+            order.append(title)
+            groups[title] = []
     rows = [
         "Each row is one function. The float form and the uncertain form share that row.",
         "A batch call has its own row.",
@@ -698,27 +712,31 @@ def function_table(funcs: list[Func], plain: dict[str, dict[str, str]]) -> str:
         "| Function | Inputs | Result |",
         "| --- | --- | --- |",
     ]
-    for base in order:
-        group = groups[base]
-        record = plain.get(base, {})
-        full = "rm_frame_" + base
-        rep = next((item for item in group if item.name == full), None)
-        if rep is None and group:
-            rep = group[0]
-        inputs = record.get("inputs", "")
-        result = record.get("result", "")
-        if inputs == "" and rep is not None:
-            inputs = synth_inputs(rep, base)
-        if result == "" and rep is not None:
-            result = synth_result(rep)
-        if inputs == "":
-            inputs = "see the plain words below"
-        if result == "":
-            result = "see the plain words below"
-        if len(group) > 1:
-            result = result + " Float and uncertain forms use this result unit."
-        rows.append(f"| `{base}` | {cell(inputs)} | {cell(result)} |")
+    rows.extend(
+        table_row(base, groups[base], plain.get(base, {})) for base in order
+    )
     return "\n".join(rows)
+
+
+def table_row(base: str, group: list[Func], record: dict[str, str]) -> str:
+    """Return one markdown table row."""
+    full = "rm_frame_" + base
+    rep = next((item for item in group if item.name == full), None)
+    if rep is None and group:
+        rep = group[0]
+    inputs = record.get("inputs", "")
+    result = record.get("result", "")
+    if inputs == "" and rep is not None:
+        inputs = synth_inputs(rep, base)
+    if result == "" and rep is not None:
+        result = synth_result(rep)
+    if inputs == "":
+        inputs = "see the plain words below"
+    if result == "":
+        result = "see the plain words below"
+    if len(group) > 1:
+        result = result + " Float and uncertain forms use this result unit."
+    return f"| `{base}` | {cell(inputs)} | {cell(result)} |"
 
 
 def plain_sections(lib_text: str, plain: dict[str, dict[str, str]]) -> str:
@@ -843,7 +861,7 @@ def translate_block(block: str) -> str:
     ):
         text = text.replace(f"new Frame.{old}(", f"new {old}(")
 
-    def rename(found: re.MULTILINEatch[str]) -> str:
+    def rename(found: re.Match[str]) -> str:
         name = found.group(1)
         if f32 and not name.endswith("F32"):
             name += "F32"
@@ -883,7 +901,7 @@ def replay_php(calls: str) -> str:
         "\n"
         "function fail(string $message): void\n"
         "{\n"
-        "    fwrite(STDERR, $message . \"\\n\");\n"
+        '    fwrite(STDERR, $message . "\\n");\n'
         "    exit(1);\n"
         "}\n"
         "\n"
@@ -902,7 +920,7 @@ def replay_php(calls: str) -> str:
         "    if ($row >= count($rows)) {\n"
         "        fail('extra call ' . $name);\n"
         "    }\n"
-        "    $fields = explode(\"\\t\", $rows[$row]);\n"
+        '    $fields = explode("\\t", $rows[$row]);\n'
         "    $row++;\n"
         "    if ($fields[0] !== $name) {\n"
         "        fail('expected ' . $fields[0] . ' got ' . $name);\n"
@@ -940,10 +958,11 @@ def replay_php(calls: str) -> str:
         "}\n"
         "$seen = [];\n"
         "foreach ($rows as $line) {\n"
-        "    $seen[explode(\"\\t\", $line)[0]] = true;\n"
+        '    $seen[explode("\\t", $line)[0]] = true;\n'
         "}\n"
         "$header = '';\n"
-        "foreach (['capi/include/ricemath_frame.h', 'capi/include/ricemath_frame_uncertain.h'] as $file) {\n"
+        "foreach (['capi/include/ricemath_frame.h', "
+        "'capi/include/ricemath_frame_uncertain.h'] as $file) {\n"
         "    $header .= (string) file_get_contents(dirname(__DIR__, 2) . '/' . $file);\n"
         "}\n"
         "preg_match_all('/\\brm_frame_[A-Za-z0-9_]+(?=\\s*\\()/', $header, $found);\n"
@@ -962,7 +981,7 @@ def replay_php(calls: str) -> str:
     )
 
 
-def write_files(paths: dict[Path, str], check: bool) -> int:
+def write_files(paths: dict[Path, str], *, check: bool) -> int:
     """Write each file, or fail when a file differs."""
     stale: list[str] = []
     for path, text in paths.items():
@@ -991,18 +1010,17 @@ def build(root: Path) -> dict[Path, str]:
     cleaned = clean_header(plain) + clean_header(uncertain)
     funcs = parse_functions(cleaned)
     readme = (root / "php/README.md").read_text()
-    files = {
+    return {
         root / "php/src/declarations.h": declarations(plain, uncertain),
         root / "php/src/Frame.php": frame_php(funcs),
         root / "php/tests/replay.php": replay_php(translate_java(java)),
         root / "php/README.md": splice(readme, page_block(funcs, lib_text, page_text)),
     }
-    return files
 
 
 def main() -> int:
     """Write the PHP sources, or check that they are current."""
-    return write_files(build(root_path()), "--check" in sys.argv)
+    return write_files(build(root_path()), check="--check" in sys.argv)
 
 
 if __name__ == "__main__":
