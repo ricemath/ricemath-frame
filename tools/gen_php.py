@@ -116,11 +116,6 @@ def fail(message: str) -> NoReturn:
     raise ValueError(text)
 
 
-def root_path() -> Path:
-    """Return the repository root."""
-    return Path(__file__).resolve().parent.parent
-
-
 def clean_header(text: str) -> str:
     """Drop preprocessor lines, comments and extern C from one header."""
     text = re.sub(r"/\*.*?\*/", "", text, flags=re.DOTALL)
@@ -303,42 +298,27 @@ def add_array_out(build: Build, param: Param) -> None:
 
 
 def add_ptr_in(build: Build, param: Param) -> None:
-    """Copy a whole input buffer."""
+    """Copy a whole buffer in, and back out when the kind is ptr_io."""
     temp = c_temp(param.name)
-    build.params.append(f"array ${param.name}")
+    io = param.kind == "ptr_io"
+    build.params.append(f"array {'&' if io else ''}${param.name}")
     build.setup.append(
         f"        {temp} = Library::putFloats($ffi, ${param.name}, '{param.ctype}');",
     )
     build.args.append(temp)
-
-
-def add_ptr_io(build: Build, param: Param) -> None:
-    """Copy a buffer in and write it back."""
-    temp = c_temp(param.name)
-    build.params.append(f"array &${param.name}")
-    build.setup.append(
-        f"        {temp} = Library::putFloats($ffi, ${param.name}, '{param.ctype}');",
-    )
-    build.args.append(temp)
-    build.back.append(
-        f"        ${param.name} = Library::takeFloats({temp}, count(${param.name}));",
-    )
+    if io:
+        build.back.append(
+            f"        ${param.name} = Library::takeFloats({temp}, count(${param.name}));",
+        )
 
 
 def add_scalar_out(build: Build, param: Param) -> None:
-    """Return one floating output."""
+    """Return one floating or integer output."""
     temp = c_temp(param.name)
+    php = "int" if param.kind == "int_out_return" else "float"
     build.setup.append(f"        {temp} = $ffi->new('{param.ctype}');")
     build.args.append(f"\\FFI::addr({temp})")
-    set_return(build, "float", f"(float) {temp}->cdata")
-
-
-def add_int_out_return(build: Build, param: Param) -> None:
-    """Return one integer output."""
-    temp = c_temp(param.name)
-    build.setup.append(f"        {temp} = $ffi->new('{param.ctype}');")
-    build.args.append(f"\\FFI::addr({temp})")
-    set_return(build, "int", f"(int) {temp}->cdata")
+    set_return(build, php, f"({php}) {temp}->cdata")
 
 
 def add_int_out_ref(build: Build, param: Param) -> None:
@@ -403,9 +383,9 @@ HANDLERS = {
     "array_in": add_array_in,
     "array_out": add_array_out,
     "ptr_in": add_ptr_in,
-    "ptr_io": add_ptr_io,
+    "ptr_io": add_ptr_in,
     "scalar_out": add_scalar_out,
-    "int_out_return": add_int_out_return,
+    "int_out_return": add_scalar_out,
     "int_out_ref": add_int_out_ref,
     "rows": add_rows,
     "measured": add_measured,
@@ -415,32 +395,15 @@ HANDLERS = {
 }
 
 
-def emit_text(func: Func) -> str:
-    """Return a method that returns C text."""
+def emit_plain(func: Func) -> str:
+    """Return a method with no detail struct: text or fixed integer."""
     php = php_name(func.name)
-    if func.params:
-        sig = f"int ${func.params[0].name}"
-        arg = f"${func.params[0].name}"
-    else:
-        sig = ""
-        arg = ""
+    is_text = func.ret == "const char *"
+    sig = ", ".join(f"int ${item.name}" for item in func.params[: 1 if is_text else None])
+    args = ", ".join(f"${item.name}" for item in func.params[: 1 if is_text else None])
     return (
         f"    /** Call {func.name}. */\n"
-        f"    public static function {php}({sig}): string\n"
-        "    {\n"
-        f"        return Library::open()->{func.name}({arg});\n"
-        "    }\n"
-    )
-
-
-def emit_direct(func: Func) -> str:
-    """Return a method for a fixed integer function."""
-    php = php_name(func.name)
-    sig = ", ".join(f"int ${item.name}" for item in func.params)
-    args = ", ".join(f"${item.name}" for item in func.params)
-    return (
-        f"    /** Call {func.name}. */\n"
-        f"    public static function {php}({sig}): int\n"
+        f"    public static function {php}({sig}): {'string' if is_text else 'int'}\n"
         "    {\n"
         f"        return Library::open()->{func.name}({args});\n"
         "    }\n"
@@ -466,14 +429,6 @@ def status_method(func: Func, build: Build) -> str:
         lines.append(f"        return {build.ret};")
     lines.extend(("    }", ""))
     return "\n".join(lines)
-
-
-def emit_status(func: Func) -> str:
-    """Return a method built from the parameter kinds."""
-    build = Build()
-    for param in func.params:
-        HANDLERS[param.kind](build, param)
-    return status_method(func, build)
 
 
 def emit_propagate(func: Func, by_name: dict[str, Func]) -> str:
@@ -537,11 +492,12 @@ def emit_func(func: Func, by_name: dict[str, Func]) -> str:
     """Return the PHP method of one C function."""
     if func.name.endswith("_propagate"):
         return emit_propagate(func, by_name)
-    if func.ret == "const char *":
-        return emit_text(func)
-    if not any(item.kind == "detail" for item in func.params):
-        return emit_direct(func)
-    return emit_status(func)
+    if func.ret == "const char *" or not any(item.kind == "detail" for item in func.params):
+        return emit_plain(func)
+    build = Build()
+    for param in func.params:
+        HANDLERS[param.kind](build, param)
+    return status_method(func, build)
 
 
 def frame_php(funcs: list[Func]) -> str:
@@ -567,11 +523,6 @@ def frame_php(funcs: list[Func]) -> str:
         + methods
         + "}\n"
     )
-
-
-def norm(name: str) -> str:
-    """Compare names without case and without underscores."""
-    return name.replace("_", "").lower()
 
 
 def root_functions(text: str) -> list[str]:
@@ -606,6 +557,9 @@ def read_plain(text: str) -> dict[str, dict[str, str]]:
     return out
 
 
+AREA_WORDS = ("stiffness", "thermal", "timoshenko", "spring")
+
+
 def base_of(name: str) -> str:
     """Return the plain function name shared by float and uncertain forms."""
     short = name.removeprefix("rm_frame_")
@@ -615,16 +569,6 @@ def base_of(name: str) -> str:
     return short
 
 
-def unit_for(base: str, param_name: str) -> str:
-    """Return a short unit word for one input."""
-    area_names = ("stiffness", "thermal", "timoshenko", "spring")
-    if param_name == "a" and any(word in base for word in area_names):
-        return "area"
-    if param_name == "a":
-        return "length"
-    return UNITS.get(param_name, "consistent caller units")
-
-
 def synth_inputs(func: Func, base: str) -> str:
     """Describe inputs when functions.md has no row."""
     parts: list[str] = []
@@ -632,7 +576,10 @@ def synth_inputs(func: Func, base: str) -> str:
     for param in func.params:
         if param.kind in skip:
             continue
-        parts.append(f"`{param.name}` ({unit_for(base, param.name)})")
+        unit = UNITS.get(param.name, "consistent caller units")
+        if param.name == "a":
+            unit = "area" if any(word in base for word in AREA_WORDS) else "length"
+        parts.append(f"`{param.name}` ({unit})")
     if not parts:
         return "no inputs"
     return ", ".join(parts)
@@ -725,11 +672,11 @@ def table_row(base: str, group: list[Func], record: dict[str, str]) -> str:
 
 def plain_sections(lib_text: str, plain: dict[str, dict[str, str]]) -> str:
     """Return the sections check_pages compares with functions.md."""
-    wanted = {norm(name) for name in root_functions(lib_text)}
+    wanted = {name.replace("_", "").lower() for name in root_functions(lib_text)}
     found: set[str] = set()
     chunks: list[str] = []
     for title, record in plain.items():
-        key = norm(title.split()[0])
+        key = title.split()[0].replace("_", "").lower()
         if key not in wanted:
             continue
         if record["plain"] == "":
@@ -1004,7 +951,7 @@ def build(root: Path) -> dict[Path, str]:
 
 def main() -> int:
     """Write the PHP sources, or check that they are current."""
-    return write_files(build(root_path()), check="--check" in sys.argv)
+    return write_files(build(Path(__file__).resolve().parent.parent), check="--check" in sys.argv)
 
 
 if __name__ == "__main__":
