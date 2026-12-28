@@ -1187,6 +1187,9 @@ def convert_statement(stmt: str, methods: dict[str, list[Method]]) -> str | None
             die("leftover " + stmt[:80])
         return expr.code
     die("unparsed statement " + stmt[:80])
+    return None
+
+
 def compared_names(statements: list[str]) -> list[str]:
     """Return the function names passed to compare, in order."""
     names: list[str] = []
