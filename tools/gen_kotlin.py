@@ -1156,10 +1156,13 @@ def unwrap(stmt: str) -> str:
     changed = True
     while changed and text:
         changed = False
-        if text.startswith("{") and text.count("{") > text.count("}"):
+        if text[0] in "{}":
             text = text[1:].strip()
             changed = True
-        if text.endswith("}") and text.count("}") > text.count("{"):
+            continue
+        extra_close = text.endswith("}") and text.count("}") > text.count("{")
+        extra_open = text.endswith("{") and text.count("{") > text.count("}")
+        if extra_close or extra_open:
             text = text[:-1].strip()
             changed = True
     return text
