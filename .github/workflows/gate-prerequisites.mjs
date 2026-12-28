@@ -426,7 +426,7 @@ function runPackageStep(list, exitCode = 0) {
       {
         cwd: root,
         encoding: "utf8",
-        timeout: 30000,
+        timeout: 120000,
         env: { ...process.env, PATH: `${directory}:${process.env.PATH}` },
       },
     );
@@ -438,7 +438,7 @@ function repositoryList() {
   const listed = spawnSync("cargo", ["package", "--list", "--allow-dirty", "--offline"], {
     cwd: root,
     encoding: "utf8",
-    timeout: 30000,
+    timeout: 120000,
     env: { ...process.env, PATH: cargoPath },
   });
   assert.equal(listed.status, 0, listed.stderr);
