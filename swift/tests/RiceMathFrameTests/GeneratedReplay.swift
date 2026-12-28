@@ -255,8 +255,8 @@ func replayAll(_ replay: Replay) throws {
         try replay.compare("frame3d_global_stiffness", [out.map { Double($0) }])
     }
     do {
-        let out: [Double] = try frame3dAmplifyPDeltaAf(firstOrder: 2.0, p: 1.0, pCr: 10.0)
-        try replay.compare("frame3d_amplify_p_delta_af", [out.map { Double($0) }])
+        let out: Double = try frame3dAmplifyPDeltaAf(firstOrder: 2.0, p: 1.0, pCr: 10.0)
+        try replay.compare("frame3d_amplify_p_delta_af", [[Double(out)]])
     }
     do {
         let start: [Float] = [0.0, 0.0, 0.0]
@@ -277,8 +277,8 @@ func replayAll(_ replay: Replay) throws {
         try replay.compare("frame3d_global_stiffness_f32", [out.map { Double($0) }])
     }
     do {
-        let out: [Float] = try frame3dAmplifyPDeltaAf(firstOrder: 2.0, p: 1.0, pCr: 10.0)
-        try replay.compare("frame3d_amplify_p_delta_af_f32", [out.map { Double($0) }])
+        let out: Float = try frame3dAmplifyPDeltaAf(firstOrder: 2.0, p: 1.0, pCr: 10.0)
+        try replay.compare("frame3d_amplify_p_delta_af_f32", [[Double(out)]])
     }
     do {
         let out: [Double] = try inclinedRotation(cos: 0.6, sin: 0.8)

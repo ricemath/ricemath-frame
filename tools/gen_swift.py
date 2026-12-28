@@ -434,11 +434,14 @@ def replay_block(lines: list[str], by_name: dict[str, Func]) -> str:
     out = ["    do {"]
     args = []
     result = ""
+    scalars: set[str] = set()
     for param, carg in zip(func.params, cargs, strict=False):
         if param.kind == "scalar" and param.name.endswith("_len"):
             continue
         if param.kind == "arrout" or (param.kind == "ptr" and param.name == "out"):
-            kind = "Int" if param.ctype == "size_t" else "[" + SWIFT_ARRAY[param.ctype] + "]"
+            kind = "[" + SWIFT_ARRAY[param.ctype] + "]" if param.kind == "arrout" else SWIFT_TYPE[param.ctype]
+            if param.kind == "ptr":
+                scalars.add(carg)
             result = f"        let {carg}: {kind} = try "
         elif param.kind in ("arrin", "ptr"):
             ctype, values = decls[carg]
@@ -451,7 +454,7 @@ def replay_block(lines: list[str], by_name: dict[str, Func]) -> str:
     out.append((result or "        try ") + call_text)
     parts = []
     for name in [m for line in lines for m in PRINTED.findall(line)]:
-        scalar = name in decls and decls[name][0] == "size_t"
+        scalar = name in scalars
         parts.append(f"[Double({name})]" if scalar else f"{name}.map {{ Double($0) }}")
     row = func.name.removeprefix("rm_frame_")
     out.append(f'        try replay.compare("{row}", [{", ".join(parts)}])')
