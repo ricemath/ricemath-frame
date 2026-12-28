@@ -185,30 +185,30 @@ class Expr:
     raw: str = ""
 
 
-def die(text: str) -> NoReturn:
+def _die(text: str) -> NoReturn:
     """Stop the generator."""
     message = text
     raise SystemExit(message)
 
 
-def read(path: Path) -> str:
+def _read(path: Path) -> str:
     """Return the text of one repository file."""
     return path.read_text(encoding="utf-8")
 
 
-def norm(name: str) -> str:
+def _norm(name: str) -> str:
     """Compare names without case and without underscores."""
     return name.replace("_", "").lower()
 
 
-def quote_name(name: str) -> str:
+def _quote_name(name: str) -> str:
     """Return a Kotlin identifier, quoted when it is a keyword."""
     if name in KEYWORDS:
         return "`" + name + "`"
     return name
 
 
-def base_of(c_name: str) -> str:
+def _base_of(c_name: str) -> str:
     """Return the plain function name of a C form."""
     suffixes = ("_f32_propagate", "_f32_u", "_propagate", "_f32", "_u")
     for suffix in suffixes:
@@ -271,18 +271,18 @@ def page_sections(text: str) -> dict[str, dict[str, str]]:
     return sections
 
 
-def section_for(name: str, sections: dict[str, dict[str, str]]) -> dict[str, str]:
+def _section_for(name: str, sections: dict[str, dict[str, str]]) -> dict[str, str]:
     """Return the functions.md section for one name."""
     if name in sections:
         return sections[name]
-    key = norm(name)
+    key = _norm(name)
     for header, body in sections.items():
-        if norm(header) == key:
+        if _norm(header) == key:
             return body
     return {}
 
 
-def c_name_of(body: str) -> str:
+def _c_name_of(body: str) -> str:
     """Return the C function that one Java method implements."""
     match = CALL_RE.search(body)
     if not match:
@@ -295,7 +295,7 @@ def c_name_of(body: str) -> str:
     return name
 
 
-def summary_of(prefix: str) -> str:
+def _summary_of(prefix: str) -> str:
     """Return the first sentence of a javadoc block."""
     comment = prefix.rfind("/**")
     if comment < 0:
@@ -315,7 +315,7 @@ def summary_of(prefix: str) -> str:
     return text or "Call the Java method."
 
 
-def parse_params(blob: str) -> list[Param]:
+def _parse_params(blob: str) -> list[Param]:
     """Return the parameters of one Java signature."""
     params: list[Param] = []
     depth = 0
@@ -338,7 +338,7 @@ def parse_params(blob: str) -> list[Param]:
     for part in parts:
         match = PARAM_RE.fullmatch(part.strip())
         if not match:
-            die("unparsed parameter " + part.strip())
+            _die("unparsed parameter " + part.strip())
         params.append(Param(match.group(1), match.group(2)))
     return params
 
@@ -353,41 +353,41 @@ def parse_methods(text: str) -> list[Method]:
         paren = chunk.find("(")
         brace = chunk.find("{")
         if paren < 0 or brace < 0:
-            die("method has no signature")
+            _die("method has no signature")
         head = chunk[:paren]
         name = head.split()[-1]
         jtype = " ".join(head.split()[2:-1])
-        params = parse_params(chunk[paren + 1:brace].rsplit(")", 1)[0])
+        params = _parse_params(chunk[paren + 1:brace].rsplit(")", 1)[0])
         body = chunk[brace:]
-        c_name = c_name_of(body)
+        c_name = _c_name_of(body)
         if not c_name:
-            die("no C call in " + name)
+            _die("no C call in " + name)
         methods.append(Method(
-            name, jtype, params, summary_of(text[:start]), c_name, None,
+            name, jtype, params, _summary_of(text[:start]), c_name, None,
         ))
     return methods
 
 
-def attach_sizes(methods: list[Method], sizes: dict[str, int]) -> None:
+def _attach_sizes(methods: list[Method], sizes: dict[str, int]) -> None:
     """Store the fixed output width on each method."""
     for method in methods:
-        base = base_of(method.c_name)
+        base = _base_of(method.c_name)
         if method.c_name in sizes:
             method.size = sizes[method.c_name]
         elif base in sizes:
             method.size = sizes[base]
 
 
-def kotlin_type(param: Param) -> str:
+def _kotlin_type(param: Param) -> str:
     """Return the Kotlin type of one parameter."""
     if param.name == "corr" and param.jtype == "double[]":
         return "DoubleArray?"
     if param.jtype not in TYPE_KOTLIN:
-        die("no Kotlin type for " + param.jtype)
+        _die("no Kotlin type for " + param.jtype)
     return TYPE_KOTLIN[param.jtype]
 
 
-def ordered_params(method: Method) -> list[Param]:
+def _ordered_params(method: Method) -> list[Param]:
     """Return parameters with defaults after the required ones."""
     names = {param.name for param in method.params}
     required: list[Param] = []
@@ -411,7 +411,7 @@ def ordered_params(method: Method) -> list[Param]:
     return required + optional
 
 
-def bracket_names(result: str) -> list[str]:
+def _bracket_names(result: str) -> list[str]:
     """Return identifier lists written in square brackets."""
     match = BRACKET_RE.search(result)
     if not match:
@@ -419,12 +419,12 @@ def bracket_names(result: str) -> list[str]:
     return [part.strip().lower() for part in match.group(1).split(",")]
 
 
-def square_names(found: list[str]) -> list[str]:
+def _square_names(found: list[str]) -> list[str]:
     """Expand a side list into row-major field names."""
     return [row + "_" + col for row in found for col in found]
 
 
-def fallback_names(c_name: str, size: int) -> list[str]:
+def _fallback_names(c_name: str, size: int) -> list[str]:
     """Return field names from the function name and the width."""
     end_force = "fef" in c_name or "fixed_end" in c_name or "end_force" in c_name
     names: list[str]
@@ -432,9 +432,9 @@ def fallback_names(c_name: str, size: int) -> list[str]:
         names = END_FORCES.copy()
     elif size == 36:
         axes = GLOBAL_AXES if "global" in c_name else LOCAL_AXES
-        names = square_names(axes.copy())
+        names = _square_names(axes.copy())
     elif size == 16 and "truss" in c_name:
-        names = square_names(TRUSS_AXES.copy())
+        names = _square_names(TRUSS_AXES.copy())
     elif size == 3:
         names = ["n", "v", "m"]
     elif size == 2 and "load" in c_name:
@@ -446,19 +446,19 @@ def fallback_names(c_name: str, size: int) -> list[str]:
     return names
 
 
-def field_names(c_name: str, size: int | None, result: str) -> list[str] | None:
+def _field_names(c_name: str, size: int | None, result: str) -> list[str] | None:
     """Return result field names, or None when the width is not fixed."""
     if size is None:
         return None
-    found = bracket_names(result)
+    found = _bracket_names(result)
     if found and len(found) == size:
         return found
     if found and len(found) * len(found) == size:
-        return square_names(found)
-    return fallback_names(c_name, size)
+        return _square_names(found)
+    return _fallback_names(c_name, size)
 
 
-def names_expr(names: list[str] | None) -> str:
+def _names_expr(names: list[str] | None) -> str:
     """Return a Kotlin list expression for field names."""
     if not names:
         return "null"
@@ -466,12 +466,12 @@ def names_expr(names: list[str] | None) -> str:
     return "listOf(" + body + ")"
 
 
-def cell(text: str) -> str:
+def _cell(text: str) -> str:
     """Return one markdown table cell."""
     return " ".join(text.split()).replace("|", "/")
 
 
-def reason_for(c_name: str) -> str:
+def _reason_for(c_name: str) -> str:
     """Return why one C function has no Kotlin call."""
     if c_name == "note_text":
         return "The Java package has no public method. Read the note on the uncertain result."
@@ -484,7 +484,7 @@ def reason_for(c_name: str) -> str:
     return "The Java package has no public method for this function."
 
 
-def kdoc(method: Method, params: list[Param], names: list[str] | None) -> list[str]:
+def _kdoc(method: Method, params: list[Param], names: list[str] | None) -> list[str]:
     """Return the KDoc lines of one wrapper."""
     lines = [
         "    /**",
@@ -504,33 +504,33 @@ def kdoc(method: Method, params: list[Param], names: list[str] | None) -> list[s
     return lines
 
 
-def signature(method: Method, params: list[Param]) -> str:
+def _signature(method: Method, params: list[Param]) -> str:
     """Return the Kotlin signature of one wrapper."""
     rendered: list[str] = []
     for param in params:
-        piece = quote_name(param.name) + ": " + kotlin_type(param)
+        piece = _quote_name(param.name) + ": " + _kotlin_type(param)
         if param.default:
             piece += " = " + param.default
         rendered.append(piece)
     ret = RETURN_KOTLIN.get(method.jtype)
     if ret is None:
-        die("no Kotlin return for " + method.jtype + " in " + method.name)
+        _die("no Kotlin return for " + method.jtype + " in " + method.name)
     args = ", ".join(rendered)
     return "    fun " + method.name + "(" + args + "): " + ret + " {"
 
 
-def java_arg(param: Param) -> str:
+def _java_arg(param: Param) -> str:
     """Return one argument of the Java call."""
     if param.jtype == "Measured":
         return param.name + ".toJava()"
     return param.name
 
 
-def body_of(method: Method, names: list[str] | None) -> list[str]:
+def _body_of(method: Method, names: list[str] | None) -> list[str]:
     """Return the body lines of one wrapper."""
-    args = ", ".join(java_arg(param) for param in method.params)
+    args = ", ".join(_java_arg(param) for param in method.params)
     call = "JFrame." + method.name + "(" + args + ")"
-    listed = names_expr(names)
+    listed = _names_expr(names)
     if method.jtype == "void":
         return ["        " + call, "    }"]
     if method.jtype == "double[]":
@@ -542,19 +542,19 @@ def body_of(method: Method, names: list[str] | None) -> list[str]:
     return ["        return " + call, "    }"]
 
 
-def render_method(method: Method, sections: dict[str, dict[str, str]]) -> list[str]:
+def _render_method(method: Method, sections: dict[str, dict[str, str]]) -> list[str]:
     """Return the Kotlin source of one wrapper."""
-    section = section_for(base_of(method.c_name), sections)
-    names = field_names(method.c_name, method.size, section.get("result", ""))
-    params = ordered_params(method)
-    lines = kdoc(method, params, names)
-    lines.append(signature(method, params))
-    lines.extend(body_of(method, names))
+    section = _section_for(_base_of(method.c_name), sections)
+    names = _field_names(method.c_name, method.size, section.get("result", ""))
+    params = _ordered_params(method)
+    lines = _kdoc(method, params, names)
+    lines.append(_signature(method, params))
+    lines.extend(_body_of(method, names))
     lines.append("")
     return lines
 
 
-def banner(kind: str) -> list[str]:
+def _banner(kind: str) -> list[str]:
     """Return the first lines of a generated Kotlin file."""
     return [
         "// DO NOT EDIT. tools/gen_kotlin.py writes this file.",
@@ -566,7 +566,7 @@ def banner(kind: str) -> list[str]:
 
 def render_types() -> str:
     """Return Types.kt."""
-    lines = banner("types")
+    lines = _banner("types")
     lines.extend([
         "import com.ricemath.frame.Measured as JMeasured",
         "import com.ricemath.frame.Uncertain as JUncertain",
@@ -716,7 +716,7 @@ def render_types() -> str:
 
 def render_frame(methods: list[Method], sections: dict[str, dict[str, str]]) -> str:
     """Return Frame.kt."""
-    lines = banner("wrappers")
+    lines = _banner("wrappers")
     lines.extend([
         "import com.ricemath.frame.Frame as JFrame",
         "import com.ricemath.frame.FrameException",
@@ -728,12 +728,12 @@ def render_frame(methods: list[Method], sections: dict[str, dict[str, str]]) -> 
         "object Frame {",
     ])
     for method in methods:
-        lines.extend(render_method(method, sections))
+        lines.extend(_render_method(method, sections))
     lines.extend(("}", ""))
     return "\n".join(lines)
 
 
-def input_fallback(method: Method | None) -> str:
+def _input_fallback(method: Method | None) -> str:
     """Return an inputs cell built from parameter names."""
     if method is None:
         return "none"
@@ -746,7 +746,7 @@ def input_fallback(method: Method | None) -> str:
     return ", ".join(parts) if parts else "none"
 
 
-def result_fallback(method: Method | None) -> str:
+def _result_fallback(method: Method | None) -> str:
     """Return a result cell when functions.md has no sentence."""
     text = "one number, in the units of the inputs"
     if method is None:
@@ -764,13 +764,13 @@ def result_fallback(method: Method | None) -> str:
     return text
 
 
-def method_for_base(base: str, methods: list[Method]) -> Method | None:
+def _method_for_base(base: str, methods: list[Method]) -> Method | None:
     """Return the plain method for a table row, or another form."""
     ranked = {"plain": 0, "f32": 1, "u": 2, "propagate": 3}
     best: Method | None = None
     best_rank = 9
     for method in methods:
-        if base_of(method.c_name) != base:
+        if _base_of(method.c_name) != base:
             continue
         kind = "plain"
         if method.c_name.endswith("_propagate"):
@@ -785,7 +785,7 @@ def method_for_base(base: str, methods: list[Method]) -> Method | None:
     return best
 
 
-def table_rows(
+def _table_rows(
     order: list[str],
     methods: list[Method],
     sections: dict[str, dict[str, str]],
@@ -794,17 +794,17 @@ def table_rows(
     """Return markdown rows, one plain function per row."""
     rows = ["| Function | Inputs | Result |", "| --- | --- | --- |"]
     for base in order:
-        section = section_for(base, sections)
-        method = method_for_base(base, methods)
-        inputs = section.get("inputs") or input_fallback(method)
-        result = section.get("result") or result_fallback(method)
+        section = _section_for(base, sections)
+        method = _method_for_base(base, methods)
+        inputs = section.get("inputs") or _input_fallback(method)
+        result = section.get("result") or _result_fallback(method)
         if method is None or base in missing:
             result = "Not in the Kotlin package. " + result
-        rows.append("| `" + base + "` | " + cell(inputs) + " | " + cell(result) + " |")
+        rows.append("| `" + base + "` | " + _cell(inputs) + " | " + _cell(result) + " |")
     return rows
 
 
-def extra_bases(names: list[str], seen: set[str]) -> list[str]:
+def _extra_bases(names: list[str], seen: set[str]) -> list[str]:
     """Return batch and bulk names that the table does not yet list."""
     extra: list[str] = []
     for name in names:
@@ -826,34 +826,34 @@ def render_table(
     order: list[str] = []
     seen: set[str] = set()
     for name in headers:
-        base = base_of(name)
+        base = _base_of(name)
         if base not in seen:
             seen.add(base)
             order.append(base)
-    for name in extra_bases(list(sections) + roots, seen):
+    for name in _extra_bases(list(sections) + roots, seen):
         seen.add(name)
         order.append(name)
-    lines = table_rows(order, methods, sections, missing)
+    lines = _table_rows(order, methods, sections, missing)
     lines.append("")
     for name in roots:
-        section = section_for(name, sections)
+        section = _section_for(name, sections)
         plain = section.get("plain", "")
         if not plain:
-            die("functions.md has no plain words for " + name)
+            _die("functions.md has no plain words for " + name)
         lines.extend(("### " + name, "", plain, ""))
     return "\n".join(lines).rstrip() + "\n"
 
 
-def render_tsv(missing: list[str]) -> str:
+def _render_tsv(missing: list[str]) -> str:
     """Return the not-in-this-package table."""
-    rows = [name + "\t" + reason_for(name) for name in sorted(missing)]
+    rows = [name + "\t" + _reason_for(name) for name in sorted(missing)]
     return "\n".join(rows) + ("\n" if rows else "")
 
 
 def splice(page: str, block: str) -> str:
     """Replace the generated region of the Kotlin page."""
     if MARK_START not in page or MARK_END not in page:
-        die("kotlin/README.md has no function markers")
+        _die("kotlin/README.md has no function markers")
     pre, rest = page.split(MARK_START, 1)
     _old, post = rest.split(MARK_END, 1)
     middle = MARK_START + "\n" + block.rstrip() + "\n" + MARK_END
@@ -874,48 +874,48 @@ class Scan:
         while self.at < len(self.text) and self.text[self.at].isspace():
             self.at += 1
 
-    def peek(self) -> str:
+    def _peek(self) -> str:
         """Return the next character, or empty at the end."""
         self.skip()
         if self.at >= len(self.text):
             return ""
         return self.text[self.at]
 
-    def take(self, token: str) -> None:
+    def _take(self, token: str) -> None:
         """Require one exact token."""
         self.skip()
         if not self.text.startswith(token, self.at):
-            die("expected " + token + " in " + self.text[self.at:self.at + 40])
+            _die("expected " + token + " in " + self.text[self.at:self.at + 40])
         self.at += len(token)
 
     def parse(self) -> Expr:
         """Parse one expression."""
         self.skip()
         if self.text.startswith("new", self.at) and self._boundary(3):
-            return self.parse_new()
-        if self.peek() == '"':
-            return self.parse_string()
-        if self.peek() == "-" or self.peek().isdigit() or self.peek() == ".":
-            return self.parse_number()
-        return self.parse_name()
+            return self._parse_new()
+        if self._peek() == '"':
+            return self._parse_string()
+        if self._peek() == "-" or self._peek().isdigit() or self._peek() == ".":
+            return self._parse_number()
+        return self._parse_name()
 
     def _boundary(self, size: int) -> bool:
         """Tell whether a word ends after size characters."""
         end = self.at + size
         return end >= len(self.text) or not self.text[end].isalnum()
 
-    def parse_string(self) -> Expr:
+    def _parse_string(self) -> Expr:
         """Parse one quoted string."""
-        self.take('"')
+        self._take('"')
         buf: list[str] = []
         while self.at < len(self.text) and self.text[self.at] != '"':
             buf.append(self.text[self.at])
             self.at += 1
-        self.take('"')
+        self._take('"')
         raw = '"' + "".join(buf) + '"'
         return Expr(raw, "string", literal=True, raw=raw)
 
-    def parse_number(self) -> Expr:
+    def _parse_number(self) -> Expr:
         """Parse one numeric literal."""
         self.skip()
         start = self.at
@@ -926,39 +926,39 @@ class Scan:
         if self.at < len(self.text) and self.text[self.at] in "fFlL":
             self.at += 1
         raw = self.text[start:self.at]
-        return Expr(raw, number_kind(raw), literal=True, raw=raw)
+        return Expr(raw, _number_kind(raw), literal=True, raw=raw)
 
-    def parse_new(self) -> Expr:
+    def _parse_new(self) -> Expr:
         """Parse a Java new expression."""
-        self.take("new")
-        type_name = self.qual()
-        if self.peek() == "[":
-            return self.parse_array(type_name)
-        self.take("(")
-        args = self.list_until(")")
-        return self.render_ctor(type_name, args)
+        self._take("new")
+        type_name = self._qual()
+        if self._peek() == "[":
+            return self._parse_array(type_name)
+        self._take("(")
+        args = self._list_until(")")
+        return self._render_ctor(type_name, args)
 
-    def parse_array(self, type_name: str) -> Expr:
+    def _parse_array(self, type_name: str) -> Expr:
         """Parse a new array expression."""
-        self.take("[")
-        if self.peek() == "]":
-            self.take("]")
-            self.take("{")
-            return self.render_init(type_name, self.list_until("}"))
+        self._take("[")
+        if self._peek() == "]":
+            self._take("]")
+            self._take("{")
+            return self._render_init(type_name, self._list_until("}"))
         size = self.parse()
-        self.take("]")
-        return blank_array(type_name, size)
+        self._take("]")
+        return _blank_array(type_name, size)
 
-    def parse_name(self) -> Expr:
+    def _parse_name(self) -> Expr:
         """Parse a name or a call."""
-        qual = self.qual()
-        if self.peek() != "(":
+        qual = self._qual()
+        if self._peek() != "(":
             return Expr(qual, "name")
-        self.take("(")
-        args = self.list_until(")")
-        return self.render_call(qual, args)
+        self._take("(")
+        args = self._list_until(")")
+        return self._render_call(qual, args)
 
-    def qual(self) -> str:
+    def _qual(self) -> str:
         """Read a dotted name."""
         self.skip()
         start = self.at
@@ -968,60 +968,60 @@ class Scan:
                 break
             self.at += 1
         if start == self.at:
-            die("expected a name in " + self.text[:80])
+            _die("expected a name in " + self.text[:80])
         return self.text[start:self.at]
 
-    def list_until(self, closer: str) -> list[Expr]:
+    def _list_until(self, closer: str) -> list[Expr]:
         """Parse comma-separated expressions."""
         items: list[Expr] = []
-        if self.peek() == closer:
-            self.take(closer)
+        if self._peek() == closer:
+            self._take(closer)
             return items
         items.append(self.parse())
-        while self.peek() == ",":
-            self.take(",")
+        while self._peek() == ",":
+            self._take(",")
             items.append(self.parse())
-        self.take(closer)
+        self._take(closer)
         return items
 
-    def render_ctor(self, type_name: str, args: list[Expr]) -> Expr:
+    def _render_ctor(self, type_name: str, args: list[Expr]) -> Expr:
         """Return a Kotlin constructor call."""
         simple = type_name.rsplit(".", maxsplit=1)[-1]
         types = CTORS.get(simple)
         if types is None:
-            die("no constructor for " + simple)
+            _die("no constructor for " + simple)
         if len(types) != len(args):
-            die("constructor arity " + simple)
-        fitted = list(starmap(fit, zip(args, types, strict=True)))
+            _die("constructor arity " + simple)
+        fitted = list(starmap(_fit, zip(args, types, strict=True)))
         code = "JFrame." + simple + "(" + ", ".join(fitted) + ")"
         return Expr(code, simple)
 
-    def render_init(self, type_name: str, args: list[Expr]) -> Expr:
+    def _render_init(self, type_name: str, args: list[Expr]) -> Expr:
         """Return a Kotlin array builder."""
         simple = type_name.rsplit(".", maxsplit=1)[-1]
-        kind, maker, target = init_kind(simple)
+        kind, maker, target = _init_kind(simple)
         if target:
-            fitted = [fit(arg, target) for arg in args]
+            fitted = [_fit(arg, target) for arg in args]
             return Expr(maker + "(" + ", ".join(fitted) + ")", kind)
         inner = ", ".join(arg.code for arg in args)
         return Expr("arrayOf(" + inner + ")", simple + "[]")
 
-    def render_call(self, qual: str, args: list[Expr]) -> Expr:
+    def _render_call(self, qual: str, args: list[Expr]) -> Expr:
         """Return a Kotlin call."""
         if qual == "compare":
             inner = ", ".join(arg.code for arg in args)
             return Expr("compare(" + inner + ")", "unit")
         if not qual.startswith("Frame."):
-            die("unexpected call " + qual)
+            _die("unexpected call " + qual)
         name = qual.split(".", 1)[1]
-        chosen = pick(name, args, self.methods)
+        chosen = _pick(name, args, self.methods)
         zipped = zip(args, chosen.params, strict=True)
-        pairs = [param.name + " = " + fit(arg, param.jtype) for arg, param in zipped]
+        pairs = [param.name + " = " + _fit(arg, param.jtype) for arg, param in zipped]
         code = "Frame." + name + "(" + ", ".join(pairs) + ")"
         return Expr(code, chosen.jtype)
 
 
-def number_kind(raw: str) -> str:
+def _number_kind(raw: str) -> str:
     """Return the kind of one numeric literal."""
     if raw[-1] in "fF":
         return "float"
@@ -1032,7 +1032,7 @@ def number_kind(raw: str) -> str:
     return "int"
 
 
-def init_kind(simple: str) -> tuple[str, str, str]:
+def _init_kind(simple: str) -> tuple[str, str, str]:
     """Return the array kind, the builder and the element target."""
     table = {
         "double": ("double[]", "doubleArrayOf", "double"),
@@ -1045,7 +1045,7 @@ def init_kind(simple: str) -> tuple[str, str, str]:
     return simple + "[]", "arrayOf", ""
 
 
-def blank_array(type_name: str, size: Expr) -> Expr:
+def _blank_array(type_name: str, size: Expr) -> Expr:
     """Return an empty Kotlin array of one size."""
     simple = type_name.rsplit(".", maxsplit=1)[-1]
     makers = {
@@ -1055,19 +1055,19 @@ def blank_array(type_name: str, size: Expr) -> Expr:
         "int": ("IntArray", "int[]"),
     }
     if simple not in makers:
-        die("blank array " + simple)
+        _die("blank array " + simple)
     maker, kind = makers[simple]
     return Expr(maker + "(" + size.code + ")", kind)
 
 
-def fit(expr: Expr, target: str) -> str:
+def _fit(expr: Expr, target: str) -> str:
     """Format a literal for the Java parameter type."""
     if not expr.literal or expr.kind == "string":
         return expr.code
-    return format_literal(expr.raw, target)
+    return _format_literal(expr.raw, target)
 
 
-def format_literal(raw: str, target: str) -> str:
+def _format_literal(raw: str, target: str) -> str:
     """Return a Kotlin literal for one target type."""
     text = raw[:-1] if raw[-1] in "fFlL" else raw
     if target == "double":
@@ -1084,7 +1084,7 @@ def format_literal(raw: str, target: str) -> str:
     return raw
 
 
-def score_arg(kind: str, jtype: str) -> int:
+def _score_arg(kind: str, jtype: str) -> int:
     """Score one argument against one parameter type."""
     if kind == jtype:
         return 3
@@ -1099,7 +1099,7 @@ def score_arg(kind: str, jtype: str) -> int:
     return -1
 
 
-def pick(name: str, args: list[Expr], methods: dict[str, list[Method]]) -> Method:
+def _pick(name: str, args: list[Expr], methods: dict[str, list[Method]]) -> Method:
     """Choose the Java overload that matches the arguments."""
     best: Method | None = None
     best_score = -1
@@ -1109,7 +1109,7 @@ def pick(name: str, args: list[Expr], methods: dict[str, list[Method]]) -> Metho
         total = 0
         ok = True
         for arg, param in zip(args, method.params, strict=True):
-            one = score_arg(arg.kind, param.jtype)
+            one = _score_arg(arg.kind, param.jtype)
             if one < 0:
                 ok = False
                 break
@@ -1118,11 +1118,11 @@ def pick(name: str, args: list[Expr], methods: dict[str, list[Method]]) -> Metho
             best = method
             best_score = total
     if best is None:
-        die("no overload for " + name)
+        _die("no overload for " + name)
     return best
 
 
-def split_statements(body: str) -> list[str]:
+def _split_statements(body: str) -> list[str]:
     """Split the Java main body on semicolons outside parentheses."""
     parts: list[str] = []
     buf: list[str] = []
@@ -1154,7 +1154,7 @@ def split_statements(body: str) -> list[str]:
     return parts
 
 
-def peel(stmt: str) -> tuple[str, str, str]:
+def _peel(stmt: str) -> tuple[str, str, str]:
     """Return leading braces, the statement and extra trailing braces."""
     text = stmt.strip()
     lead: list[str] = []
@@ -1172,7 +1172,7 @@ def peel(stmt: str) -> tuple[str, str, str]:
     return "".join(lead), text, "".join(reversed(trail))
 
 
-def main_body(text: str) -> str:
+def _main_body(text: str) -> str:
     """Return the inside of ReferenceTest.main."""
     start = text.index("public static void main")
     open_at = text.index("{", start)
@@ -1184,10 +1184,10 @@ def main_body(text: str) -> str:
             depth -= 1
             if depth == 0:
                 return text[open_at + 1:index]
-    die("main method does not close")
+    _die("main method does not close")
 
 
-def convert_statement(stmt: str, methods: dict[str, list[Method]]) -> str | None:
+def _convert_statement(stmt: str, methods: dict[str, list[Method]]) -> str | None:
     """Return one Kotlin statement, or None when the Java line is bookkeeping."""
     if stmt.startswith(SKIP_STMT):
         return None
@@ -1197,19 +1197,19 @@ def convert_statement(stmt: str, methods: dict[str, list[Method]]) -> str | None
         expr = scan.parse()
         scan.skip()
         if scan.at != len(scan.text):
-            die("leftover assignment " + stmt[:80])
+            _die("leftover assignment " + stmt[:80])
         return "val " + matched.group(2) + " = " + expr.code
     if stmt.startswith(("compare(", "Frame.")):
         scan = Scan(stmt, methods)
         expr = scan.parse()
         scan.skip()
         if scan.at != len(scan.text):
-            die("leftover " + stmt[:80])
+            _die("leftover " + stmt[:80])
         return expr.code
-    die("unparsed statement " + stmt[:80])
+    _die("unparsed statement " + stmt[:80])
 
 
-def compared_names(statements: list[str]) -> list[str]:
+def _compared_names(statements: list[str]) -> list[str]:
     """Return the function names passed to compare, in order."""
     names: list[str] = []
     for stmt in statements:
@@ -1219,21 +1219,21 @@ def compared_names(statements: list[str]) -> list[str]:
     return names
 
 
-def indent(depth: int) -> str:
+def _indent(depth: int) -> str:
     """Return the indent of one generated line."""
     return "    " * depth
 
 
-def emit_braces(lines: list[str], braces: str, depth: int) -> int:
+def _emit_braces(lines: list[str], braces: str, depth: int) -> int:
     """Append block braces and return the new depth."""
     current = depth
     for brace in braces:
         if brace == "{":
-            lines.append(indent(current) + "run {")
+            lines.append(_indent(current) + "run {")
             current += 1
         elif current > 1:
             current -= 1
-            lines.append(indent(current) + "}")
+            lines.append(_indent(current) + "}")
     return current
 
 
@@ -1242,7 +1242,7 @@ def render_replay(reference: str, methods: list[Method], covered: list[str]) -> 
     grouped: dict[str, list[Method]] = {}
     for method in methods:
         grouped.setdefault(method.name, []).append(method)
-    lines = banner("replay")
+    lines = _banner("replay")
     lines.extend([
         "import com.ricemath.frame.Frame as JFrame",
         "import java.nio.file.Files",
@@ -1280,21 +1280,21 @@ def render_replay(reference: str, methods: list[Method], covered: list[str]) -> 
     ])
     emitted: list[str] = []
     depth = 1
-    for raw in split_statements(main_body(reference)):
-        lead, stmt, trail = peel(raw)
-        depth = emit_braces(lines, lead, depth)
+    for raw in _split_statements(_main_body(reference)):
+        lead, stmt, trail = _peel(raw)
+        depth = _emit_braces(lines, lead, depth)
         if stmt:
-            code = convert_statement(stmt, grouped)
+            code = _convert_statement(stmt, grouped)
             if code:
-                lines.append(indent(depth) + code)
+                lines.append(_indent(depth) + code)
                 emitted.append(code)
-        depth = emit_braces(lines, trail, depth)
+        depth = _emit_braces(lines, trail, depth)
     while depth > 1:
         depth -= 1
-        lines.append(indent(depth) + "}")
+        lines.append(_indent(depth) + "}")
     if not any(item.startswith("compare(") for item in emitted):
-        die("replay converted no comparisons")
-    seen = set(compared_names(emitted))
+        _die("replay converted no comparisons")
+    seen = set(_compared_names(emitted))
     lines.extend([
         "    if (row != rows.size) {",
         '        val message = "reference row count"',
@@ -1338,38 +1338,38 @@ def render_replay(reference: str, methods: list[Method], covered: list[str]) -> 
 
 def build() -> dict[str, str]:
     """Return the generated path texts."""
-    frame_h = read(ROOT / "capi/include/ricemath_frame.h")
-    uncertain_h = read(ROOT / "capi/include/ricemath_frame_uncertain.h")
+    frame_h = _read(ROOT / "capi/include/ricemath_frame.h")
+    uncertain_h = _read(ROOT / "capi/include/ricemath_frame_uncertain.h")
     names = header_names(frame_h) + [
         name for name in header_names(uncertain_h) if name not in set(header_names(frame_h))
     ]
     if not names:
-        die("the C headers list no function")
+        _die("the C headers list no function")
     sizes = out_sizes(frame_h)
     sizes.update(out_sizes(uncertain_h))
-    methods = parse_methods(read(ROOT / "java/src/main/java/com/ricemath/frame/Frame.java"))
-    attach_sizes(methods, sizes)
+    methods = parse_methods(_read(ROOT / "java/src/main/java/com/ricemath/frame/Frame.java"))
+    _attach_sizes(methods, sizes)
     known = set(names)
     for method in methods:
         if method.c_name not in known:
-            die("Java calls " + method.c_name + " but the headers do not list it")
+            _die("Java calls " + method.c_name + " but the headers do not list it")
     covered = {method.c_name for method in methods}
     missing = [name for name in names if name not in covered]
-    sections = page_sections(read(ROOT / "docs/pages/functions.md"))
-    roots = root_names(read(ROOT / "src/lib.rs"))
+    sections = page_sections(_read(ROOT / "docs/pages/functions.md"))
+    roots = root_names(_read(ROOT / "src/lib.rs"))
     page = splice(
-        read(ROOT / "kotlin/README.md"),
+        _read(ROOT / "kotlin/README.md"),
         render_table(names, methods, sections, roots, set(missing)),
     )
     kotlin = "kotlin/src/main/kotlin/com/ricemath/frame/kotlin"
     test = "kotlin/src/test/kotlin/com/ricemath/frame/kotlin"
-    reference = read(ROOT / "java/src/test/java/com/ricemath/frame/ReferenceTest.java")
+    reference = _read(ROOT / "java/src/test/java/com/ricemath/frame/ReferenceTest.java")
     covered_names = [method.c_name for method in methods]
     return {
         kotlin + "/Types.kt": render_types(),
         kotlin + "/Frame.kt": render_frame(methods, sections),
         test + "/Replay.kt": render_replay(reference, methods, covered_names),
-        "kotlin/not-in-this-package.tsv": render_tsv(missing),
+        "kotlin/not-in-this-package.tsv": _render_tsv(missing),
         "kotlin/README.md": page,
     }
 
