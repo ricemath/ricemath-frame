@@ -13,7 +13,7 @@ final class ReplayTests: XCTestCase {
         XCTAssertGreaterThan(replay.compared.count, 0)
         let unreplayed = replay.rows.keys.filter { !replay.compared.contains($0) }.sorted()
         for name in unreplayed {
-            print("no replay in Swift: \(name): the call needs a model struct, which is not in this release")
+            print("no replay in Swift: \(name): the call is not in this package, see not-in-this-package.tsv")
         }
         let names = try headerNames().filter { $0.hasPrefix("rm_frame_") }
         let replayed = Set(replay.compared.map { "rm_frame_" + $0 })
