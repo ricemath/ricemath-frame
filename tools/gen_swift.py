@@ -82,22 +82,23 @@ def parse_param(text: str) -> Param:
     text = text.strip()
     if "error_detail" in text:
         return Param("detail", "", "detail")
-    found = ROWS.match(text)
-    if found:
-        return Param("rows", found.group(1), found.group(2), int(found.group(3)))
-    found = ARRAY.match(text)
-    if found:
-        kind = "arrin" if found.group(1) else "arrout"
-        return Param(kind, found.group(2), found.group(3), int(found.group(4)))
-    found = POINTER.match(text)
-    if found and found.group(2) in MODEL_TYPE:
-        return Param("model", found.group(2), found.group(3), const=True)
-    if found:
-        return Param("ptr", found.group(2), found.group(3), const=bool(found.group(1)))
-    found = SCALAR.match(text)
-    if found:
-        return Param("scalar", found.group(1), found.group(2))
-    return Param("model", text, text)
+    rows = ROWS.match(text)
+    array = ARRAY.match(text)
+    pointer = POINTER.match(text)
+    scalar = SCALAR.match(text)
+    param = Param("model", text, text)
+    if rows:
+        param = Param("rows", rows.group(1), rows.group(2), int(rows.group(3)))
+    elif array:
+        kind = "arrin" if array.group(1) else "arrout"
+        param = Param(kind, array.group(2), array.group(3), int(array.group(4)))
+    elif pointer and pointer.group(2) in MODEL_TYPE:
+        param = Param("model", pointer.group(2), pointer.group(3), const=True)
+    elif pointer:
+        param = Param("ptr", pointer.group(2), pointer.group(3), const=bool(pointer.group(1)))
+    elif scalar:
+        param = Param("scalar", scalar.group(1), scalar.group(2))
+    return param
 
 
 def mark_slices(params: list[Param]) -> None:
@@ -242,20 +243,27 @@ def body_prelude(func: Func) -> tuple[list[str], dict[str, str]]:
         elif param.kind == "rows":
             lines += rows_setup(param)
             args[param.name] = "rowsPointer"
-        elif param.kind == "scalar" and param.ctype in MEASURED:
-            raw = "raw" + word.capitalize()
-            lines.append(f"let {raw} = {param.ctype}(value: {word}.value, std_dev: {word}.stdDev)")
-            args[param.name] = raw
-        elif param.kind == "scalar":
-            args[param.name] = word
-        elif param.kind == "ptr":
-            args[param.name] = word if param.const else "&" + word
-            if param.name in ("out", "iterations") and not param.const:
-                if param.ctype in MEASURED_OUT:
-                    lines.append(f"var {word} = {param.ctype}()")
-                else:
-                    lines.append(f"var {word}: {SWIFT_TYPE[param.ctype]} = 0")
+        elif param.kind in ("scalar", "ptr"):
+            lines += value_setup(param, word, args)
     return lines, args
+
+
+def value_setup(param: Param, word: str, args: dict[str, str]) -> list[str]:
+    """Return the setup lines of a scalar or a pointer parameter."""
+    lines = []
+    if param.kind == "scalar" and param.ctype in MEASURED:
+        raw = "raw" + word.capitalize()
+        lines.append(f"let {raw} = {param.ctype}(value: {word}.value, std_dev: {word}.stdDev)")
+        args[param.name] = raw
+    elif param.kind == "scalar":
+        args[param.name] = word
+    else:
+        args[param.name] = word if param.const else "&" + word
+        if is_out_pointer(param) and param.ctype in MEASURED_OUT:
+            lines.append(f"var {word} = {param.ctype}()")
+        elif is_out_pointer(param):
+            lines.append(f"var {word}: {SWIFT_TYPE[param.ctype]} = 0")
+    return lines
 
 
 def rows_setup(param: Param) -> list[str]:
@@ -265,7 +273,8 @@ def rows_setup(param: Param) -> list[str]:
     zeros = "(" + ", ".join(["0"] * param.count) + ")"
     return [
         "let rowCount = max(outLen, 0)",
-        f"let rowsPointer = UnsafeMutablePointer<{tuple_type}>.allocate(capacity: max(rowCount, 1))",
+        f"let rowsPointer = UnsafeMutablePointer<{tuple_type}>",
+        "    .allocate(capacity: max(rowCount, 1))",
         f"rowsPointer.initialize(repeating: {zeros}, count: max(rowCount, 1))",
         "defer { rowsPointer.deallocate() }",
     ]
@@ -462,7 +471,9 @@ public struct Truss@S@: Sendable {
 
     func withRaw(_ body: (UnsafePointer<rm_frame_truss@C@>) -> Int32) throws -> Int32 {
         try require(nodes, multipleOf: 2, name: "nodes")
-        let rawBars = bars.map { rm_frame_bar@C@(start: $0.start, end: $0.end, e: $0.e, area: $0.area) }
+        let rawBars = bars.map {
+            rm_frame_bar@C@(start: $0.start, end: $0.end, e: $0.e, area: $0.area)
+        }
         let rawSupports = try supports.map { try $0.raw() }
         let rawLoads = try loads.map { try $0.raw() }
         return nodes.withUnsafeBufferPointer { points in
@@ -524,7 +535,8 @@ public struct FrameModel@S@: Sendable {
                             let model = rm_frame_frame@C@(
                                 nodes: pairs, n_nodes: points.count / 2,
                                 members: memberPointer.baseAddress, n_members: memberPointer.count,
-                                supports: supportPointer.baseAddress, n_supports: supportPointer.count,
+                                supports: supportPointer.baseAddress,
+                                n_supports: supportPointer.count,
                                 loads: loadPointer.baseAddress, n_loads: loadPointer.count,
                                 member_loads: memberLoadPointer.baseAddress,
                                 n_member_loads: memberLoadPointer.count)
@@ -570,6 +582,9 @@ UNIT = {
     "p": "force", "p_cr": "force", "alpha": "1 per temperature", "dt": "temperature",
     "dt_grad": "temperature", "start": "[x, y] in length", "end": "[x, y] in length",
     "up": "direction", "q": "6 end forces", "d": "6 end displacements", "fef": "6 end forces",
+    "model": "the model", "work": "work list", "disp": "length and radians",
+    "react": "force and force * length", "axial": "force", "strain": "length per length",
+    "prescribed": "length and radians", "out_len": "count", "max_iter": "count",
     "cos": "no unit", "sin": "no unit", "tol": "no unit", "release": "code 0 to 3",
 }
 
@@ -590,28 +605,35 @@ def unit_of(base: str, name: str) -> str:
     return special.get(name) or UNIT.get(name, "number")
 
 
+RESULT_RULES = (
+    (("fef_", "released_fixed_end", "spring_fixed_end"),
+     "6 end forces [N1, V1, M1, N2, V2, M2] in force, force, force * length"),
+    (("section_forces",), "[N, V, M] in force, force, force * length"),
+    (("section_deflection",), "[u, v] in length"),
+    (("inclined_rotation", "frame3d_rotation"), "rotation table, 3 by 3, no unit"),
+    (("bar_forces",), "the force of each bar (force)"),
+    (("member_end_forces",), "6 end forces for each member, in force, force, force * length"),
+    (("local_load", "projected_load"), "[along, across] in force per length"),
+)
+
+
 def result_text(base: str, func: Func) -> str:
     """Return the result text of the table line."""
     outs = [p for p in func.params if p.kind == "arrout"]
-    scalar = [p for p in func.params if p.kind == "ptr" and p.name in ("out", "iterations")]
-    count = outs[0].count if outs else 0
-    text = "no value, the arguments change"
+    scalar = [p for p in func.params if is_out_pointer(p)]
+    if base.endswith("_check"):
+        return "no value; it throws when the model is not valid"
+    if "solve" in base:
+        return "writes `disp` (length, radians) and `react` (force, force * length)"
+    for prefixes, text in RESULT_RULES:
+        if base.startswith(prefixes):
+            return text
+    if "stiffness" in base and outs:
+        side = int(outs[0].count ** 0.5)
+        return f"stiffness table, {side} by {side}, in force and length units"
     if scalar:
-        text = "one number" + (" (a count)" if scalar[0].ctype == "size_t" else "")
-    if base.startswith(("fef_", "released_fixed_end", "spring_fixed_end")):
-        text = "6 end forces [N1, V1, M1, N2, V2, M2] in force, force, force * length"
-    elif base.startswith(("section_forces",)):
-        text = "[N, V, M] in force, force, force * length"
-    elif base.startswith("section_deflection"):
-        text = "[u, v] in length"
-    elif "stiffness" in base and count:
-        side = int(count**0.5)
-        text = f"stiffness table, {side} by {side}, in force and length units"
-    elif "rotation" in base:
-        text = "rotation table, 3 by 3, no unit"
-    elif base in ("local_load", "projected_load"):
-        text = "[along, across] in force per length"
-    return text
+        return "one number" + (" (a count)" if scalar[0].ctype == "size_t" else "")
+    return "no value, the arguments change"
 
 
 def table_text(funcs: list[Func]) -> str:
@@ -624,8 +646,9 @@ def table_text(funcs: list[Func]) -> str:
     lines = ["| Function | Inputs with units | Result with unit | Forms |", "|---|---|---|---|"]
     for base, items in rows.items():
         first = items[0]
-        ins = [p for p in first.params if p.kind in ("arrin", "scalar", "ptr")]
-        ins = [p for p in ins if not p.name.endswith("_len") and not is_out_pointer(p)]
+        ins = [p for p in first.params if p.kind in ("arrin", "scalar", "ptr", "model")]
+        ins = [p for p in ins if p.name == "out_len" or not p.name.endswith("_len")]
+        ins = [p for p in ins if not is_out_pointer(p)]
         inputs = ", ".join(f"`{p.name}` ({unit_of(base, p.name)})" for p in ins) or "none"
         forms = ["`Double`", "`Float`"]
         if any(f.is_u for f in items):
@@ -791,7 +814,7 @@ def replay_block(lines: list[str], by_name: dict[str, Func]) -> str:
     func = by_name[call.group(1)]
     if skip_reason(func):
         return ""
-    out = ["    do {"] + model_lines(lines)
+    out = ["    do {", *model_lines(lines)]
     args = []
     result = ""
     scalars: set[str] = set()

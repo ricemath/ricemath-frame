@@ -139,7 +139,7 @@ A function marked "not in this package" has no Swift call in this release. Use t
 | `sectionDeflectionPoint` | `d` (6 end displacements), `e` (force per area), `i` (length^4), `p` (force), `a` (length), `l` (length), `x` (length) | [u, v] in length | `Double`; `Float`; with `std_dev` (`Uncertain`, `Measured`) |
 | `sectionDeflectionCouple` | `d` (6 end displacements), `e` (force per area), `i` (length^4), `m` (force * length), `a` (length), `l` (length), `x` (length) | [u, v] in length | `Double`; `Float`; with `std_dev` (`Uncertain`, `Measured`) |
 | `sectionDeflectionLinear` | `d` (6 end displacements), `e` (force per area), `i` (length^4), `load` (number), `l` (length), `x` (length) | [u, v] in length | `Double`; `Float`; with `std_dev` (`Uncertain`, `Measured`) |
-| `ldltSolve` | `a` (area), `b` (vector), `n` (count) | no value, the arguments change | `Double`; `Float` |
+| `ldltSolve` | `a` (area), `b` (vector), `n` (count) | writes `disp` (length, radians) and `react` (force, force * length) | `Double`; `Float` |
 | `frame3dRotation` | `start` ([x, y] in length), `end` ([x, y] in length), `up` (direction) | rotation table, 3 by 3, no unit | `Double`; `Float` |
 | `frame3dLocalStiffness` | `e` (force per area), `g` (force per area), `area` (number), `iy` (length^4), `iz` (length^4), `j` (length^4), `l` (length) | stiffness table, 12 by 12, in force and length units | `Double`; `Float`; with `std_dev` (`Uncertain`, `Measured`) |
 | `frame3dGlobalStiffness` | `e` (force per area), `g` (force per area), `area` (number), `iy` (length^4), `iz` (length^4), `j` (length^4), `start` ([x, y] in length), `end` ([x, y] in length), `up` (direction) | stiffness table, 12 by 12, in force and length units | `Double`; `Float`; with `std_dev` (`Uncertain`, `Measured`) |
@@ -150,7 +150,7 @@ A function marked "not in this package" has no Swift call in this release. Use t
 | `inclinedRestore` | `v` (number), `n` (count), `node` (number), `cos` (no unit), `sin` (no unit) | no value, the arguments change | `Double`; `Float` |
 | `halfBandwidth` | `a` (area), `n` (count) | one number (a count) | `Double`; `Float` |
 | `bandFromDense` | `a` (area), `n` (count), `bw` (number), `band` (number) | no value, the arguments change | `Double`; `Float` |
-| `bandLdltSolve` | `band` (number), `bw` (number), `b` (vector), `n` (count) | no value, the arguments change | `Double`; `Float` |
+| `bandLdltSolve` | `band` (number), `bw` (number), `b` (vector), `n` (count) | writes `disp` (length, radians) and `react` (force, force * length) | `Double`; `Float` |
 | `workLen` | `n` (count) | one number (a count) | `Double`; `Float` |
 | `frameLocalGeometricStiffness` | `n` (force), `l` (length) | stiffness table, 6 by 6, in force and length units | `Double`; `Float`; with `std_dev` (`Uncertain`, `Measured`) |
 | `frameGlobalGeometricStiffness` | `n` (force), `start` ([x, y] in length), `end` ([x, y] in length) | stiffness table, 6 by 6, in force and length units | `Double`; `Float`; with `std_dev` (`Uncertain`, `Measured`) |
@@ -158,18 +158,18 @@ A function marked "not in this package" has no Swift call in this release. Use t
 | `timoshenkoGlobalStiffness` | `e` (force per area), `g` (force per area), `a` (area), `a_shear` (area), `i` (length^4), `start` ([x, y] in length), `end` ([x, y] in length) | stiffness table, 6 by 6, in force and length units | `Double`; `Float`; with `std_dev` (`Uncertain`, `Measured`) |
 | `springLocalStiffness` | `e` (force per area), `a` (area), `i` (length^4), `l` (length), `k1` (force * length per radian), `k2` (force * length per radian) | stiffness table, 6 by 6, in force and length units | `Double`; `Float`; with `std_dev` (`Uncertain`, `Measured`) |
 | `springFixedEnd` | `e` (force per area), `i` (length^4), `l` (length), `k1` (force * length per radian), `k2` (force * length per radian), `fef` (6 end forces) | 6 end forces [N1, V1, M1, N2, V2, M2] in force, force, force * length | `Double`; `Float`; with `std_dev` (`Uncertain`, `Measured`) |
-| `checkSlices` | `n` (count), `work` (number), `disp` (number), `react` (number) | one number (a count) | `Double`; `Float` |
-| `trussCheck` | none | no value, the arguments change | `Double`; `Float` |
-| `frameCheck` | none | no value, the arguments change | `Double`; `Float` |
-| `trussSolve` | `work` (number), `disp` (number), `react` (number) | no value, the arguments change | `Double`; `Float` |
-| `barForces` | `disp` (number) | no value, the arguments change | `Double`; `Float` |
-| `frameSolve` | `work` (number), `disp` (number), `react` (number) | no value, the arguments change | `Double`; `Float` |
-| `memberEndForces` | `disp` (number) | no value, the arguments change | `Double`; `Float` |
-| `frameSolveWithAxial` | `axial` (number), `work` (number), `disp` (number), `react` (number) | no value, the arguments change | `Double`; `Float` |
-| `frameSolvePrescribed` | `prescribed` (number), `work` (number), `disp` (number), `react` (number) | no value, the arguments change | `Double`; `Float` |
-| `trussSolveImposed` | `strain` (number), `prescribed` (number), `work` (number), `disp` (number), `react` (number) | no value, the arguments change | `Double`; `Float` |
-| `barForcesImposed` | `strain` (number), `disp` (number) | no value, the arguments change | `Double`; `Float` |
-| `frameSolvePDelta` | `max_iter` (number), `tol` (no unit), `axial` (number), `work` (number), `disp` (number), `react` (number) | one number (a count) | `Double`; `Float` |
+| `checkSlices` | `n` (count), `work` (work list), `disp` (length and radians), `react` (force and force * length) | one number (a count) | `Double`; `Float` |
+| `trussCheck` | `model` (the model) | no value; it throws when the model is not valid | `Double`; `Float` |
+| `frameCheck` | `model` (the model) | no value; it throws when the model is not valid | `Double`; `Float` |
+| `trussSolve` | `model` (the model), `work` (work list), `disp` (length and radians), `react` (force and force * length) | writes `disp` (length, radians) and `react` (force, force * length) | `Double`; `Float` |
+| `barForces` | `model` (the model), `disp` (length and radians), `out_len` (count) | the force of each bar (force) | `Double`; `Float` |
+| `frameSolve` | `model` (the model), `work` (work list), `disp` (length and radians), `react` (force and force * length) | writes `disp` (length, radians) and `react` (force, force * length) | `Double`; `Float` |
+| `memberEndForces` | `model` (the model), `disp` (length and radians), `out_len` (count) | 6 end forces for each member, in force, force, force * length | `Double`; `Float` |
+| `frameSolveWithAxial` | `model` (the model), `axial` (force), `work` (work list), `disp` (length and radians), `react` (force and force * length) | writes `disp` (length, radians) and `react` (force, force * length) | `Double`; `Float` |
+| `frameSolvePrescribed` | `model` (the model), `prescribed` (length and radians), `work` (work list), `disp` (length and radians), `react` (force and force * length) | writes `disp` (length, radians) and `react` (force, force * length) | `Double`; `Float` |
+| `trussSolveImposed` | `model` (the model), `strain` (length per length), `prescribed` (length and radians), `work` (work list), `disp` (length and radians), `react` (force and force * length) | writes `disp` (length, radians) and `react` (force, force * length) | `Double`; `Float` |
+| `barForcesImposed` | `model` (the model), `strain` (length per length), `disp` (length and radians), `out_len` (count) | the force of each bar (force) | `Double`; `Float` |
+| `frameSolvePDelta` | `model` (the model), `max_iter` (count), `tol` (no unit), `axial` (force), `work` (work list), `disp` (length and radians), `react` (force and force * length) | writes `disp` (length, radians) and `react` (force, force * length) | `Double`; `Float` |
 <!-- function table: end -->
 
 ## Function notes

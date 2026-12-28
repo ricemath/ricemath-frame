@@ -441,7 +441,8 @@ public func frameSolve(model: FrameModelF32, work: inout [Float], disp: inout [F
 /// Calls `rm_frame_member_end_forces_f32`.
 public func memberEndForces(model: FrameModelF32, disp: [Float], outLen: Int) throws -> [Float] {
     let rowCount = max(outLen, 0)
-    let rowsPointer = UnsafeMutablePointer<(Float, Float, Float, Float, Float, Float)>.allocate(capacity: max(rowCount, 1))
+    let rowsPointer = UnsafeMutablePointer<(Float, Float, Float, Float, Float, Float)>
+        .allocate(capacity: max(rowCount, 1))
     rowsPointer.initialize(repeating: (0, 0, 0, 0, 0, 0), count: max(rowCount, 1))
     defer { rowsPointer.deallocate() }
     var detail = rm_frame_error_detail()

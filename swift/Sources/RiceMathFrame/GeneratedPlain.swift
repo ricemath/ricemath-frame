@@ -450,7 +450,8 @@ public func frameSolve(model: FrameModel, work: inout [Double], disp: inout [Dou
 /// Calls `rm_frame_member_end_forces`.
 public func memberEndForces(model: FrameModel, disp: [Double], outLen: Int) throws -> [Double] {
     let rowCount = max(outLen, 0)
-    let rowsPointer = UnsafeMutablePointer<(Double, Double, Double, Double, Double, Double)>.allocate(capacity: max(rowCount, 1))
+    let rowsPointer = UnsafeMutablePointer<(Double, Double, Double, Double, Double, Double)>
+        .allocate(capacity: max(rowCount, 1))
     rowsPointer.initialize(repeating: (0, 0, 0, 0, 0, 0), count: max(rowCount, 1))
     defer { rowsPointer.deallocate() }
     var detail = rm_frame_error_detail()

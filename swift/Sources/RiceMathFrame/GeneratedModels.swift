@@ -94,7 +94,9 @@ public struct Truss: Sendable {
 
     func withRaw(_ body: (UnsafePointer<rm_frame_truss>) -> Int32) throws -> Int32 {
         try require(nodes, multipleOf: 2, name: "nodes")
-        let rawBars = bars.map { rm_frame_bar(start: $0.start, end: $0.end, e: $0.e, area: $0.area) }
+        let rawBars = bars.map {
+            rm_frame_bar(start: $0.start, end: $0.end, e: $0.e, area: $0.area)
+        }
         let rawSupports = try supports.map { try $0.raw() }
         let rawLoads = try loads.map { try $0.raw() }
         return nodes.withUnsafeBufferPointer { points in
@@ -156,7 +158,8 @@ public struct FrameModel: Sendable {
                             let model = rm_frame_frame(
                                 nodes: pairs, n_nodes: points.count / 2,
                                 members: memberPointer.baseAddress, n_members: memberPointer.count,
-                                supports: supportPointer.baseAddress, n_supports: supportPointer.count,
+                                supports: supportPointer.baseAddress,
+                                n_supports: supportPointer.count,
                                 loads: loadPointer.baseAddress, n_loads: loadPointer.count,
                                 member_loads: memberLoadPointer.baseAddress,
                                 n_member_loads: memberLoadPointer.count)
@@ -284,7 +287,9 @@ public struct TrussF32: Sendable {
 
     func withRaw(_ body: (UnsafePointer<rm_frame_truss_f32>) -> Int32) throws -> Int32 {
         try require(nodes, multipleOf: 2, name: "nodes")
-        let rawBars = bars.map { rm_frame_bar_f32(start: $0.start, end: $0.end, e: $0.e, area: $0.area) }
+        let rawBars = bars.map {
+            rm_frame_bar_f32(start: $0.start, end: $0.end, e: $0.e, area: $0.area)
+        }
         let rawSupports = try supports.map { try $0.raw() }
         let rawLoads = try loads.map { try $0.raw() }
         return nodes.withUnsafeBufferPointer { points in
@@ -346,7 +351,8 @@ public struct FrameModelF32: Sendable {
                             let model = rm_frame_frame_f32(
                                 nodes: pairs, n_nodes: points.count / 2,
                                 members: memberPointer.baseAddress, n_members: memberPointer.count,
-                                supports: supportPointer.baseAddress, n_supports: supportPointer.count,
+                                supports: supportPointer.baseAddress,
+                                n_supports: supportPointer.count,
                                 loads: loadPointer.baseAddress, n_loads: loadPointer.count,
                                 member_loads: memberLoadPointer.baseAddress,
                                 n_member_loads: memberLoadPointer.count)
