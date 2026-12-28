@@ -7,6 +7,7 @@ Why: the page still says the PHP package is in preparation. This task builds the
 Next: open AGENTS.md, php/README.md, java package layout, and check_pages.py requirements.
 FFI accepts the headers after preprocessor and extern C are removed. fef_uniform(-2, 3) is 0 3 1.5 0 3 -1.5. Truss solve works when pointer fields are casts of owned arrays.
 Next: write gen_php.py, the PHP runtime, tests, gate and page.
+Runtime and gen_php.py are on disk. Replay blocks must be collapsed before the brace split, and compare() must use the Java argument list. Next: write the page, generate, then the tests and php/gate.sh.
 - 2026-12-28T02:29:32Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-32b4c2ca4bb44d3faf2fac011670da30.md.
 - 2026-12-28T02:30:38Z launcher: no commit for 60 s; 157 s elapsed. Files changed so far: docs/worker-notes/demand-32b4c2ca4bb44d3faf2fac011670da30.md.
 - 2026-12-28T02:31:41Z launcher: no commit for 60 s; 219 s elapsed. Files changed so far: docs/worker-notes/demand-32b4c2ca4bb44d3faf2fac011670da30.md.

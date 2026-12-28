@@ -10,6 +10,7 @@ import re
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import NoReturn
 
 START = "<!-- functions:start -->"
 END = "<!-- functions:end -->"
@@ -109,7 +110,7 @@ class Build:
     ret_type: str = "void"
 
 
-def fail(message: str) -> None:
+def fail(message: str) -> NoReturn:
     """Raise ValueError with the message stored first."""
     text = message
     raise ValueError(text)
@@ -191,7 +192,6 @@ def match_param(raw: str) -> Param:
             continue
         return param_from(kind, found, count)
     fail("unknown parameter: " + raw)
-    return Param("detail", "detail", "")
 
 
 def param_from(kind: str, found: re.Match[str], count: int) -> Param:
@@ -205,7 +205,6 @@ def param_from(kind: str, found: re.Match[str], count: int) -> Param:
     if kind in {"measured", "model", "ptr_in", "int_ptr", "ptr_float", "float", "int"}:
         return Param(kind, found.group(2), found.group(1), count)
     fail("unknown kind " + kind)
-    return Param(kind, "x", "int")
 
 
 def refine(params: list[Param]) -> list[Param]:
@@ -499,7 +498,6 @@ def emit_propagate(func: Func, by_name: dict[str, Func]) -> str:
     sibling = by_name.get(sibling_name)
     if sibling is None:
         fail("no uncertain sibling for " + func.name)
-        return ""
     measured = [item for item in sibling.params if item.kind == "measured"]
     outs = [item for item in sibling.params if item.kind in {"measured_out", "measured_one"}]
     if len(outs) != 1:
@@ -703,7 +701,8 @@ def function_table(funcs: list[Func], plain: dict[str, dict[str, str]]) -> str:
     for base in order:
         group = groups[base]
         record = plain.get(base, {})
-        rep = next((item for item in group if base_of(item.name) == base and item.name.endswith(base) or item.name == "rm_frame_" + base), None)
+        full = "rm_frame_" + base
+        rep = next((item for item in group if item.name == full), None)
         if rep is None and group:
             rep = group[0]
         inputs = record.get("inputs", "")
@@ -863,10 +862,11 @@ def translate_java(source: str) -> str:
     end = source.find("if (row != rows.size())")
     if start < 0 or end < 0:
         fail("ReferenceTest.java has no replay body")
-    body = source[start:end]
+    body = collapse_arrays(source[start:end])
     blocks = re.findall(r"\{([^{}]*)\}", body)
-    if not blocks:
-        fail("ReferenceTest.java has no replay blocks")
+    compares = body.count("compare(")
+    if not blocks or len(blocks) != compares:
+        fail("replay block count " + str(len(blocks)) + " is not " + str(compares))
     return "\n".join(translate_block(block) for block in blocks)
 
 
@@ -896,8 +896,9 @@ def replay_php(calls: str) -> str:
         "}\n"
         "\n"
         "/** @param list<string> $rows */\n"
-        "function compare(array $rows, int &$row, string $name, array ...$arrays): void\n"
+        "function compare(string $name, array ...$arrays): void\n"
         "{\n"
+        "    global $rows, $row;\n"
         "    if ($row >= count($rows)) {\n"
         "        fail('extra call ' . $name);\n"
         "    }\n"
