@@ -96,18 +96,6 @@ All methods are `Shared` methods of `FrameApi`. Use one consistent set of length
 
 ## Functions
 
-### ErrorKind
-
-`Function ErrorKind(code As Integer) As ErrorKind`
-
-Decode a C error code to an error enum. The input is an encoded C error; this is a diagnostic utility, not a fallible operation.
-
-### ErrorKindName
-
-`Function ErrorKindName(code As Integer) As String`
-
-Return the static C name for an encoded C error.
-
 ### Version
 
 `Function Version() As String`
@@ -640,39 +628,6 @@ Use the typed inputs shown in the signature, in the consistent units described a
 Not in this language: batch_kernel, fef_couple_batch, fef_point_batch, fef_uniform_batch
 
 These Rust helpers have no C entry in this library.
-
-## Release notes
-
-### 0.2.0
-
-First release for C# and .NET: all C functions, both precisions, model records and detailed errors.
-
-More: <https://github.com/ricemath/ricemath-frame/tree/main/csharp>
-
-## F#
-
-```fsharp
-open RiceMath.Frame
-
-let forces = FrameApi.FefUniform(-2.0, 3.0)
-printfn "%A" forces
-```
-
-## Visual Basic
-
-```vb
-Imports RiceMath.Frame
-
-Module Example
-    Sub Main()
-        Console.WriteLine(String.Join(", ", FrameApi.FefUniform(-2.0, 3.0)))
-    End Sub
-End Module
-```
-
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-frame/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-frame/blob/main/LICENSE-APACHE), at your option.
-<!-- user-page -->
 
 ## Release notes
 
