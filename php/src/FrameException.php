@@ -21,7 +21,7 @@ class FrameException extends \RuntimeException
 {
     public function __construct(
         public readonly ErrorKind $kind,
-        public readonly int $code,
+        int $status,
         public readonly int $set,
         public readonly int $expected,
         public readonly int $found,
@@ -31,7 +31,7 @@ class FrameException extends \RuntimeException
         public readonly string $field,
         public readonly string $reason,
     ) {
-        parent::__construct($kind->name . ': ' . $field . ': ' . $reason);
+        parent::__construct($kind->name . ': ' . $field . ': ' . $reason, $status);
     }
 
     public static function make(ErrorKind $kind, string $field, string $reason): self
