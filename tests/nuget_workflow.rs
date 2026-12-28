@@ -12,25 +12,15 @@ fn uses_lines() -> Vec<&'static str> {
 }
 
 #[test]
-fn only_a_v_tag_publishes() {
+fn the_workflow_builds_and_uploads_the_artifact_and_publishes_nothing() {
     assert!(WORKFLOW.contains("tags: ['v*']"));
+    assert!(WORKFLOW.contains("branches: ['nuget/**']"));
     assert!(WORKFLOW.contains("workflow_dispatch:"));
-    let publish = WORKFLOW
-        .split("\n  publish:\n")
-        .nth(1)
-        .expect("publish job");
-    assert!(
-        publish
-            .contains("if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')")
-    );
-    assert!(publish.contains("environment: nuget"));
-    assert!(publish.contains("NUGET_API_KEY is not set"));
-    assert!(publish.contains("already on NuGet"));
-    let before = WORKFLOW
-        .split("\n  publish:\n")
-        .next()
-        .expect("jobs before publish");
-    assert!(!before.contains("nuget push"));
+    assert!(WORKFLOW.contains("name: nuget-package"));
+    assert!(!WORKFLOW.contains("nuget push"));
+    assert!(!WORKFLOW.contains("secrets."));
+    assert!(!WORKFLOW.contains("NUGET_API_KEY"));
+    assert!(!WORKFLOW.contains("\n  publish:"));
 }
 
 #[test]
