@@ -484,6 +484,24 @@ python3 -I tools/check_ada_uncertain_coverage.py --self-test
 mkdir -p target/ada-page
 gnatmake -q -gnat2022 -gnatwa -gnata -D target/ada-page -Iada/src -Iada/tests ada/tests/page_example.adb -o target/ada-page/page_example
 target/ada-page/page_example | diff - ada/tests/page_example.expected
+# docs/ada.md, "Linking the C library": the program of the page is built with the page's command
+# (main.adb copied into a folder; the -I and -largs paths are absolute) and its output is compared
+# with the output block of the page.
+ada_root=$PWD
+mkdir -p target/ada-doc
+python3 -I - "$ada_root" <<'ADA_DOC_PAGE'
+import re, sys
+from pathlib import Path
+root = Path(sys.argv[1])
+page = (root / "docs/ada.md").read_text()
+program = re.search(r"program is `ada/examples/uncertain_page\.adb`.*?```ada\n(.*?)```", page, re.S).group(1)
+output = re.search(r"Output of the program:\n\n```text\n(.*?)```", page, re.S).group(1)
+assert program == (root / "ada/examples/uncertain_page.adb").read_text(), "page program differs from the file"
+(root / "target/ada-doc/main.adb").write_text(program)
+(root / "target/ada-doc/expected.txt").write_text(output)
+ADA_DOC_PAGE
+(cd target/ada-doc && gnatmake -q -gnat2022 -gnatwa -I"$ada_root/ada/src" main.adb -largs "$ada_root/target/release/libricemath_frame_capi.a" -ldl -lpthread -lm)
+target/ada-doc/main | diff target/ada-doc/expected.txt -
 F_LIB="$PWD/target/release"
 F_LINK="-L$F_LIB -Wl,-rpath,$F_LIB"
 (cd fortran && fpm test --c-flag "-I$PWD/../capi/include" --link-flag "$F_LINK")
