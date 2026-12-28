@@ -23,3 +23,4 @@ swift/.build/
 kotlin/build/
 vb/**/bin/
 vb/**/obj/
+swift/.build/
