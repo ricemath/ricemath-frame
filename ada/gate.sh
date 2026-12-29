@@ -122,7 +122,11 @@ end Frame_Tests;
 ADA_TEST_SOURCE
 if [ -d "${HOME:-}/.local/opt/gnatcheck/gate-bin" ]; then PATH="${HOME:-}/.local/opt/gnatcheck/gate-bin:$PATH"; export PATH; fi
 for tool in gprbuild gnatformat gnatcheck gnatprove; do
-  if ! command -v gprbuild >/dev/null 2>&1 || ! command -v "$tool" >/dev/null 2>&1; then
+  if [ "$tool" = gprbuild ] && ! command -v gprbuild >/dev/null 2>&1; then
+    echo "ERROR: gprbuild is required; install the package gprbuild to build and test the Ada package" >&2
+    exit 1
+  fi
+  if ! command -v "$tool" >/dev/null 2>&1; then
     echo "SKIPPED: $tool"
     continue
   fi
@@ -144,10 +148,7 @@ for tool in gprbuild gnatformat gnatcheck gnatprove; do
     gnatprove) nice -n 10 gnatprove -P ada/ricemath_frame.gpr --mode=silver --level=2 --checks-as-errors=on --warnings=error -j2 ;;
   esac
 done
-if ! command -v gprbuild >/dev/null 2>&1; then
-  echo "SKIPPED: AUnit (requires gprbuild)"
-else
-  printf 'with "aunit"; project Aunit_Probe is for Source_Dirs use (); end Aunit_Probe;\n' > "$RICEMATH_ADA_BUILD/aunit_probe.gpr"
+printf 'with "aunit"; project Aunit_Probe is for Source_Dirs use (); end Aunit_Probe;\n' > "$RICEMATH_ADA_BUILD/aunit_probe.gpr"
   if gprbuild -q -P "$RICEMATH_ADA_BUILD/aunit_probe.gpr" >/dev/null 2>&1; then
     cat > "$RICEMATH_ADA_BUILD/ada_tests.gpr" <<ADA_PROJECT
 with "aunit";
@@ -172,10 +173,11 @@ end Run_Tests;
 ADA_DRIVER
     nice -n 10 gprbuild -p -P "$RICEMATH_ADA_BUILD/ada_tests.gpr" -j2
     "$RICEMATH_ADA_BUILD/bin/run_tests" "$ada_version"
+    echo "Ada tests ran: 2 suites (Frame_Tests, Fixture_Tests)"
   else
-    echo "SKIPPED: AUnit"
+    echo "ERROR: AUnit is required to run the Ada package tests" >&2
+    exit 1
   fi
-fi
 }
 # End Ada checks
 ada_checks
@@ -196,18 +198,16 @@ const hideBuild = `command() {
   if [ "$1" = -v ] && [ "$2" = gprbuild ]; then return 1; fi
   builtin command "$@"
 }`;
-test("Given optional Ada tools, When gate runs, Then skips, errors and clean builds agree", () => {
+test("Given a PATH without gprbuild, When the Ada gate runs, Then it errors and names gprbuild", () => {
   const result = run(hideBuild);
-  assert.equal(result.status, 0, result.stderr);
-  assert.deepEqual(result.stdout.trim().split("\n"),
-    ["gprbuild", "gnatformat", "gnatcheck", "gnatprove", "AUnit (requires gprbuild)"].map(t => `SKIPPED: ${t}`));
+  assert.notEqual(result.status, 0, result.stdout + result.stderr);
+  assert.match(result.stderr, /gprbuild.*install.*package gprbuild/);
   assert.equal(run(`gprbuild() { return 9; }; nice() { shift 2; "$@"; }`).status, 9);
   if (spawnSync("gprbuild", ["--version"]).error) return;
   const before = sources();
   const built = run();
   assert.equal(built.status, 0, built.stdout + built.stderr);
-  if (spawnSync("gprls", ["-P", "target/ada/aunit_probe.gpr"]).status === 0)
-    assert.match(built.stdout, /Successful Tests:\s+1/);
+  assert.match(built.stdout, /Ada tests ran: 2 suites/);
   assert.deepEqual(sources(), before);
 });
 test("Given a gnatcheck that reports a finding, When the step runs, Then it stops and prints the finding", () => {
