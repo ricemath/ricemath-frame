@@ -16,6 +16,7 @@ import test from "node:test";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const gate = readFileSync(join(root, "tools/gate.sh"), "utf8");
+const adaGate = readFileSync(join(root, "ada/gate.sh"), "utf8");
 const tools = [
   "aarch64-linux-gnu-gcc",
   "qemu-aarch64",
@@ -134,6 +135,31 @@ function rejected(result, message) {
     /SKIPPED|GATE GREEN|unexpected cargo invocation/,
   );
 }
+
+test("Ada gate requires gprbuild when it is absent", () => {
+  const start = adaGate.indexOf("ada_checks() {");
+  const end = adaGate.indexOf("# End Ada checks", start);
+  assert.notEqual(start, -1);
+  assert.notEqual(end, -1);
+  const checks = adaGate.slice(start, end);
+  const result = spawnSync(
+    "/bin/bash",
+    [
+      "-c",
+      `set -euo pipefail
+python3() { while IFS= read -r line; do :; done; printf '0.2.0\\n'; }
+cat() { while IFS= read -r line; do printf '%s\\n' "$line"; done; }
+mkdir() { /bin/mkdir "$@"; }
+PATH=; export PATH
+${checks}
+ada_checks`,
+    ],
+    { encoding: "utf8", timeout: 30000 },
+  );
+  assert.equal(result.error, undefined);
+  assert.notEqual(result.status, 0, result.stdout + result.stderr);
+  assert.match(result.stderr, /gprbuild.*install.*package gprbuild/);
+});
 
 // Given one missing tool, when the gate starts, then it fails before cargo.
 for (const missingTool of tools) {
