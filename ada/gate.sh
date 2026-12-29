@@ -162,8 +162,8 @@ project Ada_Tests is
 end Ada_Tests;
 ADA_PROJECT
   cat > "$RICEMATH_ADA_BUILD/run_tests.adb" <<'ADA_DRIVER'
-  with Fixture_Tests;
-  with Frame_Tests;
+with Fixture_Tests;
+with Frame_Tests;
 
 procedure Run_Tests is
 begin
