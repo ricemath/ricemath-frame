@@ -1,6 +1,5 @@
 # Release notes
 
-- Ada gate: missing `gprbuild` now fails with an installation message instead of skipping the package build and tests.
 - Pages for Kotlin, PHP, Swift and Visual Basic (package in preparation), the Languages line links them, and `tools/gate.sh` runs the `gate.sh` of each folder when it exists.
 - C library: the shared library names itself (SONAME `libricemath_frame_capi.so` on Linux, install name `@rpath/libricemath_frame_capi.dylib` on macOS), so a program linked with it starts on another machine; the archive checks this name and runs the library from a new folder.
 - Licence texts: `NOTICE` has a last section with the licence text of each crate that a compiled package contains (`tools/third_party_notices.py --write`; `tools/gate.sh` runs `--check`). The libm licence is MIT only. The wheel, the npm package and the C archive carry `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE`; the Go module copy of `NOTICE` is updated.
