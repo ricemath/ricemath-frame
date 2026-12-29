@@ -196,8 +196,10 @@ function run(prelude = "") {
   return result;
 }
 const python = spawnSync("bash", ["-c", "command -v python3"], { encoding: "utf8" }).stdout.trim();
+const cat = spawnSync("bash", ["-c", "command -v cat"], { encoding: "utf8" }).stdout.trim();
 const noBuildBin = mkdtempSync(join(tmpdir(), "ada-no-gprbuild-"));
 symlinkSync(python, join(noBuildBin, "python3"));
+symlinkSync(cat, join(noBuildBin, "cat"));
 test("Given a PATH without gprbuild, When the Ada gate runs, Then it errors and names gprbuild", () => {
   const result = run(`PATH=${JSON.stringify(noBuildBin)}; export PATH; mkdir() { :; }`);
   assert.notEqual(result.status, 0, result.stdout + result.stderr);
