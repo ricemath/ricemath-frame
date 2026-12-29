@@ -149,34 +149,34 @@ for tool in gprbuild gnatformat gnatcheck gnatprove; do
   esac
 done
 printf 'with "aunit"; project Aunit_Probe is for Source_Dirs use (); end Aunit_Probe;\n' > "$RICEMATH_ADA_BUILD/aunit_probe.gpr"
-  if gprbuild -q -P "$RICEMATH_ADA_BUILD/aunit_probe.gpr" >/dev/null 2>&1; then
-    cat > "$RICEMATH_ADA_BUILD/ada_tests.gpr" <<ADA_PROJECT
+if gprbuild -q -P "$RICEMATH_ADA_BUILD/aunit_probe.gpr" >/dev/null 2>&1; then
+  cat > "$RICEMATH_ADA_BUILD/ada_tests.gpr" <<ADA_PROJECT
 with "aunit";
 with "$PWD/ada/ricemath_frame.gpr";
 project Ada_Tests is
-   for Source_Dirs use (".", "$PWD/ada/tests");
-   for Object_Dir use "tests";
-   for Exec_Dir use "bin";
-   for Main use ("run_tests.adb");
-   package Compiler renames Ricemath_Frame.Compiler;
+ for Source_Dirs use (".", "$PWD/ada/tests");
+ for Object_Dir use "tests";
+ for Exec_Dir use "bin";
+ for Main use ("run_tests.adb");
+ package Compiler renames Ricemath_Frame.Compiler;
 end Ada_Tests;
 ADA_PROJECT
-    cat > "$RICEMATH_ADA_BUILD/run_tests.adb" <<'ADA_DRIVER'
+  cat > "$RICEMATH_ADA_BUILD/run_tests.adb" <<'ADA_DRIVER'
 with Fixture_Tests;
 with Frame_Tests;
 
 procedure Run_Tests is
 begin
-   Frame_Tests.Run;
-   Fixture_Tests.Run;
+ Frame_Tests.Run;
+ Fixture_Tests.Run;
 end Run_Tests;
 ADA_DRIVER
-    nice -n 10 gprbuild -p -P "$RICEMATH_ADA_BUILD/ada_tests.gpr" -j2
-    "$RICEMATH_ADA_BUILD/bin/run_tests" "$ada_version"
-  else
-    echo "ERROR: AUnit is required to run the Ada package tests" >&2
-    exit 1
-  fi
+  nice -n 10 gprbuild -p -P "$RICEMATH_ADA_BUILD/ada_tests.gpr" -j2
+  "$RICEMATH_ADA_BUILD/bin/run_tests" "$ada_version"
+else
+  echo "ERROR: AUnit is required to run the Ada package tests" >&2
+  exit 1
+fi
 }
 # End Ada checks
 ada_checks
