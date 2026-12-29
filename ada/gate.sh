@@ -173,7 +173,6 @@ end Run_Tests;
 ADA_DRIVER
     nice -n 10 gprbuild -p -P "$RICEMATH_ADA_BUILD/ada_tests.gpr" -j2
     "$RICEMATH_ADA_BUILD/bin/run_tests" "$ada_version"
-    echo "Ada tests ran: 2 suites (Frame_Tests, Fixture_Tests)"
   else
     echo "ERROR: AUnit is required to run the Ada package tests" >&2
     exit 1
@@ -207,7 +206,8 @@ test("Given a PATH without gprbuild, When the Ada gate runs, Then it errors and 
   const before = sources();
   const built = run();
   assert.equal(built.status, 0, built.stdout + built.stderr);
-  assert.match(built.stdout, /Ada tests ran: 2 suites/);
+  assert.match(built.stdout, /Total Tests Run:\s+1/);
+  assert.match(built.stdout, /Total Tests Run:\s+19/);
   assert.deepEqual(sources(), before);
 });
 test("Given a gnatcheck that reports a finding, When the step runs, Then it stops and prints the finding", () => {
