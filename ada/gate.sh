@@ -183,9 +183,7 @@ ada_checks
 node --input-type=module <<'ADA_GATE_TESTS'
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readdirSync, readFileSync, symlinkSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
 const gate = readFileSync("ada/gate.sh", "utf8");
 const checks = gate.slice(gate.indexOf("ada_checks() {"), gate.indexOf("# End Ada checks"));
@@ -195,13 +193,12 @@ function run(prelude = "") {
   assert.ifError(result.error);
   return result;
 }
-const python = "/usr/bin/python3";
-const cat = spawnSync("bash", ["-c", "command -v cat"], { encoding: "utf8" }).stdout.trim();
-const noBuildBin = mkdtempSync(join(tmpdir(), "ada-no-gprbuild-"));
-symlinkSync(python, join(noBuildBin, "python3"));
-symlinkSync(cat, join(noBuildBin, "cat"));
 test("Given a PATH without gprbuild, When the Ada gate runs, Then it errors and names gprbuild", () => {
-  const result = run(`PATH=${JSON.stringify(noBuildBin)}; export PATH; mkdir() { :; }`);
+  const result = run(`
+python3() { while IFS= read -r line; do :; done; printf '0.2.0\\n'; }
+cat() { while IFS= read -r line; do printf '%s\\n' "$line"; done; }
+mkdir() { :; }
+PATH=; export PATH`);
   assert.notEqual(result.status, 0, result.stdout + result.stderr);
   assert.match(result.stderr, /gprbuild.*install.*package gprbuild/);
   assert.equal(run(`gprbuild() { return 9; }; nice() { shift 2; "$@"; }`).status, 9);
