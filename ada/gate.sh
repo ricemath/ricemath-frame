@@ -197,7 +197,7 @@ test("Given a PATH without gprbuild, When the Ada gate runs, Then it errors and 
   const result = run(`
 python3() { while IFS= read -r line; do :; done; printf '0.2.0\\n'; }
 cat() { while IFS= read -r line; do printf '%s\\n' "$line"; done; }
-mkdir() { :; }
+mkdir() { /bin/mkdir "$@"; }
 PATH=; export PATH`);
   assert.notEqual(result.status, 0, result.stdout + result.stderr);
   assert.match(result.stderr, /gprbuild.*install.*package gprbuild/);
