@@ -195,7 +195,7 @@ function run(prelude = "") {
   assert.ifError(result.error);
   return result;
 }
-const python = spawnSync("bash", ["-c", "command -v python3"], { encoding: "utf8" }).stdout.trim();
+const python = "/usr/bin/python3";
 const cat = spawnSync("bash", ["-c", "command -v cat"], { encoding: "utf8" }).stdout.trim();
 const noBuildBin = mkdtempSync(join(tmpdir(), "ada-no-gprbuild-"));
 symlinkSync(python, join(noBuildBin, "python3"));
