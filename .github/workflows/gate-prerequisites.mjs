@@ -149,7 +149,7 @@ test("Ada gate requires gprbuild when it is absent", () => {
       `set -euo pipefail
 python3() { while IFS= read -r line; do :; done; printf '0.2.0\\n'; }
 cat() { while IFS= read -r line; do printf '%s\\n' "$line"; done; }
-mkdir() { :; }
+mkdir() { command mkdir "$@"; }
 PATH=; export PATH
 ${checks}
 ada_checks`,
