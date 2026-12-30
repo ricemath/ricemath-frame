@@ -1,15 +1,22 @@
 //! Text checks of .github/workflows/cpan.yml: every job that calls cpanm installs cpanminus
 //! and writes PERL5LIB to `GITHUB_ENV`, so modules installed in ~/perl5 are found.
+//!
+//! The file is read at run time. The crates.io package does not ship `.github/`, so a
+//! packaged copy has no workflow to check and the test then returns without checking.
 
-const WORKFLOW: &str = include_str!("../.github/workflows/cpan.yml");
+/// Returns the workflow text, or None when the packaged crate has no `.github/` folder.
+fn workflow() -> Option<String> {
+    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/.github/workflows/cpan.yml");
+    std::fs::read_to_string(path).ok()
+}
 
 /// Splits the `jobs:` section into (job name, text of that job).
-fn jobs() -> Vec<(&'static str, &'static str)> {
-    let start = WORKFLOW
+fn jobs(workflow: &str) -> Vec<(&str, &str)> {
+    let start = workflow
         .find("\njobs:\n")
         .expect("workflow has a jobs section")
         + "\njobs:\n".len();
-    let body = &WORKFLOW[start..];
+    let body = &workflow[start..];
     let mut heads: Vec<(usize, &str)> = Vec::new();
     let mut offset = 0;
     for line in body.split_inclusive('\n') {
@@ -35,7 +42,11 @@ fn writes_path_setup(job: &str) -> bool {
 
 #[test]
 fn every_job_that_calls_cpanm_installs_cpanminus_and_sets_perl5lib() {
-    let found = jobs();
+    let Some(workflow) = workflow() else {
+        eprintln!("skipped: no .github/workflows/cpan.yml in this (packaged) copy");
+        return;
+    };
+    let found = jobs(&workflow);
     assert!(!found.is_empty(), "no jobs found in cpan.yml");
     let mut checked = 0;
     for (name, job) in found {
