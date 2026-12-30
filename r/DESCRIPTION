@@ -1,7 +1,7 @@
 Package: ricemathframe
 Type: Package
 Title: Plane Frame and Truss Analysis over the ricemath-frame C Library
-Version: 0.1.1
+Version: 0.2.0
 Authors@R: person("ricemath", "authors", role = c("aut", "cre"), email = "noreply@example.invalid")
 Description: Stiffness matrices, fixed-end forces, section results and linear
     elastic solves of plane trusses and frames. Each function calls the C

@@ -34,8 +34,8 @@ fn changelog_0_1_2_section_has_other_package_dates() {
 }
 
 #[test]
-fn changelog_has_one_unreleased_heading() {
-    assert_eq!(NOTES.matches("## Unreleased").count(), 1);
+fn changelog_has_no_unreleased_heading() {
+    assert_eq!(NOTES.matches("## Unreleased").count(), 0);
 }
 
 #[test]
