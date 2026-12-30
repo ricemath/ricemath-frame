@@ -148,6 +148,7 @@ Many tasks run side by side, and two tasks never write the same file. The folder
 `python3 -I tools/parts.py --write` joins `_frame.EXT` and the parts. Run it before you read a joined file or run a tool alone.
 Never commit a joined file and never change a `_frame` file: write your own part. WRITER is the name of your module or language;
 a later task for the same module uses the last part of its own task name. A part that says the same key as the frame replaces it.
+A Rust test that reads a joined file gets the text at run time from `python3 -I tools/parts.py --show NAME` (`std::process::Command`, `current_dir` CARGO_MANIFEST_DIR); it uses no `include_str!` and no `read_to_string` of a joined file, so `cargo test --offline` passes in a fresh clone where `tools/parts.py --write` never ran. A test that reads files outside of the package gets a line `"!/tests/NAME.rs"` in `include` of Cargo.toml when it cannot pass in the package.
 
 | For | Your file |
 |---|---|
