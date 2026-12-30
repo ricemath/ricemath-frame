@@ -32,3 +32,5 @@ check_slices	gives no float result: it checks lengths or gives a whole number, s
 frame_check	gives no float result: it checks lengths or gives a whole number, so no row of error to the reference
 truss_check	gives no float result: it checks lengths or gives a whole number, so no row of error to the reference
 work_len	gives no float result: it checks lengths or gives a whole number, so no row of error to the reference
+check	gives no float result: it checks the lists of a model, so no row of error to the reference
+dofs	gives no float result: it gives the count of degrees of freedom, a whole number

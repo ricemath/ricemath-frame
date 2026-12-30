@@ -403,6 +403,7 @@ fn whole_numbers() {
             )
         });
         run("frame_check", &[], || frame.check());
+        run("dofs", &[], || Ok::<_, Error>(frame.dofs()));
     }
 }
 
