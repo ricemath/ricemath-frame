@@ -14,7 +14,7 @@ FREE = bool(sysconfig.get_config_var("Py_GIL_DISABLED"))
 
 def test_probe_in_fresh_process() -> None:
     """Given a fresh process, when the probe runs, then the two values are right for this Python."""
-    env = {**os.environ, "PYTHONPATH": str(ROOT / "python")}
+    env = os.environ | {"PYTHONPATH": str(ROOT / "python")}
     done = subprocess.run(
         [sys.executable, "python/tests/gil_probe.py"],
         cwd=ROOT,
