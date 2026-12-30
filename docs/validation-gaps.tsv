@@ -1,0 +1,34 @@
+# function<TAB>reason: a public function that has no line in docs/validation-report.json (its reason is a fact)
+band_from_dense	not in the generator of the report: tested in tests/inclined_band.rs
+band_ldlt_solve	not in the generator of the report: tested in tests/inclined_band.rs
+half_bandwidth	not in the generator of the report: tested in tests/inclined_band.rs
+inclined_restore	not in the generator of the report: tested in tests/inclined_band.rs
+inclined_restrain	not in the generator of the report: tested in tests/inclined_band.rs
+ldlt_solve	not in the generator of the report: tested in tests/inclined_band.rs
+inclined_rotation	not in the generator of the report: tested in tests/element.rs
+bar_forces_imposed	not in the generator of the report: tested in tests/truss_imposed.rs
+truss_solve_imposed	not in the generator of the report: tested in tests/truss_imposed.rs
+frame3d_amplify_p_delta_af	not in the generator of the report: tested in tests/frame3d.rs
+frame3d_combine	not in the generator of the report: tested in tests/frame3d.rs
+frame3d_global_stiffness	not in the generator of the report: tested in tests/frame3d.rs
+frame3d_local_stiffness	not in the generator of the report: tested in tests/frame3d.rs
+frame3d_rotation	not in the generator of the report: tested in tests/frame3d.rs
+frame_global_geometric_stiffness	not in the generator of the report: tested in tests/geometric.rs
+frame_local_geometric_stiffness	not in the generator of the report: tested in tests/geometric.rs
+frame_solve_p_delta	not in the generator of the report: tested in tests/p_delta.rs
+frame_solve_with_axial	not in the generator of the report: tested in tests/p_delta.rs
+frame_solve_prescribed	not in the generator of the report: tested in tests/frame_prescribed.rs
+section_deflection_couple	not in the generator of the report: tested in tests/diagram_deflection.rs
+section_deflection_linear	not in the generator of the report: tested in tests/diagram_deflection.rs
+section_deflection_point	not in the generator of the report: tested in tests/diagram_deflection.rs
+section_forces_couple	not in the generator of the report: tested in tests/diagram_deflection.rs
+section_forces_linear	not in the generator of the report: tested in tests/diagram_loads.rs
+section_forces_point	not in the generator of the report: tested in tests/diagram_loads.rs
+spring_fixed_end	not in the generator of the report: tested in tests/semi_rigid.rs
+spring_local_stiffness	not in the generator of the report: tested in tests/semi_rigid.rs
+timoshenko_global_stiffness	not in the generator of the report: tested in tests/timoshenko.rs
+timoshenko_local_stiffness	not in the generator of the report: tested in tests/timoshenko.rs
+check_slices	gives no float result: it checks lengths or gives a whole number, so no row of error to the reference
+frame_check	gives no float result: it checks lengths or gives a whole number, so no row of error to the reference
+truss_check	gives no float result: it checks lengths or gives a whole number, so no row of error to the reference
+work_len	gives no float result: it checks lengths or gives a whole number, so no row of error to the reference
