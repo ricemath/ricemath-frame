@@ -4,6 +4,7 @@
 // The musl target links statically and makes no shared library, so these tests run only on glibc.
 #![cfg(all(target_os = "linux", target_env = "gnu"))]
 
+mod outside_program;
 use std::{path::PathBuf, process::Command};
 
 const LIB_FILE: &str = "libricemath_frame_capi.so";
@@ -73,6 +74,9 @@ fn needed(text: &str) -> Vec<String> {
 // Given the built shared library, when its dynamic section is read, then the SONAME is lib<name>.so.
 #[test]
 fn given_built_library_when_read_then_soname_is_short_name() {
+    if !outside_program::program_starts("readelf") {
+        return;
+    }
     let lib = built_library();
     let text = dynamic_section(&lib);
     let soname = text
@@ -87,6 +91,9 @@ fn given_built_library_when_read_then_soname_is_short_name() {
 // Given a program linked with the full path of the library, when its NEEDED list is read, then it holds only the short name.
 #[test]
 fn given_program_linked_by_full_path_when_needed_read_then_only_short_name() {
+    if !outside_program::program_starts("cc") {
+        return;
+    }
     let lib = built_library();
     let work = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("soname-link");
     let made = std::fs::create_dir_all(&work);

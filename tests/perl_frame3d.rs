@@ -1,5 +1,6 @@
 //! Given/When/Then: the Perl 3-D functions agree with Rust bit for bit.
 
+mod outside_program;
 use ricemath_frame::frame3d;
 use std::path::Path;
 use std::process::Command;
@@ -32,6 +33,9 @@ fn hex(values: &[f64]) -> String {
 #[test]
 fn perl_matches_rust() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !outside_program::program_starts("perl") {
+        return;
+    }
     let has_ffi = Command::new("perl")
         .args(["-MFFI::Platypus", "-e1"])
         .env("PERL5LIB", perl5lib())
