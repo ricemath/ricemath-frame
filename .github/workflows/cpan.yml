@@ -74,7 +74,7 @@ jobs:
               response = urllib.request.urlopen(url, timeout=20)
               print(response.status)
           except urllib.error.HTTPError as error:
-              print(error.code)'"$version")
+              print(error.code)' "v$version")
           if [ "$status" = 200 ]; then
             echo "Release $version already exists on MetaCPAN; skipping upload."
             echo "skip=true" >> "$GITHUB_OUTPUT"
