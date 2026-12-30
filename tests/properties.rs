@@ -181,7 +181,7 @@ fn rotations_are_orthogonal() {
     law(
         67,
         [
-            (0.0, 6.283),
+            (0.0, core::f64::consts::TAU),
             (-3.0, 3.0),
             (-3.0, 3.0),
             (0.5, 3.0),
@@ -268,7 +268,7 @@ fn section_forces_scale_with_the_loads() {
 }
 
 #[test]
-fn a_cantilever_and_a_bar_give_the_closed_form() {
+fn a_cantilever_gives_the_closed_form() {
     law(
         83,
         [
@@ -315,7 +315,23 @@ fn a_cantilever_and_a_bar_give_the_closed_form() {
                 1e-9,
             );
             close("tip rotation", disp[5], p * l * l / (2.0 * e * i), 1e-9);
+        },
+    );
+}
 
+#[test]
+fn a_bar_gives_the_closed_form() {
+    law(
+        89,
+        [
+            (10.0, 300.0),
+            (0.1, 2.0),
+            (0.001, 0.1),
+            (0.5, 8.0),
+            (0.5, 9.0),
+        ],
+        |[e, a, i, l, p]| {
+            let nodes = [[0.0, 0.0], [l, 0.0]];
             let bar = [Bar {
                 start: 0,
                 end: 1,

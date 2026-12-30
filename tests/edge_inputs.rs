@@ -157,6 +157,12 @@ fn elements_and_loads() {
         timoshenko_global_stiffness(e = 200.0, g = 80.0, a = 0.5, s = 0.4, i = 0.01, x1 = 0.0, y1 = 0.0, x2 = 3.0, y2 = 1.0) => {
             timoshenko_global_stiffness(e, g, a, s, i, [x1, y1], [x2, y2])
         };
+    }
+}
+
+#[test]
+fn spring_and_load_forms() {
+    sweeps! {
         spring_local_stiffness(e = 200.0, a = 0.5, i = 0.01, l = 3.0, k1 = 10.0, k2 = 20.0) => {
             spring_local_stiffness(e, a, i, l, k1, k2)
         };
@@ -169,6 +175,12 @@ fn elements_and_loads() {
         projected_load(qy = 2.0, x1 = 0.0, y1 = 0.0, x2 = 3.0, y2 = 1.0) => {
             projected_load(qy, [x1, y1], [x2, y2])
         };
+    }
+}
+
+#[test]
+fn fixed_end_forces() {
+    sweeps! {
         fef_uniform(w = 1.0, l = 3.0) => fef_uniform(w, l);
         fef_partial_uniform(w = 1.0, a = 1.0, b = 2.0, l = 3.0) => fef_partial_uniform(w, a, b, l);
         fef_point(p = 1.0, a = 1.0, l = 3.0) => fef_point(p, a, l);
@@ -179,6 +191,12 @@ fn elements_and_loads() {
         fef_thermal(e = 200.0, a = 0.5, i = 0.01, alpha = 1.0e-5, dt = 10.0, g = 5.0, d = 0.3) => {
             fef_thermal(e, a, i, alpha, dt, g, d)
         };
+    }
+}
+
+#[test]
+fn rotations_and_solvers() {
+    sweeps! {
         inclined_rotation(c = 0.6, s = 0.8) => inclined_rotation(c, s);
         inclined_restrain(k = 1.0, f = 2.0, c = 0.6, s = 0.8) => {
             let mut stiffness = [0.0; 36];
@@ -279,6 +297,12 @@ fn models() {
             let (mut disp, mut react) = ([0.0; 6], [0.0; 6]);
             frame_solve_prescribed(&frame, &[p, p, p, 0.0, 0.0, 0.0], &mut work, &mut disp, &mut react).map(|()| (disp, react))
         };
+    }
+}
+
+#[test]
+fn truss_models() {
+    sweeps! {
         truss_solve(x = 3.0, e = 200.0, a = 0.5, f = 1.0) => {
             let nodes = [[0.0, 0.0], [x, 0.0]];
             let bars = [Bar { start: 0, end: 1, e, area: a }];
@@ -327,7 +351,7 @@ fn models() {
 fn whole_numbers() {
     for n in [0, 1, 2, usize::MAX / 2, usize::MAX] {
         run("work_len", &[], || {
-            Ok::<_, Error>(std::hint::black_box(work_len(n)))
+            Ok::<_, Error>(core::hint::black_box(work_len(n)))
         });
         for m in [0, 1, usize::MAX] {
             run("check_slices", &[], || {
@@ -404,22 +428,10 @@ fn wrong_lengths() {
             member_end_forces(&frame, &disp, &mut vec![[0.0; 6]; len])
         });
         run("frame_solve_with_axial", &[], || {
-            frame_solve_with_axial(
-                &frame,
-                &disp,
-                &mut work,
-                &mut vec![0.0; 6],
-                &mut vec![0.0; 6],
-            )
+            frame_solve_with_axial(&frame, &disp, &mut work, &mut [0.0; 6], &mut [0.0; 6])
         });
         run("frame_solve_prescribed", &[], || {
-            frame_solve_prescribed(
-                &frame,
-                &disp,
-                &mut vec![0.0; 42],
-                &mut vec![0.0; 6],
-                &mut vec![0.0; 6],
-            )
+            frame_solve_prescribed(&frame, &disp, &mut [0.0; 42], &mut [0.0; 6], &mut [0.0; 6])
         });
         run("frame_solve_p_delta", &[], || {
             frame_solve_p_delta(
@@ -427,11 +439,22 @@ fn wrong_lengths() {
                 3,
                 1.0e-9,
                 &mut disp,
-                &mut vec![0.0; 42],
-                &mut vec![0.0; 6],
-                &mut vec![0.0; 6],
+                &mut [0.0; 42],
+                &mut [0.0; 6],
+                &mut [0.0; 6],
             )
         });
+    }
+}
+
+/// Lists of a wrong length for the solvers of a matrix, the combination and the trusses.
+#[test]
+fn wrong_lengths_of_lists() {
+    let (nodes, _) = beam(3.0, 200.0, 0.5, 0.01);
+    for len in [0, 1, 5, 7, 100] {
+        let mut work = vec![0.0; len];
+        let mut disp = vec![0.0; len];
+        let mut react = vec![0.0; len];
         run("ldlt_solve", &[], || ldlt_solve(&mut work, &mut disp));
         run("band_ldlt_solve", &[], || {
             band_ldlt_solve(&mut work, 1, &mut disp)
@@ -477,8 +500,8 @@ fn wrong_lengths() {
                 &disp,
                 &react,
                 &mut work,
-                &mut vec![0.0; 4],
-                &mut vec![0.0; 4],
+                &mut [0.0; 4],
+                &mut [0.0; 4],
             )
         });
         run("bar_forces_imposed", &[], || {
