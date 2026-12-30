@@ -1,4 +1,0 @@
-- Plan: fix python3 -c quote spacing in cpan.yml step; add bash test in tests/ with fake python3; CHANGELOG line in newest section.
-- Keep diff small (size s, <=130 lines).
-- edited cpan.yml quote fix; wrote tests/cpan_metacpan_query.rs; next: changelog, run test
-- test passes on fix, fails on base. committing. full gate not run (time).
