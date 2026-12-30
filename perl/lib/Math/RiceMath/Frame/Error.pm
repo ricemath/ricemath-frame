@@ -4,6 +4,7 @@ use strict;
 use warnings;
 use Carp qw(croak);
 use overload q{""} => 'message', fallback => 1;
+
 my @classes
     = qw(UnknownError InvalidInput Unstable NoValue NullPointer Panic UnknownError BadStdDev BadCorrelation Unavailable);
 
