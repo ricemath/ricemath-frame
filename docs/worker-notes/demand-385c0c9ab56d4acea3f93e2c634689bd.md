@@ -6,3 +6,4 @@
 - Fix 3: gate soname_linux.rs tests to target_os = "linux", target_env = "gnu" with one comment line.
 - Add a test in tests/ that reads c-release.yml for the two rules; add CHANGELOG 0.2.0 line.
 - Run only focused tests, not the full gate (time limit).
+- Edits done: c-release.yml (mkdir, venv, python in pack step), soname_linux.rs cfg. Next: test file, changelog, run cargo test.

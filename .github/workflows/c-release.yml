@@ -202,7 +202,8 @@ jobs:
             "$venv_py" -m pytest -q -p no:cacheprovider python/tests/test_replay.py
       - name: Pack with stable entry order and timestamps
         run: |
-          python - <<'PY'
+          if [[ "$RUNNER_OS" == Windows ]]; then py=python; else py=python3; fi
+          "$py" - <<'PY'
           import gzip
           import os
           from pathlib import Path
