@@ -493,7 +493,7 @@ U : constant Ricemath_Frame.Uncertain.Result :=
 
 - The Ada library is in the folder `ada/` of the repository. It is not in a registry yet: use it from a checkout.
 
-The full list of changes is in the [CHANGELOG.md](https://github.com/ricemath/ricemath-frame/blob/main/CHANGELOG.md).
+The full list of changes is in the [CHANGELOG.md](https://github.com/ricemath/ricemath-frame/blob/main/CHANGELOG.d/_frame.md).
 
 ## Technical notes
 

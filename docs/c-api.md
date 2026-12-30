@@ -1062,7 +1062,7 @@ A std_dev that is negative, infinite or NaN gives kind 7 `bad_std_dev` with the 
 
 ## Release notes
 
-Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-frame/blob/main/CHANGELOG.md).
+Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-frame/blob/main/CHANGELOG.d/_frame.md).
 
 ### Unreleased
 

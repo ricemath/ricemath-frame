@@ -1757,7 +1757,7 @@ The Rust library was compared with a reference that uses 60 digits. The validati
 - **v0.1.2 (newest).** The Go module is on the Go module proxy: `go get ricemath.com/frame@v0.1.2`. You can also build it from a checkout, as the Install section shows.
 - The numbers come from the Rust library `ricemath-frame`. That library has the releases 0.1.1 and 0.1.0 (both 2026-12-08) on crates.io.
 
-The full list of changes is in the [CHANGELOG.md](https://github.com/ricemath/ricemath-frame/blob/main/CHANGELOG.md).
+The full list of changes is in the [CHANGELOG.md](https://github.com/ricemath/ricemath-frame/blob/main/CHANGELOG.d/_frame.md).
 
 ## Help
 

@@ -11,7 +11,7 @@ Example: a steel beam sticks out of a wall like a diving board, and a person sta
 The library tells you how far the tip goes down and how hard the wall must hold the beam.
 The library only calculates forces and movements. It does not say if a design is safe. A qualified person must check that.
 
-The [bibliography](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/bibliography.md) names the source of each function.
+The [bibliography](https://github.com/ricemath/ricemath-frame/blob/main/docs/bibliography/README.md) names the source of each function.
 
 - Rust crate for plane frames and trusses: linear elastic, small displacement, 2-D.
 - It uses the direct stiffness method with Euler-Bernoulli beam elements.
@@ -1598,11 +1598,11 @@ The methods are standard textbook mechanics:
 The book *Matrix Structural Analysis* by McGuire, Gallagher and Ziemian names the general method. No author of this crate read it, a paper or a design standard. The code is new. No code of another solver was copied or ported.
 The checks use mpmath, numpy and scipy (BSD-3-Clause) for values only. The library uses two dependencies: `libm` (MIT OR Apache-2.0), for transcendental math, and `ricemath-core`, for the shared measured-value types.
 
-[PROVENANCE.md](https://github.com/ricemath/ricemath-frame/blob/main/PROVENANCE.md) gives each source, its licence and its read status in a table.
+[PROVENANCE.md](https://github.com/ricemath/ricemath-frame/blob/main/PROVENANCE.d/_frame.md) gives each source, its licence and its read status in a table.
 
 ## Release notes
 
-The newest release is first. This list shows what a Rust user can see. [The full CHANGELOG.md](https://github.com/ricemath/ricemath-frame/blob/main/CHANGELOG.md) has all releases for all languages.
+The newest release is first. This list shows what a Rust user can see. [The full CHANGELOG.md](https://github.com/ricemath/ricemath-frame/blob/main/CHANGELOG.d/_frame.md) has all releases for all languages.
 
 ### Rust 0.1.1 (2026-12-08)
 

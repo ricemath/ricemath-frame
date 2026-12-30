@@ -2473,7 +2473,7 @@ The add-in calls the same Rust core, through WebAssembly. The tests compare ever
 
 - **Unreleased:** Excel has two add-ins, the Office add-in and the XLL. Each has a page that shows how to build it from a checkout. Neither is in a package registry.
 
-The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-frame/blob/main/CHANGELOG.md).
+The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-frame/blob/main/CHANGELOG.d/_frame.md).
 
 ## Help
 
