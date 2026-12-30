@@ -437,63 +437,39 @@ def counts(ctx: Ctx) -> tuple[int, int]:
     return total, done
 
 
-def readme_line(ctx: Ctx) -> str:
-    """Make the one README line with the true counts and a link."""
-    total, done = counts(ctx)
-    return (
-        f"Sources: {done} of {total} public functions have a complete source and method record; "
-        "the rest are in docs/missing-citations.txt; "
-        "see [the bibliography]"
-        "(https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/bibliography.md)."
-    )
-
-
-def make_readme(ctx: Ctx) -> str | None:
-    """README.md with the Sources line after the language line."""
-    path = ctx["root"] / "README.md"
-    if not path.is_file():
-        return None
-    lines: list[str] = []
-    for ln in path.read_text(encoding="utf-8").split("\n"):
-        if ln.startswith("Sources: "):
-            if lines and not lines[-1].strip():
-                lines.pop()
-            continue
-        lines.append(ln)
-    at = next((n for n, ln in enumerate(lines) if ln.startswith("**Languages:**")), 0)
-    end = next((n for n in range(at + 2, len(lines)) if not lines[n].strip()), len(lines))
-    lines[end:end] = ["", readme_line(ctx)]
-    return "\n".join(lines)
+def made_files(ctx: Ctx) -> dict[Path, str]:
+    """Map of path to the text of the two files that are not in git."""
+    root = ctx["root"]
+    return {
+        root / "docs" / "bibliography" / "works.bib": make_bib(ctx),
+        root / "docs" / "pages" / "bibliography.md": make_page(ctx),
+    }
 
 
 def outputs(ctx: Ctx) -> dict[Path, str]:
     """Map of path to the text that --write gives."""
     root = ctx["root"]
-    out = {
-        root / "docs" / "bibliography" / "works.bib": make_bib(ctx),
-        root / "docs" / "pages" / "bibliography.md": make_page(ctx),
-    }
+    out = made_files(ctx)
     out.update(make_rustdoc(ctx))
     page = make_functions_page(ctx)
     if page is not None:
         out[root / "docs" / "pages" / "functions.md"] = page
-    readme = make_readme(ctx)
-    if readme is not None:
-        out[root / "README.md"] = readme
     return out
 
 
 def check_written(ctx: Ctx) -> list[str]:
-    """Faults for each written file that differs from the output of --write."""
+    """Faults for each written file in git that differs from the output of --write."""
+    skip = made_files(ctx)
     return [
         f"{path.relative_to(ctx['root'])}: differs from the output of --write; run --write"
         for path, text in outputs(ctx).items()
-        if read_text(path) != text
+        if path not in skip and read_text(path) != text
     ]
 
 
 def run_check(ctx: Ctx) -> int:
     """Run every check; print each fault; give the exit code."""
+    write_files(made_files(ctx))
     faults = check_listing(ctx) + check_entries(ctx) + check_specs(ctx) + check_written(ctx)
     for fault in faults:
         print(f"bibliography: {fault}", file=sys.stderr)
@@ -503,11 +479,16 @@ def run_check(ctx: Ctx) -> int:
     return 1 if faults else 0
 
 
-def run_write(ctx: Ctx) -> int:
-    """Write the generated files."""
-    for path, text in outputs(ctx).items():
+def write_files(files: dict[Path, str]) -> None:
+    """Write each file of the map."""
+    for path, text in files.items():
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
+
+
+def run_write(ctx: Ctx) -> int:
+    """Write the generated files."""
+    write_files(outputs(ctx))
     return 0
 
 
