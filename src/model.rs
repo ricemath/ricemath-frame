@@ -155,7 +155,7 @@ pub struct Frame<'a, T> {
 /// - Kind: definition.
 #[must_use]
 pub const fn work_len(n: usize) -> usize {
-    n * (n + 1)
+    n.saturating_mul(n.saturating_add(1))
 }
 
 /// Checks the node coordinates.

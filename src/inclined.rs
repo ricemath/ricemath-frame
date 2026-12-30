@@ -60,7 +60,7 @@ pub fn inclined_rotation<T: Float>(cos: T, sin: T) -> Result<[[T; 3]; 3], Error>
 /// # Usage
 /// Units: those of `k` and `f`.
 /// # Errors
-/// [`Error::InvalidInput`]: `cos` for a non-unit pair; `k` when `k.len() < n * n`; `node` when
+/// [`Error::InvalidInput`]: `cos` for a non-unit pair; `k` when `k.len() < n.saturating_mul(n)`; `node` when
 /// `3 * node + 3 > n`.
 /// # Examples
 /// ```
@@ -88,12 +88,18 @@ pub fn inclined_restrain<T: Float>(
 ) -> Result<(), Error> {
     check_axes(cos, sin)?;
     let n = f.len();
-    if k.len() < n * n {
+    if k.len() < n.saturating_mul(n) {
         return Err(invalid("k", "must hold at least n * n values"));
     }
-    let at = 3 * node;
-    if at + 3 > n {
+    let at = node.saturating_mul(3);
+    if at.saturating_add(3) > n {
         return Err(invalid("node", "must be a node of the system"));
+    }
+    if !f.iter().all(|v| v.is_finite()) {
+        return Err(invalid("f", "must be finite"));
+    }
+    if !k.iter().take(n.saturating_mul(n)).all(|v| v.is_finite()) {
+        return Err(invalid("k", "must be finite"));
     }
     for j in 0..n {
         let (x, y) = (get(k, at * n + j), get(k, (at + 1) * n + j));
@@ -135,7 +141,7 @@ pub fn inclined_restrain<T: Float>(
 /// - Kind: derived.
 pub fn inclined_restore<T: Float>(v: &mut [T], node: usize, cos: T, sin: T) -> Result<(), Error> {
     check_axes(cos, sin)?;
-    if 3 * node + 3 > v.len() {
+    if node.saturating_mul(3).saturating_add(3) > v.len() {
         return Err(invalid("node", "must be a node of the system"));
     }
     rot2(v, 3 * node, cos, sin, true);

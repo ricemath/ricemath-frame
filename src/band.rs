@@ -24,7 +24,7 @@ pub(crate) fn set<T: Float>(a: &mut [T], i: usize, v: T) {
 /// # Usage
 /// Choose `bw` for [`band_from_dense`]. Units: none (a count).
 /// # Errors
-/// [`Error::InvalidInput`] `a` when `a.len() < n * n`.
+/// [`Error::InvalidInput`] `a` when `a.len() < n.saturating_mul(n)`.
 /// # Examples
 /// ```
 /// use ricemath_frame::band::half_bandwidth;
@@ -38,7 +38,7 @@ pub(crate) fn set<T: Float>(a: &mut [T], i: usize, v: T) {
 /// - Method: `docs/methods/band.md`, section `half_bandwidth`.
 /// - Kind: definition.
 pub fn half_bandwidth<T: Float>(a: &[T], n: usize) -> Result<usize, Error> {
-    if a.len() < n * n {
+    if a.len() < n.saturating_mul(n) {
         return Err(invalid("a", "must hold at least n * n values"));
     }
     let mut bw = 0;
@@ -57,7 +57,7 @@ pub fn half_bandwidth<T: Float>(a: &[T], n: usize) -> Result<usize, Error> {
 /// # Usage
 /// Use before [`band_ldlt_solve`]. Units: those of `a`.
 /// # Errors
-/// [`Error::InvalidInput`] `a` when `a.len() < n * n`; `band` when `band.len() < n * (bw + 1)`.
+/// [`Error::InvalidInput`] `a` when `a.len() < n.saturating_mul(n)`; `band` when `band.len() < n.saturating_mul(bw.saturating_add(1))`.
 /// # Examples
 /// ```
 /// use ricemath_frame::band::band_from_dense;
@@ -78,10 +78,10 @@ pub fn band_from_dense<T: Float>(
     bw: usize,
     band: &mut [T],
 ) -> Result<(), Error> {
-    if a.len() < n * n {
+    if a.len() < n.saturating_mul(n) {
         return Err(invalid("a", "must hold at least n * n values"));
     }
-    if band.len() < n * (bw + 1) {
+    if band.len() < n.saturating_mul(bw.saturating_add(1)) {
         return Err(invalid("band", "must hold at least n * (bw + 1) values"));
     }
     for i in 0..n {
@@ -103,7 +103,7 @@ pub fn band_from_dense<T: Float>(
 /// # Usage
 /// Units must make `A x = b` consistent. Pivot limit: `PIVOT_ULPS * eps * A[j][j]`.
 /// # Errors
-/// [`Error::InvalidInput`] `band` when `band.len() < n * (bw + 1)`; [`Error::Unstable`] with
+/// [`Error::InvalidInput`] `band` when `band.len() < n.saturating_mul(bw.saturating_add(1))`; [`Error::Unstable`] with
 /// `dof = j` when pivot `j` fails.
 /// # Examples
 /// ```
@@ -121,8 +121,8 @@ pub fn band_from_dense<T: Float>(
 /// - Kind: derived.
 pub fn band_ldlt_solve<T: Float>(band: &mut [T], bw: usize, b: &mut [T]) -> Result<(), Error> {
     let n = b.len();
-    let w = bw + 1;
-    if band.len() < n * w {
+    let w = bw.saturating_add(1);
+    if band.len() < n.saturating_mul(w) {
         return Err(invalid("band", "must hold at least n * (bw + 1) values"));
     }
     let limit = T::from_f64(PIVOT_ULPS) * T::EPSILON;
