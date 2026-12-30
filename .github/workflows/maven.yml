@@ -135,10 +135,12 @@ jobs:
         with:
           name: java-jar
           path: jar
-      - name: Replay from the jar with no library property and no library path
+      - name: Put the preinstalled JDK on the PATH
         run: |
           jdk="${JAVA_HOME_25_X64:-${JAVA_HOME_25_arm64:-${JAVA_HOME_21_X64:-${JAVA_HOME_21_arm64:-}}}}"
-          if [ -n "$jdk" ]; then export JAVA_HOME="$jdk" PATH="$jdk/bin:$PATH"; fi
+          if [ -n "$jdk" ]; then echo "JAVA_HOME=$jdk" >> "$GITHUB_ENV"; echo "$jdk/bin" >> "$GITHUB_PATH"; fi
+      - name: Replay from the jar with no library property and no library path
+        run: |
           mkdir -p target/java
           javac --release 22 -Xlint:all -Werror -cp jar/ricemath-frame.jar -d target/java java/src/test/java/com/ricemath/frame/*.java
           unset RICEMATH_FRAME_LIB
