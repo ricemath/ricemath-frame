@@ -6,6 +6,8 @@ This file lists what is new for a user of `ricemath-frame`, release by release. 
 
 This release has no date yet.
 
+- Tests that start gprbuild, perl or cc print a SKIP line and pass when the program is missing; the gate (`RICEMATH_REPO_TESTS=1`) still fails.
+
 ### Breaking changes
 
 None. The tag `v0.1.2` is not in this clone, so this list was compared with the tag `py-v0.1.2` (the same commit state of the Rust crate, version 0.1.2): `git diff py-v0.1.2 HEAD -- src` removes no public item, and the C headers only add functions.
