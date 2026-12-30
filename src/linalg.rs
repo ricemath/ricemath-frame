@@ -67,6 +67,7 @@ pub fn ldlt_solve<T: Float>(a: &mut [T], b: &mut [T]) -> Result<(), Error> {
     if a.len() < n * n {
         return Err(invalid("a", "must hold at least n * n values"));
     }
+    check_rhs(b)?;
     let limit = T::from_f64(PIVOT_ULPS) * T::EPSILON;
     for j in 0..n {
         let mut d = get(a, j * n + j);
@@ -103,7 +104,24 @@ pub fn ldlt_solve<T: Float>(a: &mut [T], b: &mut [T]) -> Result<(), Error> {
         }
         set(b, i, s);
     }
-    Ok(())
+    check_solution(b)
+}
+
+/// Checks that the right side is finite.
+pub(crate) fn check_rhs<T: Float>(b: &[T]) -> Result<(), Error> {
+    if b.iter().all(|v| v.is_finite()) {
+        Ok(())
+    } else {
+        Err(invalid("b", "must be finite"))
+    }
+}
+
+/// Checks that the solution is finite: an overflow gives an error, never an infinity or NaN.
+pub(crate) fn check_solution<T: Float>(b: &[T]) -> Result<(), Error> {
+    match b.iter().position(|v| !v.is_finite()) {
+        Some(dof) => Err(Error::Unstable { dof }),
+        None => Ok(()),
+    }
 }
 
 #[cfg(test)]

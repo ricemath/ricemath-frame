@@ -125,6 +125,7 @@ pub fn band_ldlt_solve<T: Float>(band: &mut [T], bw: usize, b: &mut [T]) -> Resu
     if band.len() < n.saturating_mul(w) {
         return Err(invalid("band", "must hold at least n * (bw + 1) values"));
     }
+    crate::linalg::check_rhs(b)?;
     let limit = T::from_f64(PIVOT_ULPS) * T::EPSILON;
     for i in 0..n {
         let first = i.saturating_sub(bw);
@@ -163,5 +164,5 @@ pub fn band_ldlt_solve<T: Float>(band: &mut [T], bw: usize, b: &mut [T]) -> Resu
         }
         set(b, i, s);
     }
-    Ok(())
+    crate::linalg::check_solution(b)
 }

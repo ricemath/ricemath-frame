@@ -144,6 +144,9 @@ pub fn inclined_restore<T: Float>(v: &mut [T], node: usize, cos: T, sin: T) -> R
     if node.saturating_mul(3).saturating_add(3) > v.len() {
         return Err(invalid("node", "must be a node of the system"));
     }
+    if !v.iter().all(|x| x.is_finite()) {
+        return Err(invalid("v", "must be finite"));
+    }
     rot2(v, 3 * node, cos, sin, true);
     Ok(())
 }
