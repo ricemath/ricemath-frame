@@ -10,7 +10,10 @@ fn given_processor_check_when_rustc_runs_then_target_folder_is_made_before_it() 
     let rustc = WORKFLOW
         .find("rustc --edition 2021 tests/c-archives/cpu.rs")
         .expect("the workflow compiles the processor check");
-    assert!(mkdir < rustc, "mkdir -p target comes before the rustc command");
+    assert!(
+        mkdir < rustc,
+        "mkdir -p target comes before the rustc command"
+    );
 }
 
 #[test]
