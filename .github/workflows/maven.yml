@@ -97,12 +97,10 @@ jobs:
           for d in linux-x86_64/libricemath_frame_capi.so linux-aarch64/libricemath_frame_capi.so macos-x86_64/libricemath_frame_capi.dylib macos-aarch64/libricemath_frame_capi.dylib windows-x86_64/ricemath_frame_capi.dll; do
             test -s "java/target/native-resources/native/$d"
           done
-      - name: Select a JDK of release 22 or later
-        run: |
-          jdk="${JAVA_HOME_25_X64:-${JAVA_HOME_21_X64:-}}"
-          test -n "$jdk" || { echo "no preinstalled JDK 22 or later" >&2; exit 1; }
-          echo "JAVA_HOME=$jdk" >> "$GITHUB_ENV"
-          echo "$jdk/bin" >> "$GITHUB_PATH"
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Build the jar with all platforms
         run: |
           mkdir -p java/target/classes
@@ -135,10 +133,12 @@ jobs:
         with:
           name: java-jar
           path: jar
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Replay from the jar with no library property and no library path
         run: |
-          jdk="${JAVA_HOME_25_X64:-${JAVA_HOME_25_arm64:-${JAVA_HOME_21_X64:-${JAVA_HOME_21_arm64:-}}}}"
-          if [ -n "$jdk" ]; then export JAVA_HOME="$jdk" PATH="$jdk/bin:$PATH"; fi
           mkdir -p target/java
           javac --release 22 -Xlint:all -Werror -cp jar/ricemath-frame.jar -d target/java java/src/test/java/com/ricemath/frame/*.java
           unset RICEMATH_FRAME_LIB
@@ -181,11 +181,14 @@ jobs:
           pattern: native-*
           merge-multiple: true
           path: java/target/native-resources/native
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
+        if: steps.exists.outputs.present == 'false'
       - name: Sign and deploy with Maven
         if: steps.exists.outputs.present == 'false'
         run: |
-          jdk="${JAVA_HOME_25_X64:-${JAVA_HOME_21_X64:-}}"
-          if [ -n "$jdk" ]; then export JAVA_HOME="$jdk" PATH="$jdk/bin:$PATH"; fi
           printf '%s' "$MAVEN_GPG_PRIVATE_KEY" | gpg --batch --import
           mkdir -p "$HOME/.m2"
           printf '<settings><servers><server><id>central</id><username>${env.MAVEN_CENTRAL_USERNAME}</username><password>${env.MAVEN_CENTRAL_PASSWORD}</password></server></servers></settings>\n' > "$HOME/.m2/settings.xml"

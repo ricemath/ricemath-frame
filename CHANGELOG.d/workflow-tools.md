@@ -1,0 +1,1 @@
+- The Maven workflow installs Java 25 with setup-java in the jar, replay and publish jobs and uses only its JAVA_HOME. A new test (tests/workflow_tools.rs) checks `LIB_` names, cpanm, pytest and Java setup in all workflows. The other workflows had no such fault.
