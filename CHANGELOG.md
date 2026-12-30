@@ -6,6 +6,8 @@ This file lists what is new for a user of `ricemath-frame`, release by release. 
 
 This release has no date yet.
 
+- The Perl release workflow asks MetaCPAN for the version with the `v` prefix (`Math-RiceMath-Frame-v0.2.0`), and its Python query no longer has a syntax error.
+
 - Tests that start gprbuild, perl or cc print a SKIP line and pass when the program is missing; the gate (`RICEMATH_REPO_TESTS=1`) still fails.
 
 ### Breaking changes
