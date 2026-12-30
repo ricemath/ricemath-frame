@@ -101,6 +101,7 @@ jobs:
       - name: Check the processor level
         if: matrix.level != 'baseline'
         run: |
+          mkdir -p target
           rustc --edition 2021 tests/c-archives/cpu.rs -o target/cpu-check
           rc=0
           target/cpu-check "$LEVEL" || rc=$?
@@ -190,16 +191,19 @@ jobs:
         run: |
           # Baseline results come from the baseline build; the ctypes layer loads the staged library.
           cargo run --locked --quiet -p "$LIB_WASM_PACKAGE" --example "$LIB_REPLAY_EXAMPLE" > target/fixture_results.tsv
-          if [[ "$RUNNER_OS" == Windows ]]; then py=python; else py=python3; fi
-          "$py" -m pip install pytest
+          if [[ "$RUNNER_OS" == Windows ]]; then py=python; venv_bin=Scripts; else py=python3; venv_bin=bin; fi
+          "$py" -m venv "$RUNNER_TEMP/venv"
+          venv_py="$RUNNER_TEMP/venv/$venv_bin/python"
+          "$venv_py" -m pip install pytest
           lib="$PWD/$PACKAGE/lib/$SHARED"
           RICEMATH_FRAME_LIB="$lib" RICEMATH_FRAME_RESULTS="$PWD/target/fixture_results.tsv" PYTHONPATH="$PWD/python" \
-            "$py" -c "import importlib.util,sys; sys.exit(1 if importlib.util.find_spec('pyrmathframe._native_pyo3') else 0)"
+            "$venv_py" -c "import importlib.util,sys; sys.exit(1 if importlib.util.find_spec('pyrmathframe._native_pyo3') else 0)"
           RICEMATH_FRAME_LIB="$lib" RICEMATH_FRAME_RESULTS="$PWD/target/fixture_results.tsv" PYTHONPATH="$PWD/python" \
-            "$py" -m pytest -q -p no:cacheprovider python/tests/test_replay.py
+            "$venv_py" -m pytest -q -p no:cacheprovider python/tests/test_replay.py
       - name: Pack with stable entry order and timestamps
         run: |
-          python - <<'PY'
+          if [[ "$RUNNER_OS" == Windows ]]; then py=python; else py=python3; fi
+          "$py" - <<'PY'
           import gzip
           import os
           from pathlib import Path

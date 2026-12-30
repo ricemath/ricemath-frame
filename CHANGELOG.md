@@ -12,6 +12,7 @@ None. The tag `v0.1.2` is not in this clone, so this list was compared with the 
 
 
 ### Changes
+- The C archive workflow now makes its `target` folder before the processor check and runs the Python replay only in a virtual environment, so the trial run on GitHub passes.
 
 - New in the Rust library: the modules `frame3d` (with `frame3d::global_stiffness(section: Section3<T>, start: [T; 3], end: [T; 3], up: [T; 3])` and the public struct `frame3d::Section3<T>`), `uncertain` (the shared types `Measured`, `Warning`, `WarningKind`, `Uncertain`, `Unavailable`, `Field` and `Fraction`; read the fields of `Measured` with `value()` and `std_dev()`), `band`, `batch` and `inclined`. The `_u` functions take `T: Float + MeasuredFloat`.
 - C library: the shared library names itself (SONAME `libricemath_frame_capi.so` on Linux, install name `@rpath/libricemath_frame_capi.dylib` on macOS), so a program linked with it starts on another machine; the archive checks this name and runs the library from a new folder.
