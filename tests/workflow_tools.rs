@@ -120,7 +120,7 @@ fn calls(text: &str, program: &str) -> bool {
 
 fn installs_before(text: &str, program: &str, needle: &str) -> bool {
     match (text.find(needle), text.find(program)) {
-        (Some(i), Some(c)) => i < c || text[c..].starts_with("pytest -") && i < c,
+        (Some(i), Some(c)) => i < c,
         _ => false,
     }
 }
