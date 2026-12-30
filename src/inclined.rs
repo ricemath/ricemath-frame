@@ -60,7 +60,7 @@ pub fn inclined_rotation<T: Float>(cos: T, sin: T) -> Result<[[T; 3]; 3], Error>
 /// # Usage
 /// Units: those of `k` and `f`.
 /// # Errors
-/// [`Error::InvalidInput`]: `cos` for a non-unit pair; `k` when `k.len() < n.saturating_mul(n)`; `node` when
+/// [`Error::InvalidInput`]: `cos` for a non-unit pair; `k` when `k.len() < n * n`; `node` when
 /// `3 * node + 3 > n`.
 /// # Examples
 /// ```

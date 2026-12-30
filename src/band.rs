@@ -19,12 +19,21 @@ pub(crate) fn set<T: Float>(a: &mut [T], i: usize, v: T) {
     }
 }
 
+/// Checks that the first `n * n` values of `a` are finite.
+fn check_matrix<T: Float>(a: &[T], n: usize) -> Result<(), Error> {
+    if a.iter().take(n.saturating_mul(n)).all(|v| v.is_finite()) {
+        Ok(())
+    } else {
+        Err(invalid("a", "must be finite"))
+    }
+}
+
 /// The half-bandwidth of the symmetric `n x n` row-major matrix `a` (0 for a diagonal one).
 ///
 /// # Usage
 /// Choose `bw` for [`band_from_dense`]. Units: none (a count).
 /// # Errors
-/// [`Error::InvalidInput`] `a` when `a.len() < n.saturating_mul(n)`.
+/// [`Error::InvalidInput`] `a` when `a.len() < n * n`.
 /// # Examples
 /// ```
 /// use ricemath_frame::band::half_bandwidth;
@@ -41,6 +50,7 @@ pub fn half_bandwidth<T: Float>(a: &[T], n: usize) -> Result<usize, Error> {
     if a.len() < n.saturating_mul(n) {
         return Err(invalid("a", "must hold at least n * n values"));
     }
+    check_matrix(a, n)?;
     let mut bw = 0;
     for i in 0..n {
         for j in 0..i {
@@ -57,7 +67,7 @@ pub fn half_bandwidth<T: Float>(a: &[T], n: usize) -> Result<usize, Error> {
 /// # Usage
 /// Use before [`band_ldlt_solve`]. Units: those of `a`.
 /// # Errors
-/// [`Error::InvalidInput`] `a` when `a.len() < n.saturating_mul(n)`; `band` when `band.len() < n.saturating_mul(bw.saturating_add(1))`.
+/// [`Error::InvalidInput`] `a` when `a.len() < n * n`; `band` when `band.len() < n * (bw + 1)`.
 /// # Examples
 /// ```
 /// use ricemath_frame::band::band_from_dense;
@@ -81,6 +91,7 @@ pub fn band_from_dense<T: Float>(
     if a.len() < n.saturating_mul(n) {
         return Err(invalid("a", "must hold at least n * n values"));
     }
+    check_matrix(a, n)?;
     if band.len() < n.saturating_mul(bw.saturating_add(1)) {
         return Err(invalid("band", "must hold at least n * (bw + 1) values"));
     }
@@ -103,7 +114,7 @@ pub fn band_from_dense<T: Float>(
 /// # Usage
 /// Units must make `A x = b` consistent. Pivot limit: `PIVOT_ULPS * eps * A[j][j]`.
 /// # Errors
-/// [`Error::InvalidInput`] `band` when `band.len() < n.saturating_mul(bw.saturating_add(1))`; [`Error::Unstable`] with
+/// [`Error::InvalidInput`] `band` when `band.len() < n * (bw + 1)`; [`Error::Unstable`] with
 /// `dof = j` when pivot `j` fails.
 /// # Examples
 /// ```

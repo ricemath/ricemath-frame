@@ -131,7 +131,7 @@ pub struct Frame<'a, T> {
 /// # Usage
 ///
 /// Use the model's degree-of-freedom count to size the solver work slice.
-/// Choose `n` so that `n * (n + 1)` fits in `usize`.
+/// Choose `n` so that `n * (n + 1)` fits in `usize`; a larger `n` gives `usize::MAX`, which no slice holds.
 ///
 /// # Examples
 ///
