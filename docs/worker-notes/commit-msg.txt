@@ -1,0 +1,8 @@
+FRAME-REVIEW-SKIPS-THE-LANGUAGES-THAT-DO-NOT-CHANGE: a review runs only the gate steps of the changed languages
+
+tools/gate_scope.py writes a shorter gate when SKYBUILD_REVIEW_BASE names the base commit. Steps of
+languages the change does not touch are left out; a failing step makes the whole gate run.
+The merge gate does not set the variable and runs every step as before.
+Self-test: tests/gate_scope.rs runs python3 -I tools/gate_scope.py --self-test.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
