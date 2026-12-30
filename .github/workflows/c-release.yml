@@ -237,7 +237,10 @@ jobs:
       - name: Test the archive and check its size
         run: |
           limit=$((2 * 1024 * 1024 * 1024))
-          for f in dist/*; do
+          shopt -s nullglob
+          archives=(dist/*.tar.gz dist/*.zip)
+          [ "${#archives[@]}" -gt 0 ] || { echo "ERROR: no archive in dist/" >&2; exit 1; }
+          for f in "${archives[@]}"; do
             size=$(wc -c < "$f")
             [ "$size" -lt "$limit" ] || { echo "ERROR: $f is 2 GiB or more" >&2; exit 1; }
             case "$f" in
