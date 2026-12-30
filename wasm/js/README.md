@@ -789,7 +789,7 @@ The library results were compared with an independent calculation made with the 
 
 ## Release notes
 
-Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-frame/blob/main/CHANGELOG.md).
+Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-frame/blob/main/CHANGELOG.d/_frame.md).
 
 ### 0.1.1 (2026-12-10)
 

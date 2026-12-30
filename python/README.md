@@ -2789,7 +2789,7 @@ The largest error that the report shows is 6578. The unit is `eps × scale`: `ep
 - Stiffness of beam elements and truss bars, hinges at member ends, loads on a member, load direction, the solvers, and results along a member.
 - The library gives displacements, reactions and member forces. It does not check a design against a standard.
 
-The [full list of changes](https://github.com/ricemath/ricemath-frame/blob/main/CHANGELOG.md) is in CHANGELOG.md.
+The [full list of changes](https://github.com/ricemath/ricemath-frame/blob/main/CHANGELOG.d/_frame.md) is in CHANGELOG.md.
 
 ## Help
 

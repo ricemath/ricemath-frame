@@ -1661,7 +1661,7 @@ The gateway calls the C library, and the C library calls the Rust core. The test
 
 - **Unreleased:** MATLAB and Octave have a page that shows how to build the binding from a checkout. It is in no package registry.
 
-The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-frame/blob/main/CHANGELOG.md).
+The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-frame/blob/main/CHANGELOG.d/_frame.md).
 
 ## Help
 
