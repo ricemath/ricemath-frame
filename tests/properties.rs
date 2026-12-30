@@ -323,14 +323,8 @@ fn a_cantilever_gives_the_closed_form() {
 fn a_bar_gives_the_closed_form() {
     law(
         89,
-        [
-            (10.0, 300.0),
-            (0.1, 2.0),
-            (0.001, 0.1),
-            (0.5, 8.0),
-            (0.5, 9.0),
-        ],
-        |[e, a, i, l, p]| {
+        [(10.0, 300.0), (0.001, 0.1), (0.5, 8.0), (0.5, 9.0)],
+        |[e, a, l, p]| {
             let nodes = [[0.0, 0.0], [l, 0.0]];
             let bar = [Bar {
                 start: 0,
