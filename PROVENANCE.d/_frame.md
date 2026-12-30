@@ -13,6 +13,7 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | PyNite | - | MIT | not read | named by the plan row; not read, not run, not ported |
 | anaStruct, pycba | - | LGPL-3.0, AGPL-3.0 | never | excluded by the plan audit of 2026-11-21 |
 | AISC 360, ACI 318, Eurocodes, ASCE 7, ISO | - | copyright | never | design codes: not in this crate (owner decision D13) |
+<!-- parts -->
 
 Values: mpmath 1.4.1, numpy 2.5.5 and scipy 1.18.1 (Python 3.14.4, the oracle environment of the owner).
 The generator calls these packages for values. Their source code was not read.
