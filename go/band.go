@@ -9,6 +9,9 @@ func HalfBandwidth[T Float](a []T, n int) (int, error) {
 	if n < 0 || (n > 0 && n > len(a)/n) {
 		return 0, invalid("a", "must hold at least n * n values")
 	}
+	if !allFinite(a[:n*n]) {
+		return 0, invalid("a", "must be finite")
+	}
 	bw := 0
 	for i := 0; i < n; i++ {
 		for j := 0; j < i; j++ {
@@ -34,6 +37,9 @@ func BandFromDense[T Float](a []T, n, bw int, band []T) error {
 	if !bandFits(len(band), n, bw) {
 		return invalid("band", "must hold at least n * (bw + 1) values")
 	}
+	if !allFinite(a[:n*n]) {
+		return invalid("a", "must be finite")
+	}
 	for i := 0; i < n; i++ {
 		for d := 0; d <= bw; d++ {
 			var v T
@@ -55,6 +61,9 @@ func BandLdltSolve[T Float](band []T, bw int, b []T) error {
 	if !bandFits(len(band), n, bw) {
 		return invalid("band", "must hold at least n * (bw + 1) values")
 	}
+	if !allFinite(b) {
+		return invalid("b", "must be finite")
+	}
 	if err := bandFactor(band, n, bw); err != nil {
 		return err
 	}
@@ -73,7 +82,7 @@ func BandLdltSolve[T Float](band []T, bw int, b []T) error {
 		}
 		b[i] = s
 	}
-	return nil
+	return solved(b)
 }
 
 func bandFactor[T Float](band []T, n, bw int) error {

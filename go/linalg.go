@@ -10,6 +10,9 @@ func LdltSolve[T Float](a, b []T) error {
 	if n > 0 && n > len(a)/n {
 		return invalid("a", "must hold at least n * n values")
 	}
+	if !allFinite(b) {
+		return invalid("b", "must be finite")
+	}
 	limit := T(1024) * epsilon[T]()
 	for j := 0; j < n; j++ {
 		d := a[j*n+j]
@@ -45,5 +48,5 @@ func LdltSolve[T Float](a, b []T) error {
 		}
 		b[i] = s
 	}
-	return nil
+	return solved(b)
 }

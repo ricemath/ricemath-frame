@@ -44,6 +44,9 @@ func InclinedRestrain[T Float](k, f []T, node int, cos, sin T) error {
 	if node < 0 || node >= n/3 {
 		return invalid("node", "must be a node of the system")
 	}
+	if !allFinite(f) || !allFinite(k[:n*n]) {
+		return invalid("k", "must be finite")
+	}
 	at := 3 * node
 	for j := 0; j < n; j++ {
 		rot2(k, at*n+j, n, cos, sin)
@@ -68,6 +71,9 @@ func InclinedRestore[T Float](v []T, node int, cos, sin T) error {
 	}
 	if node < 0 || node >= len(v)/3 {
 		return invalid("node", "must be a node of the system")
+	}
+	if !allFinite(v) {
+		return invalid("v", "must be finite")
 	}
 	var z T
 	rot2(v, 3*node, 1, cos, z-sin)

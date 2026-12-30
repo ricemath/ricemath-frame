@@ -84,3 +84,23 @@ func values[T Float](rows ...[]T) error {
 	}
 	return nil
 }
+
+// allFinite reports whether every value of v is finite.
+func allFinite[T Float](v []T) bool {
+	for _, x := range v {
+		if !isFinite(x) {
+			return false
+		}
+	}
+	return true
+}
+
+// solved gives an UnstableError at the first value of b that is not finite: an overflow is an error.
+func solved[T Float](b []T) error {
+	for i, x := range b {
+		if !isFinite(x) {
+			return &UnstableError{Dof: i}
+		}
+	}
+	return nil
+}
