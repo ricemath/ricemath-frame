@@ -13,7 +13,7 @@ fn step_script(workflow: &str) -> String {
     let lines: Vec<&str> = workflow.lines().collect();
     let start = lines
         .iter()
-        .position(|l| l.trim() == STEP)
+        .position(|l| l.trim().trim_start_matches("- ") == STEP)
         .expect("step not found in workflow");
     let run = (start..lines.len())
         .find(|&i| lines[i].trim() == "run: |")
