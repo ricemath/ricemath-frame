@@ -19,6 +19,15 @@ pub(crate) fn set<T: Float>(a: &mut [T], i: usize, v: T) {
     }
 }
 
+/// Checks that the first `n * n` values of `a` are finite.
+fn check_matrix<T: Float>(a: &[T], n: usize) -> Result<(), Error> {
+    if a.iter().take(n.saturating_mul(n)).all(|v| v.is_finite()) {
+        Ok(())
+    } else {
+        Err(invalid("a", "must be finite"))
+    }
+}
+
 /// The half-bandwidth of the symmetric `n x n` row-major matrix `a` (0 for a diagonal one).
 ///
 /// # Usage
@@ -38,9 +47,10 @@ pub(crate) fn set<T: Float>(a: &mut [T], i: usize, v: T) {
 /// - Method: `docs/methods/band.md`, section `half_bandwidth`.
 /// - Kind: definition.
 pub fn half_bandwidth<T: Float>(a: &[T], n: usize) -> Result<usize, Error> {
-    if a.len() < n * n {
+    if a.len() < n.saturating_mul(n) {
         return Err(invalid("a", "must hold at least n * n values"));
     }
+    check_matrix(a, n)?;
     let mut bw = 0;
     for i in 0..n {
         for j in 0..i {
@@ -78,10 +88,11 @@ pub fn band_from_dense<T: Float>(
     bw: usize,
     band: &mut [T],
 ) -> Result<(), Error> {
-    if a.len() < n * n {
+    if a.len() < n.saturating_mul(n) {
         return Err(invalid("a", "must hold at least n * n values"));
     }
-    if band.len() < n * (bw + 1) {
+    check_matrix(a, n)?;
+    if band.len() < n.saturating_mul(bw.saturating_add(1)) {
         return Err(invalid("band", "must hold at least n * (bw + 1) values"));
     }
     for i in 0..n {
@@ -121,10 +132,11 @@ pub fn band_from_dense<T: Float>(
 /// - Kind: derived.
 pub fn band_ldlt_solve<T: Float>(band: &mut [T], bw: usize, b: &mut [T]) -> Result<(), Error> {
     let n = b.len();
-    let w = bw + 1;
-    if band.len() < n * w {
+    let w = bw.saturating_add(1);
+    if band.len() < n.saturating_mul(w) {
         return Err(invalid("band", "must hold at least n * (bw + 1) values"));
     }
+    crate::linalg::check_rhs(b)?;
     let limit = T::from_f64(PIVOT_ULPS) * T::EPSILON;
     for i in 0..n {
         let first = i.saturating_sub(bw);
@@ -163,5 +175,5 @@ pub fn band_ldlt_solve<T: Float>(band: &mut [T], bw: usize, b: &mut [T]) -> Resu
         }
         set(b, i, s);
     }
-    Ok(())
+    crate::linalg::check_solution(b)
 }

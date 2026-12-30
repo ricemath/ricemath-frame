@@ -1,13 +1,23 @@
+with Ricemath_Frame.Float_Helpers;
+
 package body Ricemath_Frame.Linalg is
+   package H is new Ricemath_Frame.Float_Helpers (Real);
+
    function Ldlt_Solve (A, B : in out N.Real_Array) return Error is
       Count   : constant Natural := B'Length;
       Limit   : constant Real := N.Pivot_Ulps * N.Epsilon;
       D, S, V : Real;
       Reason  : constant String := "must hold at least n * n values";
+      Finite  : constant String := "must be finite";
    begin
       if Count > 0 and then Count > A'Length / Count then
          return (Invalid_Input, 1, Reason'Length, "a", Reason);
       end if;
+      for I in B'Range loop
+         if not H.Is_Finite (B (I)) then
+            return (Invalid_Input, 1, Finite'Length, "b", Finite);
+         end if;
+      end loop;
       for J in 0 .. Integer (Count) - 1 loop
          D := A (A'First + J * Count + J);
          for K in 0 .. J - 1 loop
@@ -41,6 +51,11 @@ package body Ricemath_Frame.Linalg is
             S := S - A (A'First + K * Count + I) * B (B'First + K);
          end loop;
          B (B'First + I) := S;
+      end loop;
+      for I in B'Range loop
+         if not H.Is_Finite (B (I)) then
+            return (Unstable, 0, 0, I - B'First);
+         end if;
       end loop;
       return (Success, 0, 0);
    end Ldlt_Solve;

@@ -1,0 +1,5 @@
+# Exact libm, edge inputs, laws
+
+- The version of libm is exact (`=0.2.16`), so the same input gives the same bits in each build. A test reads Cargo.toml and fails on another version.
+- New tests: tests/edge_inputs.rs (special numbers and wrong lengths for each plain function), tests/properties.rs (laws with a fixed seed) and tests/api_names.rs (each plain function is pinned, edge-tested and in the validation report or in docs/validation-gaps.tsv).
+- Behaviour change, one only: an input that gave NaN, a panic or an infinity now gives an error. `half_bandwidth` and `band_from_dense` refuse a NaN or infinite value in the matrix. `ldlt_solve` and `band_ldlt_solve` refuse a right side that is not finite and give `Unstable` when the solution overflows. `inclined_restrain` and `inclined_restore` refuse values that are not finite. `band_from_dense`, `band_ldlt_solve`, `inclined_restrain` and `inclined_restore` no longer panic on a huge size or index. `work_len` gives `usize::MAX` instead of a panic on overflow. The Go and Ada ports have the same changes, except `work_len` in Go.

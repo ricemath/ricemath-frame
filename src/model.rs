@@ -131,7 +131,7 @@ pub struct Frame<'a, T> {
 /// # Usage
 ///
 /// Use the model's degree-of-freedom count to size the solver work slice.
-/// Choose `n` so that `n * (n + 1)` fits in `usize`.
+/// Choose `n` so that `n * (n + 1)` fits in `usize`; a larger `n` gives `usize::MAX`, which no slice holds.
 ///
 /// # Examples
 ///
@@ -155,7 +155,7 @@ pub struct Frame<'a, T> {
 /// - Kind: definition.
 #[must_use]
 pub const fn work_len(n: usize) -> usize {
-    n * (n + 1)
+    n.saturating_mul(n.saturating_add(1))
 }
 
 /// Checks the node coordinates.

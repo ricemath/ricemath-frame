@@ -69,6 +69,16 @@ package body Ricemath_Frame.Inclined is
       if Node >= Count / 3 then
          return Invalid ("node", Bad_Node);
       end if;
+      for I in F'Range loop
+         if not H.Is_Finite (F (I)) then
+            return Invalid ("k", "must be finite");
+         end if;
+      end loop;
+      for I in 0 .. Count * Count - 1 loop
+         if not H.Is_Finite (K (K'First + I)) then
+            return Invalid ("k", "must be finite");
+         end if;
+      end loop;
       declare
          P : constant Natural := 3 * Node;
          O : constant Natural := K'First;
@@ -107,6 +117,11 @@ package body Ricemath_Frame.Inclined is
       if Node >= V'Length / 3 then
          return Invalid ("node", Bad_Node);
       end if;
+      for I in V'Range loop
+         if not H.Is_Finite (V (I)) then
+            return Invalid ("v", "must be finite");
+         end if;
+      end loop;
       Rot_2 (V, V'First + 3 * Node, Cos, Sin, True);
       return (Success, 0, 0);
    end Inclined_Restore;

@@ -94,3 +94,22 @@ fn a_new_function_is_allowed() {
     now.push("S\tsrc/new.rs\tpub fn brand_new(x: f64) -> f64".to_string());
     assert_eq!(broken(&pinned(), &now), Vec::<String>::new());
 }
+
+/// Each Cargo.toml that names libm fixes its version, so that the result bits do not move.
+#[test]
+fn the_version_of_libm_is_exact() {
+    let root = plain_api_common::root();
+    let mut found = 0;
+    for folder in ["", "capi", "wasm", "python", "excel-xll", "go", "ada"] {
+        let Ok(text) = std::fs::read_to_string(root.join(folder).join("Cargo.toml")) else {
+            continue;
+        };
+        for line in text.lines().filter(|l| l.trim_start().starts_with("libm")) {
+            if line.contains('=') && !line.contains("libm-") {
+                assert!(line.contains("\"=0.2.16\""), "{folder}/Cargo.toml: {line}");
+                found += 1;
+            }
+        }
+    }
+    assert!(found >= 1, "no libm line was found");
+}

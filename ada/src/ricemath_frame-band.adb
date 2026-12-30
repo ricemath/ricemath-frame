@@ -1,4 +1,22 @@
+with Ricemath_Frame.Float_Helpers;
+
 package body Ricemath_Frame.Band is
+   package H is new Ricemath_Frame.Float_Helpers (Real);
+
+   --  True when the first Count * Count values of A are finite.
+   function Finite_Matrix (A : N.Real_Array; Count : Natural) return Boolean;
+
+   function Finite_Matrix (A : N.Real_Array; Count : Natural) return Boolean is
+   begin
+      for I in 0 .. Count * Count - 1 loop
+         if not H.Is_Finite (A (A'First + I)) then
+            return False;
+         end if;
+      end loop;
+      return True;
+   end Finite_Matrix;
+
+   Not_Finite : constant String := "must be finite";
    function Invalid (Name, Reason : String) return Error
    is ((Invalid_Input, Name'Length, Reason'Length, Name, Reason));
 
@@ -15,6 +33,9 @@ package body Ricemath_Frame.Band is
       Bw := 0;
       if Short (A'Length, Count, Count) then
          return Invalid ("a", Short_A);
+      end if;
+      if not Finite_Matrix (A, Count) then
+         return Invalid ("a", Not_Finite);
       end if;
       for I in 0 .. Integer (Count) - 1 loop
          for J in 0 .. I - 1 loop
@@ -37,6 +58,9 @@ package body Ricemath_Frame.Band is
         and then (Bw >= Band'Length or else Short (Band'Length, Count, Bw + 1))
       then
          return Invalid ("band", Short_Band);
+      end if;
+      if not Finite_Matrix (A, Count) then
+         return Invalid ("a", Not_Finite);
       end if;
       for I in 0 .. Integer (Count) - 1 loop
          for D in 0 .. Bw loop
@@ -109,6 +133,11 @@ package body Ricemath_Frame.Band is
       if Bw >= Band'Length or else Short (Band'Length, Count, Bw + 1) then
          return Invalid ("band", Short_Band);
       end if;
+      for I in B'Range loop
+         if not H.Is_Finite (B (I)) then
+            return Invalid ("b", Not_Finite);
+         end if;
+      end loop;
       declare
          W     : constant Positive := Bw + 1;
          Fault : constant Error := Factor (Band, Count, Bw);
@@ -131,6 +160,11 @@ package body Ricemath_Frame.Band is
             B (B'First + I) := S;
          end loop;
       end;
+      for I in B'Range loop
+         if not H.Is_Finite (B (I)) then
+            return (Unstable, 0, 0, I - B'First);
+         end if;
+      end loop;
       return (Success, 0, 0);
    end Band_Ldlt_Solve;
 end Ricemath_Frame.Band;
