@@ -415,7 +415,15 @@ fn section_api_and_breaking_release_contract() {
     let stiffness = global_stiffness::<f64>;
     assert!(stiffness(section, BAR[0], BAR[1], UP).is_ok());
     assert_eq!(ricemath_frame::VERSION, "0.2.0");
-    let notes = include_str!("../CHANGELOG.md");
+    let notes = {
+        let out = std::process::Command::new("python3")
+            .args(["-I", "tools/parts.py", "--show", "CHANGELOG.md"])
+            .current_dir(env!("CARGO_MANIFEST_DIR"))
+            .output()
+            .unwrap();
+        assert!(out.status.success(), "{out:?}");
+        String::from_utf8(out.stdout).unwrap()
+    };
     let release = notes
         .split("## Rust 0.2.0\n")
         .nth(1)

@@ -80,6 +80,16 @@ fn wrong(found: &[(String, String)], expected: &str) -> Vec<String> {
 
 fn read_repo(path: &str) -> String {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if path == "CHANGELOG.md" {
+        // A joined file: its text comes from `tools/parts.py --show`, as in a clone with no joined file.
+        let out = std::process::Command::new("python3")
+            .args(["-I", "tools/parts.py", "--show", path])
+            .current_dir(root)
+            .output()
+            .unwrap();
+        assert!(out.status.success(), "{out:?}");
+        return String::from_utf8(out.stdout).unwrap();
+    }
     fs::read_to_string(root.join(path)).unwrap_or_else(|e| panic!("{path}: {e}"))
 }
 

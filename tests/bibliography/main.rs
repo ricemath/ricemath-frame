@@ -233,6 +233,12 @@ fn spec_read_above_register_fails() {
 // the register is consistent and every public function has an entry or a gap line.
 #[test]
 fn repository_register_is_consistent() {
+    let status = Command::new("python3")
+        .args(["-I", "tools/parts.py", "--write"])
+        .current_dir(root())
+        .status()
+        .unwrap();
+    assert!(status.success());
     let (ok, text) = run(&root(), "--check");
     assert!(ok, "{text}");
 }
