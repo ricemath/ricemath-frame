@@ -423,7 +423,9 @@ fn section_api_and_breaking_release_contract() {
         .split("\n## ")
         .next()
         .unwrap();
-    assert!(release.contains("### Breaking changes") && release.contains("frame3d::global_stiffness"));
+    assert!(
+        release.contains("### Breaking changes") && release.contains("frame3d::global_stiffness")
+    );
     assert!(release.contains("frame3d::Section3<T>"));
     assert!(!include_str!("../src/frame3d.rs").contains("clippy::too_many_arguments"));
 }

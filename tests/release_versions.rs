@@ -24,8 +24,14 @@ const FILES: [(&str, &str); 22] = [
     ("excel/manifest.xml", "<Version>"),
     ("go/frame.go", "const Version = \""),
     ("perl/lib/Math/RiceMath/Frame.pm", "our $VERSION = '"),
-    ("perl/lib/Math/RiceMath/Frame/UncertainTable.pm", "our $VERSION = '"),
-    ("ada/src/ricemath_frame.ads", "Version : constant String := \""),
+    (
+        "perl/lib/Math/RiceMath/Frame/UncertainTable.pm",
+        "our $VERSION = '",
+    ),
+    (
+        "ada/src/ricemath_frame.ads",
+        "Version : constant String := \"",
+    ),
     ("CITATION.cff", "\nversion: "),
 ];
 
@@ -56,8 +62,8 @@ fn versions(read: &dyn Fn(&str) -> String) -> Vec<(String, String)> {
         .iter()
         .map(|(path, marker)| {
             let text = format!("\n{}", read(path));
-            let found = version_after(&text, marker)
-                .unwrap_or_else(|| format!("no version in {path}"));
+            let found =
+                version_after(&text, marker).unwrap_or_else(|| format!("no version in {path}"));
             ((*path).to_string(), found)
         })
         .collect()
@@ -97,7 +103,10 @@ fn a_differing_version_is_found() {
         }
     };
     let found = versions(&altered);
-    assert_eq!(wrong(&found, "0.2.0"), vec!["r/DESCRIPTION: 0.2.1".to_string()]);
+    assert_eq!(
+        wrong(&found, "0.2.0"),
+        vec!["r/DESCRIPTION: 0.2.1".to_string()]
+    );
 }
 
 // Given the version of the crate, when the Go changelog and the Perl history are read, then they name it.
@@ -111,7 +120,10 @@ fn history_files_name_the_version() {
 #[test]
 fn changelog_section_0_2_0_lists_breaking_changes() {
     let notes = read_repo("CHANGELOG.md");
-    let section = notes.split("## Rust 0.2.0\n").nth(1).expect("section 0.2.0");
+    let section = notes
+        .split("## Rust 0.2.0\n")
+        .nth(1)
+        .expect("section 0.2.0");
     let section = section.split("\n## ").next().expect("section body");
     let breaking = section
         .split("### Breaking changes\n")
@@ -126,8 +138,17 @@ fn changelog_section_0_2_0_lists_breaking_changes() {
 fn release_page_names_each_registry() {
     let page = read_repo("docs/release-0.2.0.md");
     for needle in [
-        "crates.io", "PyPI", "npm", "CPAN", "NuGet", "Maven", "py-v0.2.0", "go/v0.2.0", "v0.2.0",
-        "cargo publish", "If a registry fails",
+        "crates.io",
+        "PyPI",
+        "npm",
+        "CPAN",
+        "NuGet",
+        "Maven",
+        "py-v0.2.0",
+        "go/v0.2.0",
+        "v0.2.0",
+        "cargo publish",
+        "If a registry fails",
     ] {
         assert!(page.contains(needle), "missing {needle}");
     }
