@@ -7,3 +7,4 @@
 - Add a test in tests/ that reads c-release.yml for the two rules; add CHANGELOG 0.2.0 line.
 - Run only focused tests, not the full gate (time limit).
 - Edits done: c-release.yml (mkdir, venv, python in pack step), soname_linux.rs cfg. Next: test file, changelog, run cargo test.
+- Done: tests c_release_trial_run (2) pass; soname_linux (5) and c_release_workflow (2) pass. Stopping.
