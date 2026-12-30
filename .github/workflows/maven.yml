@@ -4,7 +4,7 @@ name: Maven
 # A manual start (workflow_dispatch) builds and tests only.
 on:
   push:
-    tags: ['v*']
+    branches: [trial/maven-package]
   workflow_dispatch:
 
 permissions:
