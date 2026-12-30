@@ -8,13 +8,14 @@ package body Ricemath_Frame.Linalg is
       Limit   : constant Real := N.Pivot_Ulps * N.Epsilon;
       D, S, V : Real;
       Reason  : constant String := "must hold at least n * n values";
+      Finite  : constant String := "must be finite";
    begin
       if Count > 0 and then Count > A'Length / Count then
          return (Invalid_Input, 1, Reason'Length, "a", Reason);
       end if;
       for I in B'Range loop
          if not H.Is_Finite (B (I)) then
-            return (Invalid_Input, 1, 17, "b", "must be finite     ");
+            return (Invalid_Input, 1, Finite'Length, "b", Finite);
          end if;
       end loop;
       for J in 0 .. Integer (Count) - 1 loop
