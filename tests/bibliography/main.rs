@@ -190,15 +190,30 @@ fn missing_heading_fails() {
     );
 }
 
-// Given a written file that differs from what --write gives, when the check runs, then it
+// Given a written source file that differs from what --write gives, when the check runs, then it
 // fails.
 #[test]
 fn changed_written_file_fails() {
     let base = sample("written", &[]);
-    put(&base, "docs/bibliography/works.bib", "changed\n");
+    let path = base.join("src/m.rs");
+    let text = fs::read_to_string(&path).unwrap();
+    assert!(text.contains("- Method:"), "{text}");
+    fs::write(&path, text.replace("- Method:", "- Methode:")).unwrap();
     let (ok, text) = run(&base, "--check");
     assert!(!ok);
-    assert!(text.contains("works.bib: differs"), "{text}");
+    assert!(text.contains("m.rs: differs"), "{text}");
+}
+
+// Given a changed works.bib that is not in git, when the check runs, then it writes the file again
+// and passes.
+#[test]
+fn made_files_are_written_not_compared() {
+    let base = sample("made", &[]);
+    put(&base, "docs/bibliography/works.bib", "changed\n");
+    let (ok, text) = run(&base, "--check");
+    assert!(ok, "{text}");
+    let bib = fs::read_to_string(base.join("docs/bibliography/works.bib")).unwrap();
+    assert!(bib.contains("@book{w1,"), "{bib}");
 }
 
 // Given a spec citation with a work key whose read is more than the register says, when the
@@ -218,6 +233,12 @@ fn spec_read_above_register_fails() {
 // the register is consistent and every public function has an entry or a gap line.
 #[test]
 fn repository_register_is_consistent() {
+    let status = Command::new("python3")
+        .args(["-I", "tools/parts.py", "--write"])
+        .current_dir(root())
+        .status()
+        .unwrap();
+    assert!(status.success());
     let (ok, text) = run(&root(), "--check");
     assert!(ok, "{text}");
 }

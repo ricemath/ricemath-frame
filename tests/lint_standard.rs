@@ -37,6 +37,12 @@ fn repository_matches_standard_and_gate_runs_all_languages() {
     if !outside_program::program_starts("python3") {
         return;
     }
+    let status = Command::new("python3")
+        .args(["-I", "tools/parts.py", "--write"])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .status()
+        .unwrap();
+    assert!(status.success());
     let output = checker(&[]);
     assert!(output.status.success(), "{output:?}");
     assert!(

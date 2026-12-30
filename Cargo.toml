@@ -21,7 +21,7 @@ include = [
     "!/tests/perl_frame3d.rs", "!/tests/python_frame3d.rs", "!/tests/python_version.rs",
     "!/tests/readme_for_python.rs", "!/tests/uncertain_python.rs", "!/tests/uncertain_python/**",
     "!/tests/uncertain_scope_forms.rs", "!/tests/wheels_workflow_musl.rs", "!/tests/wheels_workflow_sdist.rs",
-    "!/tests/frame3d_repo.rs", "!/tests/release_versions.rs", "!/tests/bibliography/**", "!/tests/outside_program/**", "!/tests/sverif/**",
+    "!/tests/frame3d_repo.rs", "!/tests/changelog_release_0_1_2.rs", "!/tests/parts.rs", "!/tests/release_versions.rs", "!/tests/bibliography/**", "!/tests/outside_program/**", "!/tests/sverif/**",
     "!/tests/plain_api_common/**", "!/tests/data/plain_api.txt", "!/tests/c-archives/**",
 ]
 

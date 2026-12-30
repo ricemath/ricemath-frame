@@ -2,6 +2,10 @@
 
 This file lists what is new for a user of `ricemath-frame`, release by release. The newest release is first.
 
+## Not released
+
+<!-- parts -->
+
 ## Rust 0.2.0
 
 This release has no date yet.
