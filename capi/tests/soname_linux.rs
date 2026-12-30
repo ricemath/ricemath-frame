@@ -1,7 +1,8 @@
 //! Linux contract: the shared library has the SONAME lib<name>.so, and a program linked
 //! with its full path records only the short name.
 
-#![cfg(target_os = "linux")]
+// The musl target links statically and makes no shared library, so these tests run only on glibc.
+#![cfg(all(target_os = "linux", target_env = "gnu"))]
 
 use std::{path::PathBuf, process::Command};
 
