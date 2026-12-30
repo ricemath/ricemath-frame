@@ -1,5 +1,5 @@
 //! Text checks of .github/workflows/cpan.yml: every job that calls cpanm installs cpanminus
-//! and writes PERL5LIB to GITHUB_ENV, so modules installed in ~/perl5 are found.
+//! and writes PERL5LIB to `GITHUB_ENV`, so modules installed in ~/perl5 are found.
 
 const WORKFLOW: &str = include_str!("../.github/workflows/cpan.yml");
 
@@ -22,7 +22,7 @@ fn jobs() -> Vec<(&'static str, &'static str)> {
         .iter()
         .enumerate()
         .map(|(i, (pos, name))| {
-            let end = heads.get(i + 1).map(|h| h.0).unwrap_or(body.len());
+            let end = heads.get(i + 1).map_or(body.len(), |h| h.0);
             (*name, &body[*pos..end])
         })
         .collect()
