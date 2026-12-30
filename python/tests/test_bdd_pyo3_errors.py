@@ -64,7 +64,10 @@ def test_pyo3_manifest_is_pinned_and_linted() -> None:
     version = pyo3["version"]
     assert version.startswith("=")
     assert version[1:].count(".") == 2
-    assert sorted(pyo3["features"]) == ["abi3-py311", "extension-module"]
+    assert pyo3["features"] == ["extension-module"]
+    assert manifest["features"]["default"] == ["abi3"]
+    assert manifest["features"]["abi3"] == ["pyo3/abi3-py311"]
+    assert manifest["features"]["free-threaded"] == []
     lock = tomllib.loads((PACKAGE / "Cargo.lock").read_text())
     locked = [p["version"] for p in lock["package"] if p["name"] == "pyo3"]
     assert locked == [version[1:]]

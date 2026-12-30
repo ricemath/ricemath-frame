@@ -57,6 +57,7 @@ mod simd;
 
 mod error;
 mod float;
+mod shape;
 
 pub mod band;
 pub mod batch;
@@ -72,6 +73,7 @@ pub mod projection;
 pub mod release;
 pub mod thermal;
 pub mod truss;
+pub mod uncertain;
 pub mod varying;
 
 pub use error::Error;

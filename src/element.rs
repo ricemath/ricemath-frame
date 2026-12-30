@@ -1,8 +1,6 @@
 //! Element stiffness matrices: the plane frame element and the truss bar.
 //!
-//! Status: implemented (seed). This module is the model for the function rows: the input
-//! checks, the method in a stated order of operations, the docs and the tests
-//! (`tests/element.rs`).
+//! This module is the model for the functions: the input checks, the method in a stated order of operations, the docs and the tests (`tests/element.rs`).
 //!
 //! The frame element is the Euler-Bernoulli beam-column with the end vector
 //! `[u1, v1, theta1, u2, v2, theta2]` in local axes and the end forces `[N1, V1, M1, N2, V2,
@@ -25,6 +23,7 @@
 
 use crate::error::{Error, check_positive, invalid, values};
 use crate::float::Float;
+use crate::uncertain::Limit;
 
 /// `[p, q, g, h, h2] = [EA/l, 12EI/l^3, 6EI/l^2, 4EI/l, 2EI/l]` in the order of the module
 /// doc (no checks).
@@ -85,6 +84,9 @@ fn check_section<T: Float>(e: T, a: T, i: T) -> Result<(), Error> {
     check_positive("i", i)
 }
 
+/// Tells you how stiff one beam is, in the axes of the beam. Use it when you want the
+/// stiffness of a single beam of known length and material.
+///
 /// The local stiffness matrix of a plane frame element.
 ///
 /// With `p = EA/l`, `q = 12EI/l^3`, `g = 6EI/l^2`, `h = 4EI/l`, `h2 = 2EI/l`:
@@ -121,10 +123,23 @@ fn check_section<T: Float>(e: T, a: T, i: T) -> Result<(), Error> {
 /// assert!((k[1][1] - 3_000.0).abs() < 1e-9); // 12 EI / l^3
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`frame_global_stiffness`] when the beam is not along the
+/// X axis, and [`released_local_stiffness`](crate::released_local_stiffness) when an end has a
+/// hinge. [`frame_solve`](crate::frame_solve) builds these tables for you. The method is the
+/// [Euler–Bernoulli beam
+/// theory](https://en.wikipedia.org/wiki/Euler%E2%80%93Bernoulli_beam_theory).
+///
 /// # See also
 ///
 /// - [`frame_global_stiffness`]: same element, global axes.
 /// - [`released_local_stiffness`](crate::released_local_stiffness): with end hinges.
+///
+/// # References
+/// - Method: `docs/methods/element.md`, section `frame_local_stiffness`.
+/// - Kind: derived.
+/// - see-also: work `mcguire2000` (docs/pages/bibliography.md), locator missing; read: none.
 pub fn frame_local_stiffness<T: Float>(e: T, a: T, i: T, l: T) -> Result<[[T; 6]; 6], Error> {
     check_section(e, a, i)?;
     check_positive("l", l)?;
@@ -135,6 +150,9 @@ pub fn frame_local_stiffness<T: Float>(e: T, a: T, i: T, l: T) -> Result<[[T; 6]
     Ok(k)
 }
 
+/// Tells you how stiff one beam is, when it lies at any angle in the structure. You give the
+/// two end points of the beam.
+///
 /// The stiffness matrix of a plane frame element in global axes, `T^T k T`.
 ///
 /// `start` and `end` are the coordinates of the end nodes; `c` and `s` are the direction
@@ -173,10 +191,21 @@ pub fn frame_local_stiffness<T: Float>(e: T, a: T, i: T, l: T) -> Result<[[T; 6]
 /// assert!((k[0][0] - 3_000.0).abs() < 1e-9);
 /// ```
 ///
+/// # How it fits
+///
+/// It is the global version of [`frame_local_stiffness`]. For a
+/// truss bar use [`truss_global_stiffness`]. The method is the
+/// [rotation matrix](https://en.wikipedia.org/wiki/Rotation_matrix).
+///
 /// # See also
 ///
 /// - [`frame_local_stiffness`]: local axes, from a length.
 /// - [`truss_global_stiffness`]: pinned bar, no bending.
+///
+/// # References
+/// - Method: `docs/methods/element.md`, section `frame_global_stiffness`.
+/// - Kind: derived.
+/// - see-also: work `mcguire2000` (docs/pages/bibliography.md), locator missing; read: none.
 pub fn frame_global_stiffness<T: Float>(
     e: T,
     a: T,
@@ -206,6 +235,9 @@ pub fn frame_global_stiffness<T: Float>(
     Ok(k)
 }
 
+/// Tells you how stiff one truss bar is, when it lies at any angle. A truss bar only pulls or
+/// pushes along its length.
+///
 /// The stiffness matrix of a truss bar in global axes (`[u1, v1, u2, v2]`).
 ///
 /// With `p = EA/l`: `[[cc, cs, -cc, -cs], [cs, ss, -cs, -ss], [-cc, -cs, cc, cs], [-cs,
@@ -236,10 +268,21 @@ pub fn frame_global_stiffness<T: Float>(
 /// assert!((k[0][0] - 14_400.0).abs() < 1e-9 && (k[0][1] - 19_200.0).abs() < 1e-9);
 /// ```
 ///
+/// # How it fits
+///
+/// [`truss_solve`](crate::truss_solve) builds this table for each bar. For a beam that bends,
+/// use [`frame_global_stiffness`]. The method is the [direction
+/// cosines](https://en.wikipedia.org/wiki/Direction_cosine).
+///
 /// # See also
 ///
 /// - [`frame_global_stiffness`]: adds bending.
 /// - [`truss_solve`](crate::truss_solve): solves a whole truss.
+///
+/// # References
+/// - Method: `docs/methods/element.md`, section `truss_global_stiffness`.
+/// - Kind: derived.
+/// - see-also: work `mcguire2000` (docs/pages/bibliography.md), locator missing; read: none.
 pub fn truss_global_stiffness<T: Float>(
     e: T,
     a: T,
@@ -284,6 +327,10 @@ pub fn truss_global_stiffness<T: Float>(
 /// # See also
 ///
 /// - [`frame_global_geometric_stiffness`]: related member calculations.
+///
+/// # References
+/// - Method: `docs/methods/element.md`, section `frame_local_geometric_stiffness`.
+/// - Kind: derived.
 pub fn frame_local_geometric_stiffness<T: Float>(n: T, l: T) -> Result<[[T; 6]; 6], Error> {
     crate::error::check_finite("n", &[n])?;
     check_positive("l", l)?;
@@ -317,6 +364,10 @@ pub fn frame_local_geometric_stiffness<T: Float>(n: T, l: T) -> Result<[[T; 6]; 
 /// # See also
 ///
 /// - [`frame_local_geometric_stiffness`]: related member calculations.
+///
+/// # References
+/// - Method: `docs/methods/element.md`, section `frame_global_geometric_stiffness`.
+/// - Kind: derived.
 pub fn frame_global_geometric_stiffness<T: Float>(
     n: T,
     start: [T; 2],
@@ -341,6 +392,64 @@ pub fn frame_global_geometric_stiffness<T: Float>(
         values(*row)?;
     }
     Ok(k)
+}
+
+crate::shape::uncertain_fn! {
+    module = "ricemath_frame::element", plain = frame_local_stiffness, u = frame_local_stiffness_u, propagate = frame_local_stiffness_propagate,
+    inputs = [e, a, i, l], n = 4, m = 36,
+    limits = |_: &[f64; 4]| [Limit::POSITIVE; 4], ret = [[crate::uncertain::Field<T>; 6]; 6], flat = crate::shape::flat_mat, shape = |p| Ok(crate::shape::shape_mat(p)),
+    margs = "Measured::new(200.0_f64, 0.01).unwrap(), Measured::new(0.01_f64, 0.01).unwrap(), Measured::new(0.0002_f64, 0.01).unwrap(), Measured::new(4.0_f64, 0.01).unwrap()", args = "200.0_f64, 0.01_f64, 0.0002_f64, 4.0_f64", eargs = "",
+    peek = "u[0][0].unwrap().value.to_bits() == plain[0][0].to_bits()", extra = [], uses = "",
+}
+
+crate::shape::uncertain_fn! {
+    module = "ricemath_frame::element", plain = frame_local_geometric_stiffness, u = frame_local_geometric_stiffness_u, propagate = frame_local_geometric_stiffness_propagate,
+    inputs = [n, l], n = 2, m = 36,
+    limits = |_: &[f64; 2]| [Limit::NONE, Limit::POSITIVE], ret = [[crate::uncertain::Field<T>; 6]; 6], flat = crate::shape::flat_mat, shape = |p| Ok(crate::shape::shape_mat(p)),
+    margs = "Measured::new(-10.0_f64, 0.01).unwrap(), Measured::new(4.0_f64, 0.01).unwrap()", args = "-10.0_f64, 4.0_f64", eargs = "",
+    peek = "u[1][1].unwrap().value.to_bits() == plain[1][1].to_bits()", extra = [], uses = "",
+}
+
+/// The plain function with one real argument for each input (the wrapper of the `_u` form).
+fn frame_global_stiffness_flat<D: Float>(v: [D; 7]) -> Result<[[D; 6]; 6], Error> {
+    let [e, a, i, s0, s1, t0, t1] = v;
+    frame_global_stiffness(e, a, i, [s0, s1], [t0, t1])
+}
+
+crate::shape::uncertain_flat! {
+    module = "ricemath_frame::element", plain = frame_global_stiffness, call = frame_global_stiffness_flat, u = frame_global_stiffness_u, propagate = frame_global_stiffness_propagate,
+    inputs = [e, a, i, s0, s1, t0, t1], n = 7, m = 36,
+    limits = |&[_e, _a, _i, _s0, _s1, _t0, _t1]: &[f64; 7]| [Limit::POSITIVE, Limit::POSITIVE, Limit::POSITIVE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE], ret = [[crate::uncertain::Field<T>; 6]; 6], flat = crate::shape::flat_mat, shape = |p| Ok(crate::shape::shape_mat(p)),
+    margs = "Measured::new(200.0_f64, 0.01).unwrap(), Measured::new(0.01_f64, 0.01).unwrap(), Measured::new(0.0002_f64, 0.01).unwrap(), Measured::new(0.0_f64, 0.01).unwrap(), Measured::new(0.0_f64, 0.01).unwrap(), Measured::new(3.0_f64, 0.01).unwrap(), Measured::new(4.0_f64, 0.01).unwrap()", pargs = "200.0_f64, 0.01_f64, 0.0002_f64, [0.0_f64, 0.0_f64], [3.0_f64, 4.0_f64]", args = "200.0_f64, 0.01_f64, 0.0002_f64, 0.0_f64, 0.0_f64, 3.0_f64, 4.0_f64", eargs = "",
+    peek = "u[0][0].unwrap().value.to_bits() == plain[0][0].to_bits()", extra = [], uses = "",
+}
+
+/// The plain function with one real argument for each input (the wrapper of the `_u` form).
+fn truss_global_stiffness_flat<D: Float>(v: [D; 6]) -> Result<[[D; 4]; 4], Error> {
+    let [e, a, s0, s1, t0, t1] = v;
+    truss_global_stiffness(e, a, [s0, s1], [t0, t1])
+}
+
+crate::shape::uncertain_flat! {
+    module = "ricemath_frame::element", plain = truss_global_stiffness, call = truss_global_stiffness_flat, u = truss_global_stiffness_u, propagate = truss_global_stiffness_propagate,
+    inputs = [e, a, s0, s1, t0, t1], n = 6, m = 16,
+    limits = |&[_e, _a, _s0, _s1, _t0, _t1]: &[f64; 6]| [Limit::POSITIVE, Limit::POSITIVE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE], ret = [[crate::uncertain::Field<T>; 4]; 4], flat = crate::shape::flat_mat, shape = |p| Ok(crate::shape::shape_mat(p)),
+    margs = "Measured::new(200.0_f64, 0.01).unwrap(), Measured::new(0.01_f64, 0.01).unwrap(), Measured::new(0.0_f64, 0.01).unwrap(), Measured::new(0.0_f64, 0.01).unwrap(), Measured::new(3.0_f64, 0.01).unwrap(), Measured::new(4.0_f64, 0.01).unwrap()", pargs = "200.0_f64, 0.01_f64, [0.0_f64, 0.0_f64], [3.0_f64, 4.0_f64]", args = "200.0_f64, 0.01_f64, 0.0_f64, 0.0_f64, 3.0_f64, 4.0_f64", eargs = "",
+    peek = "u[0][0].unwrap().value.to_bits() == plain[0][0].to_bits()", extra = [], uses = "",
+}
+
+/// The plain function with one real argument for each input (the wrapper of the `_u` form).
+fn frame_global_geometric_stiffness_flat<D: Float>(v: [D; 5]) -> Result<[[D; 6]; 6], Error> {
+    let [n, s0, s1, t0, t1] = v;
+    frame_global_geometric_stiffness(n, [s0, s1], [t0, t1])
+}
+
+crate::shape::uncertain_flat! {
+    module = "ricemath_frame::element", plain = frame_global_geometric_stiffness, call = frame_global_geometric_stiffness_flat, u = frame_global_geometric_stiffness_u, propagate = frame_global_geometric_stiffness_propagate,
+    inputs = [n, s0, s1, t0, t1], n = 5, m = 36,
+    limits = |&[_n, _s0, _s1, _t0, _t1]: &[f64; 5]| [Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE], ret = [[crate::uncertain::Field<T>; 6]; 6], flat = crate::shape::flat_mat, shape = |p| Ok(crate::shape::shape_mat(p)),
+    margs = "Measured::new(-10.0_f64, 0.01).unwrap(), Measured::new(0.0_f64, 0.01).unwrap(), Measured::new(0.0_f64, 0.01).unwrap(), Measured::new(3.0_f64, 0.01).unwrap(), Measured::new(4.0_f64, 0.01).unwrap()", pargs = "-10.0_f64, [0.0_f64, 0.0_f64], [3.0_f64, 4.0_f64]", args = "-10.0_f64, 0.0_f64, 0.0_f64, 3.0_f64, 4.0_f64", eargs = "",
+    peek = "u[0][0].unwrap().value.to_bits() == plain[0][0].to_bits()", extra = [], uses = "",
 }
 
 #[cfg(test)]

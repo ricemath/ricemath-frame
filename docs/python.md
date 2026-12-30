@@ -110,6 +110,12 @@ the signature of each function. `work_len` has one precision only.
 | `frame_solve_prescribed` | `frame_solve_prescribed_f32` | `rm_frame_frame_solve_prescribed` |
 | `frame_solve_with_axial` | `frame_solve_with_axial_f32` | `rm_frame_frame_solve_with_axial` |
 | `ldlt_solve` | `ldlt_solve_f32` | `rm_frame_ldlt_solve` |
+| `band_from_dense` | `band_from_dense_f32` | `rm_frame_band_from_dense` |
+| `band_ldlt_solve` | `band_ldlt_solve_f32` | `rm_frame_band_ldlt_solve` |
+| `half_bandwidth` | `half_bandwidth_f32` | `rm_frame_half_bandwidth` |
+| `inclined_restore` | `inclined_restore_f32` | `rm_frame_inclined_restore` |
+| `inclined_restrain` | `inclined_restrain_f32` | `rm_frame_inclined_restrain` |
+| `inclined_rotation` | `inclined_rotation_f32` | `rm_frame_inclined_rotation` |
 | `local_load` | `local_load_f32` | `rm_frame_local_load` |
 | `member_end_forces` | `member_end_forces_f32` | `rm_frame_member_end_forces` |
 | `projected_load` | `projected_load_f32` | `rm_frame_projected_load` |
@@ -144,6 +150,9 @@ class:
 | `NullPointerError` | `ValueError` | 4 |
 | `PanicError` | `RuntimeError` | 5 |
 | `UnknownError` | `RuntimeError` | any other kind |
+| `BadStdDevError` | `ValueError` | 7 (a `std_dev` is negative, infinite or NaN) |
+| `BadCorrelationError` | `ValueError` | 8 (the correlation of the inputs is not valid) |
+| `UnavailableError` | `ArithmeticError` | 9 (every output has no correct `std_dev`) |
 | `LibraryNotFoundError` | `OSError` | no C call (the import failed) |
 
 The enum `Release` (`IntEnum`) is the other public class; it holds the release codes of the C
@@ -153,10 +162,37 @@ library:
 |---|---|---|
 | `Release` | `enum.IntEnum` | `RM_FRAME_RELEASE_NEITHER` to `RM_FRAME_RELEASE_BOTH` (0 to 3) |
 
+The classes for numbers with an uncertainty (see the section below) are:
+
+| Class | Base | Use |
+|---|---|---|
+| `NearLimitWarning` | `UserWarning` | An input is within 2 standard deviations of the end of its range. |
+| `UncertainResult` | `object` | The result of a call with an uncertain input; `unavailable` maps a field to its reason. |
+
 The fields of a `FrameError` copy the status code and the detail struct of the C call: `status`,
 `kind`, `kind_name`, `name` (the field name), `reason`, `position` (the argument position, or
 `None`), `expected`, `found`, `index`, `expected_value` and `found_value` (each `None` when the
 detail does not set it).
+
+## Numbers with an uncertainty
+
+This section is for people who have a measured number, a value and its standard deviation. Plain calls do not change: a call with plain numbers has the same signature, the same result and the same errors as before.
+
+To add an uncertainty, pass an object that has the attributes `nominal` and `std_dev` (for example `pyrmathuncertain.Uncertain`) in place of the number. The package does not import that library and does not depend on it.
+
+```python
+import pyrmathframe as pf
+
+plain = pf.fef_uniform(2.0, 5.0)  # plain call
+measured = pf.fef_uniform(Uncertain(2.0, 0.1), 5.0)  # the same call with one uncertain input
+```
+
+- The value of each result field has the same bits as the plain result.
+- The result is made with the operators of your objects, so the correlation of one input that you use in two calls is kept.
+- An input within 2 standard deviations of the end of its range gives the full result and a `NearLimitWarning` (a `UserWarning`) that names the input.
+- A field that has no correct standard deviation is `None`, and the result has `unavailable`, a dict from the field to the reason. Printing the result shows it.
+- A negative, infinite or NaN `std_dev` raises `BadStdDevError`, which names the input.
+- Arrays of the batch functions do not take uncertain numbers.
 
 ## Threads
 

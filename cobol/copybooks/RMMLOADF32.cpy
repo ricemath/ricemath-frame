@@ -1,0 +1,3 @@
+*> C struct rm_frame_member_loadF32. Use: COPY RMMLOADF32 REPLACING ==:P:== BY ==name==.
+05 :P:-MEMBER BINARY-DOUBLE UNSIGNED.
+05 :P:-FEF COMP-1 OCCURS 6.

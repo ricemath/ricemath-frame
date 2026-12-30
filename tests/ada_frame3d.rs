@@ -1,5 +1,6 @@
 //! Given/When/Then: the native Ada 3-D functions agree with Rust bit for bit.
 
+mod outside_program;
 use ricemath_frame::frame3d::{self, Frame3, Member3, MemberLoad3, NodalLoad3, Support3};
 use std::path::Path;
 use std::process::Command;
@@ -116,8 +117,16 @@ fn expected() -> Vec<f64> {
     out.extend_from_slice(frame3d::rotation(start, end, up).unwrap().as_flattened());
     let local = frame3d::local_stiffness(200.0, 80.0, 5.0, 2.0, 3.0, 1.0, 4.0).unwrap();
     out.extend_from_slice(local.as_flattened());
-    let global =
-        frame3d::global_stiffness(200.0, 80.0, 5.0, 2.0, 3.0, 1.0, start, end, up).unwrap();
+    let (e, g, area, iy, iz, j) = (200.0, 80.0, 5.0, 2.0, 3.0, 1.0);
+    let section = frame3d::Section3 {
+        e,
+        g,
+        area,
+        iy,
+        iz,
+        j,
+    };
+    let global = frame3d::global_stiffness(section, start, end, up).unwrap();
     out.extend_from_slice(global.as_flattened());
 
     let nodes = [start, end];
@@ -186,8 +195,7 @@ fn expected() -> Vec<f64> {
 // Given the Ada library, when each 3-D function runs, then every bit equals Rust.
 #[test]
 fn ada_matches_rust() {
-    if Command::new("gprbuild").arg("--version").output().is_err() {
-        println!("SKIPPED: gprbuild");
+    if !outside_program::program_starts("gprbuild") {
         return;
     }
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("target/ada-frame3d");

@@ -1,6 +1,6 @@
 # Math::RiceMath::Frame, for Perl
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-frame/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-frame/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-frame/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-frame/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-frame/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-frame/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-frame/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-frame/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-frame/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-frame/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-frame/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-frame/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-frame/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-frame/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-frame/blob/main/docs/c-api.md) | [COBOL](https://github.com/ricemath/ricemath-frame/blob/main/cobol/README.md) | [R](https://github.com/ricemath/ricemath-frame/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-frame/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-frame/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-frame/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-frame/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-frame/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-frame/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-frame/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-frame/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-frame/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-frame/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-frame/blob/main/vb/README.md)
 
 The Perl module `Math::RiceMath::Frame` is the Perl version of the Rust library `ricemath-frame`. It is a Perl distribution in the folder `perl/` of the repository. You can install it from CPAN.
 
@@ -1874,6 +1874,19 @@ if ( !$ok && ref $@ && $@->isa('Math::RiceMath::Frame::Error') ) {
 }
 ```
 
+## Numbers with an uncertainty
+
+Plain calls do not change: same arguments, same result, same bits.
+
+Give a record `{ value => ..., std_dev => ... }` for any argument, mixed with plain numbers, in the order of the plain function. The result is a hash with `value`, `std_dev`, `gradient`, `warnings` and `unavailable`.
+
+```perl
+my $plain    = Math::RiceMath::Frame::fef_uniform( -10, 4 );
+my $measured = Math::RiceMath::Frame::fef_uniform( { value => -10, std_dev => 0.5 }, 4 );
+```
+
+The inputs count as independent. If they are not, use `$measured->{gradient}` with your own correlation matrix. When an input plus or minus 2 standard deviations leaves its range, the result has the warning `near_limit` (it names the input) and the call uses `carp`. An output without a correct standard deviation is `undef`, and `unavailable` gives the reason. A `std_dev` that is negative, infinite or NaN gives an error that names `std_dev`. An `Uncertain` object of the RiceMath uncertain library gives an error, because its correlations would be lost.
+
 ## Number types
 
 A plain call works in `f64`. The twin with the ending `_f32` works in `f32`, for example `fef_uniform_f32`. Both take Perl numbers and return Perl numbers. A Perl number is an `f64`, so an `f32` result is rounded to `f32` first.
@@ -1886,7 +1899,8 @@ The Rust library was compared with a reference that uses 60 digits. The validati
 
 ## Release notes
 
-- **Unreleased (newest).** The Perl module is in the repository. It is in no package registry yet. Build it from a checkout, as the Install section shows.
+- **0.2.0 (newest).** The module has the version of the Rust crate and needs the C library 0.2.0.
+- **0.1.2.** The Perl module is on CPAN: `cpanm Math::RiceMath::Frame`. You can also build it from a checkout, as the Install section shows.
 - The numbers come from the Rust library `ricemath-frame`. That library has the releases 0.1.1 and 0.1.0 (both 2026-12-08) on crates.io.
 
 The full list of changes is in the [CHANGELOG.md](https://github.com/ricemath/ricemath-frame/blob/main/CHANGELOG.md).

@@ -124,7 +124,7 @@ mod tests {
         assert!(document.contains("| Function | Type | Elements | Scalar loop (ns/element) | Scalar batch (ns/element) | SIMD batch (ns/element) |"));
         let rows: Vec<_> = document
             .lines()
-            .filter(|line| line.starts_with("| `fef_"))
+            .filter(|line| line.starts_with("| `fef_") && line.contains("_batch` |"))
             .collect();
         assert_eq!(rows.len(), 18);
         for name in FUNCTIONS {

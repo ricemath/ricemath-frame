@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>RiceMath.Frame.Vb.Tests</AssemblyName>
+    <RootNamespace>RiceMath.Frame.Vb.Tests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../csharp/src/RiceMath.Frame.csproj" />
+  </ItemGroup>
+</Project>

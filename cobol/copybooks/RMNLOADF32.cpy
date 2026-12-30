@@ -1,0 +1,4 @@
+*> C struct rm_frame_nodal_loadF32. Use: COPY RMNLOADF32 REPLACING ==:P:== BY ==name==.
+05 :P:-NODE BINARY-DOUBLE UNSIGNED.
+05 :P:-LOAD COMP-1 OCCURS 3.
+05 FILLER PIC X(4).

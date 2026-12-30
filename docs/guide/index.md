@@ -8,6 +8,7 @@ Find the page for your plane frame or truss analysis task: displacements, reacti
 - [Compute element stiffness and end releases](element-stiffness-and-end-releases.md): Build local and global stiffness matrices and add end hinges by static condensation.
 - [Compute fixed-end forces from member loads](fixed-end-forces-from-member-loads.md): Turn uniform, partial, point, couple, varying, axial and thermal loads into fixed-end forces, and rotate or project distributed loads.
 - [Compute beam section forces and deflection](beam-section-forces-and-deflection.md): Get axial force, shear force, bending moment and local displacement at a station on a member.
+- [Numbers with an uncertainty](numbers-with-an-uncertainty.md): Use measured inputs (a value and a standard deviation) and get results with a standard deviation. Plain calls do not change.
 
 ## Which function do I need?
 
@@ -30,5 +31,6 @@ Find the page for your plane frame or truss analysis task: displacements, reacti
 | Load in global axes on an inclined member, load per horizontal projected length | `local_load`, `projected_load` | [Member loads](fixed-end-forces-from-member-loads.md) |
 | Shear force and bending moment diagram values, axial force along a beam (full-span uniform loads only) | `section_forces` | [Section results](beam-section-forces-and-deflection.md) |
 | Beam deflection at a point, deflected shape (full-span uniform transverse load only) | `section_deflection` | [Section results](beam-section-forces-and-deflection.md) |
+| Measured input with a standard deviation, result with a std_dev, warning near a limit | `fef_uniform_u` | [Uncertainty](numbers-with-an-uncertainty.md) |
 
 These are pure mechanics results for a linear elastic, small-displacement, 2-D model, with no design check. See the [README](../../README.md#functions) for all inputs and units.

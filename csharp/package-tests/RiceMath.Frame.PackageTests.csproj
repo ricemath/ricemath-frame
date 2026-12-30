@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The same replay as csharp/tests, but the library comes from the package in the folder given by PackageFolder. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>RiceMath.Frame.PackageTests</AssemblyName>
+    <IsPackable>false</IsPackable>
+    <RestoreSources>$(PackageFolder)</RestoreSources>
+    <!-- A private package cache, so that the user cache never holds an older build of this version. -->
+    <RestorePackagesPath>$(PackageFolder)/../packages</RestorePackagesPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../tests/Program.cs" Link="Program.cs" />
+    <PackageReference Include="RiceMath.Frame" Version="$(PackageVersion)" />
+  </ItemGroup>
+</Project>

@@ -11,6 +11,8 @@ pub(crate) const LANES: usize = 64;
 /// One lane result: the six end forces or the error of the scalar function.
 pub type Lane<T> = Result<[T; 6], Error>;
 
+/// Tells you which kernel the batch functions use. It gives the text scalar.
+///
 /// The name of the kernel that the batch functions use.
 ///
 /// # Usage
@@ -25,9 +27,20 @@ pub type Lane<T> = Result<[T; 6], Error>;
 /// assert!(["scalar", "avx2", "neon"].contains(&ricemath_frame::batch_kernel()));
 /// ```
 ///
+/// # How it fits
+///
+/// Call it to learn which kernel runs behind [`fef_uniform_batch`](crate::fef_uniform_batch),
+/// [`fef_point_batch`](crate::fef_point_batch) and
+/// [`fef_couple_batch`](crate::fef_couple_batch). The method is the [single instruction,
+/// multiple data](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data).
+///
 /// # See also
 ///
 /// [`fef_uniform_batch`](crate::fef_uniform_batch).
+///
+/// # References
+/// - Method: `docs/methods/kernel.md`, section `batch_kernel`.
+/// - Kind: definition.
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     #[cfg(feature = "simd")]

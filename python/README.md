@@ -1,6 +1,6 @@
 # pyrmathframe
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-frame/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-frame/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-frame/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-frame/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-frame/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-frame/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-frame/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-frame/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-frame/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-frame/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-frame/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-frame/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-frame/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-frame/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-frame/blob/main/docs/c-api.md) | [COBOL](https://github.com/ricemath/ricemath-frame/blob/main/cobol/README.md) | [R](https://github.com/ricemath/ricemath-frame/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-frame/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-frame/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-frame/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-frame/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-frame/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-frame/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-frame/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-frame/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-frame/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-frame/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-frame/blob/main/vb/README.md)
 
 This library tells you how a structure of beams or bars bends and what forces it carries.
 You describe the structure: where the joints are, which bars join them, and which joints are held in place.
@@ -28,6 +28,12 @@ import pyrmathframe
 - The package needs Python 3.11 or later.
 - Wheels (ready-made packages) exist for Linux (x86_64 and aarch64), macOS (x86_64 and arm64) and Windows (AMD64).
 - A wheel needs no other Python package.
+
+| Platform | Package | State |
+| --- | --- | --- |
+| Linux, macOS and Windows (the platforms above) | wheel | on PyPI |
+| Other platforms that have Rust (for example FreeBSD, riscv64 or ppc64le) | source package | not on PyPI yet |
+| Free-threaded Python 3.14t | wheel without abi3 | built on release tags, not on PyPI yet |
 - Read the [install guide](https://github.com/ricemath/ricemath-frame/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-frame/blob/main/docs/python-wheels.md) and the [Python notes](https://github.com/ricemath/ricemath-frame/blob/main/docs/python-notes.md).
 - Build details and thread use are in the [Python document](https://github.com/ricemath/ricemath-frame/blob/main/docs/python.md).
 
@@ -86,6 +92,26 @@ Output:
 error: unstable at degree of freedom 3
 ```
 
+## Numbers with an uncertainty
+
+This section is for people who have a measured number, a value and its standard deviation. Plain calls do not change: a call with plain numbers has the same signature, the same result and the same errors as before.
+
+To add an uncertainty, pass an object that has the attributes `nominal` and `std_dev` (for example `pyrmathuncertain.Uncertain`) in place of the number. The package does not import that library and does not depend on it.
+
+```python
+import pyrmathframe as pf
+
+plain = pf.fef_uniform(2.0, 5.0)  # plain call
+measured = pf.fef_uniform(Uncertain(2.0, 0.1), 5.0)  # the same call with one uncertain input
+```
+
+- The value of each result field has the same bits as the plain result.
+- The result is made with the operators of your objects, so the correlation of one input that you use in two calls is kept.
+- An input within 2 standard deviations of the end of its range gives the full result and a `NearLimitWarning` (a `UserWarning`) that names the input.
+- A field that has no correct standard deviation is `None`, and the result has `unavailable`, a dict from the field to the reason. Printing the result shows it.
+- A negative, infinite or NaN `std_dev` raises `BadStdDevError`, which names the input.
+- Arrays of the batch functions do not take uncertain numbers.
+
 ## Functions
 
 Each function has its own section below. Select a name to go to its section. Each function also has a single precision form with the suffix `_f32`, except `work_len`.
@@ -95,6 +121,12 @@ Each function has its own section below. Select a name to go to its section. Eac
 | [`work_len`](#work_len) | Set up and check | Tells you how much work space the solvers need. |
 | [`check_slices`](#check_slices) | Set up and check | Checks the lengths of the lists before a solve. |
 | [`ldlt_solve`](#ldlt_solve) | Set up and check | Solves a set of linear equations with a symmetric matrix. |
+| [`inclined_rotation`](#inclined_rotation) | Inclined supports and band | Gives the matrix for an inclined support. |
+| [`inclined_restrain`](#inclined_restrain) | Inclined supports and band | Turns one node of a system to an inclined support. |
+| [`inclined_restore`](#inclined_restore) | Inclined supports and band | Turns the values of one node back to the global axes. |
+| [`half_bandwidth`](#half_bandwidth) | Inclined supports and band | Finds the half-bandwidth of a matrix. |
+| [`band_from_dense`](#band_from_dense) | Inclined supports and band | Copies the band of a matrix into compact storage. |
+| [`band_ldlt_solve`](#band_ldlt_solve) | Inclined supports and band | Solves a set of equations with a band matrix. |
 | [`frame_local_stiffness`](#frame_local_stiffness) | Stiffness of one member | Tells you how stiff one beam is, in the axes of the beam. |
 | [`frame_global_stiffness`](#frame_global_stiffness) | Stiffness of one member | Tells you how stiff one beam is, when it lies at any angle in the structure. |
 | [`truss_global_stiffness`](#truss_global_stiffness) | Stiffness of one member | Tells you how stiff one truss bar is, when it lies at any angle. |
@@ -237,6 +269,250 @@ Output:
 
 - **Method:** It splits the matrix into `L D Lᵀ` and solves by substitution.
 
+### `inclined_rotation`
+
+**In plain words:** Gives the 3 × 3 matrix that turns the axes of one node to the axes of an inclined support.
+
+- **Call:** `inclined_rotation(cos: float, sin: float) -> Matrix`
+- **Single precision:** `inclined_rotation_f32` has the same inputs and result. It calculates in f32.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `cos` | `float` | none | cosine of the angle of the surface | finite; `cos² + sin² = 1` within 64 eps |
+  | `sin` | `float` | none | sine of the angle of the surface | finite; `cos² + sin² = 1` within 64 eps |
+
+- **Result:** `Matrix`, unit: none. A tuple of three rows of three floats.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is outside its limits (`cos` names the pair when it is not a unit pair). `error.name` names the input and `error.reason` gives the cause. Correct that input.
+- **Example:**
+
+```python
+import pyrmathframe as pf
+
+print(pf.inclined_rotation(0.6, 0.8))
+```
+
+Output:
+
+```text
+((0.6, 0.8, 0.0), (-0.8, 0.6, 0.0), (0.0, 0.0, 1.0))
+```
+
+- **Example with an uncertain input:** `Uncertain` is a small class made for this page; use your own.
+
+```python
+import math
+
+import pyrmathframe as pf
+
+
+class Uncertain:
+    """A number with a standard deviation; it supports the operators that the package uses."""
+
+    def __init__(self, nominal, std_dev):
+        self.nominal, self.std_dev = nominal, std_dev
+
+    def __sub__(self, other):
+        return Uncertain(self.nominal - other, self.std_dev)
+
+    def __rmul__(self, factor):
+        return Uncertain(factor * self.nominal, abs(factor) * self.std_dev)
+
+    def __add__(self, other):
+        spread = getattr(other, "std_dev", 0.0)
+        value = getattr(other, "nominal", other)
+        return Uncertain(self.nominal + value, math.hypot(self.std_dev, spread))
+
+    __radd__ = __add__
+
+
+result = pf.inclined_rotation(Uncertain(0.6, 0.01), 0.8)
+value = result[0][0]
+print(round(value.nominal, 3), round(value.std_dev, 3))
+```
+
+Output:
+
+```text
+0.6 0.01
+```
+
+- **Method:** It builds the rotation of the plane and keeps the third value.
+
+### `inclined_restrain`
+
+**In plain words:** Turns one node of a system to the axes of an inclined support and fixes the local y direction. Use it after you build the matrix and before `ldlt_solve`.
+
+- **Call:** `inclined_restrain(k: Sequence[float], f: Sequence[float], node: int, cos: float, sin: float) -> tuple[Vector, Vector]`
+- **Single precision:** `inclined_restrain_f32` has the same inputs and result. It calculates in f32.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `k` | `Sequence[float]` | units of the matrix | the matrix, row by row, both triangles | at least `n × n` values |
+  | `f` | `Sequence[float]` | units of the load | the load; `n` is its length | a multiple of 3 |
+  | `node` | `int` | none | the node, counted from 0 | not negative; `3 × node + 3` is at most the number of values |
+  | `cos` | `float` | none | cosine of the angle of the surface | finite; `cos² + sin² = 1` within 64 eps |
+  | `sin` | `float` | none | sine of the angle of the surface | finite; `cos² + sin² = 1` within 64 eps |
+
+- **Result:** A tuple `(k, f)` of two tuples of floats: the new matrix and the new load. The call does not change your input lists.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is outside its limits (`cos`, `k`, `node`). `error.name` names the input and `error.reason` gives the cause. Correct that input.
+- **Example:**
+
+```python
+import pyrmathframe as pf
+
+k = [10.0, 0.0, 0.0, 0.0, 20.0, 0.0, 0.0, 0.0, 5.0]
+f = [7.0, 0.0, 0.0]
+k, f = pf.inclined_restrain(k, f, 0, 0.6, 0.8)
+print(k)
+print(f)
+```
+
+Output:
+
+```text
+(16.4, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 5.0)
+(4.2, 0.0, 0.0)
+```
+
+- **Method:** It rotates the rows and the columns of the node, then sets the local y row, column and load to the unit pair.
+
+### `inclined_restore`
+
+**In plain words:** Turns the values of one node from the axes of an inclined support back to the global axes. Use it on the result of `ldlt_solve`.
+
+- **Call:** `inclined_restore(v: Sequence[float], node: int, cos: float, sin: float) -> Vector`
+- **Single precision:** `inclined_restore_f32` has the same inputs and result. It calculates in f32.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `v` | `Sequence[float]` | units of the values | the values of all nodes | a multiple of 3 values |
+  | `node` | `int` | none | the node, counted from 0 | not negative; `3 × node + 3` is at most the number of values |
+  | `cos` | `float` | none | cosine of the angle of the surface | finite; `cos² + sin² = 1` within 64 eps |
+  | `sin` | `float` | none | sine of the angle of the surface | finite; `cos² + sin² = 1` within 64 eps |
+
+- **Result:** `Vector`. A tuple of floats: the new values. The call does not change your input list.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is outside its limits (`cos`, `node`). `error.name` names the input and `error.reason` gives the cause. Correct that input.
+- **Example:**
+
+```python
+import pyrmathframe as pf
+
+print(pf.inclined_restore([1.0, 0.0, 0.0], 0, 0.6, 0.8))
+```
+
+Output:
+
+```text
+(0.6, 0.8, 0.0)
+```
+
+- **Method:** It multiplies the node values by the transpose of the rotation.
+
+### `half_bandwidth`
+
+**In plain words:** Finds how far the non-zero values of a matrix are from the diagonal. Use it to choose `bw` for `band_from_dense`.
+
+- **Call:** `half_bandwidth(a: Sequence[float], n: int) -> int`
+- **Single precision:** `half_bandwidth_f32` has the same inputs and result. It calculates in f32.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `a` | `Sequence[float]` | units of the matrix | the matrix, row by row | at least `n × n` values |
+  | `n` | `int` | none | the number of rows | not negative |
+
+- **Result:** `int`, unit: none. The half-bandwidth: 0 for a diagonal matrix.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is outside its limits (`a`). `error.name` names the input and `error.reason` gives the cause. Correct that input.
+- **Example:**
+
+```python
+import pyrmathframe as pf
+
+print(pf.half_bandwidth([2.0, -1.0, 0.0, -1.0, 2.0, -1.0, 0.0, -1.0, 2.0], 3))
+```
+
+Output:
+
+```text
+1
+```
+
+- **Method:** It scans the lower triangle for the non-zero value that is farthest from the diagonal.
+
+### `band_from_dense`
+
+**In plain words:** Copies the lower band of a matrix into the compact storage of `band_ldlt_solve`.
+
+- **Call:** `band_from_dense(a: Sequence[float], n: int, bw: int) -> Vector`
+- **Single precision:** `band_from_dense_f32` has the same inputs and result. It calculates in f32.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `a` | `Sequence[float]` | units of the matrix | the matrix, row by row | at least `n × n` values |
+  | `n` | `int` | none | the number of rows | not negative |
+  | `bw` | `int` | none | the half-bandwidth, from `half_bandwidth` | not negative |
+
+- **Result:** `Vector`. A tuple of `n × (bw + 1)` floats, row by row: the diagonal and `bw` values to its left. The call does not change your input list.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is outside its limits (`a`, `band`). `error.name` names the input and `error.reason` gives the cause. Correct that input.
+- **Example:**
+
+```python
+import pyrmathframe as pf
+
+print(pf.band_from_dense([2.0, -1.0, -1.0, 2.0], 2, 1))
+```
+
+Output:
+
+```text
+(2.0, 0.0, 2.0, -1.0)
+```
+
+- **Method:** It copies the diagonal and `bw` lower diagonals of each row, and fills the rest with zeros.
+
+### `band_ldlt_solve`
+
+**In plain words:** Solves a set of linear equations with a symmetric positive definite band matrix. It is faster than `ldlt_solve` for a long band.
+
+- **Call:** `band_ldlt_solve(band: Sequence[float], bw: int, b: Sequence[float]) -> Vector`
+- **Single precision:** `band_ldlt_solve_f32` has the same inputs and result. It calculates in f32.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `band` | `Sequence[float]` | units of the matrix | the band, from `band_from_dense` | at least `n × (bw + 1)` values |
+  | `bw` | `int` | none | the half-bandwidth | not negative |
+  | `b` | `Sequence[float]` | units of the load | the right side; `n` is its length | finite values |
+
+- **Result:** `Vector`. A tuple of floats: the solution `x`. The call does not change your input lists.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`): an input is outside its limits (`band`). `error.name` names the input and `error.reason` gives the cause. Correct that input.
+  - `UnstableError` (also an `ArithmeticError`): the system is a mechanism and has no answer. `error.index` is the degree of freedom that failed. Add supports.
+- **Example:**
+
+```python
+import pyrmathframe as pf
+
+print(pf.band_ldlt_solve([2.0, 0.0, 2.0, -1.0], 1, [1.0, 1.0]))
+```
+
+Output:
+
+```text
+(1.0, 1.0)
+```
+
+- **Method:** It splits the band into `L D Lᵀ` inside the band and solves by substitution.
+
 ### `frame_local_stiffness`
 
 **In plain words:** Tells you how stiff one beam is, in the axes of the beam. Use it when you want the stiffness of a single beam of known length and material.
@@ -268,6 +544,45 @@ Output:
 
 ```text
 [0.0, 3000.0, 6000.0, 0.0, -3000.0, 6000.0]
+```
+
+- **Example with an uncertain input:** `Uncertain` is a small class made for this page; use your own.
+
+```python
+import math
+
+import pyrmathframe as pf
+
+
+class Uncertain:
+    """A number with a standard deviation; it supports the operators that the package uses."""
+
+    def __init__(self, nominal, std_dev):
+        self.nominal, self.std_dev = nominal, std_dev
+
+    def __sub__(self, other):
+        return Uncertain(self.nominal - other, self.std_dev)
+
+    def __rmul__(self, factor):
+        return Uncertain(factor * self.nominal, abs(factor) * self.std_dev)
+
+    def __add__(self, other):
+        spread = getattr(other, "std_dev", 0.0)
+        value = getattr(other, "nominal", other)
+        return Uncertain(self.nominal + value, math.hypot(self.std_dev, spread))
+
+    __radd__ = __add__
+
+
+result = pf.frame_local_stiffness(Uncertain(2.0e8, 1.0e6), 0.01, 8.0e-5, 4.0)
+value = result[1][1]
+print(round(value.nominal, 3), round(value.std_dev, 3))
+```
+
+Output:
+
+```text
+3000.0 15.0
 ```
 
 - **Method:** It builds the table of the Euler-Bernoulli beam from `EA/l` and the bending terms `12EI/l³`, `6EI/l²`, `4EI/l` and `2EI/l`.
@@ -381,6 +696,45 @@ Output:
 
 ```text
 [0.0, -0.0, 0.0, 0.0, 0.0, 0.0]
+```
+
+- **Example with an uncertain input:** `Uncertain` is a small class made for this page; use your own.
+
+```python
+import math
+
+import pyrmathframe as pf
+
+
+class Uncertain:
+    """A number with a standard deviation; it supports the operators that the package uses."""
+
+    def __init__(self, nominal, std_dev):
+        self.nominal, self.std_dev = nominal, std_dev
+
+    def __sub__(self, other):
+        return Uncertain(self.nominal - other, self.std_dev)
+
+    def __rmul__(self, factor):
+        return Uncertain(factor * self.nominal, abs(factor) * self.std_dev)
+
+    def __add__(self, other):
+        spread = getattr(other, "std_dev", 0.0)
+        value = getattr(other, "nominal", other)
+        return Uncertain(self.nominal + value, math.hypot(self.std_dev, spread))
+
+    __radd__ = __add__
+
+
+result = pf.released_local_stiffness(Uncertain(2.0e8, 1.0e6), 0.01, 8.0e-5, 4.0, pf.Release.BOTH)
+value = result[0][0]
+print(round(value.nominal, 3), round(value.std_dev, 3))
+```
+
+Output:
+
+```text
+500000.0 2500.0
 ```
 
 - **Method:** It removes the turn of the hinged end from the full table by static condensation.
@@ -538,6 +892,45 @@ Output:
 [0.0, 18.0, 3.0, 0.0, -18.0, 3.0]
 ```
 
+- **Example with an uncertain input:** `Uncertain` is a small class made for this page; use your own.
+
+```python
+import math
+
+import pyrmathframe as pf
+
+
+class Uncertain:
+    """A number with a standard deviation; it supports the operators that the package uses."""
+
+    def __init__(self, nominal, std_dev):
+        self.nominal, self.std_dev = nominal, std_dev
+
+    def __sub__(self, other):
+        return Uncertain(self.nominal - other, self.std_dev)
+
+    def __rmul__(self, factor):
+        return Uncertain(factor * self.nominal, abs(factor) * self.std_dev)
+
+    def __add__(self, other):
+        spread = getattr(other, "std_dev", 0.0)
+        value = getattr(other, "nominal", other)
+        return Uncertain(self.nominal + value, math.hypot(self.std_dev, spread))
+
+    __radd__ = __add__
+
+
+result = pf.frame_local_geometric_stiffness(Uncertain(30.0, 1.0), 2.0)
+value = result[1][1]
+print(round(value.nominal, 3), round(value.std_dev, 3))
+```
+
+Output:
+
+```text
+18.0 0.6
+```
+
 - **Method:** It builds the consistent geometric stiffness matrix with the factor `n/(30 l)`.
 
 ### `frame_global_geometric_stiffness`
@@ -606,6 +999,45 @@ Output:
 [0.0, 20.0, 13.333, 0.0, 20.0, -13.333]
 ```
 
+- **Example with an uncertain input:** `Uncertain` is a small class made for this page; use your own.
+
+```python
+import math
+
+import pyrmathframe as pf
+
+
+class Uncertain:
+    """A number with a standard deviation; it supports the operators that the package uses."""
+
+    def __init__(self, nominal, std_dev):
+        self.nominal, self.std_dev = nominal, std_dev
+
+    def __sub__(self, other):
+        return Uncertain(self.nominal - other, self.std_dev)
+
+    def __rmul__(self, factor):
+        return Uncertain(factor * self.nominal, abs(factor) * self.std_dev)
+
+    def __add__(self, other):
+        spread = getattr(other, "std_dev", 0.0)
+        value = getattr(other, "nominal", other)
+        return Uncertain(self.nominal + value, math.hypot(self.std_dev, spread))
+
+    __radd__ = __add__
+
+
+result = pf.fef_uniform(Uncertain(-10.0, 0.5), 4.0)
+value = result[1]
+print(round(value.nominal, 3), round(value.std_dev, 3))
+```
+
+Output:
+
+```text
+20.0 1.0
+```
+
 - **Method:** It uses the closed formula for a beam with both ends held.
 
 ### `fef_partial_uniform`
@@ -639,6 +1071,45 @@ Output:
 
 ```text
 [0.0, 10.0, 9.167, 0.0, 10.0, -9.167]
+```
+
+- **Example with an uncertain input:** `Uncertain` is a small class made for this page; use your own.
+
+```python
+import math
+
+import pyrmathframe as pf
+
+
+class Uncertain:
+    """A number with a standard deviation; it supports the operators that the package uses."""
+
+    def __init__(self, nominal, std_dev):
+        self.nominal, self.std_dev = nominal, std_dev
+
+    def __sub__(self, other):
+        return Uncertain(self.nominal - other, self.std_dev)
+
+    def __rmul__(self, factor):
+        return Uncertain(factor * self.nominal, abs(factor) * self.std_dev)
+
+    def __add__(self, other):
+        spread = getattr(other, "std_dev", 0.0)
+        value = getattr(other, "nominal", other)
+        return Uncertain(self.nominal + value, math.hypot(self.std_dev, spread))
+
+    __radd__ = __add__
+
+
+result = pf.fef_partial_uniform(Uncertain(-10.0, 0.5), 1.0, 3.0, 4.0)
+value = result[1]
+print(round(value.nominal, 3), round(value.std_dev, 3))
+```
+
+Output:
+
+```text
+10.0 0.5
 ```
 
 - **Method:** It integrates the load against the beam shape functions with an exact three-point Gauss-Legendre rule.
@@ -675,6 +1146,45 @@ Output:
 [0.0, 16.875, 11.25, 0.0, 3.125, -3.75]
 ```
 
+- **Example with an uncertain input:** `Uncertain` is a small class made for this page; use your own.
+
+```python
+import math
+
+import pyrmathframe as pf
+
+
+class Uncertain:
+    """A number with a standard deviation; it supports the operators that the package uses."""
+
+    def __init__(self, nominal, std_dev):
+        self.nominal, self.std_dev = nominal, std_dev
+
+    def __sub__(self, other):
+        return Uncertain(self.nominal - other, self.std_dev)
+
+    def __rmul__(self, factor):
+        return Uncertain(factor * self.nominal, abs(factor) * self.std_dev)
+
+    def __add__(self, other):
+        spread = getattr(other, "std_dev", 0.0)
+        value = getattr(other, "nominal", other)
+        return Uncertain(self.nominal + value, math.hypot(self.std_dev, spread))
+
+    __radd__ = __add__
+
+
+result = pf.fef_point(Uncertain(-20.0, 1.0), 1.0, 4.0)
+value = result[1]
+print(round(value.nominal, 3), round(value.std_dev, 3))
+```
+
+Output:
+
+```text
+16.875 0.844
+```
+
 - **Method:** It uses the beam shape functions at the place of the force.
 
 ### `fef_couple`
@@ -707,6 +1217,45 @@ Output:
 
 ```text
 [0.0, 4.219, -2.812, 0.0, -4.219, 4.688]
+```
+
+- **Example with an uncertain input:** `Uncertain` is a small class made for this page; use your own.
+
+```python
+import math
+
+import pyrmathframe as pf
+
+
+class Uncertain:
+    """A number with a standard deviation; it supports the operators that the package uses."""
+
+    def __init__(self, nominal, std_dev):
+        self.nominal, self.std_dev = nominal, std_dev
+
+    def __sub__(self, other):
+        return Uncertain(self.nominal - other, self.std_dev)
+
+    def __rmul__(self, factor):
+        return Uncertain(factor * self.nominal, abs(factor) * self.std_dev)
+
+    def __add__(self, other):
+        spread = getattr(other, "std_dev", 0.0)
+        value = getattr(other, "nominal", other)
+        return Uncertain(self.nominal + value, math.hypot(self.std_dev, spread))
+
+    __radd__ = __add__
+
+
+result = pf.fef_couple(Uncertain(15.0, 1.0), 1.0, 4.0)
+value = result[1]
+print(round(value.nominal, 3), round(value.std_dev, 3))
+```
+
+Output:
+
+```text
+4.219 0.281
 ```
 
 - **Method:** It uses the slopes of the beam shape functions at the place of the moment.
@@ -745,6 +1294,45 @@ Output:
 [0.0, 7.2, 6.4, 0.0, 16.8, -9.6]
 ```
 
+- **Example with an uncertain input:** `Uncertain` is a small class made for this page; use your own.
+
+```python
+import math
+
+import pyrmathframe as pf
+
+
+class Uncertain:
+    """A number with a standard deviation; it supports the operators that the package uses."""
+
+    def __init__(self, nominal, std_dev):
+        self.nominal, self.std_dev = nominal, std_dev
+
+    def __sub__(self, other):
+        return Uncertain(self.nominal - other, self.std_dev)
+
+    def __rmul__(self, factor):
+        return Uncertain(factor * self.nominal, abs(factor) * self.std_dev)
+
+    def __add__(self, other):
+        spread = getattr(other, "std_dev", 0.0)
+        value = getattr(other, "nominal", other)
+        return Uncertain(self.nominal + value, math.hypot(self.std_dev, spread))
+
+    __radd__ = __add__
+
+
+result = pf.fef_linear(0.0, Uncertain(-12.0, 0.5), 0.0, 4.0, 4.0)
+value = result[1]
+print(round(value.nominal, 3), round(value.std_dev, 3))
+```
+
+Output:
+
+```text
+7.2 0.3
+```
+
 - **Method:** It integrates the straight-line load against the beam shape functions.
 
 ### `fef_axial_uniform`
@@ -776,6 +1364,45 @@ Output:
 
 ```text
 [-10.0, 0.0, 0.0, -10.0, 0.0, 0.0]
+```
+
+- **Example with an uncertain input:** `Uncertain` is a small class made for this page; use your own.
+
+```python
+import math
+
+import pyrmathframe as pf
+
+
+class Uncertain:
+    """A number with a standard deviation; it supports the operators that the package uses."""
+
+    def __init__(self, nominal, std_dev):
+        self.nominal, self.std_dev = nominal, std_dev
+
+    def __sub__(self, other):
+        return Uncertain(self.nominal - other, self.std_dev)
+
+    def __rmul__(self, factor):
+        return Uncertain(factor * self.nominal, abs(factor) * self.std_dev)
+
+    def __add__(self, other):
+        spread = getattr(other, "std_dev", 0.0)
+        value = getattr(other, "nominal", other)
+        return Uncertain(self.nominal + value, math.hypot(self.std_dev, spread))
+
+    __radd__ = __add__
+
+
+result = pf.fef_axial_uniform(Uncertain(5.0, 0.2), 4.0)
+value = result[0]
+print(round(value.nominal, 3), round(value.std_dev, 3))
+```
+
+Output:
+
+```text
+-10.0 0.4
 ```
 
 - **Method:** It shares the total load `n·l` equally between the two ends.
@@ -810,6 +1437,45 @@ Output:
 
 ```text
 [-6.0, 0.0, 0.0, -2.0, 0.0, 0.0]
+```
+
+- **Example with an uncertain input:** `Uncertain` is a small class made for this page; use your own.
+
+```python
+import math
+
+import pyrmathframe as pf
+
+
+class Uncertain:
+    """A number with a standard deviation; it supports the operators that the package uses."""
+
+    def __init__(self, nominal, std_dev):
+        self.nominal, self.std_dev = nominal, std_dev
+
+    def __sub__(self, other):
+        return Uncertain(self.nominal - other, self.std_dev)
+
+    def __rmul__(self, factor):
+        return Uncertain(factor * self.nominal, abs(factor) * self.std_dev)
+
+    def __add__(self, other):
+        spread = getattr(other, "std_dev", 0.0)
+        value = getattr(other, "nominal", other)
+        return Uncertain(self.nominal + value, math.hypot(self.std_dev, spread))
+
+    __radd__ = __add__
+
+
+result = pf.fef_axial_point(Uncertain(8.0, 0.4), 1.0, 4.0)
+value = result[0]
+print(round(value.nominal, 3), round(value.std_dev, 3))
+```
+
+Output:
+
+```text
+-6.0 0.3
 ```
 
 - **Method:** It shares the force between the two ends in the ratio of the distances.
@@ -848,6 +1514,45 @@ Output:
 
 ```text
 [480.0, 0.0, -6.4, -480.0, 0.0, 6.4]
+```
+
+- **Example with an uncertain input:** `Uncertain` is a small class made for this page; use your own.
+
+```python
+import math
+
+import pyrmathframe as pf
+
+
+class Uncertain:
+    """A number with a standard deviation; it supports the operators that the package uses."""
+
+    def __init__(self, nominal, std_dev):
+        self.nominal, self.std_dev = nominal, std_dev
+
+    def __sub__(self, other):
+        return Uncertain(self.nominal - other, self.std_dev)
+
+    def __rmul__(self, factor):
+        return Uncertain(factor * self.nominal, abs(factor) * self.std_dev)
+
+    def __add__(self, other):
+        spread = getattr(other, "std_dev", 0.0)
+        value = getattr(other, "nominal", other)
+        return Uncertain(self.nominal + value, math.hypot(self.std_dev, spread))
+
+    __radd__ = __add__
+
+
+result = pf.fef_thermal(2.0e8, 0.01, 8.0e-5, 1.2e-5, Uncertain(20.0, 1.0), 10.0, 0.3)
+value = result[0]
+print(round(value.nominal, 3), round(value.std_dev, 3))
+```
+
+Output:
+
+```text
+480.0 24.0
 ```
 
 - **Method:** It multiplies the strain from the heat by the axial and bending stiffness.
@@ -1817,6 +2522,47 @@ Output:
 400000.0 -400000.0
 ```
 
+- **Example with an uncertain input:** `Uncertain` is a small class made for this page; use your own.
+
+```python
+import math
+
+import pyrmathframe as pf
+
+
+class Uncertain:
+    """A number with a standard deviation; it supports the operators that the package uses."""
+
+    def __init__(self, nominal, std_dev):
+        self.nominal, self.std_dev = nominal, std_dev
+
+    def __sub__(self, other):
+        return Uncertain(self.nominal - other, self.std_dev)
+
+    def __rmul__(self, factor):
+        return Uncertain(factor * self.nominal, abs(factor) * self.std_dev)
+
+    def __add__(self, other):
+        spread = getattr(other, "std_dev", 0.0)
+        value = getattr(other, "nominal", other)
+        return Uncertain(self.nominal + value, math.hypot(self.std_dev, spread))
+
+    __radd__ = __add__
+
+
+result = pf.frame3d_local_stiffness(
+    Uncertain(2.0e8, 1.0e6), 8.0e7, 0.01, 1.0e-4, 1.0e-4, 2.0e-4, 5.0
+)
+value = result[0][0]
+print(round(value.nominal, 3), round(value.std_dev, 3))
+```
+
+Output:
+
+```text
+400000.0 2000.0
+```
+
 - **Method:** It uses the classical Euler-Bernoulli beam with a St Venant shaft, as in the Rust function `frame3d::local_stiffness`.
 
 ### `frame3d_global_stiffness`
@@ -1893,6 +2639,45 @@ Output:
 
 ```text
 12.5
+```
+
+- **Example with an uncertain input:** `Uncertain` is a small class made for this page; use your own.
+
+```python
+import math
+
+import pyrmathframe as pf
+
+
+class Uncertain:
+    """A number with a standard deviation; it supports the operators that the package uses."""
+
+    def __init__(self, nominal, std_dev):
+        self.nominal, self.std_dev = nominal, std_dev
+
+    def __sub__(self, other):
+        return Uncertain(self.nominal - other, self.std_dev)
+
+    def __rmul__(self, factor):
+        return Uncertain(factor * self.nominal, abs(factor) * self.std_dev)
+
+    def __add__(self, other):
+        spread = getattr(other, "std_dev", 0.0)
+        value = getattr(other, "nominal", other)
+        return Uncertain(self.nominal + value, math.hypot(self.std_dev, spread))
+
+    __radd__ = __add__
+
+
+result = pf.frame3d_amplify_p_delta_af(Uncertain(10.0, 0.5), 200.0, 1000.0)
+value = result
+print(round(value.nominal, 3), round(value.std_dev, 3))
+```
+
+Output:
+
+```text
+12.5 0.625
 ```
 
 - **Method:** It divides the first-order result by `1 - p / p_cr`. Use it for sway results only.
@@ -1991,11 +2776,6 @@ The [validation report](https://github.com/ricemath/ricemath-frame/blob/main/doc
 The largest error that the report shows is 6578. The unit is `eps × scale`: `eps` is the smallest step of the number type, and `scale` is the size of the numbers in that row. This is not a percentage, and it is not a guarantee for each model.
 
 ## Release notes
-
-### Python 0.1.2 (2026-12-14)
-
-- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
-- No change to the functions or their results.
 
 ### Python 0.1.1 (2026-12-11)
 

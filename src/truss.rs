@@ -1,8 +1,7 @@
 //! Linear elastic analysis of a plane truss: displacements, reactions and bar forces.
 //!
-//! Status: implemented. Row `TRUSS-SOLVE` writes this module and its test file `tests/truss.rs`,
-//! and sets `status: implemented` in `spec/truss.yaml`. Initial strains and settlements
-//! are specified in `spec/truss_imposed.yaml` (row `TRUSS-INITIAL-STRAIN-AND-SETTLEMENT`).
+//! The specification is in `spec/truss.yaml` and the tests are in `tests/truss.rs`.
+//! Initial strains and settlements are specified in `spec/truss_imposed.yaml`.
 //!
 //! The model is `crate::model::Truss` (nodes, bars, supports, nodal loads). A node has the
 //! degrees of freedom `ux, uy`: global index `2 * node + j`. Results go into caller slices:
@@ -112,6 +111,9 @@ fn axial<T: Float>(t: &Truss<'_, T>, b: &Bar<T>, u: &[T], strain: T) -> Result<[
     values([c, s, force])
 }
 
+/// Tells you how a whole truss moves under its loads, and what force each support gives. Use
+/// it when all members are pinned bars.
+///
 /// Solves the free stiffness equations `K u = P`, then recovers support reactions.
 ///
 /// # Usage
@@ -147,10 +149,22 @@ fn axial<T: Float>(t: &Truss<'_, T>, b: &Bar<T>, u: &[T], strain: T) -> Result<[
 /// assert_eq!(r, [-6.0, -8.0]);
 /// ```
 ///
+/// # How it fits
+///
+/// Check the model with [`Truss::check`] and size the lists with
+/// [`Truss::dofs`] and [`work_len`](crate::work_len). Then call
+/// [`bar_forces`] with the `disp` result. For beams that bend use
+/// [`frame_solve`](crate::frame_solve). The method is the [direct stiffness
+/// method](https://en.wikipedia.org/wiki/Direct_stiffness_method).
+///
 /// # See also
 ///
 /// [`bar_forces`] recovers axial forces from displacements; [`crate::frame_solve`]
 /// includes bending; [`crate::work_len`] sizes caller workspace.
+///
+/// # References
+/// - Method: `docs/methods/truss.md`, section `truss_solve`.
+/// - Kind: derived.
 pub fn truss_solve<T: Float>(
     truss: &Truss<'_, T>,
     work: &mut [T],
@@ -259,6 +273,9 @@ fn recover<T: Float>(t: &Truss<'_, T>, strain: &[T], u: &[T], r: &mut [T]) -> Re
     Ok(())
 }
 
+/// Tells you the pull or push in each bar of a truss after you solved it. Use it when you
+/// want to know which bars are in tension.
+///
 /// Returns each bar force `N = E (A/l) (c du + s dv)`, positive in tension.
 ///
 /// # Usage
@@ -292,10 +309,20 @@ fn recover<T: Float>(t: &Truss<'_, T>, strain: &[T], u: &[T], r: &mut [T]) -> Re
 /// assert_eq!(out, [2.0]); // Exact binary inputs and result.
 /// ```
 ///
+/// # How it fits
+///
+/// Call it after [`truss_solve`], with the same truss and its `disp`. For
+/// frames use [`member_end_forces`](crate::member_end_forces). The method is the [Hooke's
+/// law](https://en.wikipedia.org/wiki/Hooke%27s_law).
+///
 /// # See also
 ///
 /// [`truss_solve`] computes displacements and reactions; [`crate::member_end_forces`]
 /// recovers frame forces and moments; [`crate::truss_global_stiffness`] gives a bar matrix.
+///
+/// # References
+/// - Method: `docs/methods/truss.md`, section `bar_forces`.
+/// - Kind: derived.
 pub fn bar_forces<T: Float>(truss: &Truss<'_, T>, disp: &[T], out: &mut [T]) -> Result<(), Error> {
     truss.check()?;
     if disp.len() != truss.dofs() {
@@ -331,6 +358,11 @@ fn check_strain<T: Float>(t: &Truss<'_, T>, strain: &[T]) -> Result<(), Error> {
 /// ```
 /// # See also
 /// [`bar_forces_imposed`], [`truss_solve`].
+///
+/// # References
+/// - Method: `docs/methods/truss.md`, section `truss_solve_imposed`.
+/// - Kind: derived.
+/// - see-also: work `mcguire2000` (docs/pages/bibliography.md), locator missing; read: none.
 pub fn truss_solve_imposed<T: Float>(
     truss: &Truss<'_, T>,
     strain: &[T],
@@ -370,6 +402,11 @@ pub fn truss_solve_imposed<T: Float>(
 /// ```
 /// # See also
 /// [`truss_solve_imposed`], [`bar_forces`].
+///
+/// # References
+/// - Method: `docs/methods/truss.md`, section `bar_forces_imposed`.
+/// - Kind: derived.
+/// - see-also: work `mcguire2000` (docs/pages/bibliography.md), locator missing; read: none.
 pub fn bar_forces_imposed<T: Float>(
     truss: &Truss<'_, T>,
     strain: &[T],

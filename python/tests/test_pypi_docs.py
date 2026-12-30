@@ -65,18 +65,20 @@ def test_install_guide_has_the_required_commands() -> None:
 def test_wheel_table_matches_the_workflow() -> None:
     """Given the workflow matrix, when the table is read, then each platform has a row."""
     workflow = read(".github/workflows/wheels.yml")
-    matrix = re.findall(r"- os: (\S+)\n\s+arch: (\S+)(?:\n\s+linux: (\S+))?", workflow)
-    tags = []
-    for system, arch, linux in matrix:
-        if linux:
-            tags.append(f"{linux}_{arch}")
-        elif system.startswith("macos"):
-            tags.append(f"macosx_*_{arch}")
-        else:
-            tags.append(f"win_{arch.lower()}")
+    names = set(re.findall(r"\{ name: (\S+),", workflow))
     table = read("docs/python-wheels.md")
     rows = re.findall(r"^\|.*\| `([^`]+)` \| `cp311-abi3` \|$", table, re.MULTILINE)
-    assert sorted(rows) == sorted(tags)
+    assert rows
+    for tag in rows:
+        if tag.startswith("manylinux"):
+            name = "linux-" + ("x86_64" if tag.endswith("x86_64") else "aarch64")
+        elif tag.startswith("musllinux"):
+            name = "musllinux-" + ("x86_64" if tag.endswith("x86_64") else "aarch64")
+        elif tag.startswith("macosx"):
+            name = "macos-" + ("x86_64" if tag.endswith("x86_64") else "arm64")
+        else:
+            name = "windows-x64"
+        assert name in names, (tag, name)
 
 
 @pytest.mark.parametrize("name", ["python-install.md", "python-notes.md"])

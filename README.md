@@ -1,6 +1,6 @@
 # ricemath-frame
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-frame/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-frame/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-frame/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-frame/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-frame/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-frame/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-frame/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-frame/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-frame/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-frame/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-frame/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-frame/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-frame/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-frame/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-frame/blob/main/docs/c-api.md) | [COBOL](https://github.com/ricemath/ricemath-frame/blob/main/cobol/README.md) | [R](https://github.com/ricemath/ricemath-frame/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-frame/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-frame/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-frame/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-frame/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-frame/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-frame/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-frame/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-frame/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-frame/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-frame/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-frame/blob/main/vb/README.md)
 
 This library tells you how a structure of beams or bars bends and what forces it carries.
 You describe the structure: where the joints are, which bars join them, and which joints are held in place.
@@ -11,18 +11,20 @@ Example: a steel beam sticks out of a wall like a diving board, and a person sta
 The library tells you how far the tip goes down and how hard the wall must hold the beam.
 The library only calculates forces and movements. It does not say if a design is safe. A qualified person must check that.
 
+Sources: 63 of 63 public functions have a complete source and method record; the rest are in docs/missing-citations.txt; see [the bibliography](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/bibliography.md).
+
 - Rust crate for plane frames and trusses: linear elastic, small displacement, 2-D.
 - It uses the direct stiffness method with Euler-Bernoulli beam elements.
 - `no_std` with no allocation: all work memory is in slices that the caller owns.
 - Without `simd`, the crate has `#![forbid(unsafe_code)]`. The optional SIMD kernels use unsafe intrinsics.
 - `f32` and `f64`: both types implement the sealed `Float` trait.
-- One dependency: `libm`, for transcendental math.
+- Two dependencies: `libm`, for transcendental math, and `ricemath-core`, for shared measured-value types.
 - Pure mechanics: the crate makes no design check against a standard.
 
 ## Install
 
 - Perl: install `Math::RiceMath::Frame` with `cpanm Math::RiceMath::Frame`. See the [Perl install guide](https://github.com/ricemath/ricemath-frame/blob/main/docs/perl.md).
-- Ada: add the library with Alire, `alr with ricemath_frame`. See the [Ada page](https://github.com/ricemath/ricemath-frame/blob/main/docs/ada.md).
+- Ada: the package `ricemath_frame` is not on the Alire index yet, so `alr with ricemath_frame` does not work today. Use the source in `ada/` (project file `ada/ricemath_frame.gpr`). See the [Ada page](https://github.com/ricemath/ricemath-frame/blob/main/docs/ada.md).
 
 Run this command in your project:
 
@@ -49,7 +51,7 @@ ricemath-frame = { version = "0.1", features = ["simd"] }
 ```
 
 It processes lanes together in `fef_uniform_batch`, `fef_point_batch` and `fef_couple_batch`.
-ARM64 uses NEON. With `std`, x86-64 uses AVX2 when the processor supports it.
+ARM64 uses NEON. With `std`, x86-64 uses AVX2 for f32 uniform and couple batches when the processor supports it; other x86-64 batches use the scalar kernel (`docs/benchmarks.md`).
 Other builds use scalar lanes. Each result has the same bits as its scalar function.
 The kernels keep the scalar operation order and do not use fused multiply-add.
 See [measured batch timings](https://github.com/ricemath/ricemath-frame/blob/main/docs/benchmarks.md) for the speed and commands to repeat the test.
@@ -607,7 +609,7 @@ println!("{}", out.len());
 
 ### `batch_kernel`
 
-**In plain words:** Tells you which kernel the batch functions use. It gives the text scalar.
+**In plain words:** Tells you which kernel the batch functions use. It gives the text `scalar`, `avx2` or `neon`.
 - **Call:**
 
 ```rust
@@ -1518,6 +1520,20 @@ println!(
 
 - **Method:** Hermite interpolation of the end displacements plus the extra deflection of the even transverse load.
 
+## Numbers with an uncertainty
+
+The `Measured` type is shared by the ricemath libraries (it is `ricemath_core::measured::Measured`, re-exported here), so a measured value of one library goes into another with no conversion. Read this section only if your inputs are measured numbers. A plain call, as above, does not change. To add an uncertainty, give one `Measured` number (a value and a standard deviation) for each input, in the same order, and call the function with the suffix `_u`.
+
+```rust
+use ricemath_frame::fixed_end::fef_uniform_u;
+use ricemath_frame::uncertain::Measured;
+let w = Measured::new(-10.0_f64, 0.5).unwrap();
+let f = fef_uniform_u(w, Measured::exact(4.0_f64)).unwrap();
+println!("{}", f[1].unwrap()); // plain: fef_uniform(-10.0, 4.0)
+```
+
+Each result has the same value as the plain call, with a standard deviation. The guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath-frame/blob/main/docs/guide/numbers-with-an-uncertainty.md) has more.
+
 ## Errors
 
 The functions return `Result<_, Error>`. `work_len` returns a count directly.
@@ -1580,18 +1596,13 @@ The methods are standard textbook mechanics:
 - a dense LDLᵀ solve.
 
 The book *Matrix Structural Analysis* by McGuire, Gallagher and Ziemian names the general method. No author of this crate read it, a paper or a design standard. The code is new. No code of another solver was copied or ported.
-The checks use mpmath, numpy and scipy (BSD-3-Clause) for values only. The library uses one dependency, `libm` (MIT OR Apache-2.0).
+The checks use mpmath, numpy and scipy (BSD-3-Clause) for values only. The library uses two dependencies: `libm` (MIT OR Apache-2.0), for transcendental math, and `ricemath-core`, for the shared measured-value types.
 
 [PROVENANCE.md](https://github.com/ricemath/ricemath-frame/blob/main/PROVENANCE.md) gives each source, its licence and its read status in a table.
 
 ## Release notes
 
 The newest release is first. This list shows what a Rust user can see. [The full CHANGELOG.md](https://github.com/ricemath/ricemath-frame/blob/main/CHANGELOG.md) has all releases for all languages.
-
-### Rust 0.1.2 (2026-12-14)
-
-- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
-- No change to the functions or their results.
 
 ### Rust 0.1.1 (2026-12-08)
 

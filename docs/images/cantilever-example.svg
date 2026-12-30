@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 280" width="640" height="280" role="img">
+  <title>A cantilever beam with a 10 kN load on its tip</title>
+  <desc>A beam 4 m long is fixed in a wall on the left. A 10 kN force pushes down on the free tip. The dashed line is the beam before the load. The solid curve is the bent beam, drawn much larger than the real 0.0133 m drop. The wall gives a 10 kN force up and a 40 kN m moment. Illustration, not to scale.</desc>
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#d9822b"/>
+    </marker>
+  </defs>
+  <g stroke="#6f7f90" stroke-width="2" fill="none">
+    <line x1="70" y1="40" x2="70" y2="200"/>
+    <line x1="70" y1="50" x2="52" y2="62"/><line x1="70" y1="75" x2="52" y2="87"/>
+    <line x1="70" y1="100" x2="52" y2="112"/><line x1="70" y1="125" x2="52" y2="137"/>
+    <line x1="70" y1="150" x2="52" y2="162"/><line x1="70" y1="175" x2="52" y2="187"/>
+    <line x1="70" y1="120" x2="470" y2="120" stroke-dasharray="6 5"/>
+  </g>
+  <path d="M70,120 C270,120 370,135 470,160" fill="none" stroke="#2f7fc1" stroke-width="5"/>
+  <circle cx="70" cy="120" r="5" fill="#2f7fc1"/><circle cx="470" cy="160" r="5" fill="#2f7fc1"/>
+  <line x1="470" y1="60" x2="470" y2="150" stroke="#d9822b" stroke-width="3" marker-end="url(#ar)"/>
+  <line x1="95" y1="215" x2="95" y2="135" stroke="#d9822b" stroke-width="3" marker-end="url(#ar)"/>
+  <path d="M44,95 A28,28 0 0 0 44,145" fill="none" stroke="#d9822b" stroke-width="3" marker-end="url(#ar)"/>
+  <g fill="#6f7f90" font-family="sans-serif" font-size="14">
+    <text x="480" y="80">load P = 10 kN (down)</text>
+    <text x="105" y="232">wall gives 10 kN (up)</text>
+    <text x="8" y="30">wall gives a 40 kN m moment</text>
+    <text x="480" y="170">tip drops 0.0133 m</text>
+    <text x="480" y="188">(drawn far too big)</text>
+    <text x="215" y="108">dashed: before the load</text>
+    <text x="230" y="262">length l = 4 m, EI = 16000 kN m²</text>
+  </g>
+  <line x1="70" y1="245" x2="470" y2="245" stroke="#6f7f90" stroke-width="1.5" marker-end="url(#ar)" marker-start="url(#ar)"/>
+</svg>

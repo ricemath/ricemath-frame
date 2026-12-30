@@ -1,6 +1,6 @@
 # FRAME functions, for Excel
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-frame/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-frame/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-frame/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-frame/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-frame/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-frame/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-frame/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-frame/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-frame/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-frame/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-frame/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-frame/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-frame/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-frame/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-frame/blob/main/docs/c-api.md) | [COBOL](https://github.com/ricemath/ricemath-frame/blob/main/cobol/README.md) | [R](https://github.com/ricemath/ricemath-frame/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-frame/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-frame/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-frame/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-frame/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-frame/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-frame/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-frame/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-frame/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-frame/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-frame/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-frame/blob/main/vb/README.md)
 
 This library tells you how a structure of beams or bars bends and what forces it carries.
 You describe the structure: where the joints are, which bars join them, and which joints are held in place.
@@ -24,7 +24,7 @@ Neither add-in is in a package registry or in AppSource. You build the Office ad
 
 ### Build and sideload the Office add-in
 
-Owner steps (not run by the gate): use an Excel host supporting CustomFunctionsRuntime 1.1
+Do these steps by hand on your computer: use an Excel host supporting CustomFunctionsRuntime 1.1
 and SharedRuntime 1.1, install the Rust `wasm32-unknown-unknown` target and host tools below,
 then build from the repository root:
 
@@ -37,15 +37,15 @@ node excel/tools/addin.mjs build target/excel/dist
 
 Serve `target/excel/dist` over HTTPS on `localhost:3000` with a locally trusted certificate,
 preserving its layout. Manifest URLs such as `https://localhost:3000/excel/src/functions.html`
-and `https://localhost:3000/excel/generated/functions.json` are placeholders for owner sideloading.
+and `https://localhost:3000/excel/generated/functions.json` are placeholders for sideloading.
 The build copies the manifest, page, metadata, compiled adapters, wrapper and wasm;
 it starts no server. Check wasm exists: a missing module copy is reported as skipped.
 
 Use Insert > Add-ins > Upload My Add-in and select `target/excel/dist/excel/manifest.xml`
 on a host offering that action. Enter `=FRAME.FEF_UNIFORM(10,4)` with six rows free.
-The owner checks HTTPS, certificate trust and Excel separately. The online command
-`office-addin-manifest validate target/excel/dist/excel/manifest.xml` is an owner check,
-requiring validation tooling and network; it is not a gate step.
+You check HTTPS, certificate trust and Excel separately. The online command
+`office-addin-manifest validate target/excel/dist/excel/manifest.xml` is a check that you can run,
+requiring validation tooling and network.
 
 ## Quick start
 
@@ -1531,6 +1531,920 @@ TRUE
 
 - **Method:** It multiplies `n` by `n + 1`.
 
+### `FEF_AXIAL_POINT_U`
+
+**In plain words:** The same as `FEF_AXIAL_POINT`, with a standard deviation for each input. It gives value, std_dev and note for each output.
+
+- **Call:** `=FRAME.FEF_AXIAL_POINT_U(p, a, l, sd_p, sd_a, sd_l)`. Give the inputs of `FEF_AXIAL_POINT` in the same order, then one standard deviation for each input in the same order. An empty standard deviation cell counts as 0.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `p` | number in a cell | as for `FEF_AXIAL_POINT` | Value of p, as in FEF_AXIAL_POINT. | as for `FEF_AXIAL_POINT` |
+  | `a` | number in a cell | as for `FEF_AXIAL_POINT` | Value of a, as in FEF_AXIAL_POINT. | as for `FEF_AXIAL_POINT` |
+  | `l` | number in a cell | as for `FEF_AXIAL_POINT` | Value of l, as in FEF_AXIAL_POINT. | as for `FEF_AXIAL_POINT` |
+  | `sd_p` | number in a cell | as for `FEF_AXIAL_POINT` | Standard deviation of p, same unit; an empty cell counts as 0. | as for `FEF_AXIAL_POINT` |
+  | `sd_a` | number in a cell | as for `FEF_AXIAL_POINT` | Standard deviation of a, same unit; an empty cell counts as 0. | as for `FEF_AXIAL_POINT` |
+  | `sd_l` | number in a cell | as for `FEF_AXIAL_POINT` | Standard deviation of l, same unit; an empty cell counts as 0. | as for `FEF_AXIAL_POINT` |
+
+- **Result:** A row for each output: value, std_dev, note. The value has the same bits as the result of `FEF_AXIAL_POINT`. The note cell is empty, or holds the near_limit warning as text. An output that is not available has #N/A in the first two cells and the reason in the note cell.
+- **Errors:** A std_dev that is negative, infinite or not a number gives `#NUM!` with a reason that names std_dev. Other errors are the same as for `FEF_AXIAL_POINT`.
+- **Example:** Enter `=FRAME.FEF_AXIAL_POINT_U` with the same inputs as `FEF_AXIAL_POINT` and one standard deviation cell for each input.
+
+### `FEF_AXIAL_UNIFORM_U`
+
+**In plain words:** The same as `FEF_AXIAL_UNIFORM`, with a standard deviation for each input. It gives value, std_dev and note for each output.
+
+- **Call:** `=FRAME.FEF_AXIAL_UNIFORM_U(n, l, sd_n, sd_l)`. Give the inputs of `FEF_AXIAL_UNIFORM` in the same order, then one standard deviation for each input in the same order. An empty standard deviation cell counts as 0.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `n` | number in a cell | as for `FEF_AXIAL_UNIFORM` | Value of n, as in FEF_AXIAL_UNIFORM. | as for `FEF_AXIAL_UNIFORM` |
+  | `l` | number in a cell | as for `FEF_AXIAL_UNIFORM` | Value of l, as in FEF_AXIAL_UNIFORM. | as for `FEF_AXIAL_UNIFORM` |
+  | `sd_n` | number in a cell | as for `FEF_AXIAL_UNIFORM` | Standard deviation of n, same unit; an empty cell counts as 0. | as for `FEF_AXIAL_UNIFORM` |
+  | `sd_l` | number in a cell | as for `FEF_AXIAL_UNIFORM` | Standard deviation of l, same unit; an empty cell counts as 0. | as for `FEF_AXIAL_UNIFORM` |
+
+- **Result:** A row for each output: value, std_dev, note. The value has the same bits as the result of `FEF_AXIAL_UNIFORM`. The note cell is empty, or holds the near_limit warning as text. An output that is not available has #N/A in the first two cells and the reason in the note cell.
+- **Errors:** A std_dev that is negative, infinite or not a number gives `#NUM!` with a reason that names std_dev. Other errors are the same as for `FEF_AXIAL_UNIFORM`.
+- **Example:** Enter `=FRAME.FEF_AXIAL_UNIFORM_U` with the same inputs as `FEF_AXIAL_UNIFORM` and one standard deviation cell for each input.
+
+### `FEF_COUPLE_U`
+
+**In plain words:** The same as `FEF_COUPLE`, with a standard deviation for each input. It gives value, std_dev and note for each output.
+
+- **Call:** `=FRAME.FEF_COUPLE_U(m, a, l, sd_m, sd_a, sd_l)`. Give the inputs of `FEF_COUPLE` in the same order, then one standard deviation for each input in the same order. An empty standard deviation cell counts as 0.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `m` | number in a cell | as for `FEF_COUPLE` | Value of m, as in FEF_COUPLE. | as for `FEF_COUPLE` |
+  | `a` | number in a cell | as for `FEF_COUPLE` | Value of a, as in FEF_COUPLE. | as for `FEF_COUPLE` |
+  | `l` | number in a cell | as for `FEF_COUPLE` | Value of l, as in FEF_COUPLE. | as for `FEF_COUPLE` |
+  | `sd_m` | number in a cell | as for `FEF_COUPLE` | Standard deviation of m, same unit; an empty cell counts as 0. | as for `FEF_COUPLE` |
+  | `sd_a` | number in a cell | as for `FEF_COUPLE` | Standard deviation of a, same unit; an empty cell counts as 0. | as for `FEF_COUPLE` |
+  | `sd_l` | number in a cell | as for `FEF_COUPLE` | Standard deviation of l, same unit; an empty cell counts as 0. | as for `FEF_COUPLE` |
+
+- **Result:** A row for each output: value, std_dev, note. The value has the same bits as the result of `FEF_COUPLE`. The note cell is empty, or holds the near_limit warning as text. An output that is not available has #N/A in the first two cells and the reason in the note cell.
+- **Errors:** A std_dev that is negative, infinite or not a number gives `#NUM!` with a reason that names std_dev. Other errors are the same as for `FEF_COUPLE`.
+- **Example:** Enter `=FRAME.FEF_COUPLE_U` with the same inputs as `FEF_COUPLE` and one standard deviation cell for each input.
+
+### `FEF_LINEAR_U`
+
+**In plain words:** The same as `FEF_LINEAR`, with a standard deviation for each input. It gives value, std_dev and note for each output.
+
+- **Call:** `=FRAME.FEF_LINEAR_U(w1, w2, a, b, l, sd_w1, sd_w2, sd_a, sd_b, sd_l)`. Give the inputs of `FEF_LINEAR` in the same order, then one standard deviation for each input in the same order. An empty standard deviation cell counts as 0.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `w1` | number in a cell | as for `FEF_LINEAR` | Value of w1, as in FEF_LINEAR. | as for `FEF_LINEAR` |
+  | `w2` | number in a cell | as for `FEF_LINEAR` | Value of w2, as in FEF_LINEAR. | as for `FEF_LINEAR` |
+  | `a` | number in a cell | as for `FEF_LINEAR` | Value of a, as in FEF_LINEAR. | as for `FEF_LINEAR` |
+  | `b` | number in a cell | as for `FEF_LINEAR` | Value of b, as in FEF_LINEAR. | as for `FEF_LINEAR` |
+  | `l` | number in a cell | as for `FEF_LINEAR` | Value of l, as in FEF_LINEAR. | as for `FEF_LINEAR` |
+  | `sd_w1` | number in a cell | as for `FEF_LINEAR` | Standard deviation of w1, same unit; an empty cell counts as 0. | as for `FEF_LINEAR` |
+  | `sd_w2` | number in a cell | as for `FEF_LINEAR` | Standard deviation of w2, same unit; an empty cell counts as 0. | as for `FEF_LINEAR` |
+  | `sd_a` | number in a cell | as for `FEF_LINEAR` | Standard deviation of a, same unit; an empty cell counts as 0. | as for `FEF_LINEAR` |
+  | `sd_b` | number in a cell | as for `FEF_LINEAR` | Standard deviation of b, same unit; an empty cell counts as 0. | as for `FEF_LINEAR` |
+  | `sd_l` | number in a cell | as for `FEF_LINEAR` | Standard deviation of l, same unit; an empty cell counts as 0. | as for `FEF_LINEAR` |
+
+- **Result:** A row for each output: value, std_dev, note. The value has the same bits as the result of `FEF_LINEAR`. The note cell is empty, or holds the near_limit warning as text. An output that is not available has #N/A in the first two cells and the reason in the note cell.
+- **Errors:** A std_dev that is negative, infinite or not a number gives `#NUM!` with a reason that names std_dev. Other errors are the same as for `FEF_LINEAR`.
+- **Example:** Enter `=FRAME.FEF_LINEAR_U` with the same inputs as `FEF_LINEAR` and one standard deviation cell for each input.
+
+### `FEF_PARTIAL_UNIFORM_U`
+
+**In plain words:** The same as `FEF_PARTIAL_UNIFORM`, with a standard deviation for each input. It gives value, std_dev and note for each output.
+
+- **Call:** `=FRAME.FEF_PARTIAL_UNIFORM_U(w, a, b, l, sd_w, sd_a, sd_b, sd_l)`. Give the inputs of `FEF_PARTIAL_UNIFORM` in the same order, then one standard deviation for each input in the same order. An empty standard deviation cell counts as 0.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `w` | number in a cell | as for `FEF_PARTIAL_UNIFORM` | Value of w, as in FEF_PARTIAL_UNIFORM. | as for `FEF_PARTIAL_UNIFORM` |
+  | `a` | number in a cell | as for `FEF_PARTIAL_UNIFORM` | Value of a, as in FEF_PARTIAL_UNIFORM. | as for `FEF_PARTIAL_UNIFORM` |
+  | `b` | number in a cell | as for `FEF_PARTIAL_UNIFORM` | Value of b, as in FEF_PARTIAL_UNIFORM. | as for `FEF_PARTIAL_UNIFORM` |
+  | `l` | number in a cell | as for `FEF_PARTIAL_UNIFORM` | Value of l, as in FEF_PARTIAL_UNIFORM. | as for `FEF_PARTIAL_UNIFORM` |
+  | `sd_w` | number in a cell | as for `FEF_PARTIAL_UNIFORM` | Standard deviation of w, same unit; an empty cell counts as 0. | as for `FEF_PARTIAL_UNIFORM` |
+  | `sd_a` | number in a cell | as for `FEF_PARTIAL_UNIFORM` | Standard deviation of a, same unit; an empty cell counts as 0. | as for `FEF_PARTIAL_UNIFORM` |
+  | `sd_b` | number in a cell | as for `FEF_PARTIAL_UNIFORM` | Standard deviation of b, same unit; an empty cell counts as 0. | as for `FEF_PARTIAL_UNIFORM` |
+  | `sd_l` | number in a cell | as for `FEF_PARTIAL_UNIFORM` | Standard deviation of l, same unit; an empty cell counts as 0. | as for `FEF_PARTIAL_UNIFORM` |
+
+- **Result:** A row for each output: value, std_dev, note. The value has the same bits as the result of `FEF_PARTIAL_UNIFORM`. The note cell is empty, or holds the near_limit warning as text. An output that is not available has #N/A in the first two cells and the reason in the note cell.
+- **Errors:** A std_dev that is negative, infinite or not a number gives `#NUM!` with a reason that names std_dev. Other errors are the same as for `FEF_PARTIAL_UNIFORM`.
+- **Example:** Enter `=FRAME.FEF_PARTIAL_UNIFORM_U` with the same inputs as `FEF_PARTIAL_UNIFORM` and one standard deviation cell for each input.
+
+### `FEF_POINT_U`
+
+**In plain words:** The same as `FEF_POINT`, with a standard deviation for each input. It gives value, std_dev and note for each output.
+
+- **Call:** `=FRAME.FEF_POINT_U(p, a, l, sd_p, sd_a, sd_l)`. Give the inputs of `FEF_POINT` in the same order, then one standard deviation for each input in the same order. An empty standard deviation cell counts as 0.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `p` | number in a cell | as for `FEF_POINT` | Value of p, as in FEF_POINT. | as for `FEF_POINT` |
+  | `a` | number in a cell | as for `FEF_POINT` | Value of a, as in FEF_POINT. | as for `FEF_POINT` |
+  | `l` | number in a cell | as for `FEF_POINT` | Value of l, as in FEF_POINT. | as for `FEF_POINT` |
+  | `sd_p` | number in a cell | as for `FEF_POINT` | Standard deviation of p, same unit; an empty cell counts as 0. | as for `FEF_POINT` |
+  | `sd_a` | number in a cell | as for `FEF_POINT` | Standard deviation of a, same unit; an empty cell counts as 0. | as for `FEF_POINT` |
+  | `sd_l` | number in a cell | as for `FEF_POINT` | Standard deviation of l, same unit; an empty cell counts as 0. | as for `FEF_POINT` |
+
+- **Result:** A row for each output: value, std_dev, note. The value has the same bits as the result of `FEF_POINT`. The note cell is empty, or holds the near_limit warning as text. An output that is not available has #N/A in the first two cells and the reason in the note cell.
+- **Errors:** A std_dev that is negative, infinite or not a number gives `#NUM!` with a reason that names std_dev. Other errors are the same as for `FEF_POINT`.
+- **Example:** Enter `=FRAME.FEF_POINT_U` with the same inputs as `FEF_POINT` and one standard deviation cell for each input.
+
+### `FEF_THERMAL_U`
+
+**In plain words:** The same as `FEF_THERMAL`, with a standard deviation for each input. It gives value, std_dev and note for each output.
+
+- **Call:** `=FRAME.FEF_THERMAL_U(e, a, i, alpha, dt, dt_grad, depth, sd_e, sd_a, sd_i, sd_alpha, sd_dt, sd_dt_grad, sd_depth)`. Give the inputs of `FEF_THERMAL` in the same order, then one standard deviation for each input in the same order. An empty standard deviation cell counts as 0.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `e` | number in a cell | as for `FEF_THERMAL` | Value of e, as in FEF_THERMAL. | as for `FEF_THERMAL` |
+  | `a` | number in a cell | as for `FEF_THERMAL` | Value of a, as in FEF_THERMAL. | as for `FEF_THERMAL` |
+  | `i` | number in a cell | as for `FEF_THERMAL` | Value of i, as in FEF_THERMAL. | as for `FEF_THERMAL` |
+  | `alpha` | number in a cell | as for `FEF_THERMAL` | Value of alpha, as in FEF_THERMAL. | as for `FEF_THERMAL` |
+  | `dt` | number in a cell | as for `FEF_THERMAL` | Value of dt, as in FEF_THERMAL. | as for `FEF_THERMAL` |
+  | `dt_grad` | number in a cell | as for `FEF_THERMAL` | Value of dt_grad, as in FEF_THERMAL. | as for `FEF_THERMAL` |
+  | `depth` | number in a cell | as for `FEF_THERMAL` | Value of depth, as in FEF_THERMAL. | as for `FEF_THERMAL` |
+  | `sd_e` | number in a cell | as for `FEF_THERMAL` | Standard deviation of e, same unit; an empty cell counts as 0. | as for `FEF_THERMAL` |
+  | `sd_a` | number in a cell | as for `FEF_THERMAL` | Standard deviation of a, same unit; an empty cell counts as 0. | as for `FEF_THERMAL` |
+  | `sd_i` | number in a cell | as for `FEF_THERMAL` | Standard deviation of i, same unit; an empty cell counts as 0. | as for `FEF_THERMAL` |
+  | `sd_alpha` | number in a cell | as for `FEF_THERMAL` | Standard deviation of alpha, same unit; an empty cell counts as 0. | as for `FEF_THERMAL` |
+  | `sd_dt` | number in a cell | as for `FEF_THERMAL` | Standard deviation of dt, same unit; an empty cell counts as 0. | as for `FEF_THERMAL` |
+  | `sd_dt_grad` | number in a cell | as for `FEF_THERMAL` | Standard deviation of dt_grad, same unit; an empty cell counts as 0. | as for `FEF_THERMAL` |
+  | `sd_depth` | number in a cell | as for `FEF_THERMAL` | Standard deviation of depth, same unit; an empty cell counts as 0. | as for `FEF_THERMAL` |
+
+- **Result:** A row for each output: value, std_dev, note. The value has the same bits as the result of `FEF_THERMAL`. The note cell is empty, or holds the near_limit warning as text. An output that is not available has #N/A in the first two cells and the reason in the note cell.
+- **Errors:** A std_dev that is negative, infinite or not a number gives `#NUM!` with a reason that names std_dev. Other errors are the same as for `FEF_THERMAL`.
+- **Example:** Enter `=FRAME.FEF_THERMAL_U` with the same inputs as `FEF_THERMAL` and one standard deviation cell for each input.
+
+### `FEF_UNIFORM_U`
+
+**In plain words:** The same as `FEF_UNIFORM`, with a standard deviation for each input. It gives value, std_dev and note for each output.
+
+- **Call:** `=FRAME.FEF_UNIFORM_U(w, l, sd_w, sd_l)`. Give the inputs of `FEF_UNIFORM` in the same order, then one standard deviation for each input in the same order. An empty standard deviation cell counts as 0.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `w` | number in a cell | as for `FEF_UNIFORM` | Value of w, as in FEF_UNIFORM. | as for `FEF_UNIFORM` |
+  | `l` | number in a cell | as for `FEF_UNIFORM` | Value of l, as in FEF_UNIFORM. | as for `FEF_UNIFORM` |
+  | `sd_w` | number in a cell | as for `FEF_UNIFORM` | Standard deviation of w, same unit; an empty cell counts as 0. | as for `FEF_UNIFORM` |
+  | `sd_l` | number in a cell | as for `FEF_UNIFORM` | Standard deviation of l, same unit; an empty cell counts as 0. | as for `FEF_UNIFORM` |
+
+- **Result:** A row for each output: value, std_dev, note. The value has the same bits as the result of `FEF_UNIFORM`. The note cell is empty, or holds the near_limit warning as text. An output that is not available has #N/A in the first two cells and the reason in the note cell.
+- **Errors:** A std_dev that is negative, infinite or not a number gives `#NUM!` with a reason that names std_dev. Other errors are the same as for `FEF_UNIFORM`.
+- **Example:** Enter `=FRAME.FEF_UNIFORM_U` with the same inputs as `FEF_UNIFORM` and one standard deviation cell for each input.
+
+### `FRAME3D_GLOBAL_STIFFNESS_U`
+
+**In plain words:** The same as `FRAME3D_GLOBAL_STIFFNESS`, with a standard deviation for each input. It gives value, std_dev and note for each output.
+
+- **Call:** `=FRAME.FRAME3D_GLOBAL_STIFFNESS_U(e, g, area, iy, iz, j, s0, s1, s2, t0, t1, t2, u0, u1, u2, sd_e, sd_g, sd_area, sd_iy, sd_iz, sd_j, sd_s0, sd_s1, sd_s2, sd_t0, sd_t1, sd_t2, sd_u0, sd_u1, sd_u2)`. Give the inputs of `FRAME3D_GLOBAL_STIFFNESS` in the same order, then one standard deviation for each input in the same order. An empty standard deviation cell counts as 0.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `e` | number in a cell | as for `FRAME3D_GLOBAL_STIFFNESS` | Value of e, as in FRAME3D_GLOBAL_STIFFNESS. | as for `FRAME3D_GLOBAL_STIFFNESS` |
+  | `g` | number in a cell | as for `FRAME3D_GLOBAL_STIFFNESS` | Value of g, as in FRAME3D_GLOBAL_STIFFNESS. | as for `FRAME3D_GLOBAL_STIFFNESS` |
+  | `area` | number in a cell | as for `FRAME3D_GLOBAL_STIFFNESS` | Value of area, as in FRAME3D_GLOBAL_STIFFNESS. | as for `FRAME3D_GLOBAL_STIFFNESS` |
+  | `iy` | number in a cell | as for `FRAME3D_GLOBAL_STIFFNESS` | Value of iy, as in FRAME3D_GLOBAL_STIFFNESS. | as for `FRAME3D_GLOBAL_STIFFNESS` |
+  | `iz` | number in a cell | as for `FRAME3D_GLOBAL_STIFFNESS` | Value of iz, as in FRAME3D_GLOBAL_STIFFNESS. | as for `FRAME3D_GLOBAL_STIFFNESS` |
+  | `j` | number in a cell | as for `FRAME3D_GLOBAL_STIFFNESS` | Value of j, as in FRAME3D_GLOBAL_STIFFNESS. | as for `FRAME3D_GLOBAL_STIFFNESS` |
+  | `s0` | number in a cell | as for `FRAME3D_GLOBAL_STIFFNESS` | Value of s0, as in FRAME3D_GLOBAL_STIFFNESS. | as for `FRAME3D_GLOBAL_STIFFNESS` |
+  | `s1` | number in a cell | as for `FRAME3D_GLOBAL_STIFFNESS` | Value of s1, as in FRAME3D_GLOBAL_STIFFNESS. | as for `FRAME3D_GLOBAL_STIFFNESS` |
+  | `s2` | number in a cell | as for `FRAME3D_GLOBAL_STIFFNESS` | Value of s2, as in FRAME3D_GLOBAL_STIFFNESS. | as for `FRAME3D_GLOBAL_STIFFNESS` |
+  | `t0` | number in a cell | as for `FRAME3D_GLOBAL_STIFFNESS` | Value of t0, as in FRAME3D_GLOBAL_STIFFNESS. | as for `FRAME3D_GLOBAL_STIFFNESS` |
+  | `t1` | number in a cell | as for `FRAME3D_GLOBAL_STIFFNESS` | Value of t1, as in FRAME3D_GLOBAL_STIFFNESS. | as for `FRAME3D_GLOBAL_STIFFNESS` |
+  | `t2` | number in a cell | as for `FRAME3D_GLOBAL_STIFFNESS` | Value of t2, as in FRAME3D_GLOBAL_STIFFNESS. | as for `FRAME3D_GLOBAL_STIFFNESS` |
+  | `u0` | number in a cell | as for `FRAME3D_GLOBAL_STIFFNESS` | Value of u0, as in FRAME3D_GLOBAL_STIFFNESS. | as for `FRAME3D_GLOBAL_STIFFNESS` |
+  | `u1` | number in a cell | as for `FRAME3D_GLOBAL_STIFFNESS` | Value of u1, as in FRAME3D_GLOBAL_STIFFNESS. | as for `FRAME3D_GLOBAL_STIFFNESS` |
+  | `u2` | number in a cell | as for `FRAME3D_GLOBAL_STIFFNESS` | Value of u2, as in FRAME3D_GLOBAL_STIFFNESS. | as for `FRAME3D_GLOBAL_STIFFNESS` |
+  | `sd_e` | number in a cell | as for `FRAME3D_GLOBAL_STIFFNESS` | Standard deviation of e, same unit; an empty cell counts as 0. | as for `FRAME3D_GLOBAL_STIFFNESS` |
+  | `sd_g` | number in a cell | as for `FRAME3D_GLOBAL_STIFFNESS` | Standard deviation of g, same unit; an empty cell counts as 0. | as for `FRAME3D_GLOBAL_STIFFNESS` |
+  | `sd_area` | number in a cell | as for `FRAME3D_GLOBAL_STIFFNESS` | Standard deviation of area, same unit; an empty cell counts as 0. | as for `FRAME3D_GLOBAL_STIFFNESS` |
+  | `sd_iy` | number in a cell | as for `FRAME3D_GLOBAL_STIFFNESS` | Standard deviation of iy, same unit; an empty cell counts as 0. | as for `FRAME3D_GLOBAL_STIFFNESS` |
+  | `sd_iz` | number in a cell | as for `FRAME3D_GLOBAL_STIFFNESS` | Standard deviation of iz, same unit; an empty cell counts as 0. | as for `FRAME3D_GLOBAL_STIFFNESS` |
+  | `sd_j` | number in a cell | as for `FRAME3D_GLOBAL_STIFFNESS` | Standard deviation of j, same unit; an empty cell counts as 0. | as for `FRAME3D_GLOBAL_STIFFNESS` |
+  | `sd_s0` | number in a cell | as for `FRAME3D_GLOBAL_STIFFNESS` | Standard deviation of s0, same unit; an empty cell counts as 0. | as for `FRAME3D_GLOBAL_STIFFNESS` |
+  | `sd_s1` | number in a cell | as for `FRAME3D_GLOBAL_STIFFNESS` | Standard deviation of s1, same unit; an empty cell counts as 0. | as for `FRAME3D_GLOBAL_STIFFNESS` |
+  | `sd_s2` | number in a cell | as for `FRAME3D_GLOBAL_STIFFNESS` | Standard deviation of s2, same unit; an empty cell counts as 0. | as for `FRAME3D_GLOBAL_STIFFNESS` |
+  | `sd_t0` | number in a cell | as for `FRAME3D_GLOBAL_STIFFNESS` | Standard deviation of t0, same unit; an empty cell counts as 0. | as for `FRAME3D_GLOBAL_STIFFNESS` |
+  | `sd_t1` | number in a cell | as for `FRAME3D_GLOBAL_STIFFNESS` | Standard deviation of t1, same unit; an empty cell counts as 0. | as for `FRAME3D_GLOBAL_STIFFNESS` |
+  | `sd_t2` | number in a cell | as for `FRAME3D_GLOBAL_STIFFNESS` | Standard deviation of t2, same unit; an empty cell counts as 0. | as for `FRAME3D_GLOBAL_STIFFNESS` |
+  | `sd_u0` | number in a cell | as for `FRAME3D_GLOBAL_STIFFNESS` | Standard deviation of u0, same unit; an empty cell counts as 0. | as for `FRAME3D_GLOBAL_STIFFNESS` |
+  | `sd_u1` | number in a cell | as for `FRAME3D_GLOBAL_STIFFNESS` | Standard deviation of u1, same unit; an empty cell counts as 0. | as for `FRAME3D_GLOBAL_STIFFNESS` |
+  | `sd_u2` | number in a cell | as for `FRAME3D_GLOBAL_STIFFNESS` | Standard deviation of u2, same unit; an empty cell counts as 0. | as for `FRAME3D_GLOBAL_STIFFNESS` |
+
+- **Result:** A row for each output: value, std_dev, note. The value has the same bits as the result of `FRAME3D_GLOBAL_STIFFNESS`. The note cell is empty, or holds the near_limit warning as text. An output that is not available has #N/A in the first two cells and the reason in the note cell.
+- **Errors:** A std_dev that is negative, infinite or not a number gives `#NUM!` with a reason that names std_dev. Other errors are the same as for `FRAME3D_GLOBAL_STIFFNESS`.
+- **Example:** Enter `=FRAME.FRAME3D_GLOBAL_STIFFNESS_U` with the same inputs as `FRAME3D_GLOBAL_STIFFNESS` and one standard deviation cell for each input.
+
+### `FRAME_GLOBAL_GEOMETRIC_STIFFNESS_U`
+
+**In plain words:** The same as `FRAME_GLOBAL_GEOMETRIC_STIFFNESS`, with a standard deviation for each input. It gives value, std_dev and note for each output.
+
+- **Call:** `=FRAME.FRAME_GLOBAL_GEOMETRIC_STIFFNESS_U(n, s0, s1, t0, t1, sd_n, sd_s0, sd_s1, sd_t0, sd_t1)`. Give the inputs of `FRAME_GLOBAL_GEOMETRIC_STIFFNESS` in the same order, then one standard deviation for each input in the same order. An empty standard deviation cell counts as 0.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `n` | number in a cell | as for `FRAME_GLOBAL_GEOMETRIC_STIFFNESS` | Value of n, as in FRAME_GLOBAL_GEOMETRIC_STIFFNESS. | as for `FRAME_GLOBAL_GEOMETRIC_STIFFNESS` |
+  | `s0` | number in a cell | as for `FRAME_GLOBAL_GEOMETRIC_STIFFNESS` | Value of s0, as in FRAME_GLOBAL_GEOMETRIC_STIFFNESS. | as for `FRAME_GLOBAL_GEOMETRIC_STIFFNESS` |
+  | `s1` | number in a cell | as for `FRAME_GLOBAL_GEOMETRIC_STIFFNESS` | Value of s1, as in FRAME_GLOBAL_GEOMETRIC_STIFFNESS. | as for `FRAME_GLOBAL_GEOMETRIC_STIFFNESS` |
+  | `t0` | number in a cell | as for `FRAME_GLOBAL_GEOMETRIC_STIFFNESS` | Value of t0, as in FRAME_GLOBAL_GEOMETRIC_STIFFNESS. | as for `FRAME_GLOBAL_GEOMETRIC_STIFFNESS` |
+  | `t1` | number in a cell | as for `FRAME_GLOBAL_GEOMETRIC_STIFFNESS` | Value of t1, as in FRAME_GLOBAL_GEOMETRIC_STIFFNESS. | as for `FRAME_GLOBAL_GEOMETRIC_STIFFNESS` |
+  | `sd_n` | number in a cell | as for `FRAME_GLOBAL_GEOMETRIC_STIFFNESS` | Standard deviation of n, same unit; an empty cell counts as 0. | as for `FRAME_GLOBAL_GEOMETRIC_STIFFNESS` |
+  | `sd_s0` | number in a cell | as for `FRAME_GLOBAL_GEOMETRIC_STIFFNESS` | Standard deviation of s0, same unit; an empty cell counts as 0. | as for `FRAME_GLOBAL_GEOMETRIC_STIFFNESS` |
+  | `sd_s1` | number in a cell | as for `FRAME_GLOBAL_GEOMETRIC_STIFFNESS` | Standard deviation of s1, same unit; an empty cell counts as 0. | as for `FRAME_GLOBAL_GEOMETRIC_STIFFNESS` |
+  | `sd_t0` | number in a cell | as for `FRAME_GLOBAL_GEOMETRIC_STIFFNESS` | Standard deviation of t0, same unit; an empty cell counts as 0. | as for `FRAME_GLOBAL_GEOMETRIC_STIFFNESS` |
+  | `sd_t1` | number in a cell | as for `FRAME_GLOBAL_GEOMETRIC_STIFFNESS` | Standard deviation of t1, same unit; an empty cell counts as 0. | as for `FRAME_GLOBAL_GEOMETRIC_STIFFNESS` |
+
+- **Result:** A row for each output: value, std_dev, note. The value has the same bits as the result of `FRAME_GLOBAL_GEOMETRIC_STIFFNESS`. The note cell is empty, or holds the near_limit warning as text. An output that is not available has #N/A in the first two cells and the reason in the note cell.
+- **Errors:** A std_dev that is negative, infinite or not a number gives `#NUM!` with a reason that names std_dev. Other errors are the same as for `FRAME_GLOBAL_GEOMETRIC_STIFFNESS`.
+- **Example:** Enter `=FRAME.FRAME_GLOBAL_GEOMETRIC_STIFFNESS_U` with the same inputs as `FRAME_GLOBAL_GEOMETRIC_STIFFNESS` and one standard deviation cell for each input.
+
+### `FRAME_GLOBAL_STIFFNESS_U`
+
+**In plain words:** The same as `FRAME_GLOBAL_STIFFNESS`, with a standard deviation for each input. It gives value, std_dev and note for each output.
+
+- **Call:** `=FRAME.FRAME_GLOBAL_STIFFNESS_U(e, a, i, s0, s1, t0, t1, sd_e, sd_a, sd_i, sd_s0, sd_s1, sd_t0, sd_t1)`. Give the inputs of `FRAME_GLOBAL_STIFFNESS` in the same order, then one standard deviation for each input in the same order. An empty standard deviation cell counts as 0.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `e` | number in a cell | as for `FRAME_GLOBAL_STIFFNESS` | Value of e, as in FRAME_GLOBAL_STIFFNESS. | as for `FRAME_GLOBAL_STIFFNESS` |
+  | `a` | number in a cell | as for `FRAME_GLOBAL_STIFFNESS` | Value of a, as in FRAME_GLOBAL_STIFFNESS. | as for `FRAME_GLOBAL_STIFFNESS` |
+  | `i` | number in a cell | as for `FRAME_GLOBAL_STIFFNESS` | Value of i, as in FRAME_GLOBAL_STIFFNESS. | as for `FRAME_GLOBAL_STIFFNESS` |
+  | `s0` | number in a cell | as for `FRAME_GLOBAL_STIFFNESS` | Value of s0, as in FRAME_GLOBAL_STIFFNESS. | as for `FRAME_GLOBAL_STIFFNESS` |
+  | `s1` | number in a cell | as for `FRAME_GLOBAL_STIFFNESS` | Value of s1, as in FRAME_GLOBAL_STIFFNESS. | as for `FRAME_GLOBAL_STIFFNESS` |
+  | `t0` | number in a cell | as for `FRAME_GLOBAL_STIFFNESS` | Value of t0, as in FRAME_GLOBAL_STIFFNESS. | as for `FRAME_GLOBAL_STIFFNESS` |
+  | `t1` | number in a cell | as for `FRAME_GLOBAL_STIFFNESS` | Value of t1, as in FRAME_GLOBAL_STIFFNESS. | as for `FRAME_GLOBAL_STIFFNESS` |
+  | `sd_e` | number in a cell | as for `FRAME_GLOBAL_STIFFNESS` | Standard deviation of e, same unit; an empty cell counts as 0. | as for `FRAME_GLOBAL_STIFFNESS` |
+  | `sd_a` | number in a cell | as for `FRAME_GLOBAL_STIFFNESS` | Standard deviation of a, same unit; an empty cell counts as 0. | as for `FRAME_GLOBAL_STIFFNESS` |
+  | `sd_i` | number in a cell | as for `FRAME_GLOBAL_STIFFNESS` | Standard deviation of i, same unit; an empty cell counts as 0. | as for `FRAME_GLOBAL_STIFFNESS` |
+  | `sd_s0` | number in a cell | as for `FRAME_GLOBAL_STIFFNESS` | Standard deviation of s0, same unit; an empty cell counts as 0. | as for `FRAME_GLOBAL_STIFFNESS` |
+  | `sd_s1` | number in a cell | as for `FRAME_GLOBAL_STIFFNESS` | Standard deviation of s1, same unit; an empty cell counts as 0. | as for `FRAME_GLOBAL_STIFFNESS` |
+  | `sd_t0` | number in a cell | as for `FRAME_GLOBAL_STIFFNESS` | Standard deviation of t0, same unit; an empty cell counts as 0. | as for `FRAME_GLOBAL_STIFFNESS` |
+  | `sd_t1` | number in a cell | as for `FRAME_GLOBAL_STIFFNESS` | Standard deviation of t1, same unit; an empty cell counts as 0. | as for `FRAME_GLOBAL_STIFFNESS` |
+
+- **Result:** A row for each output: value, std_dev, note. The value has the same bits as the result of `FRAME_GLOBAL_STIFFNESS`. The note cell is empty, or holds the near_limit warning as text. An output that is not available has #N/A in the first two cells and the reason in the note cell.
+- **Errors:** A std_dev that is negative, infinite or not a number gives `#NUM!` with a reason that names std_dev. Other errors are the same as for `FRAME_GLOBAL_STIFFNESS`.
+- **Example:** Enter `=FRAME.FRAME_GLOBAL_STIFFNESS_U` with the same inputs as `FRAME_GLOBAL_STIFFNESS` and one standard deviation cell for each input.
+
+### `FRAME_LOCAL_GEOMETRIC_STIFFNESS_U`
+
+**In plain words:** The same as `FRAME_LOCAL_GEOMETRIC_STIFFNESS`, with a standard deviation for each input. It gives value, std_dev and note for each output.
+
+- **Call:** `=FRAME.FRAME_LOCAL_GEOMETRIC_STIFFNESS_U(n, l, sd_n, sd_l)`. Give the inputs of `FRAME_LOCAL_GEOMETRIC_STIFFNESS` in the same order, then one standard deviation for each input in the same order. An empty standard deviation cell counts as 0.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `n` | number in a cell | as for `FRAME_LOCAL_GEOMETRIC_STIFFNESS` | Value of n, as in FRAME_LOCAL_GEOMETRIC_STIFFNESS. | as for `FRAME_LOCAL_GEOMETRIC_STIFFNESS` |
+  | `l` | number in a cell | as for `FRAME_LOCAL_GEOMETRIC_STIFFNESS` | Value of l, as in FRAME_LOCAL_GEOMETRIC_STIFFNESS. | as for `FRAME_LOCAL_GEOMETRIC_STIFFNESS` |
+  | `sd_n` | number in a cell | as for `FRAME_LOCAL_GEOMETRIC_STIFFNESS` | Standard deviation of n, same unit; an empty cell counts as 0. | as for `FRAME_LOCAL_GEOMETRIC_STIFFNESS` |
+  | `sd_l` | number in a cell | as for `FRAME_LOCAL_GEOMETRIC_STIFFNESS` | Standard deviation of l, same unit; an empty cell counts as 0. | as for `FRAME_LOCAL_GEOMETRIC_STIFFNESS` |
+
+- **Result:** A row for each output: value, std_dev, note. The value has the same bits as the result of `FRAME_LOCAL_GEOMETRIC_STIFFNESS`. The note cell is empty, or holds the near_limit warning as text. An output that is not available has #N/A in the first two cells and the reason in the note cell.
+- **Errors:** A std_dev that is negative, infinite or not a number gives `#NUM!` with a reason that names std_dev. Other errors are the same as for `FRAME_LOCAL_GEOMETRIC_STIFFNESS`.
+- **Example:** Enter `=FRAME.FRAME_LOCAL_GEOMETRIC_STIFFNESS_U` with the same inputs as `FRAME_LOCAL_GEOMETRIC_STIFFNESS` and one standard deviation cell for each input.
+
+### `FRAME_LOCAL_STIFFNESS_U`
+
+**In plain words:** The same as `FRAME_LOCAL_STIFFNESS`, with a standard deviation for each input. It gives value, std_dev and note for each output.
+
+- **Call:** `=FRAME.FRAME_LOCAL_STIFFNESS_U(e, a, i, l, sd_e, sd_a, sd_i, sd_l)`. Give the inputs of `FRAME_LOCAL_STIFFNESS` in the same order, then one standard deviation for each input in the same order. An empty standard deviation cell counts as 0.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `e` | number in a cell | as for `FRAME_LOCAL_STIFFNESS` | Value of e, as in FRAME_LOCAL_STIFFNESS. | as for `FRAME_LOCAL_STIFFNESS` |
+  | `a` | number in a cell | as for `FRAME_LOCAL_STIFFNESS` | Value of a, as in FRAME_LOCAL_STIFFNESS. | as for `FRAME_LOCAL_STIFFNESS` |
+  | `i` | number in a cell | as for `FRAME_LOCAL_STIFFNESS` | Value of i, as in FRAME_LOCAL_STIFFNESS. | as for `FRAME_LOCAL_STIFFNESS` |
+  | `l` | number in a cell | as for `FRAME_LOCAL_STIFFNESS` | Value of l, as in FRAME_LOCAL_STIFFNESS. | as for `FRAME_LOCAL_STIFFNESS` |
+  | `sd_e` | number in a cell | as for `FRAME_LOCAL_STIFFNESS` | Standard deviation of e, same unit; an empty cell counts as 0. | as for `FRAME_LOCAL_STIFFNESS` |
+  | `sd_a` | number in a cell | as for `FRAME_LOCAL_STIFFNESS` | Standard deviation of a, same unit; an empty cell counts as 0. | as for `FRAME_LOCAL_STIFFNESS` |
+  | `sd_i` | number in a cell | as for `FRAME_LOCAL_STIFFNESS` | Standard deviation of i, same unit; an empty cell counts as 0. | as for `FRAME_LOCAL_STIFFNESS` |
+  | `sd_l` | number in a cell | as for `FRAME_LOCAL_STIFFNESS` | Standard deviation of l, same unit; an empty cell counts as 0. | as for `FRAME_LOCAL_STIFFNESS` |
+
+- **Result:** A row for each output: value, std_dev, note. The value has the same bits as the result of `FRAME_LOCAL_STIFFNESS`. The note cell is empty, or holds the near_limit warning as text. An output that is not available has #N/A in the first two cells and the reason in the note cell.
+- **Errors:** A std_dev that is negative, infinite or not a number gives `#NUM!` with a reason that names std_dev. Other errors are the same as for `FRAME_LOCAL_STIFFNESS`.
+- **Example:** Enter `=FRAME.FRAME_LOCAL_STIFFNESS_U` with the same inputs as `FRAME_LOCAL_STIFFNESS` and one standard deviation cell for each input.
+
+### `FRAME3D_AMPLIFY_P_DELTA_AF_U`
+
+**In plain words:** The same as `FRAME3D_AMPLIFY_P_DELTA_AF`, with a standard deviation for each input. It gives value, std_dev and note for each output.
+
+- **Call:** `=FRAME.FRAME3D_AMPLIFY_P_DELTA_AF_U(first_order, p, p_cr, sd_first_order, sd_p, sd_p_cr)`. Give the inputs of `FRAME3D_AMPLIFY_P_DELTA_AF` in the same order, then one standard deviation for each input in the same order. An empty standard deviation cell counts as 0.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `first_order` | number in a cell | as for `FRAME3D_AMPLIFY_P_DELTA_AF` | Value of first_order, as in FRAME3D_AMPLIFY_P_DELTA_AF. | as for `FRAME3D_AMPLIFY_P_DELTA_AF` |
+  | `p` | number in a cell | as for `FRAME3D_AMPLIFY_P_DELTA_AF` | Value of p, as in FRAME3D_AMPLIFY_P_DELTA_AF. | as for `FRAME3D_AMPLIFY_P_DELTA_AF` |
+  | `p_cr` | number in a cell | as for `FRAME3D_AMPLIFY_P_DELTA_AF` | Value of p_cr, as in FRAME3D_AMPLIFY_P_DELTA_AF. | as for `FRAME3D_AMPLIFY_P_DELTA_AF` |
+  | `sd_first_order` | number in a cell | as for `FRAME3D_AMPLIFY_P_DELTA_AF` | Standard deviation of first_order, same unit; an empty cell counts as 0. | as for `FRAME3D_AMPLIFY_P_DELTA_AF` |
+  | `sd_p` | number in a cell | as for `FRAME3D_AMPLIFY_P_DELTA_AF` | Standard deviation of p, same unit; an empty cell counts as 0. | as for `FRAME3D_AMPLIFY_P_DELTA_AF` |
+  | `sd_p_cr` | number in a cell | as for `FRAME3D_AMPLIFY_P_DELTA_AF` | Standard deviation of p_cr, same unit; an empty cell counts as 0. | as for `FRAME3D_AMPLIFY_P_DELTA_AF` |
+
+- **Result:** A row for each output: value, std_dev, note. The value has the same bits as the result of `FRAME3D_AMPLIFY_P_DELTA_AF`. The note cell is empty, or holds the near_limit warning as text. An output that is not available has #N/A in the first two cells and the reason in the note cell.
+- **Errors:** A std_dev that is negative, infinite or not a number gives `#NUM!` with a reason that names std_dev. Other errors are the same as for `FRAME3D_AMPLIFY_P_DELTA_AF`.
+- **Example:** Enter `=FRAME.FRAME3D_AMPLIFY_P_DELTA_AF_U` with the same inputs as `FRAME3D_AMPLIFY_P_DELTA_AF` and one standard deviation cell for each input.
+
+### `FRAME3D_LOCAL_STIFFNESS_U`
+
+**In plain words:** The same as `FRAME3D_LOCAL_STIFFNESS`, with a standard deviation for each input. It gives value, std_dev and note for each output.
+
+- **Call:** `=FRAME.FRAME3D_LOCAL_STIFFNESS_U(e, g, area, iy, iz, j, l, sd_e, sd_g, sd_area, sd_iy, sd_iz, sd_j, sd_l)`. Give the inputs of `FRAME3D_LOCAL_STIFFNESS` in the same order, then one standard deviation for each input in the same order. An empty standard deviation cell counts as 0.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `e` | number in a cell | as for `FRAME3D_LOCAL_STIFFNESS` | Value of e, as in FRAME3D_LOCAL_STIFFNESS. | as for `FRAME3D_LOCAL_STIFFNESS` |
+  | `g` | number in a cell | as for `FRAME3D_LOCAL_STIFFNESS` | Value of g, as in FRAME3D_LOCAL_STIFFNESS. | as for `FRAME3D_LOCAL_STIFFNESS` |
+  | `area` | number in a cell | as for `FRAME3D_LOCAL_STIFFNESS` | Value of area, as in FRAME3D_LOCAL_STIFFNESS. | as for `FRAME3D_LOCAL_STIFFNESS` |
+  | `iy` | number in a cell | as for `FRAME3D_LOCAL_STIFFNESS` | Value of iy, as in FRAME3D_LOCAL_STIFFNESS. | as for `FRAME3D_LOCAL_STIFFNESS` |
+  | `iz` | number in a cell | as for `FRAME3D_LOCAL_STIFFNESS` | Value of iz, as in FRAME3D_LOCAL_STIFFNESS. | as for `FRAME3D_LOCAL_STIFFNESS` |
+  | `j` | number in a cell | as for `FRAME3D_LOCAL_STIFFNESS` | Value of j, as in FRAME3D_LOCAL_STIFFNESS. | as for `FRAME3D_LOCAL_STIFFNESS` |
+  | `l` | number in a cell | as for `FRAME3D_LOCAL_STIFFNESS` | Value of l, as in FRAME3D_LOCAL_STIFFNESS. | as for `FRAME3D_LOCAL_STIFFNESS` |
+  | `sd_e` | number in a cell | as for `FRAME3D_LOCAL_STIFFNESS` | Standard deviation of e, same unit; an empty cell counts as 0. | as for `FRAME3D_LOCAL_STIFFNESS` |
+  | `sd_g` | number in a cell | as for `FRAME3D_LOCAL_STIFFNESS` | Standard deviation of g, same unit; an empty cell counts as 0. | as for `FRAME3D_LOCAL_STIFFNESS` |
+  | `sd_area` | number in a cell | as for `FRAME3D_LOCAL_STIFFNESS` | Standard deviation of area, same unit; an empty cell counts as 0. | as for `FRAME3D_LOCAL_STIFFNESS` |
+  | `sd_iy` | number in a cell | as for `FRAME3D_LOCAL_STIFFNESS` | Standard deviation of iy, same unit; an empty cell counts as 0. | as for `FRAME3D_LOCAL_STIFFNESS` |
+  | `sd_iz` | number in a cell | as for `FRAME3D_LOCAL_STIFFNESS` | Standard deviation of iz, same unit; an empty cell counts as 0. | as for `FRAME3D_LOCAL_STIFFNESS` |
+  | `sd_j` | number in a cell | as for `FRAME3D_LOCAL_STIFFNESS` | Standard deviation of j, same unit; an empty cell counts as 0. | as for `FRAME3D_LOCAL_STIFFNESS` |
+  | `sd_l` | number in a cell | as for `FRAME3D_LOCAL_STIFFNESS` | Standard deviation of l, same unit; an empty cell counts as 0. | as for `FRAME3D_LOCAL_STIFFNESS` |
+
+- **Result:** A row for each output: value, std_dev, note. The value has the same bits as the result of `FRAME3D_LOCAL_STIFFNESS`. The note cell is empty, or holds the near_limit warning as text. An output that is not available has #N/A in the first two cells and the reason in the note cell.
+- **Errors:** A std_dev that is negative, infinite or not a number gives `#NUM!` with a reason that names std_dev. Other errors are the same as for `FRAME3D_LOCAL_STIFFNESS`.
+- **Example:** Enter `=FRAME.FRAME3D_LOCAL_STIFFNESS_U` with the same inputs as `FRAME3D_LOCAL_STIFFNESS` and one standard deviation cell for each input.
+
+### `INCLINED_ROTATION_U`
+
+**In plain words:** The same as `INCLINED_ROTATION`, with a standard deviation for each input. It gives value, std_dev and note for each output.
+
+- **Call:** `=FRAME.INCLINED_ROTATION_U(cos, sin, sd_cos, sd_sin)`. Give the inputs of `INCLINED_ROTATION` in the same order, then one standard deviation for each input in the same order. An empty standard deviation cell counts as 0.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `cos` | number in a cell | as for `INCLINED_ROTATION` | Value of cos, as in INCLINED_ROTATION. | as for `INCLINED_ROTATION` |
+  | `sin` | number in a cell | as for `INCLINED_ROTATION` | Value of sin, as in INCLINED_ROTATION. | as for `INCLINED_ROTATION` |
+  | `sd_cos` | number in a cell | as for `INCLINED_ROTATION` | Standard deviation of cos, same unit; an empty cell counts as 0. | as for `INCLINED_ROTATION` |
+  | `sd_sin` | number in a cell | as for `INCLINED_ROTATION` | Standard deviation of sin, same unit; an empty cell counts as 0. | as for `INCLINED_ROTATION` |
+
+- **Result:** A row for each output: value, std_dev, note. The value has the same bits as the result of `INCLINED_ROTATION`. The note cell is empty, or holds the near_limit warning as text. An output that is not available has #N/A in the first two cells and the reason in the note cell.
+- **Errors:** A std_dev that is negative, infinite or not a number gives `#NUM!` with a reason that names std_dev. Other errors are the same as for `INCLINED_ROTATION`.
+- **Example:** Enter `=FRAME.INCLINED_ROTATION_U` with the same inputs as `INCLINED_ROTATION` and one standard deviation cell for each input.
+
+### `LOCAL_LOAD_U`
+
+**In plain words:** The same as `LOCAL_LOAD`, with a standard deviation for each input. It gives value, std_dev and note for each output.
+
+- **Call:** `=FRAME.LOCAL_LOAD_U(qx, qy, s0, s1, t0, t1, sd_qx, sd_qy, sd_s0, sd_s1, sd_t0, sd_t1)`. Give the inputs of `LOCAL_LOAD` in the same order, then one standard deviation for each input in the same order. An empty standard deviation cell counts as 0.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `qx` | number in a cell | as for `LOCAL_LOAD` | Value of qx, as in LOCAL_LOAD. | as for `LOCAL_LOAD` |
+  | `qy` | number in a cell | as for `LOCAL_LOAD` | Value of qy, as in LOCAL_LOAD. | as for `LOCAL_LOAD` |
+  | `s0` | number in a cell | as for `LOCAL_LOAD` | Value of s0, as in LOCAL_LOAD. | as for `LOCAL_LOAD` |
+  | `s1` | number in a cell | as for `LOCAL_LOAD` | Value of s1, as in LOCAL_LOAD. | as for `LOCAL_LOAD` |
+  | `t0` | number in a cell | as for `LOCAL_LOAD` | Value of t0, as in LOCAL_LOAD. | as for `LOCAL_LOAD` |
+  | `t1` | number in a cell | as for `LOCAL_LOAD` | Value of t1, as in LOCAL_LOAD. | as for `LOCAL_LOAD` |
+  | `sd_qx` | number in a cell | as for `LOCAL_LOAD` | Standard deviation of qx, same unit; an empty cell counts as 0. | as for `LOCAL_LOAD` |
+  | `sd_qy` | number in a cell | as for `LOCAL_LOAD` | Standard deviation of qy, same unit; an empty cell counts as 0. | as for `LOCAL_LOAD` |
+  | `sd_s0` | number in a cell | as for `LOCAL_LOAD` | Standard deviation of s0, same unit; an empty cell counts as 0. | as for `LOCAL_LOAD` |
+  | `sd_s1` | number in a cell | as for `LOCAL_LOAD` | Standard deviation of s1, same unit; an empty cell counts as 0. | as for `LOCAL_LOAD` |
+  | `sd_t0` | number in a cell | as for `LOCAL_LOAD` | Standard deviation of t0, same unit; an empty cell counts as 0. | as for `LOCAL_LOAD` |
+  | `sd_t1` | number in a cell | as for `LOCAL_LOAD` | Standard deviation of t1, same unit; an empty cell counts as 0. | as for `LOCAL_LOAD` |
+
+- **Result:** A row for each output: value, std_dev, note. The value has the same bits as the result of `LOCAL_LOAD`. The note cell is empty, or holds the near_limit warning as text. An output that is not available has #N/A in the first two cells and the reason in the note cell.
+- **Errors:** A std_dev that is negative, infinite or not a number gives `#NUM!` with a reason that names std_dev. Other errors are the same as for `LOCAL_LOAD`.
+- **Example:** Enter `=FRAME.LOCAL_LOAD_U` with the same inputs as `LOCAL_LOAD` and one standard deviation cell for each input.
+
+### `PROJECTED_LOAD_U`
+
+**In plain words:** The same as `PROJECTED_LOAD`, with a standard deviation for each input. It gives value, std_dev and note for each output.
+
+- **Call:** `=FRAME.PROJECTED_LOAD_U(qy, s0, s1, t0, t1, sd_qy, sd_s0, sd_s1, sd_t0, sd_t1)`. Give the inputs of `PROJECTED_LOAD` in the same order, then one standard deviation for each input in the same order. An empty standard deviation cell counts as 0.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `qy` | number in a cell | as for `PROJECTED_LOAD` | Value of qy, as in PROJECTED_LOAD. | as for `PROJECTED_LOAD` |
+  | `s0` | number in a cell | as for `PROJECTED_LOAD` | Value of s0, as in PROJECTED_LOAD. | as for `PROJECTED_LOAD` |
+  | `s1` | number in a cell | as for `PROJECTED_LOAD` | Value of s1, as in PROJECTED_LOAD. | as for `PROJECTED_LOAD` |
+  | `t0` | number in a cell | as for `PROJECTED_LOAD` | Value of t0, as in PROJECTED_LOAD. | as for `PROJECTED_LOAD` |
+  | `t1` | number in a cell | as for `PROJECTED_LOAD` | Value of t1, as in PROJECTED_LOAD. | as for `PROJECTED_LOAD` |
+  | `sd_qy` | number in a cell | as for `PROJECTED_LOAD` | Standard deviation of qy, same unit; an empty cell counts as 0. | as for `PROJECTED_LOAD` |
+  | `sd_s0` | number in a cell | as for `PROJECTED_LOAD` | Standard deviation of s0, same unit; an empty cell counts as 0. | as for `PROJECTED_LOAD` |
+  | `sd_s1` | number in a cell | as for `PROJECTED_LOAD` | Standard deviation of s1, same unit; an empty cell counts as 0. | as for `PROJECTED_LOAD` |
+  | `sd_t0` | number in a cell | as for `PROJECTED_LOAD` | Standard deviation of t0, same unit; an empty cell counts as 0. | as for `PROJECTED_LOAD` |
+  | `sd_t1` | number in a cell | as for `PROJECTED_LOAD` | Standard deviation of t1, same unit; an empty cell counts as 0. | as for `PROJECTED_LOAD` |
+
+- **Result:** A row for each output: value, std_dev, note. The value has the same bits as the result of `PROJECTED_LOAD`. The note cell is empty, or holds the near_limit warning as text. An output that is not available has #N/A in the first two cells and the reason in the note cell.
+- **Errors:** A std_dev that is negative, infinite or not a number gives `#NUM!` with a reason that names std_dev. Other errors are the same as for `PROJECTED_LOAD`.
+- **Example:** Enter `=FRAME.PROJECTED_LOAD_U` with the same inputs as `PROJECTED_LOAD` and one standard deviation cell for each input.
+
+### `RELEASED_FIXED_END_U`
+
+**In plain words:** The same as `RELEASED_FIXED_END`, with a standard deviation for each input. It gives value, std_dev and note for each output.
+
+- **Call:** `=FRAME.RELEASED_FIXED_END_U(l, f0, f1, f2, f3, f4, f5, release, sd_l, sd_f0, sd_f1, sd_f2, sd_f3, sd_f4, sd_f5)`. Give the inputs of `RELEASED_FIXED_END` in the same order, then one standard deviation for each input in the same order. An empty standard deviation cell counts as 0.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `l` | number in a cell | as for `RELEASED_FIXED_END` | Value of l, as in RELEASED_FIXED_END. | as for `RELEASED_FIXED_END` |
+  | `f0` | number in a cell | as for `RELEASED_FIXED_END` | Value of f0, as in RELEASED_FIXED_END. | as for `RELEASED_FIXED_END` |
+  | `f1` | number in a cell | as for `RELEASED_FIXED_END` | Value of f1, as in RELEASED_FIXED_END. | as for `RELEASED_FIXED_END` |
+  | `f2` | number in a cell | as for `RELEASED_FIXED_END` | Value of f2, as in RELEASED_FIXED_END. | as for `RELEASED_FIXED_END` |
+  | `f3` | number in a cell | as for `RELEASED_FIXED_END` | Value of f3, as in RELEASED_FIXED_END. | as for `RELEASED_FIXED_END` |
+  | `f4` | number in a cell | as for `RELEASED_FIXED_END` | Value of f4, as in RELEASED_FIXED_END. | as for `RELEASED_FIXED_END` |
+  | `f5` | number in a cell | as for `RELEASED_FIXED_END` | Value of f5, as in RELEASED_FIXED_END. | as for `RELEASED_FIXED_END` |
+  | `release` | number in a cell | as for `RELEASED_FIXED_END` | Release code as in the plain function; it has no standard deviation. | as for `RELEASED_FIXED_END` |
+  | `sd_l` | number in a cell | as for `RELEASED_FIXED_END` | Standard deviation of l, same unit; an empty cell counts as 0. | as for `RELEASED_FIXED_END` |
+  | `sd_f0` | number in a cell | as for `RELEASED_FIXED_END` | Standard deviation of f0, same unit; an empty cell counts as 0. | as for `RELEASED_FIXED_END` |
+  | `sd_f1` | number in a cell | as for `RELEASED_FIXED_END` | Standard deviation of f1, same unit; an empty cell counts as 0. | as for `RELEASED_FIXED_END` |
+  | `sd_f2` | number in a cell | as for `RELEASED_FIXED_END` | Standard deviation of f2, same unit; an empty cell counts as 0. | as for `RELEASED_FIXED_END` |
+  | `sd_f3` | number in a cell | as for `RELEASED_FIXED_END` | Standard deviation of f3, same unit; an empty cell counts as 0. | as for `RELEASED_FIXED_END` |
+  | `sd_f4` | number in a cell | as for `RELEASED_FIXED_END` | Standard deviation of f4, same unit; an empty cell counts as 0. | as for `RELEASED_FIXED_END` |
+  | `sd_f5` | number in a cell | as for `RELEASED_FIXED_END` | Standard deviation of f5, same unit; an empty cell counts as 0. | as for `RELEASED_FIXED_END` |
+
+- **Result:** A row for each output: value, std_dev, note. The value has the same bits as the result of `RELEASED_FIXED_END`. The note cell is empty, or holds the near_limit warning as text. An output that is not available has #N/A in the first two cells and the reason in the note cell.
+- **Errors:** A std_dev that is negative, infinite or not a number gives `#NUM!` with a reason that names std_dev. Other errors are the same as for `RELEASED_FIXED_END`.
+- **Example:** Enter `=FRAME.RELEASED_FIXED_END_U` with the same inputs as `RELEASED_FIXED_END` and one standard deviation cell for each input.
+
+### `RELEASED_LOCAL_STIFFNESS_U`
+
+**In plain words:** The same as `RELEASED_LOCAL_STIFFNESS`, with a standard deviation for each input. It gives value, std_dev and note for each output.
+
+- **Call:** `=FRAME.RELEASED_LOCAL_STIFFNESS_U(e, a, i, l, release, sd_e, sd_a, sd_i, sd_l)`. Give the inputs of `RELEASED_LOCAL_STIFFNESS` in the same order, then one standard deviation for each input in the same order. An empty standard deviation cell counts as 0.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `e` | number in a cell | as for `RELEASED_LOCAL_STIFFNESS` | Value of e, as in RELEASED_LOCAL_STIFFNESS. | as for `RELEASED_LOCAL_STIFFNESS` |
+  | `a` | number in a cell | as for `RELEASED_LOCAL_STIFFNESS` | Value of a, as in RELEASED_LOCAL_STIFFNESS. | as for `RELEASED_LOCAL_STIFFNESS` |
+  | `i` | number in a cell | as for `RELEASED_LOCAL_STIFFNESS` | Value of i, as in RELEASED_LOCAL_STIFFNESS. | as for `RELEASED_LOCAL_STIFFNESS` |
+  | `l` | number in a cell | as for `RELEASED_LOCAL_STIFFNESS` | Value of l, as in RELEASED_LOCAL_STIFFNESS. | as for `RELEASED_LOCAL_STIFFNESS` |
+  | `release` | number in a cell | as for `RELEASED_LOCAL_STIFFNESS` | Release code as in the plain function; it has no standard deviation. | as for `RELEASED_LOCAL_STIFFNESS` |
+  | `sd_e` | number in a cell | as for `RELEASED_LOCAL_STIFFNESS` | Standard deviation of e, same unit; an empty cell counts as 0. | as for `RELEASED_LOCAL_STIFFNESS` |
+  | `sd_a` | number in a cell | as for `RELEASED_LOCAL_STIFFNESS` | Standard deviation of a, same unit; an empty cell counts as 0. | as for `RELEASED_LOCAL_STIFFNESS` |
+  | `sd_i` | number in a cell | as for `RELEASED_LOCAL_STIFFNESS` | Standard deviation of i, same unit; an empty cell counts as 0. | as for `RELEASED_LOCAL_STIFFNESS` |
+  | `sd_l` | number in a cell | as for `RELEASED_LOCAL_STIFFNESS` | Standard deviation of l, same unit; an empty cell counts as 0. | as for `RELEASED_LOCAL_STIFFNESS` |
+
+- **Result:** A row for each output: value, std_dev, note. The value has the same bits as the result of `RELEASED_LOCAL_STIFFNESS`. The note cell is empty, or holds the near_limit warning as text. An output that is not available has #N/A in the first two cells and the reason in the note cell.
+- **Errors:** A std_dev that is negative, infinite or not a number gives `#NUM!` with a reason that names std_dev. Other errors are the same as for `RELEASED_LOCAL_STIFFNESS`.
+- **Example:** Enter `=FRAME.RELEASED_LOCAL_STIFFNESS_U` with the same inputs as `RELEASED_LOCAL_STIFFNESS` and one standard deviation cell for each input.
+
+### `SECTION_DEFLECTION_COUPLE_U`
+
+**In plain words:** The same as `SECTION_DEFLECTION_COUPLE`, with a standard deviation for each input. It gives value, std_dev and note for each output.
+
+- **Call:** `=FRAME.SECTION_DEFLECTION_COUPLE_U(d0, d1, d2, d3, d4, d5, e, i, m, a, l, x, sd_d0, sd_d1, sd_d2, sd_d3, sd_d4, sd_d5, sd_e, sd_i, sd_m, sd_a, sd_l, sd_x)`. Give the inputs of `SECTION_DEFLECTION_COUPLE` in the same order, then one standard deviation for each input in the same order. An empty standard deviation cell counts as 0.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `d0` | number in a cell | as for `SECTION_DEFLECTION_COUPLE` | Value of d0, as in SECTION_DEFLECTION_COUPLE. | as for `SECTION_DEFLECTION_COUPLE` |
+  | `d1` | number in a cell | as for `SECTION_DEFLECTION_COUPLE` | Value of d1, as in SECTION_DEFLECTION_COUPLE. | as for `SECTION_DEFLECTION_COUPLE` |
+  | `d2` | number in a cell | as for `SECTION_DEFLECTION_COUPLE` | Value of d2, as in SECTION_DEFLECTION_COUPLE. | as for `SECTION_DEFLECTION_COUPLE` |
+  | `d3` | number in a cell | as for `SECTION_DEFLECTION_COUPLE` | Value of d3, as in SECTION_DEFLECTION_COUPLE. | as for `SECTION_DEFLECTION_COUPLE` |
+  | `d4` | number in a cell | as for `SECTION_DEFLECTION_COUPLE` | Value of d4, as in SECTION_DEFLECTION_COUPLE. | as for `SECTION_DEFLECTION_COUPLE` |
+  | `d5` | number in a cell | as for `SECTION_DEFLECTION_COUPLE` | Value of d5, as in SECTION_DEFLECTION_COUPLE. | as for `SECTION_DEFLECTION_COUPLE` |
+  | `e` | number in a cell | as for `SECTION_DEFLECTION_COUPLE` | Value of e, as in SECTION_DEFLECTION_COUPLE. | as for `SECTION_DEFLECTION_COUPLE` |
+  | `i` | number in a cell | as for `SECTION_DEFLECTION_COUPLE` | Value of i, as in SECTION_DEFLECTION_COUPLE. | as for `SECTION_DEFLECTION_COUPLE` |
+  | `m` | number in a cell | as for `SECTION_DEFLECTION_COUPLE` | Value of m, as in SECTION_DEFLECTION_COUPLE. | as for `SECTION_DEFLECTION_COUPLE` |
+  | `a` | number in a cell | as for `SECTION_DEFLECTION_COUPLE` | Value of a, as in SECTION_DEFLECTION_COUPLE. | as for `SECTION_DEFLECTION_COUPLE` |
+  | `l` | number in a cell | as for `SECTION_DEFLECTION_COUPLE` | Value of l, as in SECTION_DEFLECTION_COUPLE. | as for `SECTION_DEFLECTION_COUPLE` |
+  | `x` | number in a cell | as for `SECTION_DEFLECTION_COUPLE` | Value of x, as in SECTION_DEFLECTION_COUPLE. | as for `SECTION_DEFLECTION_COUPLE` |
+  | `sd_d0` | number in a cell | as for `SECTION_DEFLECTION_COUPLE` | Standard deviation of d0, same unit; an empty cell counts as 0. | as for `SECTION_DEFLECTION_COUPLE` |
+  | `sd_d1` | number in a cell | as for `SECTION_DEFLECTION_COUPLE` | Standard deviation of d1, same unit; an empty cell counts as 0. | as for `SECTION_DEFLECTION_COUPLE` |
+  | `sd_d2` | number in a cell | as for `SECTION_DEFLECTION_COUPLE` | Standard deviation of d2, same unit; an empty cell counts as 0. | as for `SECTION_DEFLECTION_COUPLE` |
+  | `sd_d3` | number in a cell | as for `SECTION_DEFLECTION_COUPLE` | Standard deviation of d3, same unit; an empty cell counts as 0. | as for `SECTION_DEFLECTION_COUPLE` |
+  | `sd_d4` | number in a cell | as for `SECTION_DEFLECTION_COUPLE` | Standard deviation of d4, same unit; an empty cell counts as 0. | as for `SECTION_DEFLECTION_COUPLE` |
+  | `sd_d5` | number in a cell | as for `SECTION_DEFLECTION_COUPLE` | Standard deviation of d5, same unit; an empty cell counts as 0. | as for `SECTION_DEFLECTION_COUPLE` |
+  | `sd_e` | number in a cell | as for `SECTION_DEFLECTION_COUPLE` | Standard deviation of e, same unit; an empty cell counts as 0. | as for `SECTION_DEFLECTION_COUPLE` |
+  | `sd_i` | number in a cell | as for `SECTION_DEFLECTION_COUPLE` | Standard deviation of i, same unit; an empty cell counts as 0. | as for `SECTION_DEFLECTION_COUPLE` |
+  | `sd_m` | number in a cell | as for `SECTION_DEFLECTION_COUPLE` | Standard deviation of m, same unit; an empty cell counts as 0. | as for `SECTION_DEFLECTION_COUPLE` |
+  | `sd_a` | number in a cell | as for `SECTION_DEFLECTION_COUPLE` | Standard deviation of a, same unit; an empty cell counts as 0. | as for `SECTION_DEFLECTION_COUPLE` |
+  | `sd_l` | number in a cell | as for `SECTION_DEFLECTION_COUPLE` | Standard deviation of l, same unit; an empty cell counts as 0. | as for `SECTION_DEFLECTION_COUPLE` |
+  | `sd_x` | number in a cell | as for `SECTION_DEFLECTION_COUPLE` | Standard deviation of x, same unit; an empty cell counts as 0. | as for `SECTION_DEFLECTION_COUPLE` |
+
+- **Result:** A row for each output: value, std_dev, note. The value has the same bits as the result of `SECTION_DEFLECTION_COUPLE`. The note cell is empty, or holds the near_limit warning as text. An output that is not available has #N/A in the first two cells and the reason in the note cell.
+- **Errors:** A std_dev that is negative, infinite or not a number gives `#NUM!` with a reason that names std_dev. Other errors are the same as for `SECTION_DEFLECTION_COUPLE`.
+- **Example:** Enter `=FRAME.SECTION_DEFLECTION_COUPLE_U` with the same inputs as `SECTION_DEFLECTION_COUPLE` and one standard deviation cell for each input.
+
+### `SECTION_DEFLECTION_LINEAR_U`
+
+**In plain words:** The same as `SECTION_DEFLECTION_LINEAR`, with a standard deviation for each input. It gives value, std_dev and note for each output.
+
+- **Call:** `=FRAME.SECTION_DEFLECTION_LINEAR_U(d0, d1, d2, d3, d4, d5, e, i, w1, w2, a, b, l, x, sd_d0, sd_d1, sd_d2, sd_d3, sd_d4, sd_d5, sd_e, sd_i, sd_w1, sd_w2, sd_a, sd_b, sd_l, sd_x)`. Give the inputs of `SECTION_DEFLECTION_LINEAR` in the same order, then one standard deviation for each input in the same order. An empty standard deviation cell counts as 0.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `d0` | number in a cell | as for `SECTION_DEFLECTION_LINEAR` | Value of d0, as in SECTION_DEFLECTION_LINEAR. | as for `SECTION_DEFLECTION_LINEAR` |
+  | `d1` | number in a cell | as for `SECTION_DEFLECTION_LINEAR` | Value of d1, as in SECTION_DEFLECTION_LINEAR. | as for `SECTION_DEFLECTION_LINEAR` |
+  | `d2` | number in a cell | as for `SECTION_DEFLECTION_LINEAR` | Value of d2, as in SECTION_DEFLECTION_LINEAR. | as for `SECTION_DEFLECTION_LINEAR` |
+  | `d3` | number in a cell | as for `SECTION_DEFLECTION_LINEAR` | Value of d3, as in SECTION_DEFLECTION_LINEAR. | as for `SECTION_DEFLECTION_LINEAR` |
+  | `d4` | number in a cell | as for `SECTION_DEFLECTION_LINEAR` | Value of d4, as in SECTION_DEFLECTION_LINEAR. | as for `SECTION_DEFLECTION_LINEAR` |
+  | `d5` | number in a cell | as for `SECTION_DEFLECTION_LINEAR` | Value of d5, as in SECTION_DEFLECTION_LINEAR. | as for `SECTION_DEFLECTION_LINEAR` |
+  | `e` | number in a cell | as for `SECTION_DEFLECTION_LINEAR` | Value of e, as in SECTION_DEFLECTION_LINEAR. | as for `SECTION_DEFLECTION_LINEAR` |
+  | `i` | number in a cell | as for `SECTION_DEFLECTION_LINEAR` | Value of i, as in SECTION_DEFLECTION_LINEAR. | as for `SECTION_DEFLECTION_LINEAR` |
+  | `w1` | number in a cell | as for `SECTION_DEFLECTION_LINEAR` | Value of w1, as in SECTION_DEFLECTION_LINEAR. | as for `SECTION_DEFLECTION_LINEAR` |
+  | `w2` | number in a cell | as for `SECTION_DEFLECTION_LINEAR` | Value of w2, as in SECTION_DEFLECTION_LINEAR. | as for `SECTION_DEFLECTION_LINEAR` |
+  | `a` | number in a cell | as for `SECTION_DEFLECTION_LINEAR` | Value of a, as in SECTION_DEFLECTION_LINEAR. | as for `SECTION_DEFLECTION_LINEAR` |
+  | `b` | number in a cell | as for `SECTION_DEFLECTION_LINEAR` | Value of b, as in SECTION_DEFLECTION_LINEAR. | as for `SECTION_DEFLECTION_LINEAR` |
+  | `l` | number in a cell | as for `SECTION_DEFLECTION_LINEAR` | Value of l, as in SECTION_DEFLECTION_LINEAR. | as for `SECTION_DEFLECTION_LINEAR` |
+  | `x` | number in a cell | as for `SECTION_DEFLECTION_LINEAR` | Value of x, as in SECTION_DEFLECTION_LINEAR. | as for `SECTION_DEFLECTION_LINEAR` |
+  | `sd_d0` | number in a cell | as for `SECTION_DEFLECTION_LINEAR` | Standard deviation of d0, same unit; an empty cell counts as 0. | as for `SECTION_DEFLECTION_LINEAR` |
+  | `sd_d1` | number in a cell | as for `SECTION_DEFLECTION_LINEAR` | Standard deviation of d1, same unit; an empty cell counts as 0. | as for `SECTION_DEFLECTION_LINEAR` |
+  | `sd_d2` | number in a cell | as for `SECTION_DEFLECTION_LINEAR` | Standard deviation of d2, same unit; an empty cell counts as 0. | as for `SECTION_DEFLECTION_LINEAR` |
+  | `sd_d3` | number in a cell | as for `SECTION_DEFLECTION_LINEAR` | Standard deviation of d3, same unit; an empty cell counts as 0. | as for `SECTION_DEFLECTION_LINEAR` |
+  | `sd_d4` | number in a cell | as for `SECTION_DEFLECTION_LINEAR` | Standard deviation of d4, same unit; an empty cell counts as 0. | as for `SECTION_DEFLECTION_LINEAR` |
+  | `sd_d5` | number in a cell | as for `SECTION_DEFLECTION_LINEAR` | Standard deviation of d5, same unit; an empty cell counts as 0. | as for `SECTION_DEFLECTION_LINEAR` |
+  | `sd_e` | number in a cell | as for `SECTION_DEFLECTION_LINEAR` | Standard deviation of e, same unit; an empty cell counts as 0. | as for `SECTION_DEFLECTION_LINEAR` |
+  | `sd_i` | number in a cell | as for `SECTION_DEFLECTION_LINEAR` | Standard deviation of i, same unit; an empty cell counts as 0. | as for `SECTION_DEFLECTION_LINEAR` |
+  | `sd_w1` | number in a cell | as for `SECTION_DEFLECTION_LINEAR` | Standard deviation of w1, same unit; an empty cell counts as 0. | as for `SECTION_DEFLECTION_LINEAR` |
+  | `sd_w2` | number in a cell | as for `SECTION_DEFLECTION_LINEAR` | Standard deviation of w2, same unit; an empty cell counts as 0. | as for `SECTION_DEFLECTION_LINEAR` |
+  | `sd_a` | number in a cell | as for `SECTION_DEFLECTION_LINEAR` | Standard deviation of a, same unit; an empty cell counts as 0. | as for `SECTION_DEFLECTION_LINEAR` |
+  | `sd_b` | number in a cell | as for `SECTION_DEFLECTION_LINEAR` | Standard deviation of b, same unit; an empty cell counts as 0. | as for `SECTION_DEFLECTION_LINEAR` |
+  | `sd_l` | number in a cell | as for `SECTION_DEFLECTION_LINEAR` | Standard deviation of l, same unit; an empty cell counts as 0. | as for `SECTION_DEFLECTION_LINEAR` |
+  | `sd_x` | number in a cell | as for `SECTION_DEFLECTION_LINEAR` | Standard deviation of x, same unit; an empty cell counts as 0. | as for `SECTION_DEFLECTION_LINEAR` |
+
+- **Result:** A row for each output: value, std_dev, note. The value has the same bits as the result of `SECTION_DEFLECTION_LINEAR`. The note cell is empty, or holds the near_limit warning as text. An output that is not available has #N/A in the first two cells and the reason in the note cell.
+- **Errors:** A std_dev that is negative, infinite or not a number gives `#NUM!` with a reason that names std_dev. Other errors are the same as for `SECTION_DEFLECTION_LINEAR`.
+- **Example:** Enter `=FRAME.SECTION_DEFLECTION_LINEAR_U` with the same inputs as `SECTION_DEFLECTION_LINEAR` and one standard deviation cell for each input.
+
+### `SECTION_DEFLECTION_POINT_U`
+
+**In plain words:** The same as `SECTION_DEFLECTION_POINT`, with a standard deviation for each input. It gives value, std_dev and note for each output.
+
+- **Call:** `=FRAME.SECTION_DEFLECTION_POINT_U(d0, d1, d2, d3, d4, d5, e, i, p, a, l, x, sd_d0, sd_d1, sd_d2, sd_d3, sd_d4, sd_d5, sd_e, sd_i, sd_p, sd_a, sd_l, sd_x)`. Give the inputs of `SECTION_DEFLECTION_POINT` in the same order, then one standard deviation for each input in the same order. An empty standard deviation cell counts as 0.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `d0` | number in a cell | as for `SECTION_DEFLECTION_POINT` | Value of d0, as in SECTION_DEFLECTION_POINT. | as for `SECTION_DEFLECTION_POINT` |
+  | `d1` | number in a cell | as for `SECTION_DEFLECTION_POINT` | Value of d1, as in SECTION_DEFLECTION_POINT. | as for `SECTION_DEFLECTION_POINT` |
+  | `d2` | number in a cell | as for `SECTION_DEFLECTION_POINT` | Value of d2, as in SECTION_DEFLECTION_POINT. | as for `SECTION_DEFLECTION_POINT` |
+  | `d3` | number in a cell | as for `SECTION_DEFLECTION_POINT` | Value of d3, as in SECTION_DEFLECTION_POINT. | as for `SECTION_DEFLECTION_POINT` |
+  | `d4` | number in a cell | as for `SECTION_DEFLECTION_POINT` | Value of d4, as in SECTION_DEFLECTION_POINT. | as for `SECTION_DEFLECTION_POINT` |
+  | `d5` | number in a cell | as for `SECTION_DEFLECTION_POINT` | Value of d5, as in SECTION_DEFLECTION_POINT. | as for `SECTION_DEFLECTION_POINT` |
+  | `e` | number in a cell | as for `SECTION_DEFLECTION_POINT` | Value of e, as in SECTION_DEFLECTION_POINT. | as for `SECTION_DEFLECTION_POINT` |
+  | `i` | number in a cell | as for `SECTION_DEFLECTION_POINT` | Value of i, as in SECTION_DEFLECTION_POINT. | as for `SECTION_DEFLECTION_POINT` |
+  | `p` | number in a cell | as for `SECTION_DEFLECTION_POINT` | Value of p, as in SECTION_DEFLECTION_POINT. | as for `SECTION_DEFLECTION_POINT` |
+  | `a` | number in a cell | as for `SECTION_DEFLECTION_POINT` | Value of a, as in SECTION_DEFLECTION_POINT. | as for `SECTION_DEFLECTION_POINT` |
+  | `l` | number in a cell | as for `SECTION_DEFLECTION_POINT` | Value of l, as in SECTION_DEFLECTION_POINT. | as for `SECTION_DEFLECTION_POINT` |
+  | `x` | number in a cell | as for `SECTION_DEFLECTION_POINT` | Value of x, as in SECTION_DEFLECTION_POINT. | as for `SECTION_DEFLECTION_POINT` |
+  | `sd_d0` | number in a cell | as for `SECTION_DEFLECTION_POINT` | Standard deviation of d0, same unit; an empty cell counts as 0. | as for `SECTION_DEFLECTION_POINT` |
+  | `sd_d1` | number in a cell | as for `SECTION_DEFLECTION_POINT` | Standard deviation of d1, same unit; an empty cell counts as 0. | as for `SECTION_DEFLECTION_POINT` |
+  | `sd_d2` | number in a cell | as for `SECTION_DEFLECTION_POINT` | Standard deviation of d2, same unit; an empty cell counts as 0. | as for `SECTION_DEFLECTION_POINT` |
+  | `sd_d3` | number in a cell | as for `SECTION_DEFLECTION_POINT` | Standard deviation of d3, same unit; an empty cell counts as 0. | as for `SECTION_DEFLECTION_POINT` |
+  | `sd_d4` | number in a cell | as for `SECTION_DEFLECTION_POINT` | Standard deviation of d4, same unit; an empty cell counts as 0. | as for `SECTION_DEFLECTION_POINT` |
+  | `sd_d5` | number in a cell | as for `SECTION_DEFLECTION_POINT` | Standard deviation of d5, same unit; an empty cell counts as 0. | as for `SECTION_DEFLECTION_POINT` |
+  | `sd_e` | number in a cell | as for `SECTION_DEFLECTION_POINT` | Standard deviation of e, same unit; an empty cell counts as 0. | as for `SECTION_DEFLECTION_POINT` |
+  | `sd_i` | number in a cell | as for `SECTION_DEFLECTION_POINT` | Standard deviation of i, same unit; an empty cell counts as 0. | as for `SECTION_DEFLECTION_POINT` |
+  | `sd_p` | number in a cell | as for `SECTION_DEFLECTION_POINT` | Standard deviation of p, same unit; an empty cell counts as 0. | as for `SECTION_DEFLECTION_POINT` |
+  | `sd_a` | number in a cell | as for `SECTION_DEFLECTION_POINT` | Standard deviation of a, same unit; an empty cell counts as 0. | as for `SECTION_DEFLECTION_POINT` |
+  | `sd_l` | number in a cell | as for `SECTION_DEFLECTION_POINT` | Standard deviation of l, same unit; an empty cell counts as 0. | as for `SECTION_DEFLECTION_POINT` |
+  | `sd_x` | number in a cell | as for `SECTION_DEFLECTION_POINT` | Standard deviation of x, same unit; an empty cell counts as 0. | as for `SECTION_DEFLECTION_POINT` |
+
+- **Result:** A row for each output: value, std_dev, note. The value has the same bits as the result of `SECTION_DEFLECTION_POINT`. The note cell is empty, or holds the near_limit warning as text. An output that is not available has #N/A in the first two cells and the reason in the note cell.
+- **Errors:** A std_dev that is negative, infinite or not a number gives `#NUM!` with a reason that names std_dev. Other errors are the same as for `SECTION_DEFLECTION_POINT`.
+- **Example:** Enter `=FRAME.SECTION_DEFLECTION_POINT_U` with the same inputs as `SECTION_DEFLECTION_POINT` and one standard deviation cell for each input.
+
+### `SECTION_DEFLECTION_U`
+
+**In plain words:** The same as `SECTION_DEFLECTION`, with a standard deviation for each input. It gives value, std_dev and note for each output.
+
+- **Call:** `=FRAME.SECTION_DEFLECTION_U(d0, d1, d2, d3, d4, d5, e, i, w, l, x, sd_d0, sd_d1, sd_d2, sd_d3, sd_d4, sd_d5, sd_e, sd_i, sd_w, sd_l, sd_x)`. Give the inputs of `SECTION_DEFLECTION` in the same order, then one standard deviation for each input in the same order. An empty standard deviation cell counts as 0.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `d0` | number in a cell | as for `SECTION_DEFLECTION` | Value of d0, as in SECTION_DEFLECTION. | as for `SECTION_DEFLECTION` |
+  | `d1` | number in a cell | as for `SECTION_DEFLECTION` | Value of d1, as in SECTION_DEFLECTION. | as for `SECTION_DEFLECTION` |
+  | `d2` | number in a cell | as for `SECTION_DEFLECTION` | Value of d2, as in SECTION_DEFLECTION. | as for `SECTION_DEFLECTION` |
+  | `d3` | number in a cell | as for `SECTION_DEFLECTION` | Value of d3, as in SECTION_DEFLECTION. | as for `SECTION_DEFLECTION` |
+  | `d4` | number in a cell | as for `SECTION_DEFLECTION` | Value of d4, as in SECTION_DEFLECTION. | as for `SECTION_DEFLECTION` |
+  | `d5` | number in a cell | as for `SECTION_DEFLECTION` | Value of d5, as in SECTION_DEFLECTION. | as for `SECTION_DEFLECTION` |
+  | `e` | number in a cell | as for `SECTION_DEFLECTION` | Value of e, as in SECTION_DEFLECTION. | as for `SECTION_DEFLECTION` |
+  | `i` | number in a cell | as for `SECTION_DEFLECTION` | Value of i, as in SECTION_DEFLECTION. | as for `SECTION_DEFLECTION` |
+  | `w` | number in a cell | as for `SECTION_DEFLECTION` | Value of w, as in SECTION_DEFLECTION. | as for `SECTION_DEFLECTION` |
+  | `l` | number in a cell | as for `SECTION_DEFLECTION` | Value of l, as in SECTION_DEFLECTION. | as for `SECTION_DEFLECTION` |
+  | `x` | number in a cell | as for `SECTION_DEFLECTION` | Value of x, as in SECTION_DEFLECTION. | as for `SECTION_DEFLECTION` |
+  | `sd_d0` | number in a cell | as for `SECTION_DEFLECTION` | Standard deviation of d0, same unit; an empty cell counts as 0. | as for `SECTION_DEFLECTION` |
+  | `sd_d1` | number in a cell | as for `SECTION_DEFLECTION` | Standard deviation of d1, same unit; an empty cell counts as 0. | as for `SECTION_DEFLECTION` |
+  | `sd_d2` | number in a cell | as for `SECTION_DEFLECTION` | Standard deviation of d2, same unit; an empty cell counts as 0. | as for `SECTION_DEFLECTION` |
+  | `sd_d3` | number in a cell | as for `SECTION_DEFLECTION` | Standard deviation of d3, same unit; an empty cell counts as 0. | as for `SECTION_DEFLECTION` |
+  | `sd_d4` | number in a cell | as for `SECTION_DEFLECTION` | Standard deviation of d4, same unit; an empty cell counts as 0. | as for `SECTION_DEFLECTION` |
+  | `sd_d5` | number in a cell | as for `SECTION_DEFLECTION` | Standard deviation of d5, same unit; an empty cell counts as 0. | as for `SECTION_DEFLECTION` |
+  | `sd_e` | number in a cell | as for `SECTION_DEFLECTION` | Standard deviation of e, same unit; an empty cell counts as 0. | as for `SECTION_DEFLECTION` |
+  | `sd_i` | number in a cell | as for `SECTION_DEFLECTION` | Standard deviation of i, same unit; an empty cell counts as 0. | as for `SECTION_DEFLECTION` |
+  | `sd_w` | number in a cell | as for `SECTION_DEFLECTION` | Standard deviation of w, same unit; an empty cell counts as 0. | as for `SECTION_DEFLECTION` |
+  | `sd_l` | number in a cell | as for `SECTION_DEFLECTION` | Standard deviation of l, same unit; an empty cell counts as 0. | as for `SECTION_DEFLECTION` |
+  | `sd_x` | number in a cell | as for `SECTION_DEFLECTION` | Standard deviation of x, same unit; an empty cell counts as 0. | as for `SECTION_DEFLECTION` |
+
+- **Result:** A row for each output: value, std_dev, note. The value has the same bits as the result of `SECTION_DEFLECTION`. The note cell is empty, or holds the near_limit warning as text. An output that is not available has #N/A in the first two cells and the reason in the note cell.
+- **Errors:** A std_dev that is negative, infinite or not a number gives `#NUM!` with a reason that names std_dev. Other errors are the same as for `SECTION_DEFLECTION`.
+- **Example:** Enter `=FRAME.SECTION_DEFLECTION_U` with the same inputs as `SECTION_DEFLECTION` and one standard deviation cell for each input.
+
+### `SECTION_FORCES_COUPLE_U`
+
+**In plain words:** The same as `SECTION_FORCES_COUPLE`, with a standard deviation for each input. It gives value, std_dev and note for each output.
+
+- **Call:** `=FRAME.SECTION_FORCES_COUPLE_U(q0, q1, q2, q3, q4, q5, m, a, l, x, sd_q0, sd_q1, sd_q2, sd_q3, sd_q4, sd_q5, sd_m, sd_a, sd_l, sd_x)`. Give the inputs of `SECTION_FORCES_COUPLE` in the same order, then one standard deviation for each input in the same order. An empty standard deviation cell counts as 0.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `q0` | number in a cell | as for `SECTION_FORCES_COUPLE` | Value of q0, as in SECTION_FORCES_COUPLE. | as for `SECTION_FORCES_COUPLE` |
+  | `q1` | number in a cell | as for `SECTION_FORCES_COUPLE` | Value of q1, as in SECTION_FORCES_COUPLE. | as for `SECTION_FORCES_COUPLE` |
+  | `q2` | number in a cell | as for `SECTION_FORCES_COUPLE` | Value of q2, as in SECTION_FORCES_COUPLE. | as for `SECTION_FORCES_COUPLE` |
+  | `q3` | number in a cell | as for `SECTION_FORCES_COUPLE` | Value of q3, as in SECTION_FORCES_COUPLE. | as for `SECTION_FORCES_COUPLE` |
+  | `q4` | number in a cell | as for `SECTION_FORCES_COUPLE` | Value of q4, as in SECTION_FORCES_COUPLE. | as for `SECTION_FORCES_COUPLE` |
+  | `q5` | number in a cell | as for `SECTION_FORCES_COUPLE` | Value of q5, as in SECTION_FORCES_COUPLE. | as for `SECTION_FORCES_COUPLE` |
+  | `m` | number in a cell | as for `SECTION_FORCES_COUPLE` | Value of m, as in SECTION_FORCES_COUPLE. | as for `SECTION_FORCES_COUPLE` |
+  | `a` | number in a cell | as for `SECTION_FORCES_COUPLE` | Value of a, as in SECTION_FORCES_COUPLE. | as for `SECTION_FORCES_COUPLE` |
+  | `l` | number in a cell | as for `SECTION_FORCES_COUPLE` | Value of l, as in SECTION_FORCES_COUPLE. | as for `SECTION_FORCES_COUPLE` |
+  | `x` | number in a cell | as for `SECTION_FORCES_COUPLE` | Value of x, as in SECTION_FORCES_COUPLE. | as for `SECTION_FORCES_COUPLE` |
+  | `sd_q0` | number in a cell | as for `SECTION_FORCES_COUPLE` | Standard deviation of q0, same unit; an empty cell counts as 0. | as for `SECTION_FORCES_COUPLE` |
+  | `sd_q1` | number in a cell | as for `SECTION_FORCES_COUPLE` | Standard deviation of q1, same unit; an empty cell counts as 0. | as for `SECTION_FORCES_COUPLE` |
+  | `sd_q2` | number in a cell | as for `SECTION_FORCES_COUPLE` | Standard deviation of q2, same unit; an empty cell counts as 0. | as for `SECTION_FORCES_COUPLE` |
+  | `sd_q3` | number in a cell | as for `SECTION_FORCES_COUPLE` | Standard deviation of q3, same unit; an empty cell counts as 0. | as for `SECTION_FORCES_COUPLE` |
+  | `sd_q4` | number in a cell | as for `SECTION_FORCES_COUPLE` | Standard deviation of q4, same unit; an empty cell counts as 0. | as for `SECTION_FORCES_COUPLE` |
+  | `sd_q5` | number in a cell | as for `SECTION_FORCES_COUPLE` | Standard deviation of q5, same unit; an empty cell counts as 0. | as for `SECTION_FORCES_COUPLE` |
+  | `sd_m` | number in a cell | as for `SECTION_FORCES_COUPLE` | Standard deviation of m, same unit; an empty cell counts as 0. | as for `SECTION_FORCES_COUPLE` |
+  | `sd_a` | number in a cell | as for `SECTION_FORCES_COUPLE` | Standard deviation of a, same unit; an empty cell counts as 0. | as for `SECTION_FORCES_COUPLE` |
+  | `sd_l` | number in a cell | as for `SECTION_FORCES_COUPLE` | Standard deviation of l, same unit; an empty cell counts as 0. | as for `SECTION_FORCES_COUPLE` |
+  | `sd_x` | number in a cell | as for `SECTION_FORCES_COUPLE` | Standard deviation of x, same unit; an empty cell counts as 0. | as for `SECTION_FORCES_COUPLE` |
+
+- **Result:** A row for each output: value, std_dev, note. The value has the same bits as the result of `SECTION_FORCES_COUPLE`. The note cell is empty, or holds the near_limit warning as text. An output that is not available has #N/A in the first two cells and the reason in the note cell.
+- **Errors:** A std_dev that is negative, infinite or not a number gives `#NUM!` with a reason that names std_dev. Other errors are the same as for `SECTION_FORCES_COUPLE`.
+- **Example:** Enter `=FRAME.SECTION_FORCES_COUPLE_U` with the same inputs as `SECTION_FORCES_COUPLE` and one standard deviation cell for each input.
+
+### `SECTION_FORCES_LINEAR_U`
+
+**In plain words:** The same as `SECTION_FORCES_LINEAR`, with a standard deviation for each input. It gives value, std_dev and note for each output.
+
+- **Call:** `=FRAME.SECTION_FORCES_LINEAR_U(q0, q1, q2, q3, q4, q5, w1, w2, a, b, l, x, sd_q0, sd_q1, sd_q2, sd_q3, sd_q4, sd_q5, sd_w1, sd_w2, sd_a, sd_b, sd_l, sd_x)`. Give the inputs of `SECTION_FORCES_LINEAR` in the same order, then one standard deviation for each input in the same order. An empty standard deviation cell counts as 0.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `q0` | number in a cell | as for `SECTION_FORCES_LINEAR` | Value of q0, as in SECTION_FORCES_LINEAR. | as for `SECTION_FORCES_LINEAR` |
+  | `q1` | number in a cell | as for `SECTION_FORCES_LINEAR` | Value of q1, as in SECTION_FORCES_LINEAR. | as for `SECTION_FORCES_LINEAR` |
+  | `q2` | number in a cell | as for `SECTION_FORCES_LINEAR` | Value of q2, as in SECTION_FORCES_LINEAR. | as for `SECTION_FORCES_LINEAR` |
+  | `q3` | number in a cell | as for `SECTION_FORCES_LINEAR` | Value of q3, as in SECTION_FORCES_LINEAR. | as for `SECTION_FORCES_LINEAR` |
+  | `q4` | number in a cell | as for `SECTION_FORCES_LINEAR` | Value of q4, as in SECTION_FORCES_LINEAR. | as for `SECTION_FORCES_LINEAR` |
+  | `q5` | number in a cell | as for `SECTION_FORCES_LINEAR` | Value of q5, as in SECTION_FORCES_LINEAR. | as for `SECTION_FORCES_LINEAR` |
+  | `w1` | number in a cell | as for `SECTION_FORCES_LINEAR` | Value of w1, as in SECTION_FORCES_LINEAR. | as for `SECTION_FORCES_LINEAR` |
+  | `w2` | number in a cell | as for `SECTION_FORCES_LINEAR` | Value of w2, as in SECTION_FORCES_LINEAR. | as for `SECTION_FORCES_LINEAR` |
+  | `a` | number in a cell | as for `SECTION_FORCES_LINEAR` | Value of a, as in SECTION_FORCES_LINEAR. | as for `SECTION_FORCES_LINEAR` |
+  | `b` | number in a cell | as for `SECTION_FORCES_LINEAR` | Value of b, as in SECTION_FORCES_LINEAR. | as for `SECTION_FORCES_LINEAR` |
+  | `l` | number in a cell | as for `SECTION_FORCES_LINEAR` | Value of l, as in SECTION_FORCES_LINEAR. | as for `SECTION_FORCES_LINEAR` |
+  | `x` | number in a cell | as for `SECTION_FORCES_LINEAR` | Value of x, as in SECTION_FORCES_LINEAR. | as for `SECTION_FORCES_LINEAR` |
+  | `sd_q0` | number in a cell | as for `SECTION_FORCES_LINEAR` | Standard deviation of q0, same unit; an empty cell counts as 0. | as for `SECTION_FORCES_LINEAR` |
+  | `sd_q1` | number in a cell | as for `SECTION_FORCES_LINEAR` | Standard deviation of q1, same unit; an empty cell counts as 0. | as for `SECTION_FORCES_LINEAR` |
+  | `sd_q2` | number in a cell | as for `SECTION_FORCES_LINEAR` | Standard deviation of q2, same unit; an empty cell counts as 0. | as for `SECTION_FORCES_LINEAR` |
+  | `sd_q3` | number in a cell | as for `SECTION_FORCES_LINEAR` | Standard deviation of q3, same unit; an empty cell counts as 0. | as for `SECTION_FORCES_LINEAR` |
+  | `sd_q4` | number in a cell | as for `SECTION_FORCES_LINEAR` | Standard deviation of q4, same unit; an empty cell counts as 0. | as for `SECTION_FORCES_LINEAR` |
+  | `sd_q5` | number in a cell | as for `SECTION_FORCES_LINEAR` | Standard deviation of q5, same unit; an empty cell counts as 0. | as for `SECTION_FORCES_LINEAR` |
+  | `sd_w1` | number in a cell | as for `SECTION_FORCES_LINEAR` | Standard deviation of w1, same unit; an empty cell counts as 0. | as for `SECTION_FORCES_LINEAR` |
+  | `sd_w2` | number in a cell | as for `SECTION_FORCES_LINEAR` | Standard deviation of w2, same unit; an empty cell counts as 0. | as for `SECTION_FORCES_LINEAR` |
+  | `sd_a` | number in a cell | as for `SECTION_FORCES_LINEAR` | Standard deviation of a, same unit; an empty cell counts as 0. | as for `SECTION_FORCES_LINEAR` |
+  | `sd_b` | number in a cell | as for `SECTION_FORCES_LINEAR` | Standard deviation of b, same unit; an empty cell counts as 0. | as for `SECTION_FORCES_LINEAR` |
+  | `sd_l` | number in a cell | as for `SECTION_FORCES_LINEAR` | Standard deviation of l, same unit; an empty cell counts as 0. | as for `SECTION_FORCES_LINEAR` |
+  | `sd_x` | number in a cell | as for `SECTION_FORCES_LINEAR` | Standard deviation of x, same unit; an empty cell counts as 0. | as for `SECTION_FORCES_LINEAR` |
+
+- **Result:** A row for each output: value, std_dev, note. The value has the same bits as the result of `SECTION_FORCES_LINEAR`. The note cell is empty, or holds the near_limit warning as text. An output that is not available has #N/A in the first two cells and the reason in the note cell.
+- **Errors:** A std_dev that is negative, infinite or not a number gives `#NUM!` with a reason that names std_dev. Other errors are the same as for `SECTION_FORCES_LINEAR`.
+- **Example:** Enter `=FRAME.SECTION_FORCES_LINEAR_U` with the same inputs as `SECTION_FORCES_LINEAR` and one standard deviation cell for each input.
+
+### `SECTION_FORCES_POINT_U`
+
+**In plain words:** The same as `SECTION_FORCES_POINT`, with a standard deviation for each input. It gives value, std_dev and note for each output.
+
+- **Call:** `=FRAME.SECTION_FORCES_POINT_U(q0, q1, q2, q3, q4, q5, p, a, l, x, sd_q0, sd_q1, sd_q2, sd_q3, sd_q4, sd_q5, sd_p, sd_a, sd_l, sd_x)`. Give the inputs of `SECTION_FORCES_POINT` in the same order, then one standard deviation for each input in the same order. An empty standard deviation cell counts as 0.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `q0` | number in a cell | as for `SECTION_FORCES_POINT` | Value of q0, as in SECTION_FORCES_POINT. | as for `SECTION_FORCES_POINT` |
+  | `q1` | number in a cell | as for `SECTION_FORCES_POINT` | Value of q1, as in SECTION_FORCES_POINT. | as for `SECTION_FORCES_POINT` |
+  | `q2` | number in a cell | as for `SECTION_FORCES_POINT` | Value of q2, as in SECTION_FORCES_POINT. | as for `SECTION_FORCES_POINT` |
+  | `q3` | number in a cell | as for `SECTION_FORCES_POINT` | Value of q3, as in SECTION_FORCES_POINT. | as for `SECTION_FORCES_POINT` |
+  | `q4` | number in a cell | as for `SECTION_FORCES_POINT` | Value of q4, as in SECTION_FORCES_POINT. | as for `SECTION_FORCES_POINT` |
+  | `q5` | number in a cell | as for `SECTION_FORCES_POINT` | Value of q5, as in SECTION_FORCES_POINT. | as for `SECTION_FORCES_POINT` |
+  | `p` | number in a cell | as for `SECTION_FORCES_POINT` | Value of p, as in SECTION_FORCES_POINT. | as for `SECTION_FORCES_POINT` |
+  | `a` | number in a cell | as for `SECTION_FORCES_POINT` | Value of a, as in SECTION_FORCES_POINT. | as for `SECTION_FORCES_POINT` |
+  | `l` | number in a cell | as for `SECTION_FORCES_POINT` | Value of l, as in SECTION_FORCES_POINT. | as for `SECTION_FORCES_POINT` |
+  | `x` | number in a cell | as for `SECTION_FORCES_POINT` | Value of x, as in SECTION_FORCES_POINT. | as for `SECTION_FORCES_POINT` |
+  | `sd_q0` | number in a cell | as for `SECTION_FORCES_POINT` | Standard deviation of q0, same unit; an empty cell counts as 0. | as for `SECTION_FORCES_POINT` |
+  | `sd_q1` | number in a cell | as for `SECTION_FORCES_POINT` | Standard deviation of q1, same unit; an empty cell counts as 0. | as for `SECTION_FORCES_POINT` |
+  | `sd_q2` | number in a cell | as for `SECTION_FORCES_POINT` | Standard deviation of q2, same unit; an empty cell counts as 0. | as for `SECTION_FORCES_POINT` |
+  | `sd_q3` | number in a cell | as for `SECTION_FORCES_POINT` | Standard deviation of q3, same unit; an empty cell counts as 0. | as for `SECTION_FORCES_POINT` |
+  | `sd_q4` | number in a cell | as for `SECTION_FORCES_POINT` | Standard deviation of q4, same unit; an empty cell counts as 0. | as for `SECTION_FORCES_POINT` |
+  | `sd_q5` | number in a cell | as for `SECTION_FORCES_POINT` | Standard deviation of q5, same unit; an empty cell counts as 0. | as for `SECTION_FORCES_POINT` |
+  | `sd_p` | number in a cell | as for `SECTION_FORCES_POINT` | Standard deviation of p, same unit; an empty cell counts as 0. | as for `SECTION_FORCES_POINT` |
+  | `sd_a` | number in a cell | as for `SECTION_FORCES_POINT` | Standard deviation of a, same unit; an empty cell counts as 0. | as for `SECTION_FORCES_POINT` |
+  | `sd_l` | number in a cell | as for `SECTION_FORCES_POINT` | Standard deviation of l, same unit; an empty cell counts as 0. | as for `SECTION_FORCES_POINT` |
+  | `sd_x` | number in a cell | as for `SECTION_FORCES_POINT` | Standard deviation of x, same unit; an empty cell counts as 0. | as for `SECTION_FORCES_POINT` |
+
+- **Result:** A row for each output: value, std_dev, note. The value has the same bits as the result of `SECTION_FORCES_POINT`. The note cell is empty, or holds the near_limit warning as text. An output that is not available has #N/A in the first two cells and the reason in the note cell.
+- **Errors:** A std_dev that is negative, infinite or not a number gives `#NUM!` with a reason that names std_dev. Other errors are the same as for `SECTION_FORCES_POINT`.
+- **Example:** Enter `=FRAME.SECTION_FORCES_POINT_U` with the same inputs as `SECTION_FORCES_POINT` and one standard deviation cell for each input.
+
+### `SECTION_FORCES_U`
+
+**In plain words:** The same as `SECTION_FORCES`, with a standard deviation for each input. It gives value, std_dev and note for each output.
+
+- **Call:** `=FRAME.SECTION_FORCES_U(q0, q1, q2, q3, q4, q5, w, n, l, x, sd_q0, sd_q1, sd_q2, sd_q3, sd_q4, sd_q5, sd_w, sd_n, sd_l, sd_x)`. Give the inputs of `SECTION_FORCES` in the same order, then one standard deviation for each input in the same order. An empty standard deviation cell counts as 0.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `q0` | number in a cell | as for `SECTION_FORCES` | Value of q0, as in SECTION_FORCES. | as for `SECTION_FORCES` |
+  | `q1` | number in a cell | as for `SECTION_FORCES` | Value of q1, as in SECTION_FORCES. | as for `SECTION_FORCES` |
+  | `q2` | number in a cell | as for `SECTION_FORCES` | Value of q2, as in SECTION_FORCES. | as for `SECTION_FORCES` |
+  | `q3` | number in a cell | as for `SECTION_FORCES` | Value of q3, as in SECTION_FORCES. | as for `SECTION_FORCES` |
+  | `q4` | number in a cell | as for `SECTION_FORCES` | Value of q4, as in SECTION_FORCES. | as for `SECTION_FORCES` |
+  | `q5` | number in a cell | as for `SECTION_FORCES` | Value of q5, as in SECTION_FORCES. | as for `SECTION_FORCES` |
+  | `w` | number in a cell | as for `SECTION_FORCES` | Value of w, as in SECTION_FORCES. | as for `SECTION_FORCES` |
+  | `n` | number in a cell | as for `SECTION_FORCES` | Value of n, as in SECTION_FORCES. | as for `SECTION_FORCES` |
+  | `l` | number in a cell | as for `SECTION_FORCES` | Value of l, as in SECTION_FORCES. | as for `SECTION_FORCES` |
+  | `x` | number in a cell | as for `SECTION_FORCES` | Value of x, as in SECTION_FORCES. | as for `SECTION_FORCES` |
+  | `sd_q0` | number in a cell | as for `SECTION_FORCES` | Standard deviation of q0, same unit; an empty cell counts as 0. | as for `SECTION_FORCES` |
+  | `sd_q1` | number in a cell | as for `SECTION_FORCES` | Standard deviation of q1, same unit; an empty cell counts as 0. | as for `SECTION_FORCES` |
+  | `sd_q2` | number in a cell | as for `SECTION_FORCES` | Standard deviation of q2, same unit; an empty cell counts as 0. | as for `SECTION_FORCES` |
+  | `sd_q3` | number in a cell | as for `SECTION_FORCES` | Standard deviation of q3, same unit; an empty cell counts as 0. | as for `SECTION_FORCES` |
+  | `sd_q4` | number in a cell | as for `SECTION_FORCES` | Standard deviation of q4, same unit; an empty cell counts as 0. | as for `SECTION_FORCES` |
+  | `sd_q5` | number in a cell | as for `SECTION_FORCES` | Standard deviation of q5, same unit; an empty cell counts as 0. | as for `SECTION_FORCES` |
+  | `sd_w` | number in a cell | as for `SECTION_FORCES` | Standard deviation of w, same unit; an empty cell counts as 0. | as for `SECTION_FORCES` |
+  | `sd_n` | number in a cell | as for `SECTION_FORCES` | Standard deviation of n, same unit; an empty cell counts as 0. | as for `SECTION_FORCES` |
+  | `sd_l` | number in a cell | as for `SECTION_FORCES` | Standard deviation of l, same unit; an empty cell counts as 0. | as for `SECTION_FORCES` |
+  | `sd_x` | number in a cell | as for `SECTION_FORCES` | Standard deviation of x, same unit; an empty cell counts as 0. | as for `SECTION_FORCES` |
+
+- **Result:** A row for each output: value, std_dev, note. The value has the same bits as the result of `SECTION_FORCES`. The note cell is empty, or holds the near_limit warning as text. An output that is not available has #N/A in the first two cells and the reason in the note cell.
+- **Errors:** A std_dev that is negative, infinite or not a number gives `#NUM!` with a reason that names std_dev. Other errors are the same as for `SECTION_FORCES`.
+- **Example:** Enter `=FRAME.SECTION_FORCES_U` with the same inputs as `SECTION_FORCES` and one standard deviation cell for each input.
+
+### `SPRING_FIXED_END_U`
+
+**In plain words:** The same as `SPRING_FIXED_END`, with a standard deviation for each input. It gives value, std_dev and note for each output.
+
+- **Call:** `=FRAME.SPRING_FIXED_END_U(e, i, l, k1, k2, f0, f1, f2, f3, f4, f5, sd_e, sd_i, sd_l, sd_k1, sd_k2, sd_f0, sd_f1, sd_f2, sd_f3, sd_f4, sd_f5)`. Give the inputs of `SPRING_FIXED_END` in the same order, then one standard deviation for each input in the same order. An empty standard deviation cell counts as 0.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `e` | number in a cell | as for `SPRING_FIXED_END` | Value of e, as in SPRING_FIXED_END. | as for `SPRING_FIXED_END` |
+  | `i` | number in a cell | as for `SPRING_FIXED_END` | Value of i, as in SPRING_FIXED_END. | as for `SPRING_FIXED_END` |
+  | `l` | number in a cell | as for `SPRING_FIXED_END` | Value of l, as in SPRING_FIXED_END. | as for `SPRING_FIXED_END` |
+  | `k1` | number in a cell | as for `SPRING_FIXED_END` | Value of k1, as in SPRING_FIXED_END. | as for `SPRING_FIXED_END` |
+  | `k2` | number in a cell | as for `SPRING_FIXED_END` | Value of k2, as in SPRING_FIXED_END. | as for `SPRING_FIXED_END` |
+  | `f0` | number in a cell | as for `SPRING_FIXED_END` | Value of f0, as in SPRING_FIXED_END. | as for `SPRING_FIXED_END` |
+  | `f1` | number in a cell | as for `SPRING_FIXED_END` | Value of f1, as in SPRING_FIXED_END. | as for `SPRING_FIXED_END` |
+  | `f2` | number in a cell | as for `SPRING_FIXED_END` | Value of f2, as in SPRING_FIXED_END. | as for `SPRING_FIXED_END` |
+  | `f3` | number in a cell | as for `SPRING_FIXED_END` | Value of f3, as in SPRING_FIXED_END. | as for `SPRING_FIXED_END` |
+  | `f4` | number in a cell | as for `SPRING_FIXED_END` | Value of f4, as in SPRING_FIXED_END. | as for `SPRING_FIXED_END` |
+  | `f5` | number in a cell | as for `SPRING_FIXED_END` | Value of f5, as in SPRING_FIXED_END. | as for `SPRING_FIXED_END` |
+  | `sd_e` | number in a cell | as for `SPRING_FIXED_END` | Standard deviation of e, same unit; an empty cell counts as 0. | as for `SPRING_FIXED_END` |
+  | `sd_i` | number in a cell | as for `SPRING_FIXED_END` | Standard deviation of i, same unit; an empty cell counts as 0. | as for `SPRING_FIXED_END` |
+  | `sd_l` | number in a cell | as for `SPRING_FIXED_END` | Standard deviation of l, same unit; an empty cell counts as 0. | as for `SPRING_FIXED_END` |
+  | `sd_k1` | number in a cell | as for `SPRING_FIXED_END` | Standard deviation of k1, same unit; an empty cell counts as 0. | as for `SPRING_FIXED_END` |
+  | `sd_k2` | number in a cell | as for `SPRING_FIXED_END` | Standard deviation of k2, same unit; an empty cell counts as 0. | as for `SPRING_FIXED_END` |
+  | `sd_f0` | number in a cell | as for `SPRING_FIXED_END` | Standard deviation of f0, same unit; an empty cell counts as 0. | as for `SPRING_FIXED_END` |
+  | `sd_f1` | number in a cell | as for `SPRING_FIXED_END` | Standard deviation of f1, same unit; an empty cell counts as 0. | as for `SPRING_FIXED_END` |
+  | `sd_f2` | number in a cell | as for `SPRING_FIXED_END` | Standard deviation of f2, same unit; an empty cell counts as 0. | as for `SPRING_FIXED_END` |
+  | `sd_f3` | number in a cell | as for `SPRING_FIXED_END` | Standard deviation of f3, same unit; an empty cell counts as 0. | as for `SPRING_FIXED_END` |
+  | `sd_f4` | number in a cell | as for `SPRING_FIXED_END` | Standard deviation of f4, same unit; an empty cell counts as 0. | as for `SPRING_FIXED_END` |
+  | `sd_f5` | number in a cell | as for `SPRING_FIXED_END` | Standard deviation of f5, same unit; an empty cell counts as 0. | as for `SPRING_FIXED_END` |
+
+- **Result:** A row for each output: value, std_dev, note. The value has the same bits as the result of `SPRING_FIXED_END`. The note cell is empty, or holds the near_limit warning as text. An output that is not available has #N/A in the first two cells and the reason in the note cell.
+- **Errors:** A std_dev that is negative, infinite or not a number gives `#NUM!` with a reason that names std_dev. Other errors are the same as for `SPRING_FIXED_END`.
+- **Example:** Enter `=FRAME.SPRING_FIXED_END_U` with the same inputs as `SPRING_FIXED_END` and one standard deviation cell for each input.
+
+### `SPRING_LOCAL_STIFFNESS_U`
+
+**In plain words:** The same as `SPRING_LOCAL_STIFFNESS`, with a standard deviation for each input. It gives value, std_dev and note for each output.
+
+- **Call:** `=FRAME.SPRING_LOCAL_STIFFNESS_U(e, a, i, l, k1, k2, sd_e, sd_a, sd_i, sd_l, sd_k1, sd_k2)`. Give the inputs of `SPRING_LOCAL_STIFFNESS` in the same order, then one standard deviation for each input in the same order. An empty standard deviation cell counts as 0.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `e` | number in a cell | as for `SPRING_LOCAL_STIFFNESS` | Value of e, as in SPRING_LOCAL_STIFFNESS. | as for `SPRING_LOCAL_STIFFNESS` |
+  | `a` | number in a cell | as for `SPRING_LOCAL_STIFFNESS` | Value of a, as in SPRING_LOCAL_STIFFNESS. | as for `SPRING_LOCAL_STIFFNESS` |
+  | `i` | number in a cell | as for `SPRING_LOCAL_STIFFNESS` | Value of i, as in SPRING_LOCAL_STIFFNESS. | as for `SPRING_LOCAL_STIFFNESS` |
+  | `l` | number in a cell | as for `SPRING_LOCAL_STIFFNESS` | Value of l, as in SPRING_LOCAL_STIFFNESS. | as for `SPRING_LOCAL_STIFFNESS` |
+  | `k1` | number in a cell | as for `SPRING_LOCAL_STIFFNESS` | Value of k1, as in SPRING_LOCAL_STIFFNESS. | as for `SPRING_LOCAL_STIFFNESS` |
+  | `k2` | number in a cell | as for `SPRING_LOCAL_STIFFNESS` | Value of k2, as in SPRING_LOCAL_STIFFNESS. | as for `SPRING_LOCAL_STIFFNESS` |
+  | `sd_e` | number in a cell | as for `SPRING_LOCAL_STIFFNESS` | Standard deviation of e, same unit; an empty cell counts as 0. | as for `SPRING_LOCAL_STIFFNESS` |
+  | `sd_a` | number in a cell | as for `SPRING_LOCAL_STIFFNESS` | Standard deviation of a, same unit; an empty cell counts as 0. | as for `SPRING_LOCAL_STIFFNESS` |
+  | `sd_i` | number in a cell | as for `SPRING_LOCAL_STIFFNESS` | Standard deviation of i, same unit; an empty cell counts as 0. | as for `SPRING_LOCAL_STIFFNESS` |
+  | `sd_l` | number in a cell | as for `SPRING_LOCAL_STIFFNESS` | Standard deviation of l, same unit; an empty cell counts as 0. | as for `SPRING_LOCAL_STIFFNESS` |
+  | `sd_k1` | number in a cell | as for `SPRING_LOCAL_STIFFNESS` | Standard deviation of k1, same unit; an empty cell counts as 0. | as for `SPRING_LOCAL_STIFFNESS` |
+  | `sd_k2` | number in a cell | as for `SPRING_LOCAL_STIFFNESS` | Standard deviation of k2, same unit; an empty cell counts as 0. | as for `SPRING_LOCAL_STIFFNESS` |
+
+- **Result:** A row for each output: value, std_dev, note. The value has the same bits as the result of `SPRING_LOCAL_STIFFNESS`. The note cell is empty, or holds the near_limit warning as text. An output that is not available has #N/A in the first two cells and the reason in the note cell.
+- **Errors:** A std_dev that is negative, infinite or not a number gives `#NUM!` with a reason that names std_dev. Other errors are the same as for `SPRING_LOCAL_STIFFNESS`.
+- **Example:** Enter `=FRAME.SPRING_LOCAL_STIFFNESS_U` with the same inputs as `SPRING_LOCAL_STIFFNESS` and one standard deviation cell for each input.
+
+### `TIMOSHENKO_GLOBAL_STIFFNESS_U`
+
+**In plain words:** The same as `TIMOSHENKO_GLOBAL_STIFFNESS`, with a standard deviation for each input. It gives value, std_dev and note for each output.
+
+- **Call:** `=FRAME.TIMOSHENKO_GLOBAL_STIFFNESS_U(e, g, a, a_shear, i, s0, s1, t0, t1, sd_e, sd_g, sd_a, sd_a_shear, sd_i, sd_s0, sd_s1, sd_t0, sd_t1)`. Give the inputs of `TIMOSHENKO_GLOBAL_STIFFNESS` in the same order, then one standard deviation for each input in the same order. An empty standard deviation cell counts as 0.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `e` | number in a cell | as for `TIMOSHENKO_GLOBAL_STIFFNESS` | Value of e, as in TIMOSHENKO_GLOBAL_STIFFNESS. | as for `TIMOSHENKO_GLOBAL_STIFFNESS` |
+  | `g` | number in a cell | as for `TIMOSHENKO_GLOBAL_STIFFNESS` | Value of g, as in TIMOSHENKO_GLOBAL_STIFFNESS. | as for `TIMOSHENKO_GLOBAL_STIFFNESS` |
+  | `a` | number in a cell | as for `TIMOSHENKO_GLOBAL_STIFFNESS` | Value of a, as in TIMOSHENKO_GLOBAL_STIFFNESS. | as for `TIMOSHENKO_GLOBAL_STIFFNESS` |
+  | `a_shear` | number in a cell | as for `TIMOSHENKO_GLOBAL_STIFFNESS` | Value of a_shear, as in TIMOSHENKO_GLOBAL_STIFFNESS. | as for `TIMOSHENKO_GLOBAL_STIFFNESS` |
+  | `i` | number in a cell | as for `TIMOSHENKO_GLOBAL_STIFFNESS` | Value of i, as in TIMOSHENKO_GLOBAL_STIFFNESS. | as for `TIMOSHENKO_GLOBAL_STIFFNESS` |
+  | `s0` | number in a cell | as for `TIMOSHENKO_GLOBAL_STIFFNESS` | Value of s0, as in TIMOSHENKO_GLOBAL_STIFFNESS. | as for `TIMOSHENKO_GLOBAL_STIFFNESS` |
+  | `s1` | number in a cell | as for `TIMOSHENKO_GLOBAL_STIFFNESS` | Value of s1, as in TIMOSHENKO_GLOBAL_STIFFNESS. | as for `TIMOSHENKO_GLOBAL_STIFFNESS` |
+  | `t0` | number in a cell | as for `TIMOSHENKO_GLOBAL_STIFFNESS` | Value of t0, as in TIMOSHENKO_GLOBAL_STIFFNESS. | as for `TIMOSHENKO_GLOBAL_STIFFNESS` |
+  | `t1` | number in a cell | as for `TIMOSHENKO_GLOBAL_STIFFNESS` | Value of t1, as in TIMOSHENKO_GLOBAL_STIFFNESS. | as for `TIMOSHENKO_GLOBAL_STIFFNESS` |
+  | `sd_e` | number in a cell | as for `TIMOSHENKO_GLOBAL_STIFFNESS` | Standard deviation of e, same unit; an empty cell counts as 0. | as for `TIMOSHENKO_GLOBAL_STIFFNESS` |
+  | `sd_g` | number in a cell | as for `TIMOSHENKO_GLOBAL_STIFFNESS` | Standard deviation of g, same unit; an empty cell counts as 0. | as for `TIMOSHENKO_GLOBAL_STIFFNESS` |
+  | `sd_a` | number in a cell | as for `TIMOSHENKO_GLOBAL_STIFFNESS` | Standard deviation of a, same unit; an empty cell counts as 0. | as for `TIMOSHENKO_GLOBAL_STIFFNESS` |
+  | `sd_a_shear` | number in a cell | as for `TIMOSHENKO_GLOBAL_STIFFNESS` | Standard deviation of a_shear, same unit; an empty cell counts as 0. | as for `TIMOSHENKO_GLOBAL_STIFFNESS` |
+  | `sd_i` | number in a cell | as for `TIMOSHENKO_GLOBAL_STIFFNESS` | Standard deviation of i, same unit; an empty cell counts as 0. | as for `TIMOSHENKO_GLOBAL_STIFFNESS` |
+  | `sd_s0` | number in a cell | as for `TIMOSHENKO_GLOBAL_STIFFNESS` | Standard deviation of s0, same unit; an empty cell counts as 0. | as for `TIMOSHENKO_GLOBAL_STIFFNESS` |
+  | `sd_s1` | number in a cell | as for `TIMOSHENKO_GLOBAL_STIFFNESS` | Standard deviation of s1, same unit; an empty cell counts as 0. | as for `TIMOSHENKO_GLOBAL_STIFFNESS` |
+  | `sd_t0` | number in a cell | as for `TIMOSHENKO_GLOBAL_STIFFNESS` | Standard deviation of t0, same unit; an empty cell counts as 0. | as for `TIMOSHENKO_GLOBAL_STIFFNESS` |
+  | `sd_t1` | number in a cell | as for `TIMOSHENKO_GLOBAL_STIFFNESS` | Standard deviation of t1, same unit; an empty cell counts as 0. | as for `TIMOSHENKO_GLOBAL_STIFFNESS` |
+
+- **Result:** A row for each output: value, std_dev, note. The value has the same bits as the result of `TIMOSHENKO_GLOBAL_STIFFNESS`. The note cell is empty, or holds the near_limit warning as text. An output that is not available has #N/A in the first two cells and the reason in the note cell.
+- **Errors:** A std_dev that is negative, infinite or not a number gives `#NUM!` with a reason that names std_dev. Other errors are the same as for `TIMOSHENKO_GLOBAL_STIFFNESS`.
+- **Example:** Enter `=FRAME.TIMOSHENKO_GLOBAL_STIFFNESS_U` with the same inputs as `TIMOSHENKO_GLOBAL_STIFFNESS` and one standard deviation cell for each input.
+
+### `TIMOSHENKO_LOCAL_STIFFNESS_U`
+
+**In plain words:** The same as `TIMOSHENKO_LOCAL_STIFFNESS`, with a standard deviation for each input. It gives value, std_dev and note for each output.
+
+- **Call:** `=FRAME.TIMOSHENKO_LOCAL_STIFFNESS_U(e, g, a, a_shear, i, l, sd_e, sd_g, sd_a, sd_a_shear, sd_i, sd_l)`. Give the inputs of `TIMOSHENKO_LOCAL_STIFFNESS` in the same order, then one standard deviation for each input in the same order. An empty standard deviation cell counts as 0.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `e` | number in a cell | as for `TIMOSHENKO_LOCAL_STIFFNESS` | Value of e, as in TIMOSHENKO_LOCAL_STIFFNESS. | as for `TIMOSHENKO_LOCAL_STIFFNESS` |
+  | `g` | number in a cell | as for `TIMOSHENKO_LOCAL_STIFFNESS` | Value of g, as in TIMOSHENKO_LOCAL_STIFFNESS. | as for `TIMOSHENKO_LOCAL_STIFFNESS` |
+  | `a` | number in a cell | as for `TIMOSHENKO_LOCAL_STIFFNESS` | Value of a, as in TIMOSHENKO_LOCAL_STIFFNESS. | as for `TIMOSHENKO_LOCAL_STIFFNESS` |
+  | `a_shear` | number in a cell | as for `TIMOSHENKO_LOCAL_STIFFNESS` | Value of a_shear, as in TIMOSHENKO_LOCAL_STIFFNESS. | as for `TIMOSHENKO_LOCAL_STIFFNESS` |
+  | `i` | number in a cell | as for `TIMOSHENKO_LOCAL_STIFFNESS` | Value of i, as in TIMOSHENKO_LOCAL_STIFFNESS. | as for `TIMOSHENKO_LOCAL_STIFFNESS` |
+  | `l` | number in a cell | as for `TIMOSHENKO_LOCAL_STIFFNESS` | Value of l, as in TIMOSHENKO_LOCAL_STIFFNESS. | as for `TIMOSHENKO_LOCAL_STIFFNESS` |
+  | `sd_e` | number in a cell | as for `TIMOSHENKO_LOCAL_STIFFNESS` | Standard deviation of e, same unit; an empty cell counts as 0. | as for `TIMOSHENKO_LOCAL_STIFFNESS` |
+  | `sd_g` | number in a cell | as for `TIMOSHENKO_LOCAL_STIFFNESS` | Standard deviation of g, same unit; an empty cell counts as 0. | as for `TIMOSHENKO_LOCAL_STIFFNESS` |
+  | `sd_a` | number in a cell | as for `TIMOSHENKO_LOCAL_STIFFNESS` | Standard deviation of a, same unit; an empty cell counts as 0. | as for `TIMOSHENKO_LOCAL_STIFFNESS` |
+  | `sd_a_shear` | number in a cell | as for `TIMOSHENKO_LOCAL_STIFFNESS` | Standard deviation of a_shear, same unit; an empty cell counts as 0. | as for `TIMOSHENKO_LOCAL_STIFFNESS` |
+  | `sd_i` | number in a cell | as for `TIMOSHENKO_LOCAL_STIFFNESS` | Standard deviation of i, same unit; an empty cell counts as 0. | as for `TIMOSHENKO_LOCAL_STIFFNESS` |
+  | `sd_l` | number in a cell | as for `TIMOSHENKO_LOCAL_STIFFNESS` | Standard deviation of l, same unit; an empty cell counts as 0. | as for `TIMOSHENKO_LOCAL_STIFFNESS` |
+
+- **Result:** A row for each output: value, std_dev, note. The value has the same bits as the result of `TIMOSHENKO_LOCAL_STIFFNESS`. The note cell is empty, or holds the near_limit warning as text. An output that is not available has #N/A in the first two cells and the reason in the note cell.
+- **Errors:** A std_dev that is negative, infinite or not a number gives `#NUM!` with a reason that names std_dev. Other errors are the same as for `TIMOSHENKO_LOCAL_STIFFNESS`.
+- **Example:** Enter `=FRAME.TIMOSHENKO_LOCAL_STIFFNESS_U` with the same inputs as `TIMOSHENKO_LOCAL_STIFFNESS` and one standard deviation cell for each input.
+
+### `TRUSS_GLOBAL_STIFFNESS_U`
+
+**In plain words:** The same as `TRUSS_GLOBAL_STIFFNESS`, with a standard deviation for each input. It gives value, std_dev and note for each output.
+
+- **Call:** `=FRAME.TRUSS_GLOBAL_STIFFNESS_U(e, a, s0, s1, t0, t1, sd_e, sd_a, sd_s0, sd_s1, sd_t0, sd_t1)`. Give the inputs of `TRUSS_GLOBAL_STIFFNESS` in the same order, then one standard deviation for each input in the same order. An empty standard deviation cell counts as 0.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `e` | number in a cell | as for `TRUSS_GLOBAL_STIFFNESS` | Value of e, as in TRUSS_GLOBAL_STIFFNESS. | as for `TRUSS_GLOBAL_STIFFNESS` |
+  | `a` | number in a cell | as for `TRUSS_GLOBAL_STIFFNESS` | Value of a, as in TRUSS_GLOBAL_STIFFNESS. | as for `TRUSS_GLOBAL_STIFFNESS` |
+  | `s0` | number in a cell | as for `TRUSS_GLOBAL_STIFFNESS` | Value of s0, as in TRUSS_GLOBAL_STIFFNESS. | as for `TRUSS_GLOBAL_STIFFNESS` |
+  | `s1` | number in a cell | as for `TRUSS_GLOBAL_STIFFNESS` | Value of s1, as in TRUSS_GLOBAL_STIFFNESS. | as for `TRUSS_GLOBAL_STIFFNESS` |
+  | `t0` | number in a cell | as for `TRUSS_GLOBAL_STIFFNESS` | Value of t0, as in TRUSS_GLOBAL_STIFFNESS. | as for `TRUSS_GLOBAL_STIFFNESS` |
+  | `t1` | number in a cell | as for `TRUSS_GLOBAL_STIFFNESS` | Value of t1, as in TRUSS_GLOBAL_STIFFNESS. | as for `TRUSS_GLOBAL_STIFFNESS` |
+  | `sd_e` | number in a cell | as for `TRUSS_GLOBAL_STIFFNESS` | Standard deviation of e, same unit; an empty cell counts as 0. | as for `TRUSS_GLOBAL_STIFFNESS` |
+  | `sd_a` | number in a cell | as for `TRUSS_GLOBAL_STIFFNESS` | Standard deviation of a, same unit; an empty cell counts as 0. | as for `TRUSS_GLOBAL_STIFFNESS` |
+  | `sd_s0` | number in a cell | as for `TRUSS_GLOBAL_STIFFNESS` | Standard deviation of s0, same unit; an empty cell counts as 0. | as for `TRUSS_GLOBAL_STIFFNESS` |
+  | `sd_s1` | number in a cell | as for `TRUSS_GLOBAL_STIFFNESS` | Standard deviation of s1, same unit; an empty cell counts as 0. | as for `TRUSS_GLOBAL_STIFFNESS` |
+  | `sd_t0` | number in a cell | as for `TRUSS_GLOBAL_STIFFNESS` | Standard deviation of t0, same unit; an empty cell counts as 0. | as for `TRUSS_GLOBAL_STIFFNESS` |
+  | `sd_t1` | number in a cell | as for `TRUSS_GLOBAL_STIFFNESS` | Standard deviation of t1, same unit; an empty cell counts as 0. | as for `TRUSS_GLOBAL_STIFFNESS` |
+
+- **Result:** A row for each output: value, std_dev, note. The value has the same bits as the result of `TRUSS_GLOBAL_STIFFNESS`. The note cell is empty, or holds the near_limit warning as text. An output that is not available has #N/A in the first two cells and the reason in the note cell.
+- **Errors:** A std_dev that is negative, infinite or not a number gives `#NUM!` with a reason that names std_dev. Other errors are the same as for `TRUSS_GLOBAL_STIFFNESS`.
+- **Example:** Enter `=FRAME.TRUSS_GLOBAL_STIFFNESS_U` with the same inputs as `TRUSS_GLOBAL_STIFFNESS` and one standard deviation cell for each input.
+
 ## Errors
 
 | Condition | Cell | Hover message |
@@ -1557,18 +2471,13 @@ The add-in calls the same Rust core, through WebAssembly. The tests compare ever
 
 ## Release notes
 
-- **Unreleased:** Excel has two add-ins, the Office add-in and the XLL. Each has a page that shows how to build it from a checkout. Neither is in a package registry.
+- **0.2.0:** Excel has two add-ins, the Office add-in and the XLL. Each has a page that shows how to build it from a checkout. Neither is in a package registry.
 
 The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-frame/blob/main/CHANGELOG.md).
 
 ## Help
 
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-frame/issues).
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-frame/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-frame/blob/main/LICENSE-APACHE), at your option.
-<!-- user-page -->
 
 ## Technical notes
 
@@ -1624,3 +2533,8 @@ The test `excel/tests/page.test.ts` runs each `excel` block of the function sect
 The batch functions are in the Rust library only.
 
 Not in this language: fef_uniform_batch, fef_point_batch, fef_couple_batch, batch_kernel
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-frame/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-frame/blob/main/LICENSE-APACHE), at your option.
+<!-- user-page -->

@@ -1,7 +1,6 @@
 //! Member end releases (hinges): the condensed local stiffness and fixed-end forces.
 //!
-//! Status: implemented. Row `RELEASES` provides this module and its test file
-//! `tests/release.rs`, with `status: implemented` in `spec/release.yaml`.
+//! The specification is in `spec/release.yaml` and the tests are in `tests/release.rs`.
 //!
 //! A released end carries no moment. Static condensation removes the rotation of a released
 //! end from the element: the condensed matrix and fixed-end vector have 0 in the row and the
@@ -50,7 +49,11 @@ use crate::element::{local_matrix, parts};
 use crate::error::{Error, check_finite, check_positive, values};
 use crate::float::Float;
 use crate::model::Release;
+use crate::uncertain::Limit;
 
+/// Tells you how stiff a beam is when one or both ends have a hinge. Use it for a beam that
+/// is pinned to its neighbour.
+///
 /// The local stiffness with released end rotations removed by static condensation.
 ///
 /// # Usage
@@ -76,10 +79,21 @@ use crate::model::Release;
 /// assert_eq!(k[2][2].to_bits(), 0);
 /// ```
 ///
+/// # How it fits
+///
+/// Use it instead of [`frame_local_stiffness`](crate::frame_local_stiffness) for a member with
+/// a hinge. Use [`released_fixed_end`] for the loads of the same
+/// member; [`frame_solve`](crate::frame_solve) does both for you. The method is the [static
+/// condensation](https://en.wikipedia.org/wiki/Guyan_reduction).
+///
 /// # See also
 ///
 /// [`crate::frame_local_stiffness`] gives the unreleased matrix;
 /// [`released_fixed_end`] condenses loads; [`crate::frame_solve`] assembles released members.
+///
+/// # References
+/// - Method: `docs/methods/release.md`, section `released_local_stiffness`.
+/// - Kind: derived.
 pub fn released_local_stiffness<T: Float>(
     e: T,
     a: T,
@@ -133,6 +147,11 @@ pub fn released_local_stiffness<T: Float>(
 /// # See also
 ///
 /// [`timoshenko_global_stiffness`] rotates this matrix to global axes.
+///
+/// # References
+/// - Method: `docs/methods/release.md`, section `timoshenko_local_stiffness`.
+/// - Kind: derived.
+/// - see-also: work `mcguire2000` (docs/pages/bibliography.md), locator missing; read: none.
 pub fn timoshenko_local_stiffness<T: Float>(
     e: T,
     g: T,
@@ -191,6 +210,11 @@ pub fn timoshenko_local_stiffness<T: Float>(
 /// # See also
 ///
 /// [`timoshenko_local_stiffness`] gives the local matrix.
+///
+/// # References
+/// - Method: `docs/methods/release.md`, section `timoshenko_global_stiffness`.
+/// - Kind: derived.
+/// - see-also: work `mcguire2000` (docs/pages/bibliography.md), locator missing; read: none.
 pub fn timoshenko_global_stiffness<T: Float>(
     e: T,
     g: T,
@@ -243,6 +267,9 @@ fn condense<T: Float>(k: &mut [[T; 6]; 6], pivot: [T; 6], column: [T; 6], diagon
     }
 }
 
+/// Changes the end forces of a load when a member has a hinge. Use it after one of the `fef_`
+/// functions, for a member with a hinge.
+///
 /// The fixed-end forces with zero moment at each released end.
 ///
 /// # Usage
@@ -267,10 +294,21 @@ fn condense<T: Float>(k: &mut [[T; 6]; 6], pivot: [T; 6], column: [T; 6], diagon
 /// assert_eq!(f, [0.0, -3.0, 0.0, 0.0, 3.0, -2.0]); // Exact binary values.
 /// ```
 ///
+/// # How it fits
+///
+/// Call it once on the result of a `fef_` function such as [`fef_uniform`](crate::fef_uniform).
+/// The matching stiffness is [`released_local_stiffness`]. Do
+/// not apply it twice. The method is the [static
+/// condensation](https://en.wikipedia.org/wiki/Guyan_reduction).
+///
 /// # See also
 ///
 /// [`released_local_stiffness`] condenses stiffness; [`crate::fef_uniform`] creates
 /// unreleased transverse load forces; [`crate::frame_solve`] applies releases automatically.
+///
+/// # References
+/// - Method: `docs/methods/release.md`, section `released_fixed_end`.
+/// - Kind: derived.
 pub fn released_fixed_end<T: Float>(l: T, fef: [T; 6], release: Release) -> Result<[T; 6], Error> {
     check_positive("l", l)?;
     check_finite("fef", &fef)?;
@@ -319,6 +357,11 @@ pub fn released_fixed_end<T: Float>(l: T, fef: [T; 6], release: Release) -> Resu
 /// # See also
 ///
 /// - [`spring_fixed_end`]: related member calculations.
+///
+/// # References
+/// - Method: `docs/methods/release.md`, section `spring_local_stiffness`.
+/// - Kind: derived.
+/// - see-also: work `mcguire2000` (docs/pages/bibliography.md), locator missing; read: none.
 pub fn spring_local_stiffness<T: Float>(
     e: T,
     a: T,
@@ -360,6 +403,11 @@ pub fn spring_local_stiffness<T: Float>(
 /// # See also
 ///
 /// - [`spring_local_stiffness`]: related member calculations.
+///
+/// # References
+/// - Method: `docs/methods/release.md`, section `spring_fixed_end`.
+/// - Kind: derived.
+/// - see-also: work `mcguire2000` (docs/pages/bibliography.md), locator missing; read: none.
 pub fn spring_fixed_end<T: Float>(
     e: T,
     i: T,
@@ -394,4 +442,70 @@ fn spring_inverse<T: Float>(c: T, k1: T, k2: T) -> Result<[T; 3], Error> {
     let (a, d) = (T::TWO * h + k1, T::TWO * h + k2);
     let t = T::ONE - (h / a) * (h / d);
     Ok([(T::ONE / a) / t, -((h / a) / d) / t, (T::ONE / d) / t])
+}
+
+crate::shape::uncertain_fn! {
+    module = "ricemath_frame::release", plain = released_local_stiffness, u = released_local_stiffness_u, propagate = released_local_stiffness_propagate,
+    inputs = [e, a, i, l], n = 4, m = 36,
+    limits = |_: &[f64; 4]| [Limit::POSITIVE; 4], ret = [[crate::uncertain::Field<T>; 6]; 6], flat = crate::shape::flat_mat, shape = |p| Ok(crate::shape::shape_mat(p)),
+    margs = "Measured::new(200.0_f64, 0.01).unwrap(), Measured::new(0.01_f64, 0.01).unwrap(), Measured::new(0.0002_f64, 0.01).unwrap(), Measured::new(4.0_f64, 0.01).unwrap()", args = "200.0_f64, 0.01_f64, 0.0002_f64, 4.0_f64", eargs = ", Release::Start",
+    peek = "u[0][0].unwrap().value.to_bits() == plain[0][0].to_bits()", extra = [release: Release], uses = "use ricemath_frame::Release;",
+}
+
+crate::shape::uncertain_fn! {
+    module = "ricemath_frame::release", plain = timoshenko_local_stiffness, u = timoshenko_local_stiffness_u, propagate = timoshenko_local_stiffness_propagate,
+    inputs = [e, g, a, a_shear, i, l], n = 6, m = 36,
+    limits = |_: &[f64; 6]| [Limit::POSITIVE; 6], ret = [[crate::uncertain::Field<T>; 6]; 6], flat = crate::shape::flat_mat, shape = |p| Ok(crate::shape::shape_mat(p)),
+    margs = "Measured::new(200.0_f64, 0.01).unwrap(), Measured::new(80.0_f64, 0.01).unwrap(), Measured::new(0.01_f64, 0.01).unwrap(), Measured::new(0.005_f64, 0.01).unwrap(), Measured::new(0.0002_f64, 0.01).unwrap(), Measured::new(4.0_f64, 0.01).unwrap()", args = "200.0_f64, 80.0_f64, 0.01_f64, 0.005_f64, 0.0002_f64, 4.0_f64", eargs = "",
+    peek = "u[0][0].unwrap().value.to_bits() == plain[0][0].to_bits()", extra = [], uses = "",
+}
+
+crate::shape::uncertain_fn! {
+    module = "ricemath_frame::release", plain = spring_local_stiffness, u = spring_local_stiffness_u, propagate = spring_local_stiffness_propagate,
+    inputs = [e, a, i, l, k1, k2], n = 6, m = 36,
+    limits = |_: &[f64; 6]| [Limit::POSITIVE, Limit::POSITIVE, Limit::POSITIVE, Limit::POSITIVE, Limit::NONE, Limit::NONE], ret = [[crate::uncertain::Field<T>; 6]; 6], flat = crate::shape::flat_mat, shape = |p| Ok(crate::shape::shape_mat(p)),
+    margs = "Measured::new(200.0_f64, 0.01).unwrap(), Measured::new(0.01_f64, 0.01).unwrap(), Measured::new(0.0002_f64, 0.01).unwrap(), Measured::new(4.0_f64, 0.01).unwrap(), Measured::new(1000.0_f64, 0.01).unwrap(), Measured::new(2000.0_f64, 0.01).unwrap()", args = "200.0_f64, 0.01_f64, 0.0002_f64, 4.0_f64, 1000.0_f64, 2000.0_f64", eargs = "",
+    peek = "u[0][0].unwrap().value.to_bits() == plain[0][0].to_bits()", extra = [], uses = "",
+}
+
+/// The plain function with one real argument for each input (the wrapper of the `_u` form).
+fn timoshenko_global_stiffness_flat<D: Float>(v: [D; 9]) -> Result<[[D; 6]; 6], Error> {
+    let [e, g, a, a_shear, i, s0, s1, t0, t1] = v;
+    timoshenko_global_stiffness(e, g, a, a_shear, i, [s0, s1], [t0, t1])
+}
+
+crate::shape::uncertain_flat! {
+    module = "ricemath_frame::release", plain = timoshenko_global_stiffness, call = timoshenko_global_stiffness_flat, u = timoshenko_global_stiffness_u, propagate = timoshenko_global_stiffness_propagate,
+    inputs = [e, g, a, a_shear, i, s0, s1, t0, t1], n = 9, m = 36,
+    limits = |&[_e, _g, _a, _a_shear, _i, _s0, _s1, _t0, _t1]: &[f64; 9]| [Limit::POSITIVE, Limit::POSITIVE, Limit::POSITIVE, Limit::POSITIVE, Limit::POSITIVE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE], ret = [[crate::uncertain::Field<T>; 6]; 6], flat = crate::shape::flat_mat, shape = |p| Ok(crate::shape::shape_mat(p)),
+    margs = "Measured::new(200.0_f64, 0.01).unwrap(), Measured::new(80.0_f64, 0.01).unwrap(), Measured::new(0.01_f64, 0.01).unwrap(), Measured::new(0.005_f64, 0.01).unwrap(), Measured::new(0.0002_f64, 0.01).unwrap(), Measured::new(0.0_f64, 0.01).unwrap(), Measured::new(0.0_f64, 0.01).unwrap(), Measured::new(3.0_f64, 0.01).unwrap(), Measured::new(4.0_f64, 0.01).unwrap()", pargs = "200.0_f64, 80.0_f64, 0.01_f64, 0.005_f64, 0.0002_f64, [0.0_f64, 0.0_f64], [3.0_f64, 4.0_f64]", args = "200.0_f64, 80.0_f64, 0.01_f64, 0.005_f64, 0.0002_f64, 0.0_f64, 0.0_f64, 3.0_f64, 4.0_f64", eargs = "",
+    peek = "u[0][0].unwrap().value.to_bits() == plain[0][0].to_bits()", extra = [], uses = "",
+}
+
+/// The plain function with one real argument for each input (the wrapper of the `_u` form).
+fn released_fixed_end_flat<D: Float>(v: [D; 7], release: Release) -> Result<[D; 6], Error> {
+    let [l, f0, f1, f2, f3, f4, f5] = v;
+    released_fixed_end(l, [f0, f1, f2, f3, f4, f5], release)
+}
+
+crate::shape::uncertain_flat! {
+    module = "ricemath_frame::release", plain = released_fixed_end, call = released_fixed_end_flat, u = released_fixed_end_u, propagate = released_fixed_end_propagate,
+    inputs = [l, f0, f1, f2, f3, f4, f5], n = 7, m = 6,
+    limits = |&[_l, _f0, _f1, _f2, _f3, _f4, _f5]: &[f64; 7]| [Limit::POSITIVE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE], ret = [crate::uncertain::Field<T>; 6], flat = crate::shape::flat_vec, shape = |p| Ok(crate::shape::shape_vec(p)),
+    margs = "Measured::new(4.0_f64, 0.01).unwrap(), Measured::new(0.0_f64, 0.01).unwrap(), Measured::new(-10.0_f64, 0.01).unwrap(), Measured::new(-13.3_f64, 0.01).unwrap(), Measured::new(0.0_f64, 0.01).unwrap(), Measured::new(-10.0_f64, 0.01).unwrap(), Measured::new(13.3_f64, 0.01).unwrap()", pargs = "4.0_f64, [0.0_f64, -10.0_f64, -13.3_f64, 0.0_f64, -10.0_f64, 13.3_f64]", args = "4.0_f64, 0.0_f64, -10.0_f64, -13.3_f64, 0.0_f64, -10.0_f64, 13.3_f64", eargs = ", Release::Start",
+    peek = "u[0].unwrap().value.to_bits() == plain[0].to_bits()", extra = [release: Release], uses = "use ricemath_frame::Release;",
+}
+
+/// The plain function with one real argument for each input (the wrapper of the `_u` form).
+fn spring_fixed_end_flat<D: Float>(v: [D; 11]) -> Result<[D; 6], Error> {
+    let [e, i, l, k1, k2, f0, f1, f2, f3, f4, f5] = v;
+    spring_fixed_end(e, i, l, k1, k2, [f0, f1, f2, f3, f4, f5])
+}
+
+crate::shape::uncertain_flat! {
+    module = "ricemath_frame::release", plain = spring_fixed_end, call = spring_fixed_end_flat, u = spring_fixed_end_u, propagate = spring_fixed_end_propagate,
+    inputs = [e, i, l, k1, k2, f0, f1, f2, f3, f4, f5], n = 11, m = 6,
+    limits = |&[_e, _i, _l, _k1, _k2, _f0, _f1, _f2, _f3, _f4, _f5]: &[f64; 11]| [Limit::POSITIVE, Limit::POSITIVE, Limit::POSITIVE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE], ret = [crate::uncertain::Field<T>; 6], flat = crate::shape::flat_vec, shape = |p| Ok(crate::shape::shape_vec(p)),
+    margs = "Measured::new(200.0_f64, 0.01).unwrap(), Measured::new(0.0002_f64, 0.01).unwrap(), Measured::new(4.0_f64, 0.01).unwrap(), Measured::new(1000.0_f64, 0.01).unwrap(), Measured::new(2000.0_f64, 0.01).unwrap(), Measured::new(0.0_f64, 0.01).unwrap(), Measured::new(-10.0_f64, 0.01).unwrap(), Measured::new(-13.3_f64, 0.01).unwrap(), Measured::new(0.0_f64, 0.01).unwrap(), Measured::new(-10.0_f64, 0.01).unwrap(), Measured::new(13.3_f64, 0.01).unwrap()", pargs = "200.0_f64, 0.0002_f64, 4.0_f64, 1000.0_f64, 2000.0_f64, [0.0_f64, -10.0_f64, -13.3_f64, 0.0_f64, -10.0_f64, 13.3_f64]", args = "200.0_f64, 0.0002_f64, 4.0_f64, 1000.0_f64, 2000.0_f64, 0.0_f64, -10.0_f64, -13.3_f64, 0.0_f64, -10.0_f64, 13.3_f64", eargs = "",
+    peek = "u[0].unwrap().value.to_bits() == plain[0].to_bits()", extra = [], uses = "",
 }

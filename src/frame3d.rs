@@ -14,8 +14,37 @@
 use crate::error::{Error, check_finite, check_positive, invalid, values};
 use crate::float::Float;
 use crate::model::check_slices;
+use crate::uncertain::Limit;
 
 type Matrix<T> = [[T; 12]; 12];
+
+/// Material and section properties for [`global_stiffness`].
+///
+/// Units: `e`, `g` force/length^2; `area` length^2; `iy`, `iz`, `j` length^4.
+/// All six properties must be finite and greater than zero when used.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_frame::frame3d::Section3;
+/// let section = Section3 { e: 200.0_f64, g: 80.0, area: 1.0, iy: 1.0, iz: 1.0, j: 1.0 };
+/// assert_eq!(section.area, 1.0);
+/// ```
+#[derive(Clone, Copy, Debug)]
+pub struct Section3<T> {
+    /// Young's modulus.
+    pub e: T,
+    /// Shear modulus.
+    pub g: T,
+    /// Cross-section area.
+    pub area: T,
+    /// Second moment of area about local `y`.
+    pub iy: T,
+    /// Second moment of area about local `z`.
+    pub iz: T,
+    /// Torsion constant.
+    pub j: T,
+}
 
 /// A prismatic member of a space frame.
 ///
@@ -224,6 +253,11 @@ fn axes<T: Float>(start: [T; 3], end: [T; 3], up: [T; 3]) -> Result<(T, [[T; 3];
 /// # See also
 ///
 /// [`global_stiffness`].
+///
+/// # References
+/// - Method: `docs/methods/frame3d.md`, section `rotation`.
+/// - Kind: derived.
+/// - see-also: work `przemieniecki1968` (docs/pages/bibliography.md), locator missing; read: none.
 pub fn rotation<T: Float>(start: [T; 3], end: [T; 3], up: [T; 3]) -> Result<[[T; 3]; 3], Error> {
     axes(start, end, up).map(|(_, r)| r)
 }
@@ -311,6 +345,11 @@ fn check_section<T: Float>(e: T, g: T, area: T, iy: T, iz: T, j: T) -> Result<()
 /// # See also
 ///
 /// [`global_stiffness`].
+///
+/// # References
+/// - Method: `docs/methods/frame3d.md`, section `local_stiffness`.
+/// - Kind: derived.
+/// - see-also: work `przemieniecki1968` (docs/pages/bibliography.md), locator missing; read: none.
 pub fn local_stiffness<T: Float>(
     e: T,
     g: T,
@@ -372,8 +411,9 @@ fn rotate_matrix<T: Float>(r: &[[T; 3]; 3], k: &Matrix<T>) -> Matrix<T> {
 /// # Examples
 ///
 /// ```
-/// use ricemath_frame::frame3d::global_stiffness;
-/// let k = global_stiffness(200.0_f64, 80.0, 1.0, 1.0, 1.0, 1.0, [0.0; 3], [0.0, 2.0, 0.0],
+/// use ricemath_frame::frame3d::{Section3, global_stiffness};
+/// let section = Section3 { e: 200.0_f64, g: 80.0, area: 1.0, iy: 1.0, iz: 1.0, j: 1.0 };
+/// let k = global_stiffness(section, [0.0; 3], [0.0, 2.0, 0.0],
 ///     [1.0, 0.0, 0.0]).unwrap();
 /// assert_eq!(k[1][1], 100.0); // EA / l along global Y
 /// ```
@@ -381,22 +421,26 @@ fn rotate_matrix<T: Float>(r: &[[T; 3]; 3], k: &Matrix<T>) -> Matrix<T> {
 /// # See also
 ///
 /// [`local_stiffness`], [`rotation`].
-#[expect(
-    clippy::too_many_arguments,
-    reason = "the section values and the two ends with their up vector"
-)]
+///
+/// # References
+/// - Method: `docs/methods/frame3d.md`, section `global_stiffness`.
+/// - Kind: derived.
+/// - see-also: work `przemieniecki1968` (docs/pages/bibliography.md), locator missing; read: none.
 pub fn global_stiffness<T: Float>(
-    e: T,
-    g: T,
-    area: T,
-    iy: T,
-    iz: T,
-    j: T,
+    section: Section3<T>,
     start: [T; 3],
     end: [T; 3],
     up: [T; 3],
 ) -> Result<[[T; 12]; 12], Error> {
     let (l, r) = axes(start, end, up)?;
+    let Section3 {
+        e,
+        g,
+        area,
+        iy,
+        iz,
+        j,
+    } = section;
     let k = rotate_matrix(&r, &local_stiffness(e, g, area, iy, iz, j, l)?);
     for row in k {
         values(row)?;
@@ -646,6 +690,11 @@ fn step<T: Float>(
 /// # See also
 ///
 /// [`solve_p_delta_gs`], [`member_end_forces`], [`combine`].
+///
+/// # References
+/// - Method: `docs/methods/frame3d.md`, section `solve`.
+/// - Kind: derived.
+/// - see-also: work `przemieniecki1968` (docs/pages/bibliography.md), locator missing; read: none.
 pub fn solve<T: Float>(
     frame: &Frame3<'_, T>,
     work: &mut [T],
@@ -690,6 +739,11 @@ pub fn solve<T: Float>(
 /// # See also
 ///
 /// [`amplify_p_delta_af`], [`solve`].
+///
+/// # References
+/// - Method: `docs/methods/frame3d.md`, section `solve_p_delta_gs`.
+/// - Kind: derived.
+/// - see-also: work `timoshenko1961` (docs/pages/bibliography.md), locator missing; read: none.
 pub fn solve_p_delta_gs<T: Float>(
     frame: &Frame3<'_, T>,
     max_iter: usize,
@@ -764,6 +818,11 @@ pub use self::solve_p_delta_gs as solve_p_delta;
 /// # See also
 ///
 /// [`solve_p_delta_gs`].
+///
+/// # References
+/// - Method: `docs/methods/frame3d.md`, section `amplify_p_delta_af`.
+/// - Kind: derived.
+/// - see-also: work `timoshenko1961` (docs/pages/bibliography.md), locator missing; read: none.
 pub fn amplify_p_delta_af<T: Float>(first_order: T, p: T, p_cr: T) -> Result<T, Error> {
     check_finite("first_order", &[first_order])?;
     check_positive("p_cr", p_cr)?;
@@ -801,6 +860,11 @@ pub fn amplify_p_delta_af<T: Float>(first_order: T, p: T, p_cr: T) -> Result<T, 
 /// # See also
 ///
 /// [`solve`].
+///
+/// # References
+/// - Method: `docs/methods/frame3d.md`, section `frame3dmember_end_forces`.
+/// - Kind: derived.
+/// - see-also: work `przemieniecki1968` (docs/pages/bibliography.md), locator missing; read: none.
 pub fn member_end_forces<T: Float>(
     frame: &Frame3<'_, T>,
     disp: &[T],
@@ -848,6 +912,11 @@ pub fn member_end_forces<T: Float>(
 /// # See also
 ///
 /// [`solve`].
+///
+/// # References
+/// - Method: `docs/methods/frame3d.md`, section `combine`.
+/// - Kind: derived.
+/// - see-also: work `przemieniecki1968` (docs/pages/bibliography.md), locator missing; read: none.
 pub fn combine<T: Float>(cases: &[&[T]], factors: &[T], out: &mut [T]) -> Result<(), Error> {
     if cases.iter().any(|c| c.len() != out.len()) {
         return Err(invalid("cases", "each case must be as long as out"));
@@ -867,4 +936,46 @@ pub fn combine<T: Float>(cases: &[&[T]], factors: &[T], out: &mut [T]) -> Result
         [*x] = values([sum])?;
     }
     Ok(())
+}
+
+crate::shape::uncertain_fn! {
+    module = "ricemath_frame::frame3d", plain = local_stiffness, u = local_stiffness_u, propagate = local_stiffness_propagate,
+    inputs = [e, g, area, iy, iz, j, l], n = 7, m = 144,
+    limits = |_: &[f64; 7]| [Limit::POSITIVE; 7], ret = [[crate::uncertain::Field<T>; 12]; 12], flat = crate::shape::flat_mat, shape = |p| Ok(crate::shape::shape_mat(p)),
+    margs = "Measured::new(200.0_f64, 0.01).unwrap(), Measured::new(80.0_f64, 0.01).unwrap(), Measured::new(0.01_f64, 0.01).unwrap(), Measured::new(0.0002_f64, 0.01).unwrap(), Measured::new(0.0003_f64, 0.01).unwrap(), Measured::new(0.0001_f64, 0.01).unwrap(), Measured::new(4.0_f64, 0.01).unwrap()", args = "200.0_f64, 80.0_f64, 0.01_f64, 0.0002_f64, 0.0003_f64, 0.0001_f64, 4.0_f64", eargs = "",
+    peek = "u[0][0].unwrap().value.to_bits() == plain[0][0].to_bits()", extra = [], uses = "",
+}
+
+crate::shape::uncertain_fn! {
+    module = "ricemath_frame::frame3d", plain = amplify_p_delta_af, u = amplify_p_delta_af_u, propagate = amplify_p_delta_af_propagate,
+    inputs = [first_order, p, p_cr], n = 3, m = 1,
+    limits = |&[_f, p, p_cr]: &[f64; 3]| [Limit::NONE, Limit::between(0.0, false, p_cr, true), Limit { lo: Some((p, true)), hi: None }], ret = crate::uncertain::Uncertain<T>, flat = crate::shape::flat_one, shape = crate::shape::shape_one,
+    margs = "Measured::new(2.0_f64, 0.01).unwrap(), Measured::new(10.0_f64, 0.01).unwrap(), Measured::new(100.0_f64, 0.01).unwrap()", args = "2.0_f64, 10.0_f64, 100.0_f64", eargs = "",
+    peek = "u.value.to_bits() == plain.to_bits()", extra = [], uses = "",
+}
+
+/// The plain function with one real argument for each input (the wrapper of the `_u` form).
+fn global_stiffness_flat<D: Float>(v: [D; 15]) -> Result<[[D; 12]; 12], Error> {
+    let [e, g, area, iy, iz, j, s0, s1, s2, t0, t1, t2, u0, u1, u2] = v;
+    global_stiffness(
+        Section3 {
+            e,
+            g,
+            area,
+            iy,
+            iz,
+            j,
+        },
+        [s0, s1, s2],
+        [t0, t1, t2],
+        [u0, u1, u2],
+    )
+}
+
+crate::shape::uncertain_flat! {
+    module = "ricemath_frame::frame3d", plain = global_stiffness, call = global_stiffness_flat, u = global_stiffness_u, propagate = global_stiffness_propagate,
+    inputs = [e, g, area, iy, iz, j, s0, s1, s2, t0, t1, t2, u0, u1, u2], n = 15, m = 144,
+    limits = |&[_e, _g, _area, _iy, _iz, _j, _s0, _s1, _s2, _t0, _t1, _t2, _u0, _u1, _u2]: &[f64; 15]| [Limit::POSITIVE, Limit::POSITIVE, Limit::POSITIVE, Limit::POSITIVE, Limit::POSITIVE, Limit::POSITIVE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE], ret = [[crate::uncertain::Field<T>; 12]; 12], flat = crate::shape::flat_mat, shape = |p| Ok(crate::shape::shape_mat(p)),
+    margs = "Measured::new(200.0_f64, 0.01).unwrap(), Measured::new(80.0_f64, 0.01).unwrap(), Measured::new(0.01_f64, 0.01).unwrap(), Measured::new(0.0002_f64, 0.01).unwrap(), Measured::new(0.0003_f64, 0.01).unwrap(), Measured::new(0.0001_f64, 0.01).unwrap(), Measured::new(0.0_f64, 0.01).unwrap(), Measured::new(0.0_f64, 0.01).unwrap(), Measured::new(0.0_f64, 0.01).unwrap(), Measured::new(0.0_f64, 0.01).unwrap(), Measured::new(4.0_f64, 0.01).unwrap(), Measured::new(0.0_f64, 0.01).unwrap(), Measured::new(1.0_f64, 0.01).unwrap(), Measured::new(0.0_f64, 0.01).unwrap(), Measured::new(0.0_f64, 0.01).unwrap()", pargs = "ricemath_frame::frame3d::Section3 { e: 200.0_f64, g: 80.0, area: 0.01, iy: 0.0002, iz: 0.0003, j: 0.0001 }, [0.0, 0.0, 0.0], [0.0, 4.0, 0.0], [1.0, 0.0, 0.0]", args = "200.0_f64, 80.0_f64, 0.01_f64, 0.0002_f64, 0.0003_f64, 0.0001_f64, 0.0_f64, 0.0_f64, 0.0_f64, 0.0_f64, 4.0_f64, 0.0_f64, 1.0_f64, 0.0_f64, 0.0_f64", eargs = "",
+    peek = "u[0][0].unwrap().value.to_bits() == plain[0][0].to_bits()", extra = [], uses = "",
 }

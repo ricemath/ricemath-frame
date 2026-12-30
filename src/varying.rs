@@ -1,7 +1,6 @@
 //! Fixed-end forces of a linearly varying transverse load and of axial member loads.
 //!
-//! Status: implemented. Row `VARYING-AND-AXIAL-LOADS` writes this module and its test file
-//! `tests/varying.rs`, and sets `status: implemented` in `spec/varying.yaml`.
+//! The specification is in `spec/varying.yaml` and the tests are in `tests/varying.rs`.
 //!
 //! The result `[N1, V1, M1, N2, V2, M2]` is in local axes, as in the module `fixed_end`: the
 //! forces and moments that the two fixed ends apply to the member. A transverse load is
@@ -48,6 +47,7 @@
 
 use crate::error::{Error, check_finite, check_positive, invalid, values};
 use crate::float::Float;
+use crate::uncertain::Limit;
 
 /// `v` is finite.
 fn finite<T: Float>(name: &'static str, v: T) -> Result<(), Error> {
@@ -131,6 +131,9 @@ fn gauss_load<T: Float>(w1: T, w2: T, a: T, b: T, l: T) -> [T; 4] {
     [half * c0, half * c1, half * c2, half * c3]
 }
 
+/// Tells you the end forces of a beam that carries a load that grows or falls in a straight
+/// line. Use it for the push of soil or water on a wall.
+///
 /// The fixed-end forces of a transverse load that varies linearly from `w1` at `a` to `w2` at `b`.
 ///
 /// # Usage
@@ -158,10 +161,21 @@ fn gauss_load<T: Float>(w1: T, w2: T, a: T, b: T, l: T) -> [T; 4] {
 /// assert!((f[1] + 36.0).abs() <= 16.0 * f64::EPSILON * 36.0);
 /// ```
 ///
+/// # How it fits
+///
+/// For a constant load on the same length use
+/// [`fef_partial_uniform`](crate::fef_partial_uniform). Pass the result as a member load to
+/// [`frame_solve`](crate::frame_solve). The method is the [Hermite
+/// interpolation](https://en.wikipedia.org/wiki/Hermite_interpolation).
+///
 /// # See also
 ///
 /// [`crate::fef_partial_uniform`] uses constant intensity over a partial span;
 /// [`crate::fef_uniform`] loads the full span uniformly; [`fef_axial_uniform`] loads axially.
+///
+/// # References
+/// - Method: `docs/methods/varying.md`, section `fef_linear`.
+/// - Kind: derived.
 pub fn fef_linear<T: Float>(w1: T, w2: T, a: T, b: T, l: T) -> Result<[T; 6], Error> {
     finite("w1", w1)?;
     finite("w2", w2)?;
@@ -173,6 +187,9 @@ pub fn fef_linear<T: Float>(w1: T, w2: T, a: T, b: T, l: T) -> Result<[T; 6], Er
     values([z, -c0, -c1, z, -c2, -c3])
 }
 
+/// Tells you the end forces of a beam that carries an even load along its own axis. Use it
+/// for friction along a pipe.
+///
 /// The fixed-end forces of a uniform axial load `n` per unit length.
 ///
 /// # Usage
@@ -198,10 +215,20 @@ pub fn fef_linear<T: Float>(w1: T, w2: T, a: T, b: T, l: T) -> Result<[T; 6], Er
 /// assert_eq!(f[1].to_bits(), 0);
 /// ```
 ///
+/// # How it fits
+///
+/// For one axial force at one place use [`fef_axial_point`]. For a load
+/// across the beam use [`fef_uniform`](crate::fef_uniform). A heat load along the beam is
+/// [`fef_thermal`](crate::fef_thermal).
+///
 /// # See also
 ///
 /// [`fef_axial_point`] uses a concentrated force; [`crate::fef_uniform`] loads
 /// transversely; [`crate::local_load`] resolves global distributed loads into local components.
+///
+/// # References
+/// - Method: `docs/methods/varying.md`, section `fef_axial_uniform`.
+/// - Kind: derived.
 pub fn fef_axial_uniform<T: Float>(n: T, l: T) -> Result<[T; 6], Error> {
     finite("n", n)?;
     check_positive("l", l)?;
@@ -210,6 +237,8 @@ pub fn fef_axial_uniform<T: Float>(n: T, l: T) -> Result<[T; 6], Error> {
     values([v, z, z, v, z, z])
 }
 
+/// Tells you the end forces of a beam that carries one push or pull along its axis at one place.
+///
 /// The fixed-end forces of an axial point load `p` at distance `a` from the start.
 ///
 /// # Usage
@@ -235,16 +264,49 @@ pub fn fef_axial_uniform<T: Float>(n: T, l: T) -> Result<[T; 6], Error> {
 /// assert_eq!(f[3].to_bits(), (-4.0_f64).to_bits());
 /// ```
 ///
+/// # How it fits
+///
+/// For a spread axial load use [`fef_axial_uniform`]. For a force
+/// across the beam use [`fef_point`](crate::fef_point).
+///
 /// # See also
 ///
 /// [`fef_axial_uniform`] uses force per length; [`crate::fef_point`] loads transversely;
 /// [`crate::released_fixed_end`] condenses the resulting vector for hinges.
+///
+/// # References
+/// - Method: `docs/methods/varying.md`, section `fef_axial_point`.
+/// - Kind: derived.
 pub fn fef_axial_point<T: Float>(p: T, a: T, l: T) -> Result<[T; 6], Error> {
     finite("p", p)?;
     check_positive("l", l)?;
     on_member(a, l)?;
     let z = T::ZERO;
     values([-(p * ((l - a) / l)), z, z, -(p * (a / l)), z, z])
+}
+
+crate::shape::uncertain_fn! {
+    module = "ricemath_frame::varying", plain = fef_linear, u = fef_linear_u, propagate = fef_linear_propagate,
+    inputs = [w1, w2, a, b, l], n = 5, m = 6,
+    limits = |&[_w1, _w2, a, b, l]: &[f64; 5]| [Limit::NONE, Limit::NONE, Limit::between(0.0, false, b, true), Limit::between(a, true, l, false), Limit { lo: Some((b, false)), hi: None }], ret = [crate::uncertain::Field<T>; 6], flat = crate::shape::flat_vec, shape = |p| Ok(crate::shape::shape_vec(p)),
+    margs = "Measured::new(2.0_f64, 0.01).unwrap(), Measured::new(6.0_f64, 0.01).unwrap(), Measured::new(1.0_f64, 0.01).unwrap(), Measured::new(3.0_f64, 0.01).unwrap(), Measured::new(5.0_f64, 0.01).unwrap()", args = "2.0_f64, 6.0_f64, 1.0_f64, 3.0_f64, 5.0_f64", eargs = "",
+    peek = "u[1].unwrap().value.to_bits() == plain[1].to_bits()", extra = [], uses = "",
+}
+
+crate::shape::uncertain_fn! {
+    module = "ricemath_frame::varying", plain = fef_axial_uniform, u = fef_axial_uniform_u, propagate = fef_axial_uniform_propagate,
+    inputs = [n, l], n = 2, m = 6,
+    limits = |_: &[f64; 2]| [Limit::NONE, Limit::POSITIVE], ret = [crate::uncertain::Field<T>; 6], flat = crate::shape::flat_vec, shape = |p| Ok(crate::shape::shape_vec(p)),
+    margs = "Measured::new(-4.0_f64, 0.01).unwrap(), Measured::new(5.0_f64, 0.01).unwrap()", args = "-4.0_f64, 5.0_f64", eargs = "",
+    peek = "u[0].unwrap().value.to_bits() == plain[0].to_bits()", extra = [], uses = "",
+}
+
+crate::shape::uncertain_fn! {
+    module = "ricemath_frame::varying", plain = fef_axial_point, u = fef_axial_point_u, propagate = fef_axial_point_propagate,
+    inputs = [p, a, l], n = 3, m = 6,
+    limits = |&[_x, a, l]: &[f64; 3]| [Limit::NONE, Limit::between(0.0, false, l, false), Limit { lo: Some((a, a <= 0.0)), hi: None }], ret = [crate::uncertain::Field<T>; 6], flat = crate::shape::flat_vec, shape = |p| Ok(crate::shape::shape_vec(p)),
+    margs = "Measured::new(10.0_f64, 0.01).unwrap(), Measured::new(1.5_f64, 0.01).unwrap(), Measured::new(5.0_f64, 0.01).unwrap()", args = "10.0_f64, 1.5_f64, 5.0_f64", eargs = "",
+    peek = "u[0].unwrap().value.to_bits() == plain[0].to_bits()", extra = [], uses = "",
 }
 
 #[cfg(test)]

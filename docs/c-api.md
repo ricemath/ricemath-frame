@@ -1,6 +1,6 @@
 # ricemath-frame, for C
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-frame/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-frame/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-frame/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-frame/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-frame/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-frame/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-frame/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-frame/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-frame/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-frame/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-frame/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-frame/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-frame/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-frame/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-frame/blob/main/docs/c-api.md) | [COBOL](https://github.com/ricemath/ricemath-frame/blob/main/cobol/README.md) | [R](https://github.com/ricemath/ricemath-frame/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-frame/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-frame/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-frame/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-frame/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-frame/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-frame/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-frame/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-frame/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-frame/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-frame/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-frame/blob/main/vb/README.md)
 
 This library tells you how a structure of beams or bars bends and what forces it carries.
 You describe the structure: where the joints are, which bars join them, and which joints are held in place.
@@ -28,19 +28,30 @@ Get the versioned C archives from <https://github.com/ricemath/ricemath-frame/re
 Select the archive for your operating system and processor.
 The archive name is `ricemath-frame-capi-<version>-<target>.tar.gz`. Windows uses `ricemath-frame-capi-<version>-<target>.zip`.
 
-| Target | System | Processor |
-| --- | --- | --- |
-| `x86_64-unknown-linux-gnu` | Linux with glibc | x86-64 |
-| `aarch64-unknown-linux-gnu` | Linux with glibc | ARM64 |
-| `x86_64-apple-darwin` | macOS | Intel |
-| `aarch64-apple-darwin` | macOS | Apple silicon |
-| `x86_64-pc-windows-msvc` | Windows with MSVC | x86-64 |
+| Archive | System | Processor | Use |
+| --- | --- | --- | --- |
+| `x86_64-unknown-linux-gnu` | Linux with glibc | x86-64 | Normal. Recommended. |
+| `aarch64-unknown-linux-gnu` | Linux with glibc | ARM64 | Normal. Recommended. |
+| `x86_64-apple-darwin` | macOS | Intel | Normal. Recommended. |
+| `aarch64-apple-darwin` | macOS | Apple silicon | Normal. Recommended. |
+| `x86_64-pc-windows-msvc` | Windows with MSVC | x86-64 | Normal. Recommended. |
+| `aarch64-pc-windows-msvc` | Windows with MSVC | ARM64 | Normal. Recommended. |
+| `x86_64-unknown-linux-gnu-x86-64-v3` | Linux with glibc | x86-64-v3 | Fixed processor level. |
+| `x86_64-unknown-linux-gnu-x86-64-v4` | Linux with glibc | x86-64-v4 | Fixed processor level. |
+| `x86_64-pc-windows-msvc-x86-64-v3` | Windows with MSVC | x86-64-v3 | Fixed processor level. |
+| `x86_64-pc-windows-msvc-x86-64-v4` | Windows with MSVC | x86-64-v4 | Fixed processor level. |
+
+The normal archive works on every processor of its kind. Use it unless you need a fixed level.
+A level archive is named `ricemath-frame-capi-<version>-<target>-<level>`. It gives the same results as the normal archive, bit for bit.
+A program stops on a processor below the level of its archive.
+To see the level of a Linux processor, run `/lib64/ld-linux-x86-64.so.2 --help` and read the lines `x86-64-v3 (supported, searched)` and `x86-64-v4`.
+The release text says when a level archive was built and not run because the build machine lacked the level.
 
 Each archive contains `include/ricemath_frame.h` and the shared and static libraries in `lib/`.
 On Windows, it also contains the DLL import library.
 The archive includes `LICENSE-MIT`, `LICENSE-APACHE`, and `NOTICE`.
 
-Download `SHA256SUMS.txt` and all five archives from the same release.
+Download `SHA256SUMS.txt` and all ten archives from the same release.
 Put these files in one folder.
 Run this command in that folder:
 
@@ -51,7 +62,7 @@ sha256sum -c SHA256SUMS.txt
 Each archive must show `OK` before you extract it.
 Add the extracted `include/` folder to your compiler's header search path.
 Add the extracted `lib/` folder to your linker's library search path.
-For a shared library, also add `lib/` to the runtime library search path.
+For a shared library, a program finds it by its short name (`libricemath_frame_capi.so` on Linux, `@rpath/libricemath_frame_capi.dylib` on macOS), so put `lib/` in a standard library folder or in the runtime search path of the program (an rpath, or `LD_LIBRARY_PATH` or `DYLD_LIBRARY_PATH` while testing).
 On Windows, link with `ricemath_frame_capi.dll.lib` for the DLL.
 Use `ricemath_frame_capi.lib` for static linking.
 
@@ -80,7 +91,7 @@ int main(void) {
 ```text
 status 0
 0 -20 -13.3333333333333 0 -20 13.3333333333333
-version 0.1.2
+version 0.1.1
 ```
 
 A complete program that shows an error. A length of -4 is not valid. The function returns a code. The error detail has the name of the field and the reason.
@@ -1017,11 +1028,43 @@ not be accessed concurrently while being written by a call.
 
 The library results were compared with an independent calculation made with the Python package `mpmath` at high precision. The comparison covers 21 functions, in f64 and f32, and 4802 test rows in all. For each row, the report measures the error as a multiple of the machine epsilon (the smallest relative step of the number type). The largest measured ratio is 6578 for f64 and 56.91 for f32. This is a measured ratio, not a percentage, and it is no guarantee for each model. The calculation is linear elastic, small-displacement and plane. The library does not check a member against a design standard.
 
+## Numbers with an uncertainty
+
+This part is optional. A program that does not need it does not include its header and does not change.
+The plain functions above do not change.
+
+Include `ricemath_frame_uncertain.h` (it includes `ricemath_frame.h`). For each plain function that has an uncertain form, the library has `rm_frame_<name>_u` and `rm_frame_<name>_f32_u`. Give one `rm_measured` (value, std_dev) for each real input, in the order of the plain function, and get one `rm_measured_out` (value, std_dev, note) for each output. The value has the same bits as the plain result. A std_dev of 0 is an exact input.
+
+| Plain call | Uncertain call |
+|---|---|
+| `rm_frame_fef_uniform(w, l, out, &detail)` | `rm_frame_fef_uniform_u(w_m, l_m, out_m, &detail)` |
+| `double out[6]` | `rm_measured_out out_m[6]` |
+
+```c
+rm_measured w = { -10.0, 0.5 };   /* value, std_dev */
+rm_measured l = { 4.0, 0.0 };     /* exact */
+rm_measured_out out[6];
+int32_t status = rm_frame_fef_uniform_u(w, l, out, NULL);
+if (status == 0 && out[1].note != 0) puts(rm_frame_note_text(out[1].note));
+```
+
+### How to read note
+
+Read `note` after every call. A warning does not make the status non-zero, so `if (status)` does not show it. `note` is 0 (nothing to report) or `kind + 256 * (input position + 1)`. Kind 1 is `near_limit`: the nominal value plus or minus 2 std_dev of that input leaves its range; the result is valid. Kind 2 is `unavailable`: value and std_dev are NaN. `rm_frame_note_text(note)` gives a static text.
+
+### Errors
+
+A std_dev that is negative, infinite or NaN gives kind 7 `bad_std_dev` with the position of the input. Kind 8 is `bad_correlation` and kind 9 is `unavailable` (the only output has no correct std_dev). A nominal value outside its range is the plain error. An error writes nothing to the outputs.
+
+### Linked inputs: the `_propagate` form
+
+`rm_frame_<name>_propagate` (and `_f32_propagate`) takes arrays: `value`, `std_dev`, `corr` (n x n, row-major, NULL for independent inputs), and writes `out_value`, `out_std_dev`, `out_note` and `out_grad` (outputs x inputs, row-major, may be NULL). `out_grad` holds the partial derivative of every input, also of an exact input. The output variance is the sum over i and j of `g[i] g[j] u[i] u[j] r[i][j]`.
+
 ## Release notes
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-frame/blob/main/CHANGELOG.md).
 
-### Unreleased
+### 0.2.0
 
 - C library: static, shared and `no_std` static library, with a generated header. Every function works in `f64` and `f32`, and the models are C structs. It is in this repository and in no package registry. Build it from a checkout.
 

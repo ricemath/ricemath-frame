@@ -27,7 +27,7 @@ _Static_assert(sizeof(XLOPER12) == 32, "Win64 XLOPER12 size");
 _Static_assert(offsetof(XLOPER12, xltype) == 24, "Win64 XLOPER12 tag");
 enum { xltypeNum = 1, xltypeStr = 2, xltypeErr = 16, xltypeMulti = 64,
        xltypeInt = 2048, xlbitXLFree = 4096, xlbitDLLFree = 16384,
-       xlerrValue = 15, xlerrNum = 36, xlretSuccess = 0,
+       xlerrValue = 15, xlerrNA = 42, xlerrNum = 36, xlretSuccess = 0,
        xlSpecial = 0x4000, xlFree = xlSpecial, xlCoerce = xlSpecial | 2,
        xlGetName = xlSpecial | 9, xlfRegister = 149 };
 typedef int (WINAPI *ExcelCallback12)(int, int, XLOPER12 **, XLOPER12 *);

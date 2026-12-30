@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 260" width="640" height="260" role="img">
+  <title>Fixed-end forces of an even load on a beam held at both ends</title>
+  <desc>A horizontal member of length l has an even downward load w along its whole length. Both ends are held fully. Each end gives an upward shear force of w times l over 2. The start end gives a moment of w l squared over 12 and the end gives the same size moment in the other direction. The library returns these with the sign of the member end forces, so the shear is minus w l over 2 for a load w. Illustration, not to scale.</desc>
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#d9822b"/>
+    </marker>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2f7fc1"/>
+    </marker>
+  </defs>
+  <g stroke="#2f7fc1" stroke-width="2.5">
+    <line x1="120" y1="40" x2="120" y2="95" marker-end="url(#ab)"/><line x1="180" y1="40" x2="180" y2="95" marker-end="url(#ab)"/>
+    <line x1="240" y1="40" x2="240" y2="95" marker-end="url(#ab)"/><line x1="300" y1="40" x2="300" y2="95" marker-end="url(#ab)"/>
+    <line x1="360" y1="40" x2="360" y2="95" marker-end="url(#ab)"/><line x1="420" y1="40" x2="420" y2="95" marker-end="url(#ab)"/>
+    <line x1="480" y1="40" x2="480" y2="95" marker-end="url(#ab)"/>
+  </g>
+  <line x1="120" y1="40" x2="480" y2="40" stroke="#2f7fc1" stroke-width="2.5"/>
+  <line x1="100" y1="110" x2="500" y2="110" stroke="#6f7f90" stroke-width="7"/>
+  <g stroke="#6f7f90" stroke-width="2.5">
+    <line x1="100" y1="85" x2="100" y2="150"/><line x1="500" y1="85" x2="500" y2="150"/>
+  </g>
+  <line x1="100" y1="200" x2="100" y2="130" stroke="#d9822b" stroke-width="3" marker-end="url(#ar)"/>
+  <line x1="500" y1="200" x2="500" y2="130" stroke="#d9822b" stroke-width="3" marker-end="url(#ar)"/>
+  <path d="M84,125 A26,26 0 0 0 84,170" fill="none" stroke="#d9822b" stroke-width="3" marker-end="url(#ar)"/>
+  <path d="M516,125 A26,26 0 0 1 516,170" fill="none" stroke="#d9822b" stroke-width="3" marker-end="url(#ar)"/>
+  <g fill="#6f7f90" font-family="sans-serif" font-size="14">
+    <text x="240" y="30">even load w along the whole member</text>
+    <text x="30" y="225">shear w·l/2, moment w·l²/12</text>
+    <text x="400" y="225">shear w·l/2, moment w·l²/12</text>
+    <text x="230" y="252">length l (both ends held)</text>
+  </g>
+</svg>

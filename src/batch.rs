@@ -53,6 +53,9 @@ fn same(expected: usize, got: usize) -> Result<(), BatchError> {
     }
 }
 
+/// Does the work of `fef_uniform` for many members in one call. Each result has the same bits
+/// as the single call.
+///
 /// [`fef_uniform`] for many members.
 ///
 /// # Usage
@@ -75,9 +78,20 @@ fn same(expected: usize, got: usize) -> Result<(), BatchError> {
 /// assert_eq!(out[1], fef_uniform(-5.0, 6.0));
 /// ```
 ///
+/// # How it fits
+///
+/// Use it when you have many members with an even load. For one member call
+/// [`fef_uniform`]. The other batch functions are
+/// [`fef_point_batch`] and
+/// [`fef_couple_batch`]. The method is the [single instruction,
+/// multiple data](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data).
+///
 /// # See also
 ///
 /// [`fef_uniform`], [`fef_point_batch`], [`batch_kernel`].
+///
+/// # References
+/// - Same method as `fef_uniform`.
 pub fn fef_uniform_batch<T: Float>(
     w: &[T],
     l: &[T],
@@ -95,6 +109,9 @@ pub fn fef_uniform_batch<T: Float>(
     Ok(())
 }
 
+/// Does the work of `fef_point` for many members in one call. Each result has the same bits
+/// as the single call.
+///
 /// [`fef_point`] for many members.
 ///
 /// # Usage
@@ -116,9 +133,18 @@ pub fn fef_uniform_batch<T: Float>(
 /// assert_eq!(out[0], fef_point(-12.0, 1.0, 4.0));
 /// ```
 ///
+/// # How it fits
+///
+/// For one member call [`fef_point`]. The other batch functions are
+/// [`fef_uniform_batch`] and
+/// [`fef_couple_batch`].
+///
 /// # See also
 ///
 /// [`fef_point`], [`fef_couple_batch`], [`batch_kernel`].
+///
+/// # References
+/// - Same method as `fef_point`.
 pub fn fef_point_batch<T: Float>(
     p: &[T],
     a: &[T],
@@ -135,6 +161,9 @@ pub fn fef_point_batch<T: Float>(
     Ok(())
 }
 
+/// Does the work of `fef_couple` for many members in one call. Each result has the same bits
+/// as the single call.
+///
 /// [`fef_couple`] for many members.
 ///
 /// # Usage
@@ -156,9 +185,18 @@ pub fn fef_point_batch<T: Float>(
 /// assert_eq!(out[0], fef_couple(10.0, 1.0, 4.0));
 /// ```
 ///
+/// # How it fits
+///
+/// For one member call [`fef_couple`]. The other batch functions are
+/// [`fef_uniform_batch`] and
+/// [`fef_point_batch`].
+///
 /// # See also
 ///
 /// [`fef_couple`], [`fef_point_batch`], [`batch_kernel`].
+///
+/// # References
+/// - Same method as `fef_couple`.
 pub fn fef_couple_batch<T: Float>(
     m: &[T],
     a: &[T],

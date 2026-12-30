@@ -1,0 +1,6 @@
+module CRiceMathFrame [system] {
+    header "../../../capi/include/ricemath_frame.h"
+    header "../../../capi/include/ricemath_frame_uncertain.h"
+    link "ricemath_frame_capi"
+    export *
+}

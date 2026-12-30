@@ -143,3 +143,9 @@ The package uses no fixed unit system. Use consistent force and length units.
 
 Each result has the bits of the Rust result in the same precision.
 The test `python/tests/test_replay.py` compares results and errors with the Rust core.
+
+## Source package and free-threaded Python
+
+The source package holds the Rust sources of the core crate, of `capi/` and of `python/pyo3/`, and no built C library: the pyo3 module file holds the C functions (`python/pyo3/src/keep.rs`, made by `tools/gen_keep.py`), and the ctypes layer loads them from that file when no other library is found.
+Free-threaded Python (3.14t) cannot use the abi3 wheels, so its wheels are built with `--no-default-features --features free-threaded`, and the module then declares that it does not need the GIL.
+Both are built by `.github/workflows/wheels.yml` (the jobs `sdist` and `freethreaded`) and are uploaded under names that start with `extra-`, so the job `publish` does not take them.

@@ -16,7 +16,9 @@ rows).
    or the code of another frame analysis library (PyNite and others). Do not read or copy a standard.
 4. Write the Rust code new from the formulas in the spec and the stub doc.
 5. Dependencies of the library: `libm` only. No other dependency, no dev-dependency and no other ricemath
-   crate without the owner's approval. Tests may call `libm`.
+   crate without the owner's approval. Tests may call `libm`. Owner exception 2026-12-25: the library may also depend on the shared number crate (alias `num_core`): the checked copy in `vendor/generated/num-core/`, written only by the factory import step, with `[patch.crates-io]` until version 0.1.3 is published, then its registry version. No other dependency.
+7. Owner decision of 2026-12-25. Use only public academic papers, government publications, and open source works whose licence fits MIT OR Apache-2.0. Do not read or use a paid standard (ISO, IEC, ASTM and others), a draft or a copy of one, or code with a licence that conflicts with MIT or Apache-2.0. Trace each formula and number to a source that was read; a number from memory is not a source. A free paper gives us the formula, not the right to copy its text, tables or figures.
+8. A new public function comes with its entry in `docs/bibliography/functions.toml` and its method section in `docs/methods/<module>.md` (see `docs/bibliography/README.md`). An incomplete function is listed in `docs/missing-citations.txt` with a reason. `python3 -I tools/bibliography.py --check` (in the gate) fails otherwise; `--write` makes the generated files. Write "the formula is published in ..."; never write that a paper makes a work public domain.
 6. Code and comments name no build box, no person other than the copyright holder and the authors of cited
    sources, and no development branch.
 
@@ -111,6 +113,11 @@ SIMD exception: the off-by-default `simd` feature permits unsafe intrinsics only
     followed by `pragma Annotate (GNATcheck, Exempt_Off, "rule");` around the smallest scope.
     Each subprogram has at most 80 lines. Ada crate rows may add up to 800 lines.
 
+13. Java rows edit `java/`, the gate and the user pages named by the row. Use Java 22 FFM,
+    no JNI and no third-party dependency. Compile with all warnings as errors, run plain
+    Java main tests and javadoc with full doclint. Use a confined arena per call; copy
+    error details before it closes. Java binding rows may add up to 30 files.
+
 ## 7. Where things are
 
 | Path | Content |
@@ -125,6 +132,7 @@ SIMD exception: the off-by-default `simd` feature permits unsafe intrinsics only
 | `tools/lint/` | Lint standard v1 |
 | `spec/` | One spec per module |
 | `docs/` | Generated reports (made by rows) |
+| `kotlin/`, `php/`, `swift/`, `vb/` | One folder for each language: its package, its tests, its page and its own `gate.sh`. A task of one language changes only its folder and its generator in `tools/` |
 
 ## C library error details
 The last argument of each fallible C function is a caller-owned detail pointer; null is allowed.

@@ -3,6 +3,7 @@
 #include "mex.h"
 #include "ricemath_frame.h"
 #include "ricemath_frame_mex_table.h"
+#include "ricemath_frame_mex_uncertain.h"
 #include <stdbool.h>
 #include <math.h>
 #include <limits.h>
@@ -211,6 +212,85 @@ static mxArray *rm_call(int nrhs, const mxArray *const *prhs, mxArray **err)
   }
   return result;
 }
+static mxArray *rm_matrix(const double *data, size_t rows, size_t cols, bool by_row)
+{
+  mxArray *matrix = mxCreateDoubleMatrix((mwSize)rows, (mwSize)cols, mxREAL);
+  double *dst = mxGetPr(matrix);
+  for (size_t r = 0; r < rows; r++) {
+    for (size_t c = 0; c < cols; c++) {
+      dst[(c * rows) + r] = by_row ? data[(r * cols) + c] : data[r];
+    }
+  }
+  return matrix;
+}
+/* ucall(name, values, std_dev): values has the inputs and then the release code, if any. */
+static mxArray *rm_ucall(int nrhs, const mxArray *const *prhs, mxArray **err)
+{
+  char name[64];
+  if ((nrhs != 4) || (mxGetString(prhs[1], name, sizeof name) != 0)) {
+    mexErrMsgIdAndTxt(RM_BAD, "ucall needs a function name, values and std_dev");
+  }
+  const rm_mex_u_entry *entry = NULL;
+  for (size_t k = 0; k < RM_MEX_U_COUNT; k++) {
+    entry = (strcmp(RM_MEX_U_TABLE[k].name, name) == 0) ? &RM_MEX_U_TABLE[k] : entry;
+  }
+  if (entry == NULL) {
+    mexErrMsgIdAndTxt(RM_BAD, "no uncertain form for '%s'", name);
+    return NULL;
+  }
+  rm_vector(prhs[2]);
+  rm_vector(prhs[3]);
+  if ((mxGetNumberOfElements(prhs[2]) != (entry->n_in + entry->release)) ||
+      (mxGetNumberOfElements(prhs[3]) != (entry->n_in + entry->release))) {
+    mexErrMsgIdAndTxt(RM_BAD, "%s needs %u arguments", name,
+                      (unsigned)(entry->n_in + entry->release));
+  }
+  double value[RM_MEX_U_MAX_IN + 1U] = {0};
+  double sdev[RM_MEX_U_MAX_IN] = {0};
+  for (size_t k = 0; k < (entry->n_in + entry->release); k++) {
+    value[k] = rm_value(prhs[2], k);
+  }
+  for (size_t k = 0; k < entry->n_in; k++) {
+    sdev[k] = rm_value(prhs[3], k);
+  }
+  double ov[RM_MEX_U_MAX_OUT] = {0};
+  double os[RM_MEX_U_MAX_OUT] = {0};
+  double od[RM_MEX_U_MAX_OUT] = {0};
+  double og[RM_MEX_U_MAX_OUT * RM_MEX_U_MAX_IN] = {0};
+  int32_t on[RM_MEX_U_MAX_OUT] = {0};
+  rm_frame_error_detail detail;
+  (void)memset(&detail, 0, sizeof detail);
+  const int32_t release = (entry->release != 0U) ? (int32_t)value[entry->n_in] : 0;
+  const int32_t code = entry->f(value, sdev, release, ov, os, on, og, &detail);
+  const char *names[] = {"value", "std_dev", "note", "gradient", "inputs"};
+  mxArray *result = mxCreateStructMatrix(1, 1, 5, names);
+  if (code != 0) {
+    rm_finish(code, &detail, err);
+    return result;
+  }
+  for (size_t k = 0; k < entry->n_out; k++) {
+    od[k] = (double)on[k];
+  }
+  mxSetField(result, 0, "value", rm_matrix(ov, entry->n_out, 1U, false));
+  mxSetField(result, 0, "std_dev", rm_matrix(os, entry->n_out, 1U, false));
+  mxSetField(result, 0, "note", rm_matrix(od, entry->n_out, 1U, false));
+  mxSetField(result, 0, "gradient", rm_matrix(og, entry->n_out, entry->n_in, true));
+  mxSetField(result, 0, "inputs", mxCreateString(entry->inputs));
+  return result;
+}
+/* Gives an empty result for an error, and the error (or an empty matrix) as the second output. */
+static void rm_outputs(int nlhs, mxArray *plhs[], mxArray *err)
+{
+  if (err != NULL) {
+    mxDestroyArray(plhs[0]);
+    plhs[0] = mxCreateDoubleMatrix(0, 0, mxREAL);
+  }
+  if (nlhs > 1) {
+    plhs[1] = (err != NULL) ? err : mxCreateDoubleMatrix(0, 0, mxREAL);
+  } else if (err != NULL) {
+    mxDestroyArray(err);
+  }
+}
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
   char command[16];
@@ -227,15 +307,14 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
     for (size_t k = 0; k < RM_DYNAMIC_COUNT; k++) {
       mxSetCell(plhs[0], (mwIndex)(RM_MEX_COUNT + k), mxCreateString(RM_DYNAMIC_NAMES[k]));
     }
+  } else if (strcmp(command, "ucall") == 0) {
+    mxArray *err = NULL;
+    plhs[0] = rm_ucall(nrhs, prhs, &err);
+    rm_outputs(nlhs, plhs, err);
   } else if (strcmp(command, "call") == 0) {
     mxArray *err = NULL;
     plhs[0] = rm_call(nrhs, prhs, &err);
-    if (err != NULL) {
-      mxDestroyArray(plhs[0]);
-      plhs[0] = mxCreateDoubleMatrix(0, 0, mxREAL);
-    }
-    if (nlhs > 1) { plhs[1] = err != NULL ? err : mxCreateDoubleMatrix(0, 0, mxREAL); }
-    else if (err != NULL) { mxDestroyArray(err); }
+    rm_outputs(nlhs, plhs, err);
   } else {
     mexErrMsgIdAndTxt(RM_BAD, "unknown command '%s'", command);
   }

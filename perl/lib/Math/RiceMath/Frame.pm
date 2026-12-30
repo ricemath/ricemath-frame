@@ -3,13 +3,14 @@ package Math::RiceMath::Frame;
 use 5.020;
 use strict;
 use warnings;
-our $VERSION = 'v0.1.2';
+our $VERSION = 'v0.2.0';
 use Carp           qw(croak);
 use Cwd            qw(abs_path);
 use File::Basename qw(dirname);
 use File::Spec;
 use Exporter 'import';
 use Math::RiceMath::Frame::FFI;
+use Math::RiceMath::Frame::UncertainTable;
 our @EXPORT_OK;
 my $repository_root = dirname( abs_path(__FILE__) );
 $repository_root = dirname($repository_root) for 1 .. 4;
@@ -149,7 +150,16 @@ for my $row (@functions) {
         Math::RiceMath::Frame::FFI::arguments( $name, $args );
         my $call;
         no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install table entries by public name.
+        my $measured = !$single && exists $Math::RiceMath::Frame::UncertainTable::TABLE{$base};
+        my $uncertain;
         *{$name} = sub {
+            if ($measured) {
+                for my $arg (@_) {
+                    next if !ref $arg;
+                    $uncertain //= Math::RiceMath::Frame::FFI::uncertain_binding($base);
+                    return $uncertain->(@_);
+                }
+            }
             $call //= Math::RiceMath::Frame::FFI::binding( $name, $cname, $args, $length, $single );
             return $call->(@_);
         };
@@ -184,7 +194,7 @@ Math::RiceMath::Frame - Calculate plane frame and truss movements and forces
 
 =head1 VERSION
 
-Version v0.1.2.
+Version v0.2.0.
 
 =head1 SYNOPSIS
 

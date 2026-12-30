@@ -9,6 +9,7 @@
 use crate::band::{get, set};
 use crate::error::{Error, invalid};
 use crate::float::Float;
+use crate::uncertain::Limit;
 
 fn check_axes<T: Float>(cos: T, sin: T) -> Result<(), Error> {
     let norm = cos * cos + sin * sin;
@@ -42,6 +43,10 @@ fn rot2<T: Float>(v: &mut [T], at: usize, cos: T, sin: T, back: bool) {
 /// ```
 /// # See also
 /// - [`inclined_restrain`]: applies it to a system.
+///
+/// # References
+/// - Method: `docs/methods/inclined.md`, section `inclined_rotation`.
+/// - Kind: definition.
 pub fn inclined_rotation<T: Float>(cos: T, sin: T) -> Result<[[T; 3]; 3], Error> {
     check_axes(cos, sin)?;
     let (z, o) = (T::ZERO, T::ONE);
@@ -70,6 +75,10 @@ pub fn inclined_rotation<T: Float>(cos: T, sin: T) -> Result<[[T; 3]; 3], Error>
 /// ```
 /// # See also
 /// - [`inclined_rotation`]: the matrix `T`.
+///
+/// # References
+/// - Method: `docs/methods/inclined.md`, section `inclined_restrain`.
+/// - Kind: derived.
 pub fn inclined_restrain<T: Float>(
     k: &mut [T],
     f: &mut [T],
@@ -120,6 +129,10 @@ pub fn inclined_restrain<T: Float>(
 /// ```
 /// # See also
 /// - [`inclined_restrain`]: the forward rotation.
+///
+/// # References
+/// - Method: `docs/methods/inclined.md`, section `inclined_restore`.
+/// - Kind: derived.
 pub fn inclined_restore<T: Float>(v: &mut [T], node: usize, cos: T, sin: T) -> Result<(), Error> {
     check_axes(cos, sin)?;
     if 3 * node + 3 > v.len() {
@@ -127,4 +140,12 @@ pub fn inclined_restore<T: Float>(v: &mut [T], node: usize, cos: T, sin: T) -> R
     }
     rot2(v, 3 * node, cos, sin, true);
     Ok(())
+}
+
+crate::shape::uncertain_fn! {
+    module = "ricemath_frame::inclined", plain = inclined_rotation, u = inclined_rotation_u, propagate = inclined_rotation_propagate,
+    inputs = [cos, sin], n = 2, m = 9,
+    limits = |_: &[f64; 2]| [Limit::NONE, Limit::NONE], ret = [[crate::uncertain::Field<T>; 3]; 3], flat = crate::shape::flat_mat, shape = |p| Ok(crate::shape::shape_mat(p)),
+    margs = "Measured::new(0.6_f64, 0.0).unwrap(), Measured::new(0.8_f64, 0.0).unwrap()", args = "0.6_f64, 0.8_f64", eargs = "",
+    peek = "u[0][0].unwrap().value.to_bits() == plain[0][0].to_bits()", extra = [], uses = "",
 }

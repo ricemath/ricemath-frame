@@ -1,0 +1,31 @@
+# One table per work. `checked` says where the data were checked and the date, or "no".
+# Policy (owner decision of 2026-12-25): only public academic papers, government publications
+# and open source works with a licence that fits MIT OR Apache-2.0. A paid standard is never a
+# source. The two books below are named by the specs and the module docs of the crate; the
+# author of the specs did not read them, so every ref to them is `read: none`.
+
+[mcguire2000]
+kind = "book"
+authors = ["McGuire, William", "Gallagher, Richard H.", "Ziemian, Ronald D."]
+title = "Matrix Structural Analysis"
+year = 2000
+publisher = "John Wiley and Sons"
+edition = "2"
+checked = "no"
+
+[przemieniecki1968]
+kind = "book"
+authors = ["Przemieniecki, J. S."]
+title = "Theory of Matrix Structural Analysis"
+year = 1968
+publisher = "McGraw-Hill"
+checked = "no"
+
+[timoshenko1961]
+kind = "book"
+authors = ["Timoshenko, Stephen P.", "Gere, James M."]
+title = "Theory of Elastic Stability"
+year = 1961
+publisher = "McGraw-Hill"
+edition = "2"
+checked = "no"

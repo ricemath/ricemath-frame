@@ -47,6 +47,24 @@ class UnknownError(FrameError, RuntimeError):
     """An unrecognized core error."""
 
 
+class BadStdDevError(FrameError, ValueError):
+    """A std_dev is negative, infinite or NaN; `name` is the input."""
+
+
+class BadCorrelationError(FrameError, ValueError):
+    """The correlation matrix is not valid."""
+
+
+class UnavailableError(FrameError, ArithmeticError):
+    """Every output is unavailable: no correct std_dev exists."""
+
+
+UNCERTAIN_KINDS: dict[int, type[FrameError]] = {
+    7: BadStdDevError,
+    8: BadCorrelationError,
+    9: UnavailableError,
+}
+
 KINDS: dict[int, type[FrameError]] = {
     1: InvalidInputError,
     2: UnstableError,

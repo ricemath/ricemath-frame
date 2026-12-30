@@ -1,5 +1,6 @@
 #include "xll_abi.h"
 #include "ricemath_frame.h"
+#include <stdio.h>
 #include <string.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -196,6 +197,7 @@ static XLOPER12 *S53(int32_t (*fn)(double *band, size_t band_len, size_t bw, dou
     int32_t status = fn(buffer[0], length[0], width, buffer[1], length[1], NULL);
     return finish(status, buffer[1], length[1]);
 }
+#include "udf_u_run.h"
 #define EXPAND(...) __VA_ARGS__
 #define SHAPE(name, shape, params, forward, type, names) \
     static const char shape##_type[] = {type}; static const char shape##_names[] = {names}; \
@@ -232,6 +234,9 @@ __declspec(dllexport) int WINAPI xlAutoOpen(void) {
 #define UDF(name, id, shape, help) {"xll_" #name, shape##_type, "FRAME." #id, shape##_names, help},
 #include "udf_list.h"
 #undef UDF
+#define UDFU(name, id, n, m, rel, type, names, help) {"xll_" #name "_u", type, "FRAME." #id, names, help},
+#include "udf_u.h"
+#undef UDFU
     };
     for (size_t j = 0; j < sizeof(registrations)/sizeof(registrations[0]); ++j) {
         if (!register_one(&module,registrations[j].procedure,registrations[j].type,registrations[j].name,registrations[j].arguments,registrations[j].help)) { ok = 0; }

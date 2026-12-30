@@ -1,6 +1,6 @@
 # ricemath.frame, for MATLAB and Octave
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-frame/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-frame/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-frame/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-frame/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-frame/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-frame/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-frame/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-frame/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-frame/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-frame/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-frame/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-frame/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-frame/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-frame/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-frame/blob/main/docs/c-api.md) | [COBOL](https://github.com/ricemath/ricemath-frame/blob/main/cobol/README.md) | [R](https://github.com/ricemath/ricemath-frame/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-frame/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-frame/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-frame/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-frame/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-frame/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-frame/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-frame/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-frame/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-frame/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-frame/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-frame/blob/main/vb/README.md)
 
 This library tells you how a structure of beams or bars bends and what forces it carries.
 You describe the structure: where the joints are, which bars join them, and which joints are held in place.
@@ -20,7 +20,7 @@ This binding is in this repository only. It is in no package registry, so you bu
 ### Build with Octave
 
 Use Octave 8 or later, `mkoctfile`, a C compiler, Rust and Python 3 (for enumerating the package index). From the
-repository root, these are the Linux build commands used by the gate:
+repository root, these are the Linux build commands:
 
 ```sh
 nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-frame-capi
@@ -57,8 +57,7 @@ mex('-R2018a', '-Icapi/include', '-Imatlab/src', '-Imatlab/generated', ...
     '-ldl', '-lpthread', '-lm', '-outdir', 'target/matlab', '-output', 'ricemath_frame_mex');
 ```
 
-Add the absolute source paths as above; adapt libraries for the host compiler. MATLAB is not run by the gate (no
-licence); `checkcode` is an owner step (D54). The package builder and `%!test` runner require Octave.
+Add the absolute source paths as above; adapt libraries for the host compiler. `checkcode` is a check that you can run in MATLAB. The package builder and `%!test` runner require Octave.
 
 After `addpath` (or `pkg('load', 'ricemath-frame')` in Octave) there is no import line. Call the functions by their full package name, for example `ricemath.frame.fef_uniform(10, 4)`.
 
@@ -1581,7 +1580,7 @@ disp(ricemath.frame.version())
 ```
 
 ```text
-0.1.2
+0.1.1
 ```
 
 - **Method:** It returns the version text of the library.
@@ -1633,6 +1632,19 @@ catch err
 end
 ```
 
+## Numbers with an uncertainty
+
+Plain calls do not change: same arguments, same result, same bits.
+
+`ricemath_frame_uncertain(name, ...)` takes a scalar struct with the fields `value` and `std_dev` for any argument, mixed with plain numbers, in the order of the plain function.
+
+```matlab
+plain = ricemath_frame_call('fef_uniform', -10, 4);
+measured = ricemath_frame_uncertain('fef_uniform', struct('value', -10, 'std_dev', 0.5), 4);
+```
+
+The result has `value`, `std_dev`, `gradient`, `warnings` and `unavailable`. The inputs count as independent. If they are not, use `gradient` with your own correlation matrix. When an input plus or minus 2 standard deviations leaves its range, the call uses `warning` with the identifier `ricemath:frame:near_limit`. An output without a correct standard deviation is `NaN`, and `unavailable` gives the reason. A `std_dev` that is negative, infinite or NaN gives an error that names `std_dev`. An array of structs gives an error. An `Uncertain` object of the RiceMath uncertain library is a handle in a plain double and cannot be recognized: do not pass it.
+
 ## Number types
 
 - `double` arguments run in double precision (`f64`).
@@ -1647,18 +1659,13 @@ The gateway calls the C library, and the C library calls the Rust core. The test
 
 ## Release notes
 
-- **Unreleased:** MATLAB and Octave have a page that shows how to build the binding from a checkout. It is in no package registry.
+- **0.2.0:** MATLAB and Octave have a page that shows how to build the binding from a checkout. It is in no package registry.
 
 The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-frame/blob/main/CHANGELOG.md).
 
 ## Help
 
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-frame/issues).
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-frame/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-frame/blob/main/LICENSE-APACHE), at your option.
-<!-- user-page -->
 
 ## Technical notes
 
@@ -1739,3 +1746,8 @@ Per-function examples: the page test runs each `matlab` block that a `text` bloc
 The batch functions are in the Rust library only.
 
 Not in this language: fef_uniform_batch, fef_point_batch, fef_couple_batch, batch_kernel
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-frame/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-frame/blob/main/LICENSE-APACHE), at your option.
+<!-- user-page -->

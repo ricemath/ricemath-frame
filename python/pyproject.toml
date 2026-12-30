@@ -4,11 +4,11 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmathframe"
-version = "0.1.2"
+version = "0.2.0"
 description = "Calculate how plane frames and trusses bend, and the forces in their beams and supports."
 license = "MIT OR Apache-2.0"
-license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
 readme = "README.md"
+license-files = ["LICENSE-MIT", "LICENSE-APACHE", "NOTICE"]
 keywords = ["structural analysis", "frame", "truss", "beam", "stiffness matrix", "finite element", "statics", "civil engineering", "mechanics"]
 requires-python = ">=3.11"
 dependencies = []
@@ -50,5 +50,5 @@ python-source = "."
 python-packages = ["pyrmathframe"]
 features = ["pyo3/abi3-py311"]
 # The C library of the ctypes layer: the build copies it into pyrmathframe/_lib/ before maturin runs.
-include = [{ path = "pyrmathframe/_lib/*", format = "wheel" }]
 exclude = ["pyrmathframe/__pycache__/**"]
+include = [{ path = "pyrmathframe/_lib/*", format = "wheel" }]

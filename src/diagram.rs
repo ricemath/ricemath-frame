@@ -1,7 +1,6 @@
 //! Results along a member: the section forces and the displacements at a station `x`.
 //!
-//! Status: implemented. Row `SECTION-RESULTS`; tests in `tests/diagram.rs` and spec in
-//! `spec/diagram.yaml`.
+//! The tests are in `tests/diagram.rs` and the specification is in `spec/diagram.yaml`.
 //!
 //! The station `x` is the distance from the start node along the local axis `x`. The member
 //! carries a uniform transverse load `w` (along local `y`) and a uniform axial load `n`
@@ -50,7 +49,11 @@
 
 use crate::error::{Error, check_finite, check_positive, invalid, values};
 use crate::float::Float;
+use crate::uncertain::Limit;
 
+/// Tells you the axial force, shear force and moment at one place along a member. Use it to
+/// find the place where the moment is largest.
+///
 /// The section forces `[N, V, M]` at station `x` in local axes.
 ///
 /// From start end forces `[N1, V1, M1]`, the result is
@@ -81,10 +84,20 @@ use crate::float::Float;
 /// assert_eq!([n, v, m], [0.0, 0.0, 20.0]);
 /// ```
 ///
+/// # How it fits
+///
+/// Take `q` from [`member_end_forces`](crate::member_end_forces). Use
+/// [`section_deflection`] for how far the member bends at the same
+/// place. The method is the [bending moment](https://en.wikipedia.org/wiki/Bending_moment).
+///
 /// # See also
 ///
 /// - [`section_deflection`]: displacements at the station.
 /// - [`member_end_forces`](crate::member_end_forces): gives `q`.
+///
+/// # References
+/// - Method: `docs/methods/diagram.md`, section `section_forces`.
+/// - Kind: derived.
 pub fn section_forces<T: Float>(q: [T; 6], w: T, n: T, l: T, x: T) -> Result<[T; 3], Error> {
     check_finite("q", &q)?;
     check_finite("w", &[w])?;
@@ -100,6 +113,9 @@ pub fn section_forces<T: Float>(q: [T; 6], w: T, n: T, l: T, x: T) -> Result<[T;
     ])
 }
 
+/// Tells you how far a member bends at one place along its length. Use it to check the sag of
+/// a beam.
+///
 /// The local displacements `[u, v]` at station `x`.
 ///
 /// With `xi = x/l`, `eta = (l-x)/l`, axial displacement is `u1*eta + u2*xi`.
@@ -131,10 +147,21 @@ pub fn section_forces<T: Float>(q: [T; 6], w: T, n: T, l: T, x: T) -> Result<[T;
 /// assert!((v + 2560.0 / 6_144_000.0).abs() < 1e-15);
 /// ```
 ///
+/// # How it fits
+///
+/// The six end movements `d` are in the local axes of the member; take them from the `disp` of
+/// [`frame_solve`](crate::frame_solve) and turn them to those axes. Use
+/// [`section_forces`] for forces at the same place. The method is the
+/// [Hermite interpolation](https://en.wikipedia.org/wiki/Hermite_interpolation).
+///
 /// # See also
 ///
 /// - [`section_forces`]: forces at the station.
 /// - [`frame_solve`](crate::frame_solve): global nodal displacements, to rotate into `d`.
+///
+/// # References
+/// - Method: `docs/methods/diagram.md`, section `section_deflection`.
+/// - Kind: derived.
 pub fn section_deflection<T: Float>(
     d: [T; 6],
     e: T,
@@ -196,6 +223,11 @@ pub fn section_deflection<T: Float>(
 /// # See also
 ///
 /// - [`section_forces_linear`]: related member calculations.
+///
+/// # References
+/// - Method: `docs/methods/diagram.md`, section `section_forces_point`.
+/// - Kind: derived.
+/// - see-also: work `mcguire2000` (docs/pages/bibliography.md), locator missing; read: none.
 pub fn section_forces_point<T: Float>(q: [T; 6], p: T, a: T, l: T, x: T) -> Result<[T; 3], Error> {
     check_finite("q", &q)?;
     check_finite("p", &[p])?;
@@ -249,6 +281,11 @@ pub fn section_forces_point<T: Float>(q: [T; 6], p: T, a: T, l: T, x: T) -> Resu
 /// # See also
 ///
 /// - [`section_forces_point`]: related member calculations.
+///
+/// # References
+/// - Method: `docs/methods/diagram.md`, section `section_forces_linear`.
+/// - Kind: derived.
+/// - see-also: work `mcguire2000` (docs/pages/bibliography.md), locator missing; read: none.
 pub fn section_forces_linear<T: Float>(
     q: [T; 6],
     w1: T,
@@ -327,6 +364,11 @@ fn past<T: Float>(x: T, a: T) -> T {
 /// # See also
 ///
 /// [`section_deflection`] and [`section_forces`] give the full-span uniform-load results.
+///
+/// # References
+/// - Method: `docs/methods/diagram.md`, section `section_forces_couple`.
+/// - Kind: derived.
+/// - see-also: work `mcguire2000` (docs/pages/bibliography.md), locator missing; read: none.
 pub fn section_forces_couple<T: Float>(q: [T; 6], m: T, a: T, l: T, x: T) -> Result<[T; 3], Error> {
     check_finite("q", &q)?;
     check_finite("m", &[m])?;
@@ -365,6 +407,11 @@ pub fn section_forces_couple<T: Float>(q: [T; 6], m: T, a: T, l: T, x: T) -> Res
 /// # See also
 ///
 /// [`section_deflection`] and [`section_forces`] give the full-span uniform-load results.
+///
+/// # References
+/// - Method: `docs/methods/diagram.md`, section `section_deflection_point`.
+/// - Kind: derived.
+/// - see-also: work `mcguire2000` (docs/pages/bibliography.md), locator missing; read: none.
 pub fn section_deflection_point<T: Float>(
     d: [T; 6],
     e: T,
@@ -408,6 +455,11 @@ pub fn section_deflection_point<T: Float>(
 /// # See also
 ///
 /// [`section_deflection`] and [`section_forces`] give the full-span uniform-load results.
+///
+/// # References
+/// - Method: `docs/methods/diagram.md`, section `section_deflection_couple`.
+/// - Kind: derived.
+/// - see-also: work `mcguire2000` (docs/pages/bibliography.md), locator missing; read: none.
 pub fn section_deflection_couple<T: Float>(
     d: [T; 6],
     e: T,
@@ -468,6 +520,11 @@ pub struct LinearLoad<T> {
 /// # See also
 ///
 /// [`section_deflection`] and [`section_forces`] give the full-span uniform-load results.
+///
+/// # References
+/// - Method: `docs/methods/diagram.md`, section `section_deflection_linear`.
+/// - Kind: derived.
+/// - see-also: work `mcguire2000` (docs/pages/bibliography.md), locator missing; read: none.
 pub fn section_deflection_linear<T: Float>(
     d: [T; 6],
     e: T,
@@ -498,4 +555,147 @@ mod mutants_2_tests {
         // Given equal zero stations, the positive part has a canonical positive zero.
         assert_eq!(super::past(-0.0_f64, 0.0).to_bits(), 0.0_f64.to_bits());
     }
+}
+
+/// The plain function with one real argument for each input (the wrapper of the `_u` form).
+fn section_forces_flat<D: Float>(v: [D; 10]) -> Result<[D; 3], Error> {
+    let [q0, q1, q2, q3, q4, q5, w, n, l, x] = v;
+    section_forces([q0, q1, q2, q3, q4, q5], w, n, l, x)
+}
+
+crate::shape::uncertain_flat! {
+    module = "ricemath_frame::diagram", plain = section_forces, call = section_forces_flat, u = section_forces_u, propagate = section_forces_propagate,
+    inputs = [q0, q1, q2, q3, q4, q5, w, n, l, x], n = 10, m = 3,
+    limits = |&[_q0, _q1, _q2, _q3, _q4, _q5, _w, _n, l, _x]: &[f64; 10]| [Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::POSITIVE, Limit::between(0.0, false, l, false)], ret = [crate::uncertain::Field<T>; 3], flat = crate::shape::flat_vec, shape = |p| Ok(crate::shape::shape_vec(p)),
+    margs = "Measured::new(1.0_f64, 0.01).unwrap(), Measured::new(2.0_f64, 0.01).unwrap(), Measured::new(-3.0_f64, 0.01).unwrap(), Measured::new(-1.0_f64, 0.01).unwrap(), Measured::new(4.0_f64, 0.01).unwrap(), Measured::new(5.0_f64, 0.01).unwrap(), Measured::new(2.0_f64, 0.01).unwrap(), Measured::new(1.0_f64, 0.01).unwrap(), Measured::new(5.0_f64, 0.01).unwrap(), Measured::new(1.5_f64, 0.01).unwrap()", pargs = "[1.0_f64, 2.0_f64, -3.0_f64, -1.0_f64, 4.0_f64, 5.0_f64], 2.0_f64, 1.0_f64, 5.0_f64, 1.5_f64", args = "1.0_f64, 2.0_f64, -3.0_f64, -1.0_f64, 4.0_f64, 5.0_f64, 2.0_f64, 1.0_f64, 5.0_f64, 1.5_f64", eargs = "",
+    peek = "u[0].unwrap().value.to_bits() == plain[0].to_bits()", extra = [], uses = "",
+}
+
+/// The plain function with one real argument for each input (the wrapper of the `_u` form).
+fn section_deflection_flat<D: Float>(v: [D; 11]) -> Result<[D; 2], Error> {
+    let [d0, d1, d2, d3, d4, d5, e, i, w, l, x] = v;
+    section_deflection([d0, d1, d2, d3, d4, d5], e, i, w, l, x)
+}
+
+crate::shape::uncertain_flat! {
+    module = "ricemath_frame::diagram", plain = section_deflection, call = section_deflection_flat, u = section_deflection_u, propagate = section_deflection_propagate,
+    inputs = [d0, d1, d2, d3, d4, d5, e, i, w, l, x], n = 11, m = 2,
+    limits = |&[_d0, _d1, _d2, _d3, _d4, _d5, _e, _i, _w, l, _x]: &[f64; 11]| [Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::POSITIVE, Limit::POSITIVE, Limit::NONE, Limit::POSITIVE, Limit::between(0.0, false, l, false)], ret = [crate::uncertain::Field<T>; 2], flat = crate::shape::flat_vec, shape = |p| Ok(crate::shape::shape_vec(p)),
+    margs = "Measured::new(0.0_f64, 0.01).unwrap(), Measured::new(0.001_f64, 0.01).unwrap(), Measured::new(0.002_f64, 0.01).unwrap(), Measured::new(0.0_f64, 0.01).unwrap(), Measured::new(0.003_f64, 0.01).unwrap(), Measured::new(-0.002_f64, 0.01).unwrap(), Measured::new(200.0_f64, 0.01).unwrap(), Measured::new(0.0002_f64, 0.01).unwrap(), Measured::new(2.0_f64, 0.01).unwrap(), Measured::new(5.0_f64, 0.01).unwrap(), Measured::new(1.5_f64, 0.01).unwrap()", pargs = "[0.0_f64, 0.001_f64, 0.002_f64, 0.0_f64, 0.003_f64, -0.002_f64], 200.0_f64, 0.0002_f64, 2.0_f64, 5.0_f64, 1.5_f64", args = "0.0_f64, 0.001_f64, 0.002_f64, 0.0_f64, 0.003_f64, -0.002_f64, 200.0_f64, 0.0002_f64, 2.0_f64, 5.0_f64, 1.5_f64", eargs = "",
+    peek = "u[0].unwrap().value.to_bits() == plain[0].to_bits()", extra = [], uses = "",
+}
+
+/// Seam rule of [`section_forces_point`]: the `V` output jumps by `p` at `x = a`.
+fn section_forces_point_seam<T: Float>(
+    values: &[T; 10],
+    std_dev: &[T; 10],
+    correlation: Option<&[[T; 10]; 10]>,
+    p: crate::uncertain::PropagatedMany<T, 3, 10>,
+) -> crate::uncertain::PropagatedMany<T, 3, 10> {
+    let step = values.get(6).copied().unwrap_or(T::ZERO);
+    crate::shape::jump_at((7, 9), step, 1, values, std_dev, correlation, p)
+}
+
+/// The plain function with one real argument for each input (the wrapper of the `_u` form).
+fn section_forces_point_flat<D: Float>(v: [D; 10]) -> Result<[D; 3], Error> {
+    let [q0, q1, q2, q3, q4, q5, p, a, l, x] = v;
+    section_forces_point([q0, q1, q2, q3, q4, q5], p, a, l, x)
+}
+
+crate::shape::uncertain_flat! {
+    module = "ricemath_frame::diagram", plain = section_forces_point, call = section_forces_point_flat, u = section_forces_point_u, propagate = section_forces_point_propagate,
+    inputs = [q0, q1, q2, q3, q4, q5, p, a, l, x], n = 10, m = 3,
+    limits = |&[_q0, _q1, _q2, _q3, _q4, _q5, _p, _a, l, _x]: &[f64; 10]| [Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::between(0.0, false, l, false), Limit::POSITIVE, Limit::between(0.0, false, l, false)], ret = [crate::uncertain::Field<T>; 3], flat = crate::shape::flat_vec, shape = |p| Ok(crate::shape::shape_vec(p)),
+    margs = "Measured::new(1.0_f64, 0.01).unwrap(), Measured::new(2.0_f64, 0.01).unwrap(), Measured::new(-3.0_f64, 0.01).unwrap(), Measured::new(-1.0_f64, 0.01).unwrap(), Measured::new(4.0_f64, 0.01).unwrap(), Measured::new(5.0_f64, 0.01).unwrap(), Measured::new(10.0_f64, 0.01).unwrap(), Measured::new(1.5_f64, 0.01).unwrap(), Measured::new(5.0_f64, 0.01).unwrap(), Measured::new(3.0_f64, 0.01).unwrap()", pargs = "[1.0_f64, 2.0_f64, -3.0_f64, -1.0_f64, 4.0_f64, 5.0_f64], 10.0_f64, 1.5_f64, 5.0_f64, 3.0_f64", args = "1.0_f64, 2.0_f64, -3.0_f64, -1.0_f64, 4.0_f64, 5.0_f64, 10.0_f64, 1.5_f64, 5.0_f64, 3.0_f64", eargs = "",
+    peek = "u[0].unwrap().value.to_bits() == plain[0].to_bits()", extra = [], uses = "",
+    seam = section_forces_point_seam,
+}
+
+/// Seam rule of [`section_forces_couple`]: the `M` output jumps by `m` at `x = a`.
+fn section_forces_couple_seam<T: Float>(
+    values: &[T; 10],
+    std_dev: &[T; 10],
+    correlation: Option<&[[T; 10]; 10]>,
+    p: crate::uncertain::PropagatedMany<T, 3, 10>,
+) -> crate::uncertain::PropagatedMany<T, 3, 10> {
+    let step = values.get(6).copied().unwrap_or(T::ZERO);
+    crate::shape::jump_at((7, 9), step, 2, values, std_dev, correlation, p)
+}
+
+/// The plain function with one real argument for each input (the wrapper of the `_u` form).
+fn section_forces_couple_flat<D: Float>(v: [D; 10]) -> Result<[D; 3], Error> {
+    let [q0, q1, q2, q3, q4, q5, m, a, l, x] = v;
+    section_forces_couple([q0, q1, q2, q3, q4, q5], m, a, l, x)
+}
+
+crate::shape::uncertain_flat! {
+    module = "ricemath_frame::diagram", plain = section_forces_couple, call = section_forces_couple_flat, u = section_forces_couple_u, propagate = section_forces_couple_propagate,
+    inputs = [q0, q1, q2, q3, q4, q5, m, a, l, x], n = 10, m = 3,
+    limits = |&[_q0, _q1, _q2, _q3, _q4, _q5, _m, _a, l, _x]: &[f64; 10]| [Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::between(0.0, false, l, false), Limit::POSITIVE, Limit::between(0.0, false, l, false)], ret = [crate::uncertain::Field<T>; 3], flat = crate::shape::flat_vec, shape = |p| Ok(crate::shape::shape_vec(p)),
+    margs = "Measured::new(1.0_f64, 0.01).unwrap(), Measured::new(2.0_f64, 0.01).unwrap(), Measured::new(-3.0_f64, 0.01).unwrap(), Measured::new(-1.0_f64, 0.01).unwrap(), Measured::new(4.0_f64, 0.01).unwrap(), Measured::new(5.0_f64, 0.01).unwrap(), Measured::new(7.0_f64, 0.01).unwrap(), Measured::new(1.5_f64, 0.01).unwrap(), Measured::new(5.0_f64, 0.01).unwrap(), Measured::new(3.0_f64, 0.01).unwrap()", pargs = "[1.0_f64, 2.0_f64, -3.0_f64, -1.0_f64, 4.0_f64, 5.0_f64], 7.0_f64, 1.5_f64, 5.0_f64, 3.0_f64", args = "1.0_f64, 2.0_f64, -3.0_f64, -1.0_f64, 4.0_f64, 5.0_f64, 7.0_f64, 1.5_f64, 5.0_f64, 3.0_f64", eargs = "",
+    peek = "u[0].unwrap().value.to_bits() == plain[0].to_bits()", extra = [], uses = "",
+    seam = section_forces_couple_seam,
+}
+
+/// The plain function with one real argument for each input (the wrapper of the `_u` form).
+fn section_forces_linear_flat<D: Float>(v: [D; 12]) -> Result<[D; 3], Error> {
+    let [q0, q1, q2, q3, q4, q5, w1, w2, a, b, l, x] = v;
+    section_forces_linear([q0, q1, q2, q3, q4, q5], w1, w2, a, b, l, x)
+}
+
+crate::shape::uncertain_flat! {
+    module = "ricemath_frame::diagram", plain = section_forces_linear, call = section_forces_linear_flat, u = section_forces_linear_u, propagate = section_forces_linear_propagate,
+    inputs = [q0, q1, q2, q3, q4, q5, w1, w2, a, b, l, x], n = 12, m = 3,
+    limits = |&[_q0, _q1, _q2, _q3, _q4, _q5, _w1, _w2, a, _b, l, _x]: &[f64; 12]| [Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::between(0.0, false, l, false), Limit::between(a, true, l, false), Limit::POSITIVE, Limit::between(0.0, false, l, false)], ret = [crate::uncertain::Field<T>; 3], flat = crate::shape::flat_vec, shape = |p| Ok(crate::shape::shape_vec(p)),
+    margs = "Measured::new(1.0_f64, 0.01).unwrap(), Measured::new(2.0_f64, 0.01).unwrap(), Measured::new(-3.0_f64, 0.01).unwrap(), Measured::new(-1.0_f64, 0.01).unwrap(), Measured::new(4.0_f64, 0.01).unwrap(), Measured::new(5.0_f64, 0.01).unwrap(), Measured::new(2.0_f64, 0.01).unwrap(), Measured::new(6.0_f64, 0.01).unwrap(), Measured::new(1.0_f64, 0.01).unwrap(), Measured::new(3.0_f64, 0.01).unwrap(), Measured::new(5.0_f64, 0.01).unwrap(), Measured::new(4.0_f64, 0.01).unwrap()", pargs = "[1.0_f64, 2.0_f64, -3.0_f64, -1.0_f64, 4.0_f64, 5.0_f64], 2.0_f64, 6.0_f64, 1.0_f64, 3.0_f64, 5.0_f64, 4.0_f64", args = "1.0_f64, 2.0_f64, -3.0_f64, -1.0_f64, 4.0_f64, 5.0_f64, 2.0_f64, 6.0_f64, 1.0_f64, 3.0_f64, 5.0_f64, 4.0_f64", eargs = "",
+    peek = "u[0].unwrap().value.to_bits() == plain[0].to_bits()", extra = [], uses = "",
+}
+
+/// The plain function with one real argument for each input (the wrapper of the `_u` form).
+fn section_deflection_point_flat<D: Float>(v: [D; 12]) -> Result<[D; 2], Error> {
+    let [d0, d1, d2, d3, d4, d5, e, i, p, a, l, x] = v;
+    section_deflection_point([d0, d1, d2, d3, d4, d5], e, i, p, a, l, x)
+}
+
+crate::shape::uncertain_flat! {
+    module = "ricemath_frame::diagram", plain = section_deflection_point, call = section_deflection_point_flat, u = section_deflection_point_u, propagate = section_deflection_point_propagate,
+    inputs = [d0, d1, d2, d3, d4, d5, e, i, p, a, l, x], n = 12, m = 2,
+    limits = |&[_d0, _d1, _d2, _d3, _d4, _d5, _e, _i, _p, _a, l, _x]: &[f64; 12]| [Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::POSITIVE, Limit::POSITIVE, Limit::NONE, Limit::between(0.0, false, l, false), Limit::POSITIVE, Limit::between(0.0, false, l, false)], ret = [crate::uncertain::Field<T>; 2], flat = crate::shape::flat_vec, shape = |p| Ok(crate::shape::shape_vec(p)),
+    margs = "Measured::new(0.0_f64, 0.01).unwrap(), Measured::new(0.001_f64, 0.01).unwrap(), Measured::new(0.002_f64, 0.01).unwrap(), Measured::new(0.0_f64, 0.01).unwrap(), Measured::new(0.003_f64, 0.01).unwrap(), Measured::new(-0.002_f64, 0.01).unwrap(), Measured::new(200.0_f64, 0.01).unwrap(), Measured::new(0.0002_f64, 0.01).unwrap(), Measured::new(10.0_f64, 0.01).unwrap(), Measured::new(1.5_f64, 0.01).unwrap(), Measured::new(5.0_f64, 0.01).unwrap(), Measured::new(3.0_f64, 0.01).unwrap()", pargs = "[0.0_f64, 0.001_f64, 0.002_f64, 0.0_f64, 0.003_f64, -0.002_f64], 200.0_f64, 0.0002_f64, 10.0_f64, 1.5_f64, 5.0_f64, 3.0_f64", args = "0.0_f64, 0.001_f64, 0.002_f64, 0.0_f64, 0.003_f64, -0.002_f64, 200.0_f64, 0.0002_f64, 10.0_f64, 1.5_f64, 5.0_f64, 3.0_f64", eargs = "",
+    peek = "u[0].unwrap().value.to_bits() == plain[0].to_bits()", extra = [], uses = "",
+}
+
+/// The plain function with one real argument for each input (the wrapper of the `_u` form).
+fn section_deflection_couple_flat<D: Float>(v: [D; 12]) -> Result<[D; 2], Error> {
+    let [d0, d1, d2, d3, d4, d5, e, i, m, a, l, x] = v;
+    section_deflection_couple([d0, d1, d2, d3, d4, d5], e, i, m, a, l, x)
+}
+
+crate::shape::uncertain_flat! {
+    module = "ricemath_frame::diagram", plain = section_deflection_couple, call = section_deflection_couple_flat, u = section_deflection_couple_u, propagate = section_deflection_couple_propagate,
+    inputs = [d0, d1, d2, d3, d4, d5, e, i, m, a, l, x], n = 12, m = 2,
+    limits = |&[_d0, _d1, _d2, _d3, _d4, _d5, _e, _i, _m, _a, l, _x]: &[f64; 12]| [Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::POSITIVE, Limit::POSITIVE, Limit::NONE, Limit::between(0.0, false, l, false), Limit::POSITIVE, Limit::between(0.0, false, l, false)], ret = [crate::uncertain::Field<T>; 2], flat = crate::shape::flat_vec, shape = |p| Ok(crate::shape::shape_vec(p)),
+    margs = "Measured::new(0.0_f64, 0.01).unwrap(), Measured::new(0.001_f64, 0.01).unwrap(), Measured::new(0.002_f64, 0.01).unwrap(), Measured::new(0.0_f64, 0.01).unwrap(), Measured::new(0.003_f64, 0.01).unwrap(), Measured::new(-0.002_f64, 0.01).unwrap(), Measured::new(200.0_f64, 0.01).unwrap(), Measured::new(0.0002_f64, 0.01).unwrap(), Measured::new(7.0_f64, 0.01).unwrap(), Measured::new(1.5_f64, 0.01).unwrap(), Measured::new(5.0_f64, 0.01).unwrap(), Measured::new(3.0_f64, 0.01).unwrap()", pargs = "[0.0_f64, 0.001_f64, 0.002_f64, 0.0_f64, 0.003_f64, -0.002_f64], 200.0_f64, 0.0002_f64, 7.0_f64, 1.5_f64, 5.0_f64, 3.0_f64", args = "0.0_f64, 0.001_f64, 0.002_f64, 0.0_f64, 0.003_f64, -0.002_f64, 200.0_f64, 0.0002_f64, 7.0_f64, 1.5_f64, 5.0_f64, 3.0_f64", eargs = "",
+    peek = "u[0].unwrap().value.to_bits() == plain[0].to_bits()", extra = [], uses = "",
+}
+
+/// The plain function with one real argument for each input (the wrapper of the `_u` form).
+fn section_deflection_linear_flat<D: Float>(v: [D; 14]) -> Result<[D; 2], Error> {
+    let [d0, d1, d2, d3, d4, d5, e, i, w1, w2, a, b, l, x] = v;
+    section_deflection_linear(
+        [d0, d1, d2, d3, d4, d5],
+        e,
+        i,
+        LinearLoad { w1, w2, a, b },
+        l,
+        x,
+    )
+}
+
+crate::shape::uncertain_flat! {
+    module = "ricemath_frame::diagram", plain = section_deflection_linear, call = section_deflection_linear_flat, u = section_deflection_linear_u, propagate = section_deflection_linear_propagate,
+    inputs = [d0, d1, d2, d3, d4, d5, e, i, w1, w2, a, b, l, x], n = 14, m = 2,
+    limits = |&[_d0, _d1, _d2, _d3, _d4, _d5, _e, _i, _w1, _w2, a, _b, l, _x]: &[f64; 14]| [Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::NONE, Limit::POSITIVE, Limit::POSITIVE, Limit::NONE, Limit::NONE, Limit::between(0.0, false, l, false), Limit::between(a, true, l, false), Limit::POSITIVE, Limit::between(0.0, false, l, false)], ret = [crate::uncertain::Field<T>; 2], flat = crate::shape::flat_vec, shape = |p| Ok(crate::shape::shape_vec(p)),
+    margs = "Measured::new(0.0_f64, 0.01).unwrap(), Measured::new(0.001_f64, 0.01).unwrap(), Measured::new(0.002_f64, 0.01).unwrap(), Measured::new(0.0_f64, 0.01).unwrap(), Measured::new(0.003_f64, 0.01).unwrap(), Measured::new(-0.002_f64, 0.01).unwrap(), Measured::new(200.0_f64, 0.01).unwrap(), Measured::new(0.0002_f64, 0.01).unwrap(), Measured::new(2.0_f64, 0.01).unwrap(), Measured::new(6.0_f64, 0.01).unwrap(), Measured::new(1.0_f64, 0.01).unwrap(), Measured::new(3.0_f64, 0.01).unwrap(), Measured::new(5.0_f64, 0.01).unwrap(), Measured::new(4.0_f64, 0.01).unwrap()", pargs = "[0.0_f64, 0.001, 0.002, 0.0, 0.003, -0.002], 200.0_f64, 0.0002_f64, ricemath_frame::diagram::LinearLoad { w1: 2.0, w2: 6.0, a: 1.0, b: 3.0 }, 5.0_f64, 4.0_f64", args = "0.0_f64, 0.001_f64, 0.002_f64, 0.0_f64, 0.003_f64, -0.002_f64, 200.0_f64, 0.0002_f64, 2.0_f64, 6.0_f64, 1.0_f64, 3.0_f64, 5.0_f64, 4.0_f64", eargs = "",
+    peek = "u[0].unwrap().value.to_bits() == plain[0].to_bits()", extra = [], uses = "",
 }

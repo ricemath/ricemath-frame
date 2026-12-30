@@ -1,5 +1,6 @@
 //! SVERIF checks: independent fresh decimal references, input edges and mechanics properties.
 
+mod outside_program;
 use ricemath_frame::diagram::section_forces;
 use ricemath_frame::element::{frame_local_stiffness, truss_global_stiffness};
 use ricemath_frame::fixed_end::{fef_couple, fef_partial_uniform, fef_point, fef_uniform};
@@ -1258,6 +1259,9 @@ fn python_run(calls: &[(String, Vec<f64>)]) -> Option<Vec<String>> {
         && std::env::var_os("RICEMATH_FRAME_LIB").is_none()
     {
         eprintln!("SKIPPED python: the C library target/release is not built");
+        return None;
+    }
+    if !outside_program::program_starts("python3") {
         return None;
     }
     let mut child = std::process::Command::new("python3")

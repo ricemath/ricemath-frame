@@ -1,6 +1,6 @@
 # frame, for Go
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-frame/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-frame/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-frame/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-frame/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-frame/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-frame/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-frame/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-frame/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-frame/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-frame/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-frame/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-frame/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-frame/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-frame/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-frame/blob/main/docs/c-api.md) | [COBOL](https://github.com/ricemath/ricemath-frame/blob/main/cobol/README.md) | [R](https://github.com/ricemath/ricemath-frame/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-frame/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-frame/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-frame/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-frame/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-frame/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-frame/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-frame/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-frame/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-frame/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-frame/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-frame/blob/main/vb/README.md)
 
 [![Go Reference](https://pkg.go.dev/badge/ricemath.com/frame.svg)](https://pkg.go.dev/ricemath.com/frame)
 
@@ -17,7 +17,7 @@ The library only calculates forces and movements. It does not say if a design is
 
 ## Install
 
-- Go does not fetch this module yet: `go get` does not work today. Build it from a checkout.
+- Install it with `go get ricemath.com/frame@v0.1.2`. You can also build it from a checkout.
 - You need Go 1.24 or later and no C compiler. The package is pure Go and needs no other module.
 - It runs on every platform that Go supports.
 
@@ -1731,6 +1731,17 @@ unstable: the stiffness matrix is singular at dof {dof}
 no value: {reason}
 ```
 
+## Numbers with an uncertainty
+
+Read this section only if your inputs are measured numbers. A plain call, as above, does not change. A function with the suffix `U` takes one `Measured` number (a value and a standard deviation) for each input, in the order of the plain function, and gives each output as an `Uncertain` with the same value as the plain call.
+
+```go
+plain, _ := FefUniform(-10.0, 4.0)
+measured, _ := FefUniformU(Measured{Value: -10, StdDev: 0.5}, Exact(4))
+```
+
+`Exact(x)` is an input with no uncertainty. The `StdDev` field of each output is its standard deviation. The `Warning` field is not empty when an input plus or minus 2 standard deviations leaves its range. The inputs count as independent; `FefUniformPropagate` takes arrays and a correlation matrix. See the guide [Numbers with an uncertainty](https://github.com/ricemath/ricemath-frame/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 ## Number types
 
 The type set `Float` holds `float32`, `float64` and every type with one of them as its underlying type. Go infers the type from the arguments. To choose, write the type in brackets, for example `frame.FefUniform[float32](-10, 4)`. A call with `float32` does its steps in `float32`. The record types `Bar`, `Member`, `Support`, `NodalLoad`, `MemberLoad`, `LinearLoad`, `Truss` and `Frame` take the same type parameter. `Release` is the hinge type, with the values `ReleaseNeither`, `ReleaseStart`, `ReleaseEnd` and `ReleaseBoth`.
@@ -1743,7 +1754,7 @@ The Rust library was compared with a reference that uses 60 digits. The validati
 
 ## Release notes
 
-- **Unreleased (newest).** The Go package is in the repository. It is in no package registry yet. Build it from a checkout, as the Install section shows.
+- **v0.1.2 (newest).** The Go module is on the Go module proxy: `go get ricemath.com/frame@v0.1.2`. You can also build it from a checkout, as the Install section shows.
 - The numbers come from the Rust library `ricemath-frame`. That library has the releases 0.1.1 and 0.1.0 (both 2026-12-08) on crates.io.
 
 The full list of changes is in the [CHANGELOG.md](https://github.com/ricemath/ricemath-frame/blob/main/CHANGELOG.md).

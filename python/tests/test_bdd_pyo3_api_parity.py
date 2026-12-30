@@ -40,6 +40,15 @@ FAILING = {
     "R": [],
     "W": [],
 }
+# Arguments that make each inclined or band function fail (these functions have no _KINDS row).
+INCLINED_FAILING: dict[str, list[object]] = {
+    "inclined_rotation": [1.0, 1.0],
+    "inclined_restrain": [[1.0] * 9, [0.0] * 3, 1, 1.0, 0.0],
+    "inclined_restore": [[0.0] * 3, 2, 1.0, 0.0],
+    "half_bandwidth": [[1.0] * 3, 2],
+    "band_from_dense": [[1.0] * 3, 2, 1],
+    "band_ldlt_solve": [[1.0, 0.0, 1.0, 1.0], 1, [1.0, 1.0]],
+}
 
 
 def native() -> ModuleType:
@@ -64,6 +73,8 @@ def failing_args(name: str) -> list[object]:
     base = name.removesuffix("_f32")
     if base == "frame3d_combine":
         return [[[1.0]], [NAN]]
+    if base in INCLINED_FAILING:
+        return INCLINED_FAILING[base]
     kinds = vars(_functions)["_KINDS"][base][0]
     args: list[object] = [FAILING[kind] for kind in kinds]
     if base == "work_len":
@@ -148,7 +159,8 @@ def test_import_switch_with_fallback(monkeypatch: pytest.MonkeyPatch) -> None:
         for key in saved:
             del sys.modules[key]
         fresh = importlib.import_module("pyrmathframe")
-        assert fresh.frame_local_stiffness is sys.modules[NAME].frame_local_stiffness
+        # The uncertain-value wrapper (functools.wraps) keeps the pyo3 function as __wrapped__.
+        assert fresh.frame_local_stiffness.__wrapped__ is sys.modules[NAME].frame_local_stiffness
         assert fresh.InvalidInputError is sys.modules[NAME].InvalidInputError
         for key in [key for key in sys.modules if key.startswith("pyrmathframe")]:
             del sys.modules[key]

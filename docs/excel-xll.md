@@ -1,11 +1,42 @@
 # Excel XLL
 
-## Status
+## Install
 
 The XLL supports **64-bit Excel for Windows only**. It is not published and is not signed.
-The add-in is never code-signed (owner decision D55). Nothing here publishes or installs it.
+The add-in is never code-signed. Nothing here publishes or installs it.
 It computes mechanics; an engineer checks the model, loads and results used for a structure.
 It does not check member or connection adequacy.
+
+### Build
+
+From the repository root, with mingw-w64 (`x86_64-w64-mingw32-gcc`), Rust target
+`x86_64-pc-windows-gnu`, cargo and python3 installed, build the C static library with:
+
+```sh
+cargo build --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-frame-capi
+cargo rustc --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-frame-capi --lib --crate-type staticlib -- --print native-static-libs
+```
+
+The cross-build step links `excel-xll/src/xll.c` against that library and the printed
+native libraries, producing **`target/xll/ricemath_frame.xll`**. The same flags link
+`excel-xll/tests/harness.c` to `target/xll/harness.exe`. There is no signing step,
+certificate placeholder or publishing command. Missing cross tools skip XLL steps;
+a build with those steps skipped does not prove the Windows boundary works.
+
+### Install and unblock
+
+Do these steps by hand on your computer, in Windows, after you review the local build or download:
+
+1. Copy `ricemath_frame.xll` to a trusted folder you control.
+2. The add-in is never signed. For a downloaded file, right-click the copied XLL,
+   choose **Properties**, tick **Unblock** if shown, then choose **Apply** and **OK**.
+3. In Excel choose **File > Options > Add-ins**. Select **Excel Add-ins** in Manage,
+   choose **Go**, then **Browse**, and select the unblocked XLL. Enable its checkbox.
+4. Load only one FRAME add-in. Try `=FRAME.WORK_LEN(6)`, which returns 42.
+
+Windows SmartScreen or Excel may warn about an unsigned add-in. Unblock removes the
+download mark; it does not sign the file or establish its origin. Follow the local
+administrator's policy if Excel still blocks it. This page does not change trust settings.
 
 ## Which route
 
@@ -86,6 +117,39 @@ fix flags are **0 free, 1 fixed**. Counts, indices and enum arguments must be in
 | `FRAME.HALF_BANDWIDTH` | `a`: n² values; `n`: order. | `rm_frame_half_bandwidth` |
 | `FRAME.BAND_FROM_DENSE` | `a`: n² values; `n`: order; `bw`: half-bandwidth. | `rm_frame_band_from_dense` |
 | `FRAME.BAND_LDLT_SOLVE` | `band`: n (bw + 1) values; `bw`: half-bandwidth; `b`: n values. | `rm_frame_band_ldlt_solve` |
+| `FRAME.FRAME_LOCAL_STIFFNESS_U` | `e, a, i, l, sd_e, sd_a, sd_i, sd_l`: values and standard deviations (empty standard deviation counts as 0); result rows are value, std_dev, note. | `rm_frame_frame_local_stiffness` |
+| `FRAME.FRAME_LOCAL_GEOMETRIC_STIFFNESS_U` | `n, l, sd_n, sd_l`: values and standard deviations (empty standard deviation counts as 0); result rows are value, std_dev, note. | `rm_frame_frame_local_geometric_stiffness` |
+| `FRAME.RELEASED_LOCAL_STIFFNESS_U` | `e, a, i, l, release, sd_e, sd_a, sd_i, sd_l`: values and standard deviations (empty standard deviation counts as 0); result rows are value, std_dev, note. | `rm_frame_released_local_stiffness` |
+| `FRAME.TIMOSHENKO_LOCAL_STIFFNESS_U` | `e, g, a, a_shear, i, l, sd_e, sd_g, sd_a, sd_a_shear, sd_i, sd_l`: values and standard deviations (empty standard deviation counts as 0); result rows are value, std_dev, note. | `rm_frame_timoshenko_local_stiffness` |
+| `FRAME.SPRING_LOCAL_STIFFNESS_U` | `e, a, i, l, k1, k2, sd_e, sd_a, sd_i, sd_l, sd_k1, sd_k2`: values and standard deviations (empty standard deviation counts as 0); result rows are value, std_dev, note. | `rm_frame_spring_local_stiffness` |
+| `FRAME.INCLINED_ROTATION_U` | `cos, sin, sd_cos, sd_sin`: values and standard deviations (empty standard deviation counts as 0); result rows are value, std_dev, note. | `rm_frame_inclined_rotation` |
+| `FRAME.FEF_UNIFORM_U` | `w, l, sd_w, sd_l`: values and standard deviations (empty standard deviation counts as 0); result rows are value, std_dev, note. | `rm_frame_fef_uniform` |
+| `FRAME.FEF_PARTIAL_UNIFORM_U` | `w, a, b, l, sd_w, sd_a, sd_b, sd_l`: values and standard deviations (empty standard deviation counts as 0); result rows are value, std_dev, note. | `rm_frame_fef_partial_uniform` |
+| `FRAME.FEF_POINT_U` | `p, a, l, sd_p, sd_a, sd_l`: values and standard deviations (empty standard deviation counts as 0); result rows are value, std_dev, note. | `rm_frame_fef_point` |
+| `FRAME.FEF_COUPLE_U` | `m, a, l, sd_m, sd_a, sd_l`: values and standard deviations (empty standard deviation counts as 0); result rows are value, std_dev, note. | `rm_frame_fef_couple` |
+| `FRAME.FEF_LINEAR_U` | `w1, w2, a, b, l, sd_w1, sd_w2, sd_a, sd_b, sd_l`: values and standard deviations (empty standard deviation counts as 0); result rows are value, std_dev, note. | `rm_frame_fef_linear` |
+| `FRAME.FEF_AXIAL_UNIFORM_U` | `n, l, sd_n, sd_l`: values and standard deviations (empty standard deviation counts as 0); result rows are value, std_dev, note. | `rm_frame_fef_axial_uniform` |
+| `FRAME.FEF_AXIAL_POINT_U` | `p, a, l, sd_p, sd_a, sd_l`: values and standard deviations (empty standard deviation counts as 0); result rows are value, std_dev, note. | `rm_frame_fef_axial_point` |
+| `FRAME.FEF_THERMAL_U` | `e, a, i, alpha, dt, dt_grad, depth, sd_e, sd_a, sd_i, sd_alpha, sd_dt, sd_dt_grad, sd_depth`: values and standard deviations (empty standard deviation counts as 0); result rows are value, std_dev, note. | `rm_frame_fef_thermal` |
+| `FRAME.FRAME3D_LOCAL_STIFFNESS_U` | `e, g, area, iy, iz, j, l, sd_e, sd_g, sd_area, sd_iy, sd_iz, sd_j, sd_l`: values and standard deviations (empty standard deviation counts as 0); result rows are value, std_dev, note. | `rm_frame_frame3d_local_stiffness` |
+| `FRAME.FRAME3D_AMPLIFY_P_DELTA_AF_U` | `first_order, p, p_cr, sd_first_order, sd_p, sd_p_cr`: values and standard deviations (empty standard deviation counts as 0); result rows are value, std_dev, note. | `rm_frame_frame3d_amplify_p_delta_af` |
+| `FRAME.FRAME_GLOBAL_STIFFNESS_U` | `e, a, i, s0, s1, t0, t1, sd_e, sd_a, sd_i, sd_s0, sd_s1, sd_t0, sd_t1`: values and standard deviations (empty standard deviation counts as 0); result rows are value, std_dev, note. | `rm_frame_frame_global_stiffness` |
+| `FRAME.TRUSS_GLOBAL_STIFFNESS_U` | `e, a, s0, s1, t0, t1, sd_e, sd_a, sd_s0, sd_s1, sd_t0, sd_t1`: values and standard deviations (empty standard deviation counts as 0); result rows are value, std_dev, note. | `rm_frame_truss_global_stiffness` |
+| `FRAME.FRAME_GLOBAL_GEOMETRIC_STIFFNESS_U` | `n, s0, s1, t0, t1, sd_n, sd_s0, sd_s1, sd_t0, sd_t1`: values and standard deviations (empty standard deviation counts as 0); result rows are value, std_dev, note. | `rm_frame_frame_global_geometric_stiffness` |
+| `FRAME.FRAME3D_GLOBAL_STIFFNESS_U` | `e, g, area, iy, iz, j, s0, s1, s2, t0, t1, t2, u0, u1, u2, sd_e, sd_g, sd_area, sd_iy, sd_iz, sd_j, sd_s0, sd_s1, sd_s2, sd_t0, sd_t1, sd_t2, sd_u0, sd_u1, sd_u2`: values and standard deviations (empty standard deviation counts as 0); result rows are value, std_dev, note. | `rm_frame_frame3d_global_stiffness` |
+| `FRAME.LOCAL_LOAD_U` | `qx, qy, s0, s1, t0, t1, sd_qx, sd_qy, sd_s0, sd_s1, sd_t0, sd_t1`: values and standard deviations (empty standard deviation counts as 0); result rows are value, std_dev, note. | `rm_frame_local_load` |
+| `FRAME.PROJECTED_LOAD_U` | `qy, s0, s1, t0, t1, sd_qy, sd_s0, sd_s1, sd_t0, sd_t1`: values and standard deviations (empty standard deviation counts as 0); result rows are value, std_dev, note. | `rm_frame_projected_load` |
+| `FRAME.TIMOSHENKO_GLOBAL_STIFFNESS_U` | `e, g, a, a_shear, i, s0, s1, t0, t1, sd_e, sd_g, sd_a, sd_a_shear, sd_i, sd_s0, sd_s1, sd_t0, sd_t1`: values and standard deviations (empty standard deviation counts as 0); result rows are value, std_dev, note. | `rm_frame_timoshenko_global_stiffness` |
+| `FRAME.RELEASED_FIXED_END_U` | `l, f0, f1, f2, f3, f4, f5, release, sd_l, sd_f0, sd_f1, sd_f2, sd_f3, sd_f4, sd_f5`: values and standard deviations (empty standard deviation counts as 0); result rows are value, std_dev, note. | `rm_frame_released_fixed_end` |
+| `FRAME.SPRING_FIXED_END_U` | `e, i, l, k1, k2, f0, f1, f2, f3, f4, f5, sd_e, sd_i, sd_l, sd_k1, sd_k2, sd_f0, sd_f1, sd_f2, sd_f3, sd_f4, sd_f5`: values and standard deviations (empty standard deviation counts as 0); result rows are value, std_dev, note. | `rm_frame_spring_fixed_end` |
+| `FRAME.SECTION_FORCES_U` | `q0, q1, q2, q3, q4, q5, w, n, l, x, sd_q0, sd_q1, sd_q2, sd_q3, sd_q4, sd_q5, sd_w, sd_n, sd_l, sd_x`: values and standard deviations (empty standard deviation counts as 0); result rows are value, std_dev, note. | `rm_frame_section_forces` |
+| `FRAME.SECTION_DEFLECTION_U` | `d0, d1, d2, d3, d4, d5, e, i, w, l, x, sd_d0, sd_d1, sd_d2, sd_d3, sd_d4, sd_d5, sd_e, sd_i, sd_w, sd_l, sd_x`: values and standard deviations (empty standard deviation counts as 0); result rows are value, std_dev, note. | `rm_frame_section_deflection` |
+| `FRAME.SECTION_FORCES_POINT_U` | `q0, q1, q2, q3, q4, q5, p, a, l, x, sd_q0, sd_q1, sd_q2, sd_q3, sd_q4, sd_q5, sd_p, sd_a, sd_l, sd_x`: values and standard deviations (empty standard deviation counts as 0); result rows are value, std_dev, note. | `rm_frame_section_forces_point` |
+| `FRAME.SECTION_FORCES_COUPLE_U` | `q0, q1, q2, q3, q4, q5, m, a, l, x, sd_q0, sd_q1, sd_q2, sd_q3, sd_q4, sd_q5, sd_m, sd_a, sd_l, sd_x`: values and standard deviations (empty standard deviation counts as 0); result rows are value, std_dev, note. | `rm_frame_section_forces_couple` |
+| `FRAME.SECTION_FORCES_LINEAR_U` | `q0, q1, q2, q3, q4, q5, w1, w2, a, b, l, x, sd_q0, sd_q1, sd_q2, sd_q3, sd_q4, sd_q5, sd_w1, sd_w2, sd_a, sd_b, sd_l, sd_x`: values and standard deviations (empty standard deviation counts as 0); result rows are value, std_dev, note. | `rm_frame_section_forces_linear` |
+| `FRAME.SECTION_DEFLECTION_POINT_U` | `d0, d1, d2, d3, d4, d5, e, i, p, a, l, x, sd_d0, sd_d1, sd_d2, sd_d3, sd_d4, sd_d5, sd_e, sd_i, sd_p, sd_a, sd_l, sd_x`: values and standard deviations (empty standard deviation counts as 0); result rows are value, std_dev, note. | `rm_frame_section_deflection_point` |
+| `FRAME.SECTION_DEFLECTION_COUPLE_U` | `d0, d1, d2, d3, d4, d5, e, i, m, a, l, x, sd_d0, sd_d1, sd_d2, sd_d3, sd_d4, sd_d5, sd_e, sd_i, sd_m, sd_a, sd_l, sd_x`: values and standard deviations (empty standard deviation counts as 0); result rows are value, std_dev, note. | `rm_frame_section_deflection_couple` |
+| `FRAME.SECTION_DEFLECTION_LINEAR_U` | `d0, d1, d2, d3, d4, d5, e, i, w1, w2, a, b, l, x, sd_d0, sd_d1, sd_d2, sd_d3, sd_d4, sd_d5, sd_e, sd_i, sd_w1, sd_w2, sd_a, sd_b, sd_l, sd_x`: values and standard deviations (empty standard deviation counts as 0); result rows are value, std_dev, note. | `rm_frame_section_deflection_linear` |
 
 The `load` range of SECTION_DEFLECTION_LINEAR is `[w1,w2,a,b]`.
 Model ranges contain the exact count-led records shown above, with no padding.
@@ -115,43 +179,6 @@ The 16384-entry workspace limit can restrict model size before the result limit 
 The adapter maps C error kinds to cells; it does not attach the C error-detail text.
 Excel may independently report host errors such as a blocked spill.
 
-## Build
-
-From the repository root, with mingw-w64 (`x86_64-w64-mingw32-gcc`), Rust target
-`x86_64-pc-windows-gnu`, cargo and python3 installed, run the declared gate:
-
-```sh
-nice -n 10 tools/gate.sh
-```
-
-The gate builds the C static library with:
-
-```sh
-cargo build --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-frame-capi
-cargo rustc --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-frame-capi --lib --crate-type staticlib -- --print native-static-libs
-```
-
-Its cross-build step links `excel-xll/src/xll.c` against that library and the printed
-native libraries, producing **`target/xll/ricemath_frame.xll`**. The same flags link
-`excel-xll/tests/harness.c` to `target/xll/harness.exe`. There is no signing step,
-certificate placeholder or publishing command. Missing cross tools skip XLL steps;
-a green gate with those steps skipped does not prove the Windows boundary works.
-
-## Install and unblock
-
-These are **owner steps**, performed in Windows after reviewing the local build or download:
-
-1. Copy `ricemath_frame.xll` to a trusted folder you control.
-2. The add-in is never signed (D55). For a downloaded file, right-click the copied XLL,
-   choose **Properties**, tick **Unblock** if shown, then choose **Apply** and **OK**.
-3. In Excel choose **File > Options > Add-ins**. Select **Excel Add-ins** in Manage,
-   choose **Go**, then **Browse**, and select the unblocked XLL. Enable its checkbox.
-4. Load only one FRAME add-in. Try `=FRAME.WORK_LEN(6)`, which returns 42.
-
-Windows SmartScreen or Excel may warn about an unsigned add-in. Unblock removes the
-download mark; it does not sign the file or establish its origin. Follow the local
-administrator's policy if Excel still blocks it. The gate does not change trust settings.
-
 ## The declarations
 
 `excel-xll/src/xll_abi.h` contains our own interoperability declarations written from
@@ -162,7 +189,24 @@ they are not an SDK redistribution. Ordinary mingw Windows headers supply platfo
 Compile-time size checks pin Win64 XLOPER12 to 32 bytes and its type tag offset to 24.
 The harness checks callback registration, names, signatures, help, coercion and freeing.
 
-## Lint and tests
+## Example
+
+`excel-xll/tests/docs.c` invokes exported UDFs from element, fixed-end load and model
+modules using test numbers in kN and m. It prints selected one-based output entries
+and a zero-length error. Numeric values use 12 significant digits (`%.12g`).
+The harness checks this text block against its output:
+
+<!-- expected output of the XLL harness example -->
+```text
+FRAME.FRAME_LOCAL_STIFFNESS(20,2,3,5)[1] = 8
+FRAME.FEF_UNIFORM(2,5)[2] = -5
+FRAME.WORK_LEN(6) = 42
+FRAME.FEF_UNIFORM(2,0) = #NUM!
+```
+
+## Technical notes
+
+### Lint and tests
 
 The gate uses C11, `-O2`, `-Wall -Wextra -Wpedantic -Werror`, plus:
 
@@ -194,18 +238,3 @@ The isolated wine prefix is `target/xll/wine`; the DLL overrides disable Mono an
 HTML engine loading. Wine is a harness host, not evidence of an interactive Excel test.
 A differing example prints the first differing document line and fails the harness.
 The successful full gate ends with `GATE GREEN`.
-
-## Example
-
-`excel-xll/tests/docs.c` invokes exported UDFs from element, fixed-end load and model
-modules using test numbers in kN and m. It prints selected one-based output entries
-and a zero-length error. Numeric values use 12 significant digits (`%.12g`).
-The harness checks this text block against its output:
-
-<!-- expected output of the XLL harness example -->
-```text
-FRAME.FRAME_LOCAL_STIFFNESS(20,2,3,5)[1] = 8
-FRAME.FEF_UNIFORM(2,5)[2] = -5
-FRAME.WORK_LEN(6) = 42
-FRAME.FEF_UNIFORM(2,0) = #NUM!
-```

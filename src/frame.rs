@@ -1,8 +1,7 @@
 //! Linear elastic analysis of a plane frame: displacements, reactions, member end forces.
 //!
-//! Status: implemented. Row `FRAME-SOLVE` writes this module and its test file `tests/frame.rs`,
-//! and sets `status: implemented` in `spec/frame.yaml`.
-//! It uses the module `release` (row `RELEASES`).
+//! The specification is in `spec/frame.yaml` and the tests are in `tests/frame.rs`.
+//! It uses the module `release`.
 //!
 //! The model is `crate::model::Frame` (nodes, members with end releases, supports, nodal
 //! loads, member loads as local fixed-end forces). A node has the degrees of freedom
@@ -160,6 +159,9 @@ fn forces<T: Float>(p: &Parts<T>, ds: [usize; 6], u: &[T]) -> Result<[T; 6], Err
     values(q)
 }
 
+/// Tells you how a whole frame moves under its loads, and what force and moment each support
+/// gives. Use it for any frame of beams, with or without hinges.
+///
 /// Solves `K u = P - sum(T^T fef)` and recovers support reactions.
 /// Checks `frame.check()`, then the lengths of `work`, `disp`, and `react` in order.
 ///
@@ -197,11 +199,25 @@ fn forces<T: Float>(p: &Parts<T>, ds: [usize; 6], u: &[T]) -> Result<[T; 6], Err
 /// assert!((react[1] - 10.0).abs() < 1e-9 && (react[2] - 40.0).abs() < 1e-9);
 /// ```
 ///
+/// # How it fits
+///
+/// Check the model with [`Frame::check`], size the lists with
+/// [`Frame::dofs`] and [`work_len`](crate::work_len), and make member loads
+/// with the `fef_` functions. After the solve call
+/// [`member_end_forces`]. For pinned bars only, use
+/// [`truss_solve`](crate::truss_solve). The method is the [direct stiffness
+/// method](https://en.wikipedia.org/wiki/Direct_stiffness_method).
+///
 /// # See also
 ///
 /// - [`member_end_forces`]: member forces from `disp`.
 /// - [`truss_solve`](crate::truss_solve): pinned bars, 2 dofs per node.
 /// - [`ldlt_solve`](crate::linalg::ldlt_solve): the solver for your own system.
+///
+/// # References
+/// - Method: `docs/methods/frame.md`, section `frame_solve`.
+/// - Kind: derived.
+/// - see-also: work `mcguire2000` (docs/pages/bibliography.md), locator missing; read: none.
 pub fn frame_solve<T: Float>(
     frame: &Frame<'_, T>,
     work: &mut [T],
@@ -350,6 +366,9 @@ fn reactions<T: Float>(
     Ok(())
 }
 
+/// Tells you the forces at both ends of each member after you solved a frame. Use it to see
+/// what each beam carries.
+///
 /// Recovers local forces on each member, `q = k T u + fef`.
 /// Checks `frame.check()`, then `disp.len() == frame.dofs()` and one `out` per member.
 ///
@@ -386,11 +405,22 @@ fn reactions<T: Float>(
 /// assert!((out[0][1] - 10.0).abs() < 1e-9 && (out[0][2] - 40.0).abs() < 1e-9);
 /// ```
 ///
+/// # How it fits
+///
+/// Call it after [`frame_solve`], with the same frame. Then use the six
+/// numbers as `q` in [`section_forces`](crate::section_forces) to look inside the member. For a
+/// truss use [`bar_forces`](crate::bar_forces). The method is the [stiffness
+/// matrix](https://en.wikipedia.org/wiki/Stiffness_matrix).
+///
 /// # See also
 ///
 /// - [`frame_solve`]: gives `disp`.
 /// - [`section_forces`](crate::section_forces): forces at a station.
 /// - [`bar_forces`](crate::bar_forces): the truss counterpart.
+///
+/// # References
+/// - Method: `docs/methods/frame.md`, section `member_end_forces`.
+/// - Kind: derived.
 pub fn member_end_forces<T: Float>(
     frame: &Frame<'_, T>,
     disp: &[T],
@@ -418,6 +448,11 @@ pub fn member_end_forces<T: Float>(
 /// For the [`frame_solve`] example: `frame_solve_with_axial(&frame, &[0.0], &mut work, &mut disp, &mut react)?`.
 /// # See also
 /// [`frame_solve_p_delta`] updates axial forces iteratively.
+///
+/// # References
+/// - Method: `docs/methods/frame.md`, section `frame_solve_with_axial`.
+/// - Kind: derived.
+/// - see-also: work `mcguire2000` (docs/pages/bibliography.md), locator missing; read: none.
 pub fn frame_solve_with_axial<T: Float>(
     frame: &Frame<'_, T>,
     axial: &[T],
@@ -444,6 +479,11 @@ pub fn frame_solve_with_axial<T: Float>(
 /// For the [`frame_solve`] example: `frame_solve_p_delta(&frame, 50, 1e-5, &mut [0.0], &mut work, &mut disp, &mut react)?`.
 /// # See also
 /// [`frame_solve_with_axial`] solves for prescribed axial forces.
+///
+/// # References
+/// - Method: `docs/methods/frame.md`, section `frame_solve_p_delta`.
+/// - Kind: derived.
+/// - see-also: work `mcguire2000` (docs/pages/bibliography.md), locator missing; read: none.
 pub fn frame_solve_p_delta<T: Float>(
     frame: &Frame<'_, T>,
     max_iter: usize,
@@ -499,6 +539,11 @@ pub fn frame_solve_p_delta<T: Float>(
 /// ```
 /// # See also
 /// [`frame_solve`], [`member_end_forces`] for settlement forces from the displacement.
+///
+/// # References
+/// - Method: `docs/methods/frame.md`, section `frame_solve_prescribed`.
+/// - Kind: derived.
+/// - see-also: work `mcguire2000` (docs/pages/bibliography.md), locator missing; read: none.
 pub fn frame_solve_prescribed<T: Float>(
     frame: &Frame<'_, T>,
     prescribed: &[T],

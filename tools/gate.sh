@@ -28,7 +28,7 @@ require_target() {
 for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove \
   python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc eslint prettier \
-  qemu-aarch64 aarch64-linux-gnu-gcc R Rscript; do
+  qemu-aarch64 aarch64-linux-gnu-gcc R Rscript gfortran fpm cobc; do
   require_tool "$tool"
 done
 for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu \
@@ -45,6 +45,11 @@ for package in @types/node typescript-eslint; do
 done
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is missing"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is missing"
+
+step "the vendored shared number crate matches its SNAPSHOT (standard-library check)"
+python3 -I tools/check_core_snapshot.py
+python3 -I tools/check_core_snapshot.py --self-test
+python3 -I tools/third_party_notices.py --check
 
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
@@ -240,19 +245,71 @@ if size > LIMIT:
 print(f"crates.io package: {len(paths)} files, archive {size} bytes")
 PY
 
+step "crates.io package: unpack it and run its tests as a user gets them (no python3, node or git)"
+# The copy of vendor/generated/num-core into the unpacked folder is for this test only: ricemath-core 0.1.3
+# is not on crates.io yet, and cargo does not use [patch.crates-io] of a package manifest.
+package_patch='patch.crates-io.ricemath-core.path="vendor/generated/num-core"'
+package_root="$PWD"
+cargo package --no-verify --allow-dirty --offline --config "$package_patch" >/dev/null
+package_files=(target/package/ricemath-frame-*.crate)
+[ "${#package_files[@]}" -eq 1 ] && [ -f "${package_files[0]}" ] \
+  || fail "expected exactly one ricemath-frame .crate file"
+package_tmp="$(mktemp -d)"
+package_bin="$(mktemp -d)"
+tar -xzf "${package_files[0]}" -C "$package_tmp"
+package_dir=("$package_tmp"/ricemath-frame-*/)
+[ "${#package_dir[@]}" -eq 1 ] || fail "the package holds not exactly one folder"
+mkdir -p "${package_dir[0]}vendor/generated"
+cp -R vendor/generated/num-core "${package_dir[0]}vendor/generated/num-core"
+for program in cargo rustc cc gcc ld as ar; do
+  program_path="$(command -v "$program" || true)"
+  [ -n "$program_path" ] && ln -s "$program_path" "$package_bin/$program"
+done
+package_log="$package_tmp/test.log"
+(
+  cd "${package_dir[0]}"
+  PATH="$package_bin" CARGO_TARGET_DIR="$package_root/target/package-test" \
+    cargo test --offline --config "$package_patch"
+) >"$package_log" 2>&1 || { tail -40 "$package_log" >&2; fail "tests of the unpacked package failed"; }
+package_tests="$(awk '/^test result: ok\./ { n += $4 } END { print n + 0 }' "$package_log")"
+[ "$package_tests" -gt 0 ] || fail "the unpacked package ran no test"
+echo "unpacked package: $package_tests tests passed"
+rm -rf "$package_tmp" "$package_bin"
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "source register: every public function has an entry or a gap line (standard-library check)"
+python3 -I tools/bibliography.py --check
+
 step "plain-language pages: self-test and check (standard-library check)"
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
 
+step "user-facing text has no internal work words"
+python3 -I tools/check_user_text.py --self-test
+python3 -I tools/check_user_text.py
+
+step "COBOL: fixtures and C results through GnuCOBOL 3 or later, static and shared library"
+require_tool cobc
+cobc_line=$(cobc --version) || fail "cannot run cobc --version"
+cobc_line=${cobc_line%%$'\n'*}
+cobc_version=${cobc_line##* }
+cobc_version=${cobc_version%%.*}
+[[ "$cobc_version" =~ ^[0-9]+$ ]] && [ "$cobc_version" -ge 3 ] || fail "required tool cobc is older than GnuCOBOL 3"
+cargo build --offline --locked $J --release -p ricemath-frame-capi
+bash cobol/run_tests.sh
+
 step "workflow files name no retired macOS runner (standard-library check)"
 python3 -I tools/check_runners.py
 python3 -I tools/check_runners.py --self-test
+
+step "workflow files are valid YAML with a jobs mapping (PyYAML check)"
+python3 -I tools/check_workflow_yaml.py --self-test
+python3 -I tools/check_workflow_yaml.py .github/workflows
 
 step "before-script-linux keeps the shell in its folder (standard-library check)"
 python3 -I tools/check_before_script_cd.py --self-test
@@ -301,6 +358,35 @@ ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py
 step "shell lint v1"
 for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
+export RICEMATH_REPO_TESTS=1
+step "minimum supported Rust version: release workspace libraries"
+python3 -I - <<'PY_MSRV'
+import os
+import subprocess
+import sys
+import tomllib
+from pathlib import Path
+
+version = tomllib.loads(Path("Cargo.toml").read_text(encoding="utf-8"))["package"]["rust-version"]
+toolchain = version if version.count(".") == 2 else f"{version}.0"
+installed = subprocess.run(
+    ["rustup", "toolchain", "list"], capture_output=True, text=True, check=True
+).stdout.splitlines()
+if not any(line.split()[0] == toolchain or line.split()[0].startswith(f"{toolchain}-") for line in installed):
+    if os.environ.get("CI", "").lower() == "true":
+        sys.exit(f"gate: ERROR: Rust toolchain {toolchain} is not installed")
+    print(f"MSRV check not run: Rust toolchain {toolchain} is not installed")
+else:
+    result = subprocess.run(
+        ["cargo", "check", "--offline", "--locked", "--release", "--workspace", "--lib"],
+        env={**os.environ, "RUSTUP_TOOLCHAIN": toolchain, "CARGO_TARGET_DIR": "target/msrv"},
+        check=False,
+    )
+    if result.returncode:
+        sys.exit(result.returncode)
+    print(f"MSRV check ran with Rust {toolchain}")
+PY_MSRV
+
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
@@ -337,6 +423,8 @@ cargo build --offline --locked $J --no-default-features --target thumbv7em-none-
 
 step "C library: header is generated"
 python3 -I tools/gen_capi.py --check
+python3 -I tools/gen_capi_uncertain.py --check
+python3 -I tools/gen_keep.py --check
 
 step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-frame-capi
@@ -345,6 +433,12 @@ mkdir -p target/capi
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_frame_capi.a -ldl -lpthread -lm -o target/capi/smoke
 target/capi/smoke
+
+step "C library: uncertain header, C99 and C++ programs with a second header of the same types"
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include -I capi/tests capi/tests/uncertain_smoke.c target/release/libricemath_frame_capi.a -ldl -lpthread -lm -o target/capi/uncertain_smoke
+target/capi/uncertain_smoke
+g++ -std=c++11 -Wall -Wextra -Werror -I capi/include -I capi/tests -x c++ capi/tests/uncertain_smoke.c -x none target/release/libricemath_frame_capi.a -ldl -lpthread -lm -o target/capi/uncertain_smoke_cpp
+target/capi/uncertain_smoke_cpp
 
 step "C library: no_std static library for thumbv7em-none-eabihf"
 cargo rustc --offline --locked $J --release -p ricemath-frame-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf -- -D warnings
@@ -365,8 +459,67 @@ diff -u target/capi/example.expected target/capi/example.actual
 LD_LIBRARY_PATH=target/release target/capi/example-shared > target/capi/example-shared.actual
 diff -u target/capi/example.expected target/capi/example-shared.actual
 
+step "Java: Java 22 FFM, header coverage, fixture replay, errors, threads and javadoc"
+require_tool javac
+require_tool java
+require_tool javadoc
+require_tool jar
+bash java/run_tests.sh
+
+step "C#: .NET binding, header coverage, fixture replay, errors, threads (csharp/)"
+require_tool dotnet
+python3 -I tools/gen_csharp_uncertain.py --check
+bash csharp/run_tests.sh
+bash csharp/pack.sh
+
+step "Fortran: generated files are current, build, tests and README example (fortran/)"
+python3 -I fortran/tools/gen.py --check
+python3 -I fortran/tools/gen_uncertain.py --check
+require_tool gnatmake
+mkdir -p target/ada-uncertain
+gnatmake -q -gnat2022 -gnatwa -gnata -D target/ada-uncertain -Iada/src -Iada/tests ada/tests/uncertain_tests.adb -o target/ada-uncertain/uncertain_tests -largs target/release/libricemath_frame_capi.a -ldl -lpthread -lm
+target/ada-uncertain/uncertain_tests tests/data/uncertain_reference.tsv
+python3 -I tools/check_uncertain_scope_forms.py
+python3 -I tools/check_ada_uncertain_coverage.py
+python3 -I tools/check_ada_uncertain_coverage.py --self-test
+mkdir -p target/ada-page
+gnatmake -q -gnat2022 -gnatwa -gnata -D target/ada-page -Iada/src -Iada/tests ada/tests/page_example.adb -o target/ada-page/page_example
+target/ada-page/page_example | diff - ada/tests/page_example.expected
+# docs/ada.md, "Linking the C library": the program of the page is built with the page's command
+# (main.adb copied into a folder; the -I and -largs paths are absolute) and its output is compared
+# with the output block of the page.
+ada_root=$PWD
+mkdir -p target/ada-doc
+python3 -I - "$ada_root" <<'ADA_DOC_PAGE'
+import re, sys
+from pathlib import Path
+root = Path(sys.argv[1])
+page = (root / "docs/ada.md").read_text()
+program = re.search(r"program is `ada/examples/uncertain_page\.adb`.*?```ada\n(.*?)```", page, re.S).group(1)
+output = re.search(r"Output of the program:\n\n```text\n(.*?)```", page, re.S).group(1)
+assert program == (root / "ada/examples/uncertain_page.adb").read_text(), "page program differs from the file"
+(root / "target/ada-doc/main.adb").write_text(program)
+(root / "target/ada-doc/expected.txt").write_text(output)
+ADA_DOC_PAGE
+(cd target/ada-doc && gnatmake -q -gnat2022 -gnatwa -I"$ada_root/ada/src" main.adb -largs "$ada_root/target/release/libricemath_frame_capi.a" -ldl -lpthread -lm)
+target/ada-doc/main | diff target/ada-doc/expected.txt -
+F_LIB="$PWD/target/release"
+F_LINK="-L$F_LIB -Wl,-rpath,$F_LIB"
+(cd fortran && fpm test --c-flag "-I$PWD/../capi/include" --link-flag "$F_LINK")
+(cd fortran && fpm run --example cantilever --link-flag "$F_LINK") > /dev/null
+awk '
+  $0 == "<!-- expected output of fortran/example/cantilever.f90 -->" { marker = 1; next }
+  marker && $0 == "```text" { block = 1; marker = 0; next }
+  block && $0 == "```" { exit }
+  block { print }
+' fortran/README.md > target/capi/fortran.expected
+test -s target/capi/fortran.expected
+# The second run builds nothing; the filter drops any progress line of fpm.
+(cd fortran && fpm run --example cantilever --link-flag "$F_LINK") \
+  | grep -E '^(tip|wall|rejected|error)' > target/capi/fortran.actual
+diff -u target/capi/fortran.expected target/capi/fortran.actual
+
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
-export RICEMATH_REPO_TESTS=1
 
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
@@ -434,6 +587,13 @@ test -s target/wasm/example.expected
 node wasm/js/example.mjs target/wasm/ricemath_frame_wasm.wasm > target/wasm/example.actual
 diff -u target/wasm/example.expected target/wasm/example.actual
 node --test wasm/tests/readme.mjs
+node --test wasm/tests/uncertain.mjs
+
+step "Python: every public name of pyrmathframe has a complete type (pyright --verifytypes)"
+command -v pyright >/dev/null 2>&1 || fail "required tool pyright is not installed (the type completeness step is not skipped)"
+types_report=$(PYTHONPATH=python pyright --verifytypes pyrmathframe --ignoreexternal) || fail "pyright --verifytypes failed"
+printf '%s\n' "$types_report"
+printf '%s\n' "$types_report" | grep -Eq 'Type completeness score: 100(\.0+)?%$' || fail "pyrmathframe public types are not 100 percent complete"
 
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml python
@@ -454,9 +614,15 @@ mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-frame-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_FRAME_LIB="$PWD/target/release/libricemath_frame_capi.so" RICEMATH_FRAME_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider --ignore=python/tests/test_bdd_pyo3_errors.py --ignore=python/tests/test_bdd_pyo3_api_parity.py --ignore=python/tests/test_bdd_pyo3_wheel.py python/tests
 
+step "licence files: the npm package and the C archive carry NOTICE"
+grep -q 'cp LICENSE-MIT LICENSE-APACHE NOTICE wasm/js/' wasm/build-npm.sh || fail "wasm/build-npm.sh does not copy NOTICE into wasm/js/"
+grep -q 'cp LICENSE-MIT LICENSE-APACHE NOTICE "$package/"' .github/workflows/c-release.yml || fail "c-release.yml does not copy NOTICE into the C archive"
+
 step "Python: maturin wheel (pyo3 module and ctypes layer), install and replay through pyrmathframe._native_pyo3"
+cp LICENSE-MIT LICENSE-APACHE NOTICE python/
 cmp -s LICENSE-MIT python/LICENSE-MIT || fail "python/LICENSE-MIT differs from LICENSE-MIT"
 cmp -s LICENSE-APACHE python/LICENSE-APACHE || fail "python/LICENSE-APACHE differs from LICENSE-APACHE"
+cmp -s NOTICE python/NOTICE || fail "python/NOTICE differs from NOTICE"
 command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
 mkdir -p target/wheels target/wheel-run python/pyrmathframe/_lib
 find target/wheels -maxdepth 1 -name 'pyrmathframe-*.whl' -delete
@@ -465,13 +631,26 @@ cp target/release/libricemath_frame_capi.so python/pyrmathframe/_lib/libricemath
 REPO="$PWD"
 (cd python && maturin build --quiet --release --offline --locked --target-dir "$REPO/target/pyo3-build" --out "$REPO/target/wheels")
 shopt -s nullglob
-WHEELS=(target/wheels/pyrmathframe-0.1.2-cp311-abi3-*.whl)
+WHEELS=(target/wheels/pyrmathframe-0.2.0-cp311-abi3-*.whl)
 shopt -u nullglob
-[ "${#WHEELS[@]}" -eq 1 ] || fail "expected exactly one pyrmathframe-0.1.2-cp311-abi3-*.whl, found ${#WHEELS[@]}"
+[ "${#WHEELS[@]}" -eq 1 ] || fail "expected exactly one pyrmathframe-0.2.0-cp311-abi3-*.whl, found ${#WHEELS[@]}"
 # The listing is read into a variable first: grep -q closing a pipe early makes zipfile -l fail on EPIPE.
 WHEEL_LISTING="$(python3 -m zipfile -l "${WHEELS[0]}")"
 grep -q '^pyrmathframe/_native_pyo3\.abi3\.so ' <<<"$WHEEL_LISTING" || fail "${WHEELS[0]} holds no pyo3 module"
 grep -q '^pyrmathframe/_lib/libricemath_frame_capi\.so ' <<<"$WHEEL_LISTING" || fail "${WHEELS[0]} holds no pyrmathframe/_lib/ library"
+python3 - "${WHEELS[0]}" <<'WHEEL_NOTICES'
+import sys
+import zipfile
+from pathlib import Path
+
+with zipfile.ZipFile(sys.argv[1]) as wheel:
+    for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+        matches = [path for path in wheel.namelist() if path.rsplit("/", 1)[-1] == name]
+        if len(matches) != 1:
+            sys.exit(f"gate: ERROR: wheel contains {len(matches)} copies of {name}")
+        if wheel.read(matches[0]) != Path(name).read_bytes():
+            sys.exit(f"gate: ERROR: wheel {name} differs from root {name}")
+WHEEL_NOTICES
 echo "wheel: ${WHEELS[0]}"
 python3 -m venv --clear --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "${WHEELS[0]}"
@@ -483,6 +662,51 @@ target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "${WHEELS[0]
     RICEMATH_FRAME_WHEEL="$REPO/${WHEELS[0]}" RICEMATH_FRAME_RESULTS="$REPO/target/python/fixture_results.tsv" \
     "$REPO/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider "$REPO/python/tests/test_replay.py" "$REPO/python/tests/test_bdd_pyo3_wheel.py"
 )
+
+step "Python: source package holds the Rust sources and no built library, installs with no C library, replays"
+cargo check --offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3-build --no-default-features --features free-threaded
+rm -rf target/sdist-gate 2>/dev/null || true
+bash tools/python/build_sdist.sh "$REPO/target/sdist-gate"
+for name in LICENSE-MIT LICENSE-APACHE NOTICE; do
+  cmp -s "$name" "python/$name" || fail "source package build did not restore python/$name"
+done
+python3 -I - target/sdist-gate <<'SDIST_CONTENT'
+import sys, tarfile
+from pathlib import Path
+
+archives = sorted(Path(sys.argv[1]).glob("*.tar.gz"))
+if len(archives) != 1:
+    sys.exit(f"gate: ERROR: expected one source package, found {len(archives)}")
+with tarfile.open(archives[0]) as tar:
+    members = tar.getnames()
+    names = [name.split("/", 1)[1] for name in members if "/" in name]
+required = ["Cargo.toml", "Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs", "capi/Cargo.toml",
+            "capi/src/lib.rs", "python/pyo3/Cargo.toml", "python/pyo3/Cargo.lock", "python/pyo3/src/lib.rs",
+            "python/pyo3/src/keep.rs", "vendor/generated/num-core/Cargo.toml"]
+missing = [name for name in required if name not in names]
+if missing:
+    sys.exit(f"gate: ERROR: the source package lacks {missing}")
+for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+    root_count = sum(member.endswith("/" + name) and member.count("/") == 1 for member in members)
+    if root_count != 1:
+        sys.exit(f"gate: ERROR: source package contains {root_count} copies of {name} at archive root")
+built = [name for name in names if name.endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd"))]
+if built:
+    sys.exit(f"gate: ERROR: the source package holds built files {built}")
+print("source package:", archives[0], len(names), "files")
+SDIST_CONTENT
+python3 -I <<'SDIST_WORKFLOW'
+import re
+import sys
+from pathlib import Path
+
+pattern = re.compile(r"\b(?:python(?:3)?\s+-m\s+)?maturin\s+sdist\b")
+for workflow in Path(".github/workflows").glob("*.yml"):
+    if pattern.search(workflow.read_text(encoding="utf-8")):
+        sys.exit(f"gate: ERROR: {workflow} runs maturin sdist directly")
+print("source package workflows: wrapper used")
+SDIST_WORKFLOW
+bash tools/python/sdist_install_check.sh target/sdist-gate target/python/fixture_results.tsv
 
 PERL_FILES=$(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
 
@@ -534,8 +758,8 @@ step "Perl: standalone CPAN tarball smoke test"
   perl Makefile.PL
   make -j 2 distcheck
   make -j 2 dist
-  tar -xzf Math-RiceMath-Frame-v0.1.2.tar.gz -C "$PERL_UNPACK_TMP"
-  cd "$PERL_UNPACK_TMP/Math-RiceMath-Frame-v0.1.2"
+  tar -xzf Math-RiceMath-Frame-v0.2.0.tar.gz -C "$PERL_UNPACK_TMP"
+  cd "$PERL_UNPACK_TMP/Math-RiceMath-Frame-v0.2.0"
   perl Makefile.PL
   env -u RICEMATH_FRAME_RESULTS RICEMATH_FRAME_LIB="$PERL_NATIVE" make -j 2 test
 )
@@ -617,10 +841,22 @@ cppcheck --platform=win64 --enable=warning,style,performance,portability --error
 step "XLL: UDF harness under wine"
 cargo run --offline --locked $J --quiet -p ricemath-frame-wasm --example fixture_results > target/xll/fixture_results.tsv
 XLL_SECONDS=$SECONDS
-WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_frame.xll target/xll/fixture_results.tsv tests/fixtures
+WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_frame.xll target/xll/fixture_results.tsv tests/fixtures tests/data/uncertain_reference.tsv
 echo "XLL harness seconds: $((SECONDS - XLL_SECONDS))"
 
 step "R: build the package of r/ and run its testthat tests"
 bash tools/r_test.sh
+
+step "Kotlin package tests"
+if [ -f kotlin/gate.sh ]; then bash kotlin/gate.sh; else echo "Kotlin: no kotlin/gate.sh, the package is in preparation"; fi
+
+step "PHP package tests"
+if [ -f php/gate.sh ]; then bash php/gate.sh; else echo "PHP: no php/gate.sh, the package is in preparation"; fi
+
+step "Swift package tests"
+if [ -f swift/gate.sh ]; then bash swift/gate.sh; else echo "Swift: no swift/gate.sh, the package is in preparation"; fi
+
+step "Visual Basic package tests"
+if [ -f vb/gate.sh ]; then bash vb/gate.sh; else echo "Visual Basic: no vb/gate.sh, the package is in preparation"; fi
 
 printf '\nGATE GREEN\n'

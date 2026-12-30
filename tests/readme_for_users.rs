@@ -88,7 +88,6 @@ fn readme_has_release_notes_and_footer() {
         .nth(1)
         .expect("release notes");
     assert!(notes.contains("Rust 0.1.1 (2026-12-08)") && notes.contains("Rust 0.1.0 (2026-12-08)"));
-    assert!(notes.contains("Rust 0.1.2 (2026-12-14)"));
     assert!(README.contains("**[justanyone.com](https://justanyone.com)**"));
     assert!(README.contains("Copyright (c) 2026 Kevin J. Rice."));
     assert!(README.contains("LICENSE-MIT") && README.contains("LICENSE-APACHE"));

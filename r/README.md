@@ -1,6 +1,6 @@
 # frame, for R
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-frame/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-frame/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-frame/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-frame/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-frame/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-frame/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-frame/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-frame/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-frame/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-frame/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-frame/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-frame/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-frame/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-frame/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-frame/blob/main/docs/c-api.md) | [COBOL](https://github.com/ricemath/ricemath-frame/blob/main/cobol/README.md) | [R](https://github.com/ricemath/ricemath-frame/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-frame/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-frame/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-frame/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-frame/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-frame/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-frame/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-frame/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-frame/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-frame/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-frame/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-frame/blob/main/vb/README.md)
 
 This R package is the R version of the Rust library `ricemath-frame`.
 
@@ -15,11 +15,20 @@ The library only calculates forces and movements. It does not say if a design is
 
 ## Install
 
-- You need R, a C compiler, and the C library of this project (the file `libricemath_frame_capi.so`, or the same library for your system) with its header `ricemath_frame.h`.
-- Download the source folder: https://github.com/ricemath/ricemath-frame/tree/main/r
-- Set `RICEMATH_FRAME_INCLUDE` to the folder of the header and `RICEMATH_FRAME_LIBDIR` to the folder of the library.
-- Install with `R CMD INSTALL r`, then start R with the library folder on the library search path.
-- The package is not on CRAN.
+You need R, a C compiler, and Rust (`cargo`). The R package is built against the C library of this project, which you build from the same clone.
+
+Run these shell commands in order. They work in a fresh clone:
+
+```sh
+git clone https://github.com/ricemath/ricemath-frame.git
+cd ricemath-frame
+(cd capi && cargo build --release)
+RICEMATH_FRAME_INCLUDE="$PWD/capi/include" RICEMATH_FRAME_LIBDIR="$PWD/target/release" R CMD INSTALL r
+```
+
+The package is linked to the static library `libricemath_frame_capi.a`, so the installed package does not need the build folder afterwards.
+Start R and run `library(ricemathframe)`.
+The package is not on CRAN.
 
 ## Quick start
 
@@ -47,6 +56,20 @@ A model for the solve functions is a list of numeric matrices, one row per item.
 - `member_loads`: member, fef1 to fef6.
 
 The solve functions return a list with `disp` and `react`.
+
+## Numbers with an uncertainty
+
+Plain calls do not change. To add an uncertainty, pass an object of the S3 class `uncertain` (with the accessors `nominal` and `std_dev`) in place of a number. The package has no dependency on the package that makes the class.
+
+```r
+fef_uniform(2, 5)                  # plain call
+fef_uniform(Uncertain(2, 0.1), 5)  # the same call with one uncertain input
+```
+
+The value of each field has the bits of the plain result. The fields are made with the operators of the class, so a number that you use in two calls keeps its correlation.
+An input within 2 standard deviations of the end of its range gives the full result and a warning of class `ricemath_frame_near_limit` that names the input.
+A field with no correct standard deviation is `NA`, and the result has the attribute `unavailable` (field to reason); printing shows it.
+A bad `std_dev` stops with an error of class `ricemath_frame_bad_std_dev` that names the input.
 
 ## How to read an error
 

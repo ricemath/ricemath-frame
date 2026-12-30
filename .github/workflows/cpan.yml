@@ -12,6 +12,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Build the C library
         run: cargo build --locked --release -p ricemath-frame-capi
+      - name: Install cpanm
+        # cpanm installs in ~/perl5 when it is not root: the next steps must find the modules there.
+        run: |
+          sudo apt-get update && sudo apt-get install -y cpanminus
+          echo "PERL5LIB=$HOME/perl5/lib/perl5" >> "$GITHUB_ENV"
+          echo "$HOME/perl5/bin" >> "$GITHUB_PATH"
       - name: Install Perl test modules
         run: cpanm --notest FFI::Platypus Test2::V0
       - name: Build the distribution tarball
@@ -63,18 +69,25 @@ jobs:
             exit 1
           fi
           status=$(python3 -c 'import urllib.error, urllib.request, sys
-url = "https://fastapi.metacpan.org/v1/release/Math-RiceMath-Frame-" + sys.argv[1]
-try:
-    response = urllib.request.urlopen(url, timeout=20)
-    print(response.status)
-except urllib.error.HTTPError as error:
-    print(error.code)' "$version")
+          url = "https://fastapi.metacpan.org/v1/release/Math-RiceMath-Frame-" + sys.argv[1]
+          try:
+              response = urllib.request.urlopen(url, timeout=20)
+              print(response.status)
+          except urllib.error.HTTPError as error:
+              print(error.code)'"$version")
           if [ "$status" = 200 ]; then
             echo "Release $version already exists on MetaCPAN; skipping upload."
             echo "skip=true" >> "$GITHUB_OUTPUT"
           else
             echo "skip=false" >> "$GITHUB_OUTPUT"
           fi
+      - name: Install cpanm
+        if: steps.release.outputs.skip != 'true'
+        # cpanm installs in ~/perl5 when it is not root: the next steps must find the modules there.
+        run: |
+          sudo apt-get update && sudo apt-get install -y cpanminus
+          echo "PERL5LIB=$HOME/perl5/lib/perl5" >> "$GITHUB_ENV"
+          echo "$HOME/perl5/bin" >> "$GITHUB_PATH"
       - name: Install CPAN uploader
         if: steps.release.outputs.skip != 'true'
         run: cpanm --notest CPAN::Uploader

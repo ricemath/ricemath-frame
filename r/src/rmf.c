@@ -83,7 +83,12 @@ SEXP rmf_version(void) {
   return mkString(s == NULL ? "" : s);
 }
 
+SEXP rmf_propagate(SEXP name, SEXP value, SEXP std_dev, SEXP corr, SEXP release, SEXP single);
+SEXP rmf_note_text(SEXP note);
+
 static const R_CallMethodDef call_methods[] = {
+    {"rmf_propagate", (DL_FUNC)&rmf_propagate, 6},
+    {"rmf_note_text", (DL_FUNC)&rmf_note_text, 1},
     {"rmf_call", (DL_FUNC)&rmf_call, 3},
     {"rmf_error_kind", (DL_FUNC)&rmf_error_kind, 1},
     {"rmf_error_kind_name", (DL_FUNC)&rmf_error_kind_name, 1},

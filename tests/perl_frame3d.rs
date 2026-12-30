@@ -1,5 +1,6 @@
 //! Given/When/Then: the Perl 3-D functions agree with Rust bit for bit.
 
+mod outside_program;
 use ricemath_frame::frame3d;
 use std::path::Path;
 use std::process::Command;
@@ -32,6 +33,9 @@ fn hex(values: &[f64]) -> String {
 #[test]
 fn perl_matches_rust() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !outside_program::program_starts("perl") {
+        return;
+    }
     let has_ffi = Command::new("perl")
         .args(["-MFFI::Platypus", "-e1"])
         .env("PERL5LIB", perl5lib())
@@ -68,8 +72,20 @@ fn perl_matches_rust() {
     let (start, end, up) = ([1.0, 1.0, 1.0], [3.0, 4.0, 7.0], [0.0, 0.0, 1.0]);
     let rotation = frame3d::rotation(start, end, up).unwrap();
     let local = frame3d::local_stiffness(200.0, 80.0, 5.0, 2.0, 3.0, 1.0, 4.0).unwrap();
-    let global =
-        frame3d::global_stiffness(200.0, 80.0, 5.0, 2.0, 3.0, 1.0, start, end, up).unwrap();
+    let global = frame3d::global_stiffness(
+        frame3d::Section3 {
+            e: 200.0,
+            g: 80.0,
+            area: 5.0,
+            iy: 2.0,
+            iz: 3.0,
+            j: 1.0,
+        },
+        start,
+        end,
+        up,
+    )
+    .unwrap();
     let amplified = frame3d::amplify_p_delta_af(2.0, 30.0, 100.0).unwrap();
     let mut combined = [0.0; 2];
     let cases: [&[f64]; 2] = [&[1.0, 2.0], &[3.0, 5.0]];

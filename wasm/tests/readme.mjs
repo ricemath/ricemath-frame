@@ -15,7 +15,7 @@ const root = fileURLToPath(new URL('../../', import.meta.url));
 const readmePath = join(root, 'wasm/js/README.md');
 const WASM = 'ricemath_frame_wasm.wasm';
 const SECTIONS = ['# @ricemath/frame, for JavaScript and TypeScript', '## Install', '## Quick start', '## Functions',
-  '## Errors', '## Number types', '## Accuracy', '## Release notes', '## Help', '## Technical notes'];
+  '## Numbers with an uncertainty', '## Errors', '## Number types', '## Accuracy', '## Release notes', '## Help', '## Technical notes'];
 const PARTS = ['**In plain words:**', '- **Call:**', '- **Inputs:**', '- **Result:**', '- **Errors:**', '- **Example:**', '- **Method:**'];
 
 /** Heading lines of one level outside code fences. */
@@ -98,7 +98,7 @@ test('README: each function has its own section with all parts', async () => {
     for (const part of PARTS) assert.ok(s.includes(part), `section ${s.split('\n')[0]} has no ${part}`);
   }
   const dts = await readFile(join(root, 'wasm/js/frame.d.ts'), 'utf8');
-  const names = [...dts.matchAll(/^ {2}(\w+): (?:List|Solve)/gm)].map((m) => m[1]);
+  const names = [...dts.matchAll(/^ {2}(\w+): (?:U?List|Solve)/gm)].map((m) => m[1]);
   assert.ok(names.length > 30, 'the type file lists the functions');
   for (const n of names) assert.ok(text.includes(`\`${n}\``), `function ${n} is not on the page`);
 });

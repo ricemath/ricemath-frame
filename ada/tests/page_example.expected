@@ -1,0 +1,28 @@
+-- group 1: stiffness
+500000.000
+3000.000
+144000.000
+192000.000
+-- group 2: loads on one member
+10.000
+6.667
+5.000
+5.000
+0.000
+-10.000
+-- group 3: loads in other directions
+-4.000
+-3.000
+-2.400
+-1.800
+-- group 4: solve
+SUCCESS
+SUCCESS
+-0.013
+10.000
+10.000
+40.000
+-- group 5: along a member
+10.000
+-20.000
+-0.005

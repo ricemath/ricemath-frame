@@ -56,7 +56,8 @@ not depend on the books (see the reference sources below).
 |---|---|---|---|
 | `rotation` | `(start: [T;3], end: [T;3], up: [T;3]) -> Result<[[T;3];3], Error>` | lengths in; result no unit | finite; `start != end`; `up` not along the member |
 | `local_stiffness` | `(e, g, area, iy, iz, j, l: T) -> Result<[[T;12];12], Error>` | `e`,`g` force/length^2; `area` length^2; `iy`,`iz`,`j` length^4; `l` length | all finite, > 0 |
-| `global_stiffness` | `(e, g, area, iy, iz, j: T, start, end, up: [T;3]) -> Result<[[T;12];12], Error>` | as above | as above |
+| `Section3<T>` | `{ e, g, area, iy, iz, j: T }` | section values as above | all finite and positive |
+| `global_stiffness` | `(section: Section3<T>, start, end, up: [T;3]) -> Result<[[T;12];12], Error>` | as above | as above |
 | `solve` | `(frame: &Frame3<T>, work: &mut [T], disp: &mut [T], react: &mut [T]) -> Result<(), Error>` | `disp` length and rad; `react` force and force*length | `work` holds `work_len(n)`; `disp`, `react` hold `n = 6 * nodes` |
 | `solve_p_delta_gs` (alias `solve_p_delta`) | `(frame, max_iter: usize, tol: T, axial, work, disp, react: &mut [T]) -> Result<usize, Error>` | as `solve`; `axial` force, tension positive; `tol` no unit | `max_iter >= 1`; `tol` finite, > 0; one `axial` per member |
 | `amplify_p_delta_af` | `(first_order: T, p: T, p_cr: T) -> Result<T, Error>` | result in the unit of `first_order`; `p`, `p_cr` force | `0 <= p < p_cr`, finite; sway results only |
