@@ -1,4 +1,4 @@
-//! The review gate scope program (tools/gate_scope.py) passes its own self-test.
+//! The review gate scope program (`tools/gate_scope.py`) passes its own self-test.
 //!
 //! The crate package has no tools/ folder, so the test passes with a message when python3 or
 //! the program is not there.
