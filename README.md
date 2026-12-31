@@ -21,7 +21,7 @@ The [bibliography](https://github.com/ricemath/ricemath-frame/blob/main/docs/bib
 - Two dependencies: `libm`, for transcendental math, and `ricemath-core`, for shared measured-value types.
 - Pure mechanics: the crate makes no design check against a standard.
 
-[Worked examples](docs/pages/examples.md) show stiffness, member loads, and section results.
+[Worked examples](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/examples.md) show stiffness, member loads, and section results.
 
 ## Install
 

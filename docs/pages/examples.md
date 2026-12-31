@@ -35,7 +35,7 @@ println!("{:.3?}", fef_uniform(-10.0_f64, 6.0).unwrap());
 
 ```python
 import pyrmathframe as pf
-print([round(v, 3) for v in pf.fef_uniform(-10.0, 6.0)])
+print("[{:.3f}, {:.3f}, {:.3f}, {:.3f}, {:.3f}, {:.3f}]".format(*pf.fef_uniform(-10.0, 6.0)))
 ```
 
 ```text
@@ -57,7 +57,7 @@ println!("{:.3?}", section_forces(q, 0.0, 0.0, 2.0, 1.0).unwrap());
 ```python
 import pyrmathframe as pf
 q = [0.0, 10.0, 20.0, 0.0, -10.0, 0.0]
-print([round(v, 3) for v in pf.section_forces(q, 0.0, 0.0, 2.0, 1.0)])
+print("[{:.3f}, {:.3f}, {:.3f}]".format(*pf.section_forces(q, 0.0, 0.0, 2.0, 1.0)))
 ```
 
 ```text

@@ -23,7 +23,10 @@ fn worked_examples_show_expected_results() {
         "fef_uniform(-10.0_f64, 6.0)",
         "section_forces(q, 0.0, 0.0, 2.0, 1.0)",
     ] {
-        assert!(PAGE.contains(code), "worked example code is missing: {code}");
+        assert!(
+            PAGE.contains(code),
+            "worked example code is missing: {code}"
+        );
     }
     assert_eq!(PAGE.matches("```python\n").count(), 3);
     assert_eq!(PAGE.matches("```rust\n").count(), 3);
