@@ -32,7 +32,7 @@ fn setup(name: &str, tools: &[&str]) -> Option<(PathBuf, PathBuf)> {
         eprintln!("lint_script: tools/lint.sh is not in this package; test skipped");
         return None;
     }
-    if Command::new("git").arg("--version").output().map(|o| o.status.success()) != Ok(true) {
+    if Command::new("git").arg("--version").output().is_err() {
         eprintln!("lint_script: git is not installed; test skipped");
         return None;
     }
