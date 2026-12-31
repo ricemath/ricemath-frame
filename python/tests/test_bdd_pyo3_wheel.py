@@ -7,6 +7,7 @@ wheel, from a folder outside the checkout. RICEMATH_FRAME_WHEEL names the wheel 
 from __future__ import annotations
 
 import importlib.util
+from importlib.resources import files
 import os
 import re
 import sys
@@ -106,6 +107,14 @@ def test_wheel_holds_both_layers() -> None:
     ):
         assert f"pyrmathframe/{layer}" in names, layer
     assert any(name.startswith("pyrmathframe/_lib/") for name in names), "no C library"
+
+
+def test_installed_wheel_assistant_resource() -> None:
+    """Given the installed wheel, its assistant resource equals the repository catalog."""
+    resource = files("pyrmathframe").joinpath("assistant.json").read_bytes()
+    assert resource == (REPO / "docs/assistant/functions.json").read_bytes()
+    with zipfile.ZipFile(wheel()) as archive:
+        assert archive.read("pyrmathframe/assistant.json") == resource
 
 
 def test_pyproject_uses_maturin() -> None:
