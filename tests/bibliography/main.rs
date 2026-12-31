@@ -59,11 +59,20 @@ fn run(base: &Path, flag: &str) -> (bool, String) {
 /// Builds the sample `name` with the default files, except those in `changes`; then `--write`.
 fn sample(name: &str, changes: &[(&str, &str)]) -> PathBuf {
     // Isolate mutations between test processes, feature modes and repeated sample names.
-    let base = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(format!(
-        "bib-{name}-{}-{}",
-        std::process::id(),
-        NEXT_SAMPLE.fetch_add(1, Ordering::Relaxed)
-    ));
+    let parent = PathBuf::from(env!("CARGO_TARGET_TMPDIR"));
+    fs::create_dir_all(&parent).unwrap();
+    let base = loop {
+        let candidate = parent.join(format!(
+            "bib-{name}-{}-{}",
+            std::process::id(),
+            NEXT_SAMPLE.fetch_add(1, Ordering::Relaxed)
+        ));
+        match fs::create_dir(&candidate) {
+            Ok(()) => break candidate,
+            Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => {}
+            Err(error) => panic!("cannot create bibliography sample: {error}"),
+        }
+    };
     for (rel, text) in DEFAULTS {
         let text = changes.iter().find(|c| c.0 == rel).map_or(text, |c| c.1);
         put(&base, rel, text);
