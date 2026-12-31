@@ -21,6 +21,8 @@ The [bibliography](https://github.com/ricemath/ricemath-frame/blob/main/docs/bib
 - Two dependencies: `libm`, for transcendental math, and `ricemath-core`, for shared measured-value types.
 - Pure mechanics: the crate makes no design check against a standard.
 
+[Worked examples](https://github.com/ricemath/ricemath-frame/blob/main/docs/pages/examples.md) show stiffness, member loads, and section results.
+
 ## Install
 
 - Perl: install `Math::RiceMath::Frame` with `cpanm Math::RiceMath::Frame`. See the [Perl install guide](https://github.com/ricemath/ricemath-frame/blob/main/docs/perl.md).
