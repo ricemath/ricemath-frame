@@ -7,3 +7,4 @@ Completed examples and missing-form reasons; selected the amplification expressi
 Updated root ratio exports and excluded generated sources from citation, documentation, and scope scans; compiling unit tests.
 First compile exposed incorrect example field names and generator warnings for mutable output slices.
 Corrected examples and disabled affected ratio forms with explicit reasons, as required; kept the generator unchanged.
+All 60 library unit tests pass; added focused integer-width, exact-fraction and checker regression tests.

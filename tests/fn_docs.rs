@@ -140,3 +140,36 @@ fn crate_passes_and_gate_enforces_docs() {
     assert!(gate.contains("RUSTDOCFLAGS=\"-D warnings\" cargo doc --offline"));
     assert!(gate.contains("--no-deps"));
 }
+
+// Given generated forms, when documentation is checked, then hand-written forms still need headings.
+#[test]
+fn generated_forms_inherit_plain_documentation() {
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let directory = root
+        .join("target")
+        .join(format!("fn-docs-generated-{}", std::process::id()));
+    std::fs::create_dir_all(directory.join("src/generated")).unwrap();
+    std::fs::write(
+        directory.join("src/generated/sample.rs"),
+        "pub fn sample_ratio() {}\n",
+    )
+    .unwrap();
+    let run = || {
+        Command::new("python3")
+            .arg("-I")
+            .arg(root.join("tools/lint/check_fn_docs.py"))
+            .arg(&directory)
+            .output()
+            .unwrap()
+    };
+    assert!(run().status.success());
+    std::fs::write(directory.join("src/hand.rs"), "pub fn handmade_f32() {}\n").unwrap();
+    let output = run();
+    std::fs::remove_dir_all(directory).unwrap();
+    assert!(!output.status.success());
+    assert!(
+        String::from_utf8(output.stdout)
+            .unwrap()
+            .contains("handmade_f32: missing")
+    );
+}

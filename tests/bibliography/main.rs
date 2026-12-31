@@ -242,3 +242,20 @@ fn repository_register_is_consistent() {
     let (ok, text) = run(&root(), "--check");
     assert!(ok, "{text}");
 }
+
+// Given generated forms, when citations are checked, then only hand-written functions need entries.
+#[test]
+fn generated_forms_inherit_plain_citations() {
+    let base = sample("generated-forms", &[]);
+    put(
+        &base,
+        "src/generated/m.rs",
+        "pub fn alpha_ratio() {}\npub fn alpha_f32() {}\n",
+    );
+    let (ok, text) = run(&base, "--check");
+    assert!(ok, "{text}");
+    put(&base, "src/hand.rs", "pub fn handwritten_ratio() {}\n");
+    let (ok, text) = run(&base, "--check");
+    assert!(!ok, "{text}");
+    assert!(text.contains("handwritten_ratio: no entry"), "{text}");
+}
