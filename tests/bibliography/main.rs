@@ -3,6 +3,8 @@
 //! Each test builds a sample in the target folder, runs `--write`, changes one thing and runs
 //! `--check`. No test reads a file outside the sample, except the last one (this repository).
 
+mod number_form_readers;
+
 use core::sync::atomic::{AtomicUsize, Ordering};
 use std::fs;
 use std::path::{Path, PathBuf};
