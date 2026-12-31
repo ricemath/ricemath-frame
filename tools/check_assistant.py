@@ -1,0 +1,152 @@
+"""Check docs/assistant/: complete entries, true examples and useful word search.
+
+Usage: PYTHONPATH=python check_assistant.py PACKAGE [--write | --self-test]
+PACKAGE is the Python package. --write updates results and the packaged copy.
+"""
+
+import copy
+import importlib
+import inspect
+import json
+import math
+import re
+import sys
+import typing
+from collections.abc import Callable
+from pathlib import Path
+from types import ModuleType
+
+ROOT = Path(__file__).resolve().parent.parent
+DATA, QUESTIONS = "docs/assistant/functions.json", "docs/assistant/questions.tsv"
+FORMS = ("_u", "_propagate", "_f32", "_batch", "_exact")
+FIELDS = {
+    "function": str,
+    "summary": str,
+    "other_names": list,
+    "group": str,
+    "whole_task": bool,
+    "inputs": list,
+    "outputs": list,
+    "forms": list,
+    "example": dict,
+    "source": str,
+}
+WEIGHTS = (("function", 3.0), ("other_names", 3.0), ("summary", 1.0), ("group", 1.0))
+COMMON = frozenset(
+    re.findall(
+        r"\w+",
+        "a an and are at be by can do does for from get give has have how i if in is it me my of"
+        " on or per that the this to what when which will with",
+    )
+)
+SUMMARY, FIRST, WORD_START, PHRASE = 100, 3, 4, 20.0
+OTHER_NAMES, QUESTION_COUNT = range(2, 9), range(20, 51)
+Entry = dict[str, typing.Any]
+Function = Callable[..., object]
+# These Python bindings return status through exceptions and fill caller-owned lists.
+WRITES = {
+    "frame_solve": ("disp", "react"),
+    "frame_solve_with_axial": ("disp", "react"),
+    "frame_solve_p_delta": ("disp", "react", "axial"),
+    "frame_solve_prescribed": ("disp", "react"),
+    "truss_solve": ("disp", "react"),
+    "truss_solve_imposed": ("disp", "react"),
+    "member_end_forces": ("out",),
+    "bar_forces": ("out",),
+    "bar_forces_imposed": ("out",),
+}
+
+
+def words(value: object) -> list[str]:
+    """Return the words of a text or of a list of texts in lower case."""
+    text = " ".join(map(str, value)) if isinstance(value, list) else str(value)
+    return re.findall(r"[a-z0-9]+", text.lower())
+
+
+def public(package: ModuleType) -> dict[str, Function]:
+    """Return exported plain functions, including compiled pyo3 functions."""
+    exports = getattr(package, "__all__", vars(package))
+    every = {
+        n: f for n, f in vars(package).items()
+        if n in exports and not n.startswith("_")
+        and (inspect.isfunction(f) or inspect.isbuiltin(f))
+    }
+    bases = {n: next((n.removesuffix(e) for e in FORMS if n.endswith(e)), "") for n in every}
+    return {n: f for n, f in every.items() if bases[n] not in every}
+
+
+def build(kind: object, value: object) -> object:
+    """Make the argument: an object of names is a record of the package."""
+    if isinstance(value, dict) and isinstance(kind, type):
+        return kind(**value)
+    if isinstance(value, list) and typing.get_args(kind):
+        return [build(typing.get_args(kind)[0], x) for x in value]
+    return value
+
+
+def simple(value: object) -> object:
+    """Return a result as JSON data: a record is an object of names."""
+    if hasattr(value, "_asdict"):
+        return {k: simple(v) for k, v in value._asdict().items()}
+    if isinstance(value, list | tuple):
+        return [simple(x) for x in value]
+    return value if isinstance(value, bool | int | float | str | None) else str(value)
+
+
+def same(a: object, b: object) -> bool:
+    """Compare two results; the last digits may differ on another computer."""
+    if isinstance(a, dict) and isinstance(b, dict):
+        return a.keys() == b.keys() and all(same(a[k], b[k]) for k in a)
+    if isinstance(a, list) and isinstance(b, list):
+        return len(a) == len(b) and all(map(same, a, b))
+    if isinstance(a, float) and isinstance(b, int | float):
+        return a == b or math.isclose(a, b, rel_tol=1e-12)
+    return a == b
+
+
+def run(function: Function, entry: Entry) -> object:
+    """Call the example and capture documented outputs, including written lists."""
+    # ctypes factories use runtime signatures with forward references; pyo3 has no annotations.
+    kinds = inspect.signature(function).parameters
+    arguments = copy.deepcopy(entry["example"]["arguments"])
+    given = {
+        k: build(p.annotation if isinstance(p.annotation, type) else None, arguments[k])
+        for k, p in kinds.items() if k in arguments
+    }
+    result = simple(function(**given))
+    if entry["function"] in WRITES:
+        outputs = {k: simple(given[k]) for k in WRITES[entry["function"]]}
+        if result is not None:
+            outputs["iterations"] = result
+        return outputs
+    return result
+
+
+def search(entries: list[Entry], question: str) -> list[str]:
+    """Return functions in the order of the MCP server word search."""
+    asked = [w for w in words(question) if w not in COMMON]
+    texts = [{f: words(e[f]) for f, _ in WEIGHTS} for e in entries]
+
+    def hit(word: str, there: list[str]) -> bool:
+        return any(w == word or (len(word) >= WORD_START and w.startswith(word)) for w in there)
+
+    often = {w: sum(hit(w, t["function"] + t["summary"]) for t in texts) for w in asked}
+    order = []
+    for entry, text in zip(entries, texts, strict=True):
+        score = 0.0
+        for word in asked:
+            best = max((weight for f, weight in WEIGHTS if hit(word, text[f])), default=0.0)
+            score += best * (1 + math.log(1 + len(entries) / (1 + often[word])))
+        phrase = " ".join(text["summary"] + text["other_names"])
+        if score and len(asked) > 1 and f" {chr(32).join(asked)} " in f" {phrase} ":
+            score += PHRASE
+        order.append((-score, entry["function"]))
+    return [name for score, name in sorted(order) if score]
+
+
+def check_entry(entry: Entry, functions: dict[str, Function], groups: set[str]) -> list[str]:
+    """Check one entry against the function of the package."""
+    name = entry.get("function", "?")
+    wrong = [f for f, kind in FIELDS.items() if not isinstance(entry.get(f), kind)]
+    if wrong or name not in functions:
+        return [f"{name}: {chr(44).join(wrong) if wrong else the
