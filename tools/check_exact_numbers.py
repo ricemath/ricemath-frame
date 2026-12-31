@@ -1,4 +1,5 @@
-# Exact values use integer fractions; cited marks measured values, exact-ok marks limits or tables.
+# Exact numbers use fractions, never rounded decimals; cited: sources; exact-ok: limits or tables.
+# Block marks use cited-begin:/cited-end or exact-ok-begin:/exact-ok-end; reasons must be nonempty.
 """Check scoped Rust decimal literals without rounding their decimal values."""
 
 import argparse
@@ -170,6 +171,8 @@ def failing_cases() -> tuple[str, ...]:
         "// cited-begin: x\n0.2\n// cited-end\n0.1",
         "0.1; // note: cited: x",
         "// exact-ok-begin:",
+        "// cited:",
+        "// exact-ok:",
         "// exact-ok-begin: generator x\n0.2\n// exact-ok-end\n0.1",
         "0.1; /* cited: x */",
         '"// cited: x"; 0.1',
