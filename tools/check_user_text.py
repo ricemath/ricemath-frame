@@ -27,6 +27,12 @@ WORK_NOTES = {}
 PLAN_ROW = re.compile(r"plan rows?\b", re.IGNORECASE)
 TASK_NAME = re.compile(r"\bFRAME-[A-Z0-9]+(?:-[A-Z0-9]+){2,}\b")
 ROW_OR_TASK = re.compile(r"\b(?:Row|task) `?FRAME-[A-Z0-9-]*")
+REGISTRY_ABSENCE = re.compile(
+    r"\bnot\s+(?:yet\s+)?(?:available\s+)?(?:on|in)\s+(?:the\s+)?"
+    r"(?:NuGet|Maven Central|npm|CPAN|PyPI|crates\.io)\b"
+    r"|\bnot\s+published\b|\bin\s+no\s+package\s+registry\b",
+    re.IGNORECASE,
+)
 CITATION = re.compile(r"^\s*(?:-\s+)?(source|via|read|locator|note)\s*:\s*(.*)$")
 RUST_DOC = re.compile(r"^\s*//[!/]\s?(.*)$")
 
@@ -34,12 +40,18 @@ RUST_DOC = re.compile(r"^\s*//[!/]\s?(.*)$")
 def problems(line: str) -> list[str]:
     """Return the list of problem messages for one line of text."""
     found = []
+    if line.lstrip().startswith("|") and (
+        "Other platforms" in line or "Free-threaded Python" in line
+    ):
+        return found
     if PLAN_ROW.search(line):
         found.append("`plan row` is an internal word")
     if TASK_NAME.search(line):
         found.append("task name is an internal word")
     if ROW_OR_TASK.search(line):
         found.append("`Row`/`task` before a task name is an internal word")
+    if REGISTRY_ABSENCE.search(line):
+        found.append("registry availability must not be stated as absent")
     return found
 
 
@@ -112,16 +124,24 @@ def self_test() -> int:
         "Read FRAME-SOLVE-MANY-ITEMS-NOW for details.",
         "Row `FRAME-SOLVE` writes this module.",
         "task FRAME-SOLVE-MANY is open.",
+        "The package is not on NuGet yet.",
+        "This crate is not in crates.io.",
+        "The package is not published.",
     ]
     good = [
         "Solve RM-AB-CD-OK with the frame routine.",
         "The COBOL name RM-FRAME-OK-NOW is checked by the copy.",
         "The specification is in `spec/frame.yaml` and the tests are in `tests/frame.rs`.",
+        "If the registry does not have this version, build it from the source.",
     ]
     for text in bad:
         if not problems(text):
             print("self-test: no failure on bad text: " + text)
             return 1
+    named_page = list(scan_lines("csharp/README.md", ["The package is not on NuGet yet."]))
+    if not named_page or named_page[0][0] != "csharp/README.md":
+        print("self-test: registry failure does not name its page")
+        return 1
     for text in good:
         if problems(text):
             print("self-test: failure on good text: " + text)

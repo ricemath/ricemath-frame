@@ -15,7 +15,9 @@ The library only calculates forces and movements. It does not say if a design is
 
 ## Install
 
-You need R, a C compiler, and Rust (`cargo`). The R package is built against the C library of this project, which you build from the same clone.
+Install the package with `install.packages("ricemathframe")`.
+
+If the registry does not have this version, build it from the source. You need R, a C compiler, and Rust (`cargo`). The R package uses the C library of this project, which you build from the same clone.
 
 Run these shell commands in order. They work in a fresh clone:
 
@@ -28,7 +30,6 @@ RICEMATH_FRAME_INCLUDE="$PWD/capi/include" RICEMATH_FRAME_LIBDIR="$PWD/target/re
 
 The package is linked to the static library `libricemath_frame_capi.a`, so the installed package does not need the build folder afterwards.
 Start R and run `library(ricemathframe)`.
-The package is not on CRAN.
 
 ## Quick start
 
