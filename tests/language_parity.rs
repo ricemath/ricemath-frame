@@ -1,10 +1,10 @@
 //! Given language gaps, when checked or shortened, then independent files stay strict and mergeable.
 
-use std::error::Error;
+use core::error::Error;
+use core::sync::atomic::{AtomicUsize, Ordering};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
-use std::sync::atomic::{AtomicUsize, Ordering};
 
 type TestResult = Result<(), Box<dyn Error>>;
 const HEADER: &str =
