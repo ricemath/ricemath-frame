@@ -2,3 +2,4 @@
 - Make citation, documentation and scope scans inherit plain-function coverage for generated number forms.
 - Exclude declared generated forms from user-page coverage checks while retaining documentation requirements for hand-written functions; prove the distinction with a Rust regression.
 - Isolate bibliography test samples so generated-form citation checks pass across repeated runs and feature modes.
+- PHP page generation follows the plain function for generated number forms; handwritten function coverage stays checked.
