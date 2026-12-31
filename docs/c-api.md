@@ -1066,7 +1066,7 @@ Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ric
 
 ### Unreleased
 
-- C library: static, shared and `no_std` static library, with a generated header. Every function works in `f64` and `f32`, and the models are C structs. It is in this repository and in no package registry. Build it from a checkout.
+- C library: static, shared and `no_std` static library, with a generated header. Every function works in `f64` and `f32`, and the models are C structs. Build it from a checkout.
 
 ## Help
 

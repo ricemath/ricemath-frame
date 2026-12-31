@@ -30,7 +30,7 @@ dotnet add reference csharp/src/RiceMath.Frame.csproj
 
 4. Set the environment variable `RICEMATH_FRAME_LIB` to the full path of the C library file. The file is `target/release/libricemath_frame_capi.so` on Linux, `target/release/libricemath_frame_capi.dylib` on macOS, or `target/release/ricemath_frame_capi.dll` on Windows. Its platform and architecture must match your .NET runtime.
 
-The package will have the C library in `runtimes/<rid>/native/` for these platforms: linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64. The platform win-arm64 is not built, so on win-arm64 set `RICEMATH_FRAME_LIB` to a library that you build yourself.
+The package includes the C library in `runtimes/<rid>/native/` for these platforms: linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64. The platform win-arm64 is not built, so on win-arm64 set `RICEMATH_FRAME_LIB` to a library that you build yourself.
 
 The loader looks for the library in this order: the file named by the environment variable `RICEMATH_FRAME_LIB`, then the library that ships with the package, then the system search path. If none works, the error message names `RICEMATH_FRAME_LIB` and the expected file name.
 
