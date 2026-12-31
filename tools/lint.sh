@@ -88,6 +88,8 @@ lint_fortran() { # a file waits until the modules that it uses exist
 lint_cobol() {
     books=$(files cobol '*.cpy' | sed 's|/[^/]*$||; s|^|-I |' | sort -u)
     for f in $(files cobol '*.cbl' '*.cob'); do
+        # a template has a placeholder line that the generator fills in; the generated file is the source
+        ! grep -q '^@[A-Z]*@$' "$f" || continue
         # shellcheck disable=SC2086
         cobc -fsyntax-only -Wall $COBOL_FORM $books "$f" || return 1
     done
