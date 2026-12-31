@@ -149,4 +149,84 @@ def check_entry(entry: Entry, functions: dict[str, Function], groups: set[str]) 
     name = entry.get("function", "?")
     wrong = [f for f, kind in FIELDS.items() if not isinstance(entry.get(f), kind)]
     if wrong or name not in functions:
-        return [f"{name}: {chr(44).join(wrong) if wrong else the
+        return [f"{name}: {'field ' + ', '.join(wrong) if wrong else 'the package lacks it'}"]
+    out = []
+    if not 0 < len(entry["summary"]) <= SUMMARY or entry["summary"].startswith("Compute"):
+        out.append(f"{name}: the summary has 1 to {SUMMARY} characters and starts with the quantity")
+    if len(entry["other_names"]) not in OTHER_NAMES:
+        out.append(f"{name}: 2 to 8 other names")
+    if entry["group"] not in groups:
+        out.append(f"{name}: no group {entry['group']}")
+    want = list(inspect.signature(functions[name]).parameters)
+    if [x.get("name") for x in entry["inputs"]] != want:
+        out.append(f"{name}: the inputs are {want}")
+    parts = entry["inputs"] + entry["outputs"]
+    if not entry["outputs"] or any({"name", "unit", "meaning"} - x.keys() for x in parts):
+        out.append(f"{name}: each input and output has name, unit and meaning")
+    result = run(functions[name], entry)
+    if not same(result, entry["example"].get("result")):
+        out.append(f"{name}: the example gives {result}")
+    return out
+
+
+def check(data: Entry, questions: list[list[str]], functions: dict[str, Function]) -> list[str]:
+    """Return all faults of the entries and of the questions."""
+    entries = data["functions"]
+    names = [e.get("function", "?") for e in entries]
+    out = [] if names == sorted(set(names)) else ["the entries are not sorted, or one is there twice"]
+    out += [f"{n}: no entry" for n in sorted(functions.keys() - set(names))]
+    groups = {g["id"] for g in data["groups"]}
+    out += [x for e in entries for x in check_entry(e, functions, groups)]
+    if len(questions) not in QUESTION_COUNT:
+        out.append(f"{len(questions)} questions, not 20 to 50")
+    for question, name in questions:
+        found = search(entries, question)[:FIRST]
+        if name not in found:
+            out.append(f"question {question!r}: {name} is not in {found}")
+        if name in question:
+            out.append(f"question {question!r} has the name of the function")
+    return out
+
+
+def self_test(data: Entry, questions: list[list[str]], functions: dict[str, Function]) -> list[str]:
+    """Break one thing at a time; the check must name it."""
+    first = data["functions"][0]["function"]
+    lost, wrong = copy.deepcopy(data), copy.deepcopy(data)
+    del lost["functions"][0]
+    wrong["functions"][0]["example"]["result"] = "x"
+    cases = [(f"{first}: no entry", lost, questions), (f"{first}: the example", wrong, questions)]
+    cases.append(("question 'zzz'", data, [["zzz", first]]))
+    return [
+        f"self-test: not found: {t}"
+        for t, d, q in cases
+        if t not in "\n".join(check(d, q, functions))
+    ]
+
+
+def main() -> None:
+    """Run the check that the arguments name."""
+    package = importlib.import_module(sys.argv[1])
+    functions, mode = public(package), sys.argv[2] if sys.argv[2:] else ""
+    source, target = ROOT / DATA, ROOT / "python" / sys.argv[1] / "assistant.json"
+    data = json.loads(source.read_text(encoding="utf-8"))
+    lines = (ROOT / QUESTIONS).read_text(encoding="utf-8").splitlines()
+    questions = [x.split("\t") for x in lines if x]
+    if mode == "--write":
+        for entry in data["functions"]:
+            entry["example"]["result"] = run(functions[entry["function"]], entry)
+        # One entry per line keeps both copies readable within the task size limit.
+        header = json.dumps({k: v for k, v in data.items() if k != "functions"}, ensure_ascii=False)
+        rows = ",\n".join(json.dumps(e, ensure_ascii=False) for e in data["functions"])
+        text = header[:-1] + ', "functions": [\n' + rows + "\n]}\n"
+        source.write_text(text, encoding="utf-8")
+        target.write_text(text, encoding="utf-8")
+    errors = (self_test if mode == "--self-test" else check)(data, questions, functions)
+    if not target.is_file() or target.read_bytes() != source.read_bytes():
+        errors.append(f"{target.name} in the package differs from {DATA}: run --write")
+    if errors:
+        sys.exit("\n".join(errors))
+    print(f"assistant: good, {len(functions)} functions, {len(questions)} questions")
+
+
+if __name__ == "__main__":
+    main()
