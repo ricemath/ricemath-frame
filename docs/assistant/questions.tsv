@@ -1,0 +1,44 @@
+How much space do I need for the solver workspace?	work_len
+Are these output buffers large enough?	check_slices
+How stiff is a beam along its own axes?	frame_local_stiffness
+What is the stiffness of a tilted beam in global directions?	frame_global_stiffness
+How stiff is a pin jointed bar?	truss_global_stiffness
+What is the stiffness of a beam with a pinned end?	released_local_stiffness
+What stiffness should I use for flexible end connections?	spring_local_stiffness
+How do I include shear deformation in local beam stiffness?	timoshenko_local_stiffness
+How does axial pull change local beam stiffness?	frame_local_geometric_stiffness
+What forces hold both ends under an even full span load?	fef_uniform
+What end forces come from a patch load?	fef_partial_uniform
+What end forces come from a concentrated sideways force?	fef_point
+What end forces come from a concentrated couple?	fef_couple
+What end forces come from a triangular load?	fef_linear
+What happens at the ends when a held beam heats up?	fef_thermal
+What end forces come from a point axial load?	fef_axial_point
+What end forces come from a uniform axial load?	fef_axial_uniform
+What loads should I use at hinged beam ends?	released_fixed_end
+How do I convert global loading to local components?	local_load
+How do I convert a roof load measured per horizontal length?	projected_load
+How far do joints in a loaded pin jointed structure move?	truss_solve
+What is the tension in each bar from joint movements?	bar_forces
+How do initial bar strains and support settlement affect a truss?	truss_solve_imposed
+What are the bar forces including initial strain?	bar_forces_imposed
+How far does a loaded cantilever tip move and what are the support reactions?	frame_solve
+What happens to a beam structure when a support settles?	frame_solve_prescribed
+How do I run iterative second order frame analysis?	frame_solve_p_delta
+How do known axial forces affect frame displacements?	frame_solve_with_axial
+What are the beam end actions from joint movements?	member_end_forces
+What is the shear and bending moment under a uniform load?	section_forces
+How much does a beam sag under an even load?	section_deflection
+How much does a beam sag under a concentrated load?	section_deflection_point
+What is the bending diagram under a triangular load?	section_forces_linear
+How do I orient a space member with an upward reference?	frame3d_rotation
+What is the local stiffness of a space beam including twisting?	frame3d_local_stiffness
+How can I combine load case movements with weights?	frame3d_combine
+How much does compression amplify sideways sway?	frame3d_amplify_p_delta_af
+How do I restrain a roller on a sloping surface?	inclined_restrain
+How do I restore global movements from sloping support axes?	inclined_restore
+What rotation matrix describes inclined support axes?	inclined_rotation
+How do I solve dense symmetric positive definite equations?	ldlt_solve
+How do I solve banded positive definite equations?	band_ldlt_solve
+How far from the diagonal are the nonzero matrix entries?	half_bandwidth
+How do I put a dense matrix into compact band storage?	band_from_dense

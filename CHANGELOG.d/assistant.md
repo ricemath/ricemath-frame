@@ -1,0 +1,1 @@
+- Add assistant descriptions for the plain Python API, runnable examples, packaged metadata, and plain-language search regression questions.
