@@ -7,12 +7,12 @@ wheel, from a folder outside the checkout. RICEMATH_FRAME_WHEEL names the wheel 
 from __future__ import annotations
 
 import importlib.util
-from importlib.resources import files
 import os
 import re
 import sys
 import tomllib
 import zipfile
+from importlib.resources import files
 from pathlib import Path
 from typing import TYPE_CHECKING
 

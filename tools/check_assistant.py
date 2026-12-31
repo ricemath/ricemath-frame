@@ -112,7 +112,12 @@ def run(function: Function, entry: Entry) -> object:
     kinds = inspect.signature(function).parameters
     arguments = copy.deepcopy(entry["example"]["arguments"])
     given = {
-        k: build(p.annotation if isinstance(p.annotation, type) else None, arguments[k])
+        k: build(
+            p.annotation
+            if isinstance(p.annotation, type) and p.annotation is not inspect.Parameter.empty
+            else None,
+            arguments[k],
+        )
         for k, p in kinds.items()
         if k in arguments
     }
@@ -141,7 +146,7 @@ def search(entries: list[Entry], question: str) -> list[str]:
             best = max((weight for f, weight in WEIGHTS if hit(word, text[f])), default=0.0)
             score += best * (1 + math.log(1 + len(entries) / (1 + often[word])))
         phrase = " ".join(text["summary"] + text["other_names"])
-        if score and len(asked) > 1 and f" {chr(32).join(asked)} " in f" {phrase} ":
+        if score and len(asked) > 1 and f" {' '.join(asked)} " in f" {phrase} ":
             score += PHRASE
         order.append((-score, entry["function"]))
     return [name for score, name in sorted(order) if score]
