@@ -70,13 +70,14 @@ def decimals(code: str) -> list[str]:
     """Extract decimal number tokens, excluding bases, identifiers and tuple indices."""
     result = []
     previous = ""
+    before_previous = ""
     for match in TOKENS.finditer(code):
         token = match.group()
-        if match.lastgroup == "number" and previous != ".":
+        if match.lastgroup == "number" and (previous != "." or before_previous == "."):
             value = re.sub(r"(?:f(?:32|64)|[iu](?:8|16|32|64|128|size))$", "", token)
             if any(char in value for char in ".eE") or token.endswith(("f32", "f64")):
                 result.append(token)
-        previous = token
+        before_previous, previous = previous, token
     return result
 
 
@@ -177,6 +178,8 @@ def failing_cases() -> tuple[str, ...]:
         'r#"#[cfg(test)]"#; 0.1',
         "'0'; 0.1",
         "0.1; // cited:   ",
+        "0.0..0.1",
+        "0.0..=0.1",
     )
 
 

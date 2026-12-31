@@ -1,0 +1,2 @@
+- Add the exact-number decimal checker, in-memory self-tests and gate step for 21 existing hand-written Rust source files; leave the five refused literals in four other files unchanged.
+- Document exact arithmetic, citation and algorithm-limit marks, initial scope and the rule for adding new source files.
