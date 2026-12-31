@@ -50,3 +50,28 @@ fn assistant_packaged_resource() {
          Path('docs/assistant/functions.json').read_bytes()",
     ]);
 }
+
+// Given nested outputs, changed written lists, and a missing export, checks detect each fault.
+#[test]
+fn assistant_checker_handles_nested_and_written_outputs() {
+    python(&[
+        "-c",
+        "import copy, json, sys; from pathlib import Path; \
+         sys.path.insert(0, 'tools'); import check_assistant as c; import pyrmathframe as p; \
+         data = json.loads(Path(c.DATA).read_text()); functions = c.public(p); \
+         groups = {g['id'] for g in data['groups']}; \
+         entry = copy.deepcopy(next(e for e in data['functions'] \
+         if e['function'] == 'frame_solve')); \
+         original = copy.deepcopy(entry); \
+         assert c.same(c.run(functions['frame_solve'], entry), entry['example']['result']); \
+         assert entry == original; \
+         entry['example']['result']['disp'][4] += 1; \
+         assert any('the example' in e for e in c.check_entry(entry, functions, groups)); \
+         assert not c.same({'x': [1.0]}, {'x': [2.0]}); \
+         assert not c.same([1.0], [1.0, 2.0]); \
+         assert c.same([1.0], [1.0 + 1e-14]); \
+         assert 'frame_solve_f32' not in functions; \
+         assert 'public' not in functions; \
+         assert not c.search(data['functions'], 'zzzzzzzz')",
+    ]);
+}
