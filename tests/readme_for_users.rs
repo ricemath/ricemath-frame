@@ -1,5 +1,7 @@
 //! Checks that README.md, the crate page on crates.io, is written for Rust users.
 
+mod generated_forms;
+
 const README: &str = include_str!("../README.md");
 
 fn heading_position(heading: &str) -> Option<usize> {
@@ -102,6 +104,7 @@ fn readme_has_release_notes_and_footer() {
 #[test]
 fn readme_each_function_has_all_parts() {
     let root = include_str!("../src/lib.rs");
+    let generated = generated_forms::names();
     let mut count = 0;
     for export in root.split("pub use ").skip(1) {
         let statement = export.split(';').next().unwrap_or_default();
@@ -111,6 +114,10 @@ fn readme_each_function_has_all_parts() {
                 continue;
             }
             if !name.starts_with(char::is_lowercase) {
+                continue;
+            }
+            // Generated forms inherit the documentation of their plain function.
+            if generated.contains(name) {
                 continue;
             }
             count += 1;

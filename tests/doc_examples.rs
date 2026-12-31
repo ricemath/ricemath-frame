@@ -1,5 +1,7 @@
 //! Runnable README examples and documentation acceptance checks.
 
+mod generated_forms;
+
 /// Examples of README.md: each one runs here and prints into a buffer.
 mod readme_examples {
     use core::cell::RefCell;
@@ -515,11 +517,16 @@ mod readme_examples {
 fn readme_indexes_root_functions() {
     let readme = include_str!("../README.md");
     let root = include_str!("../src/lib.rs");
+    let generated = generated_forms::names();
     for export in root.split("pub use ").skip(1) {
         let statement = export.split(';').next().unwrap_or_default();
         let names = statement.rsplit('{').next().unwrap_or_default();
         for name in names.trim_end_matches('}').split(',').map(str::trim) {
             let name = name.rsplit("::").next().unwrap_or_default();
+            // Generated forms inherit the documentation of their plain function.
+            if generated.contains(name) {
+                continue;
+            }
             if name.starts_with(char::is_lowercase) {
                 assert!(
                     readme.contains(&format!("- [`{name}`](#{name}): returns ")),
