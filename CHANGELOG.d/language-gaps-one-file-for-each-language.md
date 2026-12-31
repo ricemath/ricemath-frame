@@ -1,0 +1,1 @@
+- Split the language gap list into one file per language so independent completions merge cleanly; keep shrinking-only updates, strict validation and conflict recovery instructions.
