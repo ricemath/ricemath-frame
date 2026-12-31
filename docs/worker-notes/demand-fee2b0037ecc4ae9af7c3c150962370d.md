@@ -8,3 +8,6 @@ Updated root ratio exports and excluded generated sources from citation, documen
 First compile exposed incorrect example field names and generator warnings for mutable output slices.
 Corrected examples and disabled affected ratio forms with explicit reasons, as required; kept the generator unchanged.
 All 60 library unit tests pass; added focused integer-width, exact-fraction and checker regression tests.
+Workspace clippy passed; generator, bibliography, documentation and lint checks pass.
+Lint self-test hit a dangling CodeGraph session lock during sample copying; rerunning with session metadata excluded in memory.
+Adjusted regression tests to the existing i64 ratio-pair API; corrected focused suite names without changing production code.

@@ -9,7 +9,7 @@ fn integer_widths_and_ratios_preserve_plain_bits() {
     for actual in [
         fef_uniform_ratio(-3_i32, 4_i32).unwrap(),
         fef_uniform_ratio(-3_i64, 4_i64).unwrap(),
-        fef_uniform_ratio((-9_i64, 3_i64), (8_i32, 2_i32)).unwrap(),
+        fef_uniform_ratio((-9_i64, 3_i64), (8_i64, 2_i64)).unwrap(),
     ] {
         assert_eq!(actual.map(f64::to_bits), expected.map(f64::to_bits));
     }
@@ -33,7 +33,7 @@ fn invalid_ratios_and_unrepresentable_integers_are_rejected() {
 #[test]
 fn amplification_has_exact_fraction_output() {
     let result =
-        ricemath_frame::frame3d::amplify_p_delta_af_ratio((1_i32, 3_i32), 1_i64, 3_i64).unwrap();
+        ricemath_frame::frame3d::amplify_p_delta_af_ratio((1_i64, 3_i64), 1_i64, 3_i64).unwrap();
     let expected = ricemath_frame::Fraction::new(1, 2).unwrap();
     assert_eq!(result, expected);
     assert!(ricemath_frame::frame3d::amplify_p_delta_af_ratio(1_i32, 3_i32, 3_i32).is_err());
