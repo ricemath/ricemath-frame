@@ -1,3 +1,4 @@
 - Add generated integer and ratio forms for the assigned mechanics modules, retaining native generic f32 support. Record examples and missing-form reasons in the module lists.
 - Make citation, documentation and scope scans inherit plain-function coverage for generated number forms.
 - Exclude declared generated forms from user-page coverage checks while retaining documentation requirements for hand-written functions; prove the distinction with a Rust regression.
+- Isolate bibliography test samples so generated-form citation checks pass across repeated runs and feature modes.
