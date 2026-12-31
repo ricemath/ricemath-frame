@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+half_bandwidth	yes	native	-	rounded	yes		?	uncertain: the result is not a real number
+band_from_dense	yes	native	-	rounded	yes		?	?
+band_ldlt_solve	-	native	-	-	-			no real number

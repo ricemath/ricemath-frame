@@ -548,6 +548,11 @@ pub fn section_deflection_linear<T: Float>(
     values(v)
 }
 
+#[rustfmt::skip]
+#[path = "generated/diagram.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod mutants_2_tests {
     #[test]

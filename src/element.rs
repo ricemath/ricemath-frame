@@ -452,6 +452,11 @@ crate::shape::uncertain_flat! {
     peek = "u[0][0].unwrap().value.to_bits() == plain[0][0].to_bits()", extra = [], uses = "",
 }
 
+#[rustfmt::skip]
+#[path = "generated/element.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::{direction, frame_global_stiffness, frame_local_stiffness, truss_global_stiffness};

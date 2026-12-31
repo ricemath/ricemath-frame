@@ -1,0 +1,7 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+released_local_stiffness	yes	native	yes	rounded	yes		8.0_f64, 2.0, 1.0, 2.0, Release::Start	
+timoshenko_local_stiffness	yes	native	yes	rounded	yes		200.0_f64, 80.0, 2.0, 1.5, 3.0, 4.0	
+timoshenko_global_stiffness	yes	native	yes	rounded	yes		200.0_f64, 80.0, 2.0, 1.5, 3.0, [0.0,0.0], [4.0,0.0]	
+released_fixed_end	yes	native	yes	rounded	yes		2.0_f64, [0.0, 0.0, 4.0, 0.0, 0.0, 0.0], Release::Start	
+spring_local_stiffness	yes	native	yes	rounded	yes		8.0_f64, 2.0, 1.0, 1.0, 8.0, 8000.0	
+spring_fixed_end	yes	native	yes	rounded	yes		8.0_f64, 1.0, 1.0, 0.0, 0.0, [0.0; 6]	

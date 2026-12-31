@@ -1,0 +1,9 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+rotation	yes	native	-	-	-			?
+local_stiffness	yes	native	yes	rounded	yes		200.0_f64, 80.0, 1.0, 1.0, 1.0, 1.0, 2.0	
+global_stiffness	yes	native	yes	-	-			?
+solve	yes	native	-	-	-			?
+solve_p_delta_gs	yes	native	-	rounded	yes		?	uncertain: the result is not a real number
+amplify_p_delta_af	yes	native	yes	rounded	yes		3.0_f64, 50.0, 100.0	
+member_end_forces	yes	native	-	rounded	yes		?	?
+combine	yes	native	-	rounded	yes		?	?

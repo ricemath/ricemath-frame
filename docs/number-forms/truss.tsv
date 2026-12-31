@@ -1,0 +1,5 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+truss_solve	yes	native	-	-	-			?
+bar_forces	yes	native	-	rounded	yes		?	?
+truss_solve_imposed	yes	native	-	rounded	yes		?	?
+bar_forces_imposed	yes	native	-	rounded	yes		?	?

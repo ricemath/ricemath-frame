@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+inclined_rotation	yes	native	yes	rounded	yes		0.6_f64, 0.8	
+inclined_restrain	yes	native	-	rounded	yes		?	?
+inclined_restore	yes	native	-	rounded	yes		?	?

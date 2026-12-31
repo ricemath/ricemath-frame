@@ -1,0 +1,6 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+frame_solve	yes	native	-	-	-			?
+member_end_forces	yes	native	-	rounded	yes		?	?
+frame_solve_with_axial	yes	native	-	rounded	yes		?	?
+frame_solve_p_delta	yes	native	-	rounded	yes		?	uncertain: the result is not a real number
+frame_solve_prescribed	yes	native	-	rounded	yes		?	?

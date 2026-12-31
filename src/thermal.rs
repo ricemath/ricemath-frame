@@ -112,3 +112,8 @@ crate::shape::uncertain_fn! {
     margs = "Measured::new(200.0_f64, 0.01).unwrap(), Measured::new(0.01_f64, 0.01).unwrap(), Measured::new(0.0002_f64, 0.01).unwrap(), Measured::new(0.00001_f64, 0.01).unwrap(), Measured::new(20.0_f64, 0.01).unwrap(), Measured::new(10.0_f64, 0.01).unwrap(), Measured::new(0.3_f64, 0.01).unwrap()", args = "200.0_f64, 0.01_f64, 0.0002_f64, 0.00001_f64, 20.0_f64, 10.0_f64, 0.3_f64", eargs = "",
     peek = "u[0].unwrap().value.to_bits() == plain[0].to_bits()", extra = [], uses = "",
 }
+
+#[rustfmt::skip]
+#[path = "generated/thermal.rs"]
+mod forms;
+pub use forms::*;

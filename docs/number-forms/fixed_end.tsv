@@ -1,0 +1,5 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+fef_uniform	yes	native	yes	rounded	yes		-10.0_f64, 4.0	
+fef_partial_uniform	yes	native	yes	rounded	yes		-10.0_f64, 0.0, 2.0, 4.0	
+fef_point	yes	native	yes	rounded	yes		-8.0_f64, 2.0, 4.0	
+fef_couple	yes	native	yes	rounded	yes		8.0_f64, 2.0, 4.0	
