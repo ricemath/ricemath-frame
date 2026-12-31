@@ -19,6 +19,8 @@
 //! `ricemath_frame::frame_local_stiffness` name it. The model types are in [`model`] and at the
 //! root; the solver of the linear equations is in [`linalg`].
 //!
+//! The `_f32` forms take `f32`. The `_ratio` forms take integers and exact ratios ([`ExactNumber`]).
+//!
 //! ```
 //! use ricemath_frame::{
 //!     bar_forces, fef_axial_point, fef_axial_uniform, fef_couple, fef_linear,
@@ -57,6 +59,7 @@ mod simd;
 
 mod error;
 mod float;
+mod number;
 mod shape;
 
 pub mod band;
@@ -79,6 +82,7 @@ pub mod varying;
 pub use error::Error;
 pub use float::Float;
 pub use model::{Bar, Frame, Member, MemberLoad, NodalLoad, Release, Support, Truss, work_len};
+pub use number::{ExactNumber, Fraction};
 
 // Root-level re-exports of the functions.
 pub use batch::{
