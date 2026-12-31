@@ -11,3 +11,4 @@ All 60 library unit tests pass; added focused integer-width, exact-fraction and 
 Workspace clippy passed; generator, bibliography, documentation and lint checks pass.
 Lint self-test hit a dangling CodeGraph session lock during sample copying; rerunning with session metadata excluded in memory.
 Adjusted regression tests to the existing i64 ratio-pair API; corrected focused suite names without changing production code.
+Focused fixture replay, API pinning, checker regressions and mechanics suites are passing; finishing no_std and rustdoc validation.
