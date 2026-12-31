@@ -37,4 +37,18 @@ pub fn band_from_dense_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn half_bandwidth_forms() {
+        assert_eq!(half_bandwidth_ratio(&[4_i64, 1_i64, 1_i64, 3_i64], 2, &mut [0.0; 64]), super::super::half_bandwidth(&[4.0, 1.0, 1.0, 3.0], 2));
+        let big = half_bandwidth_ratio(&[9_007_199_254_740_993_i64, 1_i64, 1_i64, 3_i64], 2, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("a")));
+    }
+
+    #[test]
+    fn band_from_dense_forms() {
+        let (mut band_f64, mut band_f32) = ([0.0; 4], [0.0; 4]);
+        assert_eq!(band_from_dense_ratio(&[4_i64, 1_i64, 1_i64, 3_i64], 2, 1, &mut band_f64, &mut [0.0; 64]), super::super::band_from_dense(&[4.0, 1.0, 1.0, 3.0], 2, 1, &mut band_f64));
+        let big = band_from_dense_ratio(&[9_007_199_254_740_993_i64, 1_i64, 1_i64, 3_i64], 2, 1, &mut band_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("a")));
+    }
 }

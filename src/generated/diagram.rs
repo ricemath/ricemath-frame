@@ -129,10 +129,31 @@ mod tests {
     use super::*;
 
     #[test]
+    fn section_forces_forms() {
+        assert_eq!(section_forces_ratio([1.0, 2.0, 3.0, 0.0, 0.0, 0.0], -2_i64, 1_i64, 4_i64, 2_i64), super::super::section_forces([1.0, 2.0, 3.0, 0.0, 0.0, 0.0], -2.0, 1.0, 4.0, 2.0));
+        let big = section_forces_ratio([1.0, 2.0, 3.0, 0.0, 0.0, 0.0], 9_007_199_254_740_993_i64, 1_i64, 4_i64, 2_i64);
+        assert_eq!(big.err(), Some(number::refused("w")));
+    }
+
+    #[test]
     fn section_deflection_forms() {
         assert_eq!(section_deflection_ratio([0.0_f64; 6], 200_000_000_i64, (1, 12_500), -10_i64, 4_i64, 2_i64), super::super::section_deflection([0.0_f64; 6], 200_000_000.0, 8.0e-5, -10.0, 4.0, 2.0));
         let big = section_deflection_ratio([0.0_f64; 6], 9_007_199_254_740_993_i64, (1, 12_500), -10_i64, 4_i64, 2_i64);
         assert_eq!(big.err(), Some(number::refused("e")));
+    }
+
+    #[test]
+    fn section_forces_point_forms() {
+        assert_eq!(section_forces_point_ratio([0.0; 6], -3_i64, 1_i64, 4_i64, 2_i64), super::super::section_forces_point([0.0; 6], -3.0, 1.0, 4.0, 2.0));
+        let big = section_forces_point_ratio([0.0; 6], 9_007_199_254_740_993_i64, 1_i64, 4_i64, 2_i64);
+        assert_eq!(big.err(), Some(number::refused("p")));
+    }
+
+    #[test]
+    fn section_forces_linear_forms() {
+        assert_eq!(section_forces_linear_ratio([0.0; 6], -2_i64, -4_i64, 1_i64, 3_i64, 4_i64, 2_i64), super::super::section_forces_linear([0.0; 6], -2.0, -4.0, 1.0, 3.0, 4.0, 2.0));
+        let big = section_forces_linear_ratio([0.0; 6], 9_007_199_254_740_993_i64, -4_i64, 1_i64, 3_i64, 4_i64, 2_i64);
+        assert_eq!(big.err(), Some(number::refused("w1")));
     }
 
     #[test]
@@ -153,6 +174,13 @@ mod tests {
     fn section_deflection_couple_forms() {
         assert_eq!(section_deflection_couple_ratio([0.0_f64; 6], 1_i64, 1_i64, 3_i64, 2_i64, 4_i64, 0_i64), super::super::section_deflection_couple([0.0_f64; 6], 1.0, 1.0, 3.0, 2.0, 4.0, 0.0));
         let big = section_deflection_couple_ratio([0.0_f64; 6], 9_007_199_254_740_993_i64, 1_i64, 3_i64, 2_i64, 4_i64, 0_i64);
+        assert_eq!(big.err(), Some(number::refused("e")));
+    }
+
+    #[test]
+    fn section_deflection_linear_forms() {
+        assert_eq!(section_deflection_linear_ratio([0.0; 6], 200_i64, 1_i64, LinearLoad { w1: -2.0, w2: -4.0, a: 1.0, b: 3.0 }, 4_i64, 2_i64), super::super::section_deflection_linear([0.0; 6], 200.0, 1.0, LinearLoad { w1: -2.0, w2: -4.0, a: 1.0, b: 3.0 }, 4.0, 2.0));
+        let big = section_deflection_linear_ratio([0.0; 6], 9_007_199_254_740_993_i64, 1_i64, LinearLoad { w1: -2.0, w2: -4.0, a: 1.0, b: 3.0 }, 4_i64, 2_i64);
         assert_eq!(big.err(), Some(number::refused("e")));
     }
 }

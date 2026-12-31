@@ -1,4 +1,4 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-half_bandwidth	yes	native	-	rounded	yes		?	uncertain: the result is not a real number
-band_from_dense	yes	native	-	rounded	yes		?	?
+half_bandwidth	yes	native	-	rounded	yes		&[4.0, 1.0, 1.0, 3.0], 2	uncertain: the result is not a real number
+band_from_dense	yes	native	-	rounded	yes		&[4.0, 1.0, 1.0, 3.0], 2, 1, &mut [0.0; 4]	uncertain: to do
 band_ldlt_solve	-	native	-	-	-			no real number

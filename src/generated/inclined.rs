@@ -51,4 +51,21 @@ mod tests {
         let big = inclined_rotation_ratio(9_007_199_254_740_993_i64, (4, 5));
         assert_eq!(big.err(), Some(number::refused("cos")));
     }
+
+    #[test]
+    fn inclined_restrain_forms() {
+        let (mut k_f64, mut k_f32) = ([0.0; 9], [0.0; 9]);
+        let (mut f_f64, mut f_f32) = ([0.0; 3], [0.0; 3]);
+        assert_eq!(inclined_restrain_ratio(&mut k_f64, &mut f_f64, 0, (3, 5), (4, 5)), super::super::inclined_restrain(&mut k_f64, &mut f_f64, 0, 0.6, 0.8));
+        let big = inclined_restrain_ratio(&mut k_f64, &mut f_f64, 0, 9_007_199_254_740_993_i64, (4, 5));
+        assert_eq!(big.err(), Some(number::refused("cos")));
+    }
+
+    #[test]
+    fn inclined_restore_forms() {
+        let (mut v_f64, mut v_f32) = ([0.0; 3], [0.0; 3]);
+        assert_eq!(inclined_restore_ratio(&mut v_f64, 0, (3, 5), (4, 5)), super::super::inclined_restore(&mut v_f64, 0, 0.6, 0.8));
+        let big = inclined_restore_ratio(&mut v_f64, 0, 9_007_199_254_740_993_i64, (4, 5));
+        assert_eq!(big.err(), Some(number::refused("cos")));
+    }
 }

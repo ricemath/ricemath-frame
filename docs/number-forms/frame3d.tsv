@@ -1,9 +1,9 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-rotation	yes	native	-	-	-			?
+rotation	yes	native	-	-	-		[0.0, 0.0, 0.0], [2.0, 0.0, 0.0], [0.0, 1.0, 0.0]	ratio and integer: real inputs are nested structures or mutable buffers; uncertain: to do
 local_stiffness	yes	native	yes	rounded	yes		200.0_f64, 80.0, 1.0, 1.0, 1.0, 1.0, 2.0	
-global_stiffness	yes	native	yes	-	-			?
-solve	yes	native	-	-	-			?
-solve_p_delta_gs	yes	native	-	rounded	yes		?	uncertain: the result is not a real number
-amplify_p_delta_af	yes	native	yes	rounded	yes		3.0_f64, 50.0, 100.0	
-member_end_forces	yes	native	-	rounded	yes		?	?
-combine	yes	native	-	rounded	yes		?	?
+global_stiffness	yes	native	yes	-	-		super::super::Section3 { e: 200.0, g: 80.0, area: 2.0, iy: 1.0, iz: 1.0, j: 1.0 }, [0.0, 0.0, 0.0], [2.0, 0.0, 0.0], [0.0, 1.0, 0.0]	ratio and integer: real inputs are nested structures or mutable buffers; uncertain: to do
+solve	yes	native	-	-	-		&super::super::Frame3 { nodes: &[[0.0, 0.0, 0.0], [2.0, 0.0, 0.0]], members: &[super::super::Member3 { start: 0, end: 1, e: 200.0, g: 80.0, area: 2.0, iy: 1.0, iz: 1.0, j: 1.0, up: [0.0, 1.0, 0.0], release: [false; 12] }], supports: &[super::super::Support3 { node: 0, fixed: [true; 6], spring: [0.0; 6] }], loads: &[super::super::NodalLoad3 { node: 1, load: [1.0, -2.0, 0.0, 0.0, 0.0, 0.0] }], member_loads: &[] }, &mut [0.0; 156], &mut [0.0; 12], &mut [0.0; 12]	ratio and integer: real inputs are nested structures or mutable buffers; uncertain: to do
+solve_p_delta_gs	yes	native	-	rounded	yes		&super::super::Frame3 { nodes: &[[0.0, 0.0, 0.0], [2.0, 0.0, 0.0]], members: &[super::super::Member3 { start: 0, end: 1, e: 200.0, g: 80.0, area: 2.0, iy: 1.0, iz: 1.0, j: 1.0, up: [0.0, 1.0, 0.0], release: [false; 12] }], supports: &[super::super::Support3 { node: 0, fixed: [true; 6], spring: [0.0; 6] }], loads: &[super::super::NodalLoad3 { node: 1, load: [1.0, -2.0, 0.0, 0.0, 0.0, 0.0] }], member_loads: &[] }, 20, 0.001, &mut [0.0; 1], &mut [0.0; 156], &mut [0.0; 12], &mut [0.0; 12]	uncertain: the result is not a real number
+amplify_p_delta_af	yes	native	yes	exact	yes	first_order / (1 - p / p_cr)	3.0_f64, 50.0, 100.0	
+member_end_forces	yes	native	-	rounded	yes		&super::super::Frame3 { nodes: &[[0.0, 0.0, 0.0], [2.0, 0.0, 0.0]], members: &[super::super::Member3 { start: 0, end: 1, e: 200.0, g: 80.0, area: 2.0, iy: 1.0, iz: 1.0, j: 1.0, up: [0.0, 1.0, 0.0], release: [false; 12] }], supports: &[super::super::Support3 { node: 0, fixed: [true; 6], spring: [0.0; 6] }], loads: &[super::super::NodalLoad3 { node: 1, load: [1.0, -2.0, 0.0, 0.0, 0.0, 0.0] }], member_loads: &[] }, &[0.0; 12], &mut [[0.0; 12]; 1]	uncertain: to do
+combine	yes	native	-	rounded	yes		&[&[1.0, 2.0], &[3.0, 4.0]], &[2.0, -1.0], &mut [0.0; 2]	uncertain: to do

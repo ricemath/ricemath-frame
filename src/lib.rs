@@ -85,6 +85,15 @@ pub use model::{Bar, Frame, Member, MemberLoad, NodalLoad, Release, Support, Tru
 pub use number::{ExactNumber, Fraction};
 
 // Root-level re-exports of the functions.
+pub use varying::{fef_axial_point_ratio, fef_axial_uniform_ratio, fef_linear_ratio};
+pub use truss::{bar_forces_ratio};
+pub use thermal::{fef_thermal_ratio};
+pub use release::{released_fixed_end_ratio, released_local_stiffness_ratio};
+pub use projection::{local_load_ratio, projected_load_ratio};
+pub use frame::{member_end_forces_ratio};
+pub use fixed_end::{fef_couple_ratio, fef_partial_uniform_ratio, fef_point_ratio, fef_uniform_ratio};
+pub use element::{frame_global_stiffness_ratio, frame_local_stiffness_ratio, truss_global_stiffness_ratio};
+pub use diagram::{section_deflection_ratio, section_forces_ratio};
 pub use batch::{
     BatchError, Lane, batch_kernel, fef_couple_batch, fef_point_batch, fef_uniform_batch,
 };

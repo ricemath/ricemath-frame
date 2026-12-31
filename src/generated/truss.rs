@@ -59,4 +59,23 @@ pub fn bar_forces_imposed_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn bar_forces_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 1], [0.0; 1]);
+        assert_eq!(bar_forces_ratio(&crate::Truss { nodes: &[[0.0, 0.0], [2.0, 0.0]], bars: &[crate::Bar { start: 0, end: 1, e: 200.0, area: 2.0 }], supports: &[crate::Support { node: 0, fixed: [true, true, false], spring: [0.0; 3] }, crate::Support { node: 1, fixed: [false, true, false], spring: [0.0; 3] }], loads: &[crate::NodalLoad { node: 1, load: [1.0, 0.0, 0.0] }] }, &[(0, 1), (0, 1), (1, 100), (0, 1)], &mut out_f64, &mut [0.0; 64]), super::super::bar_forces(&crate::Truss { nodes: &[[0.0, 0.0], [2.0, 0.0]], bars: &[crate::Bar { start: 0, end: 1, e: 200.0, area: 2.0 }], supports: &[crate::Support { node: 0, fixed: [true, true, false], spring: [0.0; 3] }, crate::Support { node: 1, fixed: [false, true, false], spring: [0.0; 3] }], loads: &[crate::NodalLoad { node: 1, load: [1.0, 0.0, 0.0] }] }, &[0.0, 0.0, 0.01, 0.0], &mut out_f64));
+    }
+
+    #[test]
+    fn truss_solve_imposed_forms() {
+        let (mut work_f64, mut work_f32) = ([0.0; 20], [0.0; 20]);
+        let (mut disp_f64, mut disp_f32) = ([0.0; 4], [0.0; 4]);
+        let (mut react_f64, mut react_f32) = ([0.0; 4], [0.0; 4]);
+        assert_eq!(truss_solve_imposed_ratio(&crate::Truss { nodes: &[[0.0, 0.0], [2.0, 0.0]], bars: &[crate::Bar { start: 0, end: 1, e: 200.0, area: 2.0 }], supports: &[crate::Support { node: 0, fixed: [true, true, false], spring: [0.0; 3] }, crate::Support { node: 1, fixed: [false, true, false], spring: [0.0; 3] }], loads: &[crate::NodalLoad { node: 1, load: [1.0, 0.0, 0.0] }] }, &[(1, 1_000)], &[(1, 100), (0, 1), (0, 1), (0, 1)], &mut work_f64, &mut disp_f64, &mut react_f64, &mut [0.0; 64]), super::super::truss_solve_imposed(&crate::Truss { nodes: &[[0.0, 0.0], [2.0, 0.0]], bars: &[crate::Bar { start: 0, end: 1, e: 200.0, area: 2.0 }], supports: &[crate::Support { node: 0, fixed: [true, true, false], spring: [0.0; 3] }, crate::Support { node: 1, fixed: [false, true, false], spring: [0.0; 3] }], loads: &[crate::NodalLoad { node: 1, load: [1.0, 0.0, 0.0] }] }, &[0.001], &[0.01, 0.0, 0.0, 0.0], &mut work_f64, &mut disp_f64, &mut react_f64));
+    }
+
+    #[test]
+    fn bar_forces_imposed_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 1], [0.0; 1]);
+        assert_eq!(bar_forces_imposed_ratio(&crate::Truss { nodes: &[[0.0, 0.0], [2.0, 0.0]], bars: &[crate::Bar { start: 0, end: 1, e: 200.0, area: 2.0 }], supports: &[crate::Support { node: 0, fixed: [true, true, false], spring: [0.0; 3] }, crate::Support { node: 1, fixed: [false, true, false], spring: [0.0; 3] }], loads: &[crate::NodalLoad { node: 1, load: [1.0, 0.0, 0.0] }] }, &[(1, 1_000)], &[(0, 1), (0, 1), (1, 100), (0, 1)], &mut out_f64, &mut [0.0; 64]), super::super::bar_forces_imposed(&crate::Truss { nodes: &[[0.0, 0.0], [2.0, 0.0]], bars: &[crate::Bar { start: 0, end: 1, e: 200.0, area: 2.0 }], supports: &[crate::Support { node: 0, fixed: [true, true, false], spring: [0.0; 3] }, crate::Support { node: 1, fixed: [false, true, false], spring: [0.0; 3] }], loads: &[crate::NodalLoad { node: 1, load: [1.0, 0.0, 0.0] }] }, &[0.001], &[0.0, 0.0, 0.01, 0.0], &mut out_f64));
+    }
 }
