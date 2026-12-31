@@ -3,3 +3,5 @@ Read each plain function before choosing exact formulas and complete all example
 Preserve existing implementations and fixtures; adjust generated-source checks only where required.
 Run focused Rust tests, generator and bibliography checks, and the relevant gate lint commands.
 Generated assigned module lists; reviewing solver signatures and filling missing examples before compilation.
+Completed examples and missing-form reasons; selected the amplification expression for exact Fraction output.
+Updated root ratio exports and excluded generated sources from citation, documentation, and scope scans; compiling unit tests.

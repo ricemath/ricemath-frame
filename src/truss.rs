@@ -423,8 +423,3 @@ pub fn bar_forces_imposed<T: Float>(
     }
     Ok(())
 }
-
-#[rustfmt::skip]
-#[path = "generated/truss.rs"]
-mod forms;
-pub use forms::*;

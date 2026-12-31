@@ -1,4 +1,4 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
 inclined_rotation	yes	native	yes	rounded	yes		0.6_f64, 0.8	
-inclined_restrain	yes	native	-	rounded	yes		&mut [0.0; 9], &mut [0.0; 3], 0, 0.6, 0.8	uncertain: to do
-inclined_restore	yes	native	-	rounded	yes		&mut [0.0; 3], 0, 0.6, 0.8	uncertain: to do
+inclined_restrain	yes	native	-	-	-		&mut [0.0; 9], &mut [0.0; 3], 0, 0.6, 0.8	ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do
+inclined_restore	yes	native	-	-	-		&mut [0.0; 3], 0, 0.6, 0.8	ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do

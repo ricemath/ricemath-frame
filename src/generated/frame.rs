@@ -19,91 +19,12 @@ pub fn member_end_forces_ratio(
     super::member_end_forces(frame, disp_f64, out)
 }
 
-/// [`frame_solve_with_axial`](super::frame_solve_with_axial) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-/// `work` has a place for each number of the lists.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn frame_solve_with_axial_ratio(
-    frame: &Frame<'_, f64>,
-    axial: &[impl ExactNumber],
-    work: &mut [f64],
-    disp: &mut [f64],
-    react: &mut [f64],
-    work_f64: &mut [f64],
-) -> Result<(), Error> {
-    let (axial_f64, _work_f64) = number::fill(axial, work_f64, "axial")?;
-    super::frame_solve_with_axial(frame, axial_f64, work, disp, react)
-}
-
-/// [`frame_solve_p_delta`](super::frame_solve_p_delta) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn frame_solve_p_delta_ratio(
-    frame: &Frame<'_, f64>,
-    max_iter: usize,
-    tol: impl ExactNumber,
-    axial: &mut [f64],
-    work: &mut [f64],
-    disp: &mut [f64],
-    react: &mut [f64],
-) -> Result<usize, Error> {
-    super::frame_solve_p_delta(frame, max_iter, number::real(tol, "tol")?, axial, work, disp, react)
-}
-
-/// [`frame_solve_prescribed`](super::frame_solve_prescribed) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-/// `work` has a place for each number of the lists.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn frame_solve_prescribed_ratio(
-    frame: &Frame<'_, f64>,
-    prescribed: &[impl ExactNumber],
-    work: &mut [f64],
-    disp: &mut [f64],
-    react: &mut [f64],
-    work_f64: &mut [f64],
-) -> Result<(), Error> {
-    let (prescribed_f64, _work_f64) = number::fill(prescribed, work_f64, "prescribed")?;
-    super::frame_solve_prescribed(frame, prescribed_f64, work, disp, react)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
 
     #[test]
     fn member_end_forces_forms() {
-        assert_eq!(member_end_forces_ratio(&crate::Frame { nodes: &[[0.0, 0.0], [2.0, 0.0]], members: &[crate::Member { start: 0, end: 1, e: 200.0, area: 2.0, inertia: 1.0, release: crate::Release::Neither }], supports: &[crate::Support { node: 0, fixed: [true; 3], spring: [0.0; 3] }], loads: &[crate::NodalLoad { node: 1, load: [1.0, -2.0, 0.0] }], member_loads: &[] }, &[(0, 1), (0, 1), (0, 1), (1, 100), (1, 50), (0, 1)], &mut [[0.0; 6]; 1], &mut [0.0; 64]), super::super::member_end_forces(&crate::Frame { nodes: &[[0.0, 0.0], [2.0, 0.0]], members: &[crate::Member { start: 0, end: 1, e: 200.0, area: 2.0, inertia: 1.0, release: crate::Release::Neither }], supports: &[crate::Support { node: 0, fixed: [true; 3], spring: [0.0; 3] }], loads: &[crate::NodalLoad { node: 1, load: [1.0, -2.0, 0.0] }], member_loads: &[] }, &[0.0, 0.0, 0.0, 0.01, 0.02, 0.0], &mut [[0.0; 6]; 1]));
-    }
-
-    #[test]
-    fn frame_solve_with_axial_forms() {
-        let (mut work_f64, mut work_f32) = ([0.0; 42], [0.0; 42]);
-        let (mut disp_f64, mut disp_f32) = ([0.0; 6], [0.0; 6]);
-        let (mut react_f64, mut react_f32) = ([0.0; 6], [0.0; 6]);
-        assert_eq!(frame_solve_with_axial_ratio(&crate::Frame { nodes: &[[0.0, 0.0], [2.0, 0.0]], members: &[crate::Member { start: 0, end: 1, e: 200.0, area: 2.0, inertia: 1.0, release: crate::Release::Neither }], supports: &[crate::Support { node: 0, fixed: [true; 3], spring: [0.0; 3] }], loads: &[crate::NodalLoad { node: 1, load: [1.0, -2.0, 0.0] }], member_loads: &[] }, &[1_i64], &mut work_f64, &mut disp_f64, &mut react_f64, &mut [0.0; 64]), super::super::frame_solve_with_axial(&crate::Frame { nodes: &[[0.0, 0.0], [2.0, 0.0]], members: &[crate::Member { start: 0, end: 1, e: 200.0, area: 2.0, inertia: 1.0, release: crate::Release::Neither }], supports: &[crate::Support { node: 0, fixed: [true; 3], spring: [0.0; 3] }], loads: &[crate::NodalLoad { node: 1, load: [1.0, -2.0, 0.0] }], member_loads: &[] }, &[1.0], &mut work_f64, &mut disp_f64, &mut react_f64));
-        let big = frame_solve_with_axial_ratio(&crate::Frame { nodes: &[[0.0, 0.0], [2.0, 0.0]], members: &[crate::Member { start: 0, end: 1, e: 200.0, area: 2.0, inertia: 1.0, release: crate::Release::Neither }], supports: &[crate::Support { node: 0, fixed: [true; 3], spring: [0.0; 3] }], loads: &[crate::NodalLoad { node: 1, load: [1.0, -2.0, 0.0] }], member_loads: &[] }, &[9_007_199_254_740_993_i64], &mut work_f64, &mut disp_f64, &mut react_f64, &mut [0.0; 64]);
-        assert_eq!(big.err(), Some(number::refused("axial")));
-    }
-
-    #[test]
-    fn frame_solve_p_delta_forms() {
-        let (mut axial_f64, mut axial_f32) = ([0.0; 1], [0.0; 1]);
-        let (mut work_f64, mut work_f32) = ([0.0; 42], [0.0; 42]);
-        let (mut disp_f64, mut disp_f32) = ([0.0; 6], [0.0; 6]);
-        let (mut react_f64, mut react_f32) = ([0.0; 6], [0.0; 6]);
-        assert_eq!(frame_solve_p_delta_ratio(&crate::Frame { nodes: &[[0.0, 0.0], [2.0, 0.0]], members: &[crate::Member { start: 0, end: 1, e: 200.0, area: 2.0, inertia: 1.0, release: crate::Release::Neither }], supports: &[crate::Support { node: 0, fixed: [true; 3], spring: [0.0; 3] }], loads: &[crate::NodalLoad { node: 1, load: [1.0, -2.0, 0.0] }], member_loads: &[] }, 20, (1, 1_000), &mut axial_f64, &mut work_f64, &mut disp_f64, &mut react_f64), super::super::frame_solve_p_delta(&crate::Frame { nodes: &[[0.0, 0.0], [2.0, 0.0]], members: &[crate::Member { start: 0, end: 1, e: 200.0, area: 2.0, inertia: 1.0, release: crate::Release::Neither }], supports: &[crate::Support { node: 0, fixed: [true; 3], spring: [0.0; 3] }], loads: &[crate::NodalLoad { node: 1, load: [1.0, -2.0, 0.0] }], member_loads: &[] }, 20, 0.001, &mut axial_f64, &mut work_f64, &mut disp_f64, &mut react_f64));
-        let big = frame_solve_p_delta_ratio(&crate::Frame { nodes: &[[0.0, 0.0], [2.0, 0.0]], members: &[crate::Member { start: 0, end: 1, e: 200.0, area: 2.0, inertia: 1.0, release: crate::Release::Neither }], supports: &[crate::Support { node: 0, fixed: [true; 3], spring: [0.0; 3] }], loads: &[crate::NodalLoad { node: 1, load: [1.0, -2.0, 0.0] }], member_loads: &[] }, 20, 9_007_199_254_740_993_i64, &mut axial_f64, &mut work_f64, &mut disp_f64, &mut react_f64);
-        assert_eq!(big.err(), Some(number::refused("tol")));
-    }
-
-    #[test]
-    fn frame_solve_prescribed_forms() {
-        let (mut work_f64, mut work_f32) = ([0.0; 42], [0.0; 42]);
-        let (mut disp_f64, mut disp_f32) = ([0.0; 6], [0.0; 6]);
-        let (mut react_f64, mut react_f32) = ([0.0; 6], [0.0; 6]);
-        assert_eq!(frame_solve_prescribed_ratio(&crate::Frame { nodes: &[[0.0, 0.0], [2.0, 0.0]], members: &[crate::Member { start: 0, end: 1, e: 200.0, area: 2.0, inertia: 1.0, release: crate::Release::Neither }], supports: &[crate::Support { node: 0, fixed: [true; 3], spring: [0.0; 3] }], loads: &[crate::NodalLoad { node: 1, load: [1.0, -2.0, 0.0] }], member_loads: &[] }, &[(1, 100), (0, 1), (0, 1), (0, 1), (0, 1), (0, 1)], &mut work_f64, &mut disp_f64, &mut react_f64, &mut [0.0; 64]), super::super::frame_solve_prescribed(&crate::Frame { nodes: &[[0.0, 0.0], [2.0, 0.0]], members: &[crate::Member { start: 0, end: 1, e: 200.0, area: 2.0, inertia: 1.0, release: crate::Release::Neither }], supports: &[crate::Support { node: 0, fixed: [true; 3], spring: [0.0; 3] }], loads: &[crate::NodalLoad { node: 1, load: [1.0, -2.0, 0.0] }], member_loads: &[] }, &[0.01, 0.0, 0.0, 0.0, 0.0, 0.0], &mut work_f64, &mut disp_f64, &mut react_f64));
+        assert_eq!(member_end_forces_ratio(&Frame { nodes: &[[0.0, 0.0], [2.0, 0.0]], members: &[crate::Member { start: 0, end: 1, e: 200.0, area: 2.0, inertia: 1.0, release: crate::Release::Neither }], supports: &[crate::Support { node: 0, fix: [true; 3], spring: [0.0; 3] }], loads: &[crate::NodalLoad { node: 1, force: [1.0, -2.0, 0.0] }], member_loads: &[] }, &[(0, 1), (0, 1), (0, 1), (1, 100), (1, 50), (0, 1)], &mut [[0.0; 6]; 1], &mut [0.0; 64]), super::super::member_end_forces(&Frame { nodes: &[[0.0, 0.0], [2.0, 0.0]], members: &[crate::Member { start: 0, end: 1, e: 200.0, area: 2.0, inertia: 1.0, release: crate::Release::Neither }], supports: &[crate::Support { node: 0, fix: [true; 3], spring: [0.0; 3] }], loads: &[crate::NodalLoad { node: 1, force: [1.0, -2.0, 0.0] }], member_loads: &[] }, &[0.0, 0.0, 0.0, 0.01, 0.02, 0.0], &mut [[0.0; 6]; 1]));
     }
 }

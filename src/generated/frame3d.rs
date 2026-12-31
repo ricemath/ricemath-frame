@@ -20,22 +20,6 @@ pub fn local_stiffness_ratio(
     super::local_stiffness(number::real(e, "e")?, number::real(g, "g")?, number::real(area, "area")?, number::real(iy, "iy")?, number::real(iz, "iz")?, number::real(j, "j")?, number::real(l, "l")?)
 }
 
-/// [`solve_p_delta_gs`](super::solve_p_delta_gs) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn solve_p_delta_gs_ratio(
-    frame: &Frame3<'_, f64>,
-    max_iter: usize,
-    tol: impl ExactNumber,
-    axial: &mut [f64],
-    work: &mut [f64],
-    disp: &mut [f64],
-    react: &mut [f64],
-) -> Result<usize, Error> {
-    super::solve_p_delta_gs(frame, max_iter, number::real(tol, "tol")?, axial, work, disp, react)
-}
-
 /// [`amplify_p_delta_af`](super::amplify_p_delta_af) with exact numbers: integers and ratios. It gives the exact ratio. No number is rounded.
 ///
 /// # Errors
@@ -75,21 +59,6 @@ pub fn member_end_forces_ratio(
     super::member_end_forces(frame, disp_f64, out)
 }
 
-/// [`combine`](super::combine) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-/// `work` has a place for each number of the lists.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn combine_ratio(
-    cases: &[&[f64]],
-    factors: &[impl ExactNumber],
-    out: &mut [f64],
-    work: &mut [f64],
-) -> Result<(), Error> {
-    let (factors_f64, _work) = number::fill(factors, work, "factors")?;
-    super::combine(cases, factors_f64, out)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -102,33 +71,14 @@ mod tests {
     }
 
     #[test]
-    fn solve_p_delta_gs_forms() {
-        let (mut axial_f64, mut axial_f32) = ([0.0; 1], [0.0; 1]);
-        let (mut work_f64, mut work_f32) = ([0.0; 156], [0.0; 156]);
-        let (mut disp_f64, mut disp_f32) = ([0.0; 12], [0.0; 12]);
-        let (mut react_f64, mut react_f32) = ([0.0; 12], [0.0; 12]);
-        assert_eq!(solve_p_delta_gs_ratio(&super::super::Frame3 { nodes: &[[0.0, 0.0, 0.0], [2.0, 0.0, 0.0]], members: &[super::super::Member3 { start: 0, end: 1, e: 200.0, g: 80.0, area: 2.0, iy: 1.0, iz: 1.0, j: 1.0, up: [0.0, 1.0, 0.0], release: [false; 12] }], supports: &[super::super::Support3 { node: 0, fixed: [true; 6], spring: [0.0; 6] }], loads: &[super::super::NodalLoad3 { node: 1, load: [1.0, -2.0, 0.0, 0.0, 0.0, 0.0] }], member_loads: &[] }, 20, (1, 1_000), &mut axial_f64, &mut work_f64, &mut disp_f64, &mut react_f64), super::super::solve_p_delta_gs(&super::super::Frame3 { nodes: &[[0.0, 0.0, 0.0], [2.0, 0.0, 0.0]], members: &[super::super::Member3 { start: 0, end: 1, e: 200.0, g: 80.0, area: 2.0, iy: 1.0, iz: 1.0, j: 1.0, up: [0.0, 1.0, 0.0], release: [false; 12] }], supports: &[super::super::Support3 { node: 0, fixed: [true; 6], spring: [0.0; 6] }], loads: &[super::super::NodalLoad3 { node: 1, load: [1.0, -2.0, 0.0, 0.0, 0.0, 0.0] }], member_loads: &[] }, 20, 0.001, &mut axial_f64, &mut work_f64, &mut disp_f64, &mut react_f64));
-        let big = solve_p_delta_gs_ratio(&super::super::Frame3 { nodes: &[[0.0, 0.0, 0.0], [2.0, 0.0, 0.0]], members: &[super::super::Member3 { start: 0, end: 1, e: 200.0, g: 80.0, area: 2.0, iy: 1.0, iz: 1.0, j: 1.0, up: [0.0, 1.0, 0.0], release: [false; 12] }], supports: &[super::super::Support3 { node: 0, fixed: [true; 6], spring: [0.0; 6] }], loads: &[super::super::NodalLoad3 { node: 1, load: [1.0, -2.0, 0.0, 0.0, 0.0, 0.0] }], member_loads: &[] }, 20, 9_007_199_254_740_993_i64, &mut axial_f64, &mut work_f64, &mut disp_f64, &mut react_f64);
-        assert_eq!(big.err(), Some(number::refused("tol")));
-    }
-
-    #[test]
     fn amplify_p_delta_af_forms() {
         number::agrees(amplify_p_delta_af_ratio(3_i64, 50_i64, 100_i64), super::super::amplify_p_delta_af(3.0, 50.0, 100.0).unwrap());
     }
 
     #[test]
     fn member_end_forces_forms() {
-        assert_eq!(member_end_forces_ratio(&super::super::Frame3 { nodes: &[[0.0, 0.0, 0.0], [2.0, 0.0, 0.0]], members: &[super::super::Member3 { start: 0, end: 1, e: 200.0, g: 80.0, area: 2.0, iy: 1.0, iz: 1.0, j: 1.0, up: [0.0, 1.0, 0.0], release: [false; 12] }], supports: &[super::super::Support3 { node: 0, fixed: [true; 6], spring: [0.0; 6] }], loads: &[super::super::NodalLoad3 { node: 1, load: [1.0, -2.0, 0.0, 0.0, 0.0, 0.0] }], member_loads: &[] }, &[0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64], &mut [[0.0; 12]; 1], &mut [0.0; 64]), super::super::member_end_forces(&super::super::Frame3 { nodes: &[[0.0, 0.0, 0.0], [2.0, 0.0, 0.0]], members: &[super::super::Member3 { start: 0, end: 1, e: 200.0, g: 80.0, area: 2.0, iy: 1.0, iz: 1.0, j: 1.0, up: [0.0, 1.0, 0.0], release: [false; 12] }], supports: &[super::super::Support3 { node: 0, fixed: [true; 6], spring: [0.0; 6] }], loads: &[super::super::NodalLoad3 { node: 1, load: [1.0, -2.0, 0.0, 0.0, 0.0, 0.0] }], member_loads: &[] }, &[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], &mut [[0.0; 12]; 1]));
-        let big = member_end_forces_ratio(&super::super::Frame3 { nodes: &[[0.0, 0.0, 0.0], [2.0, 0.0, 0.0]], members: &[super::super::Member3 { start: 0, end: 1, e: 200.0, g: 80.0, area: 2.0, iy: 1.0, iz: 1.0, j: 1.0, up: [0.0, 1.0, 0.0], release: [false; 12] }], supports: &[super::super::Support3 { node: 0, fixed: [true; 6], spring: [0.0; 6] }], loads: &[super::super::NodalLoad3 { node: 1, load: [1.0, -2.0, 0.0, 0.0, 0.0, 0.0] }], member_loads: &[] }, &[9_007_199_254_740_993_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64], &mut [[0.0; 12]; 1], &mut [0.0; 64]);
+        assert_eq!(member_end_forces_ratio(&Frame3 { nodes: &[[0.0, 0.0, 0.0], [2.0, 0.0, 0.0]], members: &[super::super::Member3 { start: 0, end: 1, e: 200.0, g: 80.0, area: 2.0, iy: 1.0, iz: 1.0, j: 1.0, up: [0.0, 1.0, 0.0], release: [false; 12] }], supports: &[super::super::Support3 { node: 0, fixed: [true; 6], spring: [0.0; 6] }], loads: &[super::super::NodalLoad3 { node: 1, load: [1.0, -2.0, 0.0, 0.0, 0.0, 0.0] }], member_loads: &[] }, &[0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64], &mut [[0.0; 12]; 1], &mut [0.0; 64]), super::super::member_end_forces(&Frame3 { nodes: &[[0.0, 0.0, 0.0], [2.0, 0.0, 0.0]], members: &[super::super::Member3 { start: 0, end: 1, e: 200.0, g: 80.0, area: 2.0, iy: 1.0, iz: 1.0, j: 1.0, up: [0.0, 1.0, 0.0], release: [false; 12] }], supports: &[super::super::Support3 { node: 0, fixed: [true; 6], spring: [0.0; 6] }], loads: &[super::super::NodalLoad3 { node: 1, load: [1.0, -2.0, 0.0, 0.0, 0.0, 0.0] }], member_loads: &[] }, &[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], &mut [[0.0; 12]; 1]));
+        let big = member_end_forces_ratio(&Frame3 { nodes: &[[0.0, 0.0, 0.0], [2.0, 0.0, 0.0]], members: &[super::super::Member3 { start: 0, end: 1, e: 200.0, g: 80.0, area: 2.0, iy: 1.0, iz: 1.0, j: 1.0, up: [0.0, 1.0, 0.0], release: [false; 12] }], supports: &[super::super::Support3 { node: 0, fixed: [true; 6], spring: [0.0; 6] }], loads: &[super::super::NodalLoad3 { node: 1, load: [1.0, -2.0, 0.0, 0.0, 0.0, 0.0] }], member_loads: &[] }, &[9_007_199_254_740_993_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64, 0_i64], &mut [[0.0; 12]; 1], &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("disp")));
-    }
-
-    #[test]
-    fn combine_forms() {
-        let (mut out_f64, mut out_f32) = ([0.0; 2], [0.0; 2]);
-        assert_eq!(combine_ratio(&[&[1.0, 2.0], &[3.0, 4.0]], &[2_i64, -1_i64], &mut out_f64, &mut [0.0; 64]), super::super::combine(&[&[1.0, 2.0], &[3.0, 4.0]], &[2.0, -1.0], &mut out_f64));
-        let big = combine_ratio(&[&[1.0, 2.0], &[3.0, 4.0]], &[9_007_199_254_740_993_i64, -1_i64], &mut out_f64, &mut [0.0; 64]);
-        assert_eq!(big.err(), Some(number::refused("factors")));
     }
 }

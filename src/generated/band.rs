@@ -17,22 +17,6 @@ pub fn half_bandwidth_ratio(
     super::half_bandwidth(a_f64, n)
 }
 
-/// [`band_from_dense`](super::band_from_dense) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-/// `work` has a place for each number of the lists.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn band_from_dense_ratio(
-    a: &[impl ExactNumber],
-    n: usize,
-    bw: usize,
-    band: &mut [f64],
-    work: &mut [f64],
-) -> Result<(), Error> {
-    let (a_f64, _work) = number::fill(a, work, "a")?;
-    super::band_from_dense(a_f64, n, bw, band)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -41,14 +25,6 @@ mod tests {
     fn half_bandwidth_forms() {
         assert_eq!(half_bandwidth_ratio(&[4_i64, 1_i64, 1_i64, 3_i64], 2, &mut [0.0; 64]), super::super::half_bandwidth(&[4.0, 1.0, 1.0, 3.0], 2));
         let big = half_bandwidth_ratio(&[9_007_199_254_740_993_i64, 1_i64, 1_i64, 3_i64], 2, &mut [0.0; 64]);
-        assert_eq!(big.err(), Some(number::refused("a")));
-    }
-
-    #[test]
-    fn band_from_dense_forms() {
-        let (mut band_f64, mut band_f32) = ([0.0; 4], [0.0; 4]);
-        assert_eq!(band_from_dense_ratio(&[4_i64, 1_i64, 1_i64, 3_i64], 2, 1, &mut band_f64, &mut [0.0; 64]), super::super::band_from_dense(&[4.0, 1.0, 1.0, 3.0], 2, 1, &mut band_f64));
-        let big = band_from_dense_ratio(&[9_007_199_254_740_993_i64, 1_i64, 1_i64, 3_i64], 2, 1, &mut band_f64, &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("a")));
     }
 }

@@ -85,27 +85,30 @@ pub use model::{Bar, Frame, Member, MemberLoad, NodalLoad, Release, Support, Tru
 pub use number::{ExactNumber, Fraction};
 
 // Root-level re-exports of the functions.
-pub use varying::{fef_axial_point_ratio, fef_axial_uniform_ratio, fef_linear_ratio};
-pub use truss::{bar_forces_ratio};
-pub use thermal::{fef_thermal_ratio};
-pub use release::{released_fixed_end_ratio, released_local_stiffness_ratio};
-pub use projection::{local_load_ratio, projected_load_ratio};
-pub use frame::{member_end_forces_ratio};
-pub use fixed_end::{fef_couple_ratio, fef_partial_uniform_ratio, fef_point_ratio, fef_uniform_ratio};
-pub use element::{frame_global_stiffness_ratio, frame_local_stiffness_ratio, truss_global_stiffness_ratio};
-pub use diagram::{section_deflection_ratio, section_forces_ratio};
 pub use batch::{
     BatchError, Lane, batch_kernel, fef_couple_batch, fef_point_batch, fef_uniform_batch,
 };
 pub use diagram::{section_deflection, section_forces};
+pub use diagram::{section_deflection_ratio, section_forces_ratio};
 pub use element::{frame_global_stiffness, frame_local_stiffness, truss_global_stiffness};
+pub use element::{
+    frame_global_stiffness_ratio, frame_local_stiffness_ratio, truss_global_stiffness_ratio,
+};
 pub use fixed_end::{fef_couple, fef_partial_uniform, fef_point, fef_uniform};
+pub use fixed_end::{
+    fef_couple_ratio, fef_partial_uniform_ratio, fef_point_ratio, fef_uniform_ratio,
+};
+pub use frame::member_end_forces_ratio;
 pub use frame::{frame_solve, member_end_forces};
 pub use projection::{local_load, projected_load};
+pub use projection::{local_load_ratio, projected_load_ratio};
 pub use release::{released_fixed_end, released_local_stiffness};
+pub use release::{released_fixed_end_ratio, released_local_stiffness_ratio};
 pub use thermal::fef_thermal;
+pub use thermal::fef_thermal_ratio;
 pub use truss::{bar_forces, truss_solve};
 pub use varying::{fef_axial_point, fef_axial_uniform, fef_linear};
+pub use varying::{fef_axial_point_ratio, fef_axial_uniform_ratio, fef_linear_ratio};
 
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
