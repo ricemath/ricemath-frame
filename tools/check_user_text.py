@@ -27,6 +27,12 @@ WORK_NOTES = {}
 PLAN_ROW = re.compile(r"plan rows?\b", re.IGNORECASE)
 TASK_NAME = re.compile(r"\bFRAME-[A-Z0-9]+(?:-[A-Z0-9]+){2,}\b")
 ROW_OR_TASK = re.compile(r"\b(?:Row|task) `?FRAME-[A-Z0-9-]*")
+REGISTRY_ABSENCE = re.compile(
+    r"\bnot\s+(?:yet\s+)?(?:available\s+)?(?:on|in)\s+(?:the\s+)?"
+    r"(?:NuGet|Maven Central|npm|CPAN|PyPI|crates\.io)\b"
+    r"|\bnot\s+published\b|\bin\s+no\s+package\s+registry\b",
+    re.IGNORECASE,
+)
 CITATION = re.compile(r"^\s*(?:-\s+)?(source|via|read|locator|note)\s*:\s*(.*)$")
 RUST_DOC = re.compile(r"^\s*//[!/]\s?(.*)$")
 
@@ -40,6 +46,8 @@ def problems(line: str) -> list[str]:
         found.append("task name is an internal word")
     if ROW_OR_TASK.search(line):
         found.append("`Row`/`task` before a task name is an internal word")
+    if REGISTRY_ABSENCE.search(line):
+        found.append("registry availability must not be stated as absent")
     return found
 
 
@@ -112,11 +120,15 @@ def self_test() -> int:
         "Read FRAME-SOLVE-MANY-ITEMS-NOW for details.",
         "Row `FRAME-SOLVE` writes this module.",
         "task FRAME-SOLVE-MANY is open.",
+        "The package is not on NuGet yet.",
+        "This crate is not in crates.io.",
+        "The package is not published.",
     ]
     good = [
         "Solve RM-AB-CD-OK with the frame routine.",
         "The COBOL name RM-FRAME-OK-NOW is checked by the copy.",
         "The specification is in `spec/frame.yaml` and the tests are in `tests/frame.rs`.",
+        "If the registry does not have this version, build it from the source.",
     ]
     for text in bad:
         if not problems(text):
