@@ -40,7 +40,9 @@ RUST_DOC = re.compile(r"^\s*//[!/]\s?(.*)$")
 def problems(line: str) -> list[str]:
     """Return the list of problem messages for one line of text."""
     found = []
-    if line.lstrip().startswith("|") and ("Other platforms" in line or "Free-threaded Python" in line):
+    if line.lstrip().startswith("|") and (
+        "Other platforms" in line or "Free-threaded Python" in line
+    ):
         return found
     if PLAN_ROW.search(line):
         found.append("`plan row` is an internal word")
