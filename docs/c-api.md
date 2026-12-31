@@ -11,7 +11,7 @@ Example: a steel beam sticks out of a wall like a diving board, and a person sta
 The library tells you how far the tip goes down and how hard the wall must hold the beam.
 The library only calculates forces and movements. It does not say if a design is safe. A qualified person must check that.
 
-The C library is a thin layer over the Rust crate. It has no formulas of its own, and every successful result has the same bits as the Rust result. The header `capi/include/ricemath_frame.h` also works in C++: it has `extern "C"` guards. The library is in this repository and in no package registry.
+The C library is a thin layer over the Rust crate. It has no formulas of its own, and every successful result has the same bits as the Rust result. The header `capi/include/ricemath_frame.h` also works in C++: it has `extern "C"` guards. Build the library from a checkout with Cargo.
 
 ## Install
 

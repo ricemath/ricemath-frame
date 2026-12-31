@@ -15,7 +15,7 @@ In MATLAB and Octave you call each function as `ricemath.frame.<name>(...)`. The
 
 ## Install
 
-This binding is in this repository only. It is in no package registry, so you build it from a checkout. Octave 8 or later builds it on Linux. MATLAB R2018a or later can build it with `mex` (the `-R2018a` API). You need Rust, a C compiler, `mkoctfile` (Octave) or `mex` (MATLAB), and Python 3 for the package list. These steps work today.
+Build this binding from a checkout. Octave 8 or later builds it on Linux. MATLAB R2018a or later can build it with `mex` (the `-R2018a` API). You need Rust, a C compiler, `mkoctfile` (Octave) or `mex` (MATLAB), and Python 3 for the package list. These steps work today.
 
 ### Build with Octave
 

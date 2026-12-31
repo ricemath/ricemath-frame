@@ -1,6 +1,6 @@
 # WebAssembly module and JavaScript wrapper
 
-The workspace member `wasm/` (crate `ricemath-frame-wasm`, not published) is a WebAssembly module with a plain C ABI.
+The workspace member `wasm/` (crate `ricemath-frame-wasm`) is a WebAssembly module with a plain C ABI.
 It has no import and no formula of its own. It uses the C library `capi/` for status codes and error detail.
 
 ## Status

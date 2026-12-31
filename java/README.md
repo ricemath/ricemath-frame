@@ -11,7 +11,21 @@ Use Java 22 or later. The package has no third-party dependency.
 
 ## Install
 
-The package is not on Maven Central yet. Until then, build it from the source. You need the Rust toolchain and a JDK 22 or later. Run these steps in the repository root:
+Install the package with Maven or Gradle:
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-frame</artifactId>
+  <version>0.2.0</version>
+</dependency>
+```
+
+```groovy
+implementation 'com.ricemath:ricemath-frame:0.2.0'
+```
+
+If the registry does not have this version, build it from the source. You need the Rust toolchain and a JDK 22 or later. Run these steps in the repository root:
 
 ```sh
 cargo build --release -p ricemath-frame-capi
@@ -32,20 +46,6 @@ the architecture is `os.arch` (for example `linux-amd64`).
 The loader extracts a resource to a temporary file and marks it for deletion when the JVM exits.
 If all attempts fail, the error names the property and expected file.
 Always run Java with `--enable-native-access=ALL-UNNAMED`.
-
-When the package is on Maven Central, this command installs it:
-
-```xml
-<dependency>
-  <groupId>com.ricemath</groupId>
-  <artifactId>ricemath-frame</artifactId>
-  <version>0.2.0</version>
-</dependency>
-```
-
-```groovy
-implementation 'com.ricemath:ricemath-frame:0.2.0'
-```
 
 The jar will hold the C library for each platform (`native/<os>-<arch>/`): linux-x86_64, linux-aarch64, macos-x86_64, macos-aarch64 and windows-x86_64. On another platform the loader error names the platform and the property `ricemath.frame.lib`.
 
