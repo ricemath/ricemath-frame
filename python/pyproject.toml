@@ -51,4 +51,7 @@ python-packages = ["pyrmathframe"]
 features = ["pyo3/abi3-py311"]
 # The C library of the ctypes layer: the build copies it into pyrmathframe/_lib/ before maturin runs.
 exclude = ["pyrmathframe/__pycache__/**"]
-include = [{ path = "pyrmathframe/_lib/*", format = "wheel" }]
+include = [
+    { path = "pyrmathframe/_lib/*", format = "wheel" },
+    { path = "pyrmathframe/assistant.json", format = "wheel" },
+]
