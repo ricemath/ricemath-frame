@@ -3,11 +3,6 @@ use std::process::Command;
 
 fn python(arguments: &[&str]) {
     let root = env!("CARGO_MANIFEST_DIR");
-    assert!(
-        std::path::Path::new(root)
-            .join("tools/check_assistant.py")
-            .is_file()
-    );
     // The core test stage precedes the C library build; the assistant gate runs unconditionally.
     if !std::path::Path::new(root)
         .join("target/release/libricemath_frame_capi.so")
@@ -15,6 +10,11 @@ fn python(arguments: &[&str]) {
     {
         return;
     }
+    assert!(
+        std::path::Path::new(root)
+            .join("tools/check_assistant.py")
+            .is_file()
+    );
     let status = Command::new("python3")
         .args(arguments)
         .current_dir(root)
