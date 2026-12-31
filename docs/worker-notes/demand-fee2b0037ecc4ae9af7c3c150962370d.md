@@ -14,3 +14,7 @@ Adjusted regression tests to the existing i64 ratio-pair API; corrected focused 
 Focused fixture replay, API pinning, checker regressions and mechanics suites are passing; finishing no_std and rustdoc validation.
 All 30 focused integration suites passed, including fixture replay, API bits, new exact-number tests and citation/doc regressions.
 Workspace clippy, format, Ruff, number-form and bibliography checks passed; full gate reserved for factory per task instructions.
+Final validation: 60 default-feature and 59 no_std unit tests passed; 30 focused integration suites passed; rustdoc has no warnings.
+Disabled ratio forms: band::band_from_dense; frame::{frame_solve_with_axial, frame_solve_p_delta, frame_solve_prescribed}; frame3d::{solve_p_delta_gs, combine}; inclined::{inclined_restrain, inclined_restore}; truss::{bar_forces, truss_solve_imposed, bar_forces_imposed}.
+Finished implementation and focused verification. Full gate remains the factory merge check; no fixture, generator or aggregate number-form table changes.
+Final standalone lint self-test also passed unchanged. Diff whitespace check is clean outside canonical TSV empty final cells.
