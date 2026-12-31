@@ -12,7 +12,7 @@ The package has no dependency. It calls the C library of this project.
 
 ## Install
 
-The package is not on a package index. Build it from the source. You need the Rust toolchain and Swift 6.
+Build the package from the source. You need the Rust toolchain and Swift 6.
 Run this step in the repository root to build the C library:
 
 ```sh
