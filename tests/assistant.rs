@@ -56,8 +56,11 @@ fn assistant_packaged_resource() {
 fn assistant_checker_handles_nested_and_written_outputs() {
     python(&[
         "-c",
-        "import copy, json, sys; from pathlib import Path; \
+        "import copy, json, sys; from collections import namedtuple; from pathlib import Path; \
          sys.path.insert(0, 'tools'); import check_assistant as c; import pyrmathframe as p; \
+         record = namedtuple('Record', 'values label'); \
+         assert c.simple(record([record([1.0], 'inner')], 'outer')) == \
+         {'values': [{'values': [1.0], 'label': 'inner'}], 'label': 'outer'}; \
          data = json.loads(Path(c.DATA).read_text()); functions = c.public(p); \
          groups = {g['id'] for g in data['groups']}; \
          entry = copy.deepcopy(next(e for e in data['functions'] \
