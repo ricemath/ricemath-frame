@@ -121,7 +121,8 @@ def run(function: Function, entry: Entry) -> object:
         for k, p in kinds.items()
         if k in arguments
     }
-    result = simple(function(**given))
+    # Some compiled bindings expose named signatures but accept only positional arguments.
+    result = simple(function(*given.values()))
     if entry["function"] in WRITES:
         outputs = {k: simple(given[k]) for k in WRITES[entry["function"]]}
         if result is not None:
