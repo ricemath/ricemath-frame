@@ -136,6 +136,10 @@ def self_test() -> int:
         if not problems(text):
             print("self-test: no failure on bad text: " + text)
             return 1
+    named_page = list(scan_lines("csharp/README.md", ["The package is not on NuGet yet."]))
+    if not named_page or named_page[0][0] != "csharp/README.md":
+        print("self-test: registry failure does not name its page")
+        return 1
     for text in good:
         if problems(text):
             print("self-test: failure on good text: " + text)
