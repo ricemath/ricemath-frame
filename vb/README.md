@@ -8,7 +8,9 @@ This page is for VB.NET with .NET 10 or newer. It does not cover VBA in Office. 
 
 ## Install
 
-The package is not on NuGet. Build it from the source. You need the Rust toolchain and the .NET 10 SDK. Run these steps in the repository root:
+Install the package with `dotnet add package RiceMath.Frame --version 0.2.0`.
+
+If the registry does not have this version, build it from the source. You need the Rust toolchain and the .NET 10 SDK. Run these steps in the repository root:
 
 1. Build the C library with Cargo:
 

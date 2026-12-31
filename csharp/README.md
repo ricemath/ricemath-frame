@@ -6,7 +6,9 @@ ricemath-frame analyses plane frames and plane trusses. From .NET code you can g
 
 ## Install
 
-The package is not on NuGet yet. Until then, build it from the source. You need the Rust toolchain and the .NET 10 SDK. Run these steps in the repository root:
+Install the package with `dotnet add package RiceMath.Frame --version 0.2.0`.
+
+If the registry does not have this version, build it from the source. You need the Rust toolchain and the .NET 10 SDK. Run these steps in the repository root:
 
 1. Build the C library with Cargo:
 
@@ -28,13 +30,7 @@ dotnet add reference csharp/src/RiceMath.Frame.csproj
 
 4. Set the environment variable `RICEMATH_FRAME_LIB` to the full path of the C library file. The file is `target/release/libricemath_frame_capi.so` on Linux, `target/release/libricemath_frame_capi.dylib` on macOS, or `target/release/ricemath_frame_capi.dll` on Windows. Its platform and architecture must match your .NET runtime.
 
-When the package is on NuGet, this command installs it:
-
-```sh
-dotnet add package RiceMath.Frame
-```
-
-The package will have the C library in `runtimes/<rid>/native/` for these platforms: linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64. The platform win-arm64 is not built, so on win-arm64 set `RICEMATH_FRAME_LIB` to a library that you build yourself.
+The package includes the C library in `runtimes/<rid>/native/` for these platforms: linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64. The platform win-arm64 is not built, so on win-arm64 set `RICEMATH_FRAME_LIB` to a library that you build yourself.
 
 The loader looks for the library in this order: the file named by the environment variable `RICEMATH_FRAME_LIB`, then the library that ships with the package, then the system search path. If none works, the error message names `RICEMATH_FRAME_LIB` and the expected file name.
 

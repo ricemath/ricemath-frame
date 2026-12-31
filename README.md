@@ -24,7 +24,7 @@ The [bibliography](https://github.com/ricemath/ricemath-frame/blob/main/docs/bib
 ## Install
 
 - Perl: install `Math::RiceMath::Frame` with `cpanm Math::RiceMath::Frame`. See the [Perl install guide](https://github.com/ricemath/ricemath-frame/blob/main/docs/perl.md).
-- Ada: the package `ricemath_frame` is not on the Alire index yet, so `alr with ricemath_frame` does not work today. Use the source in `ada/` (project file `ada/ricemath_frame.gpr`). See the [Ada page](https://github.com/ricemath/ricemath-frame/blob/main/docs/ada.md).
+- Ada: see the [Ada page](https://github.com/ricemath/ricemath-frame/blob/main/docs/ada.md) for source install steps.
 
 Run this command in your project:
 

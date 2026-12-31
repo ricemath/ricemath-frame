@@ -148,7 +148,7 @@ Owner steps for trusted publishing, after the first publish by hand:
    reviewers.
 3. Later versions: set the version in `Cargo.toml`, then push the tag `v<version>`. The workflow
    a tag `v*` starts a light check in `.github/workflows/release.yml`, and trusted publishing sends the
-   crate, only for a version that is not on crates.io. No token is stored.
+   crate only when its version is ready for the registry. No token is stored.
 
 Proof (run once, not a gate step). `cargo package --allow-dirty --offline`, last line:
 

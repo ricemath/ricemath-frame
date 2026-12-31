@@ -20,7 +20,7 @@ There are two add-ins. Both give the same names `FRAME.<NAME>`. **Load only one 
 - **Office add-in (this page).** It runs in Excel on the web, on Mac and on Windows, when the host supports CustomFunctionsRuntime 1.1 and SharedRuntime 1.1. It needs a small local web server. Choose it when you do not use Windows desktop Excel.
 - **XLL add-in.** It is a native file for 64-bit Excel for Windows only. It needs no web server. Choose it for Windows desktop Excel. See the [XLL page](https://github.com/ricemath/ricemath-frame/blob/main/docs/excel-xll.md) to install it.
 
-Neither add-in is in a package registry or in AppSource. You build the Office add-in from a checkout. There is no import line: the functions are in the `FRAME` namespace of the workbook.
+Build the Office add-in from a checkout. There is no import line: the functions are in the `FRAME` namespace of the workbook.
 
 ### Build and sideload the Office add-in
 
@@ -2471,7 +2471,7 @@ The add-in calls the same Rust core, through WebAssembly. The tests compare ever
 
 ## Release notes
 
-- **Unreleased:** Excel has two add-ins, the Office add-in and the XLL. Each has a page that shows how to build it from a checkout. Neither is in a package registry.
+- **Unreleased:** Excel has two add-ins, the Office add-in and the XLL. Each has a page that shows how to build it from a checkout. Both are built from a checkout.
 
 The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-frame/blob/main/CHANGELOG.d/_frame.md).
 

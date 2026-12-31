@@ -2,8 +2,7 @@
 
 ## Install
 
-The XLL supports **64-bit Excel for Windows only**. It is not published and is not signed.
-The add-in is never code-signed. Nothing here publishes or installs it.
+The XLL supports **64-bit Excel for Windows only**. The add-in is unsigned. Build and sideload it locally.
 It computes mechanics; an engineer checks the model, loads and results used for a structure.
 It does not check member or connection adequacy.
 
