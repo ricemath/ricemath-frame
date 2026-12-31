@@ -16,7 +16,11 @@ fn git(dir: &Path, args: &[&str]) {
         .current_dir(dir)
         .output()
         .expect("run git");
-    assert!(out.status.success(), "git {args:?}: {}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "git {args:?}: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
 }
 
 fn write(path: &Path, text: &str) {
@@ -41,7 +45,10 @@ fn setup(name: &str, tools: &[&str]) -> Option<(PathBuf, PathBuf)> {
     let repo = base.join("repo");
     let bin = base.join("bin");
     fs::create_dir_all(&bin).expect("mkdir");
-    write(&repo.join("tools/lint.sh"), &fs::read_to_string(&script).expect("read script"));
+    write(
+        &repo.join("tools/lint.sh"),
+        &fs::read_to_string(&script).expect("read script"),
+    );
     write(&repo.join("capi/ok.c"), "int ok;\n");
     write(&repo.join("go/ok.go"), "package ok\n");
     for tool in tools {
@@ -54,7 +61,7 @@ fn setup(name: &str, tools: &[&str]) -> Option<(PathBuf, PathBuf)> {
         fs::write(&path, body).expect("write tool");
         let _ = Command::new("chmod").arg("+x").arg(&path).status();
     }
-    git(&repo.parent().expect("base"), &["init", "-q", "repo"]);
+    git(repo.parent().expect("base"), &["init", "-q", "repo"]);
     git(&repo, &["add", "-A"]);
     git(&repo, &["commit", "-q", "-m", "start"]);
     // The head is shared: a branch that has no change of its own.
@@ -77,15 +84,26 @@ const TOOLS: [&str; 5] = ["cc", "c++", "gofmt", "go", "golangci-lint"];
 
 #[test]
 fn clean_branch_lints_no_language() {
-    let Some((repo, bin)) = setup("clean", &TOOLS) else { return };
+    let Some((repo, bin)) = setup("clean", &TOOLS) else {
+        return;
+    };
     let out = run(&repo, &bin, &[]);
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
-    assert!(!String::from_utf8_lossy(&out.stdout).contains("lint:"), "no language is expected");
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    assert!(
+        !String::from_utf8_lossy(&out.stdout).contains("lint:"),
+        "no language is expected"
+    );
 }
 
 #[test]
 fn new_file_lints_only_its_language() {
-    let Some((repo, bin)) = setup("new", &TOOLS) else { return };
+    let Some((repo, bin)) = setup("new", &TOOLS) else {
+        return;
+    };
     write(&repo.join("go/new.go"), "package ok\n");
     git(&repo, &["add", "-A"]);
     let out = run(&repo, &bin, &[]);
@@ -97,7 +115,9 @@ fn new_file_lints_only_its_language() {
 
 #[test]
 fn finding_exits_1_and_names_language() {
-    let Some((repo, bin)) = setup("finding", &TOOLS) else { return };
+    let Some((repo, bin)) = setup("finding", &TOOLS) else {
+        return;
+    };
     write(&repo.join("capi/bad.c"), "int bad;\n");
     git(&repo, &["add", "-A"]);
     let out = run(&repo, &bin, &[]);
@@ -108,7 +128,9 @@ fn finding_exits_1_and_names_language() {
 
 #[test]
 fn missing_tool_fails() {
-    let Some((repo, bin)) = setup("missing", &["c++"]) else { return };
+    let Some((repo, bin)) = setup("missing", &["c++"]) else {
+        return;
+    };
     let out = run(&repo, &bin, &["go"]);
     let text = String::from_utf8_lossy(&out.stdout);
     assert_eq!(out.status.code(), Some(1), "{text}");
