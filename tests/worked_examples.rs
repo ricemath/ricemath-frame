@@ -2,6 +2,7 @@
 
 #[test]
 fn worked_examples_show_expected_results() {
+    use ricemath_frame::{fef_uniform, frame_local_stiffness, section_forces};
     use std::path::Path;
 
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
@@ -12,7 +13,6 @@ fn worked_examples_show_expected_results() {
     }
     let page_path = docs.join("pages/examples.md");
     let page = std::fs::read_to_string(&page_path).unwrap_or_default();
-    use ricemath_frame::{fef_uniform, frame_local_stiffness, section_forces};
 
     let stiffness = frame_local_stiffness(200_000.0_f64, 0.01, 0.00008, 4.0).unwrap();
     let stiffness_text = format!(
@@ -31,7 +31,10 @@ fn worked_examples_show_expected_results() {
         "fef_uniform(-10.0_f64, 6.0)",
         "section_forces(q, 0.0, 0.0, 2.0, 1.0)",
     ] {
-        assert!(page.contains(code), "worked example code is missing: {code}");
+        assert!(
+            page.contains(code),
+            "worked example code is missing: {code}"
+        );
     }
     assert_eq!(page.matches("```python\n").count(), 3);
     assert_eq!(page.matches("```rust\n").count(), 3);
