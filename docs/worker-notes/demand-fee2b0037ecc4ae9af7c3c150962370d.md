@@ -5,3 +5,5 @@ Run focused Rust tests, generator and bibliography checks, and the relevant gate
 Generated assigned module lists; reviewing solver signatures and filling missing examples before compilation.
 Completed examples and missing-form reasons; selected the amplification expression for exact Fraction output.
 Updated root ratio exports and excluded generated sources from citation, documentation, and scope scans; compiling unit tests.
+First compile exposed incorrect example field names and generator warnings for mutable output slices.
+Corrected examples and disabled affected ratio forms with explicit reasons, as required; kept the generator unchanged.
