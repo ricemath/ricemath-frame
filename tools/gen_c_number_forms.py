@@ -334,7 +334,7 @@ def example_test(
         f"    let mut expected = {expected};",
         "    // SAFETY: the input arrays and separate outputs are valid and disjoint.",
         f"    let status = unsafe {{ {base}_{form}({', '.join(args)},",
-        "        &raw mut out, core::ptr::null_mut()) };",
+        "        (&raw mut out).cast(), core::ptr::null_mut()) };",
         "    // SAFETY: the plain call has its own output storage.",
         f"    let plain_status = unsafe {{ {base}({', '.join(plain)},",
         "        (&raw mut expected).cast(), core::ptr::null_mut()) };",
