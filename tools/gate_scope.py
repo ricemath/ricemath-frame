@@ -12,6 +12,7 @@ the shell reports an error.
 import asyncio
 import os
 import re
+import shlex
 import sys
 from pathlib import Path
 
@@ -152,12 +153,27 @@ def split_setup(title: str, body: str) -> list[tuple[str, str]]:
     """Return the step and, as a part with no title, the lines at its end that only set names."""
     lines = body.splitlines(keepends=True)
     at = len(lines)
-    while at > 1 and SETUP.match(lines[at - 1]):
+    while at > 1 and is_setup(lines[at - 1]):
         at -= 1
     step, setup = "".join(lines[:at]), "".join(lines[at:])
     if title and setup.strip() and valid(step) and valid(setup):
         return [(title, step), ("", setup)]
     return [(title, body)]
+
+
+def is_setup(line: str) -> bool:
+    """Recognize assignments, excluding commands prefixed with environment variables."""
+    if not SETUP.match(line):
+        return False
+    try:
+        words = shlex.split(line, comments=True)
+    except ValueError:
+        return False
+    exported = words[:1] == ["export"]
+    return all(
+        re.fullmatch(r"[A-Za-z_]\w*(?:=.*)?" if exported else r"[A-Za-z_]\w*=.*", word)
+        for word in (words[1:] if exported else words)
+    )
 
 
 def names(body: str) -> set[str]:
@@ -258,23 +274,49 @@ def self_test() -> int:
         f"{files}: wrong languages"
         for files, want in (
             (["perl/a.pm", "src/lib.rs"], None),
-            (["CHANGELOG.md"], None),
+            (["CHANGELOG.md"], set()),
             ([], None),
             (["perl/a.pm", "CHANGELOG.md"], {"perl"}),
             (["perl/a.pm", "r/b.R"], {"perl", "r"}),
+            (["tests/gate_scope.rs"], {RUST}),
+            (["capi/src/lib.rs"], None),
+            (["AGENTS.md", "README.md", "docs/methods/frame.md"], set()),
+            (["php/a.php", "AGENTS.md", "README.md", "docs/notes.txt"], {"php"}),
+            (["tools/gate.d/30-lint.sh"], None),
+            (["tools/lint/ruff.toml"], None),
+            (["new-unknown-file"], None),
         )
         if kept(files) != want
     ]
-    for lang in LANGUAGES:
-        short, left_out = shorten(text, {lang})
+    errors.extend(support_errors())
+    for lang in [*LANGUAGES, RUST, ""]:
+        langs = kept([f"{LANGUAGES[lang][1][0]}file"]) if lang in LANGUAGES else {lang} - {""}
+        short, left_out = shorten(text, langs or set())
         if not valid(short):
             errors.append(f"{lang}: the shell cannot read the shorter gate")
-        if any(language(title) == lang for title in left_out):
+        if any(language(title) in langs for title in left_out):
             errors.append(f"{lang}: its own step is left out")
+        if any(REPOSITORY.match(title) for title in left_out):
+            errors.append(f"{lang}: a repository check is left out")
         if "GATE GREEN (SCOPED)" not in short:
             errors.append(f"{lang}: it does not print GATE GREEN (SCOPED)")
     print("\n".join(errors) or "gate_scope self-test: ok")
     return 1 if errors else 0
+
+
+def support_errors() -> list[str]:
+    """Check support paths and language pages against the scope of their language folder."""
+    return [
+        f"{name}: wrong languages"
+        for lang, (_, directories, stems) in LANGUAGES.items()
+        for name in (
+            f"tools/gate.d/65-{stems[0]}-check.sh",
+            f"tools/language_gaps/{stems[0]}.txt",
+            f"tools/lint/{stems[0]}.toml",
+            f"docs/{stems[0]}.md",
+        )
+        if kept([name]) != kept([f"{directories[0]}file"])
+    ]
 
 
 def main() -> int:
