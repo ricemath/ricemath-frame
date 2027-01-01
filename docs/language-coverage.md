@@ -13,3 +13,9 @@ lines of finished functions.
 
 | language | function | reason |
 | --- | --- | --- |
+| ada | frame3d_combine | the name is Ricemath_Frame.Frame3d.Combine |
+| ada | frame3d_rotation | the name is Ricemath_Frame.Frame3d.Rotation |
+| ada | frame_check | the name is Ricemath_Frame.Model.Check (Frame overload) |
+| ada | truss_check | the name is Ricemath_Frame.Model.Check (Truss overload) |
+| excel | frame_check | The Office add-in uses the WebAssembly numeric dispatcher, which rejects the reserved model-check operation numbers; frame models are validated by the solver and force-recovery calls. |
+| excel | truss_check | The Office add-in uses the WebAssembly numeric dispatcher, which rejects the reserved model-check operation numbers; truss models are validated by the solver and force-recovery calls. |
