@@ -107,7 +107,7 @@ fn rm_frame_section_deflection_i64_example() {
     let mut out = [0.0; 2];
     let mut expected = [0.0_f64; 2];
     // SAFETY: the input arrays and separate outputs are valid and disjoint.
-    let status = unsafe { rm_frame_section_deflection_i64(&raw const d, 200000000_i64, 1_i64, -10_i64, 4_i64, 2_i64,
+    let status = unsafe { rm_frame_section_deflection_i64(&raw const d, 200_000_000_i64, 1_i64, -10_i64, 4_i64, 2_i64,
         (&raw mut out).cast(), core::ptr::null_mut()) };
     // SAFETY: the plain call has its own output storage.
     let plain_status = unsafe { rm_frame_section_deflection(&raw const d_plain, 200_000_000.0, 1.0, -10.0, 4.0, 2.0,
@@ -506,7 +506,7 @@ fn rm_frame_frame_local_stiffness_i64_example() {
     let mut out = [0.0; 36];
     let mut expected = [0.0_f64; 36];
     // SAFETY: the input arrays and separate outputs are valid and disjoint.
-    let status = unsafe { rm_frame_frame_local_stiffness_i64(200000000_i64, 1_i64, 1_i64, 4_i64,
+    let status = unsafe { rm_frame_frame_local_stiffness_i64(200_000_000_i64, 1_i64, 1_i64, 4_i64,
         (&raw mut out).cast(), core::ptr::null_mut()) };
     // SAFETY: the plain call has its own output storage.
     let plain_status = unsafe { rm_frame_frame_local_stiffness(200_000_000.0, 1.0, 1.0, 4.0,
@@ -569,7 +569,7 @@ fn rm_frame_frame_global_stiffness_i64_example() {
     let mut out = [0.0; 36];
     let mut expected = [0.0_f64; 36];
     // SAFETY: the input arrays and separate outputs are valid and disjoint.
-    let status = unsafe { rm_frame_frame_global_stiffness_i64(200000000_i64, 1_i64, 1_i64, &raw const start, &raw const end,
+    let status = unsafe { rm_frame_frame_global_stiffness_i64(200_000_000_i64, 1_i64, 1_i64, &raw const start, &raw const end,
         (&raw mut out).cast(), core::ptr::null_mut()) };
     // SAFETY: the plain call has its own output storage.
     let plain_status = unsafe { rm_frame_frame_global_stiffness(200_000_000.0, 1.0, 1.0, &raw const start_plain, &raw const end_plain,
@@ -632,7 +632,7 @@ fn rm_frame_truss_global_stiffness_i64_example() {
     let mut out = [0.0; 16];
     let mut expected = [0.0_f64; 16];
     // SAFETY: the input arrays and separate outputs are valid and disjoint.
-    let status = unsafe { rm_frame_truss_global_stiffness_i64(200000000_i64, 1_i64, &raw const start, &raw const end,
+    let status = unsafe { rm_frame_truss_global_stiffness_i64(200_000_000_i64, 1_i64, &raw const start, &raw const end,
         (&raw mut out).cast(), core::ptr::null_mut()) };
     // SAFETY: the plain call has its own output storage.
     let plain_status = unsafe { rm_frame_truss_global_stiffness(200_000_000.0, 1.0, &raw const start_plain, &raw const end_plain,
@@ -1073,7 +1073,7 @@ fn rm_frame_frame3d_amplify_p_delta_af_f32_example() {
     let plain_status = unsafe { rm_frame_frame3d_amplify_p_delta_af(3.0, 50.0, 100.0,
         (&raw mut expected).cast(), core::ptr::null_mut()) };
     assert_eq!(status, plain_status);
-    for (actual, expected) in [(out, expected)] {
+    { let (actual, expected) = (out, expected);
         let error = (f64::from(actual) - expected).abs();
         assert!(error <= 32.0 * f64::from(f32::EPSILON) * expected.abs().max(1.0));
     }

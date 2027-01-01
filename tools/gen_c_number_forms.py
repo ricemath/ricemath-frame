@@ -182,7 +182,7 @@ def generate() -> dict[Path, str]:
                     f"int32_t {name}({', '.join(cparams)}, rm_frame_error_detail *detail);"
                 )
             rows.append(
-                f"{row['module']}\t{row['function']}\t{form}\t{'-' if reason else name}\t{reason}"
+                f"{row['module']}\t{row['function']}\t{form}\t{'-' if reason else name}\t{reason or 'available'}"
             )
     text = (
         BANNER + "use super::{Fault, RmFrameErrorDetail, argument_code, finish, invoke, "
@@ -342,7 +342,7 @@ def example_test(
     ]
     lines += comparison(form, params, exact=exact)
     text = "\n".join([*lines, "}", ""])
-    return re.sub(r"\b\d{5,}\b", lambda m: format(int(m[0]), "_"), text)
+    return re.sub(r"\b\d{5,}(?=_i64|\b)", lambda m: format(int(m[0]), "_"), text)
 
 
 def comparison(form: str, params: list, *, exact: bool) -> list[str]:
@@ -351,7 +351,11 @@ def comparison(form: str, params: list, *, exact: bool) -> list[str]:
     if form == "f32":
         pairs = "out.into_iter().zip(expected)" if params[-1][2] else "[(out, expected)]"
         lines += [
-            f"    for (actual, expected) in {pairs} {{",
+            (
+                f"    for (actual, expected) in {pairs} {{"
+                if params[-1][2]
+                else "    { let (actual, expected) = (out, expected);"
+            ),
             "        let error = (f64::from(actual) - expected).abs();",
             "        assert!(error <= 32.0 * f64::from(f32::EPSILON) * expected.abs().max(1.0));",
             "    }",

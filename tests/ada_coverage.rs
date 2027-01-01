@@ -31,6 +31,13 @@ fn c_names(header: &str) -> Vec<String> {
                     .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_');
             ok.then(|| name.to_string())
         })
+        // The forms of this language come with its own task; only a known plain name is excepted.
+        .filter(|n| {
+            !["_ratio", "_i64"].iter().any(|suffix| {
+                n.strip_suffix(suffix)
+                    .is_some_and(|base| header.contains(&format!("rm_frame_{base}(")))
+            })
+        })
         .filter(|n| !n.ends_with("_f32") && !n.ends_with("_u") && !n.ends_with("_propagate"))
         .collect();
     names.sort();
