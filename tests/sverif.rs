@@ -1361,3 +1361,5 @@ fn python_binding_gives_the_same_error_variant_as_the_crate() {
 
 #[path = "sverif/bindings.rs"]
 mod bindings;
+#[path = "sverif/report.rs"]
+mod report;
