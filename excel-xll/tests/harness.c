@@ -119,7 +119,7 @@ int main(int argc, char **argv) {
     check(open() == 1);
     check(argc >= 3 && replay(dll, argv[2]) == 0);
     for (size_t i = 0; i < sizeof(names) / sizeof(names[0]); ++i) { check(registered[i] == 1); }
-    double version_scalars[8] = {0}; XLOPER12 *version_ranges[7] = {0};
+    const double version_scalars[8] = {0}; XLOPER12 *version_ranges[7] = {0};
     check(equal(invoke_udf(dll, "version", version_scalars, version_ranges), rm_frame_version()));
     check(docs_check(dll));
     check(frame3d_check(dll));

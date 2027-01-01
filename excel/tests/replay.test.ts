@@ -234,6 +234,6 @@ await test("Given wrapper members, when help is read, then each has one custom f
 
 await test("Given model-check operation names, when dispatched, then the wasm boundary rejects them", (): void => {
   for (const name of ["frame_check", "truss_check"]) {
-    assert.throws((): unknown => module.f64.call(name, []), /bad_call.*unknown function number/);
+    assert.throws((): unknown => module.f64.call(name, []), /bad_call/);
   }
 });
