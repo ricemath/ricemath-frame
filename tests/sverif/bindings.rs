@@ -107,3 +107,28 @@ fn excel_all_spec_functions_match_fresh_core_bits() {
 fn octave_all_spec_functions_match_fresh_core_bits() {
     run("octave");
 }
+
+#[test]
+fn python_runner_failure_is_not_reported_as_a_passing_comparison() {
+    // Given a broken binding import, the old comparison must fail instead of silently skipping.
+    if !super::outside_program::program_starts("python3") {
+        return;
+    }
+    let output = Command::new(std::env::current_exe().unwrap())
+        .args([
+            "--exact",
+            "python_binding_gives_the_same_bits_as_the_crate_on_fresh_points",
+            "--nocapture",
+        ])
+        .env(
+            "RICEMATH_FRAME_LIB",
+            "target/sverif-library-deliberately-missing.so",
+        )
+        .output()
+        .unwrap();
+    assert!(
+        !output.status.success(),
+        "a failed Python import was silently skipped"
+    );
+    assert!(String::from_utf8_lossy(&output.stderr).contains("Python binding failed"));
+}
