@@ -119,6 +119,7 @@ def _wrap(name: str, plain: Callable, single: Callable) -> Callable:
             return plain(*values)
         return plain(*args, **kwargs)
 
+    call.__wrapped__ = getattr(plain, "__wrapped__", plain)
     return call
 
 

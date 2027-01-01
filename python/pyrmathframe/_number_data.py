@@ -3,7 +3,7 @@
 
 import json
 
-SPECS = json.loads("""
+SPECS = json.loads('''
 {
   "section_forces": {
     "params": [
@@ -2398,4 +2398,4 @@ SPECS = json.loads("""
     ]
   }
 }
-""")
+''')
