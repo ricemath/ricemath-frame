@@ -76,16 +76,33 @@ def owner(name: str) -> str | None:
             own = rf"(docs/{stem}\.md|docs/{stem}/.+|tools/{stem}/.+|tools/gen_{stem}\.\w+)"
             if re.fullmatch(own, name):
                 return lang
-            support = rf"tools/(?:gate\.d/\d\d-|language_gaps/|lint/)(?:[\w.-]+[-/])?"
-            if re.fullmatch(rf"{support}{stem}(?:[._/-].*)?", name):
-                return lang
-            if name == f"tools/{stem}_test.sh":
-                return lang
+    support = support_owner(name)
+    if support:
+        return support
     if name in {"AGENTS.md", "README.md"} or (
         name.startswith("docs/") and name.endswith((".md", ".txt"))
     ):
         return ""
     return None
+
+
+def support_owner(name: str) -> str | None:
+    """Match language support paths, preferring excel-xll over its shorter excel prefix."""
+    stems = sorted(
+        ((stem, lang) for lang, (_, _, stems) in LANGUAGES.items() for stem in stems),
+        key=lambda pair: len(pair[0]),
+        reverse=True,
+    )
+    prefix = r"tools/(?:gate\.d/\d\d-|language_gaps/|lint/)(?:[\w.-]+[-/])?"
+    return next(
+        (
+            lang
+            for stem, lang in stems
+            if re.fullmatch(rf"{prefix}{stem}(?:[._/-].*)?", name)
+            or name == f"tools/{stem}_test.sh"
+        ),
+        None,
+    )
 
 
 def kept(changed: list[str]) -> set[str] | None:
