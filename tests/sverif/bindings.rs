@@ -42,3 +42,13 @@ fn python_all_spec_functions_match_fresh_core_bits() {
 fn c_all_spec_functions_match_fresh_core_bits() {
     run("c");
 }
+
+#[test]
+fn go_all_spec_functions_match_fresh_core_bits() {
+    run("go");
+}
+
+#[test]
+fn perl_all_spec_functions_match_fresh_core_bits() {
+    run("perl");
+}

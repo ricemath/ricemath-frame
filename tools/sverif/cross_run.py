@@ -115,14 +115,65 @@ class CSurface:
             count = ctypes.c_size_t()
             output = [ctypes.byref(count)] if out == "n" else [result] if out else []
             status = getattr(LIB, "rm_frame_" + name)(*converted, *output, ctypes.byref(detail))
-            frame._errors.check(status, detail)
+            functions.check(status, detail)
             for value, array in writes:
                 value[:] = array
             return list(result)
         return call
 
 
-SURFACE = CSurface() if sys.argv[1] == "c" else frame
+def transform(value: object, encode: bool) -> object:
+    """Recursively transport every number as binary64 bits in a JSON string."""
+    if isinstance(value, dict):
+        return {key: transform(item, encode) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [transform(item, encode) for item in value]
+    if value is None:
+        return None
+    return bits(float(value)) if encode else struct.unpack("<d", struct.pack("<Q", int(value)))[0]
+
+
+class RemoteSurface:
+    """Keep one binding process alive for every call of the Rust test."""
+
+    def __init__(self, binding: str):
+        """Launch a binding adapter with piped, line-buffered transport."""
+        commands = {
+            "go": ["go", "run", "../tools/sverif/cross_go.go"],
+            "perl": ["perl", "tools/sverif/cross_perl.pl"],
+            "node": ["node", "tools/sverif/cross_node.mjs", "node"],
+            "excel": ["node", "--experimental-strip-types", "tools/sverif/cross_node.mjs", "excel"],
+            "octave": ["octave", "--no-gui", "--no-window-system", "--norc", "--quiet", "--eval",
+                       "addpath('tools/sverif'); cross_octave()"],
+        }
+        self.process = subprocess.Popen(
+            commands[binding], cwd="go" if binding == "go" else None,
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1,
+        )
+        self.binding = binding
+
+    def __getattr__(self, name: str):
+        """Forward one public function call and copy its writable buffers back."""
+        def call(*args):
+            payload = json.dumps({"Name": name, "Args": transform(args, True)})
+            self.process.stdin.write(payload + "\n")
+            self.process.stdin.flush()
+            line = self.process.stdout.readline()
+            if not line:
+                raise RuntimeError(f"{self.binding} exited before replying to {name}")
+            reply = json.loads(line)
+            if "error" in reply:
+                raise getattr(frame, reply["error"])("binding error")
+            for arg, changed in zip(args, reply.get("args", []), strict=True):
+                if isinstance(arg, list) and changed is not None:
+                    decoded = transform(changed, False)
+                    arg[:] = list(flat(decoded))
+            return transform(reply.get("result"), False)
+        return call
+
+
+MODE = sys.argv[1]
+SURFACE = CSurface() if MODE == "c" else frame if MODE == "python" else RemoteSurface(MODE)
 
 
 def main() -> None:
