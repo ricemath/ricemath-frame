@@ -80,7 +80,8 @@ def generate() -> dict[Path, str]:
             elif model:
                 reason = (
                     "The packed model mixes counts, indices and real values; it has no typed "
-                    "conversion workspace for this form. Use the existing f32 dispatcher for models."
+                    "conversion workspace for this form. Use the existing f32 dispatcher "
+                    "for models."
                 )
             if reason:
                 missing.append(f"| {row['module']}.{row['function']} | {suffix} | {reason} |")
@@ -118,7 +119,9 @@ def generate() -> dict[Path, str]:
     page_path = ROOT / "wasm/js/README.md"
     page = page_path.read_text().split("<!-- number-form omissions -->")[0].rstrip()
     page += (
-        "\n\n<!-- number-form omissions -->\n\nThese forms are unavailable; the shared inventory or the current binding gives the reason.\n\n| Function | Form | Reason |\n| --- | --- | --- |\n"
+        "\n\n<!-- number-form omissions -->\n\nThese forms are unavailable; the shared "
+        "inventory or the current binding gives the reason.\n\n"
+        "| Function | Form | Reason |\n| --- | --- | --- |\n"
         + "\n".join(missing)
         + "\n"
     )

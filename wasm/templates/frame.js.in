@@ -323,12 +323,15 @@ export async function load(source) {
       fn.argNames = Object.freeze([...argNames]);
       api[member] = fn;
     }
-    installNumberForms(api, (name, args) => {
+    installNumberForms(api, (name, args, single) => {
       const number = functionNames.indexOf(name);
-      const values = flatten(args).map(Math.fround);
+      const values = single ? flatten(args).map(Math.fround) : flatten(args);
       const ptr = exports.rm_frame_wasm_args(values.length);
       new Float64Array(exports.memory.buffer, ptr, values.length).set(values);
-      const status = exports.rm_frame_wasm_call_f32(number);
+      if (ptr === 0 && values.length > 0) {
+        throw new FrameError(STATUS.BAD_CALL, 'bad_call', 'args', 'list too long');
+      }
+      const status = single ? exports.rm_frame_wasm_call_f32(number) : exports.rm_frame_wasm_call(number);
       if (status !== 0) throw detail(status);
       return new Float64Array(exports.memory.buffer, exports.rm_frame_wasm_result_ptr(), exports.rm_frame_wasm_result_len()).slice();
     });
@@ -409,17 +412,17 @@ function evaluate(node, values) {
   return reduce(a.num * b.den, a.den * b.num);
 }
 
-/** @param {{call: Call} & Record<string, Wrapper | Call>} api @param {Call} single */
-function installNumberForms(api, single) {
+/** @param {{call: Call} & Record<string, Wrapper | Call>} api @param {(name: string, args: Input[], single: boolean) => Float64Array} numeric */
+function installNumberForms(api, numeric) {
   for (const row of NUMBER_FORMS) {
     const [member, plain, name, form, params, tree] = /** @type {[string, string, string, string, string[], Expression | null]} */ (row);
     // The declarations carry the distinct exact input and output types of these wrappers.
     const fn = (...args) => {
-      if (form === 'f32') return single(name, args);
+      if (form === 'f32') return numeric(name, args, true);
       const converted = args.map((arg) => typeof arg === 'bigint' || (typeof arg === 'object' && arg !== null && 'num' in arg)
         ? (tree ? nearest(fraction(arg)) : roundedRatio(arg))
         : Array.from(arg, roundedRatio));
-      const output = api.call(name, converted);
+      const output = numeric(name, converted, false);
       if (!tree) return output;
       const inputs = Object.fromEntries(params.map((p, k) => [p, fraction(args[k])]));
       return evaluate(tree, inputs);

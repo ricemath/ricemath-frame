@@ -70,34 +70,6 @@ const m = await load(bytes);
 
 Examples in the function sections use the variable `m` from `const m = await load();`.
 
-## Number types
-
-The existing plain functions take JavaScript numbers and return their existing result lists.
-Add `F32` to a function name to round its numeric inputs with `Math.fround`, calculate in
-single precision and return single precision values in the result list. A value outside
-that range throws `FrameError`. The existing `m.f32` calls remain available.
-
-```js
-console.log([...m.f64.fefAxialUniformF32(4, 2)]);
-// [-4, 0, 0, -4, 0, 0]
-console.log([...m.f64.fefAxialUniformRatio(4n, 2n)]);
-// [-4, 0, 0, -4, 0, 0]
-console.log([...m.f64.fefAxialUniformRatio({ num: 1n, den: 2n }, 4n)]);
-// [-1, 0, 0, -1, 0, 0]
-console.log(m.f64.frame3dAmplifyPDeltaAfRatio(3n, 50n, 100n));
-// { num: 6n, den: 1n }
-```
-
-`Ratio` takes integers as `bigint`, or fractions as `{ num, den }` with bigint parts.
-You can mix both in a call, including inside lists. Each input part must fit a signed
-64-bit integer and a denominator must be nonzero. A rounded form refuses an integer
-that double precision cannot represent, including `2n ** 53n + 1n`. Other fractions
-round once to double precision before the plain calculation. Rounded results keep the
-plain result shape. An exact form returns a reduced `{ num, den }` with a positive
-denominator, and it preserves large integers. Both suffix forms are available under
-`m.f64` and `m.f32`; `Ratio` always follows the inventory's exact or double precision rule.
-The unavailable forms and their reasons appear at the end of this page.
-
 ## Functions
 
 `load()` gives an object with `version`, `exports`, `functionNames`, `f64` and `f32`. Each of `f64` and `f32` has all the functions below. `call(name, args)` calls a function by its name, with a list of arguments. A list argument is spread into the argument list. A list result is a `Float64Array`. A solve gives a frozen object `{ disp, react }`; `frameSolvePDelta` adds `axial` and `iterations`. The TypeScript types are `Arg`, `SolveResult`, `PDeltaResult`, `Functions` and `Module`.
@@ -805,11 +777,31 @@ The module `STATUS` holds the kinds: `OK` 0, `INVALID_INPUT` 1, `UNSTABLE` 2, `N
 
 ## Number types
 
-- All numbers are `number` values (f64) in JavaScript. The package does not convert units: use one consistent set of units.
-- `m.f32` rounds each number to f32 before the call. The result is widened to f64.
-- A count is a whole number from 0 to 2^53. A list has at most 16777216 values.
-- Matrices are row-major lists. A node has `[x, y, rotation]` for a frame, or `[x, y]` for a truss. X goes right, Y goes up, and a counterclockwise rotation is positive.
-- Arguments: `number` or an array-like of numbers (`Arg`). Results: `Float64Array`, or an object of `Float64Array` for a solve.
+The existing plain functions take JavaScript numbers and return their existing result lists.
+Add `F32` to a function name to round its numeric inputs with `Math.fround`, calculate in
+single precision and return single precision values in the result list. A value outside
+that range throws `FrameError`. The existing `m.f32` calls remain available.
+
+```js
+console.log([...m.f64.fefAxialUniformF32(4, 2)]);
+// [-4, 0, 0, -4, 0, 0]
+console.log([...m.f64.fefAxialUniformRatio(4n, 2n)]);
+// [-4, 0, 0, -4, 0, 0]
+console.log([...m.f64.fefAxialUniformRatio({ num: 1n, den: 2n }, 4n)]);
+// [-1, 0, 0, -1, 0, 0]
+console.log(m.f64.frame3dAmplifyPDeltaAfRatio(3n, 50n, 100n));
+// { num: 6n, den: 1n }
+```
+
+`Ratio` takes integers as `bigint`, or fractions as `{ num, den }` with bigint parts.
+You can mix both in a call, including inside lists. Each input part must fit a signed
+64-bit integer and a denominator must be nonzero. A rounded form refuses an integer
+that double precision cannot represent, including `2n ** 53n + 1n`. Other fractions
+round once to double precision before the plain calculation. Rounded results keep the
+plain result shape. An exact form returns a reduced `{ num, den }` with a positive
+denominator, and it preserves large integers. Both suffix forms are available under
+`m.f64` and `m.f32`; `Ratio` always follows the inventory's exact or double precision rule.
+The unavailable forms and their reasons appear at the end of this page.
 
 ## Accuracy
 
