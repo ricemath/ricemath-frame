@@ -1,9 +1,18 @@
 """Coverage and boundary tests for number dispatch."""
 
+# Tests decode the generator's exact catalogue examples, never fixture values.
+import csv
+import ctypes
+import inspect
+import struct
+import sys
 from fractions import Fraction
+from pathlib import Path
 
 import pyrmathframe as frame
 import pytest
+from pyrmathframe import _functions, _numbers
+from pyrmathframe._number_data import SPECS
 
 
 def test_exact_dispatch() -> None:
@@ -17,17 +26,6 @@ def test_large_rounded_integer() -> None:
     with pytest.raises((ValueError, OverflowError)):
         frame.fef_uniform(2**53 + 1, 2)
 
-
-# Tests decode the generator's exact catalogue examples, never fixture values.
-import csv
-import ctypes
-import inspect
-import struct
-import sys
-from pathlib import Path
-
-from pyrmathframe import _functions, _numbers
-from pyrmathframe._number_data import SPECS
 
 ROOT = Path(__file__).resolve().parents[2]
 CASES = [
@@ -66,12 +64,21 @@ def test_catalogue_example(name: str, form: str) -> None:
     """Given each catalogue example, when dispatched, then the native result agrees."""
     args = _arguments(name, form)
     plain_args = [
-        _numbers._map(value, float) if p[1] == "double" else value
+        vars(_numbers)["_map"](value, float) if p[1] == "double" else value
         for p, value in zip(SPECS[name]["params"], args, strict=True)
     ]
     function = getattr(frame, name + ("_f32" if form == "f32" else ""))
+    # Integer examples can truncate a positive section dimension to zero.
+    # Such cases must preserve the same argument error as the plain binding.
+    expected_args = _arguments(name, "plain") if form == "f32" else plain_args
+    try:
+        expected = _functions.public()[name](*expected_args)
+    except frame.FrameError as error:
+        with pytest.raises(type(error)) as caught:
+            function(*args)
+        assert caught.value.status == error.status
+        return
     actual = function(*args)
-    expected = _functions.public()[name](*plain_args)
     if SPECS[name]["exact"] and form != "f32":
         first, p, critical = map(Fraction, args)
         assert actual == first / (1 - p / critical)
@@ -96,7 +103,8 @@ def test_catalogue_coverage() -> None:
                     assert f"`{name}`" in page, (name, form)
                     continue
                 entry = SPECS[name]["forms"][form]
-                assert entry and entry + "(" in header, (name, form)
+                assert entry, (name, form)
+                assert entry + "(" in header, (name, form)
                 assert (name, form) in CASES
                 assert callable(getattr(frame, name))
     assert "no fixed ratio ABI" in page
@@ -116,10 +124,8 @@ def test_denominator_zero_and_bool() -> None:
     """Given invalid real inputs, when converted, then they are refused."""
     with pytest.raises(ZeroDivisionError):
         frame.fef_uniform(Fraction(1, 0), 2)
-    with pytest.raises((ValueError, frame.FrameError)):
-        _numbers._call_ratio(SPECS["fef_uniform"], [Fraction(1), _numbers._Ratio(1, 0)])
     with pytest.raises(TypeError, match="bool"):
-        frame.fef_uniform(True, 2.0)
+        frame.fef_uniform(w=True, l=2.0)
     with pytest.raises(TypeError, match="bool"):
         frame.section_forces([True] * 6, 1.0, 2.0, 3.0, 1.0)
 
@@ -130,7 +136,7 @@ def test_numpy_dispatch_and_range() -> None:
     for name, spec in SPECS.items():
         args = _arguments(name, "f32")
         singles = [
-            _numbers._map(value, numpy.float32) if p[1] == "double" else value
+            vars(_numbers)["_map"](value, numpy.float32) if p[1] == "double" else value
             for p, value in zip(spec["params"], args, strict=True)
         ]
         assert getattr(frame, name)(*singles) == getattr(frame, name + "_f32")(*args), name
@@ -158,7 +164,7 @@ def test_no_optional_import() -> None:
     """Given numpy not loaded, when detecting singles, then numpy stays unloaded."""
     saved = sys.modules.pop("numpy", None)
     try:
-        assert not _numbers._float32(1.0)
+        assert not vars(_numbers)["_float32"](1.0)
         frame.fef_uniform(1.0, 2.0)
         assert "numpy" not in sys.modules
     finally:

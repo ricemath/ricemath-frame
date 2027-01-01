@@ -2779,6 +2779,7 @@ signed 64-bit numerator and denominator for the C ratio call.
 ```python
 from fractions import Fraction
 import pyrmathframe as frame
+
 print(frame.frame3d_amplify_p_delta_af(1.0, 1.0, 4.0))
 print(frame.frame3d_amplify_p_delta_af(1, 1, 4))
 print(frame.frame3d_amplify_p_delta_af(Fraction(1, 3), 1, 4))
