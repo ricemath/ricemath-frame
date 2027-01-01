@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+fef_uniform_batch	yes	-	-	-	-			no real number: the batch function fills a slice of Lane values
+fef_point_batch	yes	-	-	-	-			no real number: the batch function fills a slice of Lane values
+fef_couple_batch	yes	-	-	-	-			no real number: the batch function fills a slice of Lane values
