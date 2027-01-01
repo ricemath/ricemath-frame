@@ -146,7 +146,7 @@ def generate() -> dict[Path, str]:
             elif base not in declarations:
                 reason = "no plain C binding; this form has no C model or workspace ABI"
             elif form == "f32" and name in declarations:
-                if eligible and row["example"]:
+                if eligible:
                     tests.append(example_test(base, params, form, row, reader))
             elif not eligible or form == "f32":
                 reason = (
@@ -272,10 +272,12 @@ def example_test(
     values = dict(zip((p.name for p in function.params), example, strict=True))
     # The C API uses the same input order, except for its release argument.
     args, plain, setup = [], [], []
-    for name, kind, count, _const in params[:-1]:
+    for position, (name, kind, count, _const) in enumerate(params[:-1]):
         value = values.get(name)
         if value is None:
-            value = values.get({"a": "area", "cos": "c", "sin": "s"}.get(name, name))
+            value = values.get(
+                {"a": "area", "cos": "c", "sin": "s"}.get(name, name), example[position]
+            )
         if kind != "double":
             code = {
                 "Release::Neither": "0",
@@ -336,6 +338,14 @@ def example_test(
         "        (&raw mut expected).cast(), core::ptr::null_mut()) };",
         "    assert_eq!(status, plain_status);",
     ]
+    lines += comparison(form, params, exact=exact)
+    text = "\n".join([*lines, "}", ""])
+    return re.sub(r"\b\d{5,}\b", lambda m: format(int(m[0]), "_"), text)
+
+
+def comparison(form: str, params: list, *, exact: bool) -> list[str]:
+    """Return output checks for one generated example."""
+    lines = []
     if form == "f32":
         pairs = "out.into_iter().zip(expected)" if params[-1][2] else "[(out, expected)]"
         lines += [
@@ -348,7 +358,7 @@ def example_test(
         lines += ["    assert_eq!(out, RmRatio { num: 6, den: 1 });"]
     else:
         lines += ["    assert_eq!(out, expected);"]
-    return "\n".join([*lines, "}", ""])
+    return lines
 
 
 def main() -> None:
