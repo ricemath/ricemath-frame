@@ -40,7 +40,6 @@ frame3d_amplify_p_delta_af_f32
 frame3d_amplify_p_delta_af_f32_propagate
 frame3d_amplify_p_delta_af_f32_u
 frame3d_amplify_p_delta_af_u
-frame3d_combine
 frame3d_combine_f32
 frame3d_global_stiffness_f32
 frame3d_global_stiffness_f32_propagate
@@ -50,9 +49,7 @@ frame3d_local_stiffness_f32
 frame3d_local_stiffness_f32_propagate
 frame3d_local_stiffness_f32_u
 frame3d_local_stiffness_u
-frame3d_rotation
 frame3d_rotation_f32
-frame_check
 frame_check_f32
 frame_global_geometric_stiffness_f32
 frame_global_geometric_stiffness_f32_propagate
@@ -147,7 +144,6 @@ timoshenko_local_stiffness_f32
 timoshenko_local_stiffness_f32_propagate
 timoshenko_local_stiffness_f32_u
 timoshenko_local_stiffness_u
-truss_check
 truss_check_f32
 truss_global_stiffness_f32
 truss_global_stiffness_f32_propagate

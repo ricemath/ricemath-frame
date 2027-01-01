@@ -2,7 +2,7 @@
 #ifdef SHAPE
 SHAPE(truss_check,S54,(XLOPER12 *model_input),(model_input),"QQ$","model_input")
 SHAPE(frame_check,S55,(XLOPER12 *model_input),(model_input),"QQ$","model_input")
-SHAPE(version,S56,(void),(),"Q$","")
+SHAPE(version,S56,(void),(0),"Q$","")
 SHAPE(frame_local_stiffness,S0,(double e, double a, double i, double l),(e, a, i, l),"QBBBB$","e,a,i,l")
 SHAPE(frame_global_stiffness,S1,(double e, double a, double i, XLOPER12 *start, XLOPER12 *end),(e, a, i, start, end),"QBBBQQ$","e,a,i,start,end")
 SHAPE(truss_global_stiffness,S2,(double e, double a, XLOPER12 *start, XLOPER12 *end),(e, a, start, end),"QBBQQ$","e,a,start,end")

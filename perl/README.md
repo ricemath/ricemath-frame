@@ -18,3 +18,9 @@ The loader searches an explicit override, optional Alien::RiceMath, installed
 share directories, optional FFI::CheckLib, system paths, and a checkout build.
 See [the Perl guide](https://github.com/ricemath/ricemath-frame/blob/HEAD/docs/perl.md).
 The license is MIT OR Apache-2.0. See LICENSE.
+
+`frame_check($frame)` and `truss_check($truss)` validate solver model hashes,
+returning `undef` on success and throwing `InvalidInput` with the core field and
+reason on invalid input. They do not solve or test stability. The `_f32` forms
+use the same interface in single precision. Model replay tests call these checks
+before solving each model.

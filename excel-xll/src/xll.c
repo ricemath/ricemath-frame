@@ -197,6 +197,32 @@ static XLOPER12 *S53(int32_t (*fn)(double *band, size_t band_len, size_t bw, dou
     int32_t status = fn(buffer[0], length[0], width, buffer[1], length[1], NULL);
     return finish(status, buffer[1], length[1]);
 }
+/* Model validation returns a scalar success marker, without solving. */
+static XLOPER12 *S54(int32_t (*fn)(const rm_frame_truss *, rm_frame_error_detail *), XLOPER12 *input) {
+    Model model;
+    if (!(range(input, buffer[0], &length[0]) && decode(buffer[0], length[0], 1, &model))) {
+        return number_result(RM_FRAME_INVALID_INPUT, 0);
+    }
+    return number_result(fn(&model.truss, NULL), 1);
+}
+static XLOPER12 *S55(int32_t (*fn)(const rm_frame_frame *, rm_frame_error_detail *), XLOPER12 *input) {
+    Model model;
+    if (!(range(input, buffer[0], &length[0]) && decode(buffer[0], length[0], 0, &model))) {
+        return number_result(RM_FRAME_INVALID_INPUT, 0);
+    }
+    return number_result(fn(&model.frame, NULL), 1);
+}
+static XLOPER12 *S56(const char *(*fn)(void), int unused) {
+    static _Thread_local XCHAR text[256];
+    (void)unused;
+    const char *value = fn();
+    size_t count = strlen(value);
+    if (count > 255) { return number_result(RM_FRAME_INVALID_INPUT, 0); }
+    text[0] = (XCHAR)count;
+    for (size_t j = 0; j < count; ++j) { text[j + 1] = (XCHAR)(unsigned char)value[j]; }
+    result.xltype = xltypeStr; result.val.str = text;
+    return &result;
+}
 #include "udf_u_run.h"
 #define EXPAND(...) __VA_ARGS__
 #define SHAPE(name, shape, params, forward, type, names) \
