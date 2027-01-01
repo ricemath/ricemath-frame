@@ -258,3 +258,98 @@ Initial independent checks: `python3 -I tools/check_specs.py` reports 17 specs,
 reports five matching files; `python3 -I tools/bibliography.py --check` reports
 63 of 63 complete; `python3 -I tools/lint/check_fn_docs.py` passes section checks.
 The last two are structural checks, not proof that source locators were read.
+
+### Commands independently rerun
+
+All Cargo commands below use `nice -n 10`, `--offline --locked` and `-j 2`.
+
+| Command or inspection | Observed result |
+|---|---|
+| `RICEMATH_SVERIF_BINDINGS=1 cargo test --test sverif -- --nocapture` | After artifact builds: 40 passed, zero failed/ignored, 10.23 seconds; no prerequisite skips. |
+| `RICEMATH_SVERIF_BINDINGS=1 cargo test --no-default-features --test sverif` | 39 passed, zero failed/ignored, 3.92 seconds. The cross-build test is std-only; it passed in the preceding run. |
+| `cargo test --test edge_inputs --test properties --test element --test release --test fixed_end --test varying --test thermal --test diagram --test diagram_loads --test diagram_deflection --test truss --test frame --test p_delta --test geometric --test frame_prescribed --test truss_imposed --test semi_rigid --test timoshenko` | All 18 named suites passed; longest suite 0.34 seconds. Projection checks reside in `tests/thermal.rs`, not a separate projection target. |
+| `cargo test --doc` | 137 passed, zero failed/ignored; total doctest execution and compilation 3.48 seconds. |
+| `cargo test -p ricemath-frame-capi --lib --test replay --test threads --test mutants_1_checked_slices` | 32 unit tests, seven checked-slice regressions, two precision replays and one concurrent replay passed. Longest suite 0.78 seconds. |
+| `pyright tools/sverif/cross_run.py`; `refurb tools/sverif/cross_run.py`; `ruff check --config tools/lint/ruff.toml tools/sverif/` | Zero type errors/warnings; Refurb exits 0; Ruff reports all checks passed. |
+| `python3 -I tools/lint/check_lints.py` | Lint standard v1 passes with two existing baseline exceptions; none added. |
+| `python3 -I tools/check_pages.py --self-test`; `python3 -I tools/check_pages.py`; `python3 -I tools/check_user_text.py`; `python3 -I tools/check_plain_words.py` | All pass; 38 function pages checked. |
+| Fresh generator executed with its sole `Path.write_text` captured in memory and compared with the tracked bytes | 38 functions, 9,290 rows; identical SHA-256 `91f670c27424adc4dcf993101930ec78ac406e05b3183f68117bf100b4cce3e7`. No reference file written. |
+| Header-only compilation via `cc -std=c99 -Wall -Wextra -Werror -Icapi/include -x c -fsyntax-only -` and `c++ -std=c++17 -Wall -Wextra -Werror -Icapi/include -x c++ -fsyntax-only -` | Both exit 0 for a translation unit including `ricemath_frame.h`. |
+| `mw-test tests/sverif.rs` | Exits 1: zero tests collected. This is not numerical evidence; the explicit Cargo targets above actually execute the tests. |
+
+Binding prerequisites were built with `cargo build --release -p ricemath-frame-capi`,
+`cargo build --release -p ricemath-frame-wasm --target wasm32-unknown-unknown`,
+and the gate's `mkoctfile --mex` command linking the native static library.
+These are focused prerequisite builds, not a full gate run.
+
+### Current statement table
+
+Every D1–D7 statement is accounted for below. “Partial” preserves the exact
+unproved portion; it does not mean a failed numerical comparison. “Yes” applies
+to the finite checks described, not a universal proof for all possible models.
+Test names without another path are in `tests/sverif.rs`.
+
+| Statements | Result | Independent recheck evidence or remaining limit |
+|---|---|---|
+| D1.1 | yes | Fresh model dispatchers compile the public model types and work helpers; doctests execute `Frame::check`, `Truss::check`, `check_slices` and `work_len`. |
+| D1.2 | no, stale contract | `src/error.rs` has the three named variants, but `NoValue` now has a `reason` field and the enum is non-exhaustive. The historical exact shape is obsolete (F2-DOC). |
+| D1.3 | yes | `ldlt_residual_sweep_on_fresh_spd_matrices` executes both types; its doctest passes. |
+| D1.4–D1.8 | yes for historical signatures | Fresh dispatchers compile and replay all 38 spec functions, including the extension functions, in both types. |
+| D1.9 | partial | `check_specs.py` passes for its nine listed mechanics modules; source inspection shows its `MODULES` excludes later modules such as `frame3d`, `band`, `inclined` and generated forms. It does not prove the literal claim over every public function in `src/` (F2-DOC). |
+| D1.10 | yes | `check_specs.py`: 17 implemented specs, 38 functions, all consistent. |
+| D1.11 | yes for stub absence | Literal search over `src`, `capi/src`, `wasm/src` finds no `todo!`, `unimplemented!` or `unreachable!`. “not yet served” in the wasm status documentation describes reserved IDs, not an implementation stub. |
+| D1.12, D1.13 | yes for the 38 functions | `every_spec_function_has_fresh_points`, compiled dispatchers and both-precision fresh replays pass; public doctests compile their documented paths. |
+| D1.14 | no, stale scope | `src/frame3d.rs`, `src/band.rs`, `src/inclined.rs` expose implemented APIs expressly excluded by this historical statement. No function is removed to satisfy obsolete scope prose (F2-DOC). |
+| D1.15 | limit, grade B | Upstream feature inventory cannot be read under the explicit repository prohibition on reading another frame-analysis library. No upstream feature claim inferred (F2-SOURCE). |
+| D1.16 | partial, superseded contract | Both build modes pass. `Cargo.toml` includes `libm` and the owner-permitted `num_core`; `src/lib.rs` forbids unsafe outside the separately permitted SIMD feature. The historical unconditional one-dependency/unsafe sentence is obsolete (F2-DOC). |
+| D2.1, D2.3, D2.5, D2.8, D2.9, D2.14, D2.17, D2.20, D2.21 | yes for fresh decimal/property checks | Fresh replays cover 20 calls per function in both types; release, thermal, geometric, semi-rigid and Timoshenko focused suites pass. |
+| D2.2, D2.4, D2.6, D2.7, D2.10–D2.12 | partial | Decimal references and focused fixture/property replays pass. The current fresh generator imports neither numpy nor scipy; no new fresh-point route X quadrature/matrix campaign is established by its reproducibility or by binding equality (F2-ROUTES). F1's couple regressions pass. |
+| D2.13, D2.15, D2.18, D2.19, D2.22, D2.23 | partial | Fresh one-member models and existing model fixture/property tests pass. They do not establish all specifically requested fresh topology/hinge/spring cases using a separate numpy/scipy solve or iteration (F2-ROUTES). |
+| D2.16 | yes for tested closed forms | `tests/frame.rs::cantilever`, `tests/diagram.rs::deflection_endpoints_and_fixed_beam_midpoint` and fresh structural/property checks pass. |
+| D2.24 | partial | `ldlt_residual_sweep_on_fresh_spd_matrices` passes 20 systems in both types. Its source and generator restrict n to 3–6, not the requested n through 12; no numpy fresh solve is performed (F2-ROUTES). |
+| D2.25 | partial | Both types pass the fresh bound of 16 times `(eps*scale+tiny)`; no per-function remeasurement against the published accuracy-table maxima is produced (F2-ROUTES). |
+| D3.1–D3.4 | partial | `nan_and_infinity_name_the_input`, `non_positive_section_values_rejected`, module-specific argument-order tests and the ten `edge_inputs` sweeps pass. The general sweep checks no panic/no NaN output, not every exact error variant, argument name or precedence in both types (F2-EDGES). |
+| D3.5, D3.6 | partial | Range-end and section-outside tests and section fixtures pass. These sampled checks do not enumerate every signature/range endpoint in both types (F2-EDGES). |
+| D3.7, D3.14 | yes for reachable overflow | `overflow_gives_no_value`, `tests/diagram.rs::nonfinite_results_are_no_value`, release overflow and geometric extreme-length checks pass. |
+| D3.8, D3.9 | yes for specified fixture cases | `tests/element.rs` replays f32/f64 fixtures covering huge lengths/endpoints and tiny truss spacing; fixture hashes pass. This is fixture-based evidence, not an extra fresh extreme sweep. |
+| D3.10 | yes | `equal_end_points_rejected` and element error tests pass. |
+| D3.11, D3.12 | yes for sampled cancellation cases | F1 regressions, fresh couple/point/section checks and fixed-end/varying/section fixture suites pass. |
+| D3.13 | partial | Plain frame/truss mechanisms, the imposed-strain/P-delta fixtures and seven binding mechanism calls pass. This is not a complete fresh error-reachability inventory for all six listed entry points (F2-EDGES). |
+| D3.15 | partial | Frame/truss slice-error tests, prescribed fixtures and C model boundary tests pass. Complete per-slice first-error enumeration for every model entry point is not established (F2-EDGES). |
+| D3.16 | yes | `solver_work_lengths_and_iteration_edges` and `truss_work_boundaries` pass. |
+| D3.17, D3.18 | partial | Model edge sweeps, zero-load cases and existing fixtures pass; exhaustive support-merging and empty-slice semantic/error assertions are not established by the no-panic sweeps (F2-EDGES). |
+| D3.19 | yes for sampled translation | `mirror_rotation_reversal_and_independent_superposition` and far-origin fixture replays pass. |
+| D3.20 | partial | `solver_work_lengths_and_iteration_edges` and P-delta tests pass the stated sampled invalid iteration/tolerance, nonconvergence and instability cases; a dense near-limit sweep is not present (F2-EDGES). |
+| D3.21–D3.23 | yes | `free_prescriptions_and_loaded_double_release`, fresh spring condensation and `tests/semi_rigid.rs::spring_references_and_limits` pass. |
+| D4.1 | partial | `member_stiffness_rank_is_size_minus_three` and `stiffness_rigid_modes_energy_and_load_properties` pass. Rank and sampled positive energy do not replace the requested independent eigenvalue check (F2-EDGES). |
+| D4.2 | yes | Rigid translations/rotation and rank checks pass for the sampled matrices. |
+| D4.3–D4.5 | yes | Solver/member equilibrium, distributed-load resultants and split uniform loads pass in sverif, frame, truss and fixed-end suites. |
+| D4.6–D4.10 | yes | Mirror/reversal/rotation/superposition and scaling properties pass; tests state finite tolerances. |
+| D4.11–D4.13 | yes for tested stations | Section derivative/jump/end-value and curvature/sign tests pass, along with the two section extension suites. The derivative route is finite difference, not a new scipy calculation. |
+| D4.14–D4.19 | yes for sampled properties | Cantilever scaling, geometric/axial stiffness, Timoshenko limit, prescribed motion and thermal/strain checks pass in the named focused suites. |
+| D4.20 | yes | Repeated-call bits and `std_and_no_std_builds_give_equal_bits_on_fresh_points` pass; actual nested no_std build digest matches std (`1d465768bea532f9 390`). |
+| D5.1 | partial | Generated header contains both precision declarations and mandatory C comparisons cover all 38 historical spec functions. A complete current public API/header bijection is not established by these calls (F2-BINDINGS). |
+| D5.2–D5.4 | yes for tested boundary contracts | C unit tests and checked-slice regressions pass status kinds, exact details, null-pointer precedence, output preservation and release behavior in both types. Header constants agree. |
+| D5.5 | partial | Header compiles as C99 and C++; the historical no_std archive symbol-exclusion assertion is not re-established by the std native artifact or the core no_std build (F2-BINDINGS). |
+| D5.6 | partial | `node wasm/tests/check-types.mjs` reports three value exports and 53 function members. Fresh wasm error/result calls pass; this is not an exhaustive per-item error metadata audit (F2-BINDINGS). |
+| D5.7 | pending focused replay result below | Fresh wasm comparison already passes; fixture replay has its own command below. |
+| D5.8, D5.9 | partial | Pure Go fresh calls pass; ordinary Go package/cgo agreement checks are recorded below. The seven-surface fresh runner uses pure Go, not cgo, so fresh cgo equivalence is not proved (F2-BINDINGS). |
+| D5.10 | partial | Python fresh calls and bad-import regression execute successfully. Exact `.pyi` completeness/error-subclass inventory is separate from these numerical tests (F2-BINDINGS). |
+| D5.11 | yes for R4-1/R4-2/R4-3; partial literally | Seven mandatory binding tests execute 380 fresh calls each, all 38 historical functions, with exact f64 bits including model outputs. Other surfaces, cgo and later APIs are not included (F2-BINDINGS). |
+| D5.12 | yes for R4 input set; partial literally | Each named surface executes the nine edge calls, including a frame mechanism. Excel exposes combined worksheet categories: `cross_node.mjs` maps `#NUM!` to InvalidInput and `#VALUE!` to Unstable. No NoValue edge is exercised there; error-category agreement is not preservation of all core variants (F2-BINDINGS). |
+| D5.13 | yes for C concurrency | `capi/tests/threads.rs::tests::concurrent_replay` and both precision concurrent-detail unit tests pass. No stored-error state inferred from serial success alone. |
+| D5.14 | partial | C checked-slice tests prove exact bounds/output lengths for their cases; a complete signature audit of every binding remains unproved (F2-BINDINGS). |
+| D6.1, D6.2, D6.4, D6.9 | partial | Function-doc section, page and bibliography structure checks pass. These do not establish per-item units/ranges/precision descriptions against source text (F2-DOC). |
+| D6.3 | yes for executable examples | All 137 doctests pass, including the 38 spec functions' examples; no ignored doctest. |
+| D6.5 | limit, grade B | All 17 mechanics specs retain missing locators with `read: none`. PROVENANCE explicitly records no source text read; a bibliography structural pass cannot replace source-text evidence. The named book is not an admissible source under current rules (F2-SOURCE). |
+| D6.6 | yes for inspected mechanics paths | Literal standard-name/clause search in `src`, `spec`, `tests`, `docs/methods` finds only the prohibition in crate docs; no design check or standard text introduced. This is a bounded inspection. |
+| D6.7 | partial | Literal home/development-path search in core/binding source, specs and the verification documents finds only the search patterns in the historical DOD. This is not a repository-wide identity audit (F2-DOC). |
+| D6.8 | no, stale documentation | PLAN scope cuts and later list, and README's final scope sentence still exclude P-delta, prescribed motion, 3-D and shear deformation despite implementations and passing doctests (F2-DOC). |
+| D7.1, D7.2 | yes for registered fixtures | Five fixture/generator hashes match MANIFEST; spec checker verifies named fixture rows. Fresh sverif reference regeneration is independently byte-identical. |
+| D7.3 | partial | Fresh generator uses Decimal and no crate/binding; binding comparisons intentionally use the core as transport reference. `properties` also compares independent algebra and solver implementations. No whole-repository ban on crate-derived expected values is claimed (F2-TESTS). |
+| D7.4 | partial | No tolerance changed; fresh replay still enforces its documented bound and fixture suites pass. No complete per-test comparison to every spec bound/accuracy-table factor is established (F2-TESTS). |
+| D7.5 | yes in verification suite | No ignored sverif test; mandatory mode rejects missing artifacts. Only Rust integration ignore found is the explicitly reasoned data-writing developer generator in `tests/plain_api_gen.rs`. |
+| D7.6 | partial | Every 38-function spec has fixture/fresh rows and both-type replays. A complete per-function/per-variant error inventory is not enforced by `every_spec_function_has_fresh_points` (F2-EDGES). |
+| D7.7 | partial | Existing mutation reports were inspected, not absent: `docs/mutants/1-diagram-linalg.md` records 18 caught/one equivalent of 19; report 8 explicitly says interrupted/manual verification; C report records 45 caught/14 unviable/one timeout. These are finite campaigns, not a complete current-head mutation result (F2-TESTS). |
+| D7.8 | deferred to factory | Full gate prohibited by this session's explicit budget rule. Historical Wine/GATE GREEN evidence is retained as historical only; lint standard v1 passes now. No current-head GATE GREEN is asserted. |
+| D7.9 | partial | Focused sverif suites take 10.23/3.92 seconds; external binding processes have 45-second bounds. No complete gate/test duration result is available in this session (F2-TESTS). |
