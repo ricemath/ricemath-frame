@@ -76,7 +76,11 @@ def test_catalogue_example(name: str, form: str) -> None:
     except frame.FrameError as error:
         with pytest.raises(type(error)) as caught:
             function(*args)
-        assert caught.value.status == error.status
+        status = error.status
+    else:
+        status = None
+    if status is not None:
+        assert caught.value.status == status
         return
     actual = function(*args)
     if SPECS[name]["exact"] and form != "f32":
