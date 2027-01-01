@@ -29,7 +29,30 @@ def expression(node: ast.expr) -> list | str | int:
     if isinstance(node, ast.BinOp):
         op = {ast.Add: "+", ast.Sub: "-", ast.Mult: "*", ast.Div: "/"}[type(node.op)]
         return [op, expression(node.left), expression(node.right)]
-    raise ValueError("unsupported exact expression")
+    message = "unsupported exact expression"
+    raise ValueError(message)
+
+
+def call_example(name: str, text: str) -> list:
+    """Adapt the Rust example to the argument order of the existing dispatcher."""
+    args = example(text)
+    if name == "released_fixed_end":
+        args = [args[0], args[-1], *args[1:-1]]
+    elif name == "half_bandwidth":
+        args = [args[-1], *args[:-1]]
+    elif name == "band_from_dense":
+        args = [args[4], args[5], *args[:4]]
+    elif name == "ldlt_solve":
+        args = [4, 2, -1, -1, 2, 1, 1]
+    elif name == "band_ldlt_solve":
+        args = [1, 2, 2, 0, 2, -1, 1, 1]
+    elif name == "inclined_restrain":
+        args = [3, 0, 0.6, 0.8, *([0] * 12)]
+    elif name == "inclined_restore":
+        args = [0, 0.6, 0.8, 0, 0, 0]
+    elif name == "frame3d_combine":
+        args = [2, 2, 2, -1, 1, 2, 3, 4]
+    return args
 
 
 def generate() -> dict[Path, str]:
@@ -44,7 +67,9 @@ def generate() -> dict[Path, str]:
         name = ("frame3d_" if row["module"] == "frame3d" else "") + row["function"]
         member = members.get(name)
         model = row["module"] in {"frame", "truss"} or name in {
-            "frame3d_solve", "frame3d_solve_p_delta_gs", "frame3d_member_end_forces",
+            "frame3d_solve",
+            "frame3d_solve_p_delta_gs",
+            "frame3d_member_end_forces",
         }
         for key, suffix in (("f32", "F32"), ("ratio", "Ratio")):
             reason = ""
@@ -61,43 +86,48 @@ def generate() -> dict[Path, str]:
                 missing.append(f"| {row['module']}.{row['function']} | {suffix} | {reason} |")
                 table.append([row["module"], row["function"], key, "-", "[]", reason])
                 continue
-            args = example(row["example"])
-            if name == "released_fixed_end":
-                args = [args[0], args[-1], *args[1:-1]]
-            elif name == "half_bandwidth":
-                args = [args[-1], *args[:-1]]
-            elif name == "band_from_dense":
-                args = [args[4], args[5], *args[:4]]
-            elif name == "ldlt_solve":
-                args = [4, 2, -1, -1, 2, 1, 1]
-            elif name == "band_ldlt_solve":
-                args = [1, 2, 2, 0, 2, -1, 1, 1]
-            elif name == "inclined_restrain":
-                args = [3, 0, 0.6, 0.8, *([0] * 12)]
-            elif name == "inclined_restore":
-                args = [0, 0.6, 0.8, 0, 0, 0]
-            elif name == "frame3d_combine":
-                args = [2, 2, 2, -1, 1, 2, 3, 4]
+            args = call_example(name, row["example"])
             exact = key == "ratio" and row[key] == "exact"
             tree = expression(ast.parse(row["formula"], mode="eval").body) if exact else None
             names = []
             if exact:
-                function = next(f for f in reader["read_module"](row["module"]) if f.name == row["function"])
+                function = next(
+                    f for f in reader["read_module"](row["module"]) if f.name == row["function"]
+                )
                 names = [p.name for p in function.params]
             forms.append([member + suffix, member, name, key, names, tree])
             result = "Ratio" if exact else "Float64Array"
             arg = "Arg" if key == "f32" else "RatioArg"
             types.append(f"  {member}{suffix}: (...args: {arg}[]) => {result};")
-            table.append([row["module"], row["function"], "exact" if exact else key, member + suffix, json.dumps(args), "available"])
-    js = BANNER + template.replace("// NUMBER_FORM_TABLE", "const NUMBER_FORMS = " + json.dumps(forms) + ";")
-    ts = BANNER + (ROOT / "wasm/templates/frame.d.ts.in").read_text().replace("// NUMBER_FORM_TYPES", "\n".join(types))
+            table.append(
+                [
+                    row["module"],
+                    row["function"],
+                    "exact" if exact else key,
+                    member + suffix,
+                    json.dumps(args),
+                    "available",
+                ]
+            )
+    js = BANNER + template.replace(
+        "// NUMBER_FORM_TABLE", "const NUMBER_FORMS = " + json.dumps(forms) + ";"
+    )
+    ts = BANNER + (ROOT / "wasm/templates/frame.d.ts.in").read_text().replace(
+        "// NUMBER_FORM_TYPES", "\n".join(types)
+    )
     page_path = ROOT / "wasm/js/README.md"
     page = page_path.read_text().split("<!-- number-form omissions -->")[0].rstrip()
-    page += "\n\n<!-- number-form omissions -->\n\nThese forms are unavailable; the shared inventory or the current binding gives the reason.\n\n| Function | Form | Reason |\n| --- | --- | --- |\n" + "\n".join(missing) + "\n"
+    page += (
+        "\n\n<!-- number-form omissions -->\n\nThese forms are unavailable; the shared inventory or the current binding gives the reason.\n\n| Function | Form | Reason |\n| --- | --- | --- |\n"
+        + "\n".join(missing)
+        + "\n"
+    )
     return {
         ROOT / "wasm/js/frame.js": js,
         ROOT / "wasm/js/frame.d.ts": ts,
-        ROOT / "docs/wasm-number-forms.tsv": "module\tfunction\tform\tmember\texample\treason\n" + "\n".join("\t".join(r) for r in table) + "\n",
+        ROOT / "docs/wasm-number-forms.tsv": "module\tfunction\tform\tmember\texample\treason\n"
+        + "\n".join("\t".join(r) for r in table)
+        + "\n",
         page_path: page,
     }
 
@@ -110,7 +140,8 @@ def main() -> None:
     for path, text in generate().items():
         if args.check:
             if not path.exists() or path.read_text() != text:
-                raise SystemExit(f"stale generated file: {path.relative_to(ROOT)}")
+                message = f"stale generated file: {path.relative_to(ROOT)}"
+                raise SystemExit(message)
         else:
             path.write_text(text)
     print("wasm number forms: good")

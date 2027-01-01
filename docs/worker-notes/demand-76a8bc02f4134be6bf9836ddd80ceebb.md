@@ -4,3 +4,4 @@ Add focused coverage and edge-case checks, preserve plain API behavior, and upda
 Run only relevant gate steps; the full gate is reserved for factory verification.
 - 2027-01-01T19:27:07Z launcher: no commit for 61 s; 96 s elapsed. Files changed so far: docs/worker-notes/demand-76a8bc02f4134be6bf9836ddd80ceebb.md.
 Added the coverage and edge-case test first; it cannot run on the base because generated number forms and the wasm build are absent. Implementing template-based generation to preserve packaging and existing imports.
+Generator, runtime conversions, exact formula evaluator, declarations, inventory coverage, README and gate hooks are written. Initial lint found generator complexity issues; extracted example adaptation and am checking generated output next. Wasm release build is running with two jobs.
