@@ -233,3 +233,28 @@ makes that regression fail; restoring the repair makes it pass.
 Rust Clippy, Python lint, spec/bibliography/page checks and fixture hashes pass.
 The named-file `mw-test` wrapper collected zero tests in this environment, so its
 result is not treated as evidence; the focused Cargo runs above executed the tests.
+
+## Recheck 5 (FRAME-SVERIF-5-RECHECK-AFTER-THE-LAST-FIXES)
+
+Date: 2027-01-01. Task base: b121320c32008fccbf22118f8cb9aa5b809f94ae.
+The launcher checkout includes the merged repair at head
+9804f8b9743287409968ccef96fc8f8a12f13ea3. This section supersedes earlier
+statement dispositions; earlier commands and grades remain historical evidence.
+No production code, reference values, tolerance, or definition of done is changed.
+
+The first mandatory binding run on this fresh checkout exited 101: 33 tests
+passed and seven failed their artifact prerequisite assertion. C, WebAssembly
+and Octave artifacts had not been built. Those failures establish that mandatory
+mode does not silently accept missing artifacts; they do not establish a numeric
+failure. Subsequent checks and the final grade are recorded below.
+
+The default isolated Python imports mpmath 1.3.0, numpy 2.3.5 and scipy 1.16.3.
+The historical claims that numpy/scipy are unavailable do not apply here.
+The current fresh-point generator uses 70-digit Decimal arithmetic, rather than
+mpmath, so importing mpmath alone does not independently validate its values.
+
+Initial independent checks: `python3 -I tools/check_specs.py` reports 17 specs,
+38 functions, all implemented and consistent; `python3 -I tools/check_fixtures.py`
+reports five matching files; `python3 -I tools/bibliography.py --check` reports
+63 of 63 complete; `python3 -I tools/lint/check_fn_docs.py` passes section checks.
+The last two are structural checks, not proof that source locators were read.
