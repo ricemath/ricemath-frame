@@ -6,9 +6,9 @@ import ctypes
 import inspect
 import math
 import sys
+import typing
 from fractions import Fraction
 from functools import wraps
-import typing
 from typing import TYPE_CHECKING
 
 from . import _errors
@@ -33,7 +33,9 @@ def _leaves(value: object) -> list:
     if isinstance(value, (list, tuple)) or (
         hasattr(value, "shape") and getattr(value, "ndim", 1) > 0
     ):
-        return [leaf for item in typing.cast("typing.Iterable[object]", value) for leaf in _leaves(item)]
+        return [
+            leaf for item in typing.cast("typing.Iterable[object]", value) for leaf in _leaves(item)
+        ]
     return [value]
 
 
