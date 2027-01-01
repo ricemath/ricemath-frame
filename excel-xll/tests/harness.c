@@ -87,7 +87,7 @@ static void compare(const XLOPER12 *actual, const double *expected, size_t size)
         memcpy(&expected_bits, &expected[i], sizeof(expected_bits)); check(actual_bits == expected_bits);
     }
 }
-static void numeric_error(const XLOPER12 *result) { check(result->xltype == xltypeErr && result->val.err == xlerrNum); }
+static void numeric_error(const XLOPER12 *result) { check(result != NULL && result->xltype == xltypeErr && result->val.err == xlerrNum); }
 static int load_symbol(HMODULE dll, const char *name, void *destination, size_t size) {
     FARPROC address = GetProcAddress(dll, name);
     if (address == NULL || size != sizeof(address)) { return 0; }

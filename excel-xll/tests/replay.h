@@ -6,7 +6,7 @@
 static XLOPER12 *replay_S54(FARPROC address, const double *scalars, XLOPER12 **ranges) {
     XLOPER12 *(WINAPI *fn)(XLOPER12 *) = NULL;
     memcpy((void *)&fn, (const void *)&address, sizeof(fn)); (void)scalars;
-    return fn(ranges[0]);
+    return ranges == NULL ? NULL : fn(ranges[0]);
 }
 #define replay_S55 replay_S54
 static XLOPER12 *replay_S56(FARPROC address, const double *scalars, XLOPER12 **ranges) {
