@@ -4,6 +4,7 @@ The Rust tests supply inputs and compare results. This runner computes no refere
 """
 
 import ctypes
+import importlib
 import json
 import os
 import struct
@@ -13,10 +14,10 @@ from collections.abc import Callable, Iterator
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "python"))
-import pyrmathframe as frame
-from pyrmathframe import _functions as functions
-from pyrmathframe._functions import _KINDS, _convert
-from pyrmathframe._native import LIB, ErrorDetail
+# The binding is loaded from the checkout, without requiring an installed package.
+frame = importlib.import_module("pyrmathframe")
+functions = importlib.import_module("pyrmathframe._functions")
+native = importlib.import_module("pyrmathframe._native")
 
 
 def bits(value: float) -> str:
@@ -113,15 +114,15 @@ class CSurface:
         """Use the binding's ABI declarations, checking raw status and output buffers."""
 
         def call(*args: object) -> object:
-            kinds, out = _KINDS[name]
-            converted, _keep, writes = _convert(
+            kinds, out = functions._KINDS[name]
+            converted, _keep, writes = functions._convert(
                 name, kinds, functions.PARAMETERS[name], args, ctypes.c_double
             )
-            detail = ErrorDetail()
+            detail = native.ErrorDetail()
             result = (ctypes.c_double * (out if isinstance(out, int) else 0))()
             count = ctypes.c_size_t()
             output = [ctypes.byref(count)] if out == "n" else [result] if out else []
-            status = getattr(LIB, "rm_frame_" + name)(*converted, *output, ctypes.byref(detail))
+            status = getattr(native.LIB, "rm_frame_" + name)(*converted, *output, ctypes.byref(detail))
             functions.check(status, detail)
             for value, array in writes:
                 value[:] = array
@@ -138,6 +139,9 @@ def transform(value: object, *, encode: bool) -> object:
         return [transform(item, encode=encode) for item in value]
     if value is None:
         return None
+    if not isinstance(value, (str, int, float)):
+        msg = "transport values must be numbers or encoded bit strings"
+        raise TypeError(msg)
     return bits(float(value)) if encode else struct.unpack("<d", struct.pack("<Q", int(value)))[0]
 
 
@@ -158,7 +162,7 @@ class RemoteSurface:
                 "--norc",
                 "--quiet",
                 "--eval",
-                "addpath('tools/sverif'); cross_octave()",
+                "crash_dumps_octave_core(false); addpath('tools/sverif'); cross_octave()",
             ],
         }
         child_read, parent_write = os.pipe()
@@ -167,7 +171,7 @@ class RemoteSurface:
         self.pid = os.posix_spawnp(
             command[0],
             command,
-            dict(os.environ),
+            os.environ.copy(),
             file_actions=[
                 (os.POSIX_SPAWN_DUP2, child_read, 0),
                 (os.POSIX_SPAWN_DUP2, child_write, 1),
@@ -198,7 +202,7 @@ class RemoteSurface:
                     ["", "InvalidInputError", "UnstableError", "NoValueError"].index(
                         reply["error"]
                     ),
-                    ErrorDetail(),
+                    native.ErrorDetail(),
                 )
             for arg, changed in zip(args, reply.get("args", []), strict=True):
                 if isinstance(arg, list) and changed is not None:
@@ -214,9 +218,7 @@ SURFACE = (
     CSurface()
     if MODE == "c"
     else frame
-    if MODE == "python"
-    else None
-    if MODE == "octave"
+    if MODE in {"python", "octave"}
     else RemoteSurface(MODE)
 )
 
@@ -228,6 +230,7 @@ def octave_batch() -> None:
     for line in sys.stdin:
         name, encoded = line.rstrip("\n").split("\t")
         values = transform(encoded.split(","), encode=False)
+        assert isinstance(values, list)
         compact = name.startswith(
             ("truss_solve", "bar_forces", "frame_solve", "frame_mechanism", "member_end_forces")
         )

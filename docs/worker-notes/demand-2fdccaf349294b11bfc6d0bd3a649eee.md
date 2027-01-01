@@ -2,3 +2,5 @@ I will check the retained independent-verification findings against the current 
 I will repair the cross-run typing and lint findings without weakening checks.
 I will keep generated runtime artifacts inside folders and run focused verification only.
 The full gate is reserved for the factory by the session instructions.
+Reproduced all 11 Pyright errors and FURB123; repaired runtime module loading, nonoptional dispatch and numeric narrowing, and moved the retained Octave dump into docs/sverif/runtime-artifacts/.
+The retained Octave dump is now under ignored target/sverif/ so runtime output is not committed as source; early Octave startup also disables future dumps. Focused lint and Rust checks are running.
