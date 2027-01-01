@@ -277,11 +277,8 @@ def example_test(
     # The C API uses the same input order, except for its release argument.
     args, plain, setup = [], [], []
     for name, kind, count, _const in params[:-1]:
-        value = values.get(name)
-        if value is None:
-            value = values.get({"a": "area", "cos": "c", "sin": "s"}.get(name, name))
-        if value is None:
-            raise ValueError(f"{base}: no example value for {name}")
+        key = name if name in values else {"a": "area", "cos": "c", "sin": "s"}.get(name, name)
+        value = values[key]
         if kind != "double":
             code = {
                 "Release::Neither": "0",
