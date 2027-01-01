@@ -422,7 +422,7 @@ function installNumberForms(api, numeric) {
     const fn = (...args) => {
       if (form === 'f32') return shape(kind, name, numeric(name, /** @type {Input[]} */ (args), true), /** @type {Input[]} */ (args));
       const flat = args.flatMap((arg) => typeof arg === 'object' && arg !== null && Symbol.iterator in arg
-        ? Array.from(arg) : [arg]);
+        ? Array.from(/** @type {Iterable<number | RatioInput>} */ (arg)) : [arg]);
       const converted = flat.map((arg, k) => {
         if (typeof arg === 'number' && counts.includes(k)) return arg;
         if (typeof arg !== 'bigint' && !(typeof arg === 'object' && arg !== null && 'num' in arg)) {
