@@ -2,7 +2,6 @@
 
 import argparse
 import csv
-import importlib.util
 import re
 from pathlib import Path
 
@@ -21,7 +20,7 @@ def parameters(args):
     """Read the fixed-size C ABI shapes supported by this generator."""
     found = []
     for arg in args.split(", "):
-        match = re.fullmatch(r"(const )?(double|int32_t|size_t) (\w+)(?:\[(\d+)\])?", arg)
+        match = re.fullmatch(r"(const )?(double|int32_t|size_t) \*?(\w+)(?:\[(\d+)\])?", arg)
         if not match:
             return []
         found.append((match[3], match[2], int(match[4] or 0), bool(match[1])))
@@ -73,7 +72,7 @@ def wrapper(name, params, form, *, exact):
                   "        // SAFETY: out is writable and non-null.", "        unsafe { out.write(value) };", "        Ok(0)"]
     else:
         lines += ["        // SAFETY: converted stack arrays and caller output are valid and disjoint.",
-                  f"        Ok(unsafe {{ super::{name}({', '.join(call_args)}, out, detail) }})"]
+                  f"        Ok(unsafe {{ {name}({', '.join(call_args)}, out.cast(), detail) }})"]
     lines += ["    })();", "    match result {", "        Ok(code) => code,", "        Err(fault) => {",
               "            // SAFETY: detail is null or a separate writable struct.",
               "            unsafe { finish(Err(fault), detail) }", "        }", "    }", "}", ""]

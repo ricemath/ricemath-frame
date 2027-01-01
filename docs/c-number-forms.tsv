@@ -1,7 +1,7 @@
 module	function	form	c_name	reason
 band	half_bandwidth	f32	rm_frame_half_bandwidth_f32	
-band	half_bandwidth	ratio	-	the present model or variable-length workspace ABI cannot carry this form without conversion storage
-band	half_bandwidth	i64	-	the present model or variable-length workspace ABI cannot carry this form without conversion storage
+band	half_bandwidth	ratio	rm_frame_half_bandwidth_ratio	
+band	half_bandwidth	i64	rm_frame_half_bandwidth_i64	
 band	band_from_dense	f32	rm_frame_band_from_dense_f32	
 band	band_from_dense	ratio	-	not offered by the shared index: ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do
 band	band_from_dense	i64	-	not offered by the shared index: ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do
@@ -102,8 +102,8 @@ frame3d	solve_p_delta_gs	f32	-	no plain C binding; this form has no C model or w
 frame3d	solve_p_delta_gs	ratio	-	not offered by the shared index: ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do
 frame3d	solve_p_delta_gs	i64	-	not offered by the shared index: ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do
 frame3d	amplify_p_delta_af	f32	rm_frame_frame3d_amplify_p_delta_af_f32	
-frame3d	amplify_p_delta_af	ratio	-	the present model or variable-length workspace ABI cannot carry this form without conversion storage
-frame3d	amplify_p_delta_af	i64	-	the present model or variable-length workspace ABI cannot carry this form without conversion storage
+frame3d	amplify_p_delta_af	ratio	rm_frame_frame3d_amplify_p_delta_af_ratio	
+frame3d	amplify_p_delta_af	i64	rm_frame_frame3d_amplify_p_delta_af_i64	
 frame3d	member_end_forces	f32	-	no plain C binding; this form has no C model or workspace ABI
 frame3d	member_end_forces	ratio	-	no plain C binding; this form has no C model or workspace ABI
 frame3d	member_end_forces	i64	-	no plain C binding; this form has no C model or workspace ABI

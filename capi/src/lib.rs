@@ -8,6 +8,7 @@
 use core::ffi::c_char;
 
 pub mod uncertain;
+#[rustfmt::skip]
 mod number_forms;
 pub use number_forms::*;
 use ricemath_frame::{Error, Release};

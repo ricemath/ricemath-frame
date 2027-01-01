@@ -52,6 +52,66 @@ fn narrow(value: Fraction, inputs: &[&str]) -> Result<RmRatio, Fault> {
     Ok(RmRatio { num: i64::try_from(value.numer()).map_err(|_| failure())?,
         den: i64::try_from(value.denom()).map_err(|_| failure())? })
 }
+/// `rm_frame_half_bandwidth` with ratio inputs.
+/// # Safety
+/// Pointers are aligned, valid for their declared arrays, and disjoint.
+/// `detail` is null or points to a separate writable detail struct.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_frame_half_bandwidth_ratio(
+    a: RmRatio,
+    a_len: usize,
+    n: usize,
+    out: *mut f64,
+    detail: *mut RmFrameErrorDetail,
+) -> i32 {
+    let inputs = &["a", "a_len", "n", "out"];
+    let result = (|| {
+        if out.is_null() {
+            return Err(null("out", inputs));
+        }
+        let a = real(a, "a", inputs)?;
+        // SAFETY: converted stack arrays and caller output are valid and disjoint.
+        Ok(unsafe { rm_frame_half_bandwidth(a, a_len, n, out.cast(), detail) })
+    })();
+    match result {
+        Ok(code) => code,
+        Err(fault) => {
+            // SAFETY: detail is null or a separate writable struct.
+            unsafe { finish(Err(fault), detail) }
+        }
+    }
+}
+
+/// `rm_frame_half_bandwidth` with i64 inputs.
+/// # Safety
+/// Pointers are aligned, valid for their declared arrays, and disjoint.
+/// `detail` is null or points to a separate writable detail struct.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_frame_half_bandwidth_i64(
+    a: i64,
+    a_len: usize,
+    n: usize,
+    out: *mut f64,
+    detail: *mut RmFrameErrorDetail,
+) -> i32 {
+    let inputs = &["a", "a_len", "n", "out"];
+    let result = (|| {
+        if out.is_null() {
+            return Err(null("out", inputs));
+        }
+        let a = real(a, "a", inputs)?;
+        // SAFETY: converted stack arrays and caller output are valid and disjoint.
+        Ok(unsafe { rm_frame_half_bandwidth(a, a_len, n, out.cast(), detail) })
+    })();
+    match result {
+        Ok(code) => code,
+        Err(fault) => {
+            // SAFETY: detail is null or a separate writable struct.
+            unsafe { finish(Err(fault), detail) }
+        }
+    }
+}
+
 /// `rm_frame_section_forces` with ratio inputs.
 /// # Safety
 /// Pointers are aligned, valid for their declared arrays, and disjoint.
@@ -85,7 +145,7 @@ pub unsafe extern "C" fn rm_frame_section_forces_ratio(
         let l = real(l, "l", inputs)?;
         let x = real(x, "x", inputs)?;
         // SAFETY: converted stack arrays and caller output are valid and disjoint.
-        Ok(unsafe { super::rm_frame_section_forces(&raw const q, w, n, l, x, out, detail) })
+        Ok(unsafe { rm_frame_section_forces(&raw const q, w, n, l, x, out.cast(), detail) })
     })();
     match result {
         Ok(code) => code,
@@ -129,7 +189,7 @@ pub unsafe extern "C" fn rm_frame_section_forces_i64(
         let l = real(l, "l", inputs)?;
         let x = real(x, "x", inputs)?;
         // SAFETY: converted stack arrays and caller output are valid and disjoint.
-        Ok(unsafe { super::rm_frame_section_forces(&raw const q, w, n, l, x, out, detail) })
+        Ok(unsafe { rm_frame_section_forces(&raw const q, w, n, l, x, out.cast(), detail) })
     })();
     match result {
         Ok(code) => code,
@@ -175,7 +235,7 @@ pub unsafe extern "C" fn rm_frame_section_deflection_ratio(
         let l = real(l, "l", inputs)?;
         let x = real(x, "x", inputs)?;
         // SAFETY: converted stack arrays and caller output are valid and disjoint.
-        Ok(unsafe { super::rm_frame_section_deflection(&raw const d, e, i, w, l, x, out, detail) })
+        Ok(unsafe { rm_frame_section_deflection(&raw const d, e, i, w, l, x, out.cast(), detail) })
     })();
     match result {
         Ok(code) => code,
@@ -221,7 +281,7 @@ pub unsafe extern "C" fn rm_frame_section_deflection_i64(
         let l = real(l, "l", inputs)?;
         let x = real(x, "x", inputs)?;
         // SAFETY: converted stack arrays and caller output are valid and disjoint.
-        Ok(unsafe { super::rm_frame_section_deflection(&raw const d, e, i, w, l, x, out, detail) })
+        Ok(unsafe { rm_frame_section_deflection(&raw const d, e, i, w, l, x, out.cast(), detail) })
     })();
     match result {
         Ok(code) => code,
@@ -265,7 +325,7 @@ pub unsafe extern "C" fn rm_frame_section_forces_point_ratio(
         let l = real(l, "l", inputs)?;
         let x = real(x, "x", inputs)?;
         // SAFETY: converted stack arrays and caller output are valid and disjoint.
-        Ok(unsafe { super::rm_frame_section_forces_point(&raw const q, p, a, l, x, out, detail) })
+        Ok(unsafe { rm_frame_section_forces_point(&raw const q, p, a, l, x, out.cast(), detail) })
     })();
     match result {
         Ok(code) => code,
@@ -309,7 +369,7 @@ pub unsafe extern "C" fn rm_frame_section_forces_point_i64(
         let l = real(l, "l", inputs)?;
         let x = real(x, "x", inputs)?;
         // SAFETY: converted stack arrays and caller output are valid and disjoint.
-        Ok(unsafe { super::rm_frame_section_forces_point(&raw const q, p, a, l, x, out, detail) })
+        Ok(unsafe { rm_frame_section_forces_point(&raw const q, p, a, l, x, out.cast(), detail) })
     })();
     match result {
         Ok(code) => code,
@@ -357,7 +417,7 @@ pub unsafe extern "C" fn rm_frame_section_forces_linear_ratio(
         let l = real(l, "l", inputs)?;
         let x = real(x, "x", inputs)?;
         // SAFETY: converted stack arrays and caller output are valid and disjoint.
-        Ok(unsafe { super::rm_frame_section_forces_linear(&raw const q, w1, w2, a, b, l, x, out, detail) })
+        Ok(unsafe { rm_frame_section_forces_linear(&raw const q, w1, w2, a, b, l, x, out.cast(), detail) })
     })();
     match result {
         Ok(code) => code,
@@ -405,7 +465,7 @@ pub unsafe extern "C" fn rm_frame_section_forces_linear_i64(
         let l = real(l, "l", inputs)?;
         let x = real(x, "x", inputs)?;
         // SAFETY: converted stack arrays and caller output are valid and disjoint.
-        Ok(unsafe { super::rm_frame_section_forces_linear(&raw const q, w1, w2, a, b, l, x, out, detail) })
+        Ok(unsafe { rm_frame_section_forces_linear(&raw const q, w1, w2, a, b, l, x, out.cast(), detail) })
     })();
     match result {
         Ok(code) => code,
@@ -449,7 +509,7 @@ pub unsafe extern "C" fn rm_frame_section_forces_couple_ratio(
         let l = real(l, "l", inputs)?;
         let x = real(x, "x", inputs)?;
         // SAFETY: converted stack arrays and caller output are valid and disjoint.
-        Ok(unsafe { super::rm_frame_section_forces_couple(&raw const q, m, a, l, x, out, detail) })
+        Ok(unsafe { rm_frame_section_forces_couple(&raw const q, m, a, l, x, out.cast(), detail) })
     })();
     match result {
         Ok(code) => code,
@@ -493,7 +553,7 @@ pub unsafe extern "C" fn rm_frame_section_forces_couple_i64(
         let l = real(l, "l", inputs)?;
         let x = real(x, "x", inputs)?;
         // SAFETY: converted stack arrays and caller output are valid and disjoint.
-        Ok(unsafe { super::rm_frame_section_forces_couple(&raw const q, m, a, l, x, out, detail) })
+        Ok(unsafe { rm_frame_section_forces_couple(&raw const q, m, a, l, x, out.cast(), detail) })
     })();
     match result {
         Ok(code) => code,
@@ -541,7 +601,7 @@ pub unsafe extern "C" fn rm_frame_section_deflection_point_ratio(
         let l = real(l, "l", inputs)?;
         let x = real(x, "x", inputs)?;
         // SAFETY: converted stack arrays and caller output are valid and disjoint.
-        Ok(unsafe { super::rm_frame_section_deflection_point(&raw const d, e, i, p, a, l, x, out, detail) })
+        Ok(unsafe { rm_frame_section_deflection_point(&raw const d, e, i, p, a, l, x, out.cast(), detail) })
     })();
     match result {
         Ok(code) => code,
@@ -589,7 +649,7 @@ pub unsafe extern "C" fn rm_frame_section_deflection_point_i64(
         let l = real(l, "l", inputs)?;
         let x = real(x, "x", inputs)?;
         // SAFETY: converted stack arrays and caller output are valid and disjoint.
-        Ok(unsafe { super::rm_frame_section_deflection_point(&raw const d, e, i, p, a, l, x, out, detail) })
+        Ok(unsafe { rm_frame_section_deflection_point(&raw const d, e, i, p, a, l, x, out.cast(), detail) })
     })();
     match result {
         Ok(code) => code,
@@ -637,7 +697,7 @@ pub unsafe extern "C" fn rm_frame_section_deflection_couple_ratio(
         let l = real(l, "l", inputs)?;
         let x = real(x, "x", inputs)?;
         // SAFETY: converted stack arrays and caller output are valid and disjoint.
-        Ok(unsafe { super::rm_frame_section_deflection_couple(&raw const d, e, i, m, a, l, x, out, detail) })
+        Ok(unsafe { rm_frame_section_deflection_couple(&raw const d, e, i, m, a, l, x, out.cast(), detail) })
     })();
     match result {
         Ok(code) => code,
@@ -685,7 +745,7 @@ pub unsafe extern "C" fn rm_frame_section_deflection_couple_i64(
         let l = real(l, "l", inputs)?;
         let x = real(x, "x", inputs)?;
         // SAFETY: converted stack arrays and caller output are valid and disjoint.
-        Ok(unsafe { super::rm_frame_section_deflection_couple(&raw const d, e, i, m, a, l, x, out, detail) })
+        Ok(unsafe { rm_frame_section_deflection_couple(&raw const d, e, i, m, a, l, x, out.cast(), detail) })
     })();
     match result {
         Ok(code) => code,
@@ -739,7 +799,7 @@ pub unsafe extern "C" fn rm_frame_section_deflection_linear_ratio(
         let l = real(l, "l", inputs)?;
         let x = real(x, "x", inputs)?;
         // SAFETY: converted stack arrays and caller output are valid and disjoint.
-        Ok(unsafe { super::rm_frame_section_deflection_linear(&raw const d, e, i, &raw const load, l, x, out, detail) })
+        Ok(unsafe { rm_frame_section_deflection_linear(&raw const d, e, i, &raw const load, l, x, out.cast(), detail) })
     })();
     match result {
         Ok(code) => code,
@@ -793,7 +853,7 @@ pub unsafe extern "C" fn rm_frame_section_deflection_linear_i64(
         let l = real(l, "l", inputs)?;
         let x = real(x, "x", inputs)?;
         // SAFETY: converted stack arrays and caller output are valid and disjoint.
-        Ok(unsafe { super::rm_frame_section_deflection_linear(&raw const d, e, i, &raw const load, l, x, out, detail) })
+        Ok(unsafe { rm_frame_section_deflection_linear(&raw const d, e, i, &raw const load, l, x, out.cast(), detail) })
     })();
     match result {
         Ok(code) => code,
@@ -827,7 +887,7 @@ pub unsafe extern "C" fn rm_frame_frame_local_stiffness_ratio(
         let i = real(i, "i", inputs)?;
         let l = real(l, "l", inputs)?;
         // SAFETY: converted stack arrays and caller output are valid and disjoint.
-        Ok(unsafe { super::rm_frame_frame_local_stiffness(e, a, i, l, out, detail) })
+        Ok(unsafe { rm_frame_frame_local_stiffness(e, a, i, l, out.cast(), detail) })
     })();
     match result {
         Ok(code) => code,
@@ -861,7 +921,7 @@ pub unsafe extern "C" fn rm_frame_frame_local_stiffness_i64(
         let i = real(i, "i", inputs)?;
         let l = real(l, "l", inputs)?;
         // SAFETY: converted stack arrays and caller output are valid and disjoint.
-        Ok(unsafe { super::rm_frame_frame_local_stiffness(e, a, i, l, out, detail) })
+        Ok(unsafe { rm_frame_frame_local_stiffness(e, a, i, l, out.cast(), detail) })
     })();
     match result {
         Ok(code) => code,
@@ -913,7 +973,7 @@ pub unsafe extern "C" fn rm_frame_frame_global_stiffness_ratio(
             *dest = real(source, "end", inputs)?;
         }
         // SAFETY: converted stack arrays and caller output are valid and disjoint.
-        Ok(unsafe { super::rm_frame_frame_global_stiffness(e, a, i, &raw const start, &raw const end, out, detail) })
+        Ok(unsafe { rm_frame_frame_global_stiffness(e, a, i, &raw const start, &raw const end, out.cast(), detail) })
     })();
     match result {
         Ok(code) => code,
@@ -965,7 +1025,7 @@ pub unsafe extern "C" fn rm_frame_frame_global_stiffness_i64(
             *dest = real(source, "end", inputs)?;
         }
         // SAFETY: converted stack arrays and caller output are valid and disjoint.
-        Ok(unsafe { super::rm_frame_frame_global_stiffness(e, a, i, &raw const start, &raw const end, out, detail) })
+        Ok(unsafe { rm_frame_frame_global_stiffness(e, a, i, &raw const start, &raw const end, out.cast(), detail) })
     })();
     match result {
         Ok(code) => code,
@@ -1015,7 +1075,7 @@ pub unsafe extern "C" fn rm_frame_truss_global_stiffness_ratio(
             *dest = real(source, "end", inputs)?;
         }
         // SAFETY: converted stack arrays and caller output are valid and disjoint.
-        Ok(unsafe { super::rm_frame_truss_global_stiffness(e, a, &raw const start, &raw const end, out, detail) })
+        Ok(unsafe { rm_frame_truss_global_stiffness(e, a, &raw const start, &raw const end, out.cast(), detail) })
     })();
     match result {
         Ok(code) => code,
@@ -1065,7 +1125,7 @@ pub unsafe extern "C" fn rm_frame_truss_global_stiffness_i64(
             *dest = real(source, "end", inputs)?;
         }
         // SAFETY: converted stack arrays and caller output are valid and disjoint.
-        Ok(unsafe { super::rm_frame_truss_global_stiffness(e, a, &raw const start, &raw const end, out, detail) })
+        Ok(unsafe { rm_frame_truss_global_stiffness(e, a, &raw const start, &raw const end, out.cast(), detail) })
     })();
     match result {
         Ok(code) => code,
@@ -1095,7 +1155,7 @@ pub unsafe extern "C" fn rm_frame_frame_local_geometric_stiffness_ratio(
         let n = real(n, "n", inputs)?;
         let l = real(l, "l", inputs)?;
         // SAFETY: converted stack arrays and caller output are valid and disjoint.
-        Ok(unsafe { super::rm_frame_frame_local_geometric_stiffness(n, l, out, detail) })
+        Ok(unsafe { rm_frame_frame_local_geometric_stiffness(n, l, out.cast(), detail) })
     })();
     match result {
         Ok(code) => code,
@@ -1125,7 +1185,7 @@ pub unsafe extern "C" fn rm_frame_frame_local_geometric_stiffness_i64(
         let n = real(n, "n", inputs)?;
         let l = real(l, "l", inputs)?;
         // SAFETY: converted stack arrays and caller output are valid and disjoint.
-        Ok(unsafe { super::rm_frame_frame_local_geometric_stiffness(n, l, out, detail) })
+        Ok(unsafe { rm_frame_frame_local_geometric_stiffness(n, l, out.cast(), detail) })
     })();
     match result {
         Ok(code) => code,
@@ -1173,7 +1233,7 @@ pub unsafe extern "C" fn rm_frame_frame_global_geometric_stiffness_ratio(
             *dest = real(source, "end", inputs)?;
         }
         // SAFETY: converted stack arrays and caller output are valid and disjoint.
-        Ok(unsafe { super::rm_frame_frame_global_geometric_stiffness(n, &raw const start, &raw const end, out, detail) })
+        Ok(unsafe { rm_frame_frame_global_geometric_stiffness(n, &raw const start, &raw const end, out.cast(), detail) })
     })();
     match result {
         Ok(code) => code,
@@ -1221,7 +1281,7 @@ pub unsafe extern "C" fn rm_frame_frame_global_geometric_stiffness_i64(
             *dest = real(source, "end", inputs)?;
         }
         // SAFETY: converted stack arrays and caller output are valid and disjoint.
-        Ok(unsafe { super::rm_frame_frame_global_geometric_stiffness(n, &raw const start, &raw const end, out, detail) })
+        Ok(unsafe { rm_frame_frame_global_geometric_stiffness(n, &raw const start, &raw const end, out.cast(), detail) })
     })();
     match result {
         Ok(code) => code,
@@ -1251,7 +1311,7 @@ pub unsafe extern "C" fn rm_frame_fef_uniform_ratio(
         let w = real(w, "w", inputs)?;
         let l = real(l, "l", inputs)?;
         // SAFETY: converted stack arrays and caller output are valid and disjoint.
-        Ok(unsafe { super::rm_frame_fef_uniform(w, l, out, detail) })
+        Ok(unsafe { rm_frame_fef_uniform(w, l, out.cast(), detail) })
     })();
     match result {
         Ok(code) => code,
@@ -1281,7 +1341,7 @@ pub unsafe extern "C" fn rm_frame_fef_uniform_i64(
         let w = real(w, "w", inputs)?;
         let l = real(l, "l", inputs)?;
         // SAFETY: converted stack arrays and caller output are valid and disjoint.
-        Ok(unsafe { super::rm_frame_fef_uniform(w, l, out, detail) })
+        Ok(unsafe { rm_frame_fef_uniform(w, l, out.cast(), detail) })
     })();
     match result {
         Ok(code) => code,
@@ -1315,7 +1375,7 @@ pub unsafe extern "C" fn rm_frame_fef_partial_uniform_ratio(
         let b = real(b, "b", inputs)?;
         let l = real(l, "l", inputs)?;
         // SAFETY: converted stack arrays and caller output are valid and disjoint.
-        Ok(unsafe { super::rm_frame_fef_partial_uniform(w, a, b, l, out, detail) })
+        Ok(unsafe { rm_frame_fef_partial_uniform(w, a, b, l, out.cast(), detail) })
     })();
     match result {
         Ok(code) => code,
@@ -1349,7 +1409,7 @@ pub unsafe extern "C" fn rm_frame_fef_partial_uniform_i64(
         let b = real(b, "b", inputs)?;
         let l = real(l, "l", inputs)?;
         // SAFETY: converted stack arrays and caller output are valid and disjoint.
-        Ok(unsafe { super::rm_frame_fef_partial_uniform(w, a, b, l, out, detail) })
+        Ok(unsafe { rm_frame_fef_partial_uniform(w, a, b, l, out.cast(), detail) })
     })();
     match result {
         Ok(code) => code,
@@ -1381,7 +1441,7 @@ pub unsafe extern "C" fn rm_frame_fef_point_ratio(
         let a = real(a, "a", inputs)?;
         let l = real(l, "l", inputs)?;
         // SAFETY: converted stack arrays and caller output are valid and disjoint.
-        Ok(unsafe { super::rm_frame_fef_point(p, a, l, out, detail) })
+        Ok(unsafe { rm_frame_fef_point(p, a, l, out.cast(), detail) })
     })();
     match result {
         Ok(code) => code,
@@ -1413,7 +1473,7 @@ pub unsafe extern "C" fn rm_frame_fef_point_i64(
         let a = real(a, "a", inputs)?;
         let l = real(l, "l", inputs)?;
         // SAFETY: converted stack arrays and caller output are valid and disjoint.
-        Ok(unsafe { super::rm_frame_fef_point(p, a, l, out, detail) })
+        Ok(unsafe { rm_frame_fef_point(p, a, l, out.cast(), detail) })
     })();
     match result {
         Ok(code) => code,
@@ -1445,7 +1505,7 @@ pub unsafe extern "C" fn rm_frame_fef_couple_ratio(
         let a = real(a, "a", inputs)?;
         let l = real(l, "l", inputs)?;
         // SAFETY: converted stack arrays and caller output are valid and disjoint.
-        Ok(unsafe { super::rm_frame_fef_couple(m, a, l, out, detail) })
+        Ok(unsafe { rm_frame_fef_couple(m, a, l, out.cast(), detail) })
     })();
     match result {
         Ok(code) => code,
@@ -1477,7 +1537,7 @@ pub unsafe extern "C" fn rm_frame_fef_couple_i64(
         let a = real(a, "a", inputs)?;
         let l = real(l, "l", inputs)?;
         // SAFETY: converted stack arrays and caller output are valid and disjoint.
-        Ok(unsafe { super::rm_frame_fef_couple(m, a, l, out, detail) })
+        Ok(unsafe { rm_frame_fef_couple(m, a, l, out.cast(), detail) })
     })();
     match result {
         Ok(code) => code,
@@ -1517,7 +1577,7 @@ pub unsafe extern "C" fn rm_frame_frame3d_local_stiffness_ratio(
         let j = real(j, "j", inputs)?;
         let l = real(l, "l", inputs)?;
         // SAFETY: converted stack arrays and caller output are valid and disjoint.
-        Ok(unsafe { super::rm_frame_frame3d_local_stiffness(e, g, area, iy, iz, j, l, out, detail) })
+        Ok(unsafe { rm_frame_frame3d_local_stiffness(e, g, area, iy, iz, j, l, out.cast(), detail) })
     })();
     match result {
         Ok(code) => code,
@@ -1557,7 +1617,77 @@ pub unsafe extern "C" fn rm_frame_frame3d_local_stiffness_i64(
         let j = real(j, "j", inputs)?;
         let l = real(l, "l", inputs)?;
         // SAFETY: converted stack arrays and caller output are valid and disjoint.
-        Ok(unsafe { super::rm_frame_frame3d_local_stiffness(e, g, area, iy, iz, j, l, out, detail) })
+        Ok(unsafe { rm_frame_frame3d_local_stiffness(e, g, area, iy, iz, j, l, out.cast(), detail) })
+    })();
+    match result {
+        Ok(code) => code,
+        Err(fault) => {
+            // SAFETY: detail is null or a separate writable struct.
+            unsafe { finish(Err(fault), detail) }
+        }
+    }
+}
+
+/// `rm_frame_frame3d_amplify_p_delta_af` with ratio inputs.
+/// # Safety
+/// Pointers are aligned, valid for their declared arrays, and disjoint.
+/// `detail` is null or points to a separate writable detail struct.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_frame_frame3d_amplify_p_delta_af_ratio(
+    first_order: RmRatio,
+    p: RmRatio,
+    p_cr: RmRatio,
+    out: *mut RmRatio,
+    detail: *mut RmFrameErrorDetail,
+) -> i32 {
+    let inputs = &["first_order", "p", "p_cr", "out"];
+    let result = (|| {
+        if out.is_null() {
+            return Err(null("out", inputs));
+        }
+        let first_order = fraction(first_order, "first_order", inputs)?;
+        let p = fraction(p, "p", inputs)?;
+        let p_cr = fraction(p_cr, "p_cr", inputs)?;
+        let value = invoke(inputs, || ricemath_frame::frame3d::amplify_p_delta_af_ratio(first_order, p, p_cr))?;
+        let value = narrow(value, inputs)?;
+        // SAFETY: out is writable and non-null.
+        unsafe { out.write(value) };
+        Ok(0)
+    })();
+    match result {
+        Ok(code) => code,
+        Err(fault) => {
+            // SAFETY: detail is null or a separate writable struct.
+            unsafe { finish(Err(fault), detail) }
+        }
+    }
+}
+
+/// `rm_frame_frame3d_amplify_p_delta_af` with i64 inputs.
+/// # Safety
+/// Pointers are aligned, valid for their declared arrays, and disjoint.
+/// `detail` is null or points to a separate writable detail struct.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_frame_frame3d_amplify_p_delta_af_i64(
+    first_order: i64,
+    p: i64,
+    p_cr: i64,
+    out: *mut RmRatio,
+    detail: *mut RmFrameErrorDetail,
+) -> i32 {
+    let inputs = &["first_order", "p", "p_cr", "out"];
+    let result = (|| {
+        if out.is_null() {
+            return Err(null("out", inputs));
+        }
+        let first_order = fraction(first_order, "first_order", inputs)?;
+        let p = fraction(p, "p", inputs)?;
+        let p_cr = fraction(p_cr, "p_cr", inputs)?;
+        let value = invoke(inputs, || ricemath_frame::frame3d::amplify_p_delta_af_ratio(first_order, p, p_cr))?;
+        let value = narrow(value, inputs)?;
+        // SAFETY: out is writable and non-null.
+        unsafe { out.write(value) };
+        Ok(0)
     })();
     match result {
         Ok(code) => code,
@@ -1587,7 +1717,7 @@ pub unsafe extern "C" fn rm_frame_inclined_rotation_ratio(
         let cos = real(cos, "cos", inputs)?;
         let sin = real(sin, "sin", inputs)?;
         // SAFETY: converted stack arrays and caller output are valid and disjoint.
-        Ok(unsafe { super::rm_frame_inclined_rotation(cos, sin, out, detail) })
+        Ok(unsafe { rm_frame_inclined_rotation(cos, sin, out.cast(), detail) })
     })();
     match result {
         Ok(code) => code,
@@ -1617,7 +1747,7 @@ pub unsafe extern "C" fn rm_frame_inclined_rotation_i64(
         let cos = real(cos, "cos", inputs)?;
         let sin = real(sin, "sin", inputs)?;
         // SAFETY: converted stack arrays and caller output are valid and disjoint.
-        Ok(unsafe { super::rm_frame_inclined_rotation(cos, sin, out, detail) })
+        Ok(unsafe { rm_frame_inclined_rotation(cos, sin, out.cast(), detail) })
     })();
     match result {
         Ok(code) => code,
@@ -1667,7 +1797,7 @@ pub unsafe extern "C" fn rm_frame_local_load_ratio(
             *dest = real(source, "end", inputs)?;
         }
         // SAFETY: converted stack arrays and caller output are valid and disjoint.
-        Ok(unsafe { super::rm_frame_local_load(qx, qy, &raw const start, &raw const end, out, detail) })
+        Ok(unsafe { rm_frame_local_load(qx, qy, &raw const start, &raw const end, out.cast(), detail) })
     })();
     match result {
         Ok(code) => code,
@@ -1717,7 +1847,7 @@ pub unsafe extern "C" fn rm_frame_local_load_i64(
             *dest = real(source, "end", inputs)?;
         }
         // SAFETY: converted stack arrays and caller output are valid and disjoint.
-        Ok(unsafe { super::rm_frame_local_load(qx, qy, &raw const start, &raw const end, out, detail) })
+        Ok(unsafe { rm_frame_local_load(qx, qy, &raw const start, &raw const end, out.cast(), detail) })
     })();
     match result {
         Ok(code) => code,
@@ -1765,7 +1895,7 @@ pub unsafe extern "C" fn rm_frame_projected_load_ratio(
             *dest = real(source, "end", inputs)?;
         }
         // SAFETY: converted stack arrays and caller output are valid and disjoint.
-        Ok(unsafe { super::rm_frame_projected_load(qy, &raw const start, &raw const end, out, detail) })
+        Ok(unsafe { rm_frame_projected_load(qy, &raw const start, &raw const end, out.cast(), detail) })
     })();
     match result {
         Ok(code) => code,
@@ -1813,7 +1943,7 @@ pub unsafe extern "C" fn rm_frame_projected_load_i64(
             *dest = real(source, "end", inputs)?;
         }
         // SAFETY: converted stack arrays and caller output are valid and disjoint.
-        Ok(unsafe { super::rm_frame_projected_load(qy, &raw const start, &raw const end, out, detail) })
+        Ok(unsafe { rm_frame_projected_load(qy, &raw const start, &raw const end, out.cast(), detail) })
     })();
     match result {
         Ok(code) => code,
@@ -1848,7 +1978,7 @@ pub unsafe extern "C" fn rm_frame_released_local_stiffness_ratio(
         let i = real(i, "i", inputs)?;
         let l = real(l, "l", inputs)?;
         // SAFETY: converted stack arrays and caller output are valid and disjoint.
-        Ok(unsafe { super::rm_frame_released_local_stiffness(e, a, i, l, release, out, detail) })
+        Ok(unsafe { rm_frame_released_local_stiffness(e, a, i, l, release, out.cast(), detail) })
     })();
     match result {
         Ok(code) => code,
@@ -1883,7 +2013,7 @@ pub unsafe extern "C" fn rm_frame_released_local_stiffness_i64(
         let i = real(i, "i", inputs)?;
         let l = real(l, "l", inputs)?;
         // SAFETY: converted stack arrays and caller output are valid and disjoint.
-        Ok(unsafe { super::rm_frame_released_local_stiffness(e, a, i, l, release, out, detail) })
+        Ok(unsafe { rm_frame_released_local_stiffness(e, a, i, l, release, out.cast(), detail) })
     })();
     match result {
         Ok(code) => code,
@@ -1921,7 +2051,7 @@ pub unsafe extern "C" fn rm_frame_timoshenko_local_stiffness_ratio(
         let i = real(i, "i", inputs)?;
         let l = real(l, "l", inputs)?;
         // SAFETY: converted stack arrays and caller output are valid and disjoint.
-        Ok(unsafe { super::rm_frame_timoshenko_local_stiffness(e, g, a, a_shear, i, l, out, detail) })
+        Ok(unsafe { rm_frame_timoshenko_local_stiffness(e, g, a, a_shear, i, l, out.cast(), detail) })
     })();
     match result {
         Ok(code) => code,
@@ -1959,7 +2089,7 @@ pub unsafe extern "C" fn rm_frame_timoshenko_local_stiffness_i64(
         let i = real(i, "i", inputs)?;
         let l = real(l, "l", inputs)?;
         // SAFETY: converted stack arrays and caller output are valid and disjoint.
-        Ok(unsafe { super::rm_frame_timoshenko_local_stiffness(e, g, a, a_shear, i, l, out, detail) })
+        Ok(unsafe { rm_frame_timoshenko_local_stiffness(e, g, a, a_shear, i, l, out.cast(), detail) })
     })();
     match result {
         Ok(code) => code,
@@ -2015,7 +2145,7 @@ pub unsafe extern "C" fn rm_frame_timoshenko_global_stiffness_ratio(
             *dest = real(source, "end", inputs)?;
         }
         // SAFETY: converted stack arrays and caller output are valid and disjoint.
-        Ok(unsafe { super::rm_frame_timoshenko_global_stiffness(e, g, a, a_shear, i, &raw const start, &raw const end, out, detail) })
+        Ok(unsafe { rm_frame_timoshenko_global_stiffness(e, g, a, a_shear, i, &raw const start, &raw const end, out.cast(), detail) })
     })();
     match result {
         Ok(code) => code,
@@ -2071,7 +2201,7 @@ pub unsafe extern "C" fn rm_frame_timoshenko_global_stiffness_i64(
             *dest = real(source, "end", inputs)?;
         }
         // SAFETY: converted stack arrays and caller output are valid and disjoint.
-        Ok(unsafe { super::rm_frame_timoshenko_global_stiffness(e, g, a, a_shear, i, &raw const start, &raw const end, out, detail) })
+        Ok(unsafe { rm_frame_timoshenko_global_stiffness(e, g, a, a_shear, i, &raw const start, &raw const end, out.cast(), detail) })
     })();
     match result {
         Ok(code) => code,
@@ -2110,7 +2240,7 @@ pub unsafe extern "C" fn rm_frame_released_fixed_end_ratio(
             *dest = real(source, "fef", inputs)?;
         }
         // SAFETY: converted stack arrays and caller output are valid and disjoint.
-        Ok(unsafe { super::rm_frame_released_fixed_end(l, &raw const fef, release, out, detail) })
+        Ok(unsafe { rm_frame_released_fixed_end(l, &raw const fef, release, out.cast(), detail) })
     })();
     match result {
         Ok(code) => code,
@@ -2149,7 +2279,7 @@ pub unsafe extern "C" fn rm_frame_released_fixed_end_i64(
             *dest = real(source, "fef", inputs)?;
         }
         // SAFETY: converted stack arrays and caller output are valid and disjoint.
-        Ok(unsafe { super::rm_frame_released_fixed_end(l, &raw const fef, release, out, detail) })
+        Ok(unsafe { rm_frame_released_fixed_end(l, &raw const fef, release, out.cast(), detail) })
     })();
     match result {
         Ok(code) => code,
@@ -2187,7 +2317,7 @@ pub unsafe extern "C" fn rm_frame_spring_local_stiffness_ratio(
         let k1 = real(k1, "k1", inputs)?;
         let k2 = real(k2, "k2", inputs)?;
         // SAFETY: converted stack arrays and caller output are valid and disjoint.
-        Ok(unsafe { super::rm_frame_spring_local_stiffness(e, a, i, l, k1, k2, out, detail) })
+        Ok(unsafe { rm_frame_spring_local_stiffness(e, a, i, l, k1, k2, out.cast(), detail) })
     })();
     match result {
         Ok(code) => code,
@@ -2225,7 +2355,7 @@ pub unsafe extern "C" fn rm_frame_spring_local_stiffness_i64(
         let k1 = real(k1, "k1", inputs)?;
         let k2 = real(k2, "k2", inputs)?;
         // SAFETY: converted stack arrays and caller output are valid and disjoint.
-        Ok(unsafe { super::rm_frame_spring_local_stiffness(e, a, i, l, k1, k2, out, detail) })
+        Ok(unsafe { rm_frame_spring_local_stiffness(e, a, i, l, k1, k2, out.cast(), detail) })
     })();
     match result {
         Ok(code) => code,
@@ -2271,7 +2401,7 @@ pub unsafe extern "C" fn rm_frame_spring_fixed_end_ratio(
             *dest = real(source, "fef", inputs)?;
         }
         // SAFETY: converted stack arrays and caller output are valid and disjoint.
-        Ok(unsafe { super::rm_frame_spring_fixed_end(e, i, l, k1, k2, &raw const fef, out, detail) })
+        Ok(unsafe { rm_frame_spring_fixed_end(e, i, l, k1, k2, &raw const fef, out.cast(), detail) })
     })();
     match result {
         Ok(code) => code,
@@ -2317,7 +2447,7 @@ pub unsafe extern "C" fn rm_frame_spring_fixed_end_i64(
             *dest = real(source, "fef", inputs)?;
         }
         // SAFETY: converted stack arrays and caller output are valid and disjoint.
-        Ok(unsafe { super::rm_frame_spring_fixed_end(e, i, l, k1, k2, &raw const fef, out, detail) })
+        Ok(unsafe { rm_frame_spring_fixed_end(e, i, l, k1, k2, &raw const fef, out.cast(), detail) })
     })();
     match result {
         Ok(code) => code,
@@ -2357,7 +2487,7 @@ pub unsafe extern "C" fn rm_frame_fef_thermal_ratio(
         let dt_grad = real(dt_grad, "dt_grad", inputs)?;
         let depth = real(depth, "depth", inputs)?;
         // SAFETY: converted stack arrays and caller output are valid and disjoint.
-        Ok(unsafe { super::rm_frame_fef_thermal(e, a, i, alpha, dt, dt_grad, depth, out, detail) })
+        Ok(unsafe { rm_frame_fef_thermal(e, a, i, alpha, dt, dt_grad, depth, out.cast(), detail) })
     })();
     match result {
         Ok(code) => code,
@@ -2397,7 +2527,7 @@ pub unsafe extern "C" fn rm_frame_fef_thermal_i64(
         let dt_grad = real(dt_grad, "dt_grad", inputs)?;
         let depth = real(depth, "depth", inputs)?;
         // SAFETY: converted stack arrays and caller output are valid and disjoint.
-        Ok(unsafe { super::rm_frame_fef_thermal(e, a, i, alpha, dt, dt_grad, depth, out, detail) })
+        Ok(unsafe { rm_frame_fef_thermal(e, a, i, alpha, dt, dt_grad, depth, out.cast(), detail) })
     })();
     match result {
         Ok(code) => code,
@@ -2433,7 +2563,7 @@ pub unsafe extern "C" fn rm_frame_fef_linear_ratio(
         let b = real(b, "b", inputs)?;
         let l = real(l, "l", inputs)?;
         // SAFETY: converted stack arrays and caller output are valid and disjoint.
-        Ok(unsafe { super::rm_frame_fef_linear(w1, w2, a, b, l, out, detail) })
+        Ok(unsafe { rm_frame_fef_linear(w1, w2, a, b, l, out.cast(), detail) })
     })();
     match result {
         Ok(code) => code,
@@ -2469,7 +2599,7 @@ pub unsafe extern "C" fn rm_frame_fef_linear_i64(
         let b = real(b, "b", inputs)?;
         let l = real(l, "l", inputs)?;
         // SAFETY: converted stack arrays and caller output are valid and disjoint.
-        Ok(unsafe { super::rm_frame_fef_linear(w1, w2, a, b, l, out, detail) })
+        Ok(unsafe { rm_frame_fef_linear(w1, w2, a, b, l, out.cast(), detail) })
     })();
     match result {
         Ok(code) => code,
@@ -2499,7 +2629,7 @@ pub unsafe extern "C" fn rm_frame_fef_axial_uniform_ratio(
         let n = real(n, "n", inputs)?;
         let l = real(l, "l", inputs)?;
         // SAFETY: converted stack arrays and caller output are valid and disjoint.
-        Ok(unsafe { super::rm_frame_fef_axial_uniform(n, l, out, detail) })
+        Ok(unsafe { rm_frame_fef_axial_uniform(n, l, out.cast(), detail) })
     })();
     match result {
         Ok(code) => code,
@@ -2529,7 +2659,7 @@ pub unsafe extern "C" fn rm_frame_fef_axial_uniform_i64(
         let n = real(n, "n", inputs)?;
         let l = real(l, "l", inputs)?;
         // SAFETY: converted stack arrays and caller output are valid and disjoint.
-        Ok(unsafe { super::rm_frame_fef_axial_uniform(n, l, out, detail) })
+        Ok(unsafe { rm_frame_fef_axial_uniform(n, l, out.cast(), detail) })
     })();
     match result {
         Ok(code) => code,
@@ -2561,7 +2691,7 @@ pub unsafe extern "C" fn rm_frame_fef_axial_point_ratio(
         let a = real(a, "a", inputs)?;
         let l = real(l, "l", inputs)?;
         // SAFETY: converted stack arrays and caller output are valid and disjoint.
-        Ok(unsafe { super::rm_frame_fef_axial_point(p, a, l, out, detail) })
+        Ok(unsafe { rm_frame_fef_axial_point(p, a, l, out.cast(), detail) })
     })();
     match result {
         Ok(code) => code,
@@ -2593,7 +2723,7 @@ pub unsafe extern "C" fn rm_frame_fef_axial_point_i64(
         let a = real(a, "a", inputs)?;
         let l = real(l, "l", inputs)?;
         // SAFETY: converted stack arrays and caller output are valid and disjoint.
-        Ok(unsafe { super::rm_frame_fef_axial_point(p, a, l, out, detail) })
+        Ok(unsafe { rm_frame_fef_axial_point(p, a, l, out.cast(), detail) })
     })();
     match result {
         Ok(code) => code,
