@@ -1,0 +1,1 @@
+- Python plain names select checked integer and ratio inputs or NumPy single precision through generated number-form metadata; float calls keep the selected backend and existing results.

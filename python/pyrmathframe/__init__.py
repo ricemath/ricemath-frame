@@ -22,6 +22,7 @@ from ._errors import (
 )
 from ._functions import Release, public
 from ._native import LIB, LibraryNotFoundError
+from ._numbers import _install
 from ._uncertain import SPECS, NearLimitWarning, UncertainResult, wrap
 
 
@@ -54,6 +55,7 @@ _FUNCTIONS = {
     name: wrap(name, function) if name.removesuffix("_f32") in SPECS else function
     for name, function in _FUNCTIONS.items()
 }
+_FUNCTIONS = _install(_FUNCTIONS)
 globals().update(_FUNCTIONS)
 __version__: str = LIB.rm_frame_version().decode()
 __all__ = [
