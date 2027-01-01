@@ -163,7 +163,7 @@ class RemoteSurface:
                 raise RuntimeError(f"{self.binding} exited before replying to {name}")
             reply = json.loads(line)
             if "error" in reply:
-                raise getattr(frame, reply["error"])("binding error")
+                functions.check(["", "InvalidInputError", "UnstableError", "NoValueError"].index(reply["error"]), ErrorDetail())
             for arg, changed in zip(args, reply.get("args", []), strict=True):
                 if isinstance(arg, list) and changed is not None:
                     decoded = transform(changed, False)

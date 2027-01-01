@@ -15,8 +15,8 @@ import (
 )
 
 var functions = map[string]any{
- "frame_local_stiffness": frame.FrameLocalStiffness[float64],
- "frame_global_stiffness": frame.FrameGlobalStiffness[float64],
+ "frame_local_stiffness": frame.LocalStiffness[float64],
+ "frame_global_stiffness": frame.GlobalStiffness[float64],
  "truss_global_stiffness": frame.TrussGlobalStiffness[float64],
  "released_local_stiffness": frame.ReleasedLocalStiffness[float64],
  "released_fixed_end": frame.ReleasedFixedEnd[float64],
@@ -38,8 +38,8 @@ var functions = map[string]any{
  "section_deflection_point": frame.SectionDeflectionPoint[float64],
  "section_deflection_linear": frame.SectionDeflectionLinear[float64],
  "section_deflection_couple": frame.SectionDeflectionCouple[float64],
- "frame_local_geometric_stiffness": frame.FrameLocalGeometricStiffness[float64],
- "frame_global_geometric_stiffness": frame.FrameGlobalGeometricStiffness[float64],
+ "frame_local_geometric_stiffness": frame.LocalGeometricStiffness[float64],
+ "frame_global_geometric_stiffness": frame.GlobalGeometricStiffness[float64],
  "spring_local_stiffness": frame.SpringLocalStiffness[float64],
  "spring_fixed_end": frame.SpringFixedEnd[float64],
  "timoshenko_local_stiffness": frame.TimoshenkoLocalStiffness[float64],
@@ -71,6 +71,12 @@ func convert(x any, t reflect.Type) reflect.Value {
   }
  case reflect.Array, reflect.Slice:
   rows:=x.([]any)
+  if t.Kind()==reflect.Slice && t.Elem().Kind()==reflect.Array && len(rows)>0 {
+   if _,ok:=rows[0].(string); ok {
+    width:=t.Elem().Len(); grouped:=make([]any,len(rows)/width)
+    for i:=range grouped {grouped[i]=rows[i*width:(i+1)*width]};rows=grouped
+   }
+  }
   if t.Kind()==reflect.Slice { v.Set(reflect.MakeSlice(t,len(rows),len(rows))) }
   for i,row:=range rows { v.Index(i).Set(convert(row,t.Elem())) }
  case reflect.Bool:

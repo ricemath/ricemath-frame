@@ -9,8 +9,8 @@ fn run(binding: &str) {
         .filter(|(name, _)| name != "ldlt_spd")
         .collect();
     assert_eq!(calls.len(), 380);
-    let mut child = Command::new("python3")
-        .args(["-I", "tools/sverif/cross_run.py", binding])
+    let mut child = Command::new("timeout")
+        .args(["45s", "python3", "-I", "tools/sverif/cross_run.py", binding])
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
@@ -63,4 +63,9 @@ fn node_all_spec_functions_match_fresh_core_bits() {
 #[test]
 fn excel_all_spec_functions_match_fresh_core_bits() {
     run("excel");
+}
+
+#[test]
+fn octave_all_spec_functions_match_fresh_core_bits() {
+    run("octave");
 }

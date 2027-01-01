@@ -45,7 +45,7 @@ function invoke(name,args) {
     let arranged = actual;
     if (name.endsWith('imposed')) arranged = [actual[0],actual[2],actual[3]];
     arranged = arranged.map(v => Array.isArray(v) ? [v.flat(Infinity)] : v);
-    if (model) arranged = [...arranged, ...args.slice(name === 'frame_solve_p_delta' ? 4 : name.endsWith('imposed') ? 3 : name === 'frame_solve' || name === 'truss_solve' ? 1 : 2).map(v => [v])];
+    if (model) arranged = [...arranged, ...args.slice(name === 'frame_solve_p_delta' ? 3 : name.endsWith('imposed') ? 3 : name === 'frame_solve' || name === 'truss_solve' ? 1 : 2).map(v => [v])];
     output = functions[name](...arranged).flat(Infinity);
   } else output = [...module.f64.call(name,actual)];
   if (model) {
