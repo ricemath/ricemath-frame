@@ -11,6 +11,7 @@ from functools import wraps
 from typing import TYPE_CHECKING
 
 from ._errors import check
+from ._functions import _KINDS
 from ._native import LIB, ErrorDetail
 from ._number_data import SPECS
 
@@ -123,10 +124,78 @@ def _wrap(name: str, plain: Callable, single: Callable) -> Callable:
     return call
 
 
+def _model_reals(model: dict, convert: Callable) -> dict:
+    result = dict(model)
+    for key, rows in model.items():
+        converted = []
+        for row in rows:
+            if key == "nodes":
+                converted.append(_map(row, convert))
+            elif key in {"bars", "members"}:
+                stop = len(row) - (key == "members")
+                converted.append((*row[:2], *(_map(v, convert) for v in row[2:stop]), *row[stop:]))
+            elif key == "supports":
+                converted.append((row[0], row[1], _map(row[2], convert)))
+            else:
+                converted.append((row[0], _map(row[1], convert)))
+        result[key] = converted
+    return result
+
+
+def _generic(name: str, plain: Callable, single: Callable) -> Callable:
+    signature = inspect.signature(plain)
+    kinds = _KINDS.get(name, ("",))[0]
+    if not kinds:
+        kinds = {
+            "frame3d_combine": "RR",
+            "inclined_restrain": "RRnff",
+            "inclined_restore": "Rnff",
+            "half_bandwidth": "Rn",
+            "band_from_dense": "Rnn",
+            "band_ldlt_solve": "RnR",
+        }.get(name, "")
+
+    @wraps(plain)
+    def call(*args: object, **kwargs: object) -> object:
+        bound = signature.bind(*args, **kwargs)
+        values = list(bound.arguments.values())
+        leaves = []
+
+        def collect(value: object) -> object:
+            leaves.append(value)
+            return value
+
+        for kind, value in zip(kinds, values, strict=True):
+            if kind == "P":
+                _model_reals(value, collect)
+            elif kind in "fpvhtMR":
+                _map(value, collect)
+        if any(isinstance(v, bool) for v in leaves):
+            message = "bool is not a real argument"
+            raise TypeError(message)
+        if leaves and all(_float32(v) for v in leaves):
+            if any(not math.isfinite(float(v)) for v in leaves):
+                message = "argument is outside the finite f32 range"
+                raise ValueError(message)
+            return single(*values)
+        if any(isinstance(v, (int, Fraction)) for v in leaves):
+            for i, kind in enumerate(kinds):
+                if kind == "P":
+                    values[i] = _model_reals(values[i], _checked)
+                elif kind in "fpvhtMR":
+                    values[i] = _map(values[i], _checked)
+            return plain(*values)
+        return plain(*args, **kwargs)
+
+    call.__wrapped__ = getattr(plain, "__wrapped__", plain)
+    return call
+
+
 def _install(functions: dict) -> dict:
-    return {
-        name: _wrap(name, function, functions[name + "_f32"])
-        if name in SPECS and name + "_f32" in functions
-        else function
-        for name, function in functions.items()
-    }
+    result = dict(functions)
+    for name, function in functions.items():
+        if name + "_f32" not in functions:
+            continue
+        factory = _wrap if name in SPECS else _generic
+        result[name] = factory(name, function, functions[name + "_f32"])
+    return result
