@@ -29,7 +29,9 @@ def _float32(value: object) -> bool:
 
 
 def _leaves(value: object) -> list:
-    if isinstance(value, (list, tuple)) or (hasattr(value, "shape") and not _float32(value)):
+    if isinstance(value, (list, tuple)) or (
+        hasattr(value, "shape") and getattr(value, "ndim", 1) > 0
+    ):
         return [leaf for item in value for leaf in _leaves(item)]
     return [value]
 
@@ -46,7 +48,9 @@ def _checked(value: object) -> float:
 
 
 def _map(value: object, convert: Callable) -> object:
-    if isinstance(value, (list, tuple)) or (hasattr(value, "shape") and not _float32(value)):
+    if isinstance(value, (list, tuple)) or (
+        hasattr(value, "shape") and getattr(value, "ndim", 1) > 0
+    ):
         return tuple(_map(v, convert) for v in value)
     return convert(value)
 
