@@ -66,8 +66,6 @@ END = re.compile(r"^(# A step of a task|for \w+ in tools/gate\.d/|printf '\\nGAT
 
 def owner(name: str) -> str | None:
     """Return the language of a changed file, "" for a neutral file and None for each other file."""
-    if name.startswith(NEUTRAL):
-        return ""
     if name.startswith("tests/"):
         return RUST
     for lang, (_, folders, stems) in LANGUAGES.items():
@@ -80,7 +78,7 @@ def owner(name: str) -> str | None:
     support = support_owner(name)
     if support:
         return support
-    if name in {"AGENTS.md", "README.md"} or (
+    if name.startswith(NEUTRAL) or name in {"AGENTS.md", "README.md"} or (
         name.startswith("docs/") and name.endswith((".md", ".txt"))
     ):
         return ""
