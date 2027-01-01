@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Check the PHP package. Run from any directory. A missing php is the only skip.
+# Check the PHP package. Run from any directory. A missing php stops the gate.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-command -v php >/dev/null 2>&1 || { echo "SKIPPED: PHP: php is not installed, nothing was tested"; exit 0; }
+command -v php >/dev/null 2>&1 || { echo "MISSING TOOL: php" >&2; exit 1; }
 
 php -r 'exit(PHP_VERSION_ID >= 80200 ? 0 : 1);' || { echo "PHP is older than 8.2" >&2; exit 1; }
 php -r 'exit(extension_loaded("ffi") ? 0 : 1);' || { echo "PHP extension ffi is not loaded" >&2; exit 1; }

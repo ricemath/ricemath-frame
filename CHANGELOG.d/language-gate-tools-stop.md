@@ -1,0 +1,1 @@
+- The Kotlin, PHP, Swift and Visual Basic gate scripts stop with status 1 and name the missing tool (MISSING TOOL: kotlinc, php, swift, dotnet) instead of printing a skipped check. A new gate step, tools/gate.d/64-language-gate-tools.sh, checks this.
