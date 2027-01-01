@@ -38,7 +38,7 @@ fn invalid_ratios_and_unrepresentable_integers_are_rejected() {
 fn amplification_has_exact_fraction_output() {
     let result =
         ricemath_frame::frame3d::amplify_p_delta_af_ratio((1_i64, 3_i64), 1_i64, 3_i64).unwrap();
-    let expected = ricemath_frame::Fraction::new(1, 2).unwrap();
+    let expected = Fraction::new(1, 2).unwrap();
     assert_eq!(result, expected);
     assert!(ricemath_frame::frame3d::amplify_p_delta_af_ratio(1_i32, 3_i32, 3_i32).is_err());
 }
