@@ -207,7 +207,9 @@ function requireCoverage(candidate: Record<string, Bound>): void {
     "bandFromDense",
     "bandLdltSolve",
   ]);
-  for (const member of Object.keys(module.f64).filter((name): boolean => !excluded.has(name) && !/(?:F32|Ratio)$/.test(name))) {
+  for (const member of Object.keys(module.f64).filter(
+    (name): boolean => !excluded.has(name) && !/(?:F32|Ratio)$/.test(name),
+  )) {
     const name = member.replace(/[A-Z]/g, (c): string => `_${c.toLowerCase()}`);
     assert.equal(
       typeof candidate[name],
