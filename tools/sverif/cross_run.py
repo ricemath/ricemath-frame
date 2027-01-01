@@ -6,13 +6,15 @@ The Rust tests supply inputs and compare results. This runner computes no refere
 import ctypes
 import json
 import struct
-import subprocess
+import os
+from collections.abc import Callable, Iterator
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "python"))
 import pyrmathframe as frame
 from pyrmathframe import _functions as functions
+from pyrmathframe._functions import _KINDS, _convert
 from pyrmathframe._native import LIB, ErrorDetail
 
 
@@ -21,7 +23,7 @@ def bits(value: float) -> str:
     return str(struct.unpack("<Q", struct.pack("<d", value))[0])
 
 
-def flat(value: object):
+def flat(value: object) -> Iterator:
     """Flatten the binding's matrix or vector result in row order."""
     if isinstance(value, (list, tuple)):
         for item in value:
@@ -106,12 +108,12 @@ def evaluate(name: str, a: list) -> object:
 class CSurface:
     """Call the C exports directly, separately from public Python wrappers."""
 
-    def __getattr__(self, name: str):
+    def __getattr__(self, name: str) -> Callable:
         """Use the binding's ABI declarations, checking raw status and output buffers."""
 
-        def call(*args):
-            kinds, out = functions._KINDS[name]
-            converted, _keep, writes = functions._convert(
+        def call(*args: object) -> object:
+            kinds, out = _KINDS[name]
+            converted, _keep, writes = _convert(
                 name, kinds, functions.PARAMETERS[name], args, ctypes.c_double
             )
             detail = ErrorDetail()
@@ -127,12 +129,12 @@ class CSurface:
         return call
 
 
-def transform(value: object, encode: bool) -> object:
+def transform(value: object, *, encode: bool) -> object:
     """Recursively transport every number as binary64 bits in a JSON string."""
     if isinstance(value, dict):
-        return {key: transform(item, encode) for key, item in value.items()}
+        return {key: transform(item, encode=encode) for key, item in value.items()}
     if isinstance(value, (list, tuple)):
-        return [transform(item, encode) for item in value]
+        return [transform(item, encode=encode) for item in value]
     if value is None:
         return None
     return bits(float(value)) if encode else struct.unpack("<d", struct.pack("<Q", int(value)))[0]
@@ -144,7 +146,7 @@ class RemoteSurface:
     def __init__(self, binding: str) -> None:
         """Launch a binding adapter with piped, line-buffered transport."""
         commands = {
-            "go": ["go", "run", "../tools/sverif/cross_go.go"],
+            "go": ["go", "-C", "go", "run", "../tools/sverif/cross_go.go"],
             "perl": ["perl", "tools/sverif/cross_perl.pl"],
             "node": ["node", "tools/sverif/cross_node.mjs", "node"],
             "excel": ["node", "--experimental-strip-types", "tools/sverif/cross_node.mjs", "excel"],
@@ -158,24 +160,34 @@ class RemoteSurface:
                 "addpath('tools/sverif'); cross_octave()",
             ],
         }
-        self.process = subprocess.Popen(
-            commands[binding],
-            cwd="go" if binding == "go" else None,
-            stdin=subprocess.PIPE,
-            stdout=subprocess.PIPE,
-            text=True,
-            bufsize=1,
+        child_read, parent_write = os.pipe()
+        parent_read, child_write = os.pipe()
+        command = commands[binding]
+        self.pid = os.posix_spawnp(
+            command[0],
+            command,
+            dict(os.environ),
+            file_actions=[
+                (os.POSIX_SPAWN_DUP2, child_read, 0),
+                (os.POSIX_SPAWN_DUP2, child_write, 1),
+                (os.POSIX_SPAWN_CLOSE, parent_write),
+                (os.POSIX_SPAWN_CLOSE, parent_read),
+            ],
         )
+        os.close(child_read)
+        os.close(child_write)
+        self.input = os.fdopen(parent_write, "w", buffering=1)
+        self.output = os.fdopen(parent_read)
         self.binding = binding
 
-    def __getattr__(self, name: str):
+    def __getattr__(self, name: str) -> Callable:
         """Forward one public function call and copy its writable buffers back."""
 
-        def call(*args):
-            payload = json.dumps({"Name": name, "Args": transform(args, True)})
-            self.process.stdin.write(payload + "\n")
-            self.process.stdin.flush()
-            line = self.process.stdout.readline()
+        def call(*args: object) -> object:
+            payload = json.dumps({"Name": name, "Args": transform(args, encode=True)})
+            self.input.write(payload + "\n")
+            self.input.flush()
+            line = self.output.readline()
             if not line:
                 msg = f"{self.binding} exited before replying to {name}"
                 raise RuntimeError(msg)
@@ -189,9 +201,9 @@ class RemoteSurface:
                 )
             for arg, changed in zip(args, reply.get("args", []), strict=True):
                 if isinstance(arg, list) and changed is not None:
-                    decoded = transform(changed, False)
+                    decoded = transform(changed, encode=False)
                     arg[:] = list(flat(decoded))
-            return transform(reply.get("result"), False)
+            return transform(reply.get("result"), encode=False)
 
         return call
 

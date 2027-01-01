@@ -1,5 +1,7 @@
 function cross_octave()
     % Fresh-point transport through the public Octave wrappers.
+    page_screen_output(false);
+    page_output_immediately(true);
     addpath('matlab/src', 'matlab/generated', 'target/matlab');
     while true
         line = fgetl(stdin);
@@ -61,7 +63,7 @@ function cross_octave()
             end
             reply.args = changed;
         end
-        disp(jsonencode(reply));
+        fprintf(stdout, '%s\n', jsonencode(reply));
         fflush(stdout);
     end
 end

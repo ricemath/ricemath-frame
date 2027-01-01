@@ -27,7 +27,7 @@ fn run(binding: &str) {
     let mut input = String::new();
     for (name, a) in &calls {
         let bits: Vec<_> = a.iter().map(|v| v.to_bits().to_string()).collect();
-        input.push_str(&format!("{name}\t{}\n", bits.join(",")));
+        input.extend([name.as_str(), "\t", &bits.join(","), "\n"]);
     }
     let mut stdin = child.stdin.take().unwrap();
     let writer = std::thread::spawn(move || stdin.write_all(input.as_bytes()).unwrap());

@@ -1278,9 +1278,7 @@ fn python_run(calls: &[(String, Vec<f64>)]) -> Option<Vec<String>> {
     }
     child.stdin.take()?.write_all(input.as_bytes()).ok()?;
     let out = child.wait_with_output().ok()?;
-    if !out.status.success() {
-        panic!("Python binding failed: {}", String::from_utf8_lossy(&out.stderr));
-    }
+    assert!(out.status.success(), "Python binding failed: {}", String::from_utf8_lossy(&out.stderr));
     Some(
         String::from_utf8(out.stdout)
             .ok()?
