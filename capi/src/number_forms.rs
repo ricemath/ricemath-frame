@@ -1596,7 +1596,10 @@ pub unsafe extern "C" fn rm_frame_frame3d_amplify_p_delta_af_ratio(
         Ok(0)
     })();
     match result {
-        Ok(code) => code,
+        Ok(_) => { // the exact branch has not written detail yet
+            // SAFETY: detail is null or a separate writable struct.
+            unsafe { finish(Ok(()), detail) }
+        },
         Err(fault) => {
             // SAFETY: detail is null or a separate writable struct.
             unsafe { finish(Err(fault), detail) }
@@ -1632,7 +1635,10 @@ pub unsafe extern "C" fn rm_frame_frame3d_amplify_p_delta_af_i64(
         Ok(0)
     })();
     match result {
-        Ok(code) => code,
+        Ok(_) => { // the exact branch has not written detail yet
+            // SAFETY: detail is null or a separate writable struct.
+            unsafe { finish(Ok(()), detail) }
+        },
         Err(fault) => {
             // SAFETY: detail is null or a separate writable struct.
             unsafe { finish(Err(fault), detail) }

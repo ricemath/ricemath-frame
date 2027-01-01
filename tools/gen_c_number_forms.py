@@ -124,6 +124,26 @@ def wrapper(name: str, params: list[tuple[str, str, int, bool]], form: str, *, e
     return "\n".join(lines)
 
 
+def c_parameters(params: list, form: str, *, exact: bool) -> list[str]:
+    """Render input and output declarations for one C export."""
+    cparams = []
+    for p, kind, count, const in params:
+        ty = "rm_ratio" if kind == "double" and (p != "out" or exact) and form == "ratio" else kind
+        if kind == "double" and p != "out" and form == "i64":
+            ty = "int64_t"
+        if p == "out" and exact:
+            ty = "rm_ratio"
+        cparams.append(
+            ("const " if const else "")
+            + ty
+            + " "
+            + ("*" if p == "out" and not count else "")
+            + p
+            + (f"[{count}]" if count else "")
+        )
+    return cparams
+
+
 def generate() -> dict[Path, str]:
     """Return generated exports, declarations and coverage rows."""
     header = (ROOT / "capi/include/ricemath_frame.h").read_text()
@@ -156,25 +176,7 @@ def generate() -> dict[Path, str]:
             else:
                 exact = row["ratio"] == "exact"
                 exports.append(wrapper(base, params, form, exact=exact))
-                cparams = []
-                for p, kind, count, const in params:
-                    ty = (
-                        "rm_ratio"
-                        if kind == "double" and (p != "out" or exact) and form == "ratio"
-                        else kind
-                    )
-                    if kind == "double" and p != "out" and form == "i64":
-                        ty = "int64_t"
-                    if p == "out" and exact:
-                        ty = "rm_ratio"
-                    cparams.append(
-                        ("const " if const else "")
-                        + ty
-                        + " "
-                        + ("*" if p == "out" and not count else "")
-                        + p
-                        + (f"[{count}]" if count else "")
-                    )
+                cparams = c_parameters(params, form, exact=exact)
                 tests.append(example_test(base, params, form, row, reader))
                 signatures.append(
                     f"int32_t {name}({', '.join(cparams)}, rm_frame_error_detail *detail);"
@@ -270,14 +272,14 @@ def example_test(
     function = next(f for f in functions if f.name == row["function"])
     example = reader["split_top"](row["example"])
     values = dict(zip((p.name for p in function.params), example, strict=True))
+    for value in tuple(values.values()):
+        values.update(re.findall(r"(\w+): ([^,}]+)", value))
     # The C API uses the same input order, except for its release argument.
     args, plain, setup = [], [], []
-    for position, (name, kind, count, _const) in enumerate(params[:-1]):
+    for name, kind, count, _const in params[:-1]:
         value = values.get(name)
         if value is None:
-            value = values.get(
-                {"a": "area", "cos": "c", "sin": "s"}.get(name, name), example[position]
-            )
+            value = values.get({"a": "area", "cos": "c", "sin": "s"}.get(name, name))
         if kind != "double":
             code = {
                 "Release::Neither": "0",
