@@ -328,10 +328,10 @@ export async function load(source) {
       const number = functionNames.indexOf(name);
       const values = single ? flatten(args).map(Math.fround) : flatten(args);
       const ptr = exports.rm_frame_wasm_args(values.length);
-      new Float64Array(exports.memory.buffer, ptr, values.length).set(values);
       if (ptr === 0 && values.length > 0) {
         throw new FrameError(STATUS.BAD_CALL, 'bad_call', 'args', 'list too long');
       }
+      new Float64Array(exports.memory.buffer, ptr, values.length).set(values);
       const status = single ? exports.rm_frame_wasm_call_f32(number) : exports.rm_frame_wasm_call(number);
       if (status !== 0) throw detail(status);
       return new Float64Array(exports.memory.buffer, exports.rm_frame_wasm_result_ptr(), exports.rm_frame_wasm_result_len()).slice();

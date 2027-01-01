@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { load, FrameError } from '../js/frame.js';
 
 const m = await load(await readFile('target/wasm/ricemath_frame_wasm.wasm'));
-const rows = (await readFile('docs/wasm-number-forms.tsv', 'utf8')).trimEnd().split('\n').slice(1).map((s) => s.split('\t'));
+const rows = (await readFile('docs/wasm-number-forms.tsv', 'utf8')).trimEnd().split('\n').slice(2).map((s) => s.split('\t'));
 const page = await readFile('wasm/js/README.md', 'utf8');
 for (const [module, fn, form, member, example, reason] of rows) {
   test(`Given ${module}.${fn} ${form}, when called, then it agrees with its reference`, () => {
@@ -55,4 +55,12 @@ test('Given the shared inventory, when coverage runs, then every requested form 
     const [module, fn] = line.split('\t');
     assert.equal(rows.filter((r) => r[0] === module && r[1] === fn).length, 2);
   }
+});
+
+test('Given large fraction parts, when rounded, then the ratio rounds once and keeps its sign', () => {
+  const value = { num: 2n ** 53n + 1n, den: 2n ** 53n + 3n };
+  assert.equal(m.f64.localLoadRatio(value, 0n, 0n, 0n, 1n, 0n)[0], 1 - 2 ** -52);
+  assert.equal(m.f64.localLoadRatio({ num: 1n, den: -2n }, 0n, 0n, 0n, 1n, 0n)[0], -0.5);
+  assert.deepEqual(m.f64.frame3dAmplifyPDeltaAfRatio({ num: 6n, den: 2n }, { num: 100n, den: 2n }, 100n), { num: 6n, den: 1n });
+  assert.throws(() => m.f64.frame3dAmplifyPDeltaAfRatio(1n, 1n, 1n), FrameError);
 });
