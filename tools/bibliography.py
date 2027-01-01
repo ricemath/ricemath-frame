@@ -86,6 +86,9 @@ def scan_src(root: Path) -> list[dict[str, Any]]:
     """Public functions of src/: dicts with key, file, line, name, typ and stem."""
     pubs = []
     for path in sorted((Path(root) / "src").rglob("*.rs")):
+        # Generated forms inherit the citation of their plain function.
+        if "generated" in path.relative_to(Path(root) / "src").parts:
+            continue
         for typ, name, number in scan_file(path):
             full = f"{typ}::{name}" if typ else name
             pubs.append(

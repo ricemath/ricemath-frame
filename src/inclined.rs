@@ -158,3 +158,8 @@ crate::shape::uncertain_fn! {
     margs = "Measured::new(0.6_f64, 0.0).unwrap(), Measured::new(0.8_f64, 0.0).unwrap()", args = "0.6_f64, 0.8_f64", eargs = "",
     peek = "u[0][0].unwrap().value.to_bits() == plain[0][0].to_bits()", extra = [], uses = "",
 }
+
+#[rustfmt::skip]
+#[path = "generated/inclined.rs"]
+mod forms;
+pub use forms::*;

@@ -345,3 +345,8 @@ crate::shape::uncertain_fn! {
     margs = "Measured::new(7.0_f64, 0.01).unwrap(), Measured::new(1.5_f64, 0.01).unwrap(), Measured::new(5.0_f64, 0.01).unwrap()", args = "7.0_f64, 1.5_f64, 5.0_f64", eargs = "",
     peek = "u[1].unwrap().value.to_bits() == plain[1].to_bits()", extra = [], uses = "",
 }
+
+#[rustfmt::skip]
+#[path = "generated/fixed_end.rs"]
+mod forms;
+pub use forms::*;

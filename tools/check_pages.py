@@ -59,10 +59,16 @@ def norm(name: str) -> str:
 def root_functions(root: Path) -> list[str]:
     """Return the public function names that the crate root re-exports."""
     text = (root / "src/lib.rs").read_text()
+    # Generated forms inherit the pages and language coverage of their plain function.
+    generated = {
+        name
+        for path in (root / "src/generated").rglob("*.rs")
+        for name in re.findall(r"^pub (?:const )?fn (\w+)", path.read_text(), re.MULTILINE)
+    }
     names = []
     for body in re.findall(r"^pub use [\w:]+::\{?([^;]*?)\}?;", text, re.MULTILINE):
         names += [n.strip() for n in body.split(",") if re.fullmatch(r"[a-z][a-z0-9_]*", n.strip())]
-    return names
+    return [name for name in names if name not in generated]
 
 
 def header_name(line: str) -> str:

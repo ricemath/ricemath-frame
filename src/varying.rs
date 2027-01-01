@@ -309,6 +309,11 @@ crate::shape::uncertain_fn! {
     peek = "u[0].unwrap().value.to_bits() == plain[0].to_bits()", extra = [], uses = "",
 }
 
+#[rustfmt::skip]
+#[path = "generated/varying.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::shapes;

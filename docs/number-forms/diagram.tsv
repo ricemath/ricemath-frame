@@ -1,0 +1,9 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+section_forces	yes	native	yes	rounded	yes		[1.0, 2.0, 3.0, 0.0, 0.0, 0.0], -2.0, 1.0, 4.0, 2.0	
+section_deflection	yes	native	yes	rounded	yes		[0.0_f64; 6], 2.0e8, 8.0e-5, -10.0, 4.0, 2.0	
+section_forces_point	yes	native	yes	rounded	yes		[0.0; 6], -3.0, 1.0, 4.0, 2.0	
+section_forces_linear	yes	native	yes	rounded	yes		[0.0; 6], -2.0, -4.0, 1.0, 3.0, 4.0, 2.0	
+section_forces_couple	yes	native	yes	rounded	yes		[0.0_f64; 6], 3.0, 1.0, 4.0, 2.0	
+section_deflection_point	yes	native	yes	rounded	yes		[0.0_f64; 6], 1.0, 1.0, 3.0, 2.0, 4.0, 2.0	
+section_deflection_couple	yes	native	yes	rounded	yes		[0.0_f64; 6], 1.0, 1.0, 3.0, 2.0, 4.0, 0.0	
+section_deflection_linear	yes	native	yes	rounded	yes		[0.0; 6], 200.0, 1.0, LinearLoad { w1: -2.0, w2: -4.0, a: 1.0, b: 3.0 }, 4.0, 2.0	

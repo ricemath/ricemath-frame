@@ -567,3 +567,8 @@ pub fn frame_solve_prescribed<T: Float>(
     }
     solve(frame, &[], prescribed, work, disp, react).map(|_| ())
 }
+
+#[rustfmt::skip]
+#[path = "generated/frame.rs"]
+mod forms;
+pub use forms::*;

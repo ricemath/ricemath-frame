@@ -527,11 +527,17 @@ def frame_php(funcs: list[Func]) -> str:
 
 def root_functions(text: str) -> list[str]:
     """Return public function names re-exported by the crate root."""
+    # Generated number forms inherit the pages of their plain function.
+    generated = {
+        name
+        for path in (Path(__file__).resolve().parent.parent / "src/generated").glob("*.rs")
+        for name in re.findall(r"^pub (?:const )?fn (\w+)", path.read_text(), re.MULTILINE)
+    }
     names: list[str] = []
     for body in re.findall(r"^pub use [\w:]+::\{?([^;]*?)\}?;", text, flags=re.MULTILINE):
         for raw in body.split(","):
             name = raw.strip()
-            if re.fullmatch(r"[a-z][a-z0-9_]*", name):
+            if re.fullmatch(r"[a-z][a-z0-9_]*", name) and name not in generated:
                 names.append(name)
     return names
 

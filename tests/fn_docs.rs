@@ -140,3 +140,73 @@ fn crate_passes_and_gate_enforces_docs() {
     assert!(gate.contains("RUSTDOCFLAGS=\"-D warnings\" cargo doc --offline"));
     assert!(gate.contains("--no-deps"));
 }
+
+// Given generated forms, when documentation is checked, then hand-written forms still need headings.
+#[test]
+fn generated_forms_inherit_plain_documentation() {
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let directory = root
+        .join("target")
+        .join(format!("fn-docs-generated-{}", std::process::id()));
+    std::fs::create_dir_all(directory.join("src/generated")).unwrap();
+    std::fs::write(
+        directory.join("src/generated/sample.rs"),
+        "pub fn sample_ratio() {}\n",
+    )
+    .unwrap();
+    let run = || {
+        Command::new("python3")
+            .arg("-I")
+            .arg(root.join("tools/lint/check_fn_docs.py"))
+            .arg(&directory)
+            .output()
+            .unwrap()
+    };
+    assert!(run().status.success());
+    std::fs::write(directory.join("src/hand.rs"), "pub fn handmade_f32() {}\n").unwrap();
+    let output = run();
+    std::fs::remove_dir_all(directory).unwrap();
+    assert!(!output.status.success());
+    assert!(
+        String::from_utf8(output.stdout)
+            .unwrap()
+            .contains("handmade_f32: missing")
+    );
+}
+
+// Given generated exports, when pages are checked, then only declared forms inherit plain documentation.
+#[test]
+fn page_reader_excludes_only_declared_generated_forms() {
+    if !outside_program::program_starts("python3") {
+        return;
+    }
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let directory = root
+        .join("target")
+        .join(format!("page-reader-generated-{}", std::process::id()));
+    std::fs::create_dir_all(directory.join("src/generated")).unwrap();
+    std::fs::write(
+        directory.join("src/lib.rs"),
+        "pub use sample::{sample, sample_ratio, sample_f32, handmade_ratio, handmade_f32};\n",
+    )
+    .unwrap();
+    std::fs::write(
+        directory.join("src/generated/sample.rs"),
+        "pub fn sample_ratio<N>() {}\npub fn sample_f32() {}\n",
+    )
+    .unwrap();
+    let output = Command::new("python3")
+        .arg("-I")
+        .arg("-c")
+        .arg("import runpy, sys; from pathlib import Path; print(','.join(runpy.run_path(sys.argv[1])['root_functions'](Path(sys.argv[2]))))")
+        .arg(root.join("tools/check_pages.py"))
+        .arg(&directory)
+        .output()
+        .unwrap();
+    std::fs::remove_dir_all(directory).unwrap();
+    assert!(output.status.success(), "{output:?}");
+    assert_eq!(
+        String::from_utf8(output.stdout).unwrap().trim(),
+        "sample,handmade_ratio,handmade_f32"
+    );
+}

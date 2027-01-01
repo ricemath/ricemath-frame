@@ -164,3 +164,8 @@ crate::shape::uncertain_flat! {
     margs = "Measured::new(-2.0_f64, 0.01).unwrap(), Measured::new(0.0_f64, 0.01).unwrap(), Measured::new(0.0_f64, 0.01).unwrap(), Measured::new(3.0_f64, 0.01).unwrap(), Measured::new(4.0_f64, 0.01).unwrap()", pargs = "-2.0_f64, [0.0_f64, 0.0_f64], [3.0_f64, 4.0_f64]", args = "-2.0_f64, 0.0_f64, 0.0_f64, 3.0_f64, 4.0_f64", eargs = "",
     peek = "u[0].unwrap().value.to_bits() == plain[0].to_bits()", extra = [], uses = "",
 }
+
+#[rustfmt::skip]
+#[path = "generated/projection.rs"]
+mod forms;
+pub use forms::*;

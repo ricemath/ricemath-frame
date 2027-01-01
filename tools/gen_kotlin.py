@@ -1356,7 +1356,13 @@ def build() -> dict[str, str]:
     covered = {method.c_name for method in methods}
     missing = [name for name in names if name not in covered]
     sections = page_sections(_read(ROOT / "docs/pages/functions.md"))
-    roots = root_names(_read(ROOT / "src/lib.rs"))
+    # The number forms of src/generated/ follow their plain function and have their own task.
+    generated = {
+        found
+        for path in (ROOT / "src/generated").glob("*.rs")
+        for found in re.findall(r"^pub fn (\w+)", _read(path), re.MULTILINE)
+    }
+    roots = [name for name in root_names(_read(ROOT / "src/lib.rs")) if name not in generated]
     page = splice(
         _read(ROOT / "kotlin/README.md"),
         render_table(names, methods, sections, roots, set(missing)),

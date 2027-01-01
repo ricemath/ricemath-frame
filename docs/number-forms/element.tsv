@@ -1,0 +1,6 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+frame_local_stiffness	yes	native	yes	rounded	yes		2.0e8_f64, 0.004, 8.0e-5, 4.0	
+frame_global_stiffness	yes	native	yes	rounded	yes		2.0e8_f64, 0.004, 8.0e-5, [0.0, 0.0], [0.0, 4.0]	
+truss_global_stiffness	yes	native	yes	rounded	yes		2.0e8_f64, 0.001, [0.0, 0.0], [3.0, 4.0]	
+frame_local_geometric_stiffness	yes	native	yes	rounded	yes		30.0_f64, 2.0	
+frame_global_geometric_stiffness	yes	native	yes	rounded	yes		30.0_f64, [0.0, 0.0], [0.0, 2.0]	

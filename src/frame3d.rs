@@ -979,3 +979,8 @@ crate::shape::uncertain_flat! {
     margs = "Measured::new(200.0_f64, 0.01).unwrap(), Measured::new(80.0_f64, 0.01).unwrap(), Measured::new(0.01_f64, 0.01).unwrap(), Measured::new(0.0002_f64, 0.01).unwrap(), Measured::new(0.0003_f64, 0.01).unwrap(), Measured::new(0.0001_f64, 0.01).unwrap(), Measured::new(0.0_f64, 0.01).unwrap(), Measured::new(0.0_f64, 0.01).unwrap(), Measured::new(0.0_f64, 0.01).unwrap(), Measured::new(0.0_f64, 0.01).unwrap(), Measured::new(4.0_f64, 0.01).unwrap(), Measured::new(0.0_f64, 0.01).unwrap(), Measured::new(1.0_f64, 0.01).unwrap(), Measured::new(0.0_f64, 0.01).unwrap(), Measured::new(0.0_f64, 0.01).unwrap()", pargs = "ricemath_frame::frame3d::Section3 { e: 200.0_f64, g: 80.0, area: 0.01, iy: 0.0002, iz: 0.0003, j: 0.0001 }, [0.0, 0.0, 0.0], [0.0, 4.0, 0.0], [1.0, 0.0, 0.0]", args = "200.0_f64, 80.0_f64, 0.01_f64, 0.0002_f64, 0.0003_f64, 0.0001_f64, 0.0_f64, 0.0_f64, 0.0_f64, 0.0_f64, 4.0_f64, 0.0_f64, 1.0_f64, 0.0_f64, 0.0_f64", eargs = "",
     peek = "u[0][0].unwrap().value.to_bits() == plain[0][0].to_bits()", extra = [], uses = "",
 }
+
+#[rustfmt::skip]
+#[path = "generated/frame3d.rs"]
+mod forms;
+pub use forms::*;

@@ -509,3 +509,8 @@ crate::shape::uncertain_flat! {
     margs = "Measured::new(200.0_f64, 0.01).unwrap(), Measured::new(0.0002_f64, 0.01).unwrap(), Measured::new(4.0_f64, 0.01).unwrap(), Measured::new(1000.0_f64, 0.01).unwrap(), Measured::new(2000.0_f64, 0.01).unwrap(), Measured::new(0.0_f64, 0.01).unwrap(), Measured::new(-10.0_f64, 0.01).unwrap(), Measured::new(-13.3_f64, 0.01).unwrap(), Measured::new(0.0_f64, 0.01).unwrap(), Measured::new(-10.0_f64, 0.01).unwrap(), Measured::new(13.3_f64, 0.01).unwrap()", pargs = "200.0_f64, 0.0002_f64, 4.0_f64, 1000.0_f64, 2000.0_f64, [0.0_f64, -10.0_f64, -13.3_f64, 0.0_f64, -10.0_f64, 13.3_f64]", args = "200.0_f64, 0.0002_f64, 4.0_f64, 1000.0_f64, 2000.0_f64, 0.0_f64, -10.0_f64, -13.3_f64, 0.0_f64, -10.0_f64, 13.3_f64", eargs = "",
     peek = "u[0].unwrap().value.to_bits() == plain[0].to_bits()", extra = [], uses = "",
 }
+
+#[rustfmt::skip]
+#[path = "generated/release.rs"]
+mod forms;
+pub use forms::*;

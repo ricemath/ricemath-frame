@@ -15,7 +15,10 @@ fn rust_files(dir: &Path, out: &mut Vec<PathBuf>) {
     entries.sort();
     for p in entries {
         if p.is_dir() {
-            rust_files(&p, out);
+            // Generated number forms share the documentation and scope of their plain function.
+            if p != root().join("src/generated") {
+                rust_files(&p, out);
+            }
         } else if p.extension().is_some_and(|x| x == "rs") {
             out.push(p);
         }

@@ -83,6 +83,9 @@ def check(root: Path) -> list[str]:
     """Report each public function with missing sections in deterministic order."""
     faults = []
     for path in sorted((root / "src").rglob("*.rs")):
+        # Generated forms derive their documentation from the plain function.
+        if "generated" in path.relative_to(root / "src").parts:
+            continue
         text = path.read_text(encoding="utf-8")
         code = mask(text)
         for match in FUNCTION.finditer(code):

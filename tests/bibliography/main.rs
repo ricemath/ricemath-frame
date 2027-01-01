@@ -3,9 +3,14 @@
 //! Each test builds a sample in the target folder, runs `--write`, changes one thing and runs
 //! `--check`. No test reads a file outside the sample, except the last one (this repository).
 
+mod number_form_readers;
+
+use core::sync::atomic::{AtomicUsize, Ordering};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+
+static NEXT_SAMPLE: AtomicUsize = AtomicUsize::new(0);
 
 const DEFAULTS: [(&str, &str); 7] = [
     (
@@ -55,7 +60,21 @@ fn run(base: &Path, flag: &str) -> (bool, String) {
 
 /// Builds the sample `name` with the default files, except those in `changes`; then `--write`.
 fn sample(name: &str, changes: &[(&str, &str)]) -> PathBuf {
-    let base = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(format!("bib-{name}"));
+    // Isolate mutations between test processes, feature modes and repeated sample names.
+    let parent = PathBuf::from(env!("CARGO_TARGET_TMPDIR"));
+    fs::create_dir_all(&parent).unwrap();
+    let base = loop {
+        let candidate = parent.join(format!(
+            "bib-{name}-{}-{}",
+            std::process::id(),
+            NEXT_SAMPLE.fetch_add(1, Ordering::Relaxed)
+        ));
+        match fs::create_dir(&candidate) {
+            Ok(()) => break candidate,
+            Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => {}
+            Err(error) => panic!("cannot create bibliography sample: {error}"),
+        }
+    };
     for (rel, text) in DEFAULTS {
         let text = changes.iter().find(|c| c.0 == rel).map_or(text, |c| c.1);
         put(&base, rel, text);
@@ -240,5 +259,37 @@ fn repository_register_is_consistent() {
         .unwrap();
     assert!(status.success());
     let (ok, text) = run(&root(), "--check");
+    assert!(ok, "{text}");
+}
+
+// Given generated forms, when citations are checked, then only hand-written functions need entries.
+#[test]
+fn generated_forms_inherit_plain_citations() {
+    let base = sample("generated-forms", &[]);
+    put(
+        &base,
+        "src/generated/m.rs",
+        "pub fn alpha_ratio() {}\npub fn alpha_f32() {}\n",
+    );
+    let (ok, text) = run(&base, "--check");
+    assert!(ok, "{text}");
+    put(&base, "src/hand.rs", "pub fn handwritten_ratio() {}\n");
+    let (ok, text) = run(&base, "--check");
+    assert!(!ok, "{text}");
+    assert!(text.contains("handwritten_ratio: no entry"), "{text}");
+}
+
+// Given a mutated citation sample, when its name is reused, then the new sample is clean.
+#[test]
+fn generated_form_samples_do_not_reuse_mutations() {
+    let first = sample("generated-repeat", &[]);
+    put(&first, "src/hand.rs", "pub fn handwritten_ratio() {}\n");
+    let (ok, text) = run(&first, "--check");
+    assert!(!ok, "{text}");
+    assert!(text.contains("handwritten_ratio: no entry"), "{text}");
+
+    let second = sample("generated-repeat", &[]);
+    assert_ne!(first, second);
+    let (ok, text) = run(&second, "--check");
     assert!(ok, "{text}");
 }

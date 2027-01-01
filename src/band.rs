@@ -177,3 +177,8 @@ pub fn band_ldlt_solve<T: Float>(band: &mut [T], bw: usize, b: &mut [T]) -> Resu
     }
     crate::linalg::check_solution(b)
 }
+
+#[rustfmt::skip]
+#[path = "generated/band.rs"]
+mod forms;
+pub use forms::*;
