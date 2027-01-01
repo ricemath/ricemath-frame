@@ -454,4 +454,11 @@ first failed before this final assessment existed. The DOD was not edited.
 The lowest open grade is C (F2-EDGES); all other open parts are B. Closing the
 named repair rows therefore does not establish A for the entire historical DOD.
 
+Final std validation after adding the report-integrity tests: 42 passed, zero
+failed/ignored, in 6.54 seconds, with mandatory binding prerequisites. Final
+no_std validation passes 41 tests, zero failed/ignored, in 4.10 seconds. Focused
+Clippy, rustfmt, page/plain-word/user-text checks, spec consistency, fixture hashes,
+bibliography and lint standard v1 all pass. The table-inventory test covers all
+116 original statements; the grade-integrity test passes for the final C grade.
+
 SVERIF: C 2027-01-01 b121320c32008fccbf22118f8cb9aa5b809f94ae

@@ -26,7 +26,7 @@ in this session. No historical gate result is promoted to a result for this head
 The focused late step `bash tools/gate.d/95-sverif-bindings.sh` did run and pass
 eight tests without skips; it is not a whole-gate substitute.
 
-Independent recheck evidence: mandatory sverif std 40/40, no_std 39/39 (before
+Independent recheck evidence: mandatory sverif std 42/42, no_std 41/41 (including
 the two report-integrity tests), 18 focused mechanics suites, 137 doctests,
 42 C tests, seven-surface binding comparisons, Go pure package tests, WebAssembly
 8,158-row fixture replay, byte-identical 9,290-row oracle regeneration, and
