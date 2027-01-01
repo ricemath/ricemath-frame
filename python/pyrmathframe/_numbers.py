@@ -145,7 +145,10 @@ def _wrap(name: str, plain: Callable, single: Callable) -> Callable:
 
 def _model_reals(model: dict, convert: Callable) -> dict:
     result = dict(model)
-    for key, rows in model.items():
+    for key in ("nodes", "bars", "members", "supports", "loads", "member_loads"):
+        if key not in model:
+            continue
+        rows = model[key]
         converted = []
         for row in rows:
             if key == "nodes":
@@ -178,6 +181,7 @@ def _generic(name: str, plain: Callable, single: Callable) -> Callable:
     if not kinds:
         kinds = {
             "frame3d_combine": "RR",
+            "inclined_rotation": "ff",
             "inclined_restrain": "RRnff",
             "inclined_restore": "Rnff",
             "half_bandwidth": "Rn",
@@ -204,7 +208,8 @@ def _generic(name: str, plain: Callable, single: Callable) -> Callable:
                 message = "argument is outside the finite f32 range"
                 raise ValueError(message)
             return single(*values)
-        if any(isinstance(v, (int, Fraction)) for v in leaves):
+        numeric = all(isinstance(v, (int, float, Fraction)) or _float32(v) for v in leaves)
+        if numeric and any(isinstance(v, (int, Fraction)) for v in leaves):
             return plain(*_transform(kinds, values, _checked))
         return plain(*args, **kwargs)
 
@@ -219,4 +224,5 @@ def _install(functions: dict) -> dict:
             continue
         factory = _wrap if name in SPECS else _generic
         result[name] = factory(name, function, functions[name + "_f32"])
+        result[name + "_f32"] = _generic(name, functions[name + "_f32"], functions[name + "_f32"])
     return result

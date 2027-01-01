@@ -134,6 +134,8 @@ def test_denominator_zero_and_bool() -> None:
     with pytest.raises(TypeError, match="bool"):
         frame.fef_uniform(w=True, l=2.0)
     with pytest.raises(TypeError, match="bool"):
+        frame.fef_uniform_f32(w=True, l=2.0)
+    with pytest.raises(TypeError, match="bool"):
         frame.section_forces([True] * 6, 1.0, 2.0, 3.0, 1.0)
 
 
@@ -183,6 +185,7 @@ def test_variable_arrays_and_models() -> None:
     """Given existing array and model ABIs, when singles are used, then f32 is selected."""
     numpy = pytest.importorskip("numpy")
     f = numpy.float32
+    assert frame.fef_uniform(numpy.float64(1), numpy.float64(2)) == frame.fef_uniform(1.0, 2.0)
     assert frame.ldlt_solve([f(4), f(1), f(1), f(3)], [f(1), f(2)]) == frame.ldlt_solve_f32(
         [4.0, 1.0, 1.0, 3.0], [1.0, 2.0]
     )
