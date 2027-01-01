@@ -1,0 +1,60 @@
+module	function	f64	f32	uncertain	ratio	integer	formula	example	reason
+band	half_bandwidth	yes	native	-	rounded	yes		&[4.0, 1.0, 1.0, 3.0], 2	uncertain: the result is not a real number
+band	band_from_dense	yes	native	-	-	-		&[4.0, 1.0, 1.0, 3.0], 2, 1, &mut [0.0; 4]	ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do
+band	band_ldlt_solve	-	native	-	-	-			ratio and integer: the solver overwrites floating-point buffers; uncertain: to do
+batch/kernel	batch_kernel	-	-	-	-	-			no real number
+batch	fef_uniform_batch	yes	-	-	-	-			no real number: the batch function fills a slice of Lane values
+batch	fef_point_batch	yes	-	-	-	-			no real number: the batch function fills a slice of Lane values
+batch	fef_couple_batch	yes	-	-	-	-			no real number: the batch function fills a slice of Lane values
+diagram	section_forces	yes	native	yes	rounded	yes		[1.0, 2.0, 3.0, 0.0, 0.0, 0.0], -2.0, 1.0, 4.0, 2.0	
+diagram	section_deflection	yes	native	yes	rounded	yes		[0.0_f64; 6], 2.0e8, 8.0e-5, -10.0, 4.0, 2.0	
+diagram	section_forces_point	yes	native	yes	rounded	yes		[0.0; 6], -3.0, 1.0, 4.0, 2.0	
+diagram	section_forces_linear	yes	native	yes	rounded	yes		[0.0; 6], -2.0, -4.0, 1.0, 3.0, 4.0, 2.0	
+diagram	section_forces_couple	yes	native	yes	rounded	yes		[0.0_f64; 6], 3.0, 1.0, 4.0, 2.0	
+diagram	section_deflection_point	yes	native	yes	rounded	yes		[0.0_f64; 6], 1.0, 1.0, 3.0, 2.0, 4.0, 2.0	
+diagram	section_deflection_couple	yes	native	yes	rounded	yes		[0.0_f64; 6], 1.0, 1.0, 3.0, 2.0, 4.0, 0.0	
+diagram	section_deflection_linear	yes	native	yes	rounded	yes		[0.0; 6], 200.0, 1.0, LinearLoad { w1: -2.0, w2: -4.0, a: 1.0, b: 3.0 }, 4.0, 2.0	
+element	frame_local_stiffness	yes	native	yes	rounded	yes		2.0e8_f64, 0.004, 8.0e-5, 4.0	
+element	frame_global_stiffness	yes	native	yes	rounded	yes		2.0e8_f64, 0.004, 8.0e-5, [0.0, 0.0], [0.0, 4.0]	
+element	truss_global_stiffness	yes	native	yes	rounded	yes		2.0e8_f64, 0.001, [0.0, 0.0], [3.0, 4.0]	
+element	frame_local_geometric_stiffness	yes	native	yes	rounded	yes		30.0_f64, 2.0	
+element	frame_global_geometric_stiffness	yes	native	yes	rounded	yes		30.0_f64, [0.0, 0.0], [0.0, 2.0]	
+fixed_end	fef_uniform	yes	native	yes	rounded	yes		-10.0_f64, 4.0	
+fixed_end	fef_partial_uniform	yes	native	yes	rounded	yes		-10.0_f64, 0.0, 2.0, 4.0	
+fixed_end	fef_point	yes	native	yes	rounded	yes		-8.0_f64, 2.0, 4.0	
+fixed_end	fef_couple	yes	native	yes	rounded	yes		8.0_f64, 2.0, 4.0	
+frame	frame_solve	yes	native	-	-	-		&Frame { nodes: &[[0.0, 0.0], [2.0, 0.0]], members: &[crate::Member { start: 0, end: 1, e: 200.0, area: 2.0, inertia: 1.0, release: crate::Release::Neither }], supports: &[crate::Support { node: 0, fix: [true; 3], spring: [0.0; 3] }], loads: &[crate::NodalLoad { node: 1, force: [1.0, -2.0, 0.0] }], member_loads: &[] }, &mut [0.0; 42], &mut [0.0; 6], &mut [0.0; 6]	ratio and integer: real inputs are nested structures or mutable buffers; uncertain: to do
+frame	member_end_forces	yes	native	-	rounded	yes		&Frame { nodes: &[[0.0, 0.0], [2.0, 0.0]], members: &[crate::Member { start: 0, end: 1, e: 200.0, area: 2.0, inertia: 1.0, release: crate::Release::Neither }], supports: &[crate::Support { node: 0, fix: [true; 3], spring: [0.0; 3] }], loads: &[crate::NodalLoad { node: 1, force: [1.0, -2.0, 0.0] }], member_loads: &[] }, &[0.0, 0.0, 0.0, 0.01, 0.02, 0.0], &mut [[0.0; 6]; 1]	uncertain: to do
+frame	frame_solve_with_axial	yes	native	-	-	-		&Frame { nodes: &[[0.0, 0.0], [2.0, 0.0]], members: &[crate::Member { start: 0, end: 1, e: 200.0, area: 2.0, inertia: 1.0, release: crate::Release::Neither }], supports: &[crate::Support { node: 0, fix: [true; 3], spring: [0.0; 3] }], loads: &[crate::NodalLoad { node: 1, force: [1.0, -2.0, 0.0] }], member_loads: &[] }, &[1.0], &mut [0.0; 42], &mut [0.0; 6], &mut [0.0; 6]	ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do
+frame	frame_solve_p_delta	yes	native	-	-	-		&Frame { nodes: &[[0.0, 0.0], [2.0, 0.0]], members: &[crate::Member { start: 0, end: 1, e: 200.0, area: 2.0, inertia: 1.0, release: crate::Release::Neither }], supports: &[crate::Support { node: 0, fix: [true; 3], spring: [0.0; 3] }], loads: &[crate::NodalLoad { node: 1, force: [1.0, -2.0, 0.0] }], member_loads: &[] }, 20, 0.001, &mut [0.0; 1], &mut [0.0; 42], &mut [0.0; 6], &mut [0.0; 6]	ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do
+frame	frame_solve_prescribed	yes	native	-	-	-		&Frame { nodes: &[[0.0, 0.0], [2.0, 0.0]], members: &[crate::Member { start: 0, end: 1, e: 200.0, area: 2.0, inertia: 1.0, release: crate::Release::Neither }], supports: &[crate::Support { node: 0, fix: [true; 3], spring: [0.0; 3] }], loads: &[crate::NodalLoad { node: 1, force: [1.0, -2.0, 0.0] }], member_loads: &[] }, &[0.01, 0.0, 0.0, 0.0, 0.0, 0.0], &mut [0.0; 42], &mut [0.0; 6], &mut [0.0; 6]	ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do
+frame3d	rotation	yes	native	-	-	-		[0.0, 0.0, 0.0], [2.0, 0.0, 0.0], [0.0, 1.0, 0.0]	ratio and integer: real inputs are nested structures or mutable buffers; uncertain: to do
+frame3d	local_stiffness	yes	native	yes	rounded	yes		200.0_f64, 80.0, 1.0, 1.0, 1.0, 1.0, 2.0	
+frame3d	global_stiffness	yes	native	yes	-	-		super::super::Section3 { e: 200.0, g: 80.0, area: 2.0, iy: 1.0, iz: 1.0, j: 1.0 }, [0.0, 0.0, 0.0], [2.0, 0.0, 0.0], [0.0, 1.0, 0.0]	ratio and integer: real inputs are nested structures or mutable buffers; uncertain: to do
+frame3d	solve	yes	native	-	-	-		&Frame3 { nodes: &[[0.0, 0.0, 0.0], [2.0, 0.0, 0.0]], members: &[super::super::Member3 { start: 0, end: 1, e: 200.0, g: 80.0, area: 2.0, iy: 1.0, iz: 1.0, j: 1.0, up: [0.0, 1.0, 0.0], release: [false; 12] }], supports: &[super::super::Support3 { node: 0, fixed: [true; 6], spring: [0.0; 6] }], loads: &[super::super::NodalLoad3 { node: 1, load: [1.0, -2.0, 0.0, 0.0, 0.0, 0.0] }], member_loads: &[] }, &mut [0.0; 156], &mut [0.0; 12], &mut [0.0; 12]	ratio and integer: real inputs are nested structures or mutable buffers; uncertain: to do
+frame3d	solve_p_delta_gs	yes	native	-	-	-		&Frame3 { nodes: &[[0.0, 0.0, 0.0], [2.0, 0.0, 0.0]], members: &[super::super::Member3 { start: 0, end: 1, e: 200.0, g: 80.0, area: 2.0, iy: 1.0, iz: 1.0, j: 1.0, up: [0.0, 1.0, 0.0], release: [false; 12] }], supports: &[super::super::Support3 { node: 0, fixed: [true; 6], spring: [0.0; 6] }], loads: &[super::super::NodalLoad3 { node: 1, load: [1.0, -2.0, 0.0, 0.0, 0.0, 0.0] }], member_loads: &[] }, 20, 0.001, &mut [0.0; 1], &mut [0.0; 156], &mut [0.0; 12], &mut [0.0; 12]	ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do
+frame3d	amplify_p_delta_af	yes	native	yes	exact	yes	first_order / (1 - p / p_cr)	3.0_f64, 50.0, 100.0	
+frame3d	member_end_forces	yes	native	-	rounded	yes		&Frame3 { nodes: &[[0.0, 0.0, 0.0], [2.0, 0.0, 0.0]], members: &[super::super::Member3 { start: 0, end: 1, e: 200.0, g: 80.0, area: 2.0, iy: 1.0, iz: 1.0, j: 1.0, up: [0.0, 1.0, 0.0], release: [false; 12] }], supports: &[super::super::Support3 { node: 0, fixed: [true; 6], spring: [0.0; 6] }], loads: &[super::super::NodalLoad3 { node: 1, load: [1.0, -2.0, 0.0, 0.0, 0.0, 0.0] }], member_loads: &[] }, &[0.0; 12], &mut [[0.0; 12]; 1]	uncertain: to do
+frame3d	combine	yes	native	-	-	-		&[&[1.0, 2.0], &[3.0, 4.0]], &[2.0, -1.0], &mut [0.0; 2]	ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do
+inclined	inclined_rotation	yes	native	yes	rounded	yes		0.6_f64, 0.8	
+inclined	inclined_restrain	yes	native	-	-	-		&mut [0.0; 9], &mut [0.0; 3], 0, 0.6, 0.8	ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do
+inclined	inclined_restore	yes	native	-	-	-		&mut [0.0; 3], 0, 0.6, 0.8	ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do
+linalg	ldlt_solve	-	native	-	-	-		&mut [0.0; 0], &mut [0.0; 0]	ratio and integer: the solver overwrites floating-point buffers; uncertain: to do
+model	work_len	-	-	-	-	-		6	no real number
+model	check_slices	-	-	-	-	-		6, &[0.0; 42], &[0.0; 6], &[0.0; 6]	no real number
+projection	local_load	yes	native	yes	rounded	yes		2.0_f64, -3.0, [0.0, 0.0], [0.0, 4.0]	
+projection	projected_load	yes	native	yes	rounded	yes		-10.0_f64, [0.0, 0.0], [4.0, 0.0]	
+release	released_local_stiffness	yes	native	yes	rounded	yes		8.0_f64, 2.0, 1.0, 2.0, Release::Start	
+release	timoshenko_local_stiffness	yes	native	yes	rounded	yes		200.0_f64, 80.0, 2.0, 1.5, 3.0, 4.0	
+release	timoshenko_global_stiffness	yes	native	yes	rounded	yes		200.0_f64, 80.0, 2.0, 1.5, 3.0, [0.0,0.0], [4.0,0.0]	
+release	released_fixed_end	yes	native	yes	rounded	yes		2.0_f64, [0.0, 0.0, 4.0, 0.0, 0.0, 0.0], Release::Start	
+release	spring_local_stiffness	yes	native	yes	rounded	yes		8.0_f64, 2.0, 1.0, 1.0, 8.0, 8000.0	
+release	spring_fixed_end	yes	native	yes	rounded	yes		8.0_f64, 1.0, 1.0, 0.0, 0.0, [0.0; 6]	
+thermal	fef_thermal	yes	native	yes	rounded	yes		8.0_f64, 2.0, 4.0, 0.125, 2.0, 4.0, 2.0	
+truss	truss_solve	yes	native	-	-	-		&Truss { nodes: &[[0.0, 0.0], [2.0, 0.0]], bars: &[crate::Bar { start: 0, end: 1, e: 200.0, area: 2.0 }], supports: &[crate::Support { node: 0, fix: [true, true, false], spring: [0.0; 3] }, crate::Support { node: 1, fix: [false, true, false], spring: [0.0; 3] }], loads: &[crate::NodalLoad { node: 1, force: [1.0, 0.0, 0.0] }] }, &mut [0.0; 20], &mut [0.0; 4], &mut [0.0; 4]	ratio and integer: real inputs are nested structures or mutable buffers; uncertain: to do
+truss	bar_forces	yes	native	-	-	-		&Truss { nodes: &[[0.0, 0.0], [2.0, 0.0]], bars: &[crate::Bar { start: 0, end: 1, e: 200.0, area: 2.0 }], supports: &[crate::Support { node: 0, fix: [true, true, false], spring: [0.0; 3] }, crate::Support { node: 1, fix: [false, true, false], spring: [0.0; 3] }], loads: &[crate::NodalLoad { node: 1, force: [1.0, 0.0, 0.0] }] }, &[0.0, 0.0, 0.01, 0.0], &mut [0.0; 1]	ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do
+truss	truss_solve_imposed	yes	native	-	-	-		&Truss { nodes: &[[0.0, 0.0], [2.0, 0.0]], bars: &[crate::Bar { start: 0, end: 1, e: 200.0, area: 2.0 }], supports: &[crate::Support { node: 0, fix: [true, true, false], spring: [0.0; 3] }, crate::Support { node: 1, fix: [false, true, false], spring: [0.0; 3] }], loads: &[crate::NodalLoad { node: 1, force: [1.0, 0.0, 0.0] }] }, &[0.001], &[0.01, 0.0, 0.0, 0.0], &mut [0.0; 20], &mut [0.0; 4], &mut [0.0; 4]	ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do
+truss	bar_forces_imposed	yes	native	-	-	-		&Truss { nodes: &[[0.0, 0.0], [2.0, 0.0]], bars: &[crate::Bar { start: 0, end: 1, e: 200.0, area: 2.0 }], supports: &[crate::Support { node: 0, fix: [true, true, false], spring: [0.0; 3] }, crate::Support { node: 1, fix: [false, true, false], spring: [0.0; 3] }], loads: &[crate::NodalLoad { node: 1, force: [1.0, 0.0, 0.0] }] }, &[0.001], &[0.0, 0.0, 0.01, 0.0], &mut [0.0; 1]	ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do
+varying	fef_linear	yes	native	yes	rounded	yes		12.0_f64, 12.0, 0.0, 6.0, 6.0	
+varying	fef_axial_uniform	yes	native	yes	rounded	yes		4.0_f64, 5.0	
+varying	fef_axial_point	yes	native	yes	rounded	yes		8.0_f64, 2.0, 4.0	
