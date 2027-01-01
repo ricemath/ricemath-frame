@@ -152,6 +152,13 @@ sub invoke {
     croak 'unused arguments in record' if @raw;
     my $call = Math::RiceMath::Frame->can( $base . ( $type eq 'f32' ? '_f32' : q{} ) );
     croak "missing public function $base" if !$call;
+    # Given replay model data, when checked in either precision, then validation precedes solving.
+    if ( $base =~ /\A(?:frame_solve|truss_solve|bar_forces|member_end_forces)/msx ) {
+        my $kind = $base =~ /\A(?:truss|bar)/msx ? 'truss' : 'frame';
+        my $check = Math::RiceMath::Frame->can( $kind . '_check' . ( $type eq 'f32' ? '_f32' : q{} ) );
+        croak "missing public model check $kind" if !$check;
+        $check->( $args[0] );
+    }
     my $result = $call->(@args);
 
     if ( $base =~ /solve/msx && $base ne 'ldlt_solve' ) {

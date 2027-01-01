@@ -93,6 +93,8 @@ sub library_path {
 }
 
 my @functions = (
+    [ 'truss_check', 'truss ', 0 ],
+    [ 'frame_check', 'frame ', 0 ],
     [ 'frame_local_stiffness',            'e a i l',                                  36 ],
     [ 'frame_global_stiffness',           'e a i start end',                          36 ],
     [ 'truss_global_stiffness',           'e a start end',                            16 ],
@@ -646,6 +648,14 @@ C<band_ldlt_solve( $band, $bw, $b )>. Solves the banded system. Returns a hash w
 =head2 band_ldlt_solve_f32
 
 C<band_ldlt_solve_f32( $band, $bw, $b )>. Solves the banded system. Returns a hash with new arrays band (the factors) and b (the solution). It works in f32.
+
+=head2 truss_check
+
+Call: C<truss_check( $truss )>. Validates the model hash used by C<truss_solve>, without solving or checking stability. Returns C<undef> on success. Throws C<InvalidInput> with the core field and reason on invalid nodes, bars, supports or loads. C<truss_check_f32> uses the same interface with single precision.
+
+=head2 frame_check
+
+Call: C<frame_check( $frame )>. Validates the model hash used by C<frame_solve>, without solving or checking stability. Returns C<undef> on success. Throws C<InvalidInput> with the core field and reason on invalid nodes, members, supports, loads or member loads. C<frame_check_f32> uses the same interface with single precision.
 
 =head1 ERRORS
 
