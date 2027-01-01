@@ -16,10 +16,10 @@ use num_core::measured::UncertainError as SharedError;
 use crate::error::Error;
 use crate::float::Float;
 
+pub use num_core::Fraction;
 pub use num_core::measured::{
     Field, Measured, MeasuredFloat, Unavailable, Uncertain, Warning, WarningKind,
 };
-pub use num_core::Fraction;
 
 /// Why an uncertain call gave no result.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
