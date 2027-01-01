@@ -47,15 +47,15 @@ fixed_end	fef_point	f32	fefPointF32	[-8.0, 2.0, 4.0]	available
 fixed_end	fef_point	ratio	fefPointRatio	[-8.0, 2.0, 4.0]	available
 fixed_end	fef_couple	f32	fefCoupleF32	[8.0, 2.0, 4.0]	available
 fixed_end	fef_couple	ratio	fefCoupleRatio	[8.0, 2.0, 4.0]	available
-frame	frame_solve	f32	-	[]	The packed model mixes counts, indices and real values; it has no typed conversion workspace for this form. Use the existing f32 dispatcher for models.
+frame	frame_solve	f32	frameSolveF32	[2, 1, 1, 1, 0, 0.0, 0.0, 2.0, 0.0, 0.0, 1.0, 200.0, 2.0, 1.0, 0.0, 0.0, 1.0, 1.0, 1.0, 0.0, 0.0, 0.0, 1.0, 1.0, -2.0, 0.0]	available
 frame	frame_solve	ratio	-	[]	The shared inventory does not offer this form. ratio and integer: real inputs are nested structures or mutable buffers; uncertain: to do
-frame	member_end_forces	f32	-	[]	The packed model mixes counts, indices and real values; it has no typed conversion workspace for this form. Use the existing f32 dispatcher for models.
-frame	member_end_forces	ratio	-	[]	The packed model mixes counts, indices and real values; it has no typed conversion workspace for this form. Use the existing f32 dispatcher for models.
-frame	frame_solve_with_axial	f32	-	[]	The packed model mixes counts, indices and real values; it has no typed conversion workspace for this form. Use the existing f32 dispatcher for models.
+frame	member_end_forces	f32	memberEndForcesF32	[2, 1, 1, 1, 0, 0.0, 0.0, 2.0, 0.0, 0.0, 1.0, 200.0, 2.0, 1.0, 0.0, 0.0, 1.0, 1.0, 1.0, 0.0, 0.0, 0.0, 1.0, 1.0, -2.0, 0.0, 0.0, 0.0, 0.0, 0.01, 0.02, 0.0]	available
+frame	member_end_forces	ratio	memberEndForcesRatio	[2, 1, 1, 1, 0, 0.0, 0.0, 2.0, 0.0, 0.0, 1.0, 200.0, 2.0, 1.0, 0.0, 0.0, 1.0, 1.0, 1.0, 0.0, 0.0, 0.0, 1.0, 1.0, -2.0, 0.0, 0.0, 0.0, 0.0, 0.01, 0.02, 0.0]	available
+frame	frame_solve_with_axial	f32	frameSolveWithAxialF32	[2, 1, 1, 1, 0, 0.0, 0.0, 2.0, 0.0, 0.0, 1.0, 200.0, 2.0, 1.0, 0.0, 0.0, 1.0, 1.0, 1.0, 0.0, 0.0, 0.0, 1.0, 1.0, -2.0, 0.0, 1.0]	available
 frame	frame_solve_with_axial	ratio	-	[]	The shared inventory does not offer this form. ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do
-frame	frame_solve_p_delta	f32	-	[]	The packed model mixes counts, indices and real values; it has no typed conversion workspace for this form. Use the existing f32 dispatcher for models.
+frame	frame_solve_p_delta	f32	frameSolvePDeltaF32	[2, 1, 1, 1, 0, 0.0, 0.0, 2.0, 0.0, 0.0, 1.0, 200.0, 2.0, 1.0, 0.0, 0.0, 1.0, 1.0, 1.0, 0.0, 0.0, 0.0, 1.0, 1.0, -2.0, 0.0, 20.0, 0.001]	available
 frame	frame_solve_p_delta	ratio	-	[]	The shared inventory does not offer this form. ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do
-frame	frame_solve_prescribed	f32	-	[]	The packed model mixes counts, indices and real values; it has no typed conversion workspace for this form. Use the existing f32 dispatcher for models.
+frame	frame_solve_prescribed	f32	frameSolvePrescribedF32	[2, 1, 1, 1, 0, 0.0, 0.0, 2.0, 0.0, 0.0, 1.0, 200.0, 2.0, 1.0, 0.0, 0.0, 1.0, 1.0, 1.0, 0.0, 0.0, 0.0, 1.0, 1.0, -2.0, 0.0, 0.01, 0.0, 0.0, 0.0, 0.0, 0.0]	available
 frame	frame_solve_prescribed	ratio	-	[]	The shared inventory does not offer this form. ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do
 frame3d	rotation	f32	frame3dRotationF32	[0.0, 0.0, 0.0, 2.0, 0.0, 0.0, 0.0, 1.0, 0.0]	available
 frame3d	rotation	ratio	-	[]	The shared inventory does not offer this form. ratio and integer: real inputs are nested structures or mutable buffers; uncertain: to do
@@ -103,13 +103,13 @@ release	spring_fixed_end	f32	springFixedEndF32	[8.0, 1.0, 1.0, 0.0, 0.0, 0.0, 0.
 release	spring_fixed_end	ratio	springFixedEndRatio	[8.0, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]	available
 thermal	fef_thermal	f32	fefThermalF32	[8.0, 2.0, 4.0, 0.125, 2.0, 4.0, 2.0]	available
 thermal	fef_thermal	ratio	fefThermalRatio	[8.0, 2.0, 4.0, 0.125, 2.0, 4.0, 2.0]	available
-truss	truss_solve	f32	-	[]	The packed model mixes counts, indices and real values; it has no typed conversion workspace for this form. Use the existing f32 dispatcher for models.
+truss	truss_solve	f32	trussSolveF32	[2, 1, 2, 1, 0.0, 0.0, 2.0, 0.0, 0.0, 1.0, 200.0, 2.0, 0.0, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 0.0, 0.0]	available
 truss	truss_solve	ratio	-	[]	The shared inventory does not offer this form. ratio and integer: real inputs are nested structures or mutable buffers; uncertain: to do
-truss	bar_forces	f32	-	[]	The packed model mixes counts, indices and real values; it has no typed conversion workspace for this form. Use the existing f32 dispatcher for models.
+truss	bar_forces	f32	barForcesF32	[2, 1, 2, 1, 0.0, 0.0, 2.0, 0.0, 0.0, 1.0, 200.0, 2.0, 0.0, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.01, 0.0]	available
 truss	bar_forces	ratio	-	[]	The shared inventory does not offer this form. ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do
-truss	truss_solve_imposed	f32	-	[]	The packed model mixes counts, indices and real values; it has no typed conversion workspace for this form. Use the existing f32 dispatcher for models.
+truss	truss_solve_imposed	f32	trussSolveImposedF32	[2, 1, 2, 1, 0.0, 0.0, 2.0, 0.0, 0.0, 1.0, 200.0, 2.0, 0.0, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 0.0, 0.0, 1, 0.001, 0.01, 0.0, 0.0, 0.0]	available
 truss	truss_solve_imposed	ratio	-	[]	The shared inventory does not offer this form. ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do
-truss	bar_forces_imposed	f32	-	[]	The packed model mixes counts, indices and real values; it has no typed conversion workspace for this form. Use the existing f32 dispatcher for models.
+truss	bar_forces_imposed	f32	barForcesImposedF32	[2, 1, 2, 1, 0.0, 0.0, 2.0, 0.0, 0.0, 1.0, 200.0, 2.0, 0.0, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 0.0, 0.0, 1, 0.001, 0.0, 0.0, 0.01, 0.0]	available
 truss	bar_forces_imposed	ratio	-	[]	The shared inventory does not offer this form. ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do
 varying	fef_linear	f32	fefLinearF32	[12.0, 12.0, 0.0, 6.0, 6.0]	available
 varying	fef_linear	ratio	fefLinearRatio	[12.0, 12.0, 0.0, 6.0, 6.0]	available

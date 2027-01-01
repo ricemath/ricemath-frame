@@ -99,6 +99,12 @@ export interface Functions {
   fefPointRatio: (...args: RatioArg[]) => Float64Array;
   fefCoupleF32: (...args: Arg[]) => Float64Array;
   fefCoupleRatio: (...args: RatioArg[]) => Float64Array;
+  frameSolveF32: (...args: Arg[]) => SolveResult;
+  memberEndForcesF32: (...args: Arg[]) => Float64Array;
+  memberEndForcesRatio: (...args: RatioArg[]) => Float64Array;
+  frameSolveWithAxialF32: (...args: Arg[]) => SolveResult;
+  frameSolvePDeltaF32: (...args: Arg[]) => PDeltaResult;
+  frameSolvePrescribedF32: (...args: Arg[]) => SolveResult;
   frame3dRotationF32: (...args: Arg[]) => Float64Array;
   frame3dLocalStiffnessF32: (...args: Arg[]) => Float64Array;
   frame3dLocalStiffnessRatio: (...args: RatioArg[]) => Float64Array;
@@ -129,6 +135,10 @@ export interface Functions {
   springFixedEndRatio: (...args: RatioArg[]) => Float64Array;
   fefThermalF32: (...args: Arg[]) => Float64Array;
   fefThermalRatio: (...args: RatioArg[]) => Float64Array;
+  trussSolveF32: (...args: Arg[]) => SolveResult;
+  barForcesF32: (...args: Arg[]) => Float64Array;
+  trussSolveImposedF32: (...args: Arg[]) => SolveResult;
+  barForcesImposedF32: (...args: Arg[]) => Float64Array;
   fefLinearF32: (...args: Arg[]) => Float64Array;
   fefLinearRatio: (...args: RatioArg[]) => Float64Array;
   fefAxialUniformF32: (...args: Arg[]) => Float64Array;

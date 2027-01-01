@@ -17,7 +17,10 @@ for (const [module, fn, form, member, example, reason] of rows) {
       if (form === 'f32') {
         const got = api[member](...args);
         assert.deepEqual(got, m.f32[plain](...args));
-        for (const v of got) assert.equal(v, Math.fround(v));
+        const lists = got instanceof Float64Array ? [got] : Object.values(got);
+        for (const list of lists) {
+          for (const v of typeof list === 'number' ? [list] : list) assert.equal(v, Math.fround(v));
+        }
       } else {
         const ratio = (v) => {
           if (Array.isArray(v)) return v.map(ratio);

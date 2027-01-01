@@ -40,7 +40,7 @@ export class FrameError extends Error {
 /** @typedef {'list' | 'solve' | 'pdelta'} ResultShape */
 /** @typedef {Float64Array | import('./frame.js').SolveResult | import('./frame.js').PDeltaResult} Result */
 /** @typedef {(name: string, args: Input[]) => Float64Array} Call */
-/** @typedef {((...args: Input[]) => Result | UncertainResult) & {argNames: readonly string[]}} Wrapper */
+/** @typedef {((...args: Input[]) => Result | UncertainResult | Ratio) & {argNames: readonly string[]}} Wrapper */
 /** @type {Array<[string, string, string[], ResultShape]>} */
 const MEMBERS = [
   ['frameLocalStiffness', 'frame_local_stiffness', ['e', 'a', 'i', 'l'], 'list'],
@@ -399,7 +399,8 @@ function roundedRatio(value) {
   return result;
 }
 
-/** @typedef {string | number | Array<Expression>} Expression */
+/** @typedef {string | number | ExpressionList} Expression */
+/** @typedef {Array<Expression>} ExpressionList */
 /** @param {Expression} node @param {Record<string, Ratio>} values @returns {Ratio} */
 function evaluate(node, values) {
   if (typeof node === 'string') return values[node];
@@ -415,19 +416,19 @@ function evaluate(node, values) {
 /** @param {{call: Call} & Record<string, Wrapper | Call>} api @param {(name: string, args: Input[], single: boolean) => Float64Array} numeric */
 function installNumberForms(api, numeric) {
   for (const row of NUMBER_FORMS) {
-    const [member, plain, name, form, params, tree] = /** @type {[string, string, string, string, string[], Expression | null]} */ (row);
+    const [member, plain, name, form, params, tree, kind] = /** @type {[string, string, string, string, string[], Expression | null, ResultShape]} */ (row);
     // The declarations carry the distinct exact input and output types of these wrappers.
     const fn = (...args) => {
-      if (form === 'f32') return numeric(name, args, true);
+      if (form === 'f32') return shape(kind, name, numeric(name, args, true), args);
       const converted = args.map((arg) => typeof arg === 'bigint' || (typeof arg === 'object' && arg !== null && 'num' in arg)
         ? (tree ? nearest(fraction(arg)) : roundedRatio(arg))
         : Array.from(arg, roundedRatio));
       const output = numeric(name, converted, false);
-      if (!tree) return output;
+      if (!tree) return shape(kind, name, output, converted);
       const inputs = Object.fromEntries(params.map((p, k) => [p, fraction(args[k])]));
       return evaluate(tree, inputs);
     };
-    fn.argNames = api[plain].argNames;
+    fn.argNames = /** @type {Wrapper} */ (api[plain]).argNames;
     api[member] = fn;
   }
 }
