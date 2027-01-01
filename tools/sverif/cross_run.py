@@ -5,7 +5,6 @@ The Rust tests supply inputs and compare results. This runner computes no refere
 
 import ctypes
 import json
-import os
 import struct
 import subprocess
 import sys
@@ -47,7 +46,9 @@ def arguments(name: str, values: list) -> list:
     }
     layout = widths.get(name)
     if layout is None:
-        layout = [6, *([1] * (len(values) - 6))] if name.startswith("section_") else [1] * len(values)
+        layout = (
+            [6, *([1] * (len(values) - 6))] if name.startswith("section_") else [1] * len(values)
+        )
     result, pos = [], 0
     for width in layout:
         result.append(values[pos] if width == 1 else values[pos : pos + width])
@@ -76,9 +77,7 @@ def model_call(name: str, a: list) -> list:
     work, disp, react = [0.0] * (n * (n + 1)), [0.0] * n, [0.0] * n
     solve = "truss_solve" if truss else "frame_solve"
     if name.endswith("imposed"):
-        getattr(SURFACE, "truss_solve_imposed")(
-            model, [a[7]], [a[8], 0, 0, 0], work, disp, react
-        )
+        SURFACE.truss_solve_imposed(model, [a[7]], [a[8], 0, 0, 0], work, disp, react)
     elif name == "frame_solve_prescribed":
         SURFACE.frame_solve_prescribed(model, [a[8], 0, 0, 0, 0, 0], work, disp, react)
     elif name == "frame_solve_with_axial":
@@ -97,7 +96,9 @@ def model_call(name: str, a: list) -> list:
 
 def evaluate(name: str, a: list) -> object:
     """Evaluate through the public Python surface, including caller-owned buffers."""
-    if name.startswith(("truss_solve", "bar_forces", "frame_solve", "frame_mechanism", "member_end_forces")):
+    if name.startswith(
+        ("truss_solve", "bar_forces", "frame_solve", "frame_mechanism", "member_end_forces")
+    ):
         return model_call(name, a)
     return getattr(SURFACE, name)(*arguments(name, a))
 
@@ -107,9 +108,10 @@ class CSurface:
 
     def __getattr__(self, name: str):
         """Use the binding's ABI declarations, checking raw status and output buffers."""
+
         def call(*args):
             kinds, out = functions._KINDS[name]
-            converted, keep, writes = functions._convert(
+            converted, _keep, writes = functions._convert(
                 name, kinds, functions.PARAMETERS[name], args, ctypes.c_double
             )
             detail = ErrorDetail()
@@ -121,6 +123,7 @@ class CSurface:
             for value, array in writes:
                 value[:] = array
             return list(result)
+
         return call
 
 
@@ -138,39 +141,58 @@ def transform(value: object, encode: bool) -> object:
 class RemoteSurface:
     """Keep one binding process alive for every call of the Rust test."""
 
-    def __init__(self, binding: str):
+    def __init__(self, binding: str) -> None:
         """Launch a binding adapter with piped, line-buffered transport."""
         commands = {
             "go": ["go", "run", "../tools/sverif/cross_go.go"],
             "perl": ["perl", "tools/sverif/cross_perl.pl"],
             "node": ["node", "tools/sverif/cross_node.mjs", "node"],
             "excel": ["node", "--experimental-strip-types", "tools/sverif/cross_node.mjs", "excel"],
-            "octave": ["octave", "--no-gui", "--no-window-system", "--norc", "--quiet", "--eval",
-                       "addpath('tools/sverif'); cross_octave()"],
+            "octave": [
+                "octave",
+                "--no-gui",
+                "--no-window-system",
+                "--norc",
+                "--quiet",
+                "--eval",
+                "addpath('tools/sverif'); cross_octave()",
+            ],
         }
         self.process = subprocess.Popen(
-            commands[binding], cwd="go" if binding == "go" else None,
-            stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1,
+            commands[binding],
+            cwd="go" if binding == "go" else None,
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            text=True,
+            bufsize=1,
         )
         self.binding = binding
 
     def __getattr__(self, name: str):
         """Forward one public function call and copy its writable buffers back."""
+
         def call(*args):
             payload = json.dumps({"Name": name, "Args": transform(args, True)})
             self.process.stdin.write(payload + "\n")
             self.process.stdin.flush()
             line = self.process.stdout.readline()
             if not line:
-                raise RuntimeError(f"{self.binding} exited before replying to {name}")
+                msg = f"{self.binding} exited before replying to {name}"
+                raise RuntimeError(msg)
             reply = json.loads(line)
             if "error" in reply:
-                functions.check(["", "InvalidInputError", "UnstableError", "NoValueError"].index(reply["error"]), ErrorDetail())
+                functions.check(
+                    ["", "InvalidInputError", "UnstableError", "NoValueError"].index(
+                        reply["error"]
+                    ),
+                    ErrorDetail(),
+                )
             for arg, changed in zip(args, reply.get("args", []), strict=True):
                 if isinstance(arg, list) and changed is not None:
                     decoded = transform(changed, False)
                     arg[:] = list(flat(decoded))
             return transform(reply.get("result"), False)
+
         return call
 
 

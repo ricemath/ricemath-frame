@@ -8,3 +8,4 @@ The new focused test fails as intended before its native prerequisite is built. 
 Python now evaluates all fresh functions successfully. Added a separate raw C-call surface and a Go transport; both share only input packaging with the test and compute no oracle values.
 The C and Python fresh-point comparisons pass. Added persistent Go, Perl, Node and Office.js transports, including model-buffer conversion, and removed a potential pipe deadlock in the Rust test writer.
 C, Python, Perl, Go, Node and Office.js now pass equal-bit comparisons for all 38 functions. Added NaN/zero and unsupported-frame mechanism comparisons; correcting Octave transport formatting before its full sweep.
+Six bindings pass both the fresh bits and new error calls. Octave's interactive pipe still stalls; a 45-second hard bound now prevents a binding test from exceeding one minute. Running direct minimal transport probes and strict lint checks.
