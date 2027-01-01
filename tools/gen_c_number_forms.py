@@ -181,8 +181,9 @@ def generate() -> dict[Path, str]:
                 signatures.append(
                     f"int32_t {name}({', '.join(cparams)}, rm_frame_error_detail *detail);"
                 )
+            entry_name = "-" if reason else name
             rows.append(
-                f"{row['module']}\t{row['function']}\t{form}\t{'-' if reason else name}\t{reason or 'available'}"
+                f"{row['module']}\t{row['function']}\t{form}\t{entry_name}\t{reason or 'available'}"
             )
     text = (
         BANNER + "use super::{Fault, RmFrameErrorDetail, argument_code, finish, invoke, "
