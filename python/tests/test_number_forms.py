@@ -78,17 +78,19 @@ def test_catalogue_example(name: str, form: str) -> None:
     try:
         expected = _functions.public()[name](*expected_args)
     except _errors.FrameError as error:
+        status = error.status
         with pytest.raises(getattr(frame, type(error).__name__)) as caught:
             function(*args)
-        assert caught.value.status == error.status
-        return
-    actual = function(*args)
-    if SPECS[name]["exact"] and form != "f32":
-        first, p, critical = map(Fraction, args)
-        assert actual == first / (1 - p / critical)
-        assert isinstance(actual, Fraction)
     else:
-        assert _flat(actual) == pytest.approx(_flat(expected), rel=2e-5, abs=1e-7)
+        actual = function(*args)
+        if SPECS[name]["exact"] and form != "f32":
+            first, p, critical = map(Fraction, args)
+            assert actual == first / (1 - p / critical)
+            assert isinstance(actual, Fraction)
+        else:
+            assert _flat(actual) == pytest.approx(_flat(expected), rel=2e-5, abs=1e-7)
+        return
+    assert caught.value.status == status
 
 
 def test_catalogue_coverage() -> None:

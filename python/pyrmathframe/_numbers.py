@@ -145,7 +145,7 @@ def _wrap(name: str, plain: Callable, single: Callable) -> Callable:
 
 
 def _model_reals(model: dict, convert: Callable) -> dict:
-    result = dict(model)
+    result = model.copy()
     for key in ("nodes", "bars", "members", "supports", "loads", "member_loads"):
         if key not in model:
             continue
@@ -219,7 +219,7 @@ def _generic(name: str, plain: Callable, single: Callable) -> Callable:
 
 
 def _install(functions: dict) -> dict:
-    result = dict(functions)
+    result = functions.copy()
     for name, function in functions.items():
         if name + "_f32" not in functions:
             continue
