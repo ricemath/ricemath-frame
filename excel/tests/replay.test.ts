@@ -196,6 +196,7 @@ await test("Given integer and buffer edge cases, when called, then Excel errors 
 });
 
 function requireCoverage(candidate: Record<string, Bound>): void {
+  // Number suffixes are JavaScript forms; Office custom functions accept numeric cells.
   // The inclined and band functions are C and WebAssembly only; the add-in does not have them.
   const excluded = new Set([
     "call",
@@ -206,7 +207,9 @@ function requireCoverage(candidate: Record<string, Bound>): void {
     "bandFromDense",
     "bandLdltSolve",
   ]);
-  for (const member of Object.keys(module.f64).filter((name): boolean => !excluded.has(name))) {
+  for (const member of Object.keys(module.f64).filter(
+    (name): boolean => !excluded.has(name) && !/(?:F32|Ratio)$/.test(name),
+  )) {
     const name = member.replace(/[A-Z]/g, (c): string => `_${c.toLowerCase()}`);
     assert.equal(
       typeof candidate[name],

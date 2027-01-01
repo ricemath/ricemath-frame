@@ -1,0 +1,1 @@
+- JavaScript: generate F32 and Ratio suffix forms, bigint input validation, exact results and TypeScript declarations from the shared number-form inventory.
