@@ -2,3 +2,4 @@ Read the repository plan and verification findings before changing implementatio
 Check retained findings against existing repairs and add proof where it is missing.
 Run focused Rust and verification checks; the factory owns the full gate run.
 Record remaining limits honestly without assigning a verification grade.
+The retained open items are fresh-point binding comparisons and mechanism errors; historical numerical findings already have passing repair tests. The follow-up status also repeats a Wine limitation superseded by the report.
