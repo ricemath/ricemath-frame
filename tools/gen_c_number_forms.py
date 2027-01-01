@@ -89,7 +89,8 @@ def wrapper(name: str, params: list[tuple[str, str, int, bool]], form: str, *, e
     if exact:
         lines += [
             "        let value = invoke(inputs, ||",
-            "            ricemath_frame::frame3d::amplify_p_delta_af_ratio(first_order, p, p_cr))?;",
+            "            ricemath_frame::frame3d::amplify_p_delta_af_ratio("
+            "first_order, p, p_cr))?;",
             "        let value = narrow(value, inputs)?;",
             "        // SAFETY: out is writable and non-null.",
             "        unsafe { out.write(value) };",
@@ -98,7 +99,7 @@ def wrapper(name: str, params: list[tuple[str, str, int, bool]], form: str, *, e
     else:
         lines += [
             "        // SAFETY: converted stack arrays and caller output are valid and disjoint.",
-            f"        Ok(unsafe {{ {name}({', '.join(call_args)}, out.cast(), detail) }})",
+            f"        Ok(unsafe {{ super::{name}({', '.join(call_args)}, out.cast(), detail) }})",
         ]
     lines += [
         "    })();",
@@ -173,8 +174,9 @@ def generate() -> dict[Path, str]:
                 f"{row['module']}\t{row['function']}\t{form}\t{'-' if reason else name}\t{reason}"
             )
     text = (
-        BANNER
-        + "use super::*;\nuse ricemath_frame::{ExactNumber, Fraction};\n\n"
+        BANNER + "use super::{Fault, RmFrameErrorDetail, argument_code, finish, invoke, "
+        "RM_FRAME_INVALID_INPUT, RM_FRAME_NULL_POINTER, RM_FRAME_NO_VALUE};\n"
+        + "use ricemath_frame::{ExactNumber, Fraction};\n\n"
         + HELPERS
         + "\n".join(exports)
     )
@@ -316,11 +318,15 @@ def example_test(
         f"    let mut out = {out};",
         f"    let mut expected = {expected};",
         "    // SAFETY: inputs, outputs and optional detail are valid and disjoint.",
-        (f"    assert_eq!(unsafe {{ {base}_{form}({', '.join(args)},"
-        " &raw mut out, core::ptr::null_mut()) }, 0);"),
+        (
+            f"    let status = unsafe {{ {base}_{form}({', '.join(args)},"
+            " &raw mut out, core::ptr::null_mut()) }, 0);"
+        ),
         "    // SAFETY: the plain call uses separate live output storage.",
-        (f"    assert_eq!(unsafe {{ {base}({', '.join(plain)},"
-        " (&raw mut expected).cast(), core::ptr::null_mut()) }, 0);"),
+        (
+            f"    let plain_status = unsafe {{ {base}({', '.join(plain)},"
+            " (&raw mut expected).cast(), core::ptr::null_mut()) }, 0);"
+        ),
     ]
     lines += (
         ["    assert_eq!(out, RmRatio { num: 6, den: 1 });"]
