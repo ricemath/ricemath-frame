@@ -1,0 +1,1 @@
+| ricemath-psychro `tools/gate_scope.py` (public repository ricemath/ricemath-psychro, branch dev-001, merge 0f24005d3) | dev-001 | same owner; owner-approved 2027-01-01 | the rules of the file | the rules that choose the gate steps of a review by changed file; the language list and step titles are those of this library |
