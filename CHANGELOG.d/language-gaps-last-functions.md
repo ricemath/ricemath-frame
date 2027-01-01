@@ -1,0 +1,1 @@
+- Register four Ada package aliases and two Office add-in model-check boundary exclusions; add Perl model validation and XLL model validation and version exports, with replay coverage.

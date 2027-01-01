@@ -51,7 +51,7 @@ static const char *const types[] = {
 static void check(int ok) { if (ok == 0) { ++failures; } }
 static int equal(const XLOPER12 *value, const char *text) {
     size_t length = strlen(text);
-    if (value->xltype != xltypeStr || value->val.str == NULL || value->val.str[0] != length) { return 0; }
+    if (value == NULL || value->xltype != xltypeStr || value->val.str == NULL || value->val.str[0] != length) { return 0; }
     for (size_t i = 0; i < length; ++i) { if (value->val.str[i + 1] != (unsigned char)text[i]) { return 0; } }
     return 1;
 }
@@ -87,7 +87,7 @@ static void compare(const XLOPER12 *actual, const double *expected, size_t size)
         memcpy(&expected_bits, &expected[i], sizeof(expected_bits)); check(actual_bits == expected_bits);
     }
 }
-static void numeric_error(const XLOPER12 *result) { check(result->xltype == xltypeErr && result->val.err == xlerrNum); }
+static void numeric_error(const XLOPER12 *result) { check(result != NULL && result->xltype == xltypeErr && result->val.err == xlerrNum); }
 static int load_symbol(HMODULE dll, const char *name, void *destination, size_t size) {
     FARPROC address = GetProcAddress(dll, name);
     if (address == NULL || size != sizeof(address)) { return 0; }
@@ -119,6 +119,8 @@ int main(int argc, char **argv) {
     check(open() == 1);
     check(argc >= 3 && replay(dll, argv[2]) == 0);
     for (size_t i = 0; i < sizeof(names) / sizeof(names[0]); ++i) { check(registered[i] == 1); }
+    const double version_scalars[8] = {0}; XLOPER12 *version_ranges[7] = {0};
+    check(equal(invoke_udf(dll, "version", version_scalars, version_ranges), rm_frame_version()));
     check(docs_check(dll));
     check(frame3d_check(dll));
     check(argc >= 5 && u_reference(dll, argv[4]));

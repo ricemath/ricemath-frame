@@ -1922,3 +1922,12 @@ Not in this language: fef_uniform_batch, fef_point_batch, fef_couple_batch, batc
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-frame/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-frame/blob/main/LICENSE-APACHE), at your option.
 <!-- user-page -->
+
+### Model validation
+
+`frame_check` accepts the frame hash used by `frame_solve`; `truss_check` accepts
+the truss hash used by `truss_solve`. Each returns `undef` on success and throws
+`InvalidInput` with the core field and reason when model data is invalid. They
+check nodes, connectivity, material values, supports and loads without solving
+or testing stability. Use `frame_check($frame)` or `truss_check($truss)` before
+preparing a solver workspace.

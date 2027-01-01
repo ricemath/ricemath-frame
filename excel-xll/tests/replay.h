@@ -3,6 +3,17 @@
 #include <stddef.h>
 #include <inttypes.h>
 #define REPLAY_CAPACITY 16384
+static XLOPER12 *replay_S54(FARPROC address, const double *scalars, XLOPER12 **ranges) {
+    XLOPER12 *(WINAPI *fn)(XLOPER12 *) = NULL;
+    memcpy((void *)&fn, (const void *)&address, sizeof(fn)); (void)scalars;
+    return ranges == NULL ? NULL : fn(ranges[0]);
+}
+#define replay_S55 replay_S54
+static XLOPER12 *replay_S56(FARPROC address, const double *scalars, XLOPER12 **ranges) {
+    XLOPER12 *(WINAPI *fn)(void) = NULL;
+    memcpy((void *)&fn, (const void *)&address, sizeof(fn)); (void)scalars; (void)ranges;
+    return fn();
+}
 static XLOPER12 *replay_S0(FARPROC address, const double *scalars, XLOPER12 **ranges) { XLOPER12 *(WINAPI *fn)(double e, double a, double i, double l) = NULL; memcpy((void *)&fn,(const void *)&address,sizeof(fn)); (void)scalars; (void)ranges; return fn(scalars[0], scalars[1], scalars[2], scalars[3]); }
 static XLOPER12 *replay_S1(FARPROC address, const double *scalars, XLOPER12 **ranges) { XLOPER12 *(WINAPI *fn)(double e, double a, double i, XLOPER12 *start, XLOPER12 *end) = NULL; memcpy((void *)&fn,(const void *)&address,sizeof(fn)); (void)scalars; (void)ranges; return fn(scalars[0], scalars[1], scalars[2], ranges[0], ranges[1]); }
 static XLOPER12 *replay_S2(FARPROC address, const double *scalars, XLOPER12 **ranges) { XLOPER12 *(WINAPI *fn)(double e, double a, XLOPER12 *start, XLOPER12 *end) = NULL; memcpy((void *)&fn,(const void *)&address,sizeof(fn)); (void)scalars; (void)ranges; return fn(scalars[0], scalars[1], ranges[0], ranges[1]); }
@@ -171,6 +182,24 @@ static int result_matches(const XLOPER12 *value, const double *want, size_t size
     if (value->xltype != xltypeMulti || value->val.array.rows != 1 || value->val.array.columns != (int32_t)size) { return 0; }
     for (size_t j = 0; j < size; ++j) { if (value->val.array.lparray[j].xltype != xltypeNum || !same_bits(value->val.array.lparray[j].val.num,want[j])) { return 0; } } return 1;
 }
+/* Given successful replay models, checks accept them and reject invalid input. */
+static void replay_model_check(HMODULE dll, size_t fid, const double *scalars, XLOPER12 **ranges) {
+    if (fid != 21 && fid != 23) { return; }
+    const char *name = fid == 21 ? "truss_check" : "frame_check";
+    const XLOPER12 *checked = invoke_udf(dll, name, scalars, ranges);
+    check(checked != NULL && checked->xltype == xltypeNum && checked->val.num == 1);
+    double saved = replay_cells[0][0].val.num;
+    replay_cells[0][0].val.num = -1;
+    numeric_error(invoke_udf(dll, name, scalars, ranges));
+    replay_cells[0][0].val.num = saved;
+    if (replay_cells[0][1].val.num == 0) { return; }
+    /* The decoder accepts a negative modulus; the native check must reject it. */
+    size_t material = (fid == 21 ? 4U : 5U) + 2 * (size_t)saved + 2;
+    double modulus = replay_cells[0][material].val.num;
+    replay_cells[0][material].val.num = -1;
+    numeric_error(invoke_udf(dll, name, scalars, ranges));
+    replay_cells[0][material].val.num = modulus;
+}
 static unsigned replay_record(HMODULE dll, char *line, unsigned *count, unsigned *skipped, unsigned *differences, unsigned *seen) {
     static double args[REPLAY_CAPACITY]; static double want[REPLAY_CAPACITY];
         char *fields[8] = {0}; char *context = NULL; size_t fields_count = 0;
@@ -182,6 +211,7 @@ static unsigned replay_record(HMODULE dll, char *line, unsigned *count, unsigned
         for (size_t j = 0; j < 7; ++j) { ranges[j] = &replay_ranges[j]; }
         if (fid >= 43 || fid == 19 || fid == 20) { ++*skipped; return 0; }
         int valid = parse_bits(fields[4],args,&na) && parse_bits(fields[5],want,&nw) && inputs(fid,args,na,scalars);
+        if (valid != 0 && strcmp(fields[6], "0") == 0) { replay_model_check(dll, fid, scalars, ranges); }
         const XLOPER12 *value = valid != 0 ? invoke_udf(dll,function_names[fid],scalars,ranges) : NULL;
         int status = (int)strtol(fields[6],NULL,10); ++*count;
         if (!result_matches(value,want,nw,status)) { if (*differences < 10) { (void)fprintf(stderr,"Replay difference: %s %s\n",function_names[fid],fields[3]); } ++*differences; }
