@@ -104,3 +104,9 @@ Historical coverage limits, by statement (these are not newly passing claims):
 | D7.6 | Every original spec function has fresh rows, enforced by `every_spec_function_has_fresh_points`; the historical stronger per-function error inventory remains separate. |
 | D7.7 | Cannot certify mutation coverage without a mutation campaign and its outcomes; no such result is invented or replaced by ordinary test success. |
 | D7.9 | The focused suite completes in seconds and each new binding process has a 45-second limit; full-gate timing remains the factory's measurement. |
+
+The silent-skip repair has its own regression:
+`bindings::python_runner_failure_is_not_reported_as_a_passing_comparison` launches
+an existing Python comparison with a deliberately missing native library. The
+comparison must fail. Restoring the old silent return makes this regression fail,
+so a missing import cannot be mistaken for a successful numerical comparison.

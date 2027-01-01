@@ -224,3 +224,12 @@ in this session; earlier `GATE GREEN` records are historical, not this head's re
 `docs/sverif/followups.md` records each retained finding's proof and explicitly
 retains limits on wider historical statements. This repair neither certifies an
 interactive Excel/XLL host nor invents upstream feature, citation or mutation data.
+
+Focused validation on the repaired head: `cargo test --offline --locked -j 2 --test sverif`
+passes 40 tests; `--no-default-features --test sverif` passes 39 tests.
+`bindings::python_runner_failure_is_not_reported_as_a_passing_comparison` also
+proves the silent-skip repair: temporarily restoring the old return-None behavior
+makes that regression fail; restoring the repair makes it pass.
+Rust Clippy, Python lint, spec/bibliography/page checks and fixture hashes pass.
+The named-file `mw-test` wrapper collected zero tests in this environment, so its
+result is not treated as evidence; the focused Cargo runs above executed the tests.
