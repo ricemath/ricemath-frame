@@ -8,7 +8,8 @@ import math
 import sys
 from fractions import Fraction
 from functools import wraps
-from typing import TYPE_CHECKING, cast
+import typing
+from typing import TYPE_CHECKING
 
 from . import _errors
 from ._functions import _KINDS
@@ -16,8 +17,7 @@ from ._native import LIB, ErrorDetail
 from ._number_data import SPECS
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterable
-    from typing import SupportsFloat
+    from collections.abc import Callable
 
 
 class _Ratio(ctypes.Structure):
@@ -33,7 +33,7 @@ def _leaves(value: object) -> list:
     if isinstance(value, (list, tuple)) or (
         hasattr(value, "shape") and getattr(value, "ndim", 1) > 0
     ):
-        return [leaf for item in cast("Iterable[object]", value) for leaf in _leaves(item)]
+        return [leaf for item in typing.cast("typing.Iterable[object]", value) for leaf in _leaves(item)]
     return [value]
 
 
@@ -41,7 +41,7 @@ def _checked(value: object) -> float:
     if isinstance(value, bool):
         message = "bool is not a real argument"
         raise TypeError(message)
-    result = float(cast("SupportsFloat", value))
+    result = float(typing.cast("typing.SupportsFloat", value))
     if isinstance(value, (int, Fraction)) and Fraction(value).denominator == 1 and result != value:
         message = "integer is not exactly representable in float"
         raise ValueError(message)
@@ -52,12 +52,12 @@ def _map(value: object, convert: Callable) -> object:
     if isinstance(value, (list, tuple)) or (
         hasattr(value, "shape") and getattr(value, "ndim", 1) > 0
     ):
-        return tuple(_map(v, convert) for v in cast("Iterable[object]", value))
+        return tuple(_map(v, convert) for v in typing.cast("typing.Iterable[object]", value))
     return convert(value)
 
 
 def _ratio(value: object) -> _Ratio:
-    fraction = Fraction(cast("int | Fraction", value))
+    fraction = Fraction(typing.cast("int | Fraction", value))
     if not (-(2**63) <= fraction.numerator < 2**63 and 0 < fraction.denominator < 2**63):
         message = "fraction does not fit the signed 64-bit ratio ABI"
         raise OverflowError(message)

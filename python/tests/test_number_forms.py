@@ -8,15 +8,12 @@ import struct
 import sys
 from fractions import Fraction
 from pathlib import Path
-from typing import TYPE_CHECKING, cast
+from typing import cast
 
 import pyrmathframe as frame
 import pytest
 from pyrmathframe import _errors, _functions, _numbers
 from pyrmathframe._number_data import SPECS
-
-if TYPE_CHECKING:
-    from pyrmathframe import _TrussModel
 
 
 def test_exact_dispatch() -> None:
@@ -203,9 +200,9 @@ def test_variable_arrays_and_models() -> None:
     }
     work = [0.0] * frame.work_len(4)
     displacement, reaction = [0.0] * 4, [0.0] * 4
-    frame.truss_solve(cast("_TrussModel", model), work, displacement, reaction)
+    frame.truss_solve(cast("frame._TrussModel", model), work, displacement, reaction)
     expected, expected_reaction = [0.0] * 4, [0.0] * 4
-    frame.truss_solve_f32(cast("_TrussModel", model), work, expected, expected_reaction)
+    frame.truss_solve_f32(cast("frame._TrussModel", model), work, expected, expected_reaction)
     assert displacement == expected
     assert reaction == expected_reaction
     with pytest.raises(ValueError, match="exactly representable"):
