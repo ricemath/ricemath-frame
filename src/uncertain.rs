@@ -16,10 +16,10 @@ use num_core::measured::UncertainError as SharedError;
 use crate::error::Error;
 use crate::float::Float;
 
-pub use num_core::Fraction;
 pub use num_core::measured::{
     Field, Measured, MeasuredFloat, Unavailable, Uncertain, Warning, WarningKind,
 };
+pub use num_core::Fraction;
 
 /// Why an uncertain call gave no result.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -478,42 +478,6 @@ fn combined_std_dev(dd: &[f64], u: &[f64], r: impl Fn(usize, usize) -> f64) -> f
     m * f64::sqrt(scaled.max(0.0))
 }
 
-#[cfg(test)]
-mod combined_std_dev_tests {
-    use super::combined_std_dev;
-
-    fn identity(i: usize, j: usize) -> f64 {
-        f64::from(u8::from(i == j))
-    }
-
-    // Given slopes [1e200, 1] and deviations [0, 1] with no correlation, when the standard
-    // deviation is combined, then it is 1 (the zero-deviation term adds nothing, no NaN).
-    #[test]
-    fn given_zero_deviation_with_huge_slope_then_true_value() {
-        let sd = combined_std_dev(&[1e200, 1.0], &[0.0, 1.0], identity);
-        assert_eq!(sd, 1.0);
-    }
-
-    // Given slopes [1e200, 1e200], deviations [1, 1] and correlation -0.5, when it is combined,
-    // then it is 1e200 within rounding, never 0.
-    #[test]
-    fn given_large_slopes_negative_correlation_then_large_value() {
-        let r = |i: usize, j: usize| if i == j { 1.0 } else { -0.5 };
-        let sd = combined_std_dev(&[1e200, 1e200], &[1.0, 1.0], r);
-        assert!(sd.is_finite());
-        assert!((sd / 1e200 - 1.0).abs() < 1e-12, "got {sd}");
-    }
-
-    // Given ordinary slopes [3, 4] and deviations [1, 1] with no correlation, when it is combined,
-    // then it is 5 as before.
-    #[test]
-    fn given_ordinary_values_then_unchanged() {
-        let sd = combined_std_dev(&[3.0, 4.0], &[1.0, 1.0], identity);
-        assert_eq!(sd, 5.0);
-    }
-}
-
-/// The one output of a single-output function, or its error.
 pub(crate) fn single<T: Float, const N: usize>(
     p: PropagatedMany<T, 1, N>,
 ) -> Result<Propagated<T, N>, UncertainError> {
@@ -559,4 +523,39 @@ pub(crate) fn flat<D: Copy, const R: usize, const C: usize, const M: usize>(
         *o = *v;
     }
     out
+}
+
+#[cfg(test)]
+mod combined_std_dev_tests {
+    use super::combined_std_dev;
+
+    fn identity(i: usize, j: usize) -> f64 {
+        f64::from(u8::from(i == j))
+    }
+
+    // Given slopes [1e200, 1] and deviations [0, 1] with no correlation, when the standard
+    // deviation is combined, then it is 1 (the zero-deviation term adds nothing, no NaN).
+    #[test]
+    fn given_zero_deviation_with_huge_slope_then_true_value() {
+        let sd = combined_std_dev(&[1e200, 1.0], &[0.0, 1.0], identity);
+        assert_eq!(sd, 1.0);
+    }
+
+    // Given slopes [1e200, 1e200], deviations [1, 1] and correlation -0.5, when it is combined,
+    // then it is 1e200 within rounding, never 0.
+    #[test]
+    fn given_large_slopes_negative_correlation_then_large_value() {
+        let r = |i: usize, j: usize| if i == j { 1.0 } else { -0.5 };
+        let sd = combined_std_dev(&[1e200, 1e200], &[1.0, 1.0], r);
+        assert!(sd.is_finite());
+        assert!((sd / 1e200 - 1.0).abs() < 1e-12, "got {sd}");
+    }
+
+    // Given ordinary slopes [3, 4] and deviations [1, 1] with no correlation, when it is combined,
+    // then it is 5 as before.
+    #[test]
+    fn given_ordinary_values_then_unchanged() {
+        let sd = combined_std_dev(&[3.0, 4.0], &[1.0, 1.0], identity);
+        assert_eq!(sd, 5.0);
+    }
 }
