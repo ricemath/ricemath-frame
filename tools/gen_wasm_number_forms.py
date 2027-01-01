@@ -122,7 +122,12 @@ def generate() -> dict[Path, str]:
                 )
                 names = [p.name for p in function.params]
             kind = re.search(rf"\['{member}'.*?'(list|solve|pdelta)'\]", template)[1]
-            forms.append([member + suffix, member, name, key, names, tree, kind])
+            counts = {
+                "released_local_stiffness": [4],
+                "released_fixed_end": [1],
+                "half_bandwidth": [0],
+            }.get(name, [])
+            forms.append([member + suffix, member, name, key, names, tree, kind, counts])
             result = (
                 "Ratio"
                 if exact
@@ -131,7 +136,21 @@ def generate() -> dict[Path, str]:
                 ]
             )
             arg = "Arg" if key == "f32" else "RatioArg"
-            types.append(f"  {member}{suffix}: (...args: {arg}[]) => {result};")
+            arguments = (
+                {
+                    "released_local_stiffness": (
+                        "e: RatioInput, a: RatioInput, i: RatioInput, l: RatioInput, "
+                        "release: number | RatioInput"
+                    ),
+                    "released_fixed_end": (
+                        "l: RatioInput, release: number | RatioInput, ...fef: RatioArg[]"
+                    ),
+                    "half_bandwidth": "n: number | RatioInput, ...a: RatioArg[]",
+                }.get(name, f"...args: {arg}[]")
+                if key == "ratio"
+                else f"...args: {arg}[]"
+            )
+            types.append(f"  {member}{suffix}: ({arguments}) => {result};")
             table.append(
                 [
                     row["module"],

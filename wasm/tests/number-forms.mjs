@@ -64,3 +64,9 @@ test('Given large fraction parts, when rounded, then the ratio rounds once and k
   assert.deepEqual(m.f64.frame3dAmplifyPDeltaAfRatio({ num: 6n, den: 2n }, { num: 100n, den: 2n }, 100n), { num: 6n, den: 1n });
   assert.throws(() => m.f64.frame3dAmplifyPDeltaAfRatio(1n, 1n, 1n), FrameError);
 });
+
+test('Given count and release parameters, when Ratio runs, then ordinary integer controls are kept', () => {
+  assert.deepEqual(m.f64.releasedLocalStiffnessRatio(8n, 2n, 1n, 2n, 1), m.f64.releasedLocalStiffness(8, 2, 1, 2, 1));
+  assert.deepEqual(m.f64.releasedFixedEndRatio(2n, 1, [0n, 0n, 4n, 0n, 0n, 0n]), m.f64.releasedFixedEnd(2, 1, [0, 0, 4, 0, 0, 0]));
+  assert.deepEqual(m.f64.halfBandwidthRatio(2, [4n, 1n, 1n, 3n]), m.f64.halfBandwidth(2, [4, 1, 1, 3]));
+});

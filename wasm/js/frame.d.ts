@@ -62,7 +62,7 @@ export type RatioArg = RatioInput | Iterable<RatioInput>;
 
 export interface Functions {
   halfBandwidthF32: (...args: Arg[]) => Float64Array;
-  halfBandwidthRatio: (...args: RatioArg[]) => Float64Array;
+  halfBandwidthRatio: (n: number | RatioInput, ...a: RatioArg[]) => Float64Array;
   bandFromDenseF32: (...args: Arg[]) => Float64Array;
   bandLdltSolveF32: (...args: Arg[]) => Float64Array;
   sectionForcesF32: (...args: Arg[]) => Float64Array;
@@ -122,13 +122,13 @@ export interface Functions {
   projectedLoadF32: (...args: Arg[]) => Float64Array;
   projectedLoadRatio: (...args: RatioArg[]) => Float64Array;
   releasedLocalStiffnessF32: (...args: Arg[]) => Float64Array;
-  releasedLocalStiffnessRatio: (...args: RatioArg[]) => Float64Array;
+  releasedLocalStiffnessRatio: (e: RatioInput, a: RatioInput, i: RatioInput, l: RatioInput, release: number | RatioInput) => Float64Array;
   timoshenkoLocalStiffnessF32: (...args: Arg[]) => Float64Array;
   timoshenkoLocalStiffnessRatio: (...args: RatioArg[]) => Float64Array;
   timoshenkoGlobalStiffnessF32: (...args: Arg[]) => Float64Array;
   timoshenkoGlobalStiffnessRatio: (...args: RatioArg[]) => Float64Array;
   releasedFixedEndF32: (...args: Arg[]) => Float64Array;
-  releasedFixedEndRatio: (...args: RatioArg[]) => Float64Array;
+  releasedFixedEndRatio: (l: RatioInput, release: number | RatioInput, ...fef: RatioArg[]) => Float64Array;
   springLocalStiffnessF32: (...args: Arg[]) => Float64Array;
   springLocalStiffnessRatio: (...args: RatioArg[]) => Float64Array;
   springFixedEndF32: (...args: Arg[]) => Float64Array;

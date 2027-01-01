@@ -416,16 +416,20 @@ function evaluate(node, values) {
 /** @param {{call: Call} & Record<string, Wrapper | Call>} api @param {(name: string, args: Input[], single: boolean) => Float64Array} numeric */
 function installNumberForms(api, numeric) {
   for (const row of NUMBER_FORMS) {
-    const [member, plain, name, form, params, tree, kind] = /** @type {[string, string, string, string, string[], Expression | null, ResultShape]} */ (row);
+    const [member, plain, name, form, params, tree, kind, counts] = /** @type {[string, string, string, string, string[], Expression | null, ResultShape, number[]]} */ (row);
     // The declarations carry the distinct exact input and output types of these wrappers.
     /** @param {...(Input | RatioInput | Iterable<RatioInput>)} args */
     const fn = (...args) => {
       if (form === 'f32') return shape(kind, name, numeric(name, /** @type {Input[]} */ (args), true), /** @type {Input[]} */ (args));
-      const converted = args.map((arg) => typeof arg === 'bigint' || (typeof arg === 'object' && arg !== null && 'num' in arg)
-        ? (tree ? nearest(fraction(arg)) : roundedRatio(arg))
-        : typeof arg === 'object' && arg !== null && Symbol.iterator in arg
-          ? Array.from(/** @type {Iterable<RatioInput>} */ (arg), roundedRatio)
-          : numberError('a ratio argument must be a bigint, fraction or list'));
+      const flat = args.flatMap((arg) => typeof arg === 'object' && arg !== null && Symbol.iterator in arg
+        ? Array.from(arg) : [arg]);
+      const converted = flat.map((arg, k) => {
+        if (typeof arg === 'number' && counts.includes(k)) return arg;
+        if (typeof arg !== 'bigint' && !(typeof arg === 'object' && arg !== null && 'num' in arg)) {
+          return numberError('a real ratio argument must be a bigint or fraction');
+        }
+        return tree ? nearest(fraction(arg)) : roundedRatio(arg);
+      });
       const output = numeric(name, converted, false);
       if (!tree) return shape(kind, name, output, converted);
       const inputs = Object.fromEntries(params.map((p, k) => [p, fraction(/** @type {RatioInput} */ (args[k]))]));

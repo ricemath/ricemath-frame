@@ -783,18 +783,22 @@ single precision and return single precision values in the result list. A value 
 that range throws `FrameError`. The existing `m.f32` calls remain available.
 
 ```js
-console.log([...m.f64.fefAxialUniformF32(4, 2)]);
-// [-4, 0, 0, -4, 0, 0]
-console.log([...m.f64.fefAxialUniformRatio(4n, 2n)]);
-// [-4, 0, 0, -4, 0, 0]
-console.log([...m.f64.fefAxialUniformRatio({ num: 1n, den: 2n }, 4n)]);
-// [-1, 0, 0, -1, 0, 0]
+console.log([...m.f64.fefAxialUniformF32(4, 2)].join(' '));
+console.log([...m.f64.fefAxialUniformRatio(4n, 2n)].join(' '));
+console.log([...m.f64.fefAxialUniformRatio({ num: 1n, den: 2n }, 4n)].join(' '));
 console.log(m.f64.frame3dAmplifyPDeltaAfRatio(3n, 50n, 100n));
-// { num: 6n, den: 1n }
+```
+
+```text
+-4 0 0 -4 0 0
+-4 0 0 -4 0 0
+-1 0 0 -1 0 0
+{ num: 6n, den: 1n }
 ```
 
 `Ratio` takes integers as `bigint`, or fractions as `{ num, den }` with bigint parts.
-You can mix both in a call, including inside lists. Each input part must fit a signed
+You can mix both in a call, including inside lists. Count and release arguments also
+accept ordinary integer numbers. Each input part must fit a signed
 64-bit integer and a denominator must be nonzero. A rounded form refuses an integer
 that double precision cannot represent, including `2n ** 53n + 1n`. Other fractions
 round once to double precision before the plain calculation. Rounded results keep the
