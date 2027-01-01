@@ -72,7 +72,7 @@ fn language_changes_keep_dependencies_and_repository_checks() {
          assert 'Python: package name prefix' in short\n\
          assert 'Python lint v1' in short\n\
          assert 'PHP package tests' not in short\n\
-         assert 'node --test wasm/tests/number-forms.mjs' in short\n\
+         assert 'tools/gate.d/65-wasm-number-forms.sh) continue' not in short\n\
          assert s['valid'](short)",
     );
 }
@@ -86,9 +86,10 @@ fn rust_test_changes_exclude_binding_steps() {
          short, omitted = s['shorten'](s['GATE'].read_text(), langs)\n\
          assert 'step \"cargo test\"' in short\n\
          assert 'source register:' in short\n\
-         assert not any(s['language'](title) for title, _ in s['sections'](short))\n\
+         assert not any(s['language'](title) and not s['REPOSITORY'].match(title)\n\
+         for title, _ in s['sections'](short))\n\
          assert 'step \"C library:' not in short\n\
-         assert 'node --test wasm/tests/number-forms.mjs' not in short\n\
+         assert 'tools/gate.d/65-wasm-number-forms.sh) continue' in short\n\
          assert s['valid'](short)\n\
          assert s['kept'](['src/lib.rs']) is None\n\
          assert s['kept'](['capi/src/lib.rs']) is None",
@@ -101,9 +102,9 @@ fn language_support_files_are_scoped_and_unknown_files_fall_back() {
     check_scope_case(
         "for path in ['tools/gate.d/65-php-check.sh', 'tools/language_gaps/php.txt',\n\
          'tools/lint/php.toml']:\n\
-             assert s['kept']([path]) == {'php'}, path\n\
+         \x20   assert s['kept']([path]) == {'php'}, path\n\
          for path in ['tools/gate.d/30-lint.sh', 'tools/lint/ruff.toml', 'unknown.txt']:\n\
-             assert s['kept']([path]) is None, path",
+         \x20   assert s['kept']([path]) is None, path",
     );
 }
 
