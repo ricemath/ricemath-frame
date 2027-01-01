@@ -67,7 +67,7 @@ def parse(text: str) -> tuple[list[Binding], list[str]]:
     protos = {m.group(1): m.group(2) for m in PROTO.finditer(text)}
     bound, skipped = [], []
     for name, params in protos.items():
-        if name.endswith("_f32") or name in EXCLUDED:
+        if name.endswith(("_f32", "_ratio", "_i64")) or name in EXCLUDED:
             continue
         args, out_len = [], 0
         for part in (p.strip() for p in params.split(",")):

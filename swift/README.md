@@ -170,6 +170,70 @@ A function marked "not in this package" has no Swift call in this release. Use t
 | `trussSolveImposed` | `model` (the model), `strain` (length per length), `prescribed` (length and radians), `work` (work list), `disp` (length and radians), `react` (force and force * length) | writes `disp` (length, radians) and `react` (force, force * length) | `Double`; `Float` |
 | `barForcesImposed` | `model` (the model), `strain` (length per length), `disp` (length and radians), `out_len` (count) | the force of each bar (force) | `Double`; `Float` |
 | `frameSolvePDelta` | `model` (the model), `max_iter` (count), `tol` (no unit), `axial` (force), `work` (work list), `disp` (length and radians), `react` (force and force * length) | writes `disp` (length, radians) and `react` (force, force * length) | `Double`; `Float` |
+| `section_forces_ratio` | see the C header | see the C header | not in this package, use the C call |
+| `section_forces_i64` | see the C header | see the C header | not in this package, use the C call |
+| `section_deflection_ratio` | see the C header | see the C header | not in this package, use the C call |
+| `section_deflection_i64` | see the C header | see the C header | not in this package, use the C call |
+| `section_forces_point_ratio` | see the C header | see the C header | not in this package, use the C call |
+| `section_forces_point_i64` | see the C header | see the C header | not in this package, use the C call |
+| `section_forces_linear_ratio` | see the C header | see the C header | not in this package, use the C call |
+| `section_forces_linear_i64` | see the C header | see the C header | not in this package, use the C call |
+| `section_forces_couple_ratio` | see the C header | see the C header | not in this package, use the C call |
+| `section_forces_couple_i64` | see the C header | see the C header | not in this package, use the C call |
+| `section_deflection_point_ratio` | see the C header | see the C header | not in this package, use the C call |
+| `section_deflection_point_i64` | see the C header | see the C header | not in this package, use the C call |
+| `section_deflection_couple_ratio` | see the C header | see the C header | not in this package, use the C call |
+| `section_deflection_couple_i64` | see the C header | see the C header | not in this package, use the C call |
+| `section_deflection_linear_ratio` | see the C header | see the C header | not in this package, use the C call |
+| `section_deflection_linear_i64` | see the C header | see the C header | not in this package, use the C call |
+| `frame_local_stiffness_ratio` | see the C header | see the C header | not in this package, use the C call |
+| `frame_local_stiffness_i64` | see the C header | see the C header | not in this package, use the C call |
+| `frame_global_stiffness_ratio` | see the C header | see the C header | not in this package, use the C call |
+| `frame_global_stiffness_i64` | see the C header | see the C header | not in this package, use the C call |
+| `truss_global_stiffness_ratio` | see the C header | see the C header | not in this package, use the C call |
+| `truss_global_stiffness_i64` | see the C header | see the C header | not in this package, use the C call |
+| `frame_local_geometric_stiffness_ratio` | see the C header | see the C header | not in this package, use the C call |
+| `frame_local_geometric_stiffness_i64` | see the C header | see the C header | not in this package, use the C call |
+| `frame_global_geometric_stiffness_ratio` | see the C header | see the C header | not in this package, use the C call |
+| `frame_global_geometric_stiffness_i64` | see the C header | see the C header | not in this package, use the C call |
+| `fef_uniform_ratio` | see the C header | see the C header | not in this package, use the C call |
+| `fef_uniform_i64` | see the C header | see the C header | not in this package, use the C call |
+| `fef_partial_uniform_ratio` | see the C header | see the C header | not in this package, use the C call |
+| `fef_partial_uniform_i64` | see the C header | see the C header | not in this package, use the C call |
+| `fef_point_ratio` | see the C header | see the C header | not in this package, use the C call |
+| `fef_point_i64` | see the C header | see the C header | not in this package, use the C call |
+| `fef_couple_ratio` | see the C header | see the C header | not in this package, use the C call |
+| `fef_couple_i64` | see the C header | see the C header | not in this package, use the C call |
+| `frame3d_local_stiffness_ratio` | see the C header | see the C header | not in this package, use the C call |
+| `frame3d_local_stiffness_i64` | see the C header | see the C header | not in this package, use the C call |
+| `frame3d_amplify_p_delta_af_ratio` | see the C header | see the C header | not in this package, use the C call |
+| `frame3d_amplify_p_delta_af_i64` | see the C header | see the C header | not in this package, use the C call |
+| `inclined_rotation_ratio` | see the C header | see the C header | not in this package, use the C call |
+| `inclined_rotation_i64` | see the C header | see the C header | not in this package, use the C call |
+| `local_load_ratio` | see the C header | see the C header | not in this package, use the C call |
+| `local_load_i64` | see the C header | see the C header | not in this package, use the C call |
+| `projected_load_ratio` | see the C header | see the C header | not in this package, use the C call |
+| `projected_load_i64` | see the C header | see the C header | not in this package, use the C call |
+| `released_local_stiffness_ratio` | see the C header | see the C header | not in this package, use the C call |
+| `released_local_stiffness_i64` | see the C header | see the C header | not in this package, use the C call |
+| `timoshenko_local_stiffness_ratio` | see the C header | see the C header | not in this package, use the C call |
+| `timoshenko_local_stiffness_i64` | see the C header | see the C header | not in this package, use the C call |
+| `timoshenko_global_stiffness_ratio` | see the C header | see the C header | not in this package, use the C call |
+| `timoshenko_global_stiffness_i64` | see the C header | see the C header | not in this package, use the C call |
+| `released_fixed_end_ratio` | see the C header | see the C header | not in this package, use the C call |
+| `released_fixed_end_i64` | see the C header | see the C header | not in this package, use the C call |
+| `spring_local_stiffness_ratio` | see the C header | see the C header | not in this package, use the C call |
+| `spring_local_stiffness_i64` | see the C header | see the C header | not in this package, use the C call |
+| `spring_fixed_end_ratio` | see the C header | see the C header | not in this package, use the C call |
+| `spring_fixed_end_i64` | see the C header | see the C header | not in this package, use the C call |
+| `fef_thermal_ratio` | see the C header | see the C header | not in this package, use the C call |
+| `fef_thermal_i64` | see the C header | see the C header | not in this package, use the C call |
+| `fef_linear_ratio` | see the C header | see the C header | not in this package, use the C call |
+| `fef_linear_i64` | see the C header | see the C header | not in this package, use the C call |
+| `fef_axial_uniform_ratio` | see the C header | see the C header | not in this package, use the C call |
+| `fef_axial_uniform_i64` | see the C header | see the C header | not in this package, use the C call |
+| `fef_axial_point_ratio` | see the C header | see the C header | not in this package, use the C call |
+| `fef_axial_point_i64` | see the C header | see the C header | not in this package, use the C call |
 <!-- function table: end -->
 
 ## Function notes

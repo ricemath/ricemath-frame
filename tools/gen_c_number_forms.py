@@ -33,8 +33,11 @@ def parameters(args):
 def rust_type(param, form):
     """Render one Rust boundary parameter."""
     name, kind, count, const = param
-    ty = {"double": {"ratio": "RmRatio", "i64": "i64"}.get(form, "f64"),
-          "int32_t": "i32", "size_t": "usize"}[kind]
+    ty = {
+        "double": {"ratio": "RmRatio", "i64": "i64"}.get(form, "f64"),
+        "int32_t": "i32",
+        "size_t": "usize",
+    }[kind]
     if count:
         ty = f"*{'const' if const else 'mut'} [{ty}; {count}]"
     return f"{name}: {ty}"
@@ -48,37 +51,66 @@ def wrapper(name, params, form, *, exact):
     out_ty = "RmRatio" if exact else (f"[f64; {output[2]}]" if output[2] else "f64")
     signature += [f"out: *mut {out_ty}", "detail: *mut RmFrameErrorDetail"]
     names = ", ".join(f'"{p[0]}"' for p in params)
-    lines = [f"/// `{name}` with {form} inputs.", "/// # Safety",
-             "/// Pointers are aligned, valid for their declared arrays, and disjoint.",
-             "/// `detail` is null or points to a separate writable detail struct.",
-             "#[unsafe(no_mangle)]", f"pub unsafe extern \"C\" fn {name}_{form}(",
-             *(f"    {s}," for s in signature), ") -> i32 {",
-             f"    let inputs = &[{names}];", "    let result = (|| {"]
+    lines = [
+        f"/// `{name}` with {form} inputs.",
+        "/// # Safety",
+        "/// Pointers are aligned, valid for their declared arrays, and disjoint.",
+        "/// `detail` is null or points to a separate writable detail struct.",
+        "#[unsafe(no_mangle)]",
+        f'pub unsafe extern "C" fn {name}_{form}(',
+        *(f"    {s}," for s in signature),
+        ") -> i32 {",
+        f"    let inputs = &[{names}];",
+        "    let result = (|| {",
+    ]
     pointers = [p[0] for p in args if p[2]] + ["out"]
     for p in pointers:
-        lines += [f"        if {p}.is_null() {{", f'            return Err(null("{p}", inputs));', "        }"]
+        lines += [
+            f"        if {p}.is_null() {{",
+            f'            return Err(null("{p}", inputs));',
+            "        }",
+        ]
     for p, kind, count, _const in args:
         if kind != "double":
             continue
         convert = "fraction" if exact else "real"
         if count:
-            lines += ["        // SAFETY: the caller supplies a readable array; null was checked.",
-                      f"        let {p}_input = unsafe {{ *{p} }};", f"        let mut {p} = [0.0; {count}];",
-                      f"        for (dest, source) in {p}.iter_mut().zip({p}_input) {{",
-                      f'            *dest = {convert}(source, "{p}", inputs)?;', "        }"]
+            lines += [
+                "        // SAFETY: the caller supplies a readable array; null was checked.",
+                f"        let {p}_input = unsafe {{ *{p} }};",
+                f"        let mut {p} = [0.0; {count}];",
+                f"        for (dest, source) in {p}.iter_mut().zip({p}_input) {{",
+                f'            *dest = {convert}(source, "{p}", inputs)?;',
+                "        }",
+            ]
         else:
             lines += [f'        let {p} = {convert}({p}, "{p}", inputs)?;']
     call_args = [f"&raw const {p[0]}" if p[2] else p[0] for p in args]
     if exact:
-        lines += ["        let value = invoke(inputs, || ricemath_frame::frame3d::amplify_p_delta_af_ratio(first_order, p, p_cr))?;",
-                  "        let value = narrow(value, inputs)?;",
-                  "        // SAFETY: out is writable and non-null.", "        unsafe { out.write(value) };", "        Ok(0)"]
+        lines += [
+            "        let value = invoke(inputs, || ricemath_frame::frame3d::amplify_p_delta_af_ratio(first_order, p, p_cr))?;",
+            "        let value = narrow(value, inputs)?;",
+            "        // SAFETY: out is writable and non-null.",
+            "        unsafe { out.write(value) };",
+            "        Ok(0)",
+        ]
     else:
-        lines += ["        // SAFETY: converted stack arrays and caller output are valid and disjoint.",
-                  f"        Ok(unsafe {{ {name}({', '.join(call_args)}, out.cast(), detail) }})"]
-    lines += ["    })();", "    match result {", "        Ok(code) => code,", "        Err(fault) => {",
-              "            // SAFETY: detail is null or a separate writable struct.",
-              "            unsafe { finish(Err(fault), detail) }", "        }", "    }", "}", ""]
+        lines += [
+            "        // SAFETY: converted stack arrays and caller output are valid and disjoint.",
+            f"        Ok(unsafe {{ {name}({', '.join(call_args)}, out.cast(), detail) }})",
+        ]
+    lines += [
+        "    })();",
+        "    match result {",
+        "        Ok(code) => code,",
+        "        Err(fault) => {",
+        "            // SAFETY: detail is null or a separate writable struct.",
+        "            unsafe { finish(Err(fault), detail) }",
+        "        }",
+        "    }",
+        "}",
+        "",
+    ]
     return "\n".join(lines)
 
 
@@ -90,8 +122,12 @@ def generate():
     reader = runpy.run_path(str(ROOT / "tools/gen_number_forms.py"))
     for row in index():
         base = "rm_frame_" + ("frame3d_" if row["module"] == "frame3d" else "") + row["function"]
-        params = parameters(declarations.get(base, "" ).removesuffix(", rm_frame_error_detail *detail"))
-        eligible = bool(params) and params[-1][0] == "out" and any(p[1] == "double" for p in params[:-1])
+        params = parameters(
+            declarations.get(base, "").removesuffix(", rm_frame_error_detail *detail")
+        )
+        eligible = (
+            bool(params) and params[-1][0] == "out" and any(p[1] == "double" for p in params[:-1])
+        )
         for form, key in (("f32", "f32"), ("ratio", "ratio"), ("i64", "integer")):
             name = base + "_" + form
             reason = ""
@@ -108,24 +144,51 @@ def generate():
                 exports.append(wrapper(base, params, form, exact=exact))
                 cparams = []
                 for p, kind, count, const in params:
-                    ty = "rm_ratio" if kind == "double" and (p != "out" or exact) and form == "ratio" else kind
+                    ty = (
+                        "rm_ratio"
+                        if kind == "double" and (p != "out" or exact) and form == "ratio"
+                        else kind
+                    )
                     if kind == "double" and p != "out" and form == "i64":
                         ty = "int64_t"
                     if p == "out" and exact:
                         ty = "rm_ratio"
-                    cparams.append(("const " if const else "") + ty + " " + ("*" if p == "out" and not count else "") + p + (f"[{count}]" if count else ""))
+                    cparams.append(
+                        ("const " if const else "")
+                        + ty
+                        + " "
+                        + ("*" if p == "out" and not count else "")
+                        + p
+                        + (f"[{count}]" if count else "")
+                    )
                 tests.append(example_test(base, params, form, row, reader))
-                signatures.append(f"int32_t {name}({', '.join(cparams)}, rm_frame_error_detail *detail);")
-            rows.append(f"{row['module']}\t{row['function']}\t{form}\t{'-' if reason else name}\t{reason}")
-    text = BANNER + "use super::*;\nuse ricemath_frame::{ExactNumber, Fraction};\n\n" + HELPERS + "\n".join(exports)
+                signatures.append(
+                    f"int32_t {name}({', '.join(cparams)}, rm_frame_error_detail *detail);"
+                )
+            rows.append(
+                f"{row['module']}\t{row['function']}\t{form}\t{'-' if reason else name}\t{reason}"
+            )
+    text = (
+        BANNER
+        + "use super::*;\nuse ricemath_frame::{ExactNumber, Fraction};\n\n"
+        + HELPERS
+        + "\n".join(exports)
+    )
     table = "module\tfunction\tform\tc_name\treason\n" + "\n".join(rows) + "\n"
-    return {ROOT / "capi/src/number_forms.rs": text,
-            ROOT / "docs/c-number-forms.tsv": table,
-            ROOT / "capi/tests/number_examples.rs": BANNER + "use ricemath_frame_capi::*;\n\n" + "\n".join(tests),
-            ROOT / "capi/include/number_forms.inc": "/* @generated by tools/gen_c_number_forms.py. */\ntypedef struct { int64_t num; int64_t den; } rm_ratio;\n" + "\n".join(signatures) + "\n"}
+    return {
+        ROOT / "capi/src/number_forms.rs": text,
+        ROOT / "docs/c-number-forms.tsv": table,
+        ROOT / "capi/tests/number_examples.rs": BANNER
+        + "use ricemath_frame_capi::*;\n\n"
+        + "\n".join(tests),
+        ROOT
+        / "capi/include/number_forms.inc": "/* @generated by tools/gen_c_number_forms.py. */\ntypedef struct { int64_t num; int64_t den; } rm_ratio;\n"
+        + "\n".join(signatures)
+        + "\n",
+    }
 
 
-HELPERS = '''/// An exact C input or output, reduced on output with a positive denominator.
+HELPERS = """/// An exact C input or output, reduced on output with a positive denominator.
 #[repr(C)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct RmRatio {
@@ -175,7 +238,7 @@ fn narrow(value: Fraction, inputs: &[&str]) -> Result<RmRatio, Fault> {
     Ok(RmRatio { num: i64::try_from(value.numer()).map_err(|_| failure())?,
         den: i64::try_from(value.denom()).map_err(|_| failure())? })
 }
-'''
+"""
 
 
 def example_test(base, params, form, row, reader):
@@ -191,35 +254,64 @@ def example_test(base, params, form, row, reader):
         if value is None:
             value = values.get({"a": "area", "cos": "c", "sin": "s"}.get(name, name))
         if kind != "double":
-            code = {"Release::Neither": "0", "Release::Start": "1", "Release::End": "2", "Release::Both": "3"}.get(value, value)
+            code = {
+                "Release::Neither": "0",
+                "Release::Start": "1",
+                "Release::End": "2",
+                "Release::Both": "3",
+            }.get(value, value)
             args.append(code)
             plain.append(code)
             continue
+        if value.startswith("LinearLoad {"):
+            value = "[" + ", ".join(re.findall(r": ([^,}]+)", value)) + "]"
         numbers = reader["items_of"](value) if count else [value]
         numbers = [reader["number"](v) for v in numbers]
         if any(v is None for v in numbers):
             raise ValueError((base, name, value, numbers))
         if form == "i64":
             numbers = [type(v)(v.numerator) for v in numbers]
-        encoded = [f"RmRatio {{ num: {v.numerator}, den: {v.denominator} }}" if form == "ratio" else f"{v.numerator}_i64" for v in numbers]
+        encoded = [
+            f"RmRatio {{ num: {v.numerator}, den: {v.denominator} }}"
+            if form == "ratio"
+            else f"{v.numerator}_i64"
+            for v in numbers
+        ]
         floats = [repr(float(v)) for v in numbers]
         if count:
-            setup += [f"    let {name} = [{', '.join(encoded)}];", f"    let {name}_plain = [{', '.join(floats)}];"]
+            setup += [
+                f"    let {name} = [{', '.join(encoded)}];",
+                f"    let {name}_plain = [{', '.join(floats)}];",
+            ]
             args.append(f"&raw const {name}")
             plain.append(f"&raw const {name}_plain")
         else:
             args.append(encoded[0])
             plain.append(floats[0])
     exact = row["ratio"] == "exact"
-    out = "RmRatio { num: 0, den: 1 }" if exact else (f"[0.0; {params[-1][2]}]" if params[-1][2] else "0.0")
+    out = (
+        "RmRatio { num: 0, den: 1 }"
+        if exact
+        else (f"[0.0; {params[-1][2]}]" if params[-1][2] else "0.0")
+    )
     expected = f"[0.0; {params[-1][2]}]" if params[-1][2] else "0.0"
-    lines = ["// Given the index example, when the form runs, then it agrees with the plain call.", "#[test]", f"fn {base}_{form}_example() {{", *setup,
-             f"    let mut out = {out};", f"    let mut expected = {expected};",
-             "    // SAFETY: inputs, outputs and optional detail are valid and disjoint.",
-             f"    assert_eq!(unsafe {{ {base}_{form}({', '.join(args)}, &raw mut out, core::ptr::null_mut()) }}, 0);",
-             "    // SAFETY: the plain call uses separate live output storage.",
-             f"    assert_eq!(unsafe {{ {base}({', '.join(plain)}, (&raw mut expected).cast(), core::ptr::null_mut()) }}, 0);"]
-    lines += ["    assert_eq!(out, RmRatio { num: 6, den: 1 });"] if exact else ["    assert_eq!(out, expected);"]
+    lines = [
+        "// Given the index example, when the form runs, then it agrees with the plain call.",
+        "#[test]",
+        f"fn {base}_{form}_example() {{",
+        *setup,
+        f"    let mut out = {out};",
+        f"    let mut expected = {expected};",
+        "    // SAFETY: inputs, outputs and optional detail are valid and disjoint.",
+        f"    assert_eq!(unsafe {{ {base}_{form}({', '.join(args)}, &raw mut out, core::ptr::null_mut()) }}, 0);",
+        "    // SAFETY: the plain call uses separate live output storage.",
+        f"    assert_eq!(unsafe {{ {base}({', '.join(plain)}, (&raw mut expected).cast(), core::ptr::null_mut()) }}, 0);",
+    ]
+    lines += (
+        ["    assert_eq!(out, RmRatio { num: 6, den: 1 });"]
+        if exact
+        else ["    assert_eq!(out, expected);"]
+    )
     return "\n".join([*lines, "}", ""])
 
 

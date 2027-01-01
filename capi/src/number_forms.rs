@@ -52,66 +52,6 @@ fn narrow(value: Fraction, inputs: &[&str]) -> Result<RmRatio, Fault> {
     Ok(RmRatio { num: i64::try_from(value.numer()).map_err(|_| failure())?,
         den: i64::try_from(value.denom()).map_err(|_| failure())? })
 }
-/// `rm_frame_half_bandwidth` with ratio inputs.
-/// # Safety
-/// Pointers are aligned, valid for their declared arrays, and disjoint.
-/// `detail` is null or points to a separate writable detail struct.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_frame_half_bandwidth_ratio(
-    a: RmRatio,
-    a_len: usize,
-    n: usize,
-    out: *mut f64,
-    detail: *mut RmFrameErrorDetail,
-) -> i32 {
-    let inputs = &["a", "a_len", "n", "out"];
-    let result = (|| {
-        if out.is_null() {
-            return Err(null("out", inputs));
-        }
-        let a = real(a, "a", inputs)?;
-        // SAFETY: converted stack arrays and caller output are valid and disjoint.
-        Ok(unsafe { rm_frame_half_bandwidth(a, a_len, n, out.cast(), detail) })
-    })();
-    match result {
-        Ok(code) => code,
-        Err(fault) => {
-            // SAFETY: detail is null or a separate writable struct.
-            unsafe { finish(Err(fault), detail) }
-        }
-    }
-}
-
-/// `rm_frame_half_bandwidth` with i64 inputs.
-/// # Safety
-/// Pointers are aligned, valid for their declared arrays, and disjoint.
-/// `detail` is null or points to a separate writable detail struct.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_frame_half_bandwidth_i64(
-    a: i64,
-    a_len: usize,
-    n: usize,
-    out: *mut f64,
-    detail: *mut RmFrameErrorDetail,
-) -> i32 {
-    let inputs = &["a", "a_len", "n", "out"];
-    let result = (|| {
-        if out.is_null() {
-            return Err(null("out", inputs));
-        }
-        let a = real(a, "a", inputs)?;
-        // SAFETY: converted stack arrays and caller output are valid and disjoint.
-        Ok(unsafe { rm_frame_half_bandwidth(a, a_len, n, out.cast(), detail) })
-    })();
-    match result {
-        Ok(code) => code,
-        Err(fault) => {
-            // SAFETY: detail is null or a separate writable struct.
-            unsafe { finish(Err(fault), detail) }
-        }
-    }
-}
-
 /// `rm_frame_section_forces` with ratio inputs.
 /// # Safety
 /// Pointers are aligned, valid for their declared arrays, and disjoint.

@@ -1,3 +1,4 @@
 # A step of the number forms: the files of each module are as the tool writes them.
 step "Number forms: f64, f32, uncertain, ratio and integer"
 python3 -I tools/gen_number_forms.py --check --complete
+python3 -I tools/gen_c_number_forms.py --check

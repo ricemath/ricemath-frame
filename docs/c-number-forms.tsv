@@ -1,7 +1,7 @@
 module	function	form	c_name	reason
 band	half_bandwidth	f32	rm_frame_half_bandwidth_f32	
-band	half_bandwidth	ratio	rm_frame_half_bandwidth_ratio	
-band	half_bandwidth	i64	rm_frame_half_bandwidth_i64	
+band	half_bandwidth	ratio	-	the present model or variable-length workspace ABI cannot carry this form without conversion storage
+band	half_bandwidth	i64	-	the present model or variable-length workspace ABI cannot carry this form without conversion storage
 band	band_from_dense	f32	rm_frame_band_from_dense_f32	
 band	band_from_dense	ratio	-	not offered by the shared index: ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do
 band	band_from_dense	i64	-	not offered by the shared index: ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do
