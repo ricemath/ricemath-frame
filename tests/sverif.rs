@@ -1227,7 +1227,7 @@ fn std_and_no_std_builds_give_equal_bits_on_fresh_points() {
 const PY: &str = "
 import struct, sys
 sys.path.insert(0, 'python')
-import ricemath_frame as rf
+import pyrmathframe as rf
 def bits(x): return str(struct.unpack('<Q', struct.pack('<d', float(x)))[0])
 def flat(r):
     for x in r:
@@ -1268,7 +1268,7 @@ fn python_run(calls: &[(String, Vec<f64>)]) -> Option<Vec<String>> {
         .args(["-I", "-c", PY])
         .stdin(std::process::Stdio::piped())
         .stdout(std::process::Stdio::piped())
-        .stderr(std::process::Stdio::null())
+        .stderr(std::process::Stdio::piped())
         .spawn()
         .ok()?;
     let mut input = String::new();
@@ -1279,8 +1279,7 @@ fn python_run(calls: &[(String, Vec<f64>)]) -> Option<Vec<String>> {
     child.stdin.take()?.write_all(input.as_bytes()).ok()?;
     let out = child.wait_with_output().ok()?;
     if !out.status.success() {
-        eprintln!("SKIPPED python: the interpreter failed");
-        return None;
+        panic!("Python binding failed: {}", String::from_utf8_lossy(&out.stderr));
     }
     Some(
         String::from_utf8(out.stdout)

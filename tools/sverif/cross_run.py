@@ -3,12 +3,18 @@
 The Rust tests supply inputs and compare results. This runner computes no references.
 """
 
+import ctypes
+import json
+import os
 import struct
+import subprocess
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "python"))
 import pyrmathframe as frame
+from pyrmathframe import _functions as functions
+from pyrmathframe._native import LIB, ErrorDetail
 
 
 def bits(value: float) -> str:
@@ -68,21 +74,21 @@ def model_call(name: str, a: list) -> list:
     work, disp, react = [0.0] * (n * (n + 1)), [0.0] * n, [0.0] * n
     solve = "truss_solve" if truss else "frame_solve"
     if name.endswith("imposed"):
-        getattr(frame, "truss_solve_imposed")(
+        getattr(SURFACE, "truss_solve_imposed")(
             model, [a[7]], [a[8], 0, 0, 0], work, disp, react
         )
     elif name == "frame_solve_prescribed":
-        frame.frame_solve_prescribed(model, [a[8], 0, 0, 0, 0, 0], work, disp, react)
+        SURFACE.frame_solve_prescribed(model, [a[8], 0, 0, 0, 0, 0], work, disp, react)
     elif name == "frame_solve_with_axial":
-        frame.frame_solve_with_axial(model, [a[7]], work, disp, react)
+        SURFACE.frame_solve_with_axial(model, [a[7]], work, disp, react)
     elif name == "frame_solve_p_delta":
-        frame.frame_solve_p_delta(model, 80, 1e-5, [0.0], work, disp, react)
+        SURFACE.frame_solve_p_delta(model, 80, 1e-5, [0.0], work, disp, react)
     else:
-        getattr(frame, solve)(model, work, disp, react)
+        getattr(SURFACE, solve)(model, work, disp, react)
     if name.startswith("bar_") or name == "member_end_forces":
         out = [0.0] * (1 if truss else 6)
         args = [model, *([[a[7]]] if name.endswith("imposed") else []), disp, out]
-        getattr(frame, name)(*args)
+        getattr(SURFACE, name)(*args)
         return out
     return disp + react
 
@@ -91,7 +97,32 @@ def evaluate(name: str, a: list) -> object:
     """Evaluate through the public Python surface, including caller-owned buffers."""
     if name.startswith(("truss_solve", "bar_forces", "frame_solve", "member_end_forces")):
         return model_call(name, a)
-    return getattr(frame, name)(*arguments(name, a))
+    return getattr(SURFACE, name)(*arguments(name, a))
+
+
+class CSurface:
+    """Call the C exports directly, separately from public Python wrappers."""
+
+    def __getattr__(self, name: str):
+        """Use the binding's ABI declarations, checking raw status and output buffers."""
+        def call(*args):
+            kinds, out = functions._KINDS[name]
+            converted, keep, writes = functions._convert(
+                name, kinds, functions.PARAMETERS[name], args, ctypes.c_double
+            )
+            detail = ErrorDetail()
+            result = (ctypes.c_double * (out if isinstance(out, int) else 0))()
+            count = ctypes.c_size_t()
+            output = [ctypes.byref(count)] if out == "n" else [result] if out else []
+            status = getattr(LIB, "rm_frame_" + name)(*converted, *output, ctypes.byref(detail))
+            frame._errors.check(status, detail)
+            for value, array in writes:
+                value[:] = array
+            return list(result)
+        return call
+
+
+SURFACE = CSurface() if sys.argv[1] == "c" else frame
 
 
 def main() -> None:

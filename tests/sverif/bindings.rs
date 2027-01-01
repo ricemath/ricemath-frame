@@ -37,3 +37,8 @@ fn run(binding: &str) {
 fn python_all_spec_functions_match_fresh_core_bits() {
     run("python");
 }
+
+#[test]
+fn c_all_spec_functions_match_fresh_core_bits() {
+    run("c");
+}
