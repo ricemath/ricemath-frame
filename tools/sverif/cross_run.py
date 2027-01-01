@@ -18,6 +18,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "python"))
 frame = importlib.import_module("pyrmathframe")
 functions = importlib.import_module("pyrmathframe._functions")
 native = importlib.import_module("pyrmathframe._native")
+KINDS = vars(functions)["_KINDS"]
+convert = vars(functions)["_convert"]
 
 
 def bits(value: float) -> str:
@@ -114,15 +116,16 @@ class CSurface:
         """Use the binding's ABI declarations, checking raw status and output buffers."""
 
         def call(*args: object) -> object:
-            kinds, out = functions._KINDS[name]
-            converted, _keep, writes = functions._convert(
+            kinds, out = KINDS[name]
+            converted, _keep, writes = convert(
                 name, kinds, functions.PARAMETERS[name], args, ctypes.c_double
             )
             detail = native.ErrorDetail()
             result = (ctypes.c_double * (out if isinstance(out, int) else 0))()
             count = ctypes.c_size_t()
             output = [ctypes.byref(count)] if out == "n" else [result] if out else []
-            status = getattr(native.LIB, "rm_frame_" + name)(*converted, *output, ctypes.byref(detail))
+            export = getattr(native.LIB, "rm_frame_" + name)
+            status = export(*converted, *output, ctypes.byref(detail))
             functions.check(status, detail)
             for value, array in writes:
                 value[:] = array

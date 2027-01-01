@@ -4,3 +4,4 @@ I will keep generated runtime artifacts inside folders and run focused verificat
 The full gate is reserved for the factory by the session instructions.
 Reproduced all 11 Pyright errors and FURB123; repaired runtime module loading, nonoptional dispatch and numeric narrowing, and moved the retained Octave dump into docs/sverif/runtime-artifacts/.
 The retained Octave dump is now under ignored target/sverif/ so runtime output is not committed as source; early Octave startup also disables future dumps. Focused lint and Rust checks are running.
+Pyright now reports zero errors. Ruff exposed private-attribute access after import refactoring; retained dynamic ABI-table access without exceptions. mw-test misinterpreted the Rust file as a name filter and collected zero tests; using the explicit focused cargo target next.
