@@ -340,7 +340,7 @@ Test names without another path are in `tests/sverif.rs`.
 | D5.13 | yes for C concurrency | `capi/tests/threads.rs::tests::concurrent_replay` and both precision concurrent-detail unit tests pass. No stored-error state inferred from serial success alone. |
 | D5.14 | partial | C checked-slice tests prove exact bounds/output lengths for their cases; a complete signature audit of every binding remains unproved (F2-BINDINGS). |
 | D6.1, D6.2, D6.4, D6.9 | partial | Function-doc section, page and bibliography structure checks pass. These do not establish per-item units/ranges/precision descriptions against source text (F2-DOC). |
-| D6.3 | yes for executable examples | All 137 doctests pass, including the 38 spec functions' examples; no ignored doctest. |
+| D6.3 | partial | All 137 doctests pass with no ignored doctest; a passing total does not establish one executable example for every public function (F2-DOC). |
 | D6.5 | limit, grade B | All 17 mechanics specs retain missing locators with `read: none`. PROVENANCE explicitly records no source text read; a bibliography structural pass cannot replace source-text evidence. The named book is not an admissible source under current rules (F2-SOURCE). |
 | D6.6 | yes for inspected mechanics paths | Literal standard-name/clause search in `src`, `spec`, `tests`, `docs/methods` finds only the prohibition in crate docs; no design check or standard text introduced. This is a bounded inspection. |
 | D6.7 | partial | Literal home/development-path search in core/binding source, specs and the verification documents finds only the search patterns in the historical DOD. This is not a repository-wide identity audit (F2-DOC). |
