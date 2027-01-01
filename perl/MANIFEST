@@ -22,3 +22,4 @@ t/22-pod.t
 t/04-inclined-band.t
 t/05-uncertain.t
 t/inclined_band.tsv
+t/05-model-check.t

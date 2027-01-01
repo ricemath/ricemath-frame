@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Visual Basic gate: build the C library, build and run the tests and the page example.
 set -euo pipefail
-command -v dotnet >/dev/null 2>&1 || { echo "SKIPPED: Visual Basic: dotnet is not installed, nothing was tested"; exit 0; }
+command -v dotnet >/dev/null 2>&1 || { echo "MISSING TOOL: dotnet" >&2; exit 1; }
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 root="$PWD"
 cargo build --release --offline --locked -p ricemath-frame-capi

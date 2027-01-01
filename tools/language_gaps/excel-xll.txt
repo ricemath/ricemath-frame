@@ -39,7 +39,6 @@ frame3d_local_stiffness_f32
 frame3d_local_stiffness_f32_propagate
 frame3d_local_stiffness_f32_u
 frame3d_rotation_f32
-frame_check
 frame_check_f32
 frame_global_geometric_stiffness_f32
 frame_global_geometric_stiffness_f32_propagate
@@ -113,11 +112,9 @@ timoshenko_global_stiffness_f32_u
 timoshenko_local_stiffness_f32
 timoshenko_local_stiffness_f32_propagate
 timoshenko_local_stiffness_f32_u
-truss_check
 truss_check_f32
 truss_global_stiffness_f32
 truss_global_stiffness_f32_propagate
 truss_global_stiffness_f32_u
 truss_solve_f32
 truss_solve_imposed_f32
-version
