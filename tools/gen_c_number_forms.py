@@ -106,7 +106,13 @@ def wrapper(name: str, params: list[tuple[str, str, int, bool]], form: str, *, e
     lines += [
         "    })();",
         "    match result {",
-        "        Ok(code) => code,",
+        (
+            "        Ok(_) => { // the exact branch has not written detail yet\n"
+            "            // SAFETY: detail is null or a separate writable struct.\n"
+            "            unsafe { finish(Ok(()), detail) }\n        },"
+            if exact
+            else "        Ok(code) => code,"
+        ),
         "        Err(fault) => {",
         "            // SAFETY: detail is null or a separate writable struct.",
         "            unsafe { finish(Err(fault), detail) }",
@@ -140,7 +146,8 @@ def generate() -> dict[Path, str]:
             elif base not in declarations:
                 reason = "no plain C binding; this form has no C model or workspace ABI"
             elif form == "f32" and name in declarations:
-                pass
+                if eligible and row["example"]:
+                    tests.append(example_test(base, params, form, row, reader))
             elif not eligible or form == "f32":
                 reason = (
                     "the present model or variable-length workspace ABI cannot carry "
@@ -290,7 +297,7 @@ def example_test(
         encoded = [
             f"RmRatio {{ num: {v.numerator}, den: {v.denominator} }}"
             if form == "ratio"
-            else f"{v.numerator}_i64"
+            else (repr(float(v)) + "_f32" if form == "f32" else f"{v.numerator}_i64")
             for v in numbers
         ]
         floats = [repr(float(v)) for v in numbers]
@@ -304,13 +311,15 @@ def example_test(
         else:
             args.append(encoded[0])
             plain.append(floats[0])
-    exact = row["ratio"] == "exact"
+    exact = row["ratio"] == "exact" and form != "f32"
     out = (
         "RmRatio { num: 0, den: 1 }"
         if exact
         else (f"[0.0; {params[-1][2]}]" if params[-1][2] else "0.0")
     )
-    expected = f"[0.0; {params[-1][2]}]" if params[-1][2] else "0.0"
+    expected = f"[0.0_f64; {params[-1][2]}]" if params[-1][2] else "0.0_f64"
+    if form == "f32":
+        out = out.replace("0.0", "0.0_f32")
     lines = [
         "// Given the index example, when evaluated, then status and outputs match.",
         "#[test]",
@@ -327,11 +336,18 @@ def example_test(
         "        (&raw mut expected).cast(), core::ptr::null_mut()) };",
         "    assert_eq!(status, plain_status);",
     ]
-    lines += (
-        ["    assert_eq!(out, RmRatio { num: 6, den: 1 });"]
-        if exact
-        else ["    assert_eq!(out, expected);"]
-    )
+    if form == "f32":
+        pairs = "out.into_iter().zip(expected)" if params[-1][2] else "[(out, expected)]"
+        lines += [
+            f"    for (actual, expected) in {pairs} {{",
+            "        let error = (f64::from(actual) - expected).abs();",
+            "        assert!(error <= 32.0 * f64::from(f32::EPSILON) * expected.abs().max(1.0));",
+            "    }",
+        ]
+    elif exact:
+        lines += ["    assert_eq!(out, RmRatio { num: 6, den: 1 });"]
+    else:
+        lines += ["    assert_eq!(out, expected);"]
     return "\n".join([*lines, "}", ""])
 
 
