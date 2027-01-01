@@ -379,6 +379,11 @@ def main() -> None:
                 stale.append(str(path.relative_to(ROOT)))
         else:
             path.write_text(text)
+    if args.check:
+        header = (ROOT / "capi/include/ricemath_frame.h").read_text()
+        fragment = (ROOT / "capi/include/number_forms.inc").read_text()
+        if fragment not in header:
+            stale.append("capi/include/ricemath_frame.h")
     if stale:
         raise SystemExit("stale C number forms: " + ", ".join(stale))
 
