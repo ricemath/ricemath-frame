@@ -123,6 +123,14 @@ internal static class Tests
                 continue;
             }
 
+            // The ratio and i64 forms of this language come with its own task; the plain function must exist.
+            if (name.EndsWith("_ratio", StringComparison.Ordinal) || name.EndsWith("_i64", StringComparison.Ordinal))
+            {
+                string plain = name[..name.LastIndexOf('_')];
+                Expect(methods.Any(m => m.Name == Pascal(plain)) || names.Contains(plain), $"no plain function for {name}");
+                continue;
+            }
+
             bool f32 = name.EndsWith("_f32", StringComparison.Ordinal);
             string pascal = Pascal(f32 ? name[..^4] : name);
             var found = methods.Where(m => m.Name == pascal || (f32 && m.Name == pascal + "F32")).ToList();
