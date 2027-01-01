@@ -94,6 +94,9 @@ def test_catalogue_example(name: str, form: str) -> None:
 def test_catalogue_coverage() -> None:
     """Given the catalogue, when coverage is checked, then each form exists or has a reason."""
     page = (ROOT / "python/README.md").read_text()
+    exclusions = page.split("<!-- number-form-exclusions -->")[1].split(
+        "<!-- /number-form-exclusions -->"
+    )[0]
     header = (ROOT / "capi/include/ricemath_frame.h").read_text()
     with (ROOT / "docs/number-forms.tsv").open() as stream:
         for row in csv.DictReader(stream, delimiter="\t"):
@@ -104,7 +107,7 @@ def test_catalogue_coverage() -> None:
                         assert not SPECS[name]["forms"][form]
                     continue
                 if name not in SPECS:
-                    assert f"`{name}`" in page, (name, form)
+                    assert f"`{name}`" in exclusions, (name, form)
                     continue
                 entry = SPECS[name]["forms"][form]
                 assert entry, (name, form)
