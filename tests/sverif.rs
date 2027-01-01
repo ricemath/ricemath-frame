@@ -361,13 +361,19 @@ fn fresh_structure<T: Float>(name: &str, a: &[T]) -> Result<Vec<T>, Error> {
     let frame = Frame {
         nodes: &nodes,
         members: &members,
-        supports: if name == "frame_mechanism" { &[] } else { &supports },
+        supports: if name == "frame_mechanism" {
+            &[]
+        } else {
+            &supports
+        },
         loads: &loads,
         member_loads: &[],
     };
     let (mut w, mut u, mut r) = ([z; 42], [z; 6], [z; 6]);
     match name {
-        "frame_solve" | "member_end_forces" | "frame_mechanism" => f::frame_solve(&frame, &mut w, &mut u, &mut r)?,
+        "frame_solve" | "member_end_forces" | "frame_mechanism" => {
+            f::frame_solve(&frame, &mut w, &mut u, &mut r)?
+        }
         "frame_solve_prescribed" => {
             f::frame_solve_prescribed(&frame, &[a[8], z, z, z, z, z], &mut w, &mut u, &mut r)?;
         }
@@ -1278,7 +1284,11 @@ fn python_run(calls: &[(String, Vec<f64>)]) -> Option<Vec<String>> {
     }
     child.stdin.take()?.write_all(input.as_bytes()).ok()?;
     let out = child.wait_with_output().ok()?;
-    assert!(out.status.success(), "Python binding failed: {}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "Python binding failed: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
     Some(
         String::from_utf8(out.stdout)
             .ok()?

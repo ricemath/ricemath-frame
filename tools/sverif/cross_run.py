@@ -5,10 +5,10 @@ The Rust tests supply inputs and compare results. This runner computes no refere
 
 import ctypes
 import json
-import struct
 import os
-from collections.abc import Callable, Iterator
+import struct
 import sys
+from collections.abc import Callable, Iterator
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "python"))

@@ -9,7 +9,12 @@ fn run(binding: &str) {
         .filter(|(name, _)| name != "ldlt_spd")
         .collect();
     assert_eq!(calls.len(), 380);
-    let frame_args = calls.iter().find(|(n, _)| n == "frame_solve").unwrap().1.clone();
+    let frame_args = calls
+        .iter()
+        .find(|(n, _)| n == "frame_solve")
+        .unwrap()
+        .1
+        .clone();
     calls.push(("frame_mechanism".into(), frame_args));
     for bad in [f64::NAN, 0.0] {
         calls.push(("fef_uniform".into(), vec![bad, 6.0]));
@@ -33,10 +38,18 @@ fn run(binding: &str) {
     let writer = std::thread::spawn(move || stdin.write_all(input.as_bytes()).unwrap());
     let output = child.wait_with_output().unwrap();
     writer.join().unwrap();
-    assert!(output.status.success(), "{binding}: {}", String::from_utf8_lossy(&output.stderr));
+    assert!(
+        output.status.success(),
+        "{binding}: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
     let text = String::from_utf8(output.stdout).unwrap();
     let lines: Vec<_> = text.lines().collect();
-    assert_eq!(lines.len(), calls.len(), "{binding} did not evaluate every call");
+    assert_eq!(
+        lines.len(),
+        calls.len(),
+        "{binding} did not evaluate every call"
+    );
     for ((name, a), got) in calls.iter().zip(lines) {
         assert_eq!(got, super::rust_line(name, a), "{binding} {name}{a:?}");
     }
