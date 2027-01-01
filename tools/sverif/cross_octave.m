@@ -21,7 +21,7 @@ function cross_octave()
         reply = struct();
         if ~isempty(err)
             names = {'InvalidInputError', 'UnstableError', 'NoValueError'};
-            reply.error = names{mod(err.code, 256)};
+            reply.error = names{find(strcmp(err.kind_name, {'invalid_input', 'unstable', 'no_value'}), 1)};
         else
             reply.result = encode(out(:)');
         end

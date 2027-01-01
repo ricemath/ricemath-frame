@@ -30,9 +30,53 @@ CRITERIA:
 2. Given a mechanism model, when the Python binding solves it, then it gives the same error variant as the crate (Unstable), proved by a test in tests/sverif.rs.
 3. Given the report, when it is read, then D5.11 and D5.12 name the result for the model functions and the mechanism input, and the last line is `SVERIF: <grade> <date> <commit>`.
 
-STATUS OF EACH OPEN FINDING (closure pass)
-- F2, D5.11/D5.12 for the C, Go and Perl bindings (row R4-1): not repaired. It needs new cross-run tests and their fresh points, and the row above still states that work. It cannot be closed in a short offline session; the row stays open.
-- F2, D5.11/D5.12 for the Node, Octave and Excel bindings (row R4-2): not repaired. Same reason; the Excel check also needs the Wine XLL harness, which cannot create its runtime directory on a read-only filesystem.
-- F2, D5.11/D5.12 for the model functions and the mechanism input (row R4-3): not repaired. The row stays open.
-- F2, the other SKIPPED statements of the first run: the follow-up section of docs/sverif/report.md supersedes part of them; the rest need numpy and scipy (route X), which are not on this machine.
-- `#[ignore]`: the only ignored test is tests/plain_api_gen.rs:7. It is a generator that writes tests/data/plain_api.txt on purpose, so it stays ignored, and its reason string says so.
+STATUS OF EACH OPEN FINDING (current closure)
+
+- F1, D2.6/D3.11: repaired by the existing factored couple evaluation. Proof:
+  `couple_near_a_third_keeps_digits`, `couple_near_two_thirds_keeps_digits`,
+  and `fresh_fef_couple` in `tests/sverif.rs`. No ignored regression remains there.
+- F2, D5.11/D5.12, R4-1: repaired. `bindings::c_all_spec_functions_match_fresh_core_bits`,
+  `bindings::go_all_spec_functions_match_fresh_core_bits`, and
+  `bindings::perl_all_spec_functions_match_fresh_core_bits` in `tests/sverif.rs`
+  compare 10 distinct fresh calls for each of all 38 spec functions, including model
+  functions. Each test also compares NaN, zero and an unsupported-frame mechanism.
+- F2, D5.11/D5.12, R4-2: repaired for the Node WebAssembly, Office.js Excel and
+  Octave surfaces by the corresponding `bindings::{node,excel,octave}_all_spec_functions_match_fresh_core_bits`
+  tests. Each has the same 380 fresh calls and nine edge calls as R4-1.
+  Office.js runs its public custom functions over the actual WebAssembly engine;
+  this does not claim to exercise an interactive Excel installation or the XLL.
+- F2, D5.11/D5.12, R4-3: repaired by
+  `bindings::python_all_spec_functions_match_fresh_core_bits`. All nine model-taking
+  functions run on fresh one-member models; displacements, reactions and recovered
+  forces match core bits. An unsupported frame returns `UnstableError` in every
+  binding and `Error::Unstable` in the core. The previous Python runner's retired
+  package import and silent interpreter-failure skip are repaired as well.
+- F2, D2.24 and D4.1/D4.2: repaired on the base by
+  `ldlt_residual_sweep_on_fresh_spd_matrices` and
+  `member_stiffness_rank_is_size_minus_three`. Their stated limits remain: systems
+  of 3–6 unknowns and sampled member matrices, not a general conditioning proof.
+- F2, D4.20: repaired on the base by
+  `std_and_no_std_builds_give_equal_bits_on_fresh_points`; it compares both types
+  across actual builds, rather than only repeating a call in one build.
+- F2, D7.8: the historical Wine runtime limitation was repaired before this task;
+  report Recheck 3 and Recheck 4 record successful XLL runs and `GATE GREEN`.
+  This session runs focused checks only. A new whole-gate result is owned by the
+  factory and is not asserted here.
+- D1.15: cannot close an upstream feature comparison in this repository: AGENTS.md
+  forbids reading another frame-analysis library. No upstream code or feature list
+  was read or inferred in this repair.
+- Remaining historical SKIPPED statements: the original run and follow-ups are
+  historical evidence with deliberately narrower coverage than all D1–D7 claims.
+  Route X, exhaustive input validation, per-item documentation/citation audits and
+  mutation coverage are not newly certified by this binding repair. Decimal
+  fresh references do not substitute for numpy/scipy route X; absent source
+  locators cannot be invented. These broader limits remain explicit in the report.
+- `#[ignore]`: no ignored test exists in `tests/sverif.rs`. The reasoned ignore in
+  `tests/plain_api_gen.rs` is a developer generator that writes tracked data,
+  not a validation test; enabling it during ordinary tests would change that data.
+
+Proof command: `RICEMATH_SVERIF_BINDINGS=1 cargo test --offline --locked -j 2 --test sverif`.
+The dedicated `tools/gate.d/95-sverif-bindings.sh` runs the binding cases after
+native, WebAssembly and Octave build artifacts exist. Early Rust-only runs print
+an explicit prerequisite skip; the late gate step makes a missing artifact fail.
+Every external runner has a 45-second bound, below the one-minute test limit.

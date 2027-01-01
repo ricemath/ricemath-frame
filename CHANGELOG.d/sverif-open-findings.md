@@ -1,0 +1,1 @@
+- Add fresh binary64 comparisons for all 38 verified functions through C, Python, Go, Perl, WebAssembly, Office.js and Octave, including model outputs and mechanism errors. Correct the old Python cross-run package import and fail interpreter errors instead of silently skipping them.

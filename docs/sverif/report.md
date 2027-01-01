@@ -190,3 +190,37 @@ Gate: `bash tools/gate.sh` with the default temporary folder exits 0 and its las
 Open for the SKIPPED parts of D5.11 and D5.12 above. No new finding: no check showed wrong code. Follow-up rows: docs/sverif/followups.md.
 
 SVERIF: B 2026-12-06 5e099b3
+
+
+## Open-findings repair (2027-01-01)
+
+This section supersedes the remaining D5.11/D5.12 skips of Recheck 4. It assigns no
+new grade. Historical results above retain their dates and their original limits.
+
+`tests/sverif.rs` now compares the core with C, Python, pure Go, Perl, Node
+WebAssembly, Office.js Excel and Octave. Each binding evaluates 10 distinct
+fresh input sets for every one of the 38 functions covered by the independent
+70-digit decimal generator: 380 calls per binding, with every returned binary64
+entry compared bit for bit. All nine model functions are included, with nonzero
+prescribed motion, imposed strain, axial stiffness, P-delta iteration and force
+recovery. The inputs and reference file are unchanged; no fixture or tolerance
+was edited. These comparisons test transport agreement; the independent oracle
+continues to be checked separately by the existing fresh-point replay tests.
+
+Each binding also receives nine edge calls: a free frame mechanism and NaN/zero
+scalar inputs, including valid zero loads. Results and error variants both match
+the core. Excel's public worksheet error codes merge some core variants; the test
+checks its observable numeric/value error category. It does not claim that Excel
+preserves distinctions its API deliberately combines. No unknown runner failure
+is converted to success. Python's old retired-package import is corrected, and an
+interpreter failure now fails its existing cross-run tests with stderr evidence.
+
+The binding tests are `bindings::{c,python,go,perl,node,excel,octave}_all_spec_functions_match_fresh_core_bits`.
+The dedicated late gate step runs them with mandatory artifact prerequisites;
+ordinary Rust-only runs report a prerequisite skip until language artifacts exist.
+Each runner is bounded to 45 seconds. The full gate is reserved for the factory
+in this session; earlier `GATE GREEN` records are historical, not this head's result.
+
+`docs/sverif/followups.md` records each retained finding's proof and explicitly
+retains limits on wider historical statements. This repair neither certifies an
+interactive Excel/XLL host nor invents upstream feature, citation or mutation data.
