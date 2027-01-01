@@ -82,6 +82,8 @@ def prototypes() -> dict[str, list[Param]]:
     return {
         name: [parse(t) for t in body.split(", ") if not t.endswith("*detail")]
         for name, body in found
+        # The forms of this language come with its own task: no _ratio or _i64 call.
+        if not name.endswith(("_ratio", "_i64"))
     }
 
 
