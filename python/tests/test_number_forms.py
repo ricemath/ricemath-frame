@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pyrmathframe as frame
 import pytest
-from pyrmathframe import _functions, _numbers
+from pyrmathframe import _errors, _functions, _numbers
 from pyrmathframe._number_data import SPECS
 
 
@@ -73,8 +73,8 @@ def test_catalogue_example(name: str, form: str) -> None:
     expected_args = _arguments(name, "plain") if form == "f32" else plain_args
     try:
         expected = _functions.public()[name](*expected_args)
-    except frame.FrameError as error:
-        with pytest.raises(type(error)) as caught:
+    except _errors.FrameError as error:
+        with pytest.raises(getattr(frame, type(error).__name__)) as caught:
             function(*args)
         status = error.status
     else:
@@ -174,3 +174,31 @@ def test_no_optional_import() -> None:
     finally:
         if saved is not None:
             sys.modules["numpy"] = saved
+
+
+def test_variable_arrays_and_models() -> None:
+    """Given existing array and model ABIs, when singles are used, then f32 is selected."""
+    numpy = pytest.importorskip("numpy")
+    f = numpy.float32
+    assert frame.ldlt_solve([f(4), f(1), f(1), f(3)], [f(1), f(2)]) == frame.ldlt_solve_f32(
+        [4.0, 1.0, 1.0, 3.0], [1.0, 2.0]
+    )
+    assert frame.frame3d_combine([[f(1), f(2)]], [f(3)]) == frame.frame3d_combine_f32(
+        [[1.0, 2.0]], [3.0]
+    )
+    assert frame.half_bandwidth([f(4), f(1), f(1), f(3)], 2) == 1
+    model = {
+        "nodes": [(f(0), f(0)), (f(1), f(0))],
+        "bars": [(0, 1, f(3), f(2))],
+        "supports": [(0, (1, 1, 0), (f(0), f(0), f(0))), (1, (0, 1, 0), (f(0), f(0), f(0)))],
+        "loads": [(1, (f(1), f(0), f(0)))],
+    }
+    work = [0.0] * frame.work_len(4)
+    displacement, reaction = [0.0] * 4, [0.0] * 4
+    frame.truss_solve(model, work, displacement, reaction)
+    expected, expected_reaction = [0.0] * 4, [0.0] * 4
+    frame.truss_solve_f32(model, work, expected, expected_reaction)
+    assert displacement == expected
+    assert reaction == expected_reaction
+    with pytest.raises(ValueError, match="exactly representable"):
+        frame.ldlt_solve([2**53 + 1], [1.0])

@@ -10,10 +10,10 @@ from fractions import Fraction
 from functools import wraps
 from typing import TYPE_CHECKING
 
-from ._errors import check
 from ._functions import _KINDS
 from ._native import LIB, ErrorDetail
 from ._number_data import SPECS
+from ._uncertain import _raise
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -80,7 +80,9 @@ def _call_ratio(spec: dict, args: list) -> object:
     detail = ErrorDetail()
     function.argtypes = [*types, ctypes.POINTER(output_type), ctypes.POINTER(ErrorDetail)]
     function.restype = ctypes.c_int32
-    check(function(*converted, result, ctypes.byref(detail)), detail)
+    status = function(*converted, result, ctypes.byref(detail))
+    if status:
+        _raise(status, detail)
     if spec["exact"]:
         return Fraction(result[0].num, result[0].den)
     values = tuple(result)
