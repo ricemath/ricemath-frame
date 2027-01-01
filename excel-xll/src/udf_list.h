@@ -1,5 +1,8 @@
 /* Shared registration metadata. */
 #ifdef SHAPE
+SHAPE(truss_check,S54,(XLOPER12 *model_input),(model_input),"QQ$","model_input")
+SHAPE(frame_check,S55,(XLOPER12 *model_input),(model_input),"QQ$","model_input")
+SHAPE(version,S56,(void),(),"Q$","")
 SHAPE(frame_local_stiffness,S0,(double e, double a, double i, double l),(e, a, i, l),"QBBBB$","e,a,i,l")
 SHAPE(frame_global_stiffness,S1,(double e, double a, double i, XLOPER12 *start, XLOPER12 *end),(e, a, i, start, end),"QBBBQQ$","e,a,i,start,end")
 SHAPE(truss_global_stiffness,S2,(double e, double a, XLOPER12 *start, XLOPER12 *end),(e, a, start, end),"QBBQQ$","e,a,start,end")
@@ -54,6 +57,9 @@ SHAPE(band_from_dense,S52,(XLOPER12 *a, double n, double bw),(a, n, bw),"QQBB$",
 SHAPE(band_ldlt_solve,S53,(XLOPER12 *band, double bw, XLOPER12 *b),(band, bw, b),"QQBQ$","band,bw,b")
 #endif
 #ifdef UDF
+UDF(truss_check, TRUSS_CHECK, S54, "Validate a truss model in consistent units; returns 1 on success.")
+UDF(frame_check, FRAME_CHECK, S55, "Validate a frame model in consistent units; returns 1 on success.")
+UDF(version, VERSION, S56, "Return the native library version as text.")
 UDF(frame_local_stiffness, FRAME_LOCAL_STIFFNESS, S0, "Consistent units: length m, force kN, moment kN m; E/G kN/m^2, area m^2, inertia m^4.")
 UDF(frame_global_stiffness, FRAME_GLOBAL_STIFFNESS, S1, "Consistent units: length m, force kN, moment kN m; E/G kN/m^2, area m^2, inertia m^4.")
 UDF(truss_global_stiffness, TRUSS_GLOBAL_STIFFNESS, S2, "Consistent units: length m, force kN, moment kN m; E/G kN/m^2, area m^2, inertia m^4.")

@@ -119,6 +119,7 @@ int main(int argc, char **argv) {
     check(open() == 1);
     check(argc >= 3 && replay(dll, argv[2]) == 0);
     for (size_t i = 0; i < sizeof(names) / sizeof(names[0]); ++i) { check(registered[i] == 1); }
+    check(equal(invoke_udf(dll, "version", NULL, NULL), rm_frame_version()));
     check(docs_check(dll));
     check(frame3d_check(dll));
     check(argc >= 5 && u_reference(dll, argv[4]));

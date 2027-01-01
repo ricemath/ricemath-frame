@@ -3,6 +3,17 @@
 #include <stddef.h>
 #include <inttypes.h>
 #define REPLAY_CAPACITY 16384
+static XLOPER12 *replay_S54(FARPROC address, const double *scalars, XLOPER12 **ranges) {
+    XLOPER12 *(WINAPI *fn)(XLOPER12 *) = NULL;
+    memcpy((void *)&fn, (const void *)&address, sizeof(fn)); (void)scalars;
+    return fn(ranges[0]);
+}
+#define replay_S55 replay_S54
+static XLOPER12 *replay_S56(FARPROC address, const double *scalars, XLOPER12 **ranges) {
+    XLOPER12 *(WINAPI *fn)(void) = NULL;
+    memcpy((void *)&fn, (const void *)&address, sizeof(fn)); (void)scalars; (void)ranges;
+    return fn();
+}
 static XLOPER12 *replay_S0(FARPROC address, const double *scalars, XLOPER12 **ranges) { XLOPER12 *(WINAPI *fn)(double e, double a, double i, double l) = NULL; memcpy((void *)&fn,(const void *)&address,sizeof(fn)); (void)scalars; (void)ranges; return fn(scalars[0], scalars[1], scalars[2], scalars[3]); }
 static XLOPER12 *replay_S1(FARPROC address, const double *scalars, XLOPER12 **ranges) { XLOPER12 *(WINAPI *fn)(double e, double a, double i, XLOPER12 *start, XLOPER12 *end) = NULL; memcpy((void *)&fn,(const void *)&address,sizeof(fn)); (void)scalars; (void)ranges; return fn(scalars[0], scalars[1], scalars[2], ranges[0], ranges[1]); }
 static XLOPER12 *replay_S2(FARPROC address, const double *scalars, XLOPER12 **ranges) { XLOPER12 *(WINAPI *fn)(double e, double a, XLOPER12 *start, XLOPER12 *end) = NULL; memcpy((void *)&fn,(const void *)&address,sizeof(fn)); (void)scalars; (void)ranges; return fn(scalars[0], scalars[1], ranges[0], ranges[1]); }
@@ -182,6 +193,17 @@ static unsigned replay_record(HMODULE dll, char *line, unsigned *count, unsigned
         for (size_t j = 0; j < 7; ++j) { ranges[j] = &replay_ranges[j]; }
         if (fid >= 43 || fid == 19 || fid == 20) { ++*skipped; return 0; }
         int valid = parse_bits(fields[4],args,&na) && parse_bits(fields[5],want,&nw) && inputs(fid,args,na,scalars);
+        /* Given successful model replay data, validation succeeds without a solve. */
+        if (valid != 0 && strcmp(fields[6], "0") == 0 &&
+            (fid == 21 || fid == 23)) {
+            const char *name = fid == 21 ? "truss_check" : "frame_check";
+            const XLOPER12 *checked = invoke_udf(dll, name, scalars, ranges);
+            check(checked != NULL && checked->xltype == xltypeNum && checked->val.num == 1);
+            double saved = replay_cells[0][0].val.num;
+            replay_cells[0][0].val.num = -1;
+            numeric_error(invoke_udf(dll, name, scalars, ranges));
+            replay_cells[0][0].val.num = saved;
+        }
         const XLOPER12 *value = valid != 0 ? invoke_udf(dll,function_names[fid],scalars,ranges) : NULL;
         int status = (int)strtol(fields[6],NULL,10); ++*count;
         if (!result_matches(value,want,nw,status)) { if (*differences < 10) { (void)fprintf(stderr,"Replay difference: %s %s\n",function_names[fid],fields[3]); } ++*differences; }
