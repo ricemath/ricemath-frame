@@ -142,6 +142,17 @@ def _model_reals(model: dict, convert: Callable) -> dict:
     return result
 
 
+def _transform(kinds: str, values: list, convert: Callable) -> list:
+    return [
+        _model_reals(value, convert)
+        if kind == "P"
+        else _map(value, convert)
+        if kind in "fpvhtMR"
+        else value
+        for kind, value in zip(kinds, values, strict=True)
+    ]
+
+
 def _generic(name: str, plain: Callable, single: Callable) -> Callable:
     signature = inspect.signature(plain)
     kinds = _KINDS.get(name, ("",))[0]
@@ -165,11 +176,7 @@ def _generic(name: str, plain: Callable, single: Callable) -> Callable:
             leaves.append(value)
             return value
 
-        for kind, value in zip(kinds, values, strict=True):
-            if kind == "P":
-                _model_reals(value, collect)
-            elif kind in "fpvhtMR":
-                _map(value, collect)
+        _transform(kinds, values, collect)
         if any(isinstance(v, bool) for v in leaves):
             message = "bool is not a real argument"
             raise TypeError(message)
@@ -179,12 +186,7 @@ def _generic(name: str, plain: Callable, single: Callable) -> Callable:
                 raise ValueError(message)
             return single(*values)
         if any(isinstance(v, (int, Fraction)) for v in leaves):
-            for i, kind in enumerate(kinds):
-                if kind == "P":
-                    values[i] = _model_reals(values[i], _checked)
-                elif kind in "fpvhtMR":
-                    values[i] = _map(values[i], _checked)
-            return plain(*values)
+            return plain(*_transform(kinds, values, _checked))
         return plain(*args, **kwargs)
 
     call.__wrapped__ = getattr(plain, "__wrapped__", plain)
