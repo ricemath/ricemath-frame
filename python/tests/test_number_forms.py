@@ -8,11 +8,15 @@ import struct
 import sys
 from fractions import Fraction
 from pathlib import Path
+from typing import TYPE_CHECKING, cast
 
 import pyrmathframe as frame
 import pytest
 from pyrmathframe import _errors, _functions, _numbers
 from pyrmathframe._number_data import SPECS
+
+if TYPE_CHECKING:
+    from pyrmathframe import _TrussModel
 
 
 def test_exact_dispatch() -> None:
@@ -76,11 +80,7 @@ def test_catalogue_example(name: str, form: str) -> None:
     except _errors.FrameError as error:
         with pytest.raises(getattr(frame, type(error).__name__)) as caught:
             function(*args)
-        status = error.status
-    else:
-        status = None
-    if status is not None:
-        assert caught.value.status == status
+        assert caught.value.status == error.status
         return
     actual = function(*args)
     if SPECS[name]["exact"] and form != "f32":
@@ -166,7 +166,7 @@ def test_plain_backend_and_signature() -> None:
         assert [struct.pack("d", v) for v in _flat(actual)] == [
             struct.pack("d", v) for v in _flat(expected)
         ]
-    assert not any(name.endswith(("_ratio", "_i64")) for name in frame.__all__)
+    assert not any(name.endswith(("_ratio", "_i64")) for name in vars(frame)["__all__"])
 
 
 def test_no_optional_import() -> None:
@@ -201,9 +201,9 @@ def test_variable_arrays_and_models() -> None:
     }
     work = [0.0] * frame.work_len(4)
     displacement, reaction = [0.0] * 4, [0.0] * 4
-    frame.truss_solve(model, work, displacement, reaction)
+    frame.truss_solve(cast("_TrussModel", model), work, displacement, reaction)
     expected, expected_reaction = [0.0] * 4, [0.0] * 4
-    frame.truss_solve_f32(model, work, expected, expected_reaction)
+    frame.truss_solve_f32(cast("_TrussModel", model), work, expected, expected_reaction)
     assert displacement == expected
     assert reaction == expected_reaction
     with pytest.raises(ValueError, match="exactly representable"):
