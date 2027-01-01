@@ -29,3 +29,10 @@ CRITERIA:
 1. Given fresh one-member frame and truss models, when the crate and the Python binding solve them, then the f64 bits of displacements and reactions are equal, proved by a test in tests/sverif.rs.
 2. Given a mechanism model, when the Python binding solves it, then it gives the same error variant as the crate (Unstable), proved by a test in tests/sverif.rs.
 3. Given the report, when it is read, then D5.11 and D5.12 name the result for the model functions and the mechanism input, and the last line is `SVERIF: <grade> <date> <commit>`.
+
+STATUS OF EACH OPEN FINDING (closure pass)
+- F2, D5.11/D5.12 for the C, Go and Perl bindings (row R4-1): not repaired. It needs new cross-run tests and their fresh points, and the row above still states that work. It cannot be closed in a short offline session; the row stays open.
+- F2, D5.11/D5.12 for the Node, Octave and Excel bindings (row R4-2): not repaired. Same reason; the Excel check also needs the Wine XLL harness, which cannot create its runtime directory on a read-only filesystem.
+- F2, D5.11/D5.12 for the model functions and the mechanism input (row R4-3): not repaired. The row stays open.
+- F2, the other SKIPPED statements of the first run: the follow-up section of docs/sverif/report.md supersedes part of them; the rest need numpy and scipy (route X), which are not on this machine.
+- `#[ignore]`: the only ignored test is tests/plain_api_gen.rs:7. It is a generator that writes tests/data/plain_api.txt on purpose, so it stays ignored, and its reason string says so.
