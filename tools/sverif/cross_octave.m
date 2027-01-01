@@ -1,5 +1,6 @@
 function cross_octave()
     % Fresh-point transport through the public Octave wrappers.
+    crash_dumps_octave_core(false);
     page_screen_output(false);
     page_output_immediately(true);
     addpath('matlab/src', 'matlab/generated', 'target/matlab');
@@ -14,6 +15,7 @@ function cross_octave()
         if call.Compact
             [out, err] = model_eval(name, args{1});
         else
+            args = cellfun(@(x) x(:), args, 'UniformOutput', false);
             [out, err] = ricemath.frame.(name)(args{:});
         end
         reply = struct();

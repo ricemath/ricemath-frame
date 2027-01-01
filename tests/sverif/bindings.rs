@@ -4,6 +4,24 @@ use std::io::Write;
 use std::process::{Command, Stdio};
 
 fn run(binding: &str) {
+    let prerequisites = [
+        "target/release/libricemath_frame_capi.so",
+        "target/wasm32-unknown-unknown/release/ricemath_frame_wasm.wasm",
+        "target/matlab/ricemath_frame_mex.mex",
+    ];
+    if prerequisites
+        .iter()
+        .any(|p| !std::path::Path::new(p).is_file())
+    {
+        assert!(
+            std::env::var_os("RICEMATH_SVERIF_BINDINGS").is_none(),
+            "the binding gate requires the native, wasm and Octave artifacts"
+        );
+        eprintln!(
+            "SKIPPED fresh bindings: build C, wasm and Octave artifacts; the binding gate reruns these tests"
+        );
+        return;
+    }
     let mut calls: Vec<_> = ten_points()
         .into_iter()
         .filter(|(name, _)| name != "ldlt_spd")

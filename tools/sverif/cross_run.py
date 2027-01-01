@@ -6,9 +6,9 @@ The Rust tests supply inputs and compare results. This runner computes no refere
 import ctypes
 import json
 import os
-import threading
 import struct
 import sys
+import threading
 from collections.abc import Callable, Iterator
 from pathlib import Path
 
