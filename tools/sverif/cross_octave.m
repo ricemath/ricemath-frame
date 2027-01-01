@@ -7,7 +7,7 @@ function cross_octave()
             break
         end
         call = jsondecode(line);
-        args = decode(call.Args);
+        args = cellfun(@decode, call.Args, 'UniformOutput', false);
         name = call.Name;
         original = args;
         model = isstruct(args{1});

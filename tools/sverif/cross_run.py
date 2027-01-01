@@ -70,6 +70,8 @@ def model_call(name: str, a: list) -> list:
         model["supports"].append((1, (0, 1, 0), (0, 0, 0)))
     else:
         model["members"] = [(0, 1, a[0], a[1], a[2], 0)]
+    if name == "frame_mechanism":
+        model["supports"] = []
     n = 4 if truss else 6
     work, disp, react = [0.0] * (n * (n + 1)), [0.0] * n, [0.0] * n
     solve = "truss_solve" if truss else "frame_solve"
@@ -95,7 +97,7 @@ def model_call(name: str, a: list) -> list:
 
 def evaluate(name: str, a: list) -> object:
     """Evaluate through the public Python surface, including caller-owned buffers."""
-    if name.startswith(("truss_solve", "bar_forces", "frame_solve", "member_end_forces")):
+    if name.startswith(("truss_solve", "bar_forces", "frame_solve", "frame_mechanism", "member_end_forces")):
         return model_call(name, a)
     return getattr(SURFACE, name)(*arguments(name, a))
 

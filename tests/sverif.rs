@@ -361,13 +361,13 @@ fn fresh_structure<T: Float>(name: &str, a: &[T]) -> Result<Vec<T>, Error> {
     let frame = Frame {
         nodes: &nodes,
         members: &members,
-        supports: &supports,
+        supports: if name == "frame_mechanism" { &[] } else { &supports },
         loads: &loads,
         member_loads: &[],
     };
     let (mut w, mut u, mut r) = ([z; 42], [z; 6], [z; 6]);
     match name {
-        "frame_solve" | "member_end_forces" => f::frame_solve(&frame, &mut w, &mut u, &mut r)?,
+        "frame_solve" | "member_end_forces" | "frame_mechanism" => f::frame_solve(&frame, &mut w, &mut u, &mut r)?,
         "frame_solve_prescribed" => {
             f::frame_solve_prescribed(&frame, &[a[8], z, z, z, z, z], &mut w, &mut u, &mut r)?;
         }

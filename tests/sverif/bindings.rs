@@ -1,14 +1,22 @@
 //! Fresh-point comparisons through independently launched binding processes.
-use super::{eval_any, ten_points};
+use super::ten_points;
 use std::io::Write;
 use std::process::{Command, Stdio};
 
 fn run(binding: &str) {
-    let calls: Vec<_> = ten_points()
+    let mut calls: Vec<_> = ten_points()
         .into_iter()
         .filter(|(name, _)| name != "ldlt_spd")
         .collect();
     assert_eq!(calls.len(), 380);
+    let frame_args = calls.iter().find(|(n, _)| n == "frame_solve").unwrap().1.clone();
+    calls.push(("frame_mechanism".into(), frame_args));
+    for bad in [f64::NAN, 0.0] {
+        calls.push(("fef_uniform".into(), vec![bad, 6.0]));
+        calls.push(("fef_uniform".into(), vec![1.0, bad]));
+        calls.push(("fef_point".into(), vec![bad, 1.0, 6.0]));
+        calls.push(("frame_local_stiffness".into(), vec![bad, 1.0, 1.0, 1.0]));
+    }
     let mut child = Command::new("timeout")
         .args(["45s", "python3", "-I", "tools/sverif/cross_run.py", binding])
         .stdin(Stdio::piped())
@@ -31,7 +39,6 @@ fn run(binding: &str) {
     assert_eq!(lines.len(), calls.len(), "{binding} did not evaluate every call");
     for ((name, a), got) in calls.iter().zip(lines) {
         assert_eq!(got, super::rust_line(name, a), "{binding} {name}{a:?}");
-        assert!(eval_any::<f64>(name, a).is_ok());
     }
 }
 
