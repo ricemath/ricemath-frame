@@ -23,8 +23,12 @@ const FUNCTIONS: [&str; 17] = [
 ];
 
 #[test]
-fn given_function_pages_when_read_then_all_seventeen_have_distinct_short_texts() {
+fn plain_words_given_function_pages_when_read_then_all_seventeen_have_distinct_short_texts() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    // Site documentation and tools are absent from the published package.
+    if !root.join("tools/check_plain_words.py").is_file() {
+        return;
+    }
     let page = fs::read_to_string(root.join("docs/pages/plain-words/part-1.md")).unwrap();
     let mut names = BTreeSet::new();
     let mut texts = BTreeSet::new();
@@ -58,7 +62,13 @@ fn given_function_pages_when_read_then_all_seventeen_have_distinct_short_texts()
 }
 
 #[test]
-fn given_missing_empty_copied_and_repeated_texts_when_checked_then_faults_are_detected() {
+fn plain_words_given_missing_empty_copied_and_repeated_texts_when_checked_then_faults_are_detected()
+{
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    // Site documentation and tools are absent from the published package.
+    if !root.join("tools/check_plain_words.py").is_file() {
+        return;
+    }
     // The supplied checker runs its isolated negative cases before checking repository pages.
     let output = Command::new("python3")
         .args(["-I", "tools/check_plain_words.py"])
@@ -74,8 +84,12 @@ fn given_missing_empty_copied_and_repeated_texts_when_checked_then_faults_are_de
 }
 
 #[test]
-fn given_gate_parts_when_loaded_then_plain_words_checker_is_run() {
+fn plain_words_given_gate_parts_when_loaded_then_plain_words_checker_is_run() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    // Site documentation and tools are absent from the published package.
+    if !root.join("tools/check_plain_words.py").is_file() {
+        return;
+    }
     let gate = fs::read_to_string(root.join("tools/gate.sh")).unwrap();
     let part = fs::read_to_string(root.join("tools/gate.d/96-plain-words.sh")).unwrap();
     assert!(gate.contains("for part in tools/gate.d/[0-9][0-9]-*.sh; do"));

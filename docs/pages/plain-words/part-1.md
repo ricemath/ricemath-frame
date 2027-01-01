@@ -13,7 +13,7 @@ The website shows each text on the page of its function. The formulas, units and
 
 ### section_forces_couple
 
-**In plain words:** Finds the pulling, sideways and bending forces inside a beam when a turning load acts at a chosen spot. Use it to study how a twisting connection affects the beam.
+**In plain words:** Finds the pulling, sideways and bending forces inside a beam when a turning load acts at a chosen spot. Use it to study how a turning connection affects the beam.
 
 ### section_deflection_point
 
