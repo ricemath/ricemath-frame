@@ -1588,7 +1588,8 @@ pub unsafe extern "C" fn rm_frame_frame3d_amplify_p_delta_af_ratio(
         let first_order = fraction(first_order, "first_order", inputs)?;
         let p = fraction(p, "p", inputs)?;
         let p_cr = fraction(p_cr, "p_cr", inputs)?;
-        let value = invoke(inputs, || ricemath_frame::frame3d::amplify_p_delta_af_ratio(first_order, p, p_cr))?;
+        let value = invoke(inputs, ||
+            ricemath_frame::frame3d::amplify_p_delta_af_ratio(first_order, p, p_cr))?;
         let value = narrow(value, inputs)?;
         // SAFETY: out is writable and non-null.
         unsafe { out.write(value) };
@@ -1623,7 +1624,8 @@ pub unsafe extern "C" fn rm_frame_frame3d_amplify_p_delta_af_i64(
         let first_order = fraction(first_order, "first_order", inputs)?;
         let p = fraction(p, "p", inputs)?;
         let p_cr = fraction(p_cr, "p_cr", inputs)?;
-        let value = invoke(inputs, || ricemath_frame::frame3d::amplify_p_delta_af_ratio(first_order, p, p_cr))?;
+        let value = invoke(inputs, ||
+            ricemath_frame::frame3d::amplify_p_delta_af_ratio(first_order, p, p_cr))?;
         let value = narrow(value, inputs)?;
         // SAFETY: out is writable and non-null.
         unsafe { out.write(value) };
