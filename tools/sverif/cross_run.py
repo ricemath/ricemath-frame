@@ -6,6 +6,7 @@ The Rust tests supply inputs and compare results. This runner computes no refere
 import ctypes
 import json
 import os
+import threading
 import struct
 import sys
 from collections.abc import Callable, Iterator
@@ -209,11 +210,55 @@ class RemoteSurface:
 
 
 MODE = sys.argv[1]
-SURFACE = CSurface() if MODE == "c" else frame if MODE == "python" else RemoteSurface(MODE)
+SURFACE = (
+    CSurface()
+    if MODE == "c"
+    else frame
+    if MODE == "python"
+    else None
+    if MODE == "octave"
+    else RemoteSurface(MODE)
+)
+
+
+def octave_batch() -> None:
+    """Feed Octave a complete batch, allowing its input stream to reach EOF."""
+    remote = RemoteSurface("octave")
+    payload = []
+    for line in sys.stdin:
+        name, encoded = line.rstrip("\n").split("\t")
+        values = transform(encoded.split(","), encode=False)
+        compact = name.startswith(
+            ("truss_solve", "bar_forces", "frame_solve", "frame_mechanism", "member_end_forces")
+        )
+        args = [values] if compact else arguments(name, values)
+        payload.append(
+            json.dumps({"Name": name, "Args": transform(args, encode=True), "Compact": compact})
+        )
+
+    def write() -> None:
+        remote.input.write("\n".join(payload) + "\n")
+        remote.input.close()
+
+    writer = threading.Thread(target=write)
+    writer.start()
+    for line in remote.output:
+        reply = json.loads(line)
+        if "error" in reply:
+            print("err\t" + reply["error"])
+        else:
+            print("ok\t" + ",".join(reply["result"]))
+    writer.join()
+    _, status = os.waitpid(remote.pid, 0)
+    if status:
+        sys.exit(1)
 
 
 def main() -> None:
     """Read calls and emit exactly one result or error record per call."""
+    if MODE == "octave":
+        octave_batch()
+        return
     for line in sys.stdin:
         name, encoded = line.rstrip("\n").split("\t")
         values = [struct.unpack("<d", struct.pack("<Q", int(x)))[0] for x in encoded.split(",")]
