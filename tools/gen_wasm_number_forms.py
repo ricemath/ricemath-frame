@@ -104,7 +104,7 @@ def generate() -> dict[Path, str]:
                 reason = "The shared inventory does not offer this form. " + row["reason"]
             elif not member:
                 reason = "The current WebAssembly dispatcher has no plain binding."
-            if reason:
+            if reason or member is None:
                 missing.append(f"| {row['module']}.{row['function']} | {suffix} | {reason} |")
                 table.append([row["module"], row["function"], key, "-", "[]", reason])
                 continue
@@ -121,7 +121,11 @@ def generate() -> dict[Path, str]:
                     f for f in reader["read_module"](row["module"]) if f.name == row["function"]
                 )
                 names = [p.name for p in function.params]
-            kind = re.search(rf"\['{member}'.*?'(list|solve|pdelta)'\]", template)[1]
+            match = re.search(rf"\['{member}'.*?'(list|solve|pdelta)'\]", template)
+            if match is None:
+                message = f"missing dispatcher result kind: {member}"
+                raise ValueError(message)
+            kind = match[1]
             counts = {
                 "released_local_stiffness": [4],
                 "released_fixed_end": [1],
