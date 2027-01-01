@@ -361,13 +361,19 @@ fn fresh_structure<T: Float>(name: &str, a: &[T]) -> Result<Vec<T>, Error> {
     let frame = Frame {
         nodes: &nodes,
         members: &members,
-        supports: &supports,
+        supports: if name == "frame_mechanism" {
+            &[]
+        } else {
+            &supports
+        },
         loads: &loads,
         member_loads: &[],
     };
     let (mut w, mut u, mut r) = ([z; 42], [z; 6], [z; 6]);
     match name {
-        "frame_solve" | "member_end_forces" => f::frame_solve(&frame, &mut w, &mut u, &mut r)?,
+        "frame_solve" | "member_end_forces" | "frame_mechanism" => {
+            f::frame_solve(&frame, &mut w, &mut u, &mut r)?;
+        }
         "frame_solve_prescribed" => {
             f::frame_solve_prescribed(&frame, &[a[8], z, z, z, z, z], &mut w, &mut u, &mut r)?;
         }
@@ -1227,7 +1233,7 @@ fn std_and_no_std_builds_give_equal_bits_on_fresh_points() {
 const PY: &str = "
 import struct, sys
 sys.path.insert(0, 'python')
-import ricemath_frame as rf
+import pyrmathframe as rf
 def bits(x): return str(struct.unpack('<Q', struct.pack('<d', float(x)))[0])
 def flat(r):
     for x in r:
@@ -1268,7 +1274,7 @@ fn python_run(calls: &[(String, Vec<f64>)]) -> Option<Vec<String>> {
         .args(["-I", "-c", PY])
         .stdin(std::process::Stdio::piped())
         .stdout(std::process::Stdio::piped())
-        .stderr(std::process::Stdio::null())
+        .stderr(std::process::Stdio::piped())
         .spawn()
         .ok()?;
     let mut input = String::new();
@@ -1278,10 +1284,11 @@ fn python_run(calls: &[(String, Vec<f64>)]) -> Option<Vec<String>> {
     }
     child.stdin.take()?.write_all(input.as_bytes()).ok()?;
     let out = child.wait_with_output().ok()?;
-    if !out.status.success() {
-        eprintln!("SKIPPED python: the interpreter failed");
-        return None;
-    }
+    assert!(
+        out.status.success(),
+        "Python binding failed: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
     Some(
         String::from_utf8(out.stdout)
             .ok()?
@@ -1351,3 +1358,6 @@ fn python_binding_gives_the_same_error_variant_as_the_crate() {
         assert_eq!(&rust_line(name, a), line, "{name}{a:?}");
     }
 }
+
+#[path = "sverif/bindings.rs"]
+mod bindings;
