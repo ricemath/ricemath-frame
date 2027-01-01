@@ -203,6 +203,12 @@ static unsigned replay_record(HMODULE dll, char *line, unsigned *count, unsigned
             replay_cells[0][0].val.num = -1;
             numeric_error(invoke_udf(dll, name, scalars, ranges));
             replay_cells[0][0].val.num = saved;
+            /* The decoder accepts a negative modulus; the native check must reject it. */
+            size_t material = (fid == 21 ? 4U : 5U) + 2 * (size_t)saved + 2;
+            double modulus = replay_cells[0][material].val.num;
+            replay_cells[0][material].val.num = -1;
+            numeric_error(invoke_udf(dll, name, scalars, ranges));
+            replay_cells[0][material].val.num = modulus;
         }
         const XLOPER12 *value = valid != 0 ? invoke_udf(dll,function_names[fid],scalars,ranges) : NULL;
         int status = (int)strtol(fields[6],NULL,10); ++*count;
