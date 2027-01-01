@@ -146,6 +146,7 @@ my @functions = (
 for my $row (@functions) {
     my ( $base, $args, $length ) = @{$row};
     for my $single ( 0, 1 ) {
+        next if $single && $base =~ /_check\z/msx;
         my $name  = $base . ( $single ? '_f32' : q{} );
         my $cname = 'rm_frame_' . ( $base eq 'work_len' ? $base : $name );
         push @EXPORT_OK, $name;
@@ -649,13 +650,13 @@ C<band_ldlt_solve( $band, $bw, $b )>. Solves the banded system. Returns a hash w
 
 C<band_ldlt_solve_f32( $band, $bw, $b )>. Solves the banded system. Returns a hash with new arrays band (the factors) and b (the solution). It works in f32.
 
-=head2 truss_check
+=item truss_check
 
-Call: C<truss_check( $truss )>. Validates the model hash used by C<truss_solve>, without solving or checking stability. Returns C<undef> on success. Throws C<InvalidInput> with the core field and reason on invalid nodes, bars, supports or loads. C<truss_check_f32> uses the same interface with single precision.
+Call: C<truss_check( $truss )>. Validates the model hash used by C<truss_solve>, without solving or checking stability. Returns C<undef> on success. Throws C<InvalidInput> with the core field and reason on invalid nodes, bars, supports or loads.
 
-=head2 frame_check
+=item frame_check
 
-Call: C<frame_check( $frame )>. Validates the model hash used by C<frame_solve>, without solving or checking stability. Returns C<undef> on success. Throws C<InvalidInput> with the core field and reason on invalid nodes, members, supports, loads or member loads. C<frame_check_f32> uses the same interface with single precision.
+Call: C<frame_check( $frame )>. Validates the model hash used by C<frame_solve>, without solving or checking stability. Returns C<undef> on success. Throws C<InvalidInput> with the core field and reason on invalid nodes, members, supports, loads or member loads.
 
 =head1 ERRORS
 
