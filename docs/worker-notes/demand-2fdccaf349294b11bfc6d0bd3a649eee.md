@@ -3,3 +3,4 @@ Check retained findings against existing repairs and add proof where it is missi
 Run focused Rust and verification checks; the factory owns the full gate run.
 Record remaining limits honestly without assigning a verification grade.
 The retained open items are fresh-point binding comparisons and mechanism errors; historical numerical findings already have passing repair tests. The follow-up status also repeats a Wine limitation superseded by the report.
+Added the first regression for all 38 spec functions through Python. The old runner imports the retired package name and silently skips interpreter failures; the replacement will expose binding execution failures.
