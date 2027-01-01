@@ -1351,3 +1351,6 @@ fn python_binding_gives_the_same_error_variant_as_the_crate() {
         assert_eq!(&rust_line(name, a), line, "{name}{a:?}");
     }
 }
+
+#[path = "sverif/bindings.rs"]
+mod bindings;
