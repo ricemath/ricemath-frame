@@ -10,10 +10,10 @@ from fractions import Fraction
 from functools import wraps
 from typing import TYPE_CHECKING
 
+from . import _errors
 from ._functions import _KINDS
 from ._native import LIB, ErrorDetail
 from ._number_data import SPECS
-from ._uncertain import _raise
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -59,6 +59,20 @@ def _ratio(value: object) -> _Ratio:
     return _Ratio(fraction.numerator, fraction.denominator)
 
 
+def _check(status: int, detail: ErrorDetail) -> None:
+    if not status:
+        return
+    kind = LIB.rm_frame_error_kind(status)
+    error = _errors.KINDS.get(kind, _errors.UnknownError)(status, detail)
+    package = sys.modules[__package__]
+    cls = getattr(package, type(error).__name__)
+    if cls is type(error):
+        raise error
+    translated = cls(str(error))
+    vars(translated).update(vars(error))
+    raise translated
+
+
 def _call_ratio(spec: dict, args: list) -> object:
     function = getattr(LIB, spec["forms"]["ratio"])
     converted, types = [], []
@@ -81,8 +95,7 @@ def _call_ratio(spec: dict, args: list) -> object:
     function.argtypes = [*types, ctypes.POINTER(output_type), ctypes.POINTER(ErrorDetail)]
     function.restype = ctypes.c_int32
     status = function(*converted, result, ctypes.byref(detail))
-    if status:
-        _raise(status, detail)
+    _check(status, detail)
     if spec["exact"]:
         return Fraction(result[0].num, result[0].den)
     values = tuple(result)
