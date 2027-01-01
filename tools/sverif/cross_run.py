@@ -218,11 +218,7 @@ class RemoteSurface:
 
 MODE = sys.argv[1]
 SURFACE = (
-    CSurface()
-    if MODE == "c"
-    else frame
-    if MODE in {"python", "octave"}
-    else RemoteSurface(MODE)
+    CSurface() if MODE == "c" else frame if MODE in {"python", "octave"} else RemoteSurface(MODE)
 )
 
 
