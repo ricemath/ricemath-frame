@@ -1,0 +1,1 @@
+- Record the existing Go names of twenty frame C header functions in language coverage and the Go function table; remove their false gaps and test the aliases.
