@@ -90,7 +90,7 @@ function [out, err] = model_eval(name, a)
     elseif strcmp(name, 'frame_solve_with_axial')
         [out, err] = ricemath.frame.frame_solve_with_axial(model, a(8));
     elseif strcmp(name, 'frame_solve_p_delta')
-        [out, err] = ricemath.frame.frame_solve_p_delta(model, 80, 1e-5);
+        [out, err] = ricemath.frame.frame_solve_p_delta(model, 80, 1e-5, 0);
     else
         [out, err] = ricemath.frame.(solve)(model);
     end
