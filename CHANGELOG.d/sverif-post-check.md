@@ -1,0 +1,1 @@
+- Repair SVERIF runner type errors with explicit checkout module loading, nonoptional dispatch and numeric transport checks; use the direct environment-copy method and disable Octave crash dumps before adapter loading. All 40 focused SVERIF tests pass without ignores, and Pyright, Refurb and Ruff report no findings.

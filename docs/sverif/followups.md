@@ -110,3 +110,26 @@ The silent-skip repair has its own regression:
 an existing Python comparison with a deliberately missing native library. The
 comparison must fail. Restoring the old silent return makes this regression fail,
 so a missing import cannot be mistaken for a successful numerical comparison.
+
+Retained author post-check findings (2027-01-01): repaired.
+
+- The checkout-local Python modules are loaded with `importlib.import_module`,
+  preserving the canonical package name and import failures. The callable surface
+  is never `None`; transport scalars are checked before numeric conversion, and
+  the decoded Octave argument list is narrowed before dispatch.
+  `pyright tools/sverif/cross_run.py` reports 0 errors and 0 warnings (the
+  unrepaired runner reported 11 errors).
+- Environment copying uses `os.environ.copy()`.
+  `refurb tools/sverif/cross_run.py` exits 0 with no findings; the unrepaired
+  runner reported FURB123. `ruff check --config tools/lint/ruff.toml
+  tools/sverif/cross_run.py` reports `All checks passed!`. No lint exception or
+  check configuration was added.
+- The retained `octave-workspace` runtime dump was moved to ignored
+  `target/sverif/octave-workspace`. Octave crash dumps are disabled in the launch
+  expression before loading the adapter, as well as inside the adapter.
+  The Octave comparison passes and leaves no `octave-workspace` at the root.
+- Focused proof: `RICEMATH_SVERIF_BINDINGS=1 nice -n 10 cargo test --offline
+  --locked -j 2 --test sverif`: 40 passed, 0 failed, 0 ignored, in 3.61 seconds.
+  This includes every seven-surface fresh comparison and the regression proving
+  that a broken Python import fails the comparison. The full gate remains the
+  factory's check; this focused result does not assert a new gate result or grade.
