@@ -1566,6 +1566,14 @@ The `f32` tests do not use the ill-conditioned mixed-truss case, because its piv
 For `no_std`, set `default-features = false` on the Cargo dependency.
 The library allocates nothing. It uses slices that the caller owns and calls `libm` for transcendental math.
 
+Each function `name` takes `f64`. The form `name_f32` takes `f32` and rounds one time. The form `name_u` takes measured numbers (`Measured`, a value with a standard deviation) and gives the result with its standard deviation. The form `name_ratio` takes integers and exact ratios. It gives a `Fraction` only when the result is exact: the function has a formula of `+ - * /` and whole powers, with no cases. Otherwise it gives the `f64` result of the plain function. A 64-bit integer that `f64` cannot hold (above 2^53) is an error, `Error::InvalidInput`. The file `docs/number-forms.tsv` has the list of the forms of each function.
+
+Examples, each with its output:
+- `fef_uniform(-3.0, 4.0)` gives `[0.0, 6.0, 4.0, 0.0, 6.0, -4.0]`.
+- Where the list says `native`, the function takes `f32` through its generic type: `fef_uniform(-3.0_f32, 4.0_f32)` gives the same six values in `f32`.
+- `fef_uniform_ratio(-3_i32, 4_i32)` gives `Ok([0.0, 6.0, 4.0, 0.0, 6.0, -4.0])`, the same bits as the plain call.
+- `fef_uniform_u(Measured::new(-10.0_f64, 0.5).unwrap(), Measured::exact(4.0_f64))` gives a start shear of 20.0 with a standard deviation of 1.0.
+
 **Pure mechanics, no design check.** The model is linear elastic, small-displacement and plane (2-D).
 It does not check a member, connection or deflection against a design standard.
 An engineer must check the model, the loads and each result that is used for a structure.

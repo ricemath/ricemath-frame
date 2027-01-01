@@ -55,6 +55,10 @@ The tip moves down by `disp[4]`, which is `-P·l³/(3·E·I) = -640/48000 = -0.0
 
 The library only calculates forces and movements. It does not say if a design is safe. A qualified person must check that.
 
+Each function `name` takes `f64`. The form `name_f32` takes `f32` and rounds one time. The form `name_u` takes measured numbers and gives the result with its standard deviation. The form `name_ratio` takes integers and exact ratios. It gives a `Fraction` only when the result is exact, which is when the function has a formula of `+ - * /` and whole powers, with no cases. Otherwise it gives the `f64` result of the plain function. A 64-bit integer that `f64` cannot hold (above 2^53) is an error, `Error::InvalidInput`. The file `docs/number-forms.tsv` has the list of the forms of each function.
+
+For example, `fef_uniform(-3.0, 4.0)` gives `[0.0, 6.0, 4.0, 0.0, 6.0, -4.0]`, and `fef_uniform_ratio(-3_i32, 4_i32)` gives `Ok([0.0, 6.0, 4.0, 0.0, 6.0, -4.0])`, the same bits. Where the list says `native`, the function takes `f32` through its generic type: `fef_uniform(-3.0_f32, 4.0_f32)` gives the same six values in `f32`. The form `fef_uniform_u(Measured::new(-10.0_f64, 0.5).unwrap(), Measured::exact(4.0_f64))` gives a start shear of 20.0 with a standard deviation of 1.0.
+
 ## Words to know
 - **[Frame](https://en.wikipedia.org/wiki/Structural_frame):** a structure of beams that are stiff. A stiff beam can bend, and it passes bending forces from one joint to the next.
 - **[Truss](https://en.wikipedia.org/wiki/Truss):** a structure of straight bars with pin joints. A bar in a truss only pulls or pushes along its own length.
