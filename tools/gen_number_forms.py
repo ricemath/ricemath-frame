@@ -635,7 +635,7 @@ def check(*, complete: bool) -> None:
     lines = JOINED.read_text(encoding="utf-8").splitlines() if JOINED.is_file() else []
     names = {line.split("\t")[0] for line in lines[1:]}
     if (complete or lines) and lines != joined(
-        [m for m in listed if complete or m in names]
+        [m for m in modules() if m in listed and (complete or m in names)]
     ).splitlines():
         bad.append("docs/number-forms.tsv: is old; run tools/gen_number_forms.py --join")
     if bad:

@@ -19,3 +19,23 @@ lines of finished functions.
 | ada | truss_check | the name is Ricemath_Frame.Model.Check (Truss overload) |
 | excel | frame_check | The Office add-in uses the WebAssembly numeric dispatcher, which rejects the reserved model-check operation numbers; frame models are validated by the solver and force-recovery calls. |
 | excel | truss_check | The Office add-in uses the WebAssembly numeric dispatcher, which rejects the reserved model-check operation numbers; truss models are validated by the solver and force-recovery calls. |
+| go | frame3d_amplify_p_delta_af | the name is AmplifyPDeltaAF3 |
+| go | frame3d_amplify_p_delta_af_propagate | the name is AmplifyPDeltaAF3Propagate |
+| go | frame3d_amplify_p_delta_af_u | the name is AmplifyPDeltaAF3U |
+| go | frame3d_combine | the name is Combine3 |
+| go | frame3d_global_stiffness | the name is GlobalStiffness3 |
+| go | frame3d_global_stiffness_propagate | the name is GlobalStiffness3Propagate |
+| go | frame3d_global_stiffness_u | the name is GlobalStiffness3U |
+| go | frame3d_local_stiffness | the name is LocalStiffness3 |
+| go | frame3d_local_stiffness_propagate | the name is LocalStiffness3Propagate |
+| go | frame3d_local_stiffness_u | the name is LocalStiffness3U |
+| go | frame3d_rotation | the name is Rotation3 |
+| go | frame_global_geometric_stiffness | the name is GlobalGeometricStiffness |
+| go | frame_global_geometric_stiffness_propagate | the name is GlobalGeometricStiffnessPropagate |
+| go | frame_global_geometric_stiffness_u | the name is GlobalGeometricStiffnessU |
+| go | frame_local_geometric_stiffness | the name is LocalGeometricStiffness |
+| go | frame_local_geometric_stiffness_propagate | the name is LocalGeometricStiffnessPropagate |
+| go | frame_local_geometric_stiffness_u | the name is LocalGeometricStiffnessU |
+| go | frame_solve_p_delta | the name is SolvePDelta |
+| go | frame_solve_prescribed | the name is SolvePrescribed |
+| go | frame_solve_with_axial | the name is SolveWithAxial |

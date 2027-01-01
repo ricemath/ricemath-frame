@@ -1713,6 +1713,36 @@ For a roller on a sloped surface, call `InclinedRestrain`, then `LdltSolve`, the
 `InclinedRotation` gives the node matrix. For a banded system, call `HalfBandwidth`, `BandFromDense`
 and `BandLdltSolve`. `go doc` gives the inputs, the layout and the errors.
 
+### Space-frame and geometric stiffness names
+
+These C header functions use the following Go names. The plain functions accept `float64`
+or `float32` through their type parameter. The measured forms use `Measured` inputs and
+return `Uncertain` outputs; `Propagate` takes input values, standard deviations and a
+correlation matrix. `go doc` gives each signature, input range and result layout.
+
+| C header function (without `rm_frame_`) | Go name |
+|---|---|
+| `frame3d_amplify_p_delta_af` | `AmplifyPDeltaAF3` |
+| `frame3d_amplify_p_delta_af_propagate` | `AmplifyPDeltaAF3Propagate` |
+| `frame3d_amplify_p_delta_af_u` | `AmplifyPDeltaAF3U` |
+| `frame3d_combine` | `Combine3` |
+| `frame3d_global_stiffness` | `GlobalStiffness3` |
+| `frame3d_global_stiffness_propagate` | `GlobalStiffness3Propagate` |
+| `frame3d_global_stiffness_u` | `GlobalStiffness3U` |
+| `frame3d_local_stiffness` | `LocalStiffness3` |
+| `frame3d_local_stiffness_propagate` | `LocalStiffness3Propagate` |
+| `frame3d_local_stiffness_u` | `LocalStiffness3U` |
+| `frame3d_rotation` | `Rotation3` |
+| `frame_global_geometric_stiffness` | `GlobalGeometricStiffness` |
+| `frame_global_geometric_stiffness_propagate` | `GlobalGeometricStiffnessPropagate` |
+| `frame_global_geometric_stiffness_u` | `GlobalGeometricStiffnessU` |
+| `frame_local_geometric_stiffness` | `LocalGeometricStiffness` |
+| `frame_local_geometric_stiffness_propagate` | `LocalGeometricStiffnessPropagate` |
+| `frame_local_geometric_stiffness_u` | `LocalGeometricStiffnessU` |
+| `frame_solve_p_delta` | `SolvePDelta` |
+| `frame_solve_prescribed` | `SolvePrescribed` |
+| `frame_solve_with_axial` | `SolveWithAxial` |
+
 ## Errors
 
 Each function that can fail returns an `error`. The error has one of three types. Test the group with `errors.Is`. Read the fields with `errors.As`.
