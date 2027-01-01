@@ -409,29 +409,25 @@ pub(crate) fn propagate<T: Float, const N: usize, const M: usize, const S: bool>
         for (g, d) in g_out.iter_mut().zip(dd.iter()) {
             *g = T::from_f64(*d);
         }
-        let mut var = 0.0;
         let mut no_slope = false;
-        for (i, (gi, ui)) in dd.iter().zip(u.iter()).enumerate() {
+        for (gi, ui) in dd.iter().zip(u.iter()) {
             no_slope |= !gi.is_finite() && *ui > 0.0;
-            for (j, (gj, uj)) in dd.iter().zip(u.iter()).enumerate() {
-                let r = match correlation {
-                    Some(c) => c
-                        .get(i)
-                        .and_then(|row| row.get(j))
-                        .map_or(0.0, |v| v.to_f64()),
-                    None => f64::from(u8::from(i == j)),
-                };
-                var += gi * gj * ui * uj * r;
-            }
         }
-        *o = if no_slope || !var.is_finite() {
+        let sd = combined_std_dev(dd, &u, |i, j| match correlation {
+            Some(c) => c
+                .get(i)
+                .and_then(|row| row.get(j))
+                .map_or(0.0, |v| v.to_f64()),
+            None => f64::from(u8::from(i == j)),
+        });
+        *o = if no_slope || !sd.is_finite() {
             Err(Unavailable {
                 reason: "an input with std_dev > 0 has no finite single slope here",
             })
         } else {
             Ok(Uncertain {
                 value: T::from_f64(*v),
-                std_dev: T::from_f64(Float::sqrt(var.max(0.0))),
+                std_dev: T::from_f64(sd),
                 warning,
             })
         };
@@ -439,7 +435,49 @@ pub(crate) fn propagate<T: Float, const N: usize, const M: usize, const S: bool>
     Ok(PropagatedMany { outputs, gradient })
 }
 
-/// The one output of a single-output function, or its error.
+/// The standard deviation of one output from its slopes `dd`, the input deviations `u` and the
+/// correlation `r`. A term with a zero deviation or a zero correlation adds nothing. When the plain
+/// sum is not finite, the terms are scaled by `m`, the largest `|slope * deviation|`; a NaN or an
+/// infinite result is returned as NaN, so that the caller gives an error and never a zero.
+fn combined_std_dev(dd: &[f64], u: &[f64], r: impl Fn(usize, usize) -> f64) -> f64 {
+    let mut var = 0.0;
+    for (i, (gi, ui)) in dd.iter().zip(u.iter()).enumerate() {
+        for (j, (gj, uj)) in dd.iter().zip(u.iter()).enumerate() {
+            let c = r(i, j);
+            if *ui == 0.0 || *uj == 0.0 || c == 0.0 {
+                continue;
+            }
+            var += gi * gj * ui * uj * c;
+        }
+    }
+    if var.is_finite() {
+        return f64::sqrt(var.max(0.0));
+    }
+    let m = dd
+        .iter()
+        .zip(u.iter())
+        .filter(|(_, s)| **s != 0.0)
+        .map(|(g, s)| (g * s).abs())
+        .fold(0.0, f64::max);
+    if !m.is_finite() || m == 0.0 {
+        return f64::NAN;
+    }
+    let mut scaled = 0.0;
+    for (i, (gi, ui)) in dd.iter().zip(u.iter()).enumerate() {
+        for (j, (gj, uj)) in dd.iter().zip(u.iter()).enumerate() {
+            let c = r(i, j);
+            if *ui == 0.0 || *uj == 0.0 || c == 0.0 {
+                continue;
+            }
+            scaled += (gi * ui / m) * (gj * uj / m) * c;
+        }
+    }
+    if !scaled.is_finite() {
+        return f64::NAN;
+    }
+    m * f64::sqrt(scaled.max(0.0))
+}
+
 pub(crate) fn single<T: Float, const N: usize>(
     p: PropagatedMany<T, 1, N>,
 ) -> Result<Propagated<T, N>, UncertainError> {
@@ -485,4 +523,39 @@ pub(crate) fn flat<D: Copy, const R: usize, const C: usize, const M: usize>(
         *o = *v;
     }
     out
+}
+
+#[cfg(test)]
+mod combined_std_dev_tests {
+    use super::combined_std_dev;
+
+    fn identity(i: usize, j: usize) -> f64 {
+        f64::from(u8::from(i == j))
+    }
+
+    // Given slopes [1e200, 1] and deviations [0, 1] with no correlation, when the standard
+    // deviation is combined, then it is 1 (the zero-deviation term adds nothing, no NaN).
+    #[test]
+    fn given_zero_deviation_with_huge_slope_then_true_value() {
+        let sd = combined_std_dev(&[1e200, 1.0], &[0.0, 1.0], identity);
+        assert_eq!(sd, 1.0);
+    }
+
+    // Given slopes [1e200, 1e200], deviations [1, 1] and correlation -0.5, when it is combined,
+    // then it is 1e200 within rounding, never 0.
+    #[test]
+    fn given_large_slopes_negative_correlation_then_large_value() {
+        let r = |i: usize, j: usize| if i == j { 1.0 } else { -0.5 };
+        let sd = combined_std_dev(&[1e200, 1e200], &[1.0, 1.0], r);
+        assert!(sd.is_finite());
+        assert!((sd / 1e200 - 1.0).abs() < 1e-12, "got {sd}");
+    }
+
+    // Given ordinary slopes [3, 4] and deviations [1, 1] with no correlation, when it is combined,
+    // then it is 5 as before.
+    #[test]
+    fn given_ordinary_values_then_unchanged() {
+        let sd = combined_std_dev(&[3.0, 4.0], &[1.0, 1.0], identity);
+        assert_eq!(sd, 5.0);
+    }
 }

@@ -1,0 +1,1 @@
+- Independently recheck the couple and seven-binding repairs, replace verification follow-ups, and record grade C with explicit remaining proof/source limits and pending factory gate validation.
