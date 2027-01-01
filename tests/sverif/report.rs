@@ -2,27 +2,33 @@
 use std::collections::BTreeSet;
 
 fn report() -> String {
-    std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/docs/sverif/report.md"))
-        .expect("verification report exists")
-        .split("## Recheck 5 (FRAME-SVERIF-5-RECHECK-AFTER-THE-LAST-FIXES)")
-        .nth(1)
-        .expect("current recheck exists")
-        .to_owned()
+    std::fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/docs/sverif/report.md"
+    ))
+    .expect("verification report exists")
+    .split("## Recheck 5 (FRAME-SVERIF-5-RECHECK-AFTER-THE-LAST-FIXES)")
+    .nth(1)
+    .expect("current recheck exists")
+    .to_owned()
 }
 
 fn statement(id: &str) -> (usize, usize) {
-    let (section, item) = id.trim().strip_prefix('D').unwrap().split_once('.').unwrap();
+    let (section, item) = id
+        .trim()
+        .strip_prefix('D')
+        .unwrap()
+        .split_once('.')
+        .unwrap();
     (section.parse().unwrap(), item.parse().unwrap())
 }
 
 #[test]
 fn every_original_statement_has_a_current_disposition() {
     // Given the original DOD, when the current table is read, then no statement is omitted.
-    let original = std::fs::read_to_string(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/docs/sverif/dod.md"
-    ))
-    .unwrap();
+    let original =
+        std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/docs/sverif/dod.md"))
+            .unwrap();
     let expected: BTreeSet<_> = original
         .lines()
         .filter_map(|line| line.strip_prefix("| D"))
