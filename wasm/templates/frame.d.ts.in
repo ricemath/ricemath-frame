@@ -54,7 +54,13 @@ type UList = {
 };
 type Solve = (...args: Arg[]) => SolveResult;
 
+/** An exact fraction; bigint inputs and both fraction parts must fit signed 64 bits. */
+export type Ratio = Readonly<{ num: bigint; den: bigint }>;
+export type RatioInput = bigint | Ratio;
+export type RatioArg = RatioInput | Iterable<RatioInput>;
+
 export interface Functions {
+// NUMBER_FORM_TYPES
   call(name: string, args: Arg[]): Float64Array;
   frameLocalStiffness: UList;
   frameGlobalStiffness: UList;

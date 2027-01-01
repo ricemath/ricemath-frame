@@ -816,3 +816,54 @@ Not in this language: fef_uniform_batch, fef_point_batch, fef_couple_batch, batc
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-frame/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-frame/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+<!-- number-form omissions -->
+
+These forms are unavailable; the shared inventory or the current binding gives the reason.
+
+| Function | Form | Reason |
+| --- | --- | --- |
+| band.band_from_dense | Ratio | The shared inventory does not offer this form. ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do |
+| band.band_ldlt_solve | Ratio | The shared inventory does not offer this form. ratio and integer: the solver overwrites floating-point buffers; uncertain: to do |
+| batch/kernel.batch_kernel | F32 | The shared inventory does not offer this form. no real number |
+| batch/kernel.batch_kernel | Ratio | The shared inventory does not offer this form. no real number |
+| batch.fef_uniform_batch | F32 | The shared inventory does not offer this form. no real number: the batch function fills a slice of Lane values |
+| batch.fef_uniform_batch | Ratio | The shared inventory does not offer this form. no real number: the batch function fills a slice of Lane values |
+| batch.fef_point_batch | F32 | The shared inventory does not offer this form. no real number: the batch function fills a slice of Lane values |
+| batch.fef_point_batch | Ratio | The shared inventory does not offer this form. no real number: the batch function fills a slice of Lane values |
+| batch.fef_couple_batch | F32 | The shared inventory does not offer this form. no real number: the batch function fills a slice of Lane values |
+| batch.fef_couple_batch | Ratio | The shared inventory does not offer this form. no real number: the batch function fills a slice of Lane values |
+| frame.frame_solve | F32 | The packed model mixes counts, indices and real values; it has no typed conversion workspace for this form. Use the existing f32 dispatcher for models. |
+| frame.frame_solve | Ratio | The shared inventory does not offer this form. ratio and integer: real inputs are nested structures or mutable buffers; uncertain: to do |
+| frame.member_end_forces | F32 | The packed model mixes counts, indices and real values; it has no typed conversion workspace for this form. Use the existing f32 dispatcher for models. |
+| frame.member_end_forces | Ratio | The packed model mixes counts, indices and real values; it has no typed conversion workspace for this form. Use the existing f32 dispatcher for models. |
+| frame.frame_solve_with_axial | F32 | The packed model mixes counts, indices and real values; it has no typed conversion workspace for this form. Use the existing f32 dispatcher for models. |
+| frame.frame_solve_with_axial | Ratio | The shared inventory does not offer this form. ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do |
+| frame.frame_solve_p_delta | F32 | The packed model mixes counts, indices and real values; it has no typed conversion workspace for this form. Use the existing f32 dispatcher for models. |
+| frame.frame_solve_p_delta | Ratio | The shared inventory does not offer this form. ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do |
+| frame.frame_solve_prescribed | F32 | The packed model mixes counts, indices and real values; it has no typed conversion workspace for this form. Use the existing f32 dispatcher for models. |
+| frame.frame_solve_prescribed | Ratio | The shared inventory does not offer this form. ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do |
+| frame3d.rotation | Ratio | The shared inventory does not offer this form. ratio and integer: real inputs are nested structures or mutable buffers; uncertain: to do |
+| frame3d.global_stiffness | Ratio | The shared inventory does not offer this form. ratio and integer: real inputs are nested structures or mutable buffers; uncertain: to do |
+| frame3d.solve | F32 | The current WebAssembly dispatcher has no plain binding. |
+| frame3d.solve | Ratio | The shared inventory does not offer this form. ratio and integer: real inputs are nested structures or mutable buffers; uncertain: to do |
+| frame3d.solve_p_delta_gs | F32 | The current WebAssembly dispatcher has no plain binding. |
+| frame3d.solve_p_delta_gs | Ratio | The shared inventory does not offer this form. ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do |
+| frame3d.member_end_forces | F32 | The current WebAssembly dispatcher has no plain binding. |
+| frame3d.member_end_forces | Ratio | The current WebAssembly dispatcher has no plain binding. |
+| frame3d.combine | Ratio | The shared inventory does not offer this form. ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do |
+| inclined.inclined_restrain | Ratio | The shared inventory does not offer this form. ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do |
+| inclined.inclined_restore | Ratio | The shared inventory does not offer this form. ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do |
+| linalg.ldlt_solve | Ratio | The shared inventory does not offer this form. ratio and integer: the solver overwrites floating-point buffers; uncertain: to do |
+| model.work_len | F32 | The shared inventory does not offer this form. no real number |
+| model.work_len | Ratio | The shared inventory does not offer this form. no real number |
+| model.check_slices | F32 | The shared inventory does not offer this form. no real number |
+| model.check_slices | Ratio | The shared inventory does not offer this form. no real number |
+| truss.truss_solve | F32 | The packed model mixes counts, indices and real values; it has no typed conversion workspace for this form. Use the existing f32 dispatcher for models. |
+| truss.truss_solve | Ratio | The shared inventory does not offer this form. ratio and integer: real inputs are nested structures or mutable buffers; uncertain: to do |
+| truss.bar_forces | F32 | The packed model mixes counts, indices and real values; it has no typed conversion workspace for this form. Use the existing f32 dispatcher for models. |
+| truss.bar_forces | Ratio | The shared inventory does not offer this form. ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do |
+| truss.truss_solve_imposed | F32 | The packed model mixes counts, indices and real values; it has no typed conversion workspace for this form. Use the existing f32 dispatcher for models. |
+| truss.truss_solve_imposed | Ratio | The shared inventory does not offer this form. ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do |
+| truss.bar_forces_imposed | F32 | The packed model mixes counts, indices and real values; it has no typed conversion workspace for this form. Use the existing f32 dispatcher for models. |
+| truss.bar_forces_imposed | Ratio | The shared inventory does not offer this form. ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do |

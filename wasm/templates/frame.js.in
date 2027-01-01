@@ -1,5 +1,5 @@
 // JavaScript wrapper of the ricemath-frame WebAssembly module.
-// It computes nothing: every number comes from the module.
+// Plain numeric results come from the module; exact forms evaluate the inventory formula.
 
 /** Status codes: the kinds of the C library and the call error of the module. */
 export const STATUS = Object.freeze({
@@ -96,6 +96,8 @@ const MEMBERS = [
   ['bandFromDense', 'band_from_dense', ['n', 'bw', 'a'], 'list'],
   ['bandLdltSolve', 'band_ldlt_solve', ['bw', 'n', 'band', 'b'], 'list'],
 ];
+
+// NUMBER_FORM_TABLE
 
 /**
  * True for a simple record: an object that is not iterable (a plain argument is a number or a list).
@@ -321,6 +323,15 @@ export async function load(source) {
       fn.argNames = Object.freeze([...argNames]);
       api[member] = fn;
     }
+    installNumberForms(api, (name, args) => {
+      const number = functionNames.indexOf(name);
+      const values = flatten(args).map(Math.fround);
+      const ptr = exports.rm_frame_wasm_args(values.length);
+      new Float64Array(exports.memory.buffer, ptr, values.length).set(values);
+      const status = exports.rm_frame_wasm_call_f32(number);
+      if (status !== 0) throw detail(status);
+      return new Float64Array(exports.memory.buffer, exports.rm_frame_wasm_result_ptr(), exports.rm_frame_wasm_result_len()).slice();
+    });
     return Object.freeze(api);
   };
   return Object.freeze({
@@ -330,4 +341,90 @@ export async function load(source) {
     f64: precision('rm_frame_wasm_call'),
     f32: precision('rm_frame_wasm_call_f32'),
   });
+}
+
+/** @typedef {{num: bigint, den: bigint}} Ratio */
+/** @typedef {bigint | Ratio} RatioInput */
+
+/** @param {string} reason @returns {never} */
+function numberError(reason) {
+  throw new FrameError(STATUS.INVALID_INPUT, 'invalid_input', 'args', reason);
+}
+
+/** @param {bigint} num @param {bigint} den @returns {Ratio} */
+function reduce(num, den) {
+  if (den === 0n) return numberError('a denominator must not be zero');
+  if (den < 0n) { num = -num; den = -den; }
+  let a = num < 0n ? -num : num;
+  let b = den;
+  while (b !== 0n) [a, b] = [b, a % b];
+  return { num: num / a, den: den / a };
+}
+
+/** @param {RatioInput} value @returns {Ratio} */
+function fraction(value) {
+  const pair = typeof value === 'bigint' ? { num: value, den: 1n } : value;
+  for (const part of [pair?.num, pair?.den]) {
+    if (typeof part !== 'bigint' || part < -(2n ** 63n) || part >= 2n ** 63n) {
+      return numberError('ratio inputs must have signed 64-bit bigint parts');
+    }
+  }
+  return reduce(pair.num, pair.den);
+}
+
+/** Convert a ratio with one rounding, including ties to even. @param {Ratio} value */
+function nearest(value) {
+  const negative = value.num < 0n;
+  const num = negative ? -value.num : value.num;
+  if (num === 0n) return 0;
+  let exponent = num.toString(2).length - value.den.toString(2).length;
+  if (exponent >= 0 ? num < (value.den << BigInt(exponent)) : (num << BigInt(-exponent)) < value.den) exponent -= 1;
+  const shift = 52 - exponent;
+  const numerator = shift >= 0 ? num << BigInt(shift) : num;
+  const denominator = shift >= 0 ? value.den : value.den << BigInt(-shift);
+  let whole = numerator / denominator;
+  const remainder = numerator % denominator;
+  if (2n * remainder > denominator || (2n * remainder === denominator && whole % 2n !== 0n)) whole += 1n;
+  return (negative ? -1 : 1) * Number(whole) * 2 ** (exponent - 52);
+}
+
+/** @param {RatioInput} value */
+function roundedRatio(value) {
+  const q = fraction(value);
+  const result = nearest(q);
+  if (q.den === 1n && BigInt(result) !== q.num) return numberError('an integer must be exactly representable in f64');
+  return result;
+}
+
+/** @typedef {string | number | Array<Expression>} Expression */
+/** @param {Expression} node @param {Record<string, Ratio>} values @returns {Ratio} */
+function evaluate(node, values) {
+  if (typeof node === 'string') return values[node];
+  if (typeof node === 'number') return { num: BigInt(node), den: 1n };
+  const [op, left, right] = node;
+  const a = evaluate(left, values), b = evaluate(right, values);
+  if (op === '+') return reduce(a.num * b.den + b.num * a.den, a.den * b.den);
+  if (op === '-') return reduce(a.num * b.den - b.num * a.den, a.den * b.den);
+  if (op === '*') return reduce(a.num * b.num, a.den * b.den);
+  return reduce(a.num * b.den, a.den * b.num);
+}
+
+/** @param {{call: Call} & Record<string, Wrapper | Call>} api @param {Call} single */
+function installNumberForms(api, single) {
+  for (const row of NUMBER_FORMS) {
+    const [member, plain, name, form, params, tree] = /** @type {[string, string, string, string, string[], Expression | null]} */ (row);
+    // The declarations carry the distinct exact input and output types of these wrappers.
+    const fn = (...args) => {
+      if (form === 'f32') return single(name, args);
+      const converted = args.map((arg) => typeof arg === 'bigint' || (typeof arg === 'object' && arg !== null && 'num' in arg)
+        ? (tree ? nearest(fraction(arg)) : roundedRatio(arg))
+        : Array.from(arg, roundedRatio));
+      const output = api.call(name, converted);
+      if (!tree) return output;
+      const inputs = Object.fromEntries(params.map((p, k) => [p, fraction(args[k])]));
+      return evaluate(tree, inputs);
+    };
+    fn.argNames = api[plain].argNames;
+    api[member] = fn;
+  }
 }

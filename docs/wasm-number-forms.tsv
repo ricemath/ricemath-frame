@@ -1,0 +1,119 @@
+module	function	form	member	example	reason
+band	half_bandwidth	f32	halfBandwidthF32	[2.0, 4.0, 1.0, 1.0, 3.0]	available
+band	half_bandwidth	ratio	halfBandwidthRatio	[2.0, 4.0, 1.0, 1.0, 3.0]	available
+band	band_from_dense	f32	bandFromDenseF32	[2.0, 1.0, 4.0, 1.0, 1.0, 3.0]	available
+band	band_from_dense	ratio	-	[]	The shared inventory does not offer this form. ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do
+band	band_ldlt_solve	f32	bandLdltSolveF32	[1, 2, 2, 0, 2, -1, 1, 1]	available
+band	band_ldlt_solve	ratio	-	[]	The shared inventory does not offer this form. ratio and integer: the solver overwrites floating-point buffers; uncertain: to do
+batch/kernel	batch_kernel	f32	-	[]	The shared inventory does not offer this form. no real number
+batch/kernel	batch_kernel	ratio	-	[]	The shared inventory does not offer this form. no real number
+batch	fef_uniform_batch	f32	-	[]	The shared inventory does not offer this form. no real number: the batch function fills a slice of Lane values
+batch	fef_uniform_batch	ratio	-	[]	The shared inventory does not offer this form. no real number: the batch function fills a slice of Lane values
+batch	fef_point_batch	f32	-	[]	The shared inventory does not offer this form. no real number: the batch function fills a slice of Lane values
+batch	fef_point_batch	ratio	-	[]	The shared inventory does not offer this form. no real number: the batch function fills a slice of Lane values
+batch	fef_couple_batch	f32	-	[]	The shared inventory does not offer this form. no real number: the batch function fills a slice of Lane values
+batch	fef_couple_batch	ratio	-	[]	The shared inventory does not offer this form. no real number: the batch function fills a slice of Lane values
+diagram	section_forces	f32	sectionForcesF32	[1.0, 2.0, 3.0, 0.0, 0.0, 0.0, -2.0, 1.0, 4.0, 2.0]	available
+diagram	section_forces	ratio	sectionForcesRatio	[1.0, 2.0, 3.0, 0.0, 0.0, 0.0, -2.0, 1.0, 4.0, 2.0]	available
+diagram	section_deflection	f32	sectionDeflectionF32	[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 200000000.0, 8e-05, -10.0, 4.0, 2.0]	available
+diagram	section_deflection	ratio	sectionDeflectionRatio	[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 200000000.0, 8e-05, -10.0, 4.0, 2.0]	available
+diagram	section_forces_point	f32	sectionForcesPointF32	[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -3.0, 1.0, 4.0, 2.0]	available
+diagram	section_forces_point	ratio	sectionForcesPointRatio	[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -3.0, 1.0, 4.0, 2.0]	available
+diagram	section_forces_linear	f32	sectionForcesLinearF32	[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -2.0, -4.0, 1.0, 3.0, 4.0, 2.0]	available
+diagram	section_forces_linear	ratio	sectionForcesLinearRatio	[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -2.0, -4.0, 1.0, 3.0, 4.0, 2.0]	available
+diagram	section_forces_couple	f32	sectionForcesCoupleF32	[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 3.0, 1.0, 4.0, 2.0]	available
+diagram	section_forces_couple	ratio	sectionForcesCoupleRatio	[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 3.0, 1.0, 4.0, 2.0]	available
+diagram	section_deflection_point	f32	sectionDeflectionPointF32	[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 3.0, 2.0, 4.0, 2.0]	available
+diagram	section_deflection_point	ratio	sectionDeflectionPointRatio	[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 3.0, 2.0, 4.0, 2.0]	available
+diagram	section_deflection_couple	f32	sectionDeflectionCoupleF32	[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 3.0, 2.0, 4.0, 0.0]	available
+diagram	section_deflection_couple	ratio	sectionDeflectionCoupleRatio	[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 3.0, 2.0, 4.0, 0.0]	available
+diagram	section_deflection_linear	f32	sectionDeflectionLinearF32	[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 200.0, 1.0, -2.0, -4.0, 1.0, 3.0, 4.0, 2.0]	available
+diagram	section_deflection_linear	ratio	sectionDeflectionLinearRatio	[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 200.0, 1.0, -2.0, -4.0, 1.0, 3.0, 4.0, 2.0]	available
+element	frame_local_stiffness	f32	frameLocalStiffnessF32	[200000000.0, 0.004, 8e-05, 4.0]	available
+element	frame_local_stiffness	ratio	frameLocalStiffnessRatio	[200000000.0, 0.004, 8e-05, 4.0]	available
+element	frame_global_stiffness	f32	frameGlobalStiffnessF32	[200000000.0, 0.004, 8e-05, 0.0, 0.0, 0.0, 4.0]	available
+element	frame_global_stiffness	ratio	frameGlobalStiffnessRatio	[200000000.0, 0.004, 8e-05, 0.0, 0.0, 0.0, 4.0]	available
+element	truss_global_stiffness	f32	trussGlobalStiffnessF32	[200000000.0, 0.001, 0.0, 0.0, 3.0, 4.0]	available
+element	truss_global_stiffness	ratio	trussGlobalStiffnessRatio	[200000000.0, 0.001, 0.0, 0.0, 3.0, 4.0]	available
+element	frame_local_geometric_stiffness	f32	frameLocalGeometricStiffnessF32	[30.0, 2.0]	available
+element	frame_local_geometric_stiffness	ratio	frameLocalGeometricStiffnessRatio	[30.0, 2.0]	available
+element	frame_global_geometric_stiffness	f32	frameGlobalGeometricStiffnessF32	[30.0, 0.0, 0.0, 0.0, 2.0]	available
+element	frame_global_geometric_stiffness	ratio	frameGlobalGeometricStiffnessRatio	[30.0, 0.0, 0.0, 0.0, 2.0]	available
+fixed_end	fef_uniform	f32	fefUniformF32	[-10.0, 4.0]	available
+fixed_end	fef_uniform	ratio	fefUniformRatio	[-10.0, 4.0]	available
+fixed_end	fef_partial_uniform	f32	fefPartialUniformF32	[-10.0, 0.0, 2.0, 4.0]	available
+fixed_end	fef_partial_uniform	ratio	fefPartialUniformRatio	[-10.0, 0.0, 2.0, 4.0]	available
+fixed_end	fef_point	f32	fefPointF32	[-8.0, 2.0, 4.0]	available
+fixed_end	fef_point	ratio	fefPointRatio	[-8.0, 2.0, 4.0]	available
+fixed_end	fef_couple	f32	fefCoupleF32	[8.0, 2.0, 4.0]	available
+fixed_end	fef_couple	ratio	fefCoupleRatio	[8.0, 2.0, 4.0]	available
+frame	frame_solve	f32	-	[]	The packed model mixes counts, indices and real values; it has no typed conversion workspace for this form. Use the existing f32 dispatcher for models.
+frame	frame_solve	ratio	-	[]	The shared inventory does not offer this form. ratio and integer: real inputs are nested structures or mutable buffers; uncertain: to do
+frame	member_end_forces	f32	-	[]	The packed model mixes counts, indices and real values; it has no typed conversion workspace for this form. Use the existing f32 dispatcher for models.
+frame	member_end_forces	ratio	-	[]	The packed model mixes counts, indices and real values; it has no typed conversion workspace for this form. Use the existing f32 dispatcher for models.
+frame	frame_solve_with_axial	f32	-	[]	The packed model mixes counts, indices and real values; it has no typed conversion workspace for this form. Use the existing f32 dispatcher for models.
+frame	frame_solve_with_axial	ratio	-	[]	The shared inventory does not offer this form. ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do
+frame	frame_solve_p_delta	f32	-	[]	The packed model mixes counts, indices and real values; it has no typed conversion workspace for this form. Use the existing f32 dispatcher for models.
+frame	frame_solve_p_delta	ratio	-	[]	The shared inventory does not offer this form. ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do
+frame	frame_solve_prescribed	f32	-	[]	The packed model mixes counts, indices and real values; it has no typed conversion workspace for this form. Use the existing f32 dispatcher for models.
+frame	frame_solve_prescribed	ratio	-	[]	The shared inventory does not offer this form. ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do
+frame3d	rotation	f32	frame3dRotationF32	[0.0, 0.0, 0.0, 2.0, 0.0, 0.0, 0.0, 1.0, 0.0]	available
+frame3d	rotation	ratio	-	[]	The shared inventory does not offer this form. ratio and integer: real inputs are nested structures or mutable buffers; uncertain: to do
+frame3d	local_stiffness	f32	frame3dLocalStiffnessF32	[200.0, 80.0, 1.0, 1.0, 1.0, 1.0, 2.0]	available
+frame3d	local_stiffness	ratio	frame3dLocalStiffnessRatio	[200.0, 80.0, 1.0, 1.0, 1.0, 1.0, 2.0]	available
+frame3d	global_stiffness	f32	frame3dGlobalStiffnessF32	[200.0, 80.0, 2.0, 1.0, 1.0, 1.0, 0.0, 0.0, 0.0, 2.0, 0.0, 0.0, 0.0, 1.0, 0.0]	available
+frame3d	global_stiffness	ratio	-	[]	The shared inventory does not offer this form. ratio and integer: real inputs are nested structures or mutable buffers; uncertain: to do
+frame3d	solve	f32	-	[]	The current WebAssembly dispatcher has no plain binding.
+frame3d	solve	ratio	-	[]	The shared inventory does not offer this form. ratio and integer: real inputs are nested structures or mutable buffers; uncertain: to do
+frame3d	solve_p_delta_gs	f32	-	[]	The current WebAssembly dispatcher has no plain binding.
+frame3d	solve_p_delta_gs	ratio	-	[]	The shared inventory does not offer this form. ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do
+frame3d	amplify_p_delta_af	f32	frame3dAmplifyPDeltaAfF32	[3.0, 50.0, 100.0]	available
+frame3d	amplify_p_delta_af	exact	frame3dAmplifyPDeltaAfRatio	[3.0, 50.0, 100.0]	available
+frame3d	member_end_forces	f32	-	[]	The current WebAssembly dispatcher has no plain binding.
+frame3d	member_end_forces	ratio	-	[]	The current WebAssembly dispatcher has no plain binding.
+frame3d	combine	f32	frame3dCombineF32	[2, 2, 2, -1, 1, 2, 3, 4]	available
+frame3d	combine	ratio	-	[]	The shared inventory does not offer this form. ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do
+inclined	inclined_rotation	f32	inclinedRotationF32	[0.6, 0.8]	available
+inclined	inclined_rotation	ratio	inclinedRotationRatio	[0.6, 0.8]	available
+inclined	inclined_restrain	f32	inclinedRestrainF32	[3, 0, 0.6, 0.8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]	available
+inclined	inclined_restrain	ratio	-	[]	The shared inventory does not offer this form. ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do
+inclined	inclined_restore	f32	inclinedRestoreF32	[0, 0.6, 0.8, 0, 0, 0]	available
+inclined	inclined_restore	ratio	-	[]	The shared inventory does not offer this form. ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do
+linalg	ldlt_solve	f32	ldltSolveF32	[4, 2, -1, -1, 2, 1, 1]	available
+linalg	ldlt_solve	ratio	-	[]	The shared inventory does not offer this form. ratio and integer: the solver overwrites floating-point buffers; uncertain: to do
+model	work_len	f32	-	[]	The shared inventory does not offer this form. no real number
+model	work_len	ratio	-	[]	The shared inventory does not offer this form. no real number
+model	check_slices	f32	-	[]	The shared inventory does not offer this form. no real number
+model	check_slices	ratio	-	[]	The shared inventory does not offer this form. no real number
+projection	local_load	f32	localLoadF32	[2.0, -3.0, 0.0, 0.0, 0.0, 4.0]	available
+projection	local_load	ratio	localLoadRatio	[2.0, -3.0, 0.0, 0.0, 0.0, 4.0]	available
+projection	projected_load	f32	projectedLoadF32	[-10.0, 0.0, 0.0, 4.0, 0.0]	available
+projection	projected_load	ratio	projectedLoadRatio	[-10.0, 0.0, 0.0, 4.0, 0.0]	available
+release	released_local_stiffness	f32	releasedLocalStiffnessF32	[8.0, 2.0, 1.0, 2.0, 1.0]	available
+release	released_local_stiffness	ratio	releasedLocalStiffnessRatio	[8.0, 2.0, 1.0, 2.0, 1.0]	available
+release	timoshenko_local_stiffness	f32	timoshenkoLocalStiffnessF32	[200.0, 80.0, 2.0, 1.5, 3.0, 4.0]	available
+release	timoshenko_local_stiffness	ratio	timoshenkoLocalStiffnessRatio	[200.0, 80.0, 2.0, 1.5, 3.0, 4.0]	available
+release	timoshenko_global_stiffness	f32	timoshenkoGlobalStiffnessF32	[200.0, 80.0, 2.0, 1.5, 3.0, 0.0, 0.0, 4.0, 0.0]	available
+release	timoshenko_global_stiffness	ratio	timoshenkoGlobalStiffnessRatio	[200.0, 80.0, 2.0, 1.5, 3.0, 0.0, 0.0, 4.0, 0.0]	available
+release	released_fixed_end	f32	releasedFixedEndF32	[2.0, 1.0, 0.0, 0.0, 4.0, 0.0, 0.0, 0.0]	available
+release	released_fixed_end	ratio	releasedFixedEndRatio	[2.0, 1.0, 0.0, 0.0, 4.0, 0.0, 0.0, 0.0]	available
+release	spring_local_stiffness	f32	springLocalStiffnessF32	[8.0, 2.0, 1.0, 1.0, 8.0, 8000.0]	available
+release	spring_local_stiffness	ratio	springLocalStiffnessRatio	[8.0, 2.0, 1.0, 1.0, 8.0, 8000.0]	available
+release	spring_fixed_end	f32	springFixedEndF32	[8.0, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]	available
+release	spring_fixed_end	ratio	springFixedEndRatio	[8.0, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]	available
+thermal	fef_thermal	f32	fefThermalF32	[8.0, 2.0, 4.0, 0.125, 2.0, 4.0, 2.0]	available
+thermal	fef_thermal	ratio	fefThermalRatio	[8.0, 2.0, 4.0, 0.125, 2.0, 4.0, 2.0]	available
+truss	truss_solve	f32	-	[]	The packed model mixes counts, indices and real values; it has no typed conversion workspace for this form. Use the existing f32 dispatcher for models.
+truss	truss_solve	ratio	-	[]	The shared inventory does not offer this form. ratio and integer: real inputs are nested structures or mutable buffers; uncertain: to do
+truss	bar_forces	f32	-	[]	The packed model mixes counts, indices and real values; it has no typed conversion workspace for this form. Use the existing f32 dispatcher for models.
+truss	bar_forces	ratio	-	[]	The shared inventory does not offer this form. ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do
+truss	truss_solve_imposed	f32	-	[]	The packed model mixes counts, indices and real values; it has no typed conversion workspace for this form. Use the existing f32 dispatcher for models.
+truss	truss_solve_imposed	ratio	-	[]	The shared inventory does not offer this form. ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do
+truss	bar_forces_imposed	f32	-	[]	The packed model mixes counts, indices and real values; it has no typed conversion workspace for this form. Use the existing f32 dispatcher for models.
+truss	bar_forces_imposed	ratio	-	[]	The shared inventory does not offer this form. ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do
+varying	fef_linear	f32	fefLinearF32	[12.0, 12.0, 0.0, 6.0, 6.0]	available
+varying	fef_linear	ratio	fefLinearRatio	[12.0, 12.0, 0.0, 6.0, 6.0]	available
+varying	fef_axial_uniform	f32	fefAxialUniformF32	[4.0, 5.0]	available
+varying	fef_axial_uniform	ratio	fefAxialUniformRatio	[4.0, 5.0]	available
+varying	fef_axial_point	f32	fefAxialPointF32	[8.0, 2.0, 4.0]	available
+varying	fef_axial_point	ratio	fefAxialPointRatio	[8.0, 2.0, 4.0]	available
