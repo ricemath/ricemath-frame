@@ -21,6 +21,8 @@ def parameters(args):
     """Read the fixed-size C ABI shapes supported by this generator."""
     found = []
     for arg in args.split(", "):
+        if "*" in arg and "*out" not in arg:
+            return []
         match = re.fullmatch(r"(const )?(double|int32_t|size_t) \*?(\w+)(?:\[(\d+)\])?", arg)
         if not match:
             return []
@@ -195,6 +197,8 @@ def example_test(base, params, form, row, reader):
             continue
         numbers = reader["items_of"](value) if count else [value]
         numbers = [reader["number"](v) for v in numbers]
+        if any(v is None for v in numbers):
+            raise ValueError((base, name, value, numbers))
         if form == "i64":
             numbers = [type(v)(v.numerator) for v in numbers]
         encoded = [f"RmRatio {{ num: {v.numerator}, den: {v.denominator} }}" if form == "ratio" else f"{v.numerator}_i64" for v in numbers]
