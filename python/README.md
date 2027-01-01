@@ -2755,7 +2755,7 @@ position 1 kind invalid_input
 
 ## Number types
 
-- Inputs are Python floats. A function without a suffix calculates in f64 (64-bit floats). A function with the suffix `_f32` calculates in f32 (32-bit floats).
+- Float inputs calculate in f64 (64-bit floats). Integers, fractions and NumPy singles select the forms described below. A function with the suffix `_f32` calculates in f32 (32-bit floats).
 - Vectors and matrices come back as tuples.
 - Output lists (`work`, `disp`, `react`, `out`, `axial`) are lists of floats that the call fills. Make them with the length that Inputs shows. `work_len(n)` gives the length of `work` for `n` degrees of freedom.
 - A model is a dict. A truss has the keys `nodes`, `bars`, `supports` and `loads`. A frame has `nodes`, `members`, `supports`, `loads` and `member_loads`. Each key holds a list of rows:
