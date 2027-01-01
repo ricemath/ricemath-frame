@@ -282,6 +282,13 @@ def self_test() -> int:
             (["php/a.php", "AGENTS.md", "README.md", "docs/notes.txt"], {"php"}),
             (["tools/gate.d/30-lint.sh"], None),
             (["tools/lint/ruff.toml"], None),
+            (["tests/a.rs", "tests/features/x.feature"], {RUST}),
+            (["src/lib.rs"], None),
+            (["tools/gate.d/65-php-check.sh", "tools/language_gaps/go.txt"], {"php", "go"}),
+            (["tools/gate.d/65-check.sh"], None),
+            (["tools/lint/unknown.toml"], None),
+            (["docs/notes.md", "README.md"], set()),
+            (["excel/a.xlsx"], {"excel", "wasm"}),
             (["new-unknown-file"], None),
         )
         if kept(files) != want
