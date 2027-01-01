@@ -288,7 +288,7 @@ def self_test() -> int:
             (["tools/gate.d/65-check.sh"], None),
             (["tools/lint/unknown.toml"], None),
             (["docs/notes.md", "README.md"], set()),
-            (["excel/a.xlsx"], {"excel", "wasm"}),
+            (["excel/a.xlsx"], {"excel", "wasm", "xll"}),
             (["new-unknown-file"], None),
         )
         if kept(files) != want
