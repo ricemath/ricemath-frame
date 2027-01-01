@@ -62,6 +62,7 @@ for await (const line of createInterface({input: process.stdin})) {
   const {Name:name,Args:bits} = JSON.parse(line);
   try { console.log(JSON.stringify(invoke(name,decode(bits)))); }
   catch (error) {
+    if (error.status === undefined && (!excel || !/^#(?:NUM|VALUE)!/.test(error.message))) throw error;
     const kind = error.status === undefined ? error.message.startsWith('#NUM!') ? 1 : 2 : error.status % 256;
     if (![1,2,3].includes(kind)) throw error;
     console.log(JSON.stringify({error:['','InvalidInputError','UnstableError','NoValueError'][kind]}));

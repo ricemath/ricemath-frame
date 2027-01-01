@@ -80,3 +80,27 @@ The dedicated `tools/gate.d/95-sverif-bindings.sh` runs the binding cases after
 native, WebAssembly and Octave build artifacts exist. Early Rust-only runs print
 an explicit prerequisite skip; the late gate step makes a missing artifact fail.
 Every external runner has a 45-second bound, below the one-minute test limit.
+
+Historical coverage limits, by statement (these are not newly passing claims):
+
+| Statements | Disposition and reason |
+|---|---|
+| D1.1–D1.8, D1.12, D1.13 | Repaired for the 38 original spec functions by the compiled fresh dispatchers and both-type replays. The later 3-D, band, inclined and measured-number APIs are outside this historical 38-function campaign. |
+| D1.9, D1.10 | `python3 -I tools/check_specs.py` checks the current implemented specs and coverage. |
+| D1.11 | Historical source inspection is retained; this test-only repair adds no core or binding implementation stubs. |
+| D1.14, D6.8 | The original scope document predates implemented extensions; it is historical rather than a current API exclusion claim. PLAN.md and README.md are outside the task's listed edit files, so their scope wording is not rewritten here. |
+| D1.16 | The historical one-dependency sentence is superseded by the explicit shared-number-crate exception in AGENTS.md. The focused no_std build tests the current permitted dependency set. |
+| D2.2, D2.4, D2.6, D2.7, D2.10–D2.13, D2.15, D2.18, D2.19, D2.22–D2.24 | Fresh decimal and property routes pass, as recorded above; the specific numpy/scipy fresh-point route remains unclaimed. Existing fixture route X is not a new fresh-point route X campaign. |
+| D2.25 | Both precisions meet independent fresh-point bounds; this is not a new measurement of the published accuracy table. |
+| D3.1–D3.15, D3.17–D3.19 | Existing sampled edge tests are retained. Exhaustive per-parameter/error-precedence enumeration is not established by sampled tests or by the new nine binding edge calls. |
+| D3.16, D3.20–D3.23 | Repaired on the base with work-boundary, iteration-edge, free-prescription, spring-limit and loaded-double-release tests named in the report. |
+| D4.3–D4.19 | Existing equilibrium, symmetry, transformation, derivative and mechanics-property tests pass; their sampled domains are stated in the report. |
+| D5.1–D5.10, D5.13, D5.14 | Historical binding/source audits remain limited to the listed surfaces. The new tests establish fresh result/error agreement, not complete header, thread, null-pointer or API documentation audits. The pure Go surface is checked here; a separate cgo replay remains the existing Go gate's responsibility. |
+| D6.1–D6.5, D6.9 | Per-item units, ranges, examples and source-text locators require their specific documentation/source audit; compiler and bibliography checks alone do not certify prose accuracy. No source text or locator was invented. |
+| D6.6, D6.7 | No mechanics formula, design-check content or private environment path was added by this repair; the historical repository-wide inspection is not rerun as a source audit. |
+| D7.1, D7.2 | `python3 -I tools/check_fixtures.py` verifies generator and fixture hashes; the reference files and generators were not changed. |
+| D7.3, D7.4 | The binding runner computes no reference values and compares exact bits; independent oracle replays retain their original bounds. No wider tolerance was introduced. |
+| D7.5 | No verification ignore remains. Prerequisite skips are explicit and the dedicated late binding gate forbids them. |
+| D7.6 | Every original spec function has fresh rows, enforced by `every_spec_function_has_fresh_points`; the historical stronger per-function error inventory remains separate. |
+| D7.7 | Cannot certify mutation coverage without a mutation campaign and its outcomes; no such result is invented or replaced by ordinary test success. |
+| D7.9 | The focused suite completes in seconds and each new binding process has a 45-second limit; full-gate timing remains the factory's measurement. |

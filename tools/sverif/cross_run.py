@@ -267,6 +267,12 @@ def main() -> None:
             print("ok\t" + ",".join(bits(x) for x in flat(result)))
         except frame.FrameError as error:
             print("err\t" + type(error).__name__)
+    if isinstance(SURFACE, RemoteSurface):
+        SURFACE.input.close()
+        SURFACE.output.close()
+        _, status = os.waitpid(SURFACE.pid, 0)
+        if status:
+            sys.exit(1)
 
 
 if __name__ == "__main__":
