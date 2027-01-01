@@ -11,7 +11,7 @@ Example: a steel beam sticks out of a wall like a diving board, and a person sta
 The library tells you how far the tip goes down and how hard the wall must hold the beam.
 The library only calculates forces and movements. It does not say if a design is safe. A qualified person must check that.
 
-The package `@ricemath/frame` brings the library to JavaScript and TypeScript. Every number comes from a WebAssembly module (`ricemath_frame_wasm.wasm`) that the package holds. The JavaScript wrapper computes nothing. TypeScript types are in the package.
+The package `@ricemath/frame` brings the library to JavaScript and TypeScript. Every number comes from a WebAssembly module (`ricemath_frame_wasm.wasm`) that the package holds. The plain calculations run in WebAssembly. Exact ratio calculations use bigint arithmetic. TypeScript types are in the package.
 
 ## Install
 
@@ -777,11 +777,35 @@ The module `STATUS` holds the kinds: `OK` 0, `INVALID_INPUT` 1, `UNSTABLE` 2, `N
 
 ## Number types
 
-- All numbers are `number` values (f64) in JavaScript. The package does not convert units: use one consistent set of units.
-- `m.f32` rounds each number to f32 before the call. The result is widened to f64.
-- A count is a whole number from 0 to 2^53. A list has at most 16777216 values.
-- Matrices are row-major lists. A node has `[x, y, rotation]` for a frame, or `[x, y]` for a truss. X goes right, Y goes up, and a counterclockwise rotation is positive.
-- Arguments: `number` or an array-like of numbers (`Arg`). Results: `Float64Array`, or an object of `Float64Array` for a solve.
+The existing plain functions take JavaScript numbers and return their existing result lists.
+Add `F32` to a function name to round its numeric inputs with `Math.fround`, calculate in
+single precision and return single precision values in the result list. A value outside
+that range throws `FrameError`. The existing `m.f32` calls remain available.
+
+```js
+console.log([...m.f64.fefAxialUniformF32(4, 2)].join(' '));
+console.log([...m.f64.fefAxialUniformRatio(4n, 2n)].join(' '));
+console.log([...m.f64.fefAxialUniformRatio({ num: 1n, den: 2n }, 4n)].join(' '));
+console.log(m.f64.frame3dAmplifyPDeltaAfRatio(3n, 50n, 100n));
+```
+
+```text
+-4 0 0 -4 0 0
+-4 0 0 -4 0 0
+-1 0 0 -1 0 0
+{ num: 6n, den: 1n }
+```
+
+`Ratio` takes integers as `bigint`, or fractions as `{ num, den }` with bigint parts.
+You can mix both in a call, including inside lists. Count and release arguments also
+accept ordinary integer numbers. Each input part must fit a signed
+64-bit integer and a denominator must be nonzero. A rounded form refuses an integer
+that double precision cannot represent, including `2n ** 53n + 1n`. Other fractions
+round once to double precision before the plain calculation. Rounded results keep the
+plain result shape. An exact form returns a reduced `{ num, den }` with a positive
+denominator, and it preserves large integers. Both suffix forms are available under
+`m.f64` and `m.f32`; `Ratio` always follows the inventory's exact or double precision rule.
+The unavailable forms and their reasons appear at the end of this page.
 
 ## Accuracy
 
@@ -816,3 +840,44 @@ Not in this language: fef_uniform_batch, fef_point_batch, fef_couple_batch, batc
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-frame/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-frame/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+<!-- number-form omissions -->
+
+These forms are unavailable; the shared inventory or the current binding gives the reason.
+
+| Function | Form | Reason |
+| --- | --- | --- |
+| band.band_from_dense | Ratio | The shared inventory does not offer this form. ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do |
+| band.band_ldlt_solve | Ratio | The shared inventory does not offer this form. ratio and integer: the solver overwrites floating-point buffers; uncertain: to do |
+| batch/kernel.batch_kernel | F32 | The shared inventory does not offer this form. no real number |
+| batch/kernel.batch_kernel | Ratio | The shared inventory does not offer this form. no real number |
+| batch.fef_uniform_batch | F32 | The shared inventory does not offer this form. no real number: the batch function fills a slice of Lane values |
+| batch.fef_uniform_batch | Ratio | The shared inventory does not offer this form. no real number: the batch function fills a slice of Lane values |
+| batch.fef_point_batch | F32 | The shared inventory does not offer this form. no real number: the batch function fills a slice of Lane values |
+| batch.fef_point_batch | Ratio | The shared inventory does not offer this form. no real number: the batch function fills a slice of Lane values |
+| batch.fef_couple_batch | F32 | The shared inventory does not offer this form. no real number: the batch function fills a slice of Lane values |
+| batch.fef_couple_batch | Ratio | The shared inventory does not offer this form. no real number: the batch function fills a slice of Lane values |
+| frame.frame_solve | Ratio | The shared inventory does not offer this form. ratio and integer: real inputs are nested structures or mutable buffers; uncertain: to do |
+| frame.frame_solve_with_axial | Ratio | The shared inventory does not offer this form. ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do |
+| frame.frame_solve_p_delta | Ratio | The shared inventory does not offer this form. ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do |
+| frame.frame_solve_prescribed | Ratio | The shared inventory does not offer this form. ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do |
+| frame3d.rotation | Ratio | The shared inventory does not offer this form. ratio and integer: real inputs are nested structures or mutable buffers; uncertain: to do |
+| frame3d.global_stiffness | Ratio | The shared inventory does not offer this form. ratio and integer: real inputs are nested structures or mutable buffers; uncertain: to do |
+| frame3d.solve | F32 | The current WebAssembly dispatcher has no plain binding. |
+| frame3d.solve | Ratio | The shared inventory does not offer this form. ratio and integer: real inputs are nested structures or mutable buffers; uncertain: to do |
+| frame3d.solve_p_delta_gs | F32 | The current WebAssembly dispatcher has no plain binding. |
+| frame3d.solve_p_delta_gs | Ratio | The shared inventory does not offer this form. ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do |
+| frame3d.member_end_forces | F32 | The current WebAssembly dispatcher has no plain binding. |
+| frame3d.member_end_forces | Ratio | The current WebAssembly dispatcher has no plain binding. |
+| frame3d.combine | Ratio | The shared inventory does not offer this form. ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do |
+| inclined.inclined_restrain | Ratio | The shared inventory does not offer this form. ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do |
+| inclined.inclined_restore | Ratio | The shared inventory does not offer this form. ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do |
+| linalg.ldlt_solve | Ratio | The shared inventory does not offer this form. ratio and integer: the solver overwrites floating-point buffers; uncertain: to do |
+| model.work_len | F32 | The shared inventory does not offer this form. no real number |
+| model.work_len | Ratio | The shared inventory does not offer this form. no real number |
+| model.check_slices | F32 | The shared inventory does not offer this form. no real number |
+| model.check_slices | Ratio | The shared inventory does not offer this form. no real number |
+| truss.truss_solve | Ratio | The shared inventory does not offer this form. ratio and integer: real inputs are nested structures or mutable buffers; uncertain: to do |
+| truss.bar_forces | Ratio | The shared inventory does not offer this form. ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do |
+| truss.truss_solve_imposed | Ratio | The shared inventory does not offer this form. ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do |
+| truss.bar_forces_imposed | Ratio | The shared inventory does not offer this form. ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do |

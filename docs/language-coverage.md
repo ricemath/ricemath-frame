@@ -39,8 +39,7 @@ lines of finished functions.
 | go | frame_solve_p_delta | the name is SolvePDelta |
 | go | frame_solve_prescribed | the name is SolvePrescribed |
 | go | frame_solve_with_axial | the name is SolveWithAxial |
-| wasm | *_ratio | the forms of this language come with its own task |
-| wasm | *_i64 | the forms of this language come with its own task |
+| wasm | *_i64 | Integer inputs share the Ratio form as bigint values; there is no separate I64 suffix. |
 | go | *_ratio | the forms of this language come with its own task |
 | go | *_i64 | the forms of this language come with its own task |
 | ada | *_ratio | the forms of this language come with its own task |
