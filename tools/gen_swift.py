@@ -130,6 +130,8 @@ def read_functions() -> list[Func]:
 def skip_reason(func: Func) -> str:
     """Return why the function has no Swift call, or an empty text."""
     reason = ""
+    if func.name.endswith(("_ratio", "_i64")):
+        return "the forms of this language come with its own task"
     if func.name in HAND_WRITTEN:
         reason = "hand"
     elif func.name.endswith("_propagate"):

@@ -1,0 +1,1 @@
+- Generate C ratio and explicit integer forms from the shared number-form index, with checked exact output and allocation-free fixed-array conversion.

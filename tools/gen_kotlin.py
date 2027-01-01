@@ -473,6 +473,8 @@ def _cell(text: str) -> str:
 
 def _reason_for(c_name: str) -> str:
     """Return why one C function has no Kotlin call."""
+    if c_name.endswith(("_ratio", "_i64")):
+        return "the forms of this language come with its own task"
     if c_name == "note_text":
         return "The Java package has no public method. Read the note on the uncertain result."
     if c_name.endswith("_f32_u"):

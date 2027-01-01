@@ -18,6 +18,7 @@ SUFFIXES = ("_f32_propagate", "_f32_u", "_propagate", "_f32", "_u")
 STD_TYPES = (
     "typedef unsigned long size_t;\n"
     "typedef int int32_t;\n"
+    "typedef long long int64_t;\n"
     "typedef unsigned int uint32_t;\n"
     "typedef unsigned long long uint64_t;\n"
 )
@@ -238,6 +239,8 @@ def parse_functions(text: str) -> list[Func]:
     )
     funcs: list[Func] = []
     for ret, name, args in found:
+        if name.endswith(("_ratio", "_i64")):
+            continue  # the forms of this language come with its own task
         params = refine([match_param(raw) for raw in split_params(args)])
         funcs.append(Func(ret, name, params))
     if not funcs:

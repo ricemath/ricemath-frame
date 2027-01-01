@@ -1169,3 +1169,32 @@ Not in this language: fef_uniform_batch, fef_point_batch, fef_couple_batch, batc
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-frame/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-frame/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Number types
+
+The plain functions use `double`. Use the `_f32` ending for `float` inputs and outputs.
+For example, `rm_frame_fef_uniform_f32(-10.0f, 4.0f, out, NULL)` gives
+`[0, 20, 13.333333, 0, 20, -13.333333]` in a six-float output array (status 0).
+
+Use `_ratio` for pairs `rm_ratio { int64_t num; int64_t den; }`. A denominator of zero
+is an error; a negative denominator is accepted. For example,
+`rm_frame_frame3d_amplify_p_delta_af_ratio((rm_ratio){1,3}, (rm_ratio){1,1},
+(rm_ratio){3,1}, &out, NULL)` gives `{1,2}` exactly (status 0).
+An exact output that does not fit the pair is an error, with no output write.
+Other ratio forms round each input once to double and give the plain double result.
+An integer-valued ratio that double cannot represent exactly is rejected.
+
+Use `_i64` for integer real inputs. For example,
+`rm_frame_fef_uniform_i64(-10, 4, out, NULL)` gives
+`[0, 20, 13.333333333333334, 0, 20, -13.333333333333334]` (status 0).
+C silently converts an `int64_t` to double, including above 2^53; this ending avoids
+that loss. An `int32_t` goes into `_i64` without loss. Rounded forms reject 2^53 + 1;
+the exact amplification form can retain it. Fixed input arrays use arrays of the
+same input number type and stack conversion storage; the library allocates nothing.
+
+The generated [C number-form table](c-number-forms.tsv) accounts for every form in
+[the shared index](number-forms.tsv), including each omitted name and its reason.
+Variable-length matrix, solver and model forms retain their existing float bindings.
+Their ratio and integer forms need conversion workspace or a model ABI that the present
+binding does not supply. Functions with no plain C binding have no C number forms.
+A dash in the shared index supplies no new form. Existing names keep their signatures.

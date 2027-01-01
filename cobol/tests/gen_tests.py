@@ -82,6 +82,8 @@ def prototypes() -> dict[str, list[Param]]:
     return {
         name: [parse(t) for t in body.split(", ") if not t.endswith("*detail")]
         for name, body in found
+        # The forms of this language come with its own task: no _ratio or _i64 call.
+        if not name.endswith(("_ratio", "_i64"))
     }
 
 
@@ -324,7 +326,8 @@ def write_prototypes() -> None:
     ]
     for line in HEADER.read_text().splitlines():
         found = FUNC_LINE.match(line)
-        if found:
+        # The forms of this language come with its own task: no _ratio or _i64 prototype.
+        if found and not found.group(2).endswith(("_ratio", "_i64")):
             lines.append(cobol_signature(*found.groups()))
     # The uncertain header: only the _propagate calls (arrays by reference) and the note text.
     for line in UNCERTAIN_HEADER.read_text().splitlines():

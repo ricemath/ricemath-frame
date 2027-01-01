@@ -36,11 +36,15 @@ def parse() -> tuple[list, list, list]:
     """Return the constants, the structs and the functions of the header."""
     text = HEADER.read_text()
     consts = re.findall(r"^#define (RM_FRAME_\w+) (\d+)", text, re.MULTILINE)
-    structs = [(n, b) for b, n in re.findall(r"typedef struct \{(.*?)\} (\w+);", text)]
+    structs = [
+        (n, b) for b, n in re.findall(r"typedef struct \{(.*?)\} (\w+);", text) if n != "rm_ratio"
+    ]
     funcs = []
     for ret, name, params in re.findall(
         r"^(int32_t|const char \*)\s*(\w+)\((.*?)\);", text, re.MULTILINE
     ):
+        if name.endswith(("_ratio", "_i64")):
+            continue  # the forms of this language come with its own task
         args = []
         for p in [] if params == "void" else params.split(","):
             text_ = p.strip()

@@ -1,0 +1,178 @@
+module	function	form	c_name	reason
+band	half_bandwidth	f32	rm_frame_half_bandwidth_f32	available
+band	half_bandwidth	ratio	-	the present model or variable-length workspace ABI cannot carry this form without conversion storage
+band	half_bandwidth	i64	-	the present model or variable-length workspace ABI cannot carry this form without conversion storage
+band	band_from_dense	f32	rm_frame_band_from_dense_f32	available
+band	band_from_dense	ratio	-	not offered by the shared index: ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do
+band	band_from_dense	i64	-	not offered by the shared index: ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do
+band	band_ldlt_solve	f32	rm_frame_band_ldlt_solve_f32	available
+band	band_ldlt_solve	ratio	-	not offered by the shared index: ratio and integer: the solver overwrites floating-point buffers; uncertain: to do
+band	band_ldlt_solve	i64	-	not offered by the shared index: ratio and integer: the solver overwrites floating-point buffers; uncertain: to do
+batch/kernel	batch_kernel	f32	-	not offered by the shared index: no real number
+batch/kernel	batch_kernel	ratio	-	not offered by the shared index: no real number
+batch/kernel	batch_kernel	i64	-	not offered by the shared index: no real number
+batch	fef_uniform_batch	f32	-	not offered by the shared index: no real number: the batch function fills a slice of Lane values
+batch	fef_uniform_batch	ratio	-	not offered by the shared index: no real number: the batch function fills a slice of Lane values
+batch	fef_uniform_batch	i64	-	not offered by the shared index: no real number: the batch function fills a slice of Lane values
+batch	fef_point_batch	f32	-	not offered by the shared index: no real number: the batch function fills a slice of Lane values
+batch	fef_point_batch	ratio	-	not offered by the shared index: no real number: the batch function fills a slice of Lane values
+batch	fef_point_batch	i64	-	not offered by the shared index: no real number: the batch function fills a slice of Lane values
+batch	fef_couple_batch	f32	-	not offered by the shared index: no real number: the batch function fills a slice of Lane values
+batch	fef_couple_batch	ratio	-	not offered by the shared index: no real number: the batch function fills a slice of Lane values
+batch	fef_couple_batch	i64	-	not offered by the shared index: no real number: the batch function fills a slice of Lane values
+diagram	section_forces	f32	rm_frame_section_forces_f32	available
+diagram	section_forces	ratio	rm_frame_section_forces_ratio	available
+diagram	section_forces	i64	rm_frame_section_forces_i64	available
+diagram	section_deflection	f32	rm_frame_section_deflection_f32	available
+diagram	section_deflection	ratio	rm_frame_section_deflection_ratio	available
+diagram	section_deflection	i64	rm_frame_section_deflection_i64	available
+diagram	section_forces_point	f32	rm_frame_section_forces_point_f32	available
+diagram	section_forces_point	ratio	rm_frame_section_forces_point_ratio	available
+diagram	section_forces_point	i64	rm_frame_section_forces_point_i64	available
+diagram	section_forces_linear	f32	rm_frame_section_forces_linear_f32	available
+diagram	section_forces_linear	ratio	rm_frame_section_forces_linear_ratio	available
+diagram	section_forces_linear	i64	rm_frame_section_forces_linear_i64	available
+diagram	section_forces_couple	f32	rm_frame_section_forces_couple_f32	available
+diagram	section_forces_couple	ratio	rm_frame_section_forces_couple_ratio	available
+diagram	section_forces_couple	i64	rm_frame_section_forces_couple_i64	available
+diagram	section_deflection_point	f32	rm_frame_section_deflection_point_f32	available
+diagram	section_deflection_point	ratio	rm_frame_section_deflection_point_ratio	available
+diagram	section_deflection_point	i64	rm_frame_section_deflection_point_i64	available
+diagram	section_deflection_couple	f32	rm_frame_section_deflection_couple_f32	available
+diagram	section_deflection_couple	ratio	rm_frame_section_deflection_couple_ratio	available
+diagram	section_deflection_couple	i64	rm_frame_section_deflection_couple_i64	available
+diagram	section_deflection_linear	f32	rm_frame_section_deflection_linear_f32	available
+diagram	section_deflection_linear	ratio	rm_frame_section_deflection_linear_ratio	available
+diagram	section_deflection_linear	i64	rm_frame_section_deflection_linear_i64	available
+element	frame_local_stiffness	f32	rm_frame_frame_local_stiffness_f32	available
+element	frame_local_stiffness	ratio	rm_frame_frame_local_stiffness_ratio	available
+element	frame_local_stiffness	i64	rm_frame_frame_local_stiffness_i64	available
+element	frame_global_stiffness	f32	rm_frame_frame_global_stiffness_f32	available
+element	frame_global_stiffness	ratio	rm_frame_frame_global_stiffness_ratio	available
+element	frame_global_stiffness	i64	rm_frame_frame_global_stiffness_i64	available
+element	truss_global_stiffness	f32	rm_frame_truss_global_stiffness_f32	available
+element	truss_global_stiffness	ratio	rm_frame_truss_global_stiffness_ratio	available
+element	truss_global_stiffness	i64	rm_frame_truss_global_stiffness_i64	available
+element	frame_local_geometric_stiffness	f32	rm_frame_frame_local_geometric_stiffness_f32	available
+element	frame_local_geometric_stiffness	ratio	rm_frame_frame_local_geometric_stiffness_ratio	available
+element	frame_local_geometric_stiffness	i64	rm_frame_frame_local_geometric_stiffness_i64	available
+element	frame_global_geometric_stiffness	f32	rm_frame_frame_global_geometric_stiffness_f32	available
+element	frame_global_geometric_stiffness	ratio	rm_frame_frame_global_geometric_stiffness_ratio	available
+element	frame_global_geometric_stiffness	i64	rm_frame_frame_global_geometric_stiffness_i64	available
+fixed_end	fef_uniform	f32	rm_frame_fef_uniform_f32	available
+fixed_end	fef_uniform	ratio	rm_frame_fef_uniform_ratio	available
+fixed_end	fef_uniform	i64	rm_frame_fef_uniform_i64	available
+fixed_end	fef_partial_uniform	f32	rm_frame_fef_partial_uniform_f32	available
+fixed_end	fef_partial_uniform	ratio	rm_frame_fef_partial_uniform_ratio	available
+fixed_end	fef_partial_uniform	i64	rm_frame_fef_partial_uniform_i64	available
+fixed_end	fef_point	f32	rm_frame_fef_point_f32	available
+fixed_end	fef_point	ratio	rm_frame_fef_point_ratio	available
+fixed_end	fef_point	i64	rm_frame_fef_point_i64	available
+fixed_end	fef_couple	f32	rm_frame_fef_couple_f32	available
+fixed_end	fef_couple	ratio	rm_frame_fef_couple_ratio	available
+fixed_end	fef_couple	i64	rm_frame_fef_couple_i64	available
+frame	frame_solve	f32	rm_frame_frame_solve_f32	available
+frame	frame_solve	ratio	-	not offered by the shared index: ratio and integer: real inputs are nested structures or mutable buffers; uncertain: to do
+frame	frame_solve	i64	-	not offered by the shared index: ratio and integer: real inputs are nested structures or mutable buffers; uncertain: to do
+frame	member_end_forces	f32	rm_frame_member_end_forces_f32	available
+frame	member_end_forces	ratio	-	the present model or variable-length workspace ABI cannot carry this form without conversion storage
+frame	member_end_forces	i64	-	the present model or variable-length workspace ABI cannot carry this form without conversion storage
+frame	frame_solve_with_axial	f32	rm_frame_frame_solve_with_axial_f32	available
+frame	frame_solve_with_axial	ratio	-	not offered by the shared index: ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do
+frame	frame_solve_with_axial	i64	-	not offered by the shared index: ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do
+frame	frame_solve_p_delta	f32	rm_frame_frame_solve_p_delta_f32	available
+frame	frame_solve_p_delta	ratio	-	not offered by the shared index: ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do
+frame	frame_solve_p_delta	i64	-	not offered by the shared index: ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do
+frame	frame_solve_prescribed	f32	rm_frame_frame_solve_prescribed_f32	available
+frame	frame_solve_prescribed	ratio	-	not offered by the shared index: ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do
+frame	frame_solve_prescribed	i64	-	not offered by the shared index: ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do
+frame3d	rotation	f32	rm_frame_frame3d_rotation_f32	available
+frame3d	rotation	ratio	-	not offered by the shared index: ratio and integer: real inputs are nested structures or mutable buffers; uncertain: to do
+frame3d	rotation	i64	-	not offered by the shared index: ratio and integer: real inputs are nested structures or mutable buffers; uncertain: to do
+frame3d	local_stiffness	f32	rm_frame_frame3d_local_stiffness_f32	available
+frame3d	local_stiffness	ratio	rm_frame_frame3d_local_stiffness_ratio	available
+frame3d	local_stiffness	i64	rm_frame_frame3d_local_stiffness_i64	available
+frame3d	global_stiffness	f32	rm_frame_frame3d_global_stiffness_f32	available
+frame3d	global_stiffness	ratio	-	not offered by the shared index: ratio and integer: real inputs are nested structures or mutable buffers; uncertain: to do
+frame3d	global_stiffness	i64	-	not offered by the shared index: ratio and integer: real inputs are nested structures or mutable buffers; uncertain: to do
+frame3d	solve	f32	-	no plain C binding; this form has no C model or workspace ABI
+frame3d	solve	ratio	-	not offered by the shared index: ratio and integer: real inputs are nested structures or mutable buffers; uncertain: to do
+frame3d	solve	i64	-	not offered by the shared index: ratio and integer: real inputs are nested structures or mutable buffers; uncertain: to do
+frame3d	solve_p_delta_gs	f32	-	no plain C binding; this form has no C model or workspace ABI
+frame3d	solve_p_delta_gs	ratio	-	not offered by the shared index: ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do
+frame3d	solve_p_delta_gs	i64	-	not offered by the shared index: ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do
+frame3d	amplify_p_delta_af	f32	rm_frame_frame3d_amplify_p_delta_af_f32	available
+frame3d	amplify_p_delta_af	ratio	rm_frame_frame3d_amplify_p_delta_af_ratio	available
+frame3d	amplify_p_delta_af	i64	rm_frame_frame3d_amplify_p_delta_af_i64	available
+frame3d	member_end_forces	f32	-	no plain C binding; this form has no C model or workspace ABI
+frame3d	member_end_forces	ratio	-	no plain C binding; this form has no C model or workspace ABI
+frame3d	member_end_forces	i64	-	no plain C binding; this form has no C model or workspace ABI
+frame3d	combine	f32	rm_frame_frame3d_combine_f32	available
+frame3d	combine	ratio	-	not offered by the shared index: ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do
+frame3d	combine	i64	-	not offered by the shared index: ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do
+inclined	inclined_rotation	f32	rm_frame_inclined_rotation_f32	available
+inclined	inclined_rotation	ratio	rm_frame_inclined_rotation_ratio	available
+inclined	inclined_rotation	i64	rm_frame_inclined_rotation_i64	available
+inclined	inclined_restrain	f32	rm_frame_inclined_restrain_f32	available
+inclined	inclined_restrain	ratio	-	not offered by the shared index: ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do
+inclined	inclined_restrain	i64	-	not offered by the shared index: ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do
+inclined	inclined_restore	f32	rm_frame_inclined_restore_f32	available
+inclined	inclined_restore	ratio	-	not offered by the shared index: ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do
+inclined	inclined_restore	i64	-	not offered by the shared index: ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do
+linalg	ldlt_solve	f32	rm_frame_ldlt_solve_f32	available
+linalg	ldlt_solve	ratio	-	not offered by the shared index: ratio and integer: the solver overwrites floating-point buffers; uncertain: to do
+linalg	ldlt_solve	i64	-	not offered by the shared index: ratio and integer: the solver overwrites floating-point buffers; uncertain: to do
+model	work_len	f32	-	not offered by the shared index: no real number
+model	work_len	ratio	-	not offered by the shared index: no real number
+model	work_len	i64	-	not offered by the shared index: no real number
+model	check_slices	f32	-	not offered by the shared index: no real number
+model	check_slices	ratio	-	not offered by the shared index: no real number
+model	check_slices	i64	-	not offered by the shared index: no real number
+projection	local_load	f32	rm_frame_local_load_f32	available
+projection	local_load	ratio	rm_frame_local_load_ratio	available
+projection	local_load	i64	rm_frame_local_load_i64	available
+projection	projected_load	f32	rm_frame_projected_load_f32	available
+projection	projected_load	ratio	rm_frame_projected_load_ratio	available
+projection	projected_load	i64	rm_frame_projected_load_i64	available
+release	released_local_stiffness	f32	rm_frame_released_local_stiffness_f32	available
+release	released_local_stiffness	ratio	rm_frame_released_local_stiffness_ratio	available
+release	released_local_stiffness	i64	rm_frame_released_local_stiffness_i64	available
+release	timoshenko_local_stiffness	f32	rm_frame_timoshenko_local_stiffness_f32	available
+release	timoshenko_local_stiffness	ratio	rm_frame_timoshenko_local_stiffness_ratio	available
+release	timoshenko_local_stiffness	i64	rm_frame_timoshenko_local_stiffness_i64	available
+release	timoshenko_global_stiffness	f32	rm_frame_timoshenko_global_stiffness_f32	available
+release	timoshenko_global_stiffness	ratio	rm_frame_timoshenko_global_stiffness_ratio	available
+release	timoshenko_global_stiffness	i64	rm_frame_timoshenko_global_stiffness_i64	available
+release	released_fixed_end	f32	rm_frame_released_fixed_end_f32	available
+release	released_fixed_end	ratio	rm_frame_released_fixed_end_ratio	available
+release	released_fixed_end	i64	rm_frame_released_fixed_end_i64	available
+release	spring_local_stiffness	f32	rm_frame_spring_local_stiffness_f32	available
+release	spring_local_stiffness	ratio	rm_frame_spring_local_stiffness_ratio	available
+release	spring_local_stiffness	i64	rm_frame_spring_local_stiffness_i64	available
+release	spring_fixed_end	f32	rm_frame_spring_fixed_end_f32	available
+release	spring_fixed_end	ratio	rm_frame_spring_fixed_end_ratio	available
+release	spring_fixed_end	i64	rm_frame_spring_fixed_end_i64	available
+thermal	fef_thermal	f32	rm_frame_fef_thermal_f32	available
+thermal	fef_thermal	ratio	rm_frame_fef_thermal_ratio	available
+thermal	fef_thermal	i64	rm_frame_fef_thermal_i64	available
+truss	truss_solve	f32	rm_frame_truss_solve_f32	available
+truss	truss_solve	ratio	-	not offered by the shared index: ratio and integer: real inputs are nested structures or mutable buffers; uncertain: to do
+truss	truss_solve	i64	-	not offered by the shared index: ratio and integer: real inputs are nested structures or mutable buffers; uncertain: to do
+truss	bar_forces	f32	rm_frame_bar_forces_f32	available
+truss	bar_forces	ratio	-	not offered by the shared index: ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do
+truss	bar_forces	i64	-	not offered by the shared index: ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do
+truss	truss_solve_imposed	f32	rm_frame_truss_solve_imposed_f32	available
+truss	truss_solve_imposed	ratio	-	not offered by the shared index: ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do
+truss	truss_solve_imposed	i64	-	not offered by the shared index: ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do
+truss	bar_forces_imposed	f32	rm_frame_bar_forces_imposed_f32	available
+truss	bar_forces_imposed	ratio	-	not offered by the shared index: ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do
+truss	bar_forces_imposed	i64	-	not offered by the shared index: ratio and integer: generated tests create unused f32 mutable buffers and fail warning checks; uncertain: to do
+varying	fef_linear	f32	rm_frame_fef_linear_f32	available
+varying	fef_linear	ratio	rm_frame_fef_linear_ratio	available
+varying	fef_linear	i64	rm_frame_fef_linear_i64	available
+varying	fef_axial_uniform	f32	rm_frame_fef_axial_uniform_f32	available
+varying	fef_axial_uniform	ratio	rm_frame_fef_axial_uniform_ratio	available
+varying	fef_axial_uniform	i64	rm_frame_fef_axial_uniform_i64	available
+varying	fef_axial_point	f32	rm_frame_fef_axial_point_f32	available
+varying	fef_axial_point	ratio	rm_frame_fef_axial_point_ratio	available
+varying	fef_axial_point	i64	rm_frame_fef_axial_point_i64	available
