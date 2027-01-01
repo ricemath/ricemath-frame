@@ -2768,6 +2768,40 @@ position 1 kind invalid_input
 - `Release` is an `IntEnum` with `NEITHER` (0), `START` (1), `END` (2) and `BOTH` (3).
 - A degree of freedom is one way a node can move. A truss node has 2. A frame node has 3 (right, up and turn).
 
+Float arguments keep the existing float result and bits. Integers and
+`fractions.Fraction` arguments select the ratio form when all real arguments
+(including entries of fixed arrays) are exact. A rounded ratio form rejects an
+integer that a float cannot hold exactly. Mixed floats and exact numbers use the
+plain form after checking each integer. An exact result is a `Fraction`.
+`bool` is refused as a real argument. Fractions need a nonzero denominator and
+signed 64-bit numerator and denominator for the C ratio call.
+
+```python
+from fractions import Fraction
+import pyrmathframe as frame
+print(frame.frame3d_amplify_p_delta_af(1.0, 1.0, 4.0))
+print(frame.frame3d_amplify_p_delta_af(1, 1, 4))
+print(frame.frame3d_amplify_p_delta_af(Fraction(1, 3), 1, 4))
+```
+
+Output:
+
+```text
+1.3333333333333333
+4/3
+4/9
+```
+
+If NumPy is already imported, all `numpy.float32` real arguments select the f32
+backend. The package never imports NumPy itself. For example,
+`frame.fef_axial_uniform(numpy.float32(2), numpy.float32(4))` returns
+`(-4.0, 0.0, 0.0, -4.0, 0.0, 0.0)`. Values outside the finite f32 range
+are errors. Existing explicit `_f32` names remain supported.
+
+<!-- number-form-exclusions -->
+The following catalogue functions have no ratio or integer dispatch here: `band_from_dense`, `band_ldlt_solve`, `bar_forces`, `bar_forces_imposed`, `frame3d_combine`, `frame3d_member_end_forces`, `frame3d_solve`, `frame3d_solve_p_delta_gs`, `frame_solve`, `frame_solve_p_delta`, `frame_solve_prescribed`, `frame_solve_with_axial`, `half_bandwidth`, `inclined_restore`, `inclined_restrain`, `ldlt_solve`, `member_end_forces`, `truss_solve`, `truss_solve_imposed`. Their model, callback, variable workspace or absent plain binding has no fixed ratio ABI. Existing float and explicit `_f32` bindings remain available where documented above.
+<!-- /number-form-exclusions -->
+
 ## Accuracy
 
 Each result has the same bits as the result of the Rust library, in the same precision.
