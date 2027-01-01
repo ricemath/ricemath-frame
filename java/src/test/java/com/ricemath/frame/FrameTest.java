@@ -44,14 +44,49 @@ public final class FrameTest {
         };
         return p.pointer() && !p.type().startsWith("rm_frame_") ? base.arrayType() : base;
     }
-    // Given the header, when coverage runs, then each exact signature has a public method.
+    private static boolean deferredNumberForm(String name, java.util.Set<String> names) {
+        for (String suffix : List.of("_ratio", "_i64")) {
+            if (name.endsWith(suffix)) {
+                check(names.contains(name.substring(0, name.length() - suffix.length())),
+                    "number form has no plain function: " + name);
+                return true;
+            }
+        }
+        return false;
+    }
+    // Given number form names, when deferred, then only ratio/i64 names with a plain function qualify.
+    private static void numberFormCoverage() {
+        var names = java.util.Set.of("fef_uniform", "fef_uniform_ratio", "fef_uniform_i64");
+        check(deferredNumberForm("fef_uniform_ratio", names), "ratio form");
+        check(deferredNumberForm("fef_uniform_i64", names), "integer form");
+        check(!deferredNumberForm("fef_uniform_f32", names), "float coverage must stay enabled");
+        check(!deferredNumberForm("fef_uniform", names), "plain coverage must stay enabled");
+        check(!deferredNumberForm("unknown", names), "unknown coverage must stay enabled");
+        for (String name : List.of("unknown_ratio", "unknown_i64")) {
+            boolean rejected = false;
+            try { deferredNumberForm(name, names); }
+            catch (AssertionError expected) { rejected = true; }
+            check(rejected, "orphan number form must fail: " + name);
+        }
+    }
+    // Given the header, when coverage runs, then each signature has a method or a documented form deferral.
     private static Map<String, Function> coverage() throws Exception {
         String header = Files.readString(Path.of("capi/include/ricemath_frame.h"));
         String readme = Files.readString(Path.of("java/README.md"));
         Map<String, Function> functions = new HashMap<>();
+        java.util.Set<String> names = new java.util.HashSet<>();
+        Matcher declarations = PROTO.matcher(header);
+        while (declarations.find()) names.add(declarations.group(1));
+        int deferred = 0;
         Matcher match = PROTO.matcher(header);
         while (match.find()) {
             String name = match.group(1);
+            if (deferredNumberForm(name, names)) {
+                check(readme.contains("the forms of this language come with its own task"),
+                    "README lacks the number forms deferral reason");
+                deferred++;
+                continue;
+            }
             if (List.of("version", "error_kind", "error_kind_name").contains(name)) {
                 Frame.class.getMethod(camel(name), name.equals("version") ? new Class<?>[0] : new Class<?>[] {int.class});
                 continue;
@@ -83,7 +118,7 @@ public final class FrameTest {
         check(Frame.errorKindName(257).equals("invalid_input"), "kind name");
         check(readme.contains("## Example") && readme.contains("## Errors") && readme.contains("## Release notes")
             && readme.contains("3.0") && readme.contains("<!-- user-page -->"), "user page requirements");
-        System.out.println("coverage: " + (functions.size() + 3) + " C functions");
+        System.out.println("coverage: " + (functions.size() + 3) + " C functions; " + deferred + " number forms deferred");
         return functions;
     }
     private static Object number(double x, Class<?> type) {
@@ -254,6 +289,7 @@ public final class FrameTest {
      * @throws Exception on a failed test
      */
     public static void main(String[] args) throws Exception {
+        numberFormCoverage();
         Map<String, Function> functions=coverage();
         replay(functions,false); replay(functions,true); errors(); threads();
         System.out.println("JAVA GREEN");
