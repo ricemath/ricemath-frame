@@ -43,7 +43,10 @@ fn given_function_pages_when_read_then_all_seventeen_have_distinct_short_texts()
                 .any(|verb| text.starts_with(verb)),
             "opening verb: {name}"
         );
-        assert!(sentences[1].trim().starts_with("Use it "), "use case: {name}");
+        assert!(
+            sentences[1].trim().starts_with("Use it "),
+            "use case: {name}"
+        );
         assert!(
             text.chars().all(|c| c.is_ascii_alphabetic()
                 || c.is_ascii_whitespace()
@@ -77,5 +80,7 @@ fn given_gate_parts_when_loaded_then_plain_words_checker_is_run() {
     let part = fs::read_to_string(root.join("tools/gate.d/96-plain-words.sh")).unwrap();
     assert!(gate.contains("for part in tools/gate.d/[0-9][0-9]-*.sh; do"));
     assert!(gate.contains("(. \"./$part\")"));
-    assert!(part.lines().any(|line| line == "python3 -I tools/check_plain_words.py"));
+    assert!(part
+        .lines()
+        .any(|line| line == "python3 -I tools/check_plain_words.py"));
 }
