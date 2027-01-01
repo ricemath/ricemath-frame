@@ -2,7 +2,7 @@
 //! Index examples for every generated C form.
 use ricemath_frame_capi::*;
 
-// Given the index example, when the form runs, then it agrees with the plain call.
+// Given the index example, when evaluated, then status and outputs match.
 #[test]
 #[rustfmt::skip]
 fn rm_frame_section_forces_ratio_example() {
@@ -10,14 +10,17 @@ fn rm_frame_section_forces_ratio_example() {
     let q_plain = [1.0, 2.0, 3.0, 0.0, 0.0, 0.0];
     let mut out = [0.0; 3];
     let mut expected = [0.0; 3];
-    // SAFETY: inputs, outputs and optional detail are valid and disjoint.
-    let status = unsafe { rm_frame_section_forces_ratio(&raw const q, RmRatio { num: -2, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 4, den: 1 }, RmRatio { num: 2, den: 1 }, &raw mut out, core::ptr::null_mut()) }, 0);
-    // SAFETY: the plain call uses separate live output storage.
-    let plain_status = unsafe { rm_frame_section_forces(&raw const q_plain, -2.0, 1.0, 4.0, 2.0, (&raw mut expected).cast(), core::ptr::null_mut()) }, 0);
+    // SAFETY: the input arrays and separate outputs are valid and disjoint.
+    let status = unsafe { rm_frame_section_forces_ratio(&raw const q, RmRatio { num: -2, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 4, den: 1 }, RmRatio { num: 2, den: 1 },
+        &raw mut out, core::ptr::null_mut()) };
+    // SAFETY: the plain call has its own output storage.
+    let plain_status = unsafe { rm_frame_section_forces(&raw const q_plain, -2.0, 1.0, 4.0, 2.0,
+        (&raw mut expected).cast(), core::ptr::null_mut()) };
+    assert_eq!(status, plain_status);
     assert_eq!(out, expected);
 }
 
-// Given the index example, when the form runs, then it agrees with the plain call.
+// Given the index example, when evaluated, then status and outputs match.
 #[test]
 #[rustfmt::skip]
 fn rm_frame_section_forces_i64_example() {
@@ -25,14 +28,17 @@ fn rm_frame_section_forces_i64_example() {
     let q_plain = [1.0, 2.0, 3.0, 0.0, 0.0, 0.0];
     let mut out = [0.0; 3];
     let mut expected = [0.0; 3];
-    // SAFETY: inputs, outputs and optional detail are valid and disjoint.
-    let status = unsafe { rm_frame_section_forces_i64(&raw const q, -2_i64, 1_i64, 4_i64, 2_i64, &raw mut out, core::ptr::null_mut()) }, 0);
-    // SAFETY: the plain call uses separate live output storage.
-    let plain_status = unsafe { rm_frame_section_forces(&raw const q_plain, -2.0, 1.0, 4.0, 2.0, (&raw mut expected).cast(), core::ptr::null_mut()) }, 0);
+    // SAFETY: the input arrays and separate outputs are valid and disjoint.
+    let status = unsafe { rm_frame_section_forces_i64(&raw const q, -2_i64, 1_i64, 4_i64, 2_i64,
+        &raw mut out, core::ptr::null_mut()) };
+    // SAFETY: the plain call has its own output storage.
+    let plain_status = unsafe { rm_frame_section_forces(&raw const q_plain, -2.0, 1.0, 4.0, 2.0,
+        (&raw mut expected).cast(), core::ptr::null_mut()) };
+    assert_eq!(status, plain_status);
     assert_eq!(out, expected);
 }
 
-// Given the index example, when the form runs, then it agrees with the plain call.
+// Given the index example, when evaluated, then status and outputs match.
 #[test]
 #[rustfmt::skip]
 fn rm_frame_section_deflection_ratio_example() {
@@ -40,14 +46,17 @@ fn rm_frame_section_deflection_ratio_example() {
     let d_plain = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
     let mut out = [0.0; 2];
     let mut expected = [0.0; 2];
-    // SAFETY: inputs, outputs and optional detail are valid and disjoint.
-    let status = unsafe { rm_frame_section_deflection_ratio(&raw const d, RmRatio { num: 200000000, den: 1 }, RmRatio { num: 1, den: 12500 }, RmRatio { num: -10, den: 1 }, RmRatio { num: 4, den: 1 }, RmRatio { num: 2, den: 1 }, &raw mut out, core::ptr::null_mut()) }, 0);
-    // SAFETY: the plain call uses separate live output storage.
-    let plain_status = unsafe { rm_frame_section_deflection(&raw const d_plain, 200000000.0, 8e-05, -10.0, 4.0, 2.0, (&raw mut expected).cast(), core::ptr::null_mut()) }, 0);
+    // SAFETY: the input arrays and separate outputs are valid and disjoint.
+    let status = unsafe { rm_frame_section_deflection_ratio(&raw const d, RmRatio { num: 200000000, den: 1 }, RmRatio { num: 1, den: 12500 }, RmRatio { num: -10, den: 1 }, RmRatio { num: 4, den: 1 }, RmRatio { num: 2, den: 1 },
+        &raw mut out, core::ptr::null_mut()) };
+    // SAFETY: the plain call has its own output storage.
+    let plain_status = unsafe { rm_frame_section_deflection(&raw const d_plain, 200000000.0, 8e-05, -10.0, 4.0, 2.0,
+        (&raw mut expected).cast(), core::ptr::null_mut()) };
+    assert_eq!(status, plain_status);
     assert_eq!(out, expected);
 }
 
-// Given the index example, when the form runs, then it agrees with the plain call.
+// Given the index example, when evaluated, then status and outputs match.
 #[test]
 #[rustfmt::skip]
 fn rm_frame_section_deflection_i64_example() {
@@ -55,14 +64,17 @@ fn rm_frame_section_deflection_i64_example() {
     let d_plain = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
     let mut out = [0.0; 2];
     let mut expected = [0.0; 2];
-    // SAFETY: inputs, outputs and optional detail are valid and disjoint.
-    let status = unsafe { rm_frame_section_deflection_i64(&raw const d, 200000000_i64, 1_i64, -10_i64, 4_i64, 2_i64, &raw mut out, core::ptr::null_mut()) }, 0);
-    // SAFETY: the plain call uses separate live output storage.
-    let plain_status = unsafe { rm_frame_section_deflection(&raw const d_plain, 200000000.0, 1.0, -10.0, 4.0, 2.0, (&raw mut expected).cast(), core::ptr::null_mut()) }, 0);
+    // SAFETY: the input arrays and separate outputs are valid and disjoint.
+    let status = unsafe { rm_frame_section_deflection_i64(&raw const d, 200000000_i64, 1_i64, -10_i64, 4_i64, 2_i64,
+        &raw mut out, core::ptr::null_mut()) };
+    // SAFETY: the plain call has its own output storage.
+    let plain_status = unsafe { rm_frame_section_deflection(&raw const d_plain, 200000000.0, 1.0, -10.0, 4.0, 2.0,
+        (&raw mut expected).cast(), core::ptr::null_mut()) };
+    assert_eq!(status, plain_status);
     assert_eq!(out, expected);
 }
 
-// Given the index example, when the form runs, then it agrees with the plain call.
+// Given the index example, when evaluated, then status and outputs match.
 #[test]
 #[rustfmt::skip]
 fn rm_frame_section_forces_point_ratio_example() {
@@ -70,14 +82,17 @@ fn rm_frame_section_forces_point_ratio_example() {
     let q_plain = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
     let mut out = [0.0; 3];
     let mut expected = [0.0; 3];
-    // SAFETY: inputs, outputs and optional detail are valid and disjoint.
-    let status = unsafe { rm_frame_section_forces_point_ratio(&raw const q, RmRatio { num: -3, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 4, den: 1 }, RmRatio { num: 2, den: 1 }, &raw mut out, core::ptr::null_mut()) }, 0);
-    // SAFETY: the plain call uses separate live output storage.
-    let plain_status = unsafe { rm_frame_section_forces_point(&raw const q_plain, -3.0, 1.0, 4.0, 2.0, (&raw mut expected).cast(), core::ptr::null_mut()) }, 0);
+    // SAFETY: the input arrays and separate outputs are valid and disjoint.
+    let status = unsafe { rm_frame_section_forces_point_ratio(&raw const q, RmRatio { num: -3, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 4, den: 1 }, RmRatio { num: 2, den: 1 },
+        &raw mut out, core::ptr::null_mut()) };
+    // SAFETY: the plain call has its own output storage.
+    let plain_status = unsafe { rm_frame_section_forces_point(&raw const q_plain, -3.0, 1.0, 4.0, 2.0,
+        (&raw mut expected).cast(), core::ptr::null_mut()) };
+    assert_eq!(status, plain_status);
     assert_eq!(out, expected);
 }
 
-// Given the index example, when the form runs, then it agrees with the plain call.
+// Given the index example, when evaluated, then status and outputs match.
 #[test]
 #[rustfmt::skip]
 fn rm_frame_section_forces_point_i64_example() {
@@ -85,14 +100,17 @@ fn rm_frame_section_forces_point_i64_example() {
     let q_plain = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
     let mut out = [0.0; 3];
     let mut expected = [0.0; 3];
-    // SAFETY: inputs, outputs and optional detail are valid and disjoint.
-    let status = unsafe { rm_frame_section_forces_point_i64(&raw const q, -3_i64, 1_i64, 4_i64, 2_i64, &raw mut out, core::ptr::null_mut()) }, 0);
-    // SAFETY: the plain call uses separate live output storage.
-    let plain_status = unsafe { rm_frame_section_forces_point(&raw const q_plain, -3.0, 1.0, 4.0, 2.0, (&raw mut expected).cast(), core::ptr::null_mut()) }, 0);
+    // SAFETY: the input arrays and separate outputs are valid and disjoint.
+    let status = unsafe { rm_frame_section_forces_point_i64(&raw const q, -3_i64, 1_i64, 4_i64, 2_i64,
+        &raw mut out, core::ptr::null_mut()) };
+    // SAFETY: the plain call has its own output storage.
+    let plain_status = unsafe { rm_frame_section_forces_point(&raw const q_plain, -3.0, 1.0, 4.0, 2.0,
+        (&raw mut expected).cast(), core::ptr::null_mut()) };
+    assert_eq!(status, plain_status);
     assert_eq!(out, expected);
 }
 
-// Given the index example, when the form runs, then it agrees with the plain call.
+// Given the index example, when evaluated, then status and outputs match.
 #[test]
 #[rustfmt::skip]
 fn rm_frame_section_forces_linear_ratio_example() {
@@ -100,14 +118,17 @@ fn rm_frame_section_forces_linear_ratio_example() {
     let q_plain = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
     let mut out = [0.0; 3];
     let mut expected = [0.0; 3];
-    // SAFETY: inputs, outputs and optional detail are valid and disjoint.
-    let status = unsafe { rm_frame_section_forces_linear_ratio(&raw const q, RmRatio { num: -2, den: 1 }, RmRatio { num: -4, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 3, den: 1 }, RmRatio { num: 4, den: 1 }, RmRatio { num: 2, den: 1 }, &raw mut out, core::ptr::null_mut()) }, 0);
-    // SAFETY: the plain call uses separate live output storage.
-    let plain_status = unsafe { rm_frame_section_forces_linear(&raw const q_plain, -2.0, -4.0, 1.0, 3.0, 4.0, 2.0, (&raw mut expected).cast(), core::ptr::null_mut()) }, 0);
+    // SAFETY: the input arrays and separate outputs are valid and disjoint.
+    let status = unsafe { rm_frame_section_forces_linear_ratio(&raw const q, RmRatio { num: -2, den: 1 }, RmRatio { num: -4, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 3, den: 1 }, RmRatio { num: 4, den: 1 }, RmRatio { num: 2, den: 1 },
+        &raw mut out, core::ptr::null_mut()) };
+    // SAFETY: the plain call has its own output storage.
+    let plain_status = unsafe { rm_frame_section_forces_linear(&raw const q_plain, -2.0, -4.0, 1.0, 3.0, 4.0, 2.0,
+        (&raw mut expected).cast(), core::ptr::null_mut()) };
+    assert_eq!(status, plain_status);
     assert_eq!(out, expected);
 }
 
-// Given the index example, when the form runs, then it agrees with the plain call.
+// Given the index example, when evaluated, then status and outputs match.
 #[test]
 #[rustfmt::skip]
 fn rm_frame_section_forces_linear_i64_example() {
@@ -115,14 +136,17 @@ fn rm_frame_section_forces_linear_i64_example() {
     let q_plain = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
     let mut out = [0.0; 3];
     let mut expected = [0.0; 3];
-    // SAFETY: inputs, outputs and optional detail are valid and disjoint.
-    let status = unsafe { rm_frame_section_forces_linear_i64(&raw const q, -2_i64, -4_i64, 1_i64, 3_i64, 4_i64, 2_i64, &raw mut out, core::ptr::null_mut()) }, 0);
-    // SAFETY: the plain call uses separate live output storage.
-    let plain_status = unsafe { rm_frame_section_forces_linear(&raw const q_plain, -2.0, -4.0, 1.0, 3.0, 4.0, 2.0, (&raw mut expected).cast(), core::ptr::null_mut()) }, 0);
+    // SAFETY: the input arrays and separate outputs are valid and disjoint.
+    let status = unsafe { rm_frame_section_forces_linear_i64(&raw const q, -2_i64, -4_i64, 1_i64, 3_i64, 4_i64, 2_i64,
+        &raw mut out, core::ptr::null_mut()) };
+    // SAFETY: the plain call has its own output storage.
+    let plain_status = unsafe { rm_frame_section_forces_linear(&raw const q_plain, -2.0, -4.0, 1.0, 3.0, 4.0, 2.0,
+        (&raw mut expected).cast(), core::ptr::null_mut()) };
+    assert_eq!(status, plain_status);
     assert_eq!(out, expected);
 }
 
-// Given the index example, when the form runs, then it agrees with the plain call.
+// Given the index example, when evaluated, then status and outputs match.
 #[test]
 #[rustfmt::skip]
 fn rm_frame_section_forces_couple_ratio_example() {
@@ -130,14 +154,17 @@ fn rm_frame_section_forces_couple_ratio_example() {
     let q_plain = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
     let mut out = [0.0; 3];
     let mut expected = [0.0; 3];
-    // SAFETY: inputs, outputs and optional detail are valid and disjoint.
-    let status = unsafe { rm_frame_section_forces_couple_ratio(&raw const q, RmRatio { num: 3, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 4, den: 1 }, RmRatio { num: 2, den: 1 }, &raw mut out, core::ptr::null_mut()) }, 0);
-    // SAFETY: the plain call uses separate live output storage.
-    let plain_status = unsafe { rm_frame_section_forces_couple(&raw const q_plain, 3.0, 1.0, 4.0, 2.0, (&raw mut expected).cast(), core::ptr::null_mut()) }, 0);
+    // SAFETY: the input arrays and separate outputs are valid and disjoint.
+    let status = unsafe { rm_frame_section_forces_couple_ratio(&raw const q, RmRatio { num: 3, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 4, den: 1 }, RmRatio { num: 2, den: 1 },
+        &raw mut out, core::ptr::null_mut()) };
+    // SAFETY: the plain call has its own output storage.
+    let plain_status = unsafe { rm_frame_section_forces_couple(&raw const q_plain, 3.0, 1.0, 4.0, 2.0,
+        (&raw mut expected).cast(), core::ptr::null_mut()) };
+    assert_eq!(status, plain_status);
     assert_eq!(out, expected);
 }
 
-// Given the index example, when the form runs, then it agrees with the plain call.
+// Given the index example, when evaluated, then status and outputs match.
 #[test]
 #[rustfmt::skip]
 fn rm_frame_section_forces_couple_i64_example() {
@@ -145,14 +172,17 @@ fn rm_frame_section_forces_couple_i64_example() {
     let q_plain = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
     let mut out = [0.0; 3];
     let mut expected = [0.0; 3];
-    // SAFETY: inputs, outputs and optional detail are valid and disjoint.
-    let status = unsafe { rm_frame_section_forces_couple_i64(&raw const q, 3_i64, 1_i64, 4_i64, 2_i64, &raw mut out, core::ptr::null_mut()) }, 0);
-    // SAFETY: the plain call uses separate live output storage.
-    let plain_status = unsafe { rm_frame_section_forces_couple(&raw const q_plain, 3.0, 1.0, 4.0, 2.0, (&raw mut expected).cast(), core::ptr::null_mut()) }, 0);
+    // SAFETY: the input arrays and separate outputs are valid and disjoint.
+    let status = unsafe { rm_frame_section_forces_couple_i64(&raw const q, 3_i64, 1_i64, 4_i64, 2_i64,
+        &raw mut out, core::ptr::null_mut()) };
+    // SAFETY: the plain call has its own output storage.
+    let plain_status = unsafe { rm_frame_section_forces_couple(&raw const q_plain, 3.0, 1.0, 4.0, 2.0,
+        (&raw mut expected).cast(), core::ptr::null_mut()) };
+    assert_eq!(status, plain_status);
     assert_eq!(out, expected);
 }
 
-// Given the index example, when the form runs, then it agrees with the plain call.
+// Given the index example, when evaluated, then status and outputs match.
 #[test]
 #[rustfmt::skip]
 fn rm_frame_section_deflection_point_ratio_example() {
@@ -160,14 +190,17 @@ fn rm_frame_section_deflection_point_ratio_example() {
     let d_plain = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
     let mut out = [0.0; 2];
     let mut expected = [0.0; 2];
-    // SAFETY: inputs, outputs and optional detail are valid and disjoint.
-    let status = unsafe { rm_frame_section_deflection_point_ratio(&raw const d, RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 3, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 4, den: 1 }, RmRatio { num: 2, den: 1 }, &raw mut out, core::ptr::null_mut()) }, 0);
-    // SAFETY: the plain call uses separate live output storage.
-    let plain_status = unsafe { rm_frame_section_deflection_point(&raw const d_plain, 1.0, 1.0, 3.0, 2.0, 4.0, 2.0, (&raw mut expected).cast(), core::ptr::null_mut()) }, 0);
+    // SAFETY: the input arrays and separate outputs are valid and disjoint.
+    let status = unsafe { rm_frame_section_deflection_point_ratio(&raw const d, RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 3, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 4, den: 1 }, RmRatio { num: 2, den: 1 },
+        &raw mut out, core::ptr::null_mut()) };
+    // SAFETY: the plain call has its own output storage.
+    let plain_status = unsafe { rm_frame_section_deflection_point(&raw const d_plain, 1.0, 1.0, 3.0, 2.0, 4.0, 2.0,
+        (&raw mut expected).cast(), core::ptr::null_mut()) };
+    assert_eq!(status, plain_status);
     assert_eq!(out, expected);
 }
 
-// Given the index example, when the form runs, then it agrees with the plain call.
+// Given the index example, when evaluated, then status and outputs match.
 #[test]
 #[rustfmt::skip]
 fn rm_frame_section_deflection_point_i64_example() {
@@ -175,14 +208,17 @@ fn rm_frame_section_deflection_point_i64_example() {
     let d_plain = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
     let mut out = [0.0; 2];
     let mut expected = [0.0; 2];
-    // SAFETY: inputs, outputs and optional detail are valid and disjoint.
-    let status = unsafe { rm_frame_section_deflection_point_i64(&raw const d, 1_i64, 1_i64, 3_i64, 2_i64, 4_i64, 2_i64, &raw mut out, core::ptr::null_mut()) }, 0);
-    // SAFETY: the plain call uses separate live output storage.
-    let plain_status = unsafe { rm_frame_section_deflection_point(&raw const d_plain, 1.0, 1.0, 3.0, 2.0, 4.0, 2.0, (&raw mut expected).cast(), core::ptr::null_mut()) }, 0);
+    // SAFETY: the input arrays and separate outputs are valid and disjoint.
+    let status = unsafe { rm_frame_section_deflection_point_i64(&raw const d, 1_i64, 1_i64, 3_i64, 2_i64, 4_i64, 2_i64,
+        &raw mut out, core::ptr::null_mut()) };
+    // SAFETY: the plain call has its own output storage.
+    let plain_status = unsafe { rm_frame_section_deflection_point(&raw const d_plain, 1.0, 1.0, 3.0, 2.0, 4.0, 2.0,
+        (&raw mut expected).cast(), core::ptr::null_mut()) };
+    assert_eq!(status, plain_status);
     assert_eq!(out, expected);
 }
 
-// Given the index example, when the form runs, then it agrees with the plain call.
+// Given the index example, when evaluated, then status and outputs match.
 #[test]
 #[rustfmt::skip]
 fn rm_frame_section_deflection_couple_ratio_example() {
@@ -190,14 +226,17 @@ fn rm_frame_section_deflection_couple_ratio_example() {
     let d_plain = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
     let mut out = [0.0; 2];
     let mut expected = [0.0; 2];
-    // SAFETY: inputs, outputs and optional detail are valid and disjoint.
-    let status = unsafe { rm_frame_section_deflection_couple_ratio(&raw const d, RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 3, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 4, den: 1 }, RmRatio { num: 0, den: 1 }, &raw mut out, core::ptr::null_mut()) }, 0);
-    // SAFETY: the plain call uses separate live output storage.
-    let plain_status = unsafe { rm_frame_section_deflection_couple(&raw const d_plain, 1.0, 1.0, 3.0, 2.0, 4.0, 0.0, (&raw mut expected).cast(), core::ptr::null_mut()) }, 0);
+    // SAFETY: the input arrays and separate outputs are valid and disjoint.
+    let status = unsafe { rm_frame_section_deflection_couple_ratio(&raw const d, RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 3, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 4, den: 1 }, RmRatio { num: 0, den: 1 },
+        &raw mut out, core::ptr::null_mut()) };
+    // SAFETY: the plain call has its own output storage.
+    let plain_status = unsafe { rm_frame_section_deflection_couple(&raw const d_plain, 1.0, 1.0, 3.0, 2.0, 4.0, 0.0,
+        (&raw mut expected).cast(), core::ptr::null_mut()) };
+    assert_eq!(status, plain_status);
     assert_eq!(out, expected);
 }
 
-// Given the index example, when the form runs, then it agrees with the plain call.
+// Given the index example, when evaluated, then status and outputs match.
 #[test]
 #[rustfmt::skip]
 fn rm_frame_section_deflection_couple_i64_example() {
@@ -205,14 +244,17 @@ fn rm_frame_section_deflection_couple_i64_example() {
     let d_plain = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
     let mut out = [0.0; 2];
     let mut expected = [0.0; 2];
-    // SAFETY: inputs, outputs and optional detail are valid and disjoint.
-    let status = unsafe { rm_frame_section_deflection_couple_i64(&raw const d, 1_i64, 1_i64, 3_i64, 2_i64, 4_i64, 0_i64, &raw mut out, core::ptr::null_mut()) }, 0);
-    // SAFETY: the plain call uses separate live output storage.
-    let plain_status = unsafe { rm_frame_section_deflection_couple(&raw const d_plain, 1.0, 1.0, 3.0, 2.0, 4.0, 0.0, (&raw mut expected).cast(), core::ptr::null_mut()) }, 0);
+    // SAFETY: the input arrays and separate outputs are valid and disjoint.
+    let status = unsafe { rm_frame_section_deflection_couple_i64(&raw const d, 1_i64, 1_i64, 3_i64, 2_i64, 4_i64, 0_i64,
+        &raw mut out, core::ptr::null_mut()) };
+    // SAFETY: the plain call has its own output storage.
+    let plain_status = unsafe { rm_frame_section_deflection_couple(&raw const d_plain, 1.0, 1.0, 3.0, 2.0, 4.0, 0.0,
+        (&raw mut expected).cast(), core::ptr::null_mut()) };
+    assert_eq!(status, plain_status);
     assert_eq!(out, expected);
 }
 
-// Given the index example, when the form runs, then it agrees with the plain call.
+// Given the index example, when evaluated, then status and outputs match.
 #[test]
 #[rustfmt::skip]
 fn rm_frame_section_deflection_linear_ratio_example() {
@@ -222,14 +264,17 @@ fn rm_frame_section_deflection_linear_ratio_example() {
     let load_plain = [-2.0, -4.0, 1.0, 3.0];
     let mut out = [0.0; 2];
     let mut expected = [0.0; 2];
-    // SAFETY: inputs, outputs and optional detail are valid and disjoint.
-    let status = unsafe { rm_frame_section_deflection_linear_ratio(&raw const d, RmRatio { num: 200, den: 1 }, RmRatio { num: 1, den: 1 }, &raw const load, RmRatio { num: 4, den: 1 }, RmRatio { num: 2, den: 1 }, &raw mut out, core::ptr::null_mut()) }, 0);
-    // SAFETY: the plain call uses separate live output storage.
-    let plain_status = unsafe { rm_frame_section_deflection_linear(&raw const d_plain, 200.0, 1.0, &raw const load_plain, 4.0, 2.0, (&raw mut expected).cast(), core::ptr::null_mut()) }, 0);
+    // SAFETY: the input arrays and separate outputs are valid and disjoint.
+    let status = unsafe { rm_frame_section_deflection_linear_ratio(&raw const d, RmRatio { num: 200, den: 1 }, RmRatio { num: 1, den: 1 }, &raw const load, RmRatio { num: 4, den: 1 }, RmRatio { num: 2, den: 1 },
+        &raw mut out, core::ptr::null_mut()) };
+    // SAFETY: the plain call has its own output storage.
+    let plain_status = unsafe { rm_frame_section_deflection_linear(&raw const d_plain, 200.0, 1.0, &raw const load_plain, 4.0, 2.0,
+        (&raw mut expected).cast(), core::ptr::null_mut()) };
+    assert_eq!(status, plain_status);
     assert_eq!(out, expected);
 }
 
-// Given the index example, when the form runs, then it agrees with the plain call.
+// Given the index example, when evaluated, then status and outputs match.
 #[test]
 #[rustfmt::skip]
 fn rm_frame_section_deflection_linear_i64_example() {
@@ -239,40 +284,49 @@ fn rm_frame_section_deflection_linear_i64_example() {
     let load_plain = [-2.0, -4.0, 1.0, 3.0];
     let mut out = [0.0; 2];
     let mut expected = [0.0; 2];
-    // SAFETY: inputs, outputs and optional detail are valid and disjoint.
-    let status = unsafe { rm_frame_section_deflection_linear_i64(&raw const d, 200_i64, 1_i64, &raw const load, 4_i64, 2_i64, &raw mut out, core::ptr::null_mut()) }, 0);
-    // SAFETY: the plain call uses separate live output storage.
-    let plain_status = unsafe { rm_frame_section_deflection_linear(&raw const d_plain, 200.0, 1.0, &raw const load_plain, 4.0, 2.0, (&raw mut expected).cast(), core::ptr::null_mut()) }, 0);
+    // SAFETY: the input arrays and separate outputs are valid and disjoint.
+    let status = unsafe { rm_frame_section_deflection_linear_i64(&raw const d, 200_i64, 1_i64, &raw const load, 4_i64, 2_i64,
+        &raw mut out, core::ptr::null_mut()) };
+    // SAFETY: the plain call has its own output storage.
+    let plain_status = unsafe { rm_frame_section_deflection_linear(&raw const d_plain, 200.0, 1.0, &raw const load_plain, 4.0, 2.0,
+        (&raw mut expected).cast(), core::ptr::null_mut()) };
+    assert_eq!(status, plain_status);
     assert_eq!(out, expected);
 }
 
-// Given the index example, when the form runs, then it agrees with the plain call.
+// Given the index example, when evaluated, then status and outputs match.
 #[test]
 #[rustfmt::skip]
 fn rm_frame_frame_local_stiffness_ratio_example() {
     let mut out = [0.0; 36];
     let mut expected = [0.0; 36];
-    // SAFETY: inputs, outputs and optional detail are valid and disjoint.
-    let status = unsafe { rm_frame_frame_local_stiffness_ratio(RmRatio { num: 200000000, den: 1 }, RmRatio { num: 1, den: 250 }, RmRatio { num: 1, den: 12500 }, RmRatio { num: 4, den: 1 }, &raw mut out, core::ptr::null_mut()) }, 0);
-    // SAFETY: the plain call uses separate live output storage.
-    let plain_status = unsafe { rm_frame_frame_local_stiffness(200000000.0, 0.004, 8e-05, 4.0, (&raw mut expected).cast(), core::ptr::null_mut()) }, 0);
+    // SAFETY: the input arrays and separate outputs are valid and disjoint.
+    let status = unsafe { rm_frame_frame_local_stiffness_ratio(RmRatio { num: 200000000, den: 1 }, RmRatio { num: 1, den: 250 }, RmRatio { num: 1, den: 12500 }, RmRatio { num: 4, den: 1 },
+        &raw mut out, core::ptr::null_mut()) };
+    // SAFETY: the plain call has its own output storage.
+    let plain_status = unsafe { rm_frame_frame_local_stiffness(200000000.0, 0.004, 8e-05, 4.0,
+        (&raw mut expected).cast(), core::ptr::null_mut()) };
+    assert_eq!(status, plain_status);
     assert_eq!(out, expected);
 }
 
-// Given the index example, when the form runs, then it agrees with the plain call.
+// Given the index example, when evaluated, then status and outputs match.
 #[test]
 #[rustfmt::skip]
 fn rm_frame_frame_local_stiffness_i64_example() {
     let mut out = [0.0; 36];
     let mut expected = [0.0; 36];
-    // SAFETY: inputs, outputs and optional detail are valid and disjoint.
-    let status = unsafe { rm_frame_frame_local_stiffness_i64(200000000_i64, 1_i64, 1_i64, 4_i64, &raw mut out, core::ptr::null_mut()) }, 0);
-    // SAFETY: the plain call uses separate live output storage.
-    let plain_status = unsafe { rm_frame_frame_local_stiffness(200000000.0, 1.0, 1.0, 4.0, (&raw mut expected).cast(), core::ptr::null_mut()) }, 0);
+    // SAFETY: the input arrays and separate outputs are valid and disjoint.
+    let status = unsafe { rm_frame_frame_local_stiffness_i64(200000000_i64, 1_i64, 1_i64, 4_i64,
+        &raw mut out, core::ptr::null_mut()) };
+    // SAFETY: the plain call has its own output storage.
+    let plain_status = unsafe { rm_frame_frame_local_stiffness(200000000.0, 1.0, 1.0, 4.0,
+        (&raw mut expected).cast(), core::ptr::null_mut()) };
+    assert_eq!(status, plain_status);
     assert_eq!(out, expected);
 }
 
-// Given the index example, when the form runs, then it agrees with the plain call.
+// Given the index example, when evaluated, then status and outputs match.
 #[test]
 #[rustfmt::skip]
 fn rm_frame_frame_global_stiffness_ratio_example() {
@@ -282,14 +336,17 @@ fn rm_frame_frame_global_stiffness_ratio_example() {
     let end_plain = [0.0, 4.0];
     let mut out = [0.0; 36];
     let mut expected = [0.0; 36];
-    // SAFETY: inputs, outputs and optional detail are valid and disjoint.
-    let status = unsafe { rm_frame_frame_global_stiffness_ratio(RmRatio { num: 200000000, den: 1 }, RmRatio { num: 1, den: 250 }, RmRatio { num: 1, den: 12500 }, &raw const start, &raw const end, &raw mut out, core::ptr::null_mut()) }, 0);
-    // SAFETY: the plain call uses separate live output storage.
-    let plain_status = unsafe { rm_frame_frame_global_stiffness(200000000.0, 0.004, 8e-05, &raw const start_plain, &raw const end_plain, (&raw mut expected).cast(), core::ptr::null_mut()) }, 0);
+    // SAFETY: the input arrays and separate outputs are valid and disjoint.
+    let status = unsafe { rm_frame_frame_global_stiffness_ratio(RmRatio { num: 200000000, den: 1 }, RmRatio { num: 1, den: 250 }, RmRatio { num: 1, den: 12500 }, &raw const start, &raw const end,
+        &raw mut out, core::ptr::null_mut()) };
+    // SAFETY: the plain call has its own output storage.
+    let plain_status = unsafe { rm_frame_frame_global_stiffness(200000000.0, 0.004, 8e-05, &raw const start_plain, &raw const end_plain,
+        (&raw mut expected).cast(), core::ptr::null_mut()) };
+    assert_eq!(status, plain_status);
     assert_eq!(out, expected);
 }
 
-// Given the index example, when the form runs, then it agrees with the plain call.
+// Given the index example, when evaluated, then status and outputs match.
 #[test]
 #[rustfmt::skip]
 fn rm_frame_frame_global_stiffness_i64_example() {
@@ -299,14 +356,17 @@ fn rm_frame_frame_global_stiffness_i64_example() {
     let end_plain = [0.0, 4.0];
     let mut out = [0.0; 36];
     let mut expected = [0.0; 36];
-    // SAFETY: inputs, outputs and optional detail are valid and disjoint.
-    let status = unsafe { rm_frame_frame_global_stiffness_i64(200000000_i64, 1_i64, 1_i64, &raw const start, &raw const end, &raw mut out, core::ptr::null_mut()) }, 0);
-    // SAFETY: the plain call uses separate live output storage.
-    let plain_status = unsafe { rm_frame_frame_global_stiffness(200000000.0, 1.0, 1.0, &raw const start_plain, &raw const end_plain, (&raw mut expected).cast(), core::ptr::null_mut()) }, 0);
+    // SAFETY: the input arrays and separate outputs are valid and disjoint.
+    let status = unsafe { rm_frame_frame_global_stiffness_i64(200000000_i64, 1_i64, 1_i64, &raw const start, &raw const end,
+        &raw mut out, core::ptr::null_mut()) };
+    // SAFETY: the plain call has its own output storage.
+    let plain_status = unsafe { rm_frame_frame_global_stiffness(200000000.0, 1.0, 1.0, &raw const start_plain, &raw const end_plain,
+        (&raw mut expected).cast(), core::ptr::null_mut()) };
+    assert_eq!(status, plain_status);
     assert_eq!(out, expected);
 }
 
-// Given the index example, when the form runs, then it agrees with the plain call.
+// Given the index example, when evaluated, then status and outputs match.
 #[test]
 #[rustfmt::skip]
 fn rm_frame_truss_global_stiffness_ratio_example() {
@@ -316,14 +376,17 @@ fn rm_frame_truss_global_stiffness_ratio_example() {
     let end_plain = [3.0, 4.0];
     let mut out = [0.0; 16];
     let mut expected = [0.0; 16];
-    // SAFETY: inputs, outputs and optional detail are valid and disjoint.
-    let status = unsafe { rm_frame_truss_global_stiffness_ratio(RmRatio { num: 200000000, den: 1 }, RmRatio { num: 1, den: 1000 }, &raw const start, &raw const end, &raw mut out, core::ptr::null_mut()) }, 0);
-    // SAFETY: the plain call uses separate live output storage.
-    let plain_status = unsafe { rm_frame_truss_global_stiffness(200000000.0, 0.001, &raw const start_plain, &raw const end_plain, (&raw mut expected).cast(), core::ptr::null_mut()) }, 0);
+    // SAFETY: the input arrays and separate outputs are valid and disjoint.
+    let status = unsafe { rm_frame_truss_global_stiffness_ratio(RmRatio { num: 200000000, den: 1 }, RmRatio { num: 1, den: 1000 }, &raw const start, &raw const end,
+        &raw mut out, core::ptr::null_mut()) };
+    // SAFETY: the plain call has its own output storage.
+    let plain_status = unsafe { rm_frame_truss_global_stiffness(200000000.0, 0.001, &raw const start_plain, &raw const end_plain,
+        (&raw mut expected).cast(), core::ptr::null_mut()) };
+    assert_eq!(status, plain_status);
     assert_eq!(out, expected);
 }
 
-// Given the index example, when the form runs, then it agrees with the plain call.
+// Given the index example, when evaluated, then status and outputs match.
 #[test]
 #[rustfmt::skip]
 fn rm_frame_truss_global_stiffness_i64_example() {
@@ -333,40 +396,49 @@ fn rm_frame_truss_global_stiffness_i64_example() {
     let end_plain = [3.0, 4.0];
     let mut out = [0.0; 16];
     let mut expected = [0.0; 16];
-    // SAFETY: inputs, outputs and optional detail are valid and disjoint.
-    let status = unsafe { rm_frame_truss_global_stiffness_i64(200000000_i64, 1_i64, &raw const start, &raw const end, &raw mut out, core::ptr::null_mut()) }, 0);
-    // SAFETY: the plain call uses separate live output storage.
-    let plain_status = unsafe { rm_frame_truss_global_stiffness(200000000.0, 1.0, &raw const start_plain, &raw const end_plain, (&raw mut expected).cast(), core::ptr::null_mut()) }, 0);
+    // SAFETY: the input arrays and separate outputs are valid and disjoint.
+    let status = unsafe { rm_frame_truss_global_stiffness_i64(200000000_i64, 1_i64, &raw const start, &raw const end,
+        &raw mut out, core::ptr::null_mut()) };
+    // SAFETY: the plain call has its own output storage.
+    let plain_status = unsafe { rm_frame_truss_global_stiffness(200000000.0, 1.0, &raw const start_plain, &raw const end_plain,
+        (&raw mut expected).cast(), core::ptr::null_mut()) };
+    assert_eq!(status, plain_status);
     assert_eq!(out, expected);
 }
 
-// Given the index example, when the form runs, then it agrees with the plain call.
+// Given the index example, when evaluated, then status and outputs match.
 #[test]
 #[rustfmt::skip]
 fn rm_frame_frame_local_geometric_stiffness_ratio_example() {
     let mut out = [0.0; 36];
     let mut expected = [0.0; 36];
-    // SAFETY: inputs, outputs and optional detail are valid and disjoint.
-    let status = unsafe { rm_frame_frame_local_geometric_stiffness_ratio(RmRatio { num: 30, den: 1 }, RmRatio { num: 2, den: 1 }, &raw mut out, core::ptr::null_mut()) }, 0);
-    // SAFETY: the plain call uses separate live output storage.
-    let plain_status = unsafe { rm_frame_frame_local_geometric_stiffness(30.0, 2.0, (&raw mut expected).cast(), core::ptr::null_mut()) }, 0);
+    // SAFETY: the input arrays and separate outputs are valid and disjoint.
+    let status = unsafe { rm_frame_frame_local_geometric_stiffness_ratio(RmRatio { num: 30, den: 1 }, RmRatio { num: 2, den: 1 },
+        &raw mut out, core::ptr::null_mut()) };
+    // SAFETY: the plain call has its own output storage.
+    let plain_status = unsafe { rm_frame_frame_local_geometric_stiffness(30.0, 2.0,
+        (&raw mut expected).cast(), core::ptr::null_mut()) };
+    assert_eq!(status, plain_status);
     assert_eq!(out, expected);
 }
 
-// Given the index example, when the form runs, then it agrees with the plain call.
+// Given the index example, when evaluated, then status and outputs match.
 #[test]
 #[rustfmt::skip]
 fn rm_frame_frame_local_geometric_stiffness_i64_example() {
     let mut out = [0.0; 36];
     let mut expected = [0.0; 36];
-    // SAFETY: inputs, outputs and optional detail are valid and disjoint.
-    let status = unsafe { rm_frame_frame_local_geometric_stiffness_i64(30_i64, 2_i64, &raw mut out, core::ptr::null_mut()) }, 0);
-    // SAFETY: the plain call uses separate live output storage.
-    let plain_status = unsafe { rm_frame_frame_local_geometric_stiffness(30.0, 2.0, (&raw mut expected).cast(), core::ptr::null_mut()) }, 0);
+    // SAFETY: the input arrays and separate outputs are valid and disjoint.
+    let status = unsafe { rm_frame_frame_local_geometric_stiffness_i64(30_i64, 2_i64,
+        &raw mut out, core::ptr::null_mut()) };
+    // SAFETY: the plain call has its own output storage.
+    let plain_status = unsafe { rm_frame_frame_local_geometric_stiffness(30.0, 2.0,
+        (&raw mut expected).cast(), core::ptr::null_mut()) };
+    assert_eq!(status, plain_status);
     assert_eq!(out, expected);
 }
 
-// Given the index example, when the form runs, then it agrees with the plain call.
+// Given the index example, when evaluated, then status and outputs match.
 #[test]
 #[rustfmt::skip]
 fn rm_frame_frame_global_geometric_stiffness_ratio_example() {
@@ -376,14 +448,17 @@ fn rm_frame_frame_global_geometric_stiffness_ratio_example() {
     let end_plain = [0.0, 2.0];
     let mut out = [0.0; 36];
     let mut expected = [0.0; 36];
-    // SAFETY: inputs, outputs and optional detail are valid and disjoint.
-    let status = unsafe { rm_frame_frame_global_geometric_stiffness_ratio(RmRatio { num: 30, den: 1 }, &raw const start, &raw const end, &raw mut out, core::ptr::null_mut()) }, 0);
-    // SAFETY: the plain call uses separate live output storage.
-    let plain_status = unsafe { rm_frame_frame_global_geometric_stiffness(30.0, &raw const start_plain, &raw const end_plain, (&raw mut expected).cast(), core::ptr::null_mut()) }, 0);
+    // SAFETY: the input arrays and separate outputs are valid and disjoint.
+    let status = unsafe { rm_frame_frame_global_geometric_stiffness_ratio(RmRatio { num: 30, den: 1 }, &raw const start, &raw const end,
+        &raw mut out, core::ptr::null_mut()) };
+    // SAFETY: the plain call has its own output storage.
+    let plain_status = unsafe { rm_frame_frame_global_geometric_stiffness(30.0, &raw const start_plain, &raw const end_plain,
+        (&raw mut expected).cast(), core::ptr::null_mut()) };
+    assert_eq!(status, plain_status);
     assert_eq!(out, expected);
 }
 
-// Given the index example, when the form runs, then it agrees with the plain call.
+// Given the index example, when evaluated, then status and outputs match.
 #[test]
 #[rustfmt::skip]
 fn rm_frame_frame_global_geometric_stiffness_i64_example() {
@@ -393,196 +468,241 @@ fn rm_frame_frame_global_geometric_stiffness_i64_example() {
     let end_plain = [0.0, 2.0];
     let mut out = [0.0; 36];
     let mut expected = [0.0; 36];
-    // SAFETY: inputs, outputs and optional detail are valid and disjoint.
-    let status = unsafe { rm_frame_frame_global_geometric_stiffness_i64(30_i64, &raw const start, &raw const end, &raw mut out, core::ptr::null_mut()) }, 0);
-    // SAFETY: the plain call uses separate live output storage.
-    let plain_status = unsafe { rm_frame_frame_global_geometric_stiffness(30.0, &raw const start_plain, &raw const end_plain, (&raw mut expected).cast(), core::ptr::null_mut()) }, 0);
+    // SAFETY: the input arrays and separate outputs are valid and disjoint.
+    let status = unsafe { rm_frame_frame_global_geometric_stiffness_i64(30_i64, &raw const start, &raw const end,
+        &raw mut out, core::ptr::null_mut()) };
+    // SAFETY: the plain call has its own output storage.
+    let plain_status = unsafe { rm_frame_frame_global_geometric_stiffness(30.0, &raw const start_plain, &raw const end_plain,
+        (&raw mut expected).cast(), core::ptr::null_mut()) };
+    assert_eq!(status, plain_status);
     assert_eq!(out, expected);
 }
 
-// Given the index example, when the form runs, then it agrees with the plain call.
+// Given the index example, when evaluated, then status and outputs match.
 #[test]
 #[rustfmt::skip]
 fn rm_frame_fef_uniform_ratio_example() {
     let mut out = [0.0; 6];
     let mut expected = [0.0; 6];
-    // SAFETY: inputs, outputs and optional detail are valid and disjoint.
-    let status = unsafe { rm_frame_fef_uniform_ratio(RmRatio { num: -10, den: 1 }, RmRatio { num: 4, den: 1 }, &raw mut out, core::ptr::null_mut()) }, 0);
-    // SAFETY: the plain call uses separate live output storage.
-    let plain_status = unsafe { rm_frame_fef_uniform(-10.0, 4.0, (&raw mut expected).cast(), core::ptr::null_mut()) }, 0);
+    // SAFETY: the input arrays and separate outputs are valid and disjoint.
+    let status = unsafe { rm_frame_fef_uniform_ratio(RmRatio { num: -10, den: 1 }, RmRatio { num: 4, den: 1 },
+        &raw mut out, core::ptr::null_mut()) };
+    // SAFETY: the plain call has its own output storage.
+    let plain_status = unsafe { rm_frame_fef_uniform(-10.0, 4.0,
+        (&raw mut expected).cast(), core::ptr::null_mut()) };
+    assert_eq!(status, plain_status);
     assert_eq!(out, expected);
 }
 
-// Given the index example, when the form runs, then it agrees with the plain call.
+// Given the index example, when evaluated, then status and outputs match.
 #[test]
 #[rustfmt::skip]
 fn rm_frame_fef_uniform_i64_example() {
     let mut out = [0.0; 6];
     let mut expected = [0.0; 6];
-    // SAFETY: inputs, outputs and optional detail are valid and disjoint.
-    let status = unsafe { rm_frame_fef_uniform_i64(-10_i64, 4_i64, &raw mut out, core::ptr::null_mut()) }, 0);
-    // SAFETY: the plain call uses separate live output storage.
-    let plain_status = unsafe { rm_frame_fef_uniform(-10.0, 4.0, (&raw mut expected).cast(), core::ptr::null_mut()) }, 0);
+    // SAFETY: the input arrays and separate outputs are valid and disjoint.
+    let status = unsafe { rm_frame_fef_uniform_i64(-10_i64, 4_i64,
+        &raw mut out, core::ptr::null_mut()) };
+    // SAFETY: the plain call has its own output storage.
+    let plain_status = unsafe { rm_frame_fef_uniform(-10.0, 4.0,
+        (&raw mut expected).cast(), core::ptr::null_mut()) };
+    assert_eq!(status, plain_status);
     assert_eq!(out, expected);
 }
 
-// Given the index example, when the form runs, then it agrees with the plain call.
+// Given the index example, when evaluated, then status and outputs match.
 #[test]
 #[rustfmt::skip]
 fn rm_frame_fef_partial_uniform_ratio_example() {
     let mut out = [0.0; 6];
     let mut expected = [0.0; 6];
-    // SAFETY: inputs, outputs and optional detail are valid and disjoint.
-    let status = unsafe { rm_frame_fef_partial_uniform_ratio(RmRatio { num: -10, den: 1 }, RmRatio { num: 0, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 4, den: 1 }, &raw mut out, core::ptr::null_mut()) }, 0);
-    // SAFETY: the plain call uses separate live output storage.
-    let plain_status = unsafe { rm_frame_fef_partial_uniform(-10.0, 0.0, 2.0, 4.0, (&raw mut expected).cast(), core::ptr::null_mut()) }, 0);
+    // SAFETY: the input arrays and separate outputs are valid and disjoint.
+    let status = unsafe { rm_frame_fef_partial_uniform_ratio(RmRatio { num: -10, den: 1 }, RmRatio { num: 0, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 4, den: 1 },
+        &raw mut out, core::ptr::null_mut()) };
+    // SAFETY: the plain call has its own output storage.
+    let plain_status = unsafe { rm_frame_fef_partial_uniform(-10.0, 0.0, 2.0, 4.0,
+        (&raw mut expected).cast(), core::ptr::null_mut()) };
+    assert_eq!(status, plain_status);
     assert_eq!(out, expected);
 }
 
-// Given the index example, when the form runs, then it agrees with the plain call.
+// Given the index example, when evaluated, then status and outputs match.
 #[test]
 #[rustfmt::skip]
 fn rm_frame_fef_partial_uniform_i64_example() {
     let mut out = [0.0; 6];
     let mut expected = [0.0; 6];
-    // SAFETY: inputs, outputs and optional detail are valid and disjoint.
-    let status = unsafe { rm_frame_fef_partial_uniform_i64(-10_i64, 0_i64, 2_i64, 4_i64, &raw mut out, core::ptr::null_mut()) }, 0);
-    // SAFETY: the plain call uses separate live output storage.
-    let plain_status = unsafe { rm_frame_fef_partial_uniform(-10.0, 0.0, 2.0, 4.0, (&raw mut expected).cast(), core::ptr::null_mut()) }, 0);
+    // SAFETY: the input arrays and separate outputs are valid and disjoint.
+    let status = unsafe { rm_frame_fef_partial_uniform_i64(-10_i64, 0_i64, 2_i64, 4_i64,
+        &raw mut out, core::ptr::null_mut()) };
+    // SAFETY: the plain call has its own output storage.
+    let plain_status = unsafe { rm_frame_fef_partial_uniform(-10.0, 0.0, 2.0, 4.0,
+        (&raw mut expected).cast(), core::ptr::null_mut()) };
+    assert_eq!(status, plain_status);
     assert_eq!(out, expected);
 }
 
-// Given the index example, when the form runs, then it agrees with the plain call.
+// Given the index example, when evaluated, then status and outputs match.
 #[test]
 #[rustfmt::skip]
 fn rm_frame_fef_point_ratio_example() {
     let mut out = [0.0; 6];
     let mut expected = [0.0; 6];
-    // SAFETY: inputs, outputs and optional detail are valid and disjoint.
-    let status = unsafe { rm_frame_fef_point_ratio(RmRatio { num: -8, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 4, den: 1 }, &raw mut out, core::ptr::null_mut()) }, 0);
-    // SAFETY: the plain call uses separate live output storage.
-    let plain_status = unsafe { rm_frame_fef_point(-8.0, 2.0, 4.0, (&raw mut expected).cast(), core::ptr::null_mut()) }, 0);
+    // SAFETY: the input arrays and separate outputs are valid and disjoint.
+    let status = unsafe { rm_frame_fef_point_ratio(RmRatio { num: -8, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 4, den: 1 },
+        &raw mut out, core::ptr::null_mut()) };
+    // SAFETY: the plain call has its own output storage.
+    let plain_status = unsafe { rm_frame_fef_point(-8.0, 2.0, 4.0,
+        (&raw mut expected).cast(), core::ptr::null_mut()) };
+    assert_eq!(status, plain_status);
     assert_eq!(out, expected);
 }
 
-// Given the index example, when the form runs, then it agrees with the plain call.
+// Given the index example, when evaluated, then status and outputs match.
 #[test]
 #[rustfmt::skip]
 fn rm_frame_fef_point_i64_example() {
     let mut out = [0.0; 6];
     let mut expected = [0.0; 6];
-    // SAFETY: inputs, outputs and optional detail are valid and disjoint.
-    let status = unsafe { rm_frame_fef_point_i64(-8_i64, 2_i64, 4_i64, &raw mut out, core::ptr::null_mut()) }, 0);
-    // SAFETY: the plain call uses separate live output storage.
-    let plain_status = unsafe { rm_frame_fef_point(-8.0, 2.0, 4.0, (&raw mut expected).cast(), core::ptr::null_mut()) }, 0);
+    // SAFETY: the input arrays and separate outputs are valid and disjoint.
+    let status = unsafe { rm_frame_fef_point_i64(-8_i64, 2_i64, 4_i64,
+        &raw mut out, core::ptr::null_mut()) };
+    // SAFETY: the plain call has its own output storage.
+    let plain_status = unsafe { rm_frame_fef_point(-8.0, 2.0, 4.0,
+        (&raw mut expected).cast(), core::ptr::null_mut()) };
+    assert_eq!(status, plain_status);
     assert_eq!(out, expected);
 }
 
-// Given the index example, when the form runs, then it agrees with the plain call.
+// Given the index example, when evaluated, then status and outputs match.
 #[test]
 #[rustfmt::skip]
 fn rm_frame_fef_couple_ratio_example() {
     let mut out = [0.0; 6];
     let mut expected = [0.0; 6];
-    // SAFETY: inputs, outputs and optional detail are valid and disjoint.
-    let status = unsafe { rm_frame_fef_couple_ratio(RmRatio { num: 8, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 4, den: 1 }, &raw mut out, core::ptr::null_mut()) }, 0);
-    // SAFETY: the plain call uses separate live output storage.
-    let plain_status = unsafe { rm_frame_fef_couple(8.0, 2.0, 4.0, (&raw mut expected).cast(), core::ptr::null_mut()) }, 0);
+    // SAFETY: the input arrays and separate outputs are valid and disjoint.
+    let status = unsafe { rm_frame_fef_couple_ratio(RmRatio { num: 8, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 4, den: 1 },
+        &raw mut out, core::ptr::null_mut()) };
+    // SAFETY: the plain call has its own output storage.
+    let plain_status = unsafe { rm_frame_fef_couple(8.0, 2.0, 4.0,
+        (&raw mut expected).cast(), core::ptr::null_mut()) };
+    assert_eq!(status, plain_status);
     assert_eq!(out, expected);
 }
 
-// Given the index example, when the form runs, then it agrees with the plain call.
+// Given the index example, when evaluated, then status and outputs match.
 #[test]
 #[rustfmt::skip]
 fn rm_frame_fef_couple_i64_example() {
     let mut out = [0.0; 6];
     let mut expected = [0.0; 6];
-    // SAFETY: inputs, outputs and optional detail are valid and disjoint.
-    let status = unsafe { rm_frame_fef_couple_i64(8_i64, 2_i64, 4_i64, &raw mut out, core::ptr::null_mut()) }, 0);
-    // SAFETY: the plain call uses separate live output storage.
-    let plain_status = unsafe { rm_frame_fef_couple(8.0, 2.0, 4.0, (&raw mut expected).cast(), core::ptr::null_mut()) }, 0);
+    // SAFETY: the input arrays and separate outputs are valid and disjoint.
+    let status = unsafe { rm_frame_fef_couple_i64(8_i64, 2_i64, 4_i64,
+        &raw mut out, core::ptr::null_mut()) };
+    // SAFETY: the plain call has its own output storage.
+    let plain_status = unsafe { rm_frame_fef_couple(8.0, 2.0, 4.0,
+        (&raw mut expected).cast(), core::ptr::null_mut()) };
+    assert_eq!(status, plain_status);
     assert_eq!(out, expected);
 }
 
-// Given the index example, when the form runs, then it agrees with the plain call.
+// Given the index example, when evaluated, then status and outputs match.
 #[test]
 #[rustfmt::skip]
 fn rm_frame_frame3d_local_stiffness_ratio_example() {
     let mut out = [0.0; 144];
     let mut expected = [0.0; 144];
-    // SAFETY: inputs, outputs and optional detail are valid and disjoint.
-    let status = unsafe { rm_frame_frame3d_local_stiffness_ratio(RmRatio { num: 200, den: 1 }, RmRatio { num: 80, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 2, den: 1 }, &raw mut out, core::ptr::null_mut()) }, 0);
-    // SAFETY: the plain call uses separate live output storage.
-    let plain_status = unsafe { rm_frame_frame3d_local_stiffness(200.0, 80.0, 1.0, 1.0, 1.0, 1.0, 2.0, (&raw mut expected).cast(), core::ptr::null_mut()) }, 0);
+    // SAFETY: the input arrays and separate outputs are valid and disjoint.
+    let status = unsafe { rm_frame_frame3d_local_stiffness_ratio(RmRatio { num: 200, den: 1 }, RmRatio { num: 80, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 2, den: 1 },
+        &raw mut out, core::ptr::null_mut()) };
+    // SAFETY: the plain call has its own output storage.
+    let plain_status = unsafe { rm_frame_frame3d_local_stiffness(200.0, 80.0, 1.0, 1.0, 1.0, 1.0, 2.0,
+        (&raw mut expected).cast(), core::ptr::null_mut()) };
+    assert_eq!(status, plain_status);
     assert_eq!(out, expected);
 }
 
-// Given the index example, when the form runs, then it agrees with the plain call.
+// Given the index example, when evaluated, then status and outputs match.
 #[test]
 #[rustfmt::skip]
 fn rm_frame_frame3d_local_stiffness_i64_example() {
     let mut out = [0.0; 144];
     let mut expected = [0.0; 144];
-    // SAFETY: inputs, outputs and optional detail are valid and disjoint.
-    let status = unsafe { rm_frame_frame3d_local_stiffness_i64(200_i64, 80_i64, 1_i64, 1_i64, 1_i64, 1_i64, 2_i64, &raw mut out, core::ptr::null_mut()) }, 0);
-    // SAFETY: the plain call uses separate live output storage.
-    let plain_status = unsafe { rm_frame_frame3d_local_stiffness(200.0, 80.0, 1.0, 1.0, 1.0, 1.0, 2.0, (&raw mut expected).cast(), core::ptr::null_mut()) }, 0);
+    // SAFETY: the input arrays and separate outputs are valid and disjoint.
+    let status = unsafe { rm_frame_frame3d_local_stiffness_i64(200_i64, 80_i64, 1_i64, 1_i64, 1_i64, 1_i64, 2_i64,
+        &raw mut out, core::ptr::null_mut()) };
+    // SAFETY: the plain call has its own output storage.
+    let plain_status = unsafe { rm_frame_frame3d_local_stiffness(200.0, 80.0, 1.0, 1.0, 1.0, 1.0, 2.0,
+        (&raw mut expected).cast(), core::ptr::null_mut()) };
+    assert_eq!(status, plain_status);
     assert_eq!(out, expected);
 }
 
-// Given the index example, when the form runs, then it agrees with the plain call.
+// Given the index example, when evaluated, then status and outputs match.
 #[test]
 #[rustfmt::skip]
 fn rm_frame_frame3d_amplify_p_delta_af_ratio_example() {
     let mut out = RmRatio { num: 0, den: 1 };
     let mut expected = 0.0;
-    // SAFETY: inputs, outputs and optional detail are valid and disjoint.
-    let status = unsafe { rm_frame_frame3d_amplify_p_delta_af_ratio(RmRatio { num: 3, den: 1 }, RmRatio { num: 50, den: 1 }, RmRatio { num: 100, den: 1 }, &raw mut out, core::ptr::null_mut()) }, 0);
-    // SAFETY: the plain call uses separate live output storage.
-    let plain_status = unsafe { rm_frame_frame3d_amplify_p_delta_af(3.0, 50.0, 100.0, (&raw mut expected).cast(), core::ptr::null_mut()) }, 0);
+    // SAFETY: the input arrays and separate outputs are valid and disjoint.
+    let status = unsafe { rm_frame_frame3d_amplify_p_delta_af_ratio(RmRatio { num: 3, den: 1 }, RmRatio { num: 50, den: 1 }, RmRatio { num: 100, den: 1 },
+        &raw mut out, core::ptr::null_mut()) };
+    // SAFETY: the plain call has its own output storage.
+    let plain_status = unsafe { rm_frame_frame3d_amplify_p_delta_af(3.0, 50.0, 100.0,
+        (&raw mut expected).cast(), core::ptr::null_mut()) };
+    assert_eq!(status, plain_status);
     assert_eq!(out, RmRatio { num: 6, den: 1 });
 }
 
-// Given the index example, when the form runs, then it agrees with the plain call.
+// Given the index example, when evaluated, then status and outputs match.
 #[test]
 #[rustfmt::skip]
 fn rm_frame_frame3d_amplify_p_delta_af_i64_example() {
     let mut out = RmRatio { num: 0, den: 1 };
     let mut expected = 0.0;
-    // SAFETY: inputs, outputs and optional detail are valid and disjoint.
-    let status = unsafe { rm_frame_frame3d_amplify_p_delta_af_i64(3_i64, 50_i64, 100_i64, &raw mut out, core::ptr::null_mut()) }, 0);
-    // SAFETY: the plain call uses separate live output storage.
-    let plain_status = unsafe { rm_frame_frame3d_amplify_p_delta_af(3.0, 50.0, 100.0, (&raw mut expected).cast(), core::ptr::null_mut()) }, 0);
+    // SAFETY: the input arrays and separate outputs are valid and disjoint.
+    let status = unsafe { rm_frame_frame3d_amplify_p_delta_af_i64(3_i64, 50_i64, 100_i64,
+        &raw mut out, core::ptr::null_mut()) };
+    // SAFETY: the plain call has its own output storage.
+    let plain_status = unsafe { rm_frame_frame3d_amplify_p_delta_af(3.0, 50.0, 100.0,
+        (&raw mut expected).cast(), core::ptr::null_mut()) };
+    assert_eq!(status, plain_status);
     assert_eq!(out, RmRatio { num: 6, den: 1 });
 }
 
-// Given the index example, when the form runs, then it agrees with the plain call.
+// Given the index example, when evaluated, then status and outputs match.
 #[test]
 #[rustfmt::skip]
 fn rm_frame_inclined_rotation_ratio_example() {
     let mut out = [0.0; 9];
     let mut expected = [0.0; 9];
-    // SAFETY: inputs, outputs and optional detail are valid and disjoint.
-    let status = unsafe { rm_frame_inclined_rotation_ratio(RmRatio { num: 3, den: 5 }, RmRatio { num: 4, den: 5 }, &raw mut out, core::ptr::null_mut()) }, 0);
-    // SAFETY: the plain call uses separate live output storage.
-    let plain_status = unsafe { rm_frame_inclined_rotation(0.6, 0.8, (&raw mut expected).cast(), core::ptr::null_mut()) }, 0);
+    // SAFETY: the input arrays and separate outputs are valid and disjoint.
+    let status = unsafe { rm_frame_inclined_rotation_ratio(RmRatio { num: 3, den: 5 }, RmRatio { num: 4, den: 5 },
+        &raw mut out, core::ptr::null_mut()) };
+    // SAFETY: the plain call has its own output storage.
+    let plain_status = unsafe { rm_frame_inclined_rotation(0.6, 0.8,
+        (&raw mut expected).cast(), core::ptr::null_mut()) };
+    assert_eq!(status, plain_status);
     assert_eq!(out, expected);
 }
 
-// Given the index example, when the form runs, then it agrees with the plain call.
+// Given the index example, when evaluated, then status and outputs match.
 #[test]
 #[rustfmt::skip]
 fn rm_frame_inclined_rotation_i64_example() {
     let mut out = [0.0; 9];
     let mut expected = [0.0; 9];
-    // SAFETY: inputs, outputs and optional detail are valid and disjoint.
-    let status = unsafe { rm_frame_inclined_rotation_i64(3_i64, 4_i64, &raw mut out, core::ptr::null_mut()) }, 0);
-    // SAFETY: the plain call uses separate live output storage.
-    let plain_status = unsafe { rm_frame_inclined_rotation(3.0, 4.0, (&raw mut expected).cast(), core::ptr::null_mut()) }, 0);
+    // SAFETY: the input arrays and separate outputs are valid and disjoint.
+    let status = unsafe { rm_frame_inclined_rotation_i64(3_i64, 4_i64,
+        &raw mut out, core::ptr::null_mut()) };
+    // SAFETY: the plain call has its own output storage.
+    let plain_status = unsafe { rm_frame_inclined_rotation(3.0, 4.0,
+        (&raw mut expected).cast(), core::ptr::null_mut()) };
+    assert_eq!(status, plain_status);
     assert_eq!(out, expected);
 }
 
-// Given the index example, when the form runs, then it agrees with the plain call.
+// Given the index example, when evaluated, then status and outputs match.
 #[test]
 #[rustfmt::skip]
 fn rm_frame_local_load_ratio_example() {
@@ -592,14 +712,17 @@ fn rm_frame_local_load_ratio_example() {
     let end_plain = [0.0, 4.0];
     let mut out = [0.0; 2];
     let mut expected = [0.0; 2];
-    // SAFETY: inputs, outputs and optional detail are valid and disjoint.
-    let status = unsafe { rm_frame_local_load_ratio(RmRatio { num: 2, den: 1 }, RmRatio { num: -3, den: 1 }, &raw const start, &raw const end, &raw mut out, core::ptr::null_mut()) }, 0);
-    // SAFETY: the plain call uses separate live output storage.
-    let plain_status = unsafe { rm_frame_local_load(2.0, -3.0, &raw const start_plain, &raw const end_plain, (&raw mut expected).cast(), core::ptr::null_mut()) }, 0);
+    // SAFETY: the input arrays and separate outputs are valid and disjoint.
+    let status = unsafe { rm_frame_local_load_ratio(RmRatio { num: 2, den: 1 }, RmRatio { num: -3, den: 1 }, &raw const start, &raw const end,
+        &raw mut out, core::ptr::null_mut()) };
+    // SAFETY: the plain call has its own output storage.
+    let plain_status = unsafe { rm_frame_local_load(2.0, -3.0, &raw const start_plain, &raw const end_plain,
+        (&raw mut expected).cast(), core::ptr::null_mut()) };
+    assert_eq!(status, plain_status);
     assert_eq!(out, expected);
 }
 
-// Given the index example, when the form runs, then it agrees with the plain call.
+// Given the index example, when evaluated, then status and outputs match.
 #[test]
 #[rustfmt::skip]
 fn rm_frame_local_load_i64_example() {
@@ -609,14 +732,17 @@ fn rm_frame_local_load_i64_example() {
     let end_plain = [0.0, 4.0];
     let mut out = [0.0; 2];
     let mut expected = [0.0; 2];
-    // SAFETY: inputs, outputs and optional detail are valid and disjoint.
-    let status = unsafe { rm_frame_local_load_i64(2_i64, -3_i64, &raw const start, &raw const end, &raw mut out, core::ptr::null_mut()) }, 0);
-    // SAFETY: the plain call uses separate live output storage.
-    let plain_status = unsafe { rm_frame_local_load(2.0, -3.0, &raw const start_plain, &raw const end_plain, (&raw mut expected).cast(), core::ptr::null_mut()) }, 0);
+    // SAFETY: the input arrays and separate outputs are valid and disjoint.
+    let status = unsafe { rm_frame_local_load_i64(2_i64, -3_i64, &raw const start, &raw const end,
+        &raw mut out, core::ptr::null_mut()) };
+    // SAFETY: the plain call has its own output storage.
+    let plain_status = unsafe { rm_frame_local_load(2.0, -3.0, &raw const start_plain, &raw const end_plain,
+        (&raw mut expected).cast(), core::ptr::null_mut()) };
+    assert_eq!(status, plain_status);
     assert_eq!(out, expected);
 }
 
-// Given the index example, when the form runs, then it agrees with the plain call.
+// Given the index example, when evaluated, then status and outputs match.
 #[test]
 #[rustfmt::skip]
 fn rm_frame_projected_load_ratio_example() {
@@ -626,14 +752,17 @@ fn rm_frame_projected_load_ratio_example() {
     let end_plain = [4.0, 0.0];
     let mut out = [0.0; 2];
     let mut expected = [0.0; 2];
-    // SAFETY: inputs, outputs and optional detail are valid and disjoint.
-    let status = unsafe { rm_frame_projected_load_ratio(RmRatio { num: -10, den: 1 }, &raw const start, &raw const end, &raw mut out, core::ptr::null_mut()) }, 0);
-    // SAFETY: the plain call uses separate live output storage.
-    let plain_status = unsafe { rm_frame_projected_load(-10.0, &raw const start_plain, &raw const end_plain, (&raw mut expected).cast(), core::ptr::null_mut()) }, 0);
+    // SAFETY: the input arrays and separate outputs are valid and disjoint.
+    let status = unsafe { rm_frame_projected_load_ratio(RmRatio { num: -10, den: 1 }, &raw const start, &raw const end,
+        &raw mut out, core::ptr::null_mut()) };
+    // SAFETY: the plain call has its own output storage.
+    let plain_status = unsafe { rm_frame_projected_load(-10.0, &raw const start_plain, &raw const end_plain,
+        (&raw mut expected).cast(), core::ptr::null_mut()) };
+    assert_eq!(status, plain_status);
     assert_eq!(out, expected);
 }
 
-// Given the index example, when the form runs, then it agrees with the plain call.
+// Given the index example, when evaluated, then status and outputs match.
 #[test]
 #[rustfmt::skip]
 fn rm_frame_projected_load_i64_example() {
@@ -643,66 +772,81 @@ fn rm_frame_projected_load_i64_example() {
     let end_plain = [4.0, 0.0];
     let mut out = [0.0; 2];
     let mut expected = [0.0; 2];
-    // SAFETY: inputs, outputs and optional detail are valid and disjoint.
-    let status = unsafe { rm_frame_projected_load_i64(-10_i64, &raw const start, &raw const end, &raw mut out, core::ptr::null_mut()) }, 0);
-    // SAFETY: the plain call uses separate live output storage.
-    let plain_status = unsafe { rm_frame_projected_load(-10.0, &raw const start_plain, &raw const end_plain, (&raw mut expected).cast(), core::ptr::null_mut()) }, 0);
+    // SAFETY: the input arrays and separate outputs are valid and disjoint.
+    let status = unsafe { rm_frame_projected_load_i64(-10_i64, &raw const start, &raw const end,
+        &raw mut out, core::ptr::null_mut()) };
+    // SAFETY: the plain call has its own output storage.
+    let plain_status = unsafe { rm_frame_projected_load(-10.0, &raw const start_plain, &raw const end_plain,
+        (&raw mut expected).cast(), core::ptr::null_mut()) };
+    assert_eq!(status, plain_status);
     assert_eq!(out, expected);
 }
 
-// Given the index example, when the form runs, then it agrees with the plain call.
+// Given the index example, when evaluated, then status and outputs match.
 #[test]
 #[rustfmt::skip]
 fn rm_frame_released_local_stiffness_ratio_example() {
     let mut out = [0.0; 36];
     let mut expected = [0.0; 36];
-    // SAFETY: inputs, outputs and optional detail are valid and disjoint.
-    let status = unsafe { rm_frame_released_local_stiffness_ratio(RmRatio { num: 8, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 2, den: 1 }, 1, &raw mut out, core::ptr::null_mut()) }, 0);
-    // SAFETY: the plain call uses separate live output storage.
-    let plain_status = unsafe { rm_frame_released_local_stiffness(8.0, 2.0, 1.0, 2.0, 1, (&raw mut expected).cast(), core::ptr::null_mut()) }, 0);
+    // SAFETY: the input arrays and separate outputs are valid and disjoint.
+    let status = unsafe { rm_frame_released_local_stiffness_ratio(RmRatio { num: 8, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 2, den: 1 }, 1,
+        &raw mut out, core::ptr::null_mut()) };
+    // SAFETY: the plain call has its own output storage.
+    let plain_status = unsafe { rm_frame_released_local_stiffness(8.0, 2.0, 1.0, 2.0, 1,
+        (&raw mut expected).cast(), core::ptr::null_mut()) };
+    assert_eq!(status, plain_status);
     assert_eq!(out, expected);
 }
 
-// Given the index example, when the form runs, then it agrees with the plain call.
+// Given the index example, when evaluated, then status and outputs match.
 #[test]
 #[rustfmt::skip]
 fn rm_frame_released_local_stiffness_i64_example() {
     let mut out = [0.0; 36];
     let mut expected = [0.0; 36];
-    // SAFETY: inputs, outputs and optional detail are valid and disjoint.
-    let status = unsafe { rm_frame_released_local_stiffness_i64(8_i64, 2_i64, 1_i64, 2_i64, 1, &raw mut out, core::ptr::null_mut()) }, 0);
-    // SAFETY: the plain call uses separate live output storage.
-    let plain_status = unsafe { rm_frame_released_local_stiffness(8.0, 2.0, 1.0, 2.0, 1, (&raw mut expected).cast(), core::ptr::null_mut()) }, 0);
+    // SAFETY: the input arrays and separate outputs are valid and disjoint.
+    let status = unsafe { rm_frame_released_local_stiffness_i64(8_i64, 2_i64, 1_i64, 2_i64, 1,
+        &raw mut out, core::ptr::null_mut()) };
+    // SAFETY: the plain call has its own output storage.
+    let plain_status = unsafe { rm_frame_released_local_stiffness(8.0, 2.0, 1.0, 2.0, 1,
+        (&raw mut expected).cast(), core::ptr::null_mut()) };
+    assert_eq!(status, plain_status);
     assert_eq!(out, expected);
 }
 
-// Given the index example, when the form runs, then it agrees with the plain call.
+// Given the index example, when evaluated, then status and outputs match.
 #[test]
 #[rustfmt::skip]
 fn rm_frame_timoshenko_local_stiffness_ratio_example() {
     let mut out = [0.0; 36];
     let mut expected = [0.0; 36];
-    // SAFETY: inputs, outputs and optional detail are valid and disjoint.
-    let status = unsafe { rm_frame_timoshenko_local_stiffness_ratio(RmRatio { num: 200, den: 1 }, RmRatio { num: 80, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 3, den: 2 }, RmRatio { num: 3, den: 1 }, RmRatio { num: 4, den: 1 }, &raw mut out, core::ptr::null_mut()) }, 0);
-    // SAFETY: the plain call uses separate live output storage.
-    let plain_status = unsafe { rm_frame_timoshenko_local_stiffness(200.0, 80.0, 2.0, 1.5, 3.0, 4.0, (&raw mut expected).cast(), core::ptr::null_mut()) }, 0);
+    // SAFETY: the input arrays and separate outputs are valid and disjoint.
+    let status = unsafe { rm_frame_timoshenko_local_stiffness_ratio(RmRatio { num: 200, den: 1 }, RmRatio { num: 80, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 3, den: 2 }, RmRatio { num: 3, den: 1 }, RmRatio { num: 4, den: 1 },
+        &raw mut out, core::ptr::null_mut()) };
+    // SAFETY: the plain call has its own output storage.
+    let plain_status = unsafe { rm_frame_timoshenko_local_stiffness(200.0, 80.0, 2.0, 1.5, 3.0, 4.0,
+        (&raw mut expected).cast(), core::ptr::null_mut()) };
+    assert_eq!(status, plain_status);
     assert_eq!(out, expected);
 }
 
-// Given the index example, when the form runs, then it agrees with the plain call.
+// Given the index example, when evaluated, then status and outputs match.
 #[test]
 #[rustfmt::skip]
 fn rm_frame_timoshenko_local_stiffness_i64_example() {
     let mut out = [0.0; 36];
     let mut expected = [0.0; 36];
-    // SAFETY: inputs, outputs and optional detail are valid and disjoint.
-    let status = unsafe { rm_frame_timoshenko_local_stiffness_i64(200_i64, 80_i64, 2_i64, 3_i64, 3_i64, 4_i64, &raw mut out, core::ptr::null_mut()) }, 0);
-    // SAFETY: the plain call uses separate live output storage.
-    let plain_status = unsafe { rm_frame_timoshenko_local_stiffness(200.0, 80.0, 2.0, 3.0, 3.0, 4.0, (&raw mut expected).cast(), core::ptr::null_mut()) }, 0);
+    // SAFETY: the input arrays and separate outputs are valid and disjoint.
+    let status = unsafe { rm_frame_timoshenko_local_stiffness_i64(200_i64, 80_i64, 2_i64, 3_i64, 3_i64, 4_i64,
+        &raw mut out, core::ptr::null_mut()) };
+    // SAFETY: the plain call has its own output storage.
+    let plain_status = unsafe { rm_frame_timoshenko_local_stiffness(200.0, 80.0, 2.0, 3.0, 3.0, 4.0,
+        (&raw mut expected).cast(), core::ptr::null_mut()) };
+    assert_eq!(status, plain_status);
     assert_eq!(out, expected);
 }
 
-// Given the index example, when the form runs, then it agrees with the plain call.
+// Given the index example, when evaluated, then status and outputs match.
 #[test]
 #[rustfmt::skip]
 fn rm_frame_timoshenko_global_stiffness_ratio_example() {
@@ -712,14 +856,17 @@ fn rm_frame_timoshenko_global_stiffness_ratio_example() {
     let end_plain = [4.0, 0.0];
     let mut out = [0.0; 36];
     let mut expected = [0.0; 36];
-    // SAFETY: inputs, outputs and optional detail are valid and disjoint.
-    let status = unsafe { rm_frame_timoshenko_global_stiffness_ratio(RmRatio { num: 200, den: 1 }, RmRatio { num: 80, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 3, den: 2 }, RmRatio { num: 3, den: 1 }, &raw const start, &raw const end, &raw mut out, core::ptr::null_mut()) }, 0);
-    // SAFETY: the plain call uses separate live output storage.
-    let plain_status = unsafe { rm_frame_timoshenko_global_stiffness(200.0, 80.0, 2.0, 1.5, 3.0, &raw const start_plain, &raw const end_plain, (&raw mut expected).cast(), core::ptr::null_mut()) }, 0);
+    // SAFETY: the input arrays and separate outputs are valid and disjoint.
+    let status = unsafe { rm_frame_timoshenko_global_stiffness_ratio(RmRatio { num: 200, den: 1 }, RmRatio { num: 80, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 3, den: 2 }, RmRatio { num: 3, den: 1 }, &raw const start, &raw const end,
+        &raw mut out, core::ptr::null_mut()) };
+    // SAFETY: the plain call has its own output storage.
+    let plain_status = unsafe { rm_frame_timoshenko_global_stiffness(200.0, 80.0, 2.0, 1.5, 3.0, &raw const start_plain, &raw const end_plain,
+        (&raw mut expected).cast(), core::ptr::null_mut()) };
+    assert_eq!(status, plain_status);
     assert_eq!(out, expected);
 }
 
-// Given the index example, when the form runs, then it agrees with the plain call.
+// Given the index example, when evaluated, then status and outputs match.
 #[test]
 #[rustfmt::skip]
 fn rm_frame_timoshenko_global_stiffness_i64_example() {
@@ -729,14 +876,17 @@ fn rm_frame_timoshenko_global_stiffness_i64_example() {
     let end_plain = [4.0, 0.0];
     let mut out = [0.0; 36];
     let mut expected = [0.0; 36];
-    // SAFETY: inputs, outputs and optional detail are valid and disjoint.
-    let status = unsafe { rm_frame_timoshenko_global_stiffness_i64(200_i64, 80_i64, 2_i64, 3_i64, 3_i64, &raw const start, &raw const end, &raw mut out, core::ptr::null_mut()) }, 0);
-    // SAFETY: the plain call uses separate live output storage.
-    let plain_status = unsafe { rm_frame_timoshenko_global_stiffness(200.0, 80.0, 2.0, 3.0, 3.0, &raw const start_plain, &raw const end_plain, (&raw mut expected).cast(), core::ptr::null_mut()) }, 0);
+    // SAFETY: the input arrays and separate outputs are valid and disjoint.
+    let status = unsafe { rm_frame_timoshenko_global_stiffness_i64(200_i64, 80_i64, 2_i64, 3_i64, 3_i64, &raw const start, &raw const end,
+        &raw mut out, core::ptr::null_mut()) };
+    // SAFETY: the plain call has its own output storage.
+    let plain_status = unsafe { rm_frame_timoshenko_global_stiffness(200.0, 80.0, 2.0, 3.0, 3.0, &raw const start_plain, &raw const end_plain,
+        (&raw mut expected).cast(), core::ptr::null_mut()) };
+    assert_eq!(status, plain_status);
     assert_eq!(out, expected);
 }
 
-// Given the index example, when the form runs, then it agrees with the plain call.
+// Given the index example, when evaluated, then status and outputs match.
 #[test]
 #[rustfmt::skip]
 fn rm_frame_released_fixed_end_ratio_example() {
@@ -744,14 +894,17 @@ fn rm_frame_released_fixed_end_ratio_example() {
     let fef_plain = [0.0, 0.0, 4.0, 0.0, 0.0, 0.0];
     let mut out = [0.0; 6];
     let mut expected = [0.0; 6];
-    // SAFETY: inputs, outputs and optional detail are valid and disjoint.
-    let status = unsafe { rm_frame_released_fixed_end_ratio(RmRatio { num: 2, den: 1 }, &raw const fef, 1, &raw mut out, core::ptr::null_mut()) }, 0);
-    // SAFETY: the plain call uses separate live output storage.
-    let plain_status = unsafe { rm_frame_released_fixed_end(2.0, &raw const fef_plain, 1, (&raw mut expected).cast(), core::ptr::null_mut()) }, 0);
+    // SAFETY: the input arrays and separate outputs are valid and disjoint.
+    let status = unsafe { rm_frame_released_fixed_end_ratio(RmRatio { num: 2, den: 1 }, &raw const fef, 1,
+        &raw mut out, core::ptr::null_mut()) };
+    // SAFETY: the plain call has its own output storage.
+    let plain_status = unsafe { rm_frame_released_fixed_end(2.0, &raw const fef_plain, 1,
+        (&raw mut expected).cast(), core::ptr::null_mut()) };
+    assert_eq!(status, plain_status);
     assert_eq!(out, expected);
 }
 
-// Given the index example, when the form runs, then it agrees with the plain call.
+// Given the index example, when evaluated, then status and outputs match.
 #[test]
 #[rustfmt::skip]
 fn rm_frame_released_fixed_end_i64_example() {
@@ -759,40 +912,49 @@ fn rm_frame_released_fixed_end_i64_example() {
     let fef_plain = [0.0, 0.0, 4.0, 0.0, 0.0, 0.0];
     let mut out = [0.0; 6];
     let mut expected = [0.0; 6];
-    // SAFETY: inputs, outputs and optional detail are valid and disjoint.
-    let status = unsafe { rm_frame_released_fixed_end_i64(2_i64, &raw const fef, 1, &raw mut out, core::ptr::null_mut()) }, 0);
-    // SAFETY: the plain call uses separate live output storage.
-    let plain_status = unsafe { rm_frame_released_fixed_end(2.0, &raw const fef_plain, 1, (&raw mut expected).cast(), core::ptr::null_mut()) }, 0);
+    // SAFETY: the input arrays and separate outputs are valid and disjoint.
+    let status = unsafe { rm_frame_released_fixed_end_i64(2_i64, &raw const fef, 1,
+        &raw mut out, core::ptr::null_mut()) };
+    // SAFETY: the plain call has its own output storage.
+    let plain_status = unsafe { rm_frame_released_fixed_end(2.0, &raw const fef_plain, 1,
+        (&raw mut expected).cast(), core::ptr::null_mut()) };
+    assert_eq!(status, plain_status);
     assert_eq!(out, expected);
 }
 
-// Given the index example, when the form runs, then it agrees with the plain call.
+// Given the index example, when evaluated, then status and outputs match.
 #[test]
 #[rustfmt::skip]
 fn rm_frame_spring_local_stiffness_ratio_example() {
     let mut out = [0.0; 36];
     let mut expected = [0.0; 36];
-    // SAFETY: inputs, outputs and optional detail are valid and disjoint.
-    let status = unsafe { rm_frame_spring_local_stiffness_ratio(RmRatio { num: 8, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 8, den: 1 }, RmRatio { num: 8000, den: 1 }, &raw mut out, core::ptr::null_mut()) }, 0);
-    // SAFETY: the plain call uses separate live output storage.
-    let plain_status = unsafe { rm_frame_spring_local_stiffness(8.0, 2.0, 1.0, 1.0, 8.0, 8000.0, (&raw mut expected).cast(), core::ptr::null_mut()) }, 0);
+    // SAFETY: the input arrays and separate outputs are valid and disjoint.
+    let status = unsafe { rm_frame_spring_local_stiffness_ratio(RmRatio { num: 8, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 8, den: 1 }, RmRatio { num: 8000, den: 1 },
+        &raw mut out, core::ptr::null_mut()) };
+    // SAFETY: the plain call has its own output storage.
+    let plain_status = unsafe { rm_frame_spring_local_stiffness(8.0, 2.0, 1.0, 1.0, 8.0, 8000.0,
+        (&raw mut expected).cast(), core::ptr::null_mut()) };
+    assert_eq!(status, plain_status);
     assert_eq!(out, expected);
 }
 
-// Given the index example, when the form runs, then it agrees with the plain call.
+// Given the index example, when evaluated, then status and outputs match.
 #[test]
 #[rustfmt::skip]
 fn rm_frame_spring_local_stiffness_i64_example() {
     let mut out = [0.0; 36];
     let mut expected = [0.0; 36];
-    // SAFETY: inputs, outputs and optional detail are valid and disjoint.
-    let status = unsafe { rm_frame_spring_local_stiffness_i64(8_i64, 2_i64, 1_i64, 1_i64, 8_i64, 8000_i64, &raw mut out, core::ptr::null_mut()) }, 0);
-    // SAFETY: the plain call uses separate live output storage.
-    let plain_status = unsafe { rm_frame_spring_local_stiffness(8.0, 2.0, 1.0, 1.0, 8.0, 8000.0, (&raw mut expected).cast(), core::ptr::null_mut()) }, 0);
+    // SAFETY: the input arrays and separate outputs are valid and disjoint.
+    let status = unsafe { rm_frame_spring_local_stiffness_i64(8_i64, 2_i64, 1_i64, 1_i64, 8_i64, 8000_i64,
+        &raw mut out, core::ptr::null_mut()) };
+    // SAFETY: the plain call has its own output storage.
+    let plain_status = unsafe { rm_frame_spring_local_stiffness(8.0, 2.0, 1.0, 1.0, 8.0, 8000.0,
+        (&raw mut expected).cast(), core::ptr::null_mut()) };
+    assert_eq!(status, plain_status);
     assert_eq!(out, expected);
 }
 
-// Given the index example, when the form runs, then it agrees with the plain call.
+// Given the index example, when evaluated, then status and outputs match.
 #[test]
 #[rustfmt::skip]
 fn rm_frame_spring_fixed_end_ratio_example() {
@@ -800,14 +962,17 @@ fn rm_frame_spring_fixed_end_ratio_example() {
     let fef_plain = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
     let mut out = [0.0; 6];
     let mut expected = [0.0; 6];
-    // SAFETY: inputs, outputs and optional detail are valid and disjoint.
-    let status = unsafe { rm_frame_spring_fixed_end_ratio(RmRatio { num: 8, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 0, den: 1 }, RmRatio { num: 0, den: 1 }, &raw const fef, &raw mut out, core::ptr::null_mut()) }, 0);
-    // SAFETY: the plain call uses separate live output storage.
-    let plain_status = unsafe { rm_frame_spring_fixed_end(8.0, 1.0, 1.0, 0.0, 0.0, &raw const fef_plain, (&raw mut expected).cast(), core::ptr::null_mut()) }, 0);
+    // SAFETY: the input arrays and separate outputs are valid and disjoint.
+    let status = unsafe { rm_frame_spring_fixed_end_ratio(RmRatio { num: 8, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 0, den: 1 }, RmRatio { num: 0, den: 1 }, &raw const fef,
+        &raw mut out, core::ptr::null_mut()) };
+    // SAFETY: the plain call has its own output storage.
+    let plain_status = unsafe { rm_frame_spring_fixed_end(8.0, 1.0, 1.0, 0.0, 0.0, &raw const fef_plain,
+        (&raw mut expected).cast(), core::ptr::null_mut()) };
+    assert_eq!(status, plain_status);
     assert_eq!(out, expected);
 }
 
-// Given the index example, when the form runs, then it agrees with the plain call.
+// Given the index example, when evaluated, then status and outputs match.
 #[test]
 #[rustfmt::skip]
 fn rm_frame_spring_fixed_end_i64_example() {
@@ -815,113 +980,140 @@ fn rm_frame_spring_fixed_end_i64_example() {
     let fef_plain = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
     let mut out = [0.0; 6];
     let mut expected = [0.0; 6];
-    // SAFETY: inputs, outputs and optional detail are valid and disjoint.
-    let status = unsafe { rm_frame_spring_fixed_end_i64(8_i64, 1_i64, 1_i64, 0_i64, 0_i64, &raw const fef, &raw mut out, core::ptr::null_mut()) }, 0);
-    // SAFETY: the plain call uses separate live output storage.
-    let plain_status = unsafe { rm_frame_spring_fixed_end(8.0, 1.0, 1.0, 0.0, 0.0, &raw const fef_plain, (&raw mut expected).cast(), core::ptr::null_mut()) }, 0);
+    // SAFETY: the input arrays and separate outputs are valid and disjoint.
+    let status = unsafe { rm_frame_spring_fixed_end_i64(8_i64, 1_i64, 1_i64, 0_i64, 0_i64, &raw const fef,
+        &raw mut out, core::ptr::null_mut()) };
+    // SAFETY: the plain call has its own output storage.
+    let plain_status = unsafe { rm_frame_spring_fixed_end(8.0, 1.0, 1.0, 0.0, 0.0, &raw const fef_plain,
+        (&raw mut expected).cast(), core::ptr::null_mut()) };
+    assert_eq!(status, plain_status);
     assert_eq!(out, expected);
 }
 
-// Given the index example, when the form runs, then it agrees with the plain call.
+// Given the index example, when evaluated, then status and outputs match.
 #[test]
 #[rustfmt::skip]
 fn rm_frame_fef_thermal_ratio_example() {
     let mut out = [0.0; 6];
     let mut expected = [0.0; 6];
-    // SAFETY: inputs, outputs and optional detail are valid and disjoint.
-    let status = unsafe { rm_frame_fef_thermal_ratio(RmRatio { num: 8, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 4, den: 1 }, RmRatio { num: 1, den: 8 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 4, den: 1 }, RmRatio { num: 2, den: 1 }, &raw mut out, core::ptr::null_mut()) }, 0);
-    // SAFETY: the plain call uses separate live output storage.
-    let plain_status = unsafe { rm_frame_fef_thermal(8.0, 2.0, 4.0, 0.125, 2.0, 4.0, 2.0, (&raw mut expected).cast(), core::ptr::null_mut()) }, 0);
+    // SAFETY: the input arrays and separate outputs are valid and disjoint.
+    let status = unsafe { rm_frame_fef_thermal_ratio(RmRatio { num: 8, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 4, den: 1 }, RmRatio { num: 1, den: 8 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 4, den: 1 }, RmRatio { num: 2, den: 1 },
+        &raw mut out, core::ptr::null_mut()) };
+    // SAFETY: the plain call has its own output storage.
+    let plain_status = unsafe { rm_frame_fef_thermal(8.0, 2.0, 4.0, 0.125, 2.0, 4.0, 2.0,
+        (&raw mut expected).cast(), core::ptr::null_mut()) };
+    assert_eq!(status, plain_status);
     assert_eq!(out, expected);
 }
 
-// Given the index example, when the form runs, then it agrees with the plain call.
+// Given the index example, when evaluated, then status and outputs match.
 #[test]
 #[rustfmt::skip]
 fn rm_frame_fef_thermal_i64_example() {
     let mut out = [0.0; 6];
     let mut expected = [0.0; 6];
-    // SAFETY: inputs, outputs and optional detail are valid and disjoint.
-    let status = unsafe { rm_frame_fef_thermal_i64(8_i64, 2_i64, 4_i64, 1_i64, 2_i64, 4_i64, 2_i64, &raw mut out, core::ptr::null_mut()) }, 0);
-    // SAFETY: the plain call uses separate live output storage.
-    let plain_status = unsafe { rm_frame_fef_thermal(8.0, 2.0, 4.0, 1.0, 2.0, 4.0, 2.0, (&raw mut expected).cast(), core::ptr::null_mut()) }, 0);
+    // SAFETY: the input arrays and separate outputs are valid and disjoint.
+    let status = unsafe { rm_frame_fef_thermal_i64(8_i64, 2_i64, 4_i64, 1_i64, 2_i64, 4_i64, 2_i64,
+        &raw mut out, core::ptr::null_mut()) };
+    // SAFETY: the plain call has its own output storage.
+    let plain_status = unsafe { rm_frame_fef_thermal(8.0, 2.0, 4.0, 1.0, 2.0, 4.0, 2.0,
+        (&raw mut expected).cast(), core::ptr::null_mut()) };
+    assert_eq!(status, plain_status);
     assert_eq!(out, expected);
 }
 
-// Given the index example, when the form runs, then it agrees with the plain call.
+// Given the index example, when evaluated, then status and outputs match.
 #[test]
 #[rustfmt::skip]
 fn rm_frame_fef_linear_ratio_example() {
     let mut out = [0.0; 6];
     let mut expected = [0.0; 6];
-    // SAFETY: inputs, outputs and optional detail are valid and disjoint.
-    let status = unsafe { rm_frame_fef_linear_ratio(RmRatio { num: 12, den: 1 }, RmRatio { num: 12, den: 1 }, RmRatio { num: 0, den: 1 }, RmRatio { num: 6, den: 1 }, RmRatio { num: 6, den: 1 }, &raw mut out, core::ptr::null_mut()) }, 0);
-    // SAFETY: the plain call uses separate live output storage.
-    let plain_status = unsafe { rm_frame_fef_linear(12.0, 12.0, 0.0, 6.0, 6.0, (&raw mut expected).cast(), core::ptr::null_mut()) }, 0);
+    // SAFETY: the input arrays and separate outputs are valid and disjoint.
+    let status = unsafe { rm_frame_fef_linear_ratio(RmRatio { num: 12, den: 1 }, RmRatio { num: 12, den: 1 }, RmRatio { num: 0, den: 1 }, RmRatio { num: 6, den: 1 }, RmRatio { num: 6, den: 1 },
+        &raw mut out, core::ptr::null_mut()) };
+    // SAFETY: the plain call has its own output storage.
+    let plain_status = unsafe { rm_frame_fef_linear(12.0, 12.0, 0.0, 6.0, 6.0,
+        (&raw mut expected).cast(), core::ptr::null_mut()) };
+    assert_eq!(status, plain_status);
     assert_eq!(out, expected);
 }
 
-// Given the index example, when the form runs, then it agrees with the plain call.
+// Given the index example, when evaluated, then status and outputs match.
 #[test]
 #[rustfmt::skip]
 fn rm_frame_fef_linear_i64_example() {
     let mut out = [0.0; 6];
     let mut expected = [0.0; 6];
-    // SAFETY: inputs, outputs and optional detail are valid and disjoint.
-    let status = unsafe { rm_frame_fef_linear_i64(12_i64, 12_i64, 0_i64, 6_i64, 6_i64, &raw mut out, core::ptr::null_mut()) }, 0);
-    // SAFETY: the plain call uses separate live output storage.
-    let plain_status = unsafe { rm_frame_fef_linear(12.0, 12.0, 0.0, 6.0, 6.0, (&raw mut expected).cast(), core::ptr::null_mut()) }, 0);
+    // SAFETY: the input arrays and separate outputs are valid and disjoint.
+    let status = unsafe { rm_frame_fef_linear_i64(12_i64, 12_i64, 0_i64, 6_i64, 6_i64,
+        &raw mut out, core::ptr::null_mut()) };
+    // SAFETY: the plain call has its own output storage.
+    let plain_status = unsafe { rm_frame_fef_linear(12.0, 12.0, 0.0, 6.0, 6.0,
+        (&raw mut expected).cast(), core::ptr::null_mut()) };
+    assert_eq!(status, plain_status);
     assert_eq!(out, expected);
 }
 
-// Given the index example, when the form runs, then it agrees with the plain call.
+// Given the index example, when evaluated, then status and outputs match.
 #[test]
 #[rustfmt::skip]
 fn rm_frame_fef_axial_uniform_ratio_example() {
     let mut out = [0.0; 6];
     let mut expected = [0.0; 6];
-    // SAFETY: inputs, outputs and optional detail are valid and disjoint.
-    let status = unsafe { rm_frame_fef_axial_uniform_ratio(RmRatio { num: 4, den: 1 }, RmRatio { num: 5, den: 1 }, &raw mut out, core::ptr::null_mut()) }, 0);
-    // SAFETY: the plain call uses separate live output storage.
-    let plain_status = unsafe { rm_frame_fef_axial_uniform(4.0, 5.0, (&raw mut expected).cast(), core::ptr::null_mut()) }, 0);
+    // SAFETY: the input arrays and separate outputs are valid and disjoint.
+    let status = unsafe { rm_frame_fef_axial_uniform_ratio(RmRatio { num: 4, den: 1 }, RmRatio { num: 5, den: 1 },
+        &raw mut out, core::ptr::null_mut()) };
+    // SAFETY: the plain call has its own output storage.
+    let plain_status = unsafe { rm_frame_fef_axial_uniform(4.0, 5.0,
+        (&raw mut expected).cast(), core::ptr::null_mut()) };
+    assert_eq!(status, plain_status);
     assert_eq!(out, expected);
 }
 
-// Given the index example, when the form runs, then it agrees with the plain call.
+// Given the index example, when evaluated, then status and outputs match.
 #[test]
 #[rustfmt::skip]
 fn rm_frame_fef_axial_uniform_i64_example() {
     let mut out = [0.0; 6];
     let mut expected = [0.0; 6];
-    // SAFETY: inputs, outputs and optional detail are valid and disjoint.
-    let status = unsafe { rm_frame_fef_axial_uniform_i64(4_i64, 5_i64, &raw mut out, core::ptr::null_mut()) }, 0);
-    // SAFETY: the plain call uses separate live output storage.
-    let plain_status = unsafe { rm_frame_fef_axial_uniform(4.0, 5.0, (&raw mut expected).cast(), core::ptr::null_mut()) }, 0);
+    // SAFETY: the input arrays and separate outputs are valid and disjoint.
+    let status = unsafe { rm_frame_fef_axial_uniform_i64(4_i64, 5_i64,
+        &raw mut out, core::ptr::null_mut()) };
+    // SAFETY: the plain call has its own output storage.
+    let plain_status = unsafe { rm_frame_fef_axial_uniform(4.0, 5.0,
+        (&raw mut expected).cast(), core::ptr::null_mut()) };
+    assert_eq!(status, plain_status);
     assert_eq!(out, expected);
 }
 
-// Given the index example, when the form runs, then it agrees with the plain call.
+// Given the index example, when evaluated, then status and outputs match.
 #[test]
 #[rustfmt::skip]
 fn rm_frame_fef_axial_point_ratio_example() {
     let mut out = [0.0; 6];
     let mut expected = [0.0; 6];
-    // SAFETY: inputs, outputs and optional detail are valid and disjoint.
-    let status = unsafe { rm_frame_fef_axial_point_ratio(RmRatio { num: 8, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 4, den: 1 }, &raw mut out, core::ptr::null_mut()) }, 0);
-    // SAFETY: the plain call uses separate live output storage.
-    let plain_status = unsafe { rm_frame_fef_axial_point(8.0, 2.0, 4.0, (&raw mut expected).cast(), core::ptr::null_mut()) }, 0);
+    // SAFETY: the input arrays and separate outputs are valid and disjoint.
+    let status = unsafe { rm_frame_fef_axial_point_ratio(RmRatio { num: 8, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 4, den: 1 },
+        &raw mut out, core::ptr::null_mut()) };
+    // SAFETY: the plain call has its own output storage.
+    let plain_status = unsafe { rm_frame_fef_axial_point(8.0, 2.0, 4.0,
+        (&raw mut expected).cast(), core::ptr::null_mut()) };
+    assert_eq!(status, plain_status);
     assert_eq!(out, expected);
 }
 
-// Given the index example, when the form runs, then it agrees with the plain call.
+// Given the index example, when evaluated, then status and outputs match.
 #[test]
 #[rustfmt::skip]
 fn rm_frame_fef_axial_point_i64_example() {
     let mut out = [0.0; 6];
     let mut expected = [0.0; 6];
-    // SAFETY: inputs, outputs and optional detail are valid and disjoint.
-    let status = unsafe { rm_frame_fef_axial_point_i64(8_i64, 2_i64, 4_i64, &raw mut out, core::ptr::null_mut()) }, 0);
-    // SAFETY: the plain call uses separate live output storage.
-    let plain_status = unsafe { rm_frame_fef_axial_point(8.0, 2.0, 4.0, (&raw mut expected).cast(), core::ptr::null_mut()) }, 0);
+    // SAFETY: the input arrays and separate outputs are valid and disjoint.
+    let status = unsafe { rm_frame_fef_axial_point_i64(8_i64, 2_i64, 4_i64,
+        &raw mut out, core::ptr::null_mut()) };
+    // SAFETY: the plain call has its own output storage.
+    let plain_status = unsafe { rm_frame_fef_axial_point(8.0, 2.0, 4.0,
+        (&raw mut expected).cast(), core::ptr::null_mut()) };
+    assert_eq!(status, plain_status);
     assert_eq!(out, expected);
 }

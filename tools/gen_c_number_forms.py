@@ -89,8 +89,10 @@ def wrapper(name: str, params: list[tuple[str, str, int, bool]], form: str, *, e
     if exact:
         lines += [
             "        let value = invoke(inputs, ||",
-            "            ricemath_frame::frame3d::amplify_p_delta_af_ratio("
-            "first_order, p, p_cr))?;",
+            (
+                "            ricemath_frame::frame3d::amplify_p_delta_af_ratio("
+                "first_order, p, p_cr))?;"
+            ),
             "        let value = narrow(value, inputs)?;",
             "        // SAFETY: out is writable and non-null.",
             "        unsafe { out.write(value) };",
@@ -310,23 +312,20 @@ def example_test(
     )
     expected = f"[0.0; {params[-1][2]}]" if params[-1][2] else "0.0"
     lines = [
-        "// Given the index example, when the form runs, then it agrees with the plain call.",
+        "// Given the index example, when evaluated, then status and outputs match.",
         "#[test]",
         "#[rustfmt::skip]",
         f"fn {base}_{form}_example() {{",
         *setup,
         f"    let mut out = {out};",
         f"    let mut expected = {expected};",
-        "    // SAFETY: inputs, outputs and optional detail are valid and disjoint.",
-        (
-            f"    let status = unsafe {{ {base}_{form}({', '.join(args)},"
-            " &raw mut out, core::ptr::null_mut()) }, 0);"
-        ),
-        "    // SAFETY: the plain call uses separate live output storage.",
-        (
-            f"    let plain_status = unsafe {{ {base}({', '.join(plain)},"
-            " (&raw mut expected).cast(), core::ptr::null_mut()) }, 0);"
-        ),
+        "    // SAFETY: the input arrays and separate outputs are valid and disjoint.",
+        f"    let status = unsafe {{ {base}_{form}({', '.join(args)},",
+        "        &raw mut out, core::ptr::null_mut()) };",
+        "    // SAFETY: the plain call has its own output storage.",
+        f"    let plain_status = unsafe {{ {base}({', '.join(plain)},",
+        "        (&raw mut expected).cast(), core::ptr::null_mut()) };",
+        "    assert_eq!(status, plain_status);",
     ]
     lines += (
         ["    assert_eq!(out, RmRatio { num: 6, den: 1 });"]
