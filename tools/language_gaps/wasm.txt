@@ -1,6 +1,4 @@
 # Functions of the C header that this language does not have yet. Write them; add no line.
-bar_forces_f32
-bar_forces_imposed_f32
 check_slices_f32
 fef_axial_point_f32_propagate
 fef_axial_point_f32_u
@@ -48,17 +46,12 @@ frame_local_geometric_stiffness_u
 frame_local_stiffness_f32_propagate
 frame_local_stiffness_f32_u
 frame_local_stiffness_u
-frame_solve_f32
-frame_solve_p_delta_f32
-frame_solve_prescribed_f32
-frame_solve_with_axial_f32
 inclined_rotation_f32_propagate
 inclined_rotation_f32_u
 inclined_rotation_u
 local_load_f32_propagate
 local_load_f32_u
 local_load_u
-member_end_forces_f32
 projected_load_f32_propagate
 projected_load_f32_u
 projected_load_u
@@ -108,5 +101,3 @@ truss_check_f32
 truss_global_stiffness_f32_propagate
 truss_global_stiffness_f32_u
 truss_global_stiffness_u
-truss_solve_f32
-truss_solve_imposed_f32

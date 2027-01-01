@@ -419,14 +419,17 @@ function installNumberForms(api, numeric) {
   for (const row of NUMBER_FORMS) {
     const [member, plain, name, form, params, tree, kind] = /** @type {[string, string, string, string, string[], Expression | null, ResultShape]} */ (row);
     // The declarations carry the distinct exact input and output types of these wrappers.
+    /** @param {...(Input | RatioInput | Iterable<RatioInput>)} args */
     const fn = (...args) => {
-      if (form === 'f32') return shape(kind, name, numeric(name, args, true), args);
+      if (form === 'f32') return shape(kind, name, numeric(name, /** @type {Input[]} */ (args), true), /** @type {Input[]} */ (args));
       const converted = args.map((arg) => typeof arg === 'bigint' || (typeof arg === 'object' && arg !== null && 'num' in arg)
         ? (tree ? nearest(fraction(arg)) : roundedRatio(arg))
-        : Array.from(arg, roundedRatio));
+        : typeof arg === 'object' && arg !== null && Symbol.iterator in arg
+          ? Array.from(/** @type {Iterable<RatioInput>} */ (arg), roundedRatio)
+          : numberError('a ratio argument must be a bigint, fraction or list'));
       const output = numeric(name, converted, false);
       if (!tree) return shape(kind, name, output, converted);
-      const inputs = Object.fromEntries(params.map((p, k) => [p, fraction(args[k])]));
+      const inputs = Object.fromEntries(params.map((p, k) => [p, fraction(/** @type {RatioInput} */ (args[k]))]));
       return evaluate(tree, inputs);
     };
     fn.argNames = /** @type {Wrapper} */ (api[plain]).argNames;
